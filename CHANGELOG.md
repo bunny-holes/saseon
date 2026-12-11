@@ -26,8 +26,13 @@ says so here with how to move.
   The test against `web/` also checks that `line.css` pairs every token as `Theme::new` does, and its hover mixes as
   `Theme::hover`. Pictures are made only for the last comparison; the homepage's pictures from the other platforms are
   taken at a release.
-- The contrast test now covers the lines, rings and marks too, at 3:1. Some are under it today, a switch's line while
-  off among them; the test lists them (#10) and no colour changed.
+- The contrast test now covers the lines, rings and marks too, at 3:1.
+- Every line, ring and mark the parts draw stands 3:1 off the panel, in every scheme and look (#10). `hair` is surface
+  500 in both looks (it was 400 in light and 600 in dark), so a switch's line while off, the dividers, the hatching and
+  the crosshairs are a step darker in light and a step lighter in dark; in `web/line.css`, `--hair` is
+  `var(--color-surface-500)`. The offline and empty rings keep 75% of their colour, not 60%, on the homepage too. And
+  saseon's primary-500, the accent in light, is a little deeper: `oklch(0.66 0.19 41)`, `#ed5f1e` (it was 0.67,
+  `#f16222`), in `src/theme.rs` and `web/themes/saseon.css`. No token was added and nothing an app calls changed.
 
 ## [0.3.1] - 2026-12-11
 

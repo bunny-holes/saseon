@@ -7,6 +7,6 @@ shadow  #00000040  100,110 175x50   blur 24
 path    #0d0d0f    100,100 175x50   corners 100,100 275,100 275,141 266,150 100,150
 text    #f5f5f3    153,124 42x10    glyphs 5
 text    #f5f5f3    220,124 33.5x10  glyphs 4
-quad    #f16222    109,109 32x32
+quad    #ed5f1e    109,109 32x32
 quad    #f5f5f34d  207,117 1x16
 icon    #1a0b06    116,116 18x18

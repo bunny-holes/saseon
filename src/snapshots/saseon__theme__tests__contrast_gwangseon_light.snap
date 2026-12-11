@@ -8,6 +8,6 @@ ink on ground: the page                                                         
 muted on panel: details, micro lines, an option's icon while off                               #545656    on #f8f8f7   7.02  text >= 4.5   ok
 onplate on plate: tips and toasts                                                              #f8f8f7    on #0b0b0c  18.58  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on  #0b0b0c    on #c68102   6.16  text >= 4.5   ok
-hair on panel: a switch's line and knob while off                                              #919294    on #f8f8f7   2.94  graphic >= 3  LOW
+hair on panel: a switch's line and knob while off                                              #737576    on #f8f8f7   4.39  graphic >= 3  ok
 accent on panel: the focus ring, the new ring                                                  #c68102    on #f8f8f7   3.02  graphic >= 3  ok
-muted at 60% on panel: the offline and empty rings                                             #54565699  on #f8f8f7   2.78  graphic >= 3  LOW
+muted at 75% on panel: the offline and empty rings                                             #545656bf  on #f8f8f7   3.83  graphic >= 3  ok

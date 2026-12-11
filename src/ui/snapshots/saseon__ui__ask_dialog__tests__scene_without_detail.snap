@@ -6,13 +6,13 @@ window 560x400
 shadow  #00000059  100,124 400x151   blur 48
 path    #f5f5f3    100,100 400x151   corners 100,100 500,100 500,233 482,251 100,251
 path    #0d0d0f    100,100 400x151   edges 21
-path    #f16222    378,202 109x36    corners 378,202 487,202 487,229 478,238 378,238
-path    #f16222    378,202 109x36    edges 21
+path    #ed5f1e    378,202 109x36    corners 378,202 487,202 487,229 478,238 378,238
+path    #ed5f1e    378,202 109x36    edges 21
 text    #0d0d0f    185,134.5 192x14  glyphs 16
 icon    #0d0d0f    278,212 16x16
 icon    #1a0b06    395,212 16x16
 text    #0d0d0f    302,219 50.5x10   glyphs 6
 text    #1a0b06    419,219 50.5x10   glyphs 6
-quad    #f16222    121,121 48x48
-quad    #a1a1a1    101,189 398x1
+quad    #ed5f1e    121,121 48x48
+quad    #88888e    101,189 398x1
 icon    #1a0b06    133,133 24x24

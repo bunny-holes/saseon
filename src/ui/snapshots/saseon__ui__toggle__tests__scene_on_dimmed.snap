@@ -3,7 +3,7 @@ source: src/ui/toggle.rs
 expression: "scene.draw(size(px(160.), px(130.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
 ---
 window 160x130
-quad  #f1622266  100,100 42x22
+quad  #ed5f1e66  100,100 42x22
 quad  #0d0d0f66  100,100 42x1
 quad  #0d0d0f66  100,101 1x20
 quad  #0d0d0f66  141,101 1x20
