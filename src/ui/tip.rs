@@ -166,10 +166,14 @@ impl RenderOnce for TipLabel {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext};
+    use gpui::{
+        AppContext as _, Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext, size,
+    };
 
     use super::*;
+    use crate::assets::Assets;
     use crate::motion;
+    use crate::testing::{self, SceneTest};
     use crate::theme::{Look, Scheme};
 
     #[test]
@@ -229,6 +233,54 @@ mod tests {
                     .child(Tip::new("Latency")),
             )
         }
+    }
+
+    /// The tree and the boxes of the host and its tip, as `view` draws them.
+    fn structure_of<V: Render + 'static>(cx: &mut TestAppContext, view: V) -> String {
+        let (_view, window) = cx.add_window_view(|_, _| view);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        format!(
+            "{}\n{}",
+            testing::a11y_tree(&mut window),
+            testing::boxes(&mut window, &["host", "tip"])
+        )
+    }
+
+    #[gpui::test]
+    fn each_place_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        insta::assert_snapshot!(
+            "structure_bottom",
+            structure_of(cx, Probe { host_width: 120. })
+        );
+        insta::assert_snapshot!("structure_right", structure_of(cx, RightProbe));
+        insta::assert_snapshot!("structure_top", structure_of(cx, TopProbe));
+    }
+
+    /// The box of a tip on its own, fully shown.
+    struct LabelProbe;
+
+    impl Render for LabelProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(20.))
+                .top(px(20.))
+                .child(TipLabel::new("Latency"))
+        }
+    }
+
+    #[test]
+    fn the_label_keeps_its_scene() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        insta::assert_snapshot!(
+            "scene_label",
+            scene.draw(size(px(120.), px(50.)), |_, cx| cx.new(|_| LabelProbe))
+        );
     }
 
     fn drawn(cx: &mut TestAppContext, host_width: f32) -> (Bounds<Pixels>, Bounds<Pixels>) {

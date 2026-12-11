@@ -249,10 +249,15 @@ fn command(
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, Context, Element as _, Pixels, Render, TestAppContext, VisualTestContext};
+    use gpui::{
+        AppContext as _, Bounds, Context, Element as _, Pixels, Render, TestAppContext,
+        VisualTestContext, size,
+    };
     use serde_json::Value;
 
     use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
     use crate::theme::{Look, Scheme};
 
     /// Draws the dialog every time it is asked to, since a render consumes it.
@@ -295,6 +300,54 @@ mod tests {
         Question {
             detail: None,
             ..change_the_port()
+        }
+    }
+
+    /// Makes the question of one state.
+    type Make = fn() -> Question;
+
+    /// Each state by its name: with a line of detail under the title, or the title alone.
+    const STATES: [(&str, Make); 2] = [
+        ("with_detail", change_the_port),
+        ("without_detail", without_detail),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        for (name, make) in STATES {
+            let mut window = drawn(cx, make);
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(
+                        &mut window,
+                        &[
+                            "ask",
+                            "ask-icon",
+                            "ask-title",
+                            "ask-detail",
+                            "ask-cancel",
+                            "ask-yes"
+                        ]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for (name, make) in STATES {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(560.), px(400.)), |_, cx| cx.new(|_| Probe { make }))
+            );
         }
     }
 

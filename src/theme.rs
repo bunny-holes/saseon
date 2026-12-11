@@ -705,33 +705,13 @@ pub const MONO: &str = "JetBrains Mono";
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
+    use std::collections::{BTreeSet, HashMap};
 
     use super::*;
+    use crate::draw::FAINT_RING;
+    use crate::testing::{self, Need, Pair, ROLES, SHADES};
 
-    const ROLES: [(Role, &str); 7] = [
-        (Role::Primary, "primary"),
-        (Role::Secondary, "secondary"),
-        (Role::Tertiary, "tertiary"),
-        (Role::Success, "success"),
-        (Role::Warning, "warning"),
-        (Role::Error, "error"),
-        (Role::Surface, "surface"),
-    ];
-
-    const SHADES: [(Shade, u16); 11] = [
-        (Shade::S50, 50),
-        (Shade::S100, 100),
-        (Shade::S200, 200),
-        (Shade::S300, 300),
-        (Shade::S400, 400),
-        (Shade::S500, 500),
-        (Shade::S600, 600),
-        (Shade::S700, 700),
-        (Shade::S800, 800),
-        (Shade::S900, 900),
-        (Shade::S950, 950),
-    ];
+    const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
 
     /// Each scheme's web side, as `web/themes/` writes it.
     const WEB: [(&Scheme, &str); 3] = [
@@ -742,6 +722,9 @@ mod tests {
             include_str!("../web/themes/gwangseon.css"),
         ),
     ];
+
+    /// The tokens every part reads on the web, paired the way `Theme::new` pairs them.
+    const LINE_CSS: &str = include_str!("../web/line.css");
 
     /// A stylesheet's `--color-…` declarations by name, the name without `--color-`.
     fn declarations(css: &str) -> HashMap<&str, &str> {
@@ -815,12 +798,196 @@ mod tests {
         }
     }
 
-    /// The colour a screen shows for `color`, as `0xRRGGBB`.
-    fn hex(color: Hsla) -> u32 {
-        let Rgba { r, g, b, .. } = color.to_rgb();
-        [r, g, b]
+    /// A token of `line.css`: the role it is taken from, whether it is that role's contrast colour, and the shade it takes
+    /// in light and in dark.
+    struct CssToken<'a> {
+        name: &'a str,
+        role: Role,
+        contrast: bool,
+        light: Shade,
+        dark: Shade,
+    }
+
+    /// A hover colour of `line.css`: `color-mix(in oklab, var(--{base}) {percent}%, var(--{other}))`.
+    struct CssMix<'a> {
+        name: &'a str,
+        base: &'a str,
+        percent: u8,
+        other: &'a str,
+    }
+
+    fn role_named(name: &str) -> Role {
+        let Some((role, _)) = ROLES.into_iter().find(|(_, role_name)| *role_name == name) else {
+            panic!("line.css takes a role Skeleton has, not {name}")
+        };
+        role
+    }
+
+    fn shade_numbered(number: &str) -> Shade {
+        let Some((shade, _)) = SHADES
             .into_iter()
-            .fold(0, |hex, channel| hex << 8 | (channel * 255.).round() as u32)
+            .find(|(_, shade_number)| shade_number.to_string() == number)
+        else {
+            panic!("line.css takes a shade Skeleton has, not {number}")
+        };
+        shade
+    }
+
+    /// `{role}-{shade}` or `{role}-contrast-{shade}`, out of `var(--color-…)`.
+    fn one_shade(value: &str) -> (Role, bool, Shade) {
+        let name = value
+            .trim()
+            .strip_prefix("var(--color-")
+            .and_then(|rest| rest.strip_suffix(')'))
+            .unwrap_or_else(|| panic!("a side of light-dark is a var(--color-…), not {value}"));
+        match name.split('-').collect::<Vec<_>>().as_slice() {
+            [role, "contrast", shade] => (role_named(role), true, shade_numbered(shade)),
+            [role, shade] => (role_named(role), false, shade_numbered(shade)),
+            _ => panic!("--color-{name} is a role's shade or its contrast"),
+        }
+    }
+
+    /// The tokens `line.css` declares on `:root` and `[data-theme]`, and its hover mixes.
+    fn line_css() -> (Vec<CssToken<'static>>, Vec<CssMix<'static>>) {
+        let block = LINE_CSS
+            .split_once(":root,\n[data-theme] {")
+            .and_then(|(_, rest)| rest.split_once("\n}"))
+            .map(|(block, _)| block)
+            .expect("line.css declares its tokens on :root and [data-theme]");
+        let (mut tokens, mut mixes) = (Vec::new(), Vec::new());
+        for line in block.lines() {
+            let Some((name, value)) = line
+                .trim()
+                .strip_prefix("--")
+                .and_then(|rest| rest.strip_suffix(';'))
+                .and_then(|rest| rest.split_once(": "))
+            else {
+                continue;
+            };
+            if let Some(sides) = value
+                .strip_prefix("light-dark(")
+                .and_then(|rest| rest.strip_suffix(')'))
+            {
+                let (light, dark) = sides
+                    .split_once(", ")
+                    .expect("light-dark takes two colours");
+                let ((role, contrast, light), (dark_role, dark_contrast, dark)) =
+                    (one_shade(light), one_shade(dark));
+                assert!(
+                    role == dark_role && contrast == dark_contrast,
+                    "--{name} takes one role in light and dark"
+                );
+                tokens.push(CssToken {
+                    name,
+                    role,
+                    contrast,
+                    light,
+                    dark,
+                });
+            } else if let Some(pairing) = value
+                .strip_prefix("var(--color-")
+                .and_then(|rest| rest.strip_suffix(')'))
+            {
+                // Skeleton's pairing, `{role}-{light}-{dark}`.
+                let [role, light, dark] = pairing.split('-').collect::<Vec<_>>()[..] else {
+                    panic!("--{name} is Skeleton's pairing of a role, not {pairing}");
+                };
+                tokens.push(CssToken {
+                    name,
+                    role: role_named(role),
+                    contrast: false,
+                    light: shade_numbered(light),
+                    dark: shade_numbered(dark),
+                });
+            } else if let Some(mix) = value
+                .strip_prefix("color-mix(in oklab, var(--")
+                .and_then(|rest| rest.strip_suffix("))"))
+            {
+                let (base, rest) = mix.split_once(") ").expect("the mix names its base");
+                let (percent, other) = rest
+                    .split_once("%, var(--")
+                    .expect("the mix gives the base's share and the other colour");
+                mixes.push(CssMix {
+                    name,
+                    base,
+                    percent: percent.parse().expect("a share is a whole percent"),
+                    other,
+                });
+            } else {
+                panic!("--{name} is light-dark, a pairing or a mix, not {value}");
+            }
+        }
+        (tokens, mixes)
+    }
+
+    fn token(theme: &Theme, name: &str) -> Hsla {
+        let Some((_, color)) = testing::tokens(theme)
+            .into_iter()
+            .find(|(token_name, _)| *token_name == name)
+        else {
+            panic!("the theme has a token named {name}")
+        };
+        color
+    }
+
+    #[test]
+    fn line_css_pairs_the_tokens_theme_new_pairs_in_light_and_in_dark() {
+        let (tokens, mixes) = line_css();
+        // The same tokens in both: line.css gives each a shade for light and for dark, and Theme has one field for both.
+        let declared: BTreeSet<&str> = tokens.iter().map(|token| token.name).collect();
+        let paired: BTreeSet<&str> = testing::tokens(&Theme::new(&Scheme::SASEON, Look::Light))
+            .into_iter()
+            .map(|(name, _)| name)
+            // The shadows and the veil are black and white with an alpha, the same in every scheme and look.
+            .filter(|name| !matches!(*name, "shadow" | "deep_shadow" | "veil" | "on_veil"))
+            .collect();
+        assert_eq!(declared, paired, "line.css and Theme have the same tokens");
+        let utilities: BTreeSet<&str> = LINE_CSS
+            .lines()
+            .filter_map(|line| {
+                let (name, value) = line.trim().strip_prefix("--color-")?.split_once(": ")?;
+                (value == format!("var(--{name});")).then_some(name)
+            })
+            .collect();
+        assert_eq!(utilities, declared, "Tailwind has a colour for every token");
+
+        for scheme in Scheme::ALL {
+            for (look, look_name) in LOOKS {
+                let theme = Theme::new(scheme, look);
+                for css in &tokens {
+                    let shade = match look {
+                        Look::Light => css.light,
+                        Look::Dark => css.dark,
+                    };
+                    let expected = if css.contrast {
+                        scheme.contrast(css.role, shade)
+                    } else {
+                        scheme.color(css.role, shade)
+                    };
+                    assert_eq!(
+                        token(&theme, css.name),
+                        expected,
+                        "{} {look_name}: --{} as line.css pairs it",
+                        scheme.name,
+                        css.name
+                    );
+                }
+                assert_eq!(mixes.len(), 2, "line.css mixes the two hover colours");
+                for mix in &mixes {
+                    let (base, other) = (token(&theme, mix.base), token(&theme, mix.other));
+                    let share = f32::from(100 - mix.percent) / 100.;
+                    assert_eq!(
+                        theme.hover(base),
+                        base.blend(other.opacity(share)),
+                        "{} {look_name}: --{} takes {}% of --{}",
+                        scheme.name,
+                        mix.name,
+                        100 - mix.percent,
+                        mix.other
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -839,62 +1006,114 @@ mod tests {
                 theme.onplate,
                 theme.onaccent,
             ]
-            .map(hex)
+            .map(testing::hex)
         };
         assert_eq!(
             tokens(Theme::new(&Scheme::SASEON, Look::Light)),
             [
-                0xd4d4d2, 0xf5f5f3, 0xebebe9, 0x0d0d0f, 0x65656b, 0xa1a1a1, 0xc7c7c5, 0xf16222,
-                0x0d0d0f, 0xf5f5f3, 0x1a0b06,
+                "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#65656b", "#a1a1a1", "#c7c7c5",
+                "#f16222", "#0d0d0f", "#f5f5f3", "#1a0b06",
             ]
         );
         assert_eq!(
             tokens(Theme::new(&Scheme::SASEON, Look::Dark)),
             [
-                0x0d0d0f, 0x1a1a1e, 0x26262a, 0xf5f5f3, 0xa1a1a1, 0x65656b, 0x26262a, 0xfd7f44,
-                0xf5f5f3, 0x0d0d0f, 0x1a0b06,
+                "#0d0d0f", "#1a1a1e", "#26262a", "#f5f5f3", "#a1a1a1", "#65656b", "#26262a",
+                "#fd7f44", "#f5f5f3", "#0d0d0f", "#1a0b06",
             ]
         );
     }
 
-    /// WCAG's contrast ratio of two colours.
-    fn contrast(one: Hsla, other: Hsla) -> f32 {
-        let luminance = |color: Hsla| {
-            let Rgba { r, g, b, .. } = color.to_rgb();
-            let linear = |channel: f32| {
-                if channel <= 0.040_45 {
-                    channel / 12.92
-                } else {
-                    ((channel + 0.055) / 1.055).powf(2.4)
-                }
-            };
-            0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-        };
-        let (one, other) = (luminance(one), luminance(other));
-        (one.max(other) + 0.05) / (one.min(other) + 0.05)
+    #[test]
+    fn every_scheme_and_look_keeps_its_colour_table() {
+        for scheme in Scheme::ALL {
+            insta::assert_snapshot!(
+                format!("palette_{}", scheme.name),
+                testing::palette_table(scheme)
+            );
+            for (look, look_name) in LOOKS {
+                insta::assert_snapshot!(
+                    format!("tokens_{}_{look_name}", scheme.name),
+                    testing::token_table(&Theme::new(scheme, look))
+                );
+            }
+        }
     }
 
+    const INK: &str = "ink on panel: text, the switch's line while on, the live ring";
+    const INK_HOVER: &str = "ink on panel2: a control under the pointer";
+    const INK_PAGE: &str = "ink on ground: the page";
+    const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off";
+    const ONPLATE: &str = "onplate on plate: tips and toasts";
+    const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on";
+    const HAIR: &str = "hair on panel: a switch's line and knob while off";
+    const ACCENT: &str = "accent on panel: the focus ring, the new ring";
+    const FAINT_RINGS: &str = "muted at 60% on panel: the offline and empty rings";
+
+    /// The pairs saseon's parts draw, in the colours the draft gives them.
+    fn pairs_drawn(theme: &Theme) -> [Pair; 9] {
+        let pair = |what, fore, back, need| Pair {
+            what,
+            fore,
+            back,
+            need,
+        };
+        [
+            pair(INK, theme.ink, theme.panel, Need::Text),
+            pair(INK_HOVER, theme.ink, theme.panel2, Need::Text),
+            pair(INK_PAGE, theme.ink, theme.ground, Need::Text),
+            pair(MUTED, theme.muted, theme.panel, Need::Text),
+            pair(ONPLATE, theme.onplate, theme.plate, Need::Text),
+            pair(ONACCENT, theme.onaccent, theme.accent, Need::Text),
+            pair(HAIR, theme.hair, theme.panel, Need::Graphic),
+            pair(ACCENT, theme.accent, theme.panel, Need::Graphic),
+            pair(
+                FAINT_RINGS,
+                theme.muted.opacity(FAINT_RING),
+                theme.panel,
+                Need::Graphic,
+            ),
+        ]
+    }
+
+    /// The pairs under what they need today, by scheme and look. The look is to change for them (#10); until it does,
+    /// a pair that falls under its need fails the test, and so does one of these once it passes.
+    const UNDER: [(&str, Look, &str); 10] = [
+        ("saseon", Look::Light, HAIR),
+        ("saseon", Look::Light, ACCENT),
+        ("saseon", Look::Light, FAINT_RINGS),
+        ("silseon", Look::Light, HAIR),
+        ("silseon", Look::Light, FAINT_RINGS),
+        ("silseon", Look::Dark, HAIR),
+        ("gwangseon", Look::Light, HAIR),
+        ("gwangseon", Look::Light, FAINT_RINGS),
+        ("gwangseon", Look::Dark, HAIR),
+        ("gwangseon", Look::Dark, FAINT_RINGS),
+    ];
+
     #[test]
-    fn text_reads_on_what_it_sits_on_in_every_scheme_and_look() {
+    fn every_pair_the_parts_draw_has_the_contrast_it_needs_or_is_known_not_to() {
         for scheme in Scheme::ALL {
-            for look in [Look::Light, Look::Dark] {
-                let theme = Theme::new(scheme, look);
-                let at = format!("{} {look:?}", scheme.name);
-                assert!(
-                    contrast(theme.ink, theme.panel) >= 7.,
-                    "{at}: ink on the panel"
+            for (look, look_name) in LOOKS {
+                let pairs = pairs_drawn(&Theme::new(scheme, look));
+                insta::assert_snapshot!(
+                    format!("contrast_{}_{look_name}", scheme.name),
+                    testing::contrast_table(&pairs)
                 );
-                assert!(
-                    contrast(theme.onplate, theme.plate) >= 7.,
-                    "{at}: text on the plate"
-                );
-                assert!(
-                    contrast(theme.muted, theme.panel) >= 4.5,
-                    "{at}: muted text on the panel"
-                );
-                assert!(
-                    contrast(theme.onaccent, theme.accent) >= 4.5,
-                    "{at}: text on the accent"
+                let under: BTreeSet<&str> = pairs
+                    .iter()
+                    .filter(|pair| !pair.passes())
+                    .map(|pair| pair.what)
+                    .collect();
+                let known: BTreeSet<&str> = UNDER
+                    .into_iter()
+                    .filter(|(name, known_look, _)| *name == scheme.name && *known_look == look)
+                    .map(|(_, _, what)| what)
+                    .collect();
+                assert_eq!(
+                    under, known,
+                    "{} {look_name}: the pairs under what they need",
+                    scheme.name
                 );
             }
         }

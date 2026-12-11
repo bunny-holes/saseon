@@ -342,3 +342,48 @@ mod tests {
         assert!(width <= px(30.), "{width:?} fits the 30px box");
     }
 }
+
+#[cfg(test)]
+mod scene_tests {
+    use gpui::{AppContext as _, Context, Render, Window, px, size};
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::testing::SceneTest;
+    use crate::theme::{Look, Scheme, Theme};
+
+    /// A micro line and a line spaced as a tip's, each in the colour it is drawn in.
+    struct Lines;
+
+    impl Render for Lines {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = Theme::new(&Scheme::SASEON, Look::Light);
+            div()
+                .absolute()
+                .left(px(10.))
+                .top(px(10.))
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(8.))
+                .child(micro("PORT").text_color(theme.muted))
+                .child(
+                    div()
+                        .font_family(MONO)
+                        .text_size(px(11.))
+                        .line_height(px(11.))
+                        .text_color(theme.ink)
+                        .child(spaced_line("Latency", 0.06)),
+                )
+        }
+    }
+
+    #[test]
+    fn spaced_lines_keep_their_scene() {
+        let mut scene = SceneTest::new(Assets);
+        insta::assert_snapshot!(
+            "scene_lines",
+            scene.draw(size(px(120.), px(60.)), |_, cx| cx.new(|_| Lines))
+        );
+    }
+}

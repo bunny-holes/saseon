@@ -111,9 +111,14 @@ fn switch(label: SharedString, checked: bool, dimmed: bool, theme: Theme) -> imp
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, Context, Element, Pixels, Render, TestAppContext, VisualTestContext};
+    use gpui::{
+        AppContext as _, Bounds, Context, Element, Pixels, Render, TestAppContext,
+        VisualTestContext, size,
+    };
 
     use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
     use crate::theme::{Look, Scheme};
 
     #[test]
@@ -145,21 +150,67 @@ mod tests {
 
     struct Probe {
         checked: bool,
+        disabled: bool,
     }
 
     impl Render for Probe {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .absolute()
-                .left(px(100.))
-                .top(px(100.))
-                .child(Toggle::new("Probe").checked(self.checked))
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                Toggle::new("Probe")
+                    .checked(self.checked)
+                    .disabled(self.disabled),
+            )
+        }
+    }
+
+    /// Each state by its name: whether it is on, and whether it is dimmed.
+    const STATES: [(&str, bool, bool); 4] = [
+        ("off", false, false),
+        ("on", true, false),
+        ("off_dimmed", false, true),
+        ("on_dimmed", true, true),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        for (name, checked, disabled) in STATES {
+            let (_probe, window) = cx.add_window_view(|_, _| Probe { checked, disabled });
+            let mut window: VisualTestContext = window.clone();
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(&mut window, &["toggle", "toggle-knob"])
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for (name, checked, disabled) in STATES {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(160.), px(130.)), |_, cx| {
+                    cx.new(|_| Probe { checked, disabled })
+                })
+            );
         }
     }
 
     fn drawn(cx: &mut TestAppContext, checked: bool) -> (Bounds<Pixels>, Bounds<Pixels>) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
-        let (_probe, window) = cx.add_window_view(|_, _| Probe { checked });
+        let (_probe, window) = cx.add_window_view(|_, _| Probe {
+            checked,
+            disabled: false,
+        });
         window.run_until_parked();
         let mut window: VisualTestContext = window.clone();
         (

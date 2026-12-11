@@ -26,6 +26,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`                                                         |
+| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
 `Toggle`, `OptionRow` and `AskDialog` are drawn but have no actions yet; those come with the first app that needs them.
 
@@ -69,13 +70,28 @@ starts on each platform, and what each needs, is on the homepage.
 `scripts/check.sh`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny, then the homepage's
 checks (svelte-check, and vite-plus's formatting and lint).
 
+A change of look is checked with the text the tests leave, kept with [insta](https://insta.rs) in `snapshots/` beside
+them, cheapest first: the colour table of every scheme and look and the contrast of every pair the parts draw; each
+View's accessibility tree and boxes in each state; and the scene of each state drawn with no GPU and no window, on any
+OS. `cargo insta review` (or `INSTA_UPDATE=always`) accepts a change. An app checks its own the same way with
+`saseon::testing`:
+
+```toml
+[dev-dependencies]
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.1", features = ["test-support"] }
+```
+
+Pictures are drawn only for the last comparison, a release or when asked: `scripts/compare.sh [ref] --attach` (macOS)
+draws the gallery headless on the base and on this checkout and attaches the ones that changed to the pull request.
+
 ## Homepage
 
 `site/` is the page at saseon.xiyo.dev: SvelteKit with Tailwind CSS and Skeleton, built with vite-plus and drawn with
 `web/`. It reads the colours, icons, fonts and the gallery's code from this repository when it is built, and sends no
 script. `scripts/site.sh` builds it into `target/site` with the draft from Burrow's `design/` (checked out at
 `../burrow`, or `BURROW_DESIGN`) and the gallery's web build; `scripts/site.sh deploy` also sends it to Cloudflare with
-wrangler. The pictures of the gallery are taken with the scripts `scripts/shots.sh` lists, which puts them on the page.
+wrangler. The pictures of the gallery are taken at a release with the scripts `scripts/shots.sh` lists, which puts them
+on the page.
 
 ## Licence
 

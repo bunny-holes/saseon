@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cargo fmt --all --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo nextest run --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo nextest run --workspace --locked
 cargo deny --locked check
 
 # The homepage: Svelte and TypeScript types, then formatting and lint.

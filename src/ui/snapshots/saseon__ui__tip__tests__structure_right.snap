@@ -1,0 +1,8 @@
+---
+source: src/ui/tip.rs
+expression: "structure_of(cx, RightProbe)"
+---
+Window
+
+host  100,100 48x48
+tip   156,113.5 47.5x21

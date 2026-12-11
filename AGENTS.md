@@ -9,10 +9,11 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   is: a `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface) of eleven OKLCH shades
   with their contrast colours, and light and dark are two pairings of one scheme, not two schemes. The built-in schemes
   are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app.
-- The look follows the Svelte draft in Burrow's `design/`. A change of look is compared side by side there
-  (`node scripts/ui-compare.mjs` in Burrow) before it is tagged.
+- The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
+  side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
 - GPUI is pinned exactly (`=0.3.0`), the same release as Burrow. Bump both together; never add `gpui-pre` or gpui-kit.
-- A View draws from plain values and callbacks, builder style, and has a test that renders each of its states.
+- A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
+  snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
   only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`.
@@ -21,19 +22,27 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   owner says so.
 - `web/` is the line language for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
   2026-12-11 with its owner's leave; the draft now uses it. Its schemes (`web/themes/`) are the `Scheme`s of
-  `src/theme.rs` in the same OKLCH numbers: a change of colour is made in both, and a test there fails when they differ. A change here changes the draft, so it is compared there too.
+  `src/theme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Theme::new` does: a change of colour is
+  made in both, and a test there fails when they differ. A change here changes the draft, so it is in the draft's last
+  comparison too.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
-  When the look changes, retake its pictures with the scripts `scripts/shots.sh` lists.
+  Its pictures on the homepage are retaken at a release, with the scripts `scripts/shots.sh` lists.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/` and the gallery at `/gallery/`.
 - A change is done when `scripts/check.sh` passes (the crate, the gallery and the site). It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
-  `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move. A change of look
-  carries pictures of before and after in its pull request (a video when it moves), and says what stayed the same and
-  how that was checked. They are uploaded to the pull request itself (`gh pr edit --attach`), never kept in the
-  repository or in a branch of it.
+  `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.
+- A change of look is checked with the text the tests leave, not with pictures of a window: the colour and contrast
+  tables, each View's accessibility tree and boxes, and the scene drawn with no GPU and no window (`saseon::testing`,
+  kept with insta in `snapshots/` beside the tests; accept a change with `cargo insta review` or `INSTA_UPDATE=always`).
+  Its pull request shows the diff of those snapshots and the contrast table, and says what stayed the same and how that
+  was checked. A pair under its contrast is a test failure, unless the test lists it with its issue.
+- Pictures of before and after (a video when it moves) are made only for the last comparison: a release pull request,
+  or when asked. `scripts/compare.sh [ref] --attach` draws the base and this checkout headless and attaches only the
+  pictures that changed to the pull request itself (`gh pr edit --attach`), never kept in the repository or in a branch
+  of it. The other platforms' pictures (iOS, Linux, Windows, the web) are taken at a release.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
   `Cargo.toml`, `web/package.json` and both READMEs. It reaches `main` through a pull request like any change; the tag
   `vX.Y.Z` is made on `main` once that is merged. Burrow follows `main`, in Cargo and in the draft's `package.json`, and

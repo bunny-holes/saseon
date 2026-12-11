@@ -1,0 +1,9 @@
+---
+source: src/ui/toggle.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &[\"toggle\", \"toggle-knob\"]))"
+---
+Window
+  Switch "Probe"  toggled=False
+
+toggle       100,100 42x22
+toggle-knob  105,105 12x12

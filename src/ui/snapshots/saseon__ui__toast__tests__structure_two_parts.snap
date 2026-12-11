@@ -1,0 +1,12 @@
+---
+source: src/ui/toast.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window,\n&[\"toast\", \"toast-icon\", \"toast-part-0\", \"toast-rule\", \"toast-part-1\"]))"
+---
+Window
+  Status "Port is now automatic."
+
+toast         100,100 175x50
+toast-icon    109,109 32x32
+toast-part-0  153,114.5 42x21
+toast-rule    207,117 1x16
+toast-part-1  220,114.5 34x21

@@ -16,6 +16,8 @@ pub mod assets;
 pub mod callback;
 pub mod draw;
 pub mod motion;
+#[cfg(any(test, feature = "test-support"))]
+pub mod testing;
 pub mod text;
 pub mod theme;
 pub mod ui;

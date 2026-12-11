@@ -132,10 +132,14 @@ fn rule(theme: Theme) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext};
+    use gpui::{
+        AppContext as _, Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext, size,
+    };
     use serde_json::Value;
 
     use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
     use crate::theme::{Look, Scheme};
 
     /// Draws the toast every time it is asked to, since a render consumes it.
@@ -165,6 +169,57 @@ mod tests {
 
     fn port_is_automatic() -> Toast {
         Toast::new(Icon::Port, "Port is now automatic.").part("24800")
+    }
+
+    fn port_is_automatic_on_auto() -> Toast {
+        port_is_automatic().part("Auto")
+    }
+
+    /// Makes the toast of one state.
+    type Make = fn() -> Toast;
+
+    /// Each state by its name: one part, or two split by a line.
+    const STATES: [(&str, Make); 2] = [
+        ("one_part", port_is_automatic),
+        ("two_parts", port_is_automatic_on_auto),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        for (name, make) in STATES {
+            let mut window = drawn(cx, make);
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(
+                        &mut window,
+                        &[
+                            "toast",
+                            "toast-icon",
+                            "toast-part-0",
+                            "toast-rule",
+                            "toast-part-1"
+                        ]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for (name, make) in STATES {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(320.), px(200.)), |_, cx| cx.new(|_| Probe { make }))
+            );
+        }
     }
 
     /// Where a part stands, from the toast's top left, as (x, y, width, height).

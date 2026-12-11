@@ -2,8 +2,8 @@
 //! called `OptionRow` here because `Option` is Rust's.
 
 use gpui::{
-    App, FontWeight, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px, svg,
+    App, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::assets::Icon;
@@ -60,6 +60,7 @@ impl RenderOnce for OptionRow {
         let theme = *cx.global::<Theme>();
         let icon_color = if self.checked { theme.ink } else { theme.muted };
         div()
+            .debug_selector(|| "option-row".to_owned())
             .flex()
             .items_center()
             .gap(px(12.))
@@ -67,6 +68,7 @@ impl RenderOnce for OptionRow {
             .when(self.disabled, |row| row.opacity(DISABLED_OPACITY))
             .child(
                 svg()
+                    .debug_selector(|| "option-icon".to_owned())
                     .path(self.icon.path())
                     .size(px(ICON))
                     .flex_none()
@@ -74,6 +76,7 @@ impl RenderOnce for OptionRow {
             )
             .child(
                 div()
+                    .debug_selector(|| "option-title".to_owned())
                     .flex_1()
                     .font_family(SANS)
                     .text_size(px(TITLE_SIZE))
@@ -87,5 +90,79 @@ impl RenderOnce for OptionRow {
                     .checked(self.checked)
                     .disabled(self.disabled),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
+    use crate::theme::{Look, Scheme};
+
+    struct Probe {
+        checked: bool,
+        disabled: bool,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(100.))
+                .top(px(100.))
+                .w(px(280.))
+                .child(
+                    OptionRow::new(Icon::Clipboard, "Share the clipboard")
+                        .checked(self.checked)
+                        .disabled(self.disabled),
+                )
+        }
+    }
+
+    /// Each state by its name: whether it is on, and whether it is dimmed.
+    const STATES: [(&str, bool, bool); 3] = [
+        ("off", false, false),
+        ("on", true, false),
+        ("dimmed", true, true),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        for (name, checked, disabled) in STATES {
+            let (_probe, window) = cx.add_window_view(|_, _| Probe { checked, disabled });
+            let mut window: VisualTestContext = window.clone();
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(
+                        &mut window,
+                        &["option-row", "option-icon", "option-title", "toggle"]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for (name, checked, disabled) in STATES {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(400.), px(140.)), |_, cx| {
+                    cx.new(|_| Probe { checked, disabled })
+                })
+            );
+        }
     }
 }

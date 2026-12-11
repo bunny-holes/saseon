@@ -1,0 +1,8 @@
+---
+source: src/ui/tip.rs
+expression: "structure_of(cx, Probe { host_width: 120. })"
+---
+Window
+
+host  100,100 120x19.5
+tip   125.5,125.5 69x21

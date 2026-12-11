@@ -7,6 +7,28 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `saseon::testing`, behind the new `test-support` feature, for an app's dev-dependencies: text a test can snapshot
+  instead of a picture. `hex`, `palette_table` and `token_table` write a scheme's and a theme's colours;
+  `contrast`, `Need`, `Pair` and `contrast_table` give WCAG's ratio of what is drawn on what, against 4.5:1 for text
+  and 3:1 for large text and for lines, rings and marks; `a11y_tree` writes what a screen reader is told, without the
+  ids and times that change from run to run; `boxes` writes where `debug_selector` boxes stand; `SceneTest` draws a
+  view with no GPU and no window, on any OS, and writes everything the frame drew, in order, with its colour and place.
+  Each format is written down in its doc, and a change to one will be marked as a break. (#9)
+- `scripts/compare.sh [ref] --attach`: the last comparison. It draws the gallery headless with Metal on the base and on
+  this checkout, in every scheme and look, and attaches only the pictures that changed to the pull request.
+
+### Changed
+
+- A change of look is checked with snapshots of that text, kept in the repository: each scheme's colour table, the
+  contrast of every pair the parts draw, and each View's accessibility tree, boxes and scene in each of its states.
+  The test against `web/` also checks that `line.css` pairs every token as `Theme::new` does, and its hover mixes as
+  `Theme::hover`. Pictures are made only for the last comparison; the homepage's pictures from the other platforms are
+  taken at a release.
+- The contrast test now covers the lines, rings and marks too, at 3:1. Some are under it today, a switch's line while
+  off among them; the test lists them (#10) and no colour changed.
+
 ## [0.3.1] - 2026-12-11
 
 ### Added
