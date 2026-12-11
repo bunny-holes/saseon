@@ -6,7 +6,7 @@
 
 <Section id="modules" title="모듈 / modules">
   <Panel class="px-6 py-5.5">
-    <dl class="grid grid-cols-[max-content_1fr] gap-x-7 gap-y-2.5 text-[15px] [&_dd]:text-muted [&_dd_code]:text-ink [&_dt_code]:font-medium [&_dt_code]:text-accent">
+    <dl class="grid grid-cols-[max-content_1fr] gap-x-7 gap-y-2.5 text-[15px] [&_dd]:text-muted [&_dd_code]:text-ink [&_dt_code]:font-medium [&_dt_code]:text-ink">
       <dt><code>theme</code></dt>
       <dd><code>Scheme</code>: Skeleton 체계의 색 구성 셋, <code>Theme</code>: 구성 하나를 밝음·어둠으로 짝지은 색 토큰, 글꼴 셋</dd>
       <dt><code>draw</code></dt>

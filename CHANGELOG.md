@@ -33,6 +33,14 @@ says so here with how to move.
   `var(--color-surface-500)`. The offline and empty rings keep 75% of their colour, not 60%, on the homepage too. And
   saseon's primary-500, the accent in light, is a little deeper: `oklch(0.66 0.19 41)`, `#ed5f1e` (it was 0.67,
   `#f16222`), in `src/theme.rs` and `web/themes/saseon.css`. No token was added and nothing an app calls changed.
+- Muted text stands 4.5:1 on the ground too, in every scheme and look (#13). saseon's surface-600, `muted` in light, is
+  a little deeper: `oklch(0.47 0.008 286)`, `#5a5a5f` (it was 0.51, `#65656b`), in `src/theme.rs` and
+  `web/themes/saseon.css`; its secondary and tertiary, which are its surface greys, change with it. The muted lines on
+  the grey stock, the homepage's and the draft's, were 3.89:1 in saseon light, and muted on a panel goes from 5.28 to
+  6.27.
+- The homepage writes its step numbers and module names in ink, not in the accent, which text cannot stand on at 4.5:1
+  in the light looks. A test of the crate reads the classes of `site/src` and keeps the contrast of every colour the
+  homepage writes text in, on what it stands on, in every scheme and look.
 
 ## [0.3.1] - 2026-12-11
 
