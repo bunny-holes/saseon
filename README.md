@@ -6,9 +6,10 @@ Ink on a quiet panel and one accent colour. 45-degree cut corners, hatching and 
 lines, and a few controls drawn with them. It was drawn first as a web draft for
 [Burrow](https://github.com/bunny-holes/burrow), which is its first user.
 
-**See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the web draft every part here is measured against, live. It
-shows the window, the controls and the symbol table (in Korean), and its buttons play the states. Its source is the
-`design/` folder of Burrow.
+**See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the line language on one page (principles, colour tokens,
+type, drawing, icons, modules). The web draft every part here is measured against is at
+[saseon.xiyo.dev/draft](https://saseon.xiyo.dev/draft/): Burrow's window with its controls, in Korean, with buttons that
+play its states. The draft's source is the `design/` folder of Burrow.
 
 ## What is in it
 
@@ -49,6 +50,12 @@ Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::T
 ## Check
 
 `scripts/check.sh`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny.
+
+## Homepage
+
+`site/` is the page at saseon.xiyo.dev. `scripts/site.sh` builds it into `target/site` with the fonts and icons from
+`assets/` and the draft from Burrow's `design/` (checked out at `../burrow`, or `BURROW_DESIGN`); `scripts/site.sh deploy`
+also sends it to Cloudflare with wrangler.
 
 ## Licence
 

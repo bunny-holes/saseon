@@ -1,4 +1,6 @@
 /target
+# wrangler's local cache: it names the Cloudflare account.
+.wrangler
 .DS_Store
 .vscode
 .idea

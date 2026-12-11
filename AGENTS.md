@@ -16,4 +16,6 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - No code for a later need: a part comes here when an app uses it.
 - MIT OR Apache-2.0; fonts OFL-1.1. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
+- `site/` is the homepage (saseon.xiyo.dev), drawn in the same tokens as `src/theme.rs`. A change of tokens, fonts or
+  icons is made on the page too. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/`.
 - A change is done when `scripts/check.sh` passes. A release is a tag `vX.Y.Z`; Burrow pins the tag.
