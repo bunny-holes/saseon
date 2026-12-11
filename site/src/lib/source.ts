@@ -60,6 +60,60 @@ export function linesStarting(source: string, starts: string[], path: string): s
   });
 }
 
+/** One step of a role's palette: its number (50 to 950) and its OKLCH colour as written. */
+export interface Shade {
+  shade: number;
+  oklch: string;
+}
+
+/** A role of Skeleton's colour system (primary, surface …) and its eleven shades. */
+export interface Ramp {
+  role: string;
+  shades: Shade[];
+}
+
+/** A token as a pair of palette colours: the one it takes in light and the one in dark (`surface-950`). */
+export interface Pairing {
+  name: string;
+  light: string;
+  dark: string;
+}
+
+/** The roles web/theme.css gives a palette, in the order they are written, each with its eleven shades. */
+export function ramps(themeCss: string): Ramp[] {
+  const found = new Map<string, Shade[]>();
+  for (const [, role, shade, oklch] of themeCss.matchAll(
+    /--color-([a-z]+)-(\d+): oklch\(([^)]+)\);/g,
+  )) {
+    found.set(role, [...(found.get(role) ?? []), { shade: Number(shade), oklch }]);
+  }
+  const all = [...found].map(([role, shades]) => ({ role, shades }));
+  const short = all.find(({ shades }) => shades.length !== 11);
+  if (all.length === 0 || short)
+    throw new Error(`web/theme.css: ${short?.role ?? "no role"} has no eleven shades`);
+  return all;
+}
+
+/**
+ * The tokens of web/line.css's :root as pairs of palette colours. A token derived by mixing (`--accent-hover`) is not a
+ * pair and is left out.
+ */
+export function pairings(lineCss: string): Pairing[] {
+  const root = between(lineCss, ":root {", "\n}", "web/line.css");
+  return [...root.matchAll(/^\s*--([\w-]+): (.+);$/gm)]
+    .filter(([, , value]) => !value.startsWith("color-mix("))
+    .map(([, name, value]) => {
+      const both = /^light-dark\(var\(--color-([\w-]+)\), var\(--color-([\w-]+)\)\)$/.exec(value);
+      if (both) return { name, light: both[1], dark: both[2] };
+      // Skeleton's own pairing, surface-950-50: the first shade in light, the second in dark.
+      const pair = /^var\(--color-([a-z]+)-(\d+)-(\d+)\)$/.exec(value);
+      if (pair) return { name, light: `${pair[1]}-${pair[2]}`, dark: `${pair[1]}-${pair[3]}` };
+      const one = /^var\(--color-([\w-]+)\)$/.exec(value);
+      if (one) return { name, light: one[1], dark: one[1] };
+      throw new Error(`web/line.css: --${name} is not a pair of palette colours`);
+    });
+}
+
 /** The `version` of the first `[package]` in a Cargo.toml. */
 export function crateVersion(cargoToml: string): string {
   const version = /^version = "([^"]+)"$/m.exec(cargoToml)?.[1];

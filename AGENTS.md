@@ -22,8 +22,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
   When the look changes, retake its pictures with the scripts `scripts/shots.sh` lists.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
-  drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the icons, the
-  fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
+  drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
+  `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/` and the gallery at `/gallery/`.
 - A change is done when `scripts/check.sh` passes (the crate, the gallery and the site). A release is a tag `vX.Y.Z`, the
   crate's version; Burrow pins the tag, in Cargo and in the draft's `package.json`.

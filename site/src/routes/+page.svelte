@@ -1,11 +1,11 @@
 <script lang="ts">
+  import Colour from "#lib/Colour.svelte";
   import Drawing from "#lib/Drawing.svelte";
   import Hero from "#lib/Hero.svelte";
   import Icons from "#lib/Icons.svelte";
   import Modules from "#lib/Modules.svelte";
   import Platforms from "#lib/Platforms.svelte";
   import Principles from "#lib/Principles.svelte";
-  import Tokens from "#lib/Tokens.svelte";
   import Type from "#lib/Type.svelte";
   import Use from "#lib/Use.svelte";
   import type { PageProps } from "./$types";
@@ -25,7 +25,7 @@
   <Hero version={data.version} />
   <Platforms />
   <Principles />
-  <Tokens palettes={data.palettes} />
+  <Colour ramps={data.ramps} pairings={data.pairings} palettes={data.palettes} />
   <Type />
   <Drawing />
   <Icons glyphs={data.glyphs} />

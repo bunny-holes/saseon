@@ -5,8 +5,18 @@ import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
 import assetsRs from "../../../src/assets.rs?raw";
 import themeRs from "../../../src/theme.rs?raw";
+import lineCss from "../../../web/line.css?raw";
+import themeCss from "../../../web/theme.css?raw";
 import pageCss from "./layout.css?raw";
-import { crateVersion, glyphs, linesStarting, palette, rustItem } from "#lib/source.ts";
+import {
+  crateVersion,
+  glyphs,
+  linesStarting,
+  pairings,
+  palette,
+  ramps,
+  rustItem,
+} from "#lib/source.ts";
 import type { PageServerLoad } from "./$types";
 
 const icons = import.meta.glob<string>("../../../assets/icons/*.svg", {
@@ -21,6 +31,8 @@ export const load: PageServerLoad = () => {
   return {
     version,
     palettes: { light: palette(themeRs, "light"), dark: palette(themeRs, "dark") },
+    ramps: ramps(themeCss),
+    pairings: pairings(lineCss),
     glyphs: glyphs(
       assetsRs,
       Object.fromEntries(Object.entries(icons).map(([path, svg]) => [path.split("/").pop(), svg])),
