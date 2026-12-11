@@ -7,6 +7,19 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `hold_look(look, window, cx)`: holds one look whatever the system's, or with `None` lets go so the theme follows the
+  window's look again, and draws every window again. For an app that lets its people choose light, dark or the
+  system's look while it runs. (#5)
+
+### Changed
+
+- `follow_look` keeps following the window while a look is held and keeps to the held look; its `hold` is the look
+  the app holds when the window opens. Before, a window opened with `None` went on following the system even after
+  another call held a look.
+- The homepage's light and dark step shows `hold_look`.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

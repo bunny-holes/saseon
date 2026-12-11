@@ -652,20 +652,46 @@ impl Theme {
     }
 }
 
+/// The look the app holds whatever the system's, set by `follow_look` and `hold_look`; `None` follows the system.
+struct Held(Option<Look>);
+
+impl Global for Held {}
+
+/// Sets `scheme`'s theme for the look held, or for the window's when none is.
+fn set_theme(scheme: &'static Scheme, window: &Window, cx: &mut App) {
+    let look = cx
+        .global::<Held>()
+        .0
+        .unwrap_or_else(|| window.appearance().into());
+    cx.set_global(Theme::new(scheme, look));
+}
+
 /// Sets `scheme`'s theme for the window's look now, and again each time the system's look changes, drawing the window
-/// again. `hold` keeps one look whatever the system's; with `None` the theme follows the system.
+/// again. `hold` is the look the app holds whatever the system's, `None` to follow the system; `hold_look` changes it
+/// later.
 pub fn follow_look(scheme: &'static Scheme, hold: Option<Look>, window: &mut Window, cx: &mut App) {
-    if let Some(look) = hold {
-        cx.set_global(Theme::new(scheme, look));
-        return;
-    }
-    cx.set_global(Theme::new(scheme, window.appearance().into()));
+    cx.set_global(Held(hold));
+    set_theme(scheme, window, cx);
     window
         .observe_window_appearance(move |window, cx| {
-            cx.set_global(Theme::new(scheme, window.appearance().into()));
+            set_theme(scheme, window, cx);
             window.refresh();
         })
         .detach();
+}
+
+/// Holds `look` whatever the system's, or with `None` lets go so the theme follows the window's look again, and draws
+/// every window again. It keeps the scheme `follow_look` set, for an app that lets its people choose light, dark or the
+/// system's look while it runs.
+///
+/// # Panics
+///
+/// Before `follow_look` has set a theme.
+pub fn hold_look(look: Option<Look>, window: &mut Window, cx: &mut App) {
+    let scheme = cx.global::<Theme>().scheme;
+    cx.set_global(Held(look));
+    set_theme(scheme, window, cx);
+    cx.refresh_windows();
 }
 
 /// The font of names and titles.
@@ -914,6 +940,33 @@ mod tests {
         assert_eq!(theme(window), Theme::new(&Scheme::SILSEON, Look::Light));
         window.update(|window, cx| follow_look(&Scheme::SILSEON, Some(Look::Dark), window, cx));
         assert_eq!(theme(window), Theme::new(&Scheme::SILSEON, Look::Dark));
+    }
+
+    #[gpui::test]
+    fn a_held_look_is_kept_until_it_is_let_go(cx: &mut gpui::TestAppContext) {
+        let window = cx.add_empty_window();
+        let theme =
+            |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.global::<Theme>());
+        // The test window's look is light.
+        window.update(|window, cx| follow_look(&Scheme::GWANGSEON, None, window, cx));
+        window.update(|window, cx| hold_look(Some(Look::Dark), window, cx));
+        assert_eq!(theme(window), Theme::new(&Scheme::GWANGSEON, Look::Dark));
+        window.update(|window, cx| hold_look(None, window, cx));
+        assert_eq!(theme(window), Theme::new(&Scheme::GWANGSEON, Look::Light));
+    }
+
+    #[gpui::test]
+    fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAppContext) {
+        let window = cx.add_empty_window();
+        let theme =
+            |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.global::<Theme>());
+        window.update(|window, cx| follow_look(&Scheme::SASEON, Some(Look::Dark), window, cx));
+        // What the observer does when the system's look changes: GPUI 0.3.0 keeps the change it can simulate to itself.
+        window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
+        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, Look::Dark));
+        window.update(|window, cx| hold_look(None, window, cx));
+        window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
+        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, Look::Light));
     }
 
     #[test]
