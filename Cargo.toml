@@ -1,6 +1,6 @@
 [package]
 name = "saseon"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.100"
 description = "A line language for GPUI: theme tokens, cut corners, hatching, letter-spaced text and the controls drawn with them."
