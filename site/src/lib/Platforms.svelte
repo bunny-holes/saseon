@@ -29,7 +29,7 @@
       caption="iOS 27.3 시뮬레이터 · Metal · 3배"
       width={1320}
       height={2868}
-      phone
+      device="phone"
       class="w-[min(220px,60%)] justify-self-center sm:col-span-2 lg:sticky lg:top-[max(24px,50vh-300px)] lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-auto lg:self-start lg:justify-self-stretch"
     />
     <Shot
@@ -37,6 +37,7 @@
       label="macOS"
       on="macOS"
       caption="Metal · Core Text · 2배, 창과 같은 렌더러로 창 없이"
+      device="mac"
       {...desktop}
       class="drift-0.5 lg:col-start-1 lg:row-start-1"
     />
@@ -45,6 +46,7 @@
       label="Windows"
       on="Windows"
       caption="Windows 11 · Direct3D 11 · DirectWrite · 100% 배율"
+      device="windows"
       width={960}
       height={870}
       class="drift-1.5 lg:col-start-3 lg:row-start-1"
@@ -54,6 +56,7 @@
       label="Linux"
       on="Linux"
       caption="Ubuntu 24.04 · X11 (Xvfb) · wgpu, Mesa 소프트웨어 드라이버 · 2배"
+      device="linux"
       {...desktop}
       class="drift-0.5 lg:col-start-1 lg:row-start-2"
     />
@@ -62,6 +65,8 @@
       label="Web"
       on="웹 브라우저"
       caption="Chrome · wasm · WebGL2 · 2배"
+      device="browser"
+      title="saseon.xiyo.dev/gallery/"
       {...desktop}
       live
       class="drift-1.5 lg:col-start-3 lg:row-start-2"
