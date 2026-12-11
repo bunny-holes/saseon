@@ -22,7 +22,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
 | `text`     | `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
-| `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot                       |
+| `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`                                                         |

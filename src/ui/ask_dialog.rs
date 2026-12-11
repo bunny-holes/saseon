@@ -6,7 +6,7 @@ use gpui::{
     point, prelude::FluentBuilder as _, px, svg,
 };
 
-use crate::a11y::disabled;
+use crate::a11y::{disabled, static_text};
 use crate::assets::Icon;
 use crate::draw::{Cut, plate};
 use crate::theme::{DISPLAY, SANS, Theme};
@@ -160,8 +160,9 @@ fn heading(title: SharedString) -> impl IntoElement {
         .child(title)
 }
 
+/// The detail under the title, read as the static text it is, as the draft's paragraph is.
 fn sentence(detail: SharedString, theme: Theme) -> impl IntoElement {
-    div()
+    let text = div()
         .debug_selector(|| "ask-detail".to_owned())
         .mt(px(DETAIL_TOP))
         .font_family(SANS)
@@ -169,7 +170,8 @@ fn sentence(detail: SharedString, theme: Theme) -> impl IntoElement {
         .text_size(px(DETAIL_SIZE))
         .line_height(px(DETAIL_LINE_HEIGHT))
         .text_color(theme.muted)
-        .child(detail)
+        .child(detail.clone());
+    static_text("ask-detail", detail, text)
 }
 
 /// The two answers: Cancel, which is the safe one, and the one that goes ahead. They are drawn only.
