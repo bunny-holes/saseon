@@ -16,6 +16,13 @@ says so here with how to move.
   ids and times that change from run to run; `boxes` writes where `debug_selector` boxes stand; `SceneTest` draws a
   view with no GPU and no window, on any OS, and writes everything the frame drew, in order, with its colour and place.
   Each format is written down in its doc, and a change to one will be marked as a break. (#9)
+- `a11y::static_text(id, text, element)`: reads a line to assistive technology as static text where it stands. GPUI
+  0.3.0 puts no plain text in the accessibility tree, and neither do `micro` and `spaced_line`, so a screen reader
+  skipped notices, hints and lines drawn with them. It is AccessKit's `Label` with `text` as its value, as GPUI's own
+  `Text` writes it, and takes no box of its own, so what it wraps stands and draws as it did. (#15)
+- `AskDialog` reads its detail as static text under its title, as the draft's paragraph is read. `Toast` and `Tip` are
+  read as before: the toast's status says its sentence, and the tip stays out of the tree, as in the draft, since its
+  host's name says it. The gallery reads its own lines.
 - `scripts/compare.sh [ref] --attach`: the last comparison. It draws the gallery headless with Metal on the base and on
   this checkout, in every scheme and look, and attaches only the pictures that changed to the pull request.
 

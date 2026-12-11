@@ -1,0 +1,10 @@
+---
+source: src/a11y.rs
+expression: "structure_of(cx, true)"
+---
+Window
+  Label  value="Nothing here yet."
+  Label  value=Port
+
+notice  100,100 164x26
+name    100,134 34.5x14

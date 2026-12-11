@@ -1,9 +1,10 @@
 //! The one view: a header, then a card for each part of the line language.
 
 use gpui::{
-    Context, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Render,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    Context, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
+    Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
+use saseon::a11y::static_text;
 use saseon::assets::Icon;
 use saseon::draw::{
     Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
@@ -110,7 +111,9 @@ fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
                         .px(px(14.))
                         .py(px(4.))
                         .child(plate(Cut::bottom_right(10.), Some(theme.accent), None))
-                        .child(
+                        .child(static_text(
+                            "name",
+                            "Saseon",
                             div()
                                 .font_family(DISPLAY)
                                 .font_weight(FontWeight::SEMIBOLD)
@@ -118,21 +121,29 @@ fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
                                 .line_height(px(34.))
                                 .text_color(theme.onaccent)
                                 .child("SASEON"),
-                        ),
+                        )),
                 )
-                .child(micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink)),
+                .child(static_text(
+                    "tagline",
+                    "A line language for GPUI",
+                    micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink),
+                )),
         )
         .child(
             div()
                 .flex()
                 .items_center()
                 .gap(px(10.))
-                .child(micro(platform).text_color(theme.ink))
+                .child(static_text(
+                    "platform",
+                    platform,
+                    micro(platform).text_color(theme.ink),
+                ))
                 .child(live_ring(20., theme.ink)),
         )
 }
 
-/// A box with its name over what it shows.
+/// A box with its name over what it shows, the name read as it is shown.
 fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
     div()
         .relative()
@@ -147,7 +158,11 @@ fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
             Some(theme.panel),
             Some(theme.hair),
         ))
-        .child(micro(title).text_color(theme.muted))
+        .child(static_text(
+            format!("card-{title}"),
+            title.to_owned(),
+            micro(title).text_color(theme.muted),
+        ))
         .child(body)
 }
 
@@ -185,7 +200,7 @@ fn swatch(name: &str, color: Hsla, theme: Theme) -> impl IntoElement {
                 .border_1()
                 .border_color(theme.hair),
         )
-        .child(micro(name).text_color(theme.muted))
+        .child(said_name("swatch", name, theme))
 }
 
 fn type_specimen(theme: Theme) -> impl IntoElement {
@@ -193,29 +208,39 @@ fn type_specimen(theme: Theme) -> impl IntoElement {
         .flex()
         .flex_col()
         .gap(px(10.))
-        .child(
+        .child(said(
+            "display",
+            "Chakra Petch",
             div()
                 .font_family(DISPLAY)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_size(px(30.))
-                .line_height(px(36.))
-                .child("Chakra Petch"),
-        )
-        .child(
-            div()
-                .text_size(px(16.))
-                .line_height(px(24.))
-                .child("Inter Tight sets what a window says."),
-        )
-        .child(
+                .line_height(px(36.)),
+        ))
+        .child(said(
+            "sans",
+            "Inter Tight sets what a window says.",
+            div().text_size(px(16.)).line_height(px(24.)),
+        ))
+        .child(said(
+            "mono",
+            "JetBrains Mono  0123456789  {}[]=>",
             div()
                 .font_family(MONO)
                 .text_size(px(13.))
                 .line_height(px(20.))
-                .text_color(theme.muted)
-                .child("JetBrains Mono  0123456789  {}[]=>"),
-        )
-        .child(micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted))
+                .text_color(theme.muted),
+        ))
+        .child(static_text(
+            "micro",
+            "Micro: small, spaced, mono",
+            micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted),
+        ))
+}
+
+/// `line` drawn in `style` and read as it is drawn.
+fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
+    static_text(id, line, style.child(line))
 }
 
 fn drawing(theme: Theme) -> impl IntoElement {
@@ -269,7 +294,17 @@ fn tile(name: &str, width: f32, art: impl IntoElement, theme: Theme) -> impl Int
         .flex_col()
         .gap(px(6.))
         .child(div().relative().w(px(width)).h(px(height)).child(art))
-        .child(micro(name).text_color(theme.muted))
+        .child(said_name("tile", name, theme))
+}
+
+/// A name in capitals under a swatch or a tile, as a micro line shows it, read as it is shown. `kind` keeps it apart
+/// from the same name of the other kind: the plate has a swatch and a tile.
+fn said_name(kind: &str, name: &str, theme: Theme) -> impl IntoElement {
+    static_text(
+        format!("{kind}-{name}"),
+        name.to_owned(),
+        micro(name).text_color(theme.muted),
+    )
 }
 
 fn rings(theme: Theme) -> impl IntoElement {
