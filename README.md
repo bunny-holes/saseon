@@ -6,6 +6,10 @@ Ink on a quiet panel and one accent colour. 45-degree cut corners, hatching and 
 lines, and a few controls drawn with them. It was drawn first as a web draft for
 [Burrow](https://github.com/bunny-holes/burrow), which is its first user.
 
+**See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the web draft every part here is measured against, live. It
+shows the window, the controls and the symbol table (in Korean), and its buttons play the states. Its source is the
+`design/` folder of Burrow.
+
 ## What is in it
 
 | Module     | What                                                                                                        |
