@@ -1,0 +1,13 @@
+---
+source: src/theme.rs
+expression: "testing::contrast_table(&pairs)"
+---
+ink on panel: text, the switch's line while on, the live ring                                  #111213    on #f5f5f7  17.24  text >= 4.5   ok
+ink on panel2: a control under the pointer                                                     #111213    on #eeeef1  16.24  text >= 4.5   ok
+ink on ground: the page                                                                        #111213    on #e7e7ec  15.29  text >= 4.5   ok
+muted on panel: details, micro lines, an option's icon while off                               #636671    on #f5f5f7   5.28  text >= 4.5   ok
+onplate on plate: tips and toasts                                                              #f5f5f7    on #111213  17.24  text >= 4.5   ok
+onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on  #111213    on #3b81f5   5.05  text >= 4.5   ok
+hair on panel: a switch's line and knob while off                                              #a8aab6    on #f5f5f7   2.12  graphic >= 3  LOW
+accent on panel: the focus ring, the new ring                                                  #3b81f5    on #f5f5f7   3.41  graphic >= 3  ok
+muted at 60% on panel: the offline and empty rings                                             #63667199  on #f5f5f7   2.43  graphic >= 3  LOW

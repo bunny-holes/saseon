@@ -1,0 +1,11 @@
+---
+source: src/ui/option_row.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window,\n&[\"option-row\", \"option-icon\", \"option-title\", \"toggle\"]))"
+---
+Window
+  Switch "Share the clipboard"  toggled=False
+
+option-row    100,100 280x22
+option-icon   100,101 20x20
+option-title  132,100.5 194x20.5
+toggle        338,100 42x22

@@ -1,0 +1,16 @@
+---
+source: src/ui/option_row.rs
+expression: "scene.draw(size(px(400.), px(140.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
+---
+window 400x140
+quad  #f5f5f3  338,100 42x22
+quad  #a1a1a1  338,100 42x1
+quad  #a1a1a1  338,101 1x20
+quad  #a1a1a1  379,101 1x20
+quad  #a1a1a1  343,105 12x1
+quad  #a1a1a1  343,106 1x10
+quad  #a1a1a1  354,106 1x10
+quad  #a1a1a1  343,116 12x1
+quad  #a1a1a1  338,121 42x1
+icon  #65656b  100,101 20x20
+text  #0d0d0f  132,110 171x10.5  glyphs 19

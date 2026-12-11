@@ -1,0 +1,16 @@
+---
+source: src/ui/ask_dialog.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window,\n&[\"ask\", \"ask-icon\", \"ask-title\", \"ask-detail\", \"ask-cancel\", \"ask-yes\"]))"
+---
+Window
+  Dialog "Change the port?"
+    Heading "Change the port?"  level=2
+    Button "Cancel"
+    Button "Change"
+
+ask         100,100 400x151
+ask-icon    121,121 48x48
+ask-title   185,123 294x25
+ask-detail  -
+ask-cancel  261,202 109x36
+ask-yes     378,202 109x36

@@ -31,7 +31,7 @@ pub fn run(app: Application) {
             theme::follow_look(scheme(), held_look(), window, cx);
             #[cfg(target_os = "ios")]
             follow_status_bar(cx);
-            cx.new(|_| Gallery)
+            cx.new(|_| Gallery::new())
         })
         .detach_and_log_err(cx);
         cx.activate(true);

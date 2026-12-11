@@ -22,11 +22,20 @@ gpui_platform_ios = "=0.3.0"
 # The entry the browser calls; the version GPUI's web platform uses.
 wasm-bindgen = "0.2"
 
-# The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses.
+[dev-dependencies]
+# The text the tests leave: the gallery's scene drawn with no GPU and no window, its accessibility tree, and the contrast
+# of what it draws itself.
+saseon = { path = "..", features = ["test-support"] }
+insta = "1"
+
+# The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses, and the last
+# comparison puts the base's and this checkout's side by side.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "test-support"] }
 gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
+# Reads and joins the pictures; the version GPUI uses.
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [lints]
 workspace = true

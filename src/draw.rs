@@ -514,6 +514,9 @@ impl RenderOnce for SweptRing {
     }
 }
 
+/// How much of its colour a faint ring keeps: the set-aside and the offline rings.
+pub(crate) const FAINT_RING: f32 = 0.6;
+
 /// The ring of something set aside: a small hollow circle, faint.
 pub fn empty_ring(size: f32, color: Hsla) -> impl IntoElement {
     ring_canvas(size, move |window, center, unit| {
@@ -522,7 +525,7 @@ pub fn empty_ring(size: f32, color: Hsla) -> impl IntoElement {
             center,
             3. * unit,
             ring_line(size),
-            color.opacity(0.6),
+            color.opacity(FAINT_RING),
         );
     })
 }
@@ -536,7 +539,7 @@ pub fn offline_ring(size: f32, color: Hsla) -> impl IntoElement {
             center,
             7.5 * unit,
             ring_line(size).dash_array(&dashes),
-            color.opacity(0.6),
+            color.opacity(FAINT_RING),
         );
     })
 }
@@ -552,11 +555,79 @@ pub fn live_ring(size: f32, color: Hsla) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext, Window, point, px, size,
+        AppContext as _, Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext,
+        Window, point, px, size,
     };
 
     use super::*;
+    use crate::assets::Assets;
+    use crate::testing::SceneTest;
     use crate::theme::{Look, Scheme, Theme};
+
+    /// Each piece of the line language once, in the colours the draft draws it with.
+    struct Pieces;
+
+    impl Render for Pieces {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = Theme::new(&Scheme::SASEON, Look::Light);
+            let at = |x: f32, y: f32, width: f32, height: f32| {
+                div()
+                    .absolute()
+                    .left(px(x))
+                    .top(px(y))
+                    .w(px(width))
+                    .h(px(height))
+            };
+            div()
+                .size_full()
+                .child(at(10., 10., 80., 40.).child(plate(
+                    Cut::bottom_right(9.),
+                    Some(theme.panel),
+                    Some(theme.ink),
+                )))
+                .child(at(100., 10., 80., 40.).child(edged_plate(
+                    Cut::top_right(12.),
+                    None,
+                    Some(Border::Dashed(theme.muted)),
+                )))
+                .child(at(190., 10., 60., 40.).child(hatch(
+                    Cut::bottom_right(14.),
+                    theme.hair,
+                    theme.panel,
+                )))
+                .child(
+                    at(10., 60., 60., 60.)
+                        .child(plate(Cut::default(), Some(theme.panel), Some(theme.hair)))
+                        .child(marks_inside_plate(
+                            &[Corner::TopLeft, Corner::BottomRight],
+                            theme.hair,
+                        )),
+                )
+                .child(
+                    at(90., 70., 40., 24.).child(focus_ring(Cut::bottom_right(6.), theme.accent)),
+                )
+                .child(
+                    at(150., 70., 120., 22.)
+                        .flex()
+                        .gap(px(8.))
+                        .child(NewRing::new(22., theme.accent))
+                        .child(live_ring(22., theme.ink))
+                        .child(offline_ring(22., theme.muted))
+                        .child(empty_ring(22., theme.muted)),
+                )
+        }
+    }
+
+    #[test]
+    fn every_piece_keeps_its_scene() {
+        let mut scene = SceneTest::new(Assets);
+        // The new ring stands whole instead of at some point of its sweep.
+        scene.app().update(|cx| cx.set_reduce_motion(true));
+        insta::assert_snapshot!(
+            "scene_pieces",
+            scene.draw(size(px(280.), px(130.)), |_, cx| cx.new(|_| Pieces))
+        );
+    }
 
     struct PlateWithMark;
 

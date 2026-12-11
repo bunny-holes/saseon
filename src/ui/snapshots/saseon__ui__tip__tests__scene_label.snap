@@ -1,0 +1,10 @@
+---
+source: src/ui/tip.rs
+expression: "scene.draw(size(px(120.), px(50.)), |_, cx| cx.new(|_| LabelProbe))"
+---
+window 120x50
+quad  #0d0d0f  20,20 100x21
+quad  #0d0d0f  20,20 100x1
+quad  #0d0d0f  20,21 1x19
+quad  #0d0d0f  20,40 100x1
+text  #f5f5f3  29,30 50x7.5  glyphs 7

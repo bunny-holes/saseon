@@ -42,7 +42,17 @@ const RING: f32 = 36.;
 const ICON: f32 = 20.;
 
 /// Every part of saseon, in the theme the window's look takes.
-pub(crate) struct Gallery;
+pub(crate) struct Gallery {
+    /// The platform the header names, in capitals.
+    platform: &'static str,
+}
+
+impl Gallery {
+    /// The gallery as the platform it was built for draws it.
+    pub(crate) const fn new() -> Self {
+        Self { platform: PLATFORM }
+    }
+}
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -65,7 +75,7 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right)
                     .pb(px(PADDING) + safe.bottom)
                     .pl(px(PADDING) + safe.left)
-                    .child(header(theme))
+                    .child(header(theme, self.platform))
                     .child(
                         div()
                             .flex()
@@ -82,7 +92,7 @@ impl Render for Gallery {
     }
 }
 
-fn header(theme: Theme) -> impl IntoElement {
+fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
     div()
         .flex()
         .flex_wrap()
@@ -117,7 +127,7 @@ fn header(theme: Theme) -> impl IntoElement {
                 .flex()
                 .items_center()
                 .gap(px(10.))
-                .child(micro(PLATFORM).text_color(theme.ink))
+                .child(micro(platform).text_color(theme.ink))
                 .child(live_ring(20., theme.accent)),
         )
 }
@@ -327,4 +337,115 @@ fn ask() -> impl IntoElement {
         detail: Some("It can be added again later.".into()),
         yes: "Remove".into(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{AppContext as _, TestAppContext, VisualTestContext, size};
+    use saseon::assets::{self, Assets};
+    use saseon::testing::{self, Need, Pair, SceneTest};
+    use saseon::theme::{Look, Scheme};
+
+    use super::*;
+    use crate::WINDOW;
+
+    const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
+
+    /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it.
+    const ON_MACOS: Gallery = Gallery { platform: "MACOS" };
+
+    #[test]
+    fn the_gallery_keeps_its_scene_in_each_look() {
+        let (width, height) = WINDOW;
+        for (look, name) in LOOKS {
+            let mut scene = SceneTest::new(Assets);
+            scene.app().update(|cx| {
+                assets::load_fonts(cx);
+                cx.set_global(Theme::new(&Scheme::SASEON, look));
+                // The new ring then stands whole instead of at some point of its sweep.
+                cx.set_reduce_motion(true);
+            });
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(width), px(height)), |_, cx| cx.new(|_| ON_MACOS))
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn the_gallery_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_gallery, window) = cx.add_window_view(|_, _| ON_MACOS);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        insta::assert_snapshot!("structure", testing::a11y_tree(&mut window));
+    }
+
+    const LINE: &str = "muted on ground: the header's micro line";
+    const RING: &str = "accent on ground: the header's live ring";
+    const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
+
+    /// The pairs the gallery draws itself, beside those of saseon's parts.
+    fn pairs_drawn(theme: &Theme) -> [Pair; 3] {
+        [
+            Pair {
+                what: LINE,
+                fore: theme.muted,
+                back: theme.ground,
+                need: Need::Text,
+            },
+            Pair {
+                what: RING,
+                fore: theme.accent,
+                back: theme.ground,
+                need: Need::Graphic,
+            },
+            Pair {
+                what: NAME,
+                fore: theme.onaccent,
+                back: theme.accent,
+                need: Need::LargeText,
+            },
+        ]
+    }
+
+    /// The pairs under what they need today, by scheme and look: the look is to change for them
+    /// (bunny-holes/saseon#10). A new one fails the test, and so does one of these once it passes.
+    const UNDER: [(&str, Look, &str); 3] = [
+        ("saseon", Look::Light, LINE),
+        ("saseon", Look::Light, RING),
+        ("gwangseon", Look::Light, RING),
+    ];
+
+    #[test]
+    fn what_the_gallery_draws_itself_has_the_contrast_it_needs_or_is_known_not_to() {
+        let mut table = String::new();
+        for scheme in Scheme::ALL {
+            for (look, look_name) in LOOKS {
+                let pairs = pairs_drawn(&Theme::new(scheme, look));
+                table.push_str(scheme.name());
+                table.push(' ');
+                table.push_str(look_name);
+                table.push('\n');
+                table.push_str(&testing::contrast_table(&pairs));
+                let under: Vec<&str> = pairs
+                    .iter()
+                    .filter(|pair| !pair.passes())
+                    .map(|pair| pair.what)
+                    .collect();
+                let known: Vec<&str> = UNDER
+                    .into_iter()
+                    .filter(|(name, known_look, _)| *name == scheme.name() && *known_look == look)
+                    .map(|(_, _, what)| what)
+                    .collect();
+                assert_eq!(
+                    under,
+                    known,
+                    "{} {look_name}: the pairs under what they need",
+                    scheme.name()
+                );
+            }
+        }
+        insta::assert_snapshot!("contrast", table);
+    }
 }

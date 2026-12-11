@@ -1,0 +1,10 @@
+---
+source: src/ui/toast.rs
+expression: "scene.draw(size(px(320.), px(200.)), |_, cx| cx.new(|_| Probe { make }))"
+---
+window 320x200
+shadow  #00000040  100,110 116x50  blur 24
+path    #0d0d0f    100,100 116x50  corners 100,100 216,100 216,141 207,150 100,150
+text    #f5f5f3    153,124 42x10   glyphs 5
+quad    #f16222    109,109 32x32
+icon    #1a0b06    116,116 18x18

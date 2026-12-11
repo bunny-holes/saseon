@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Puts the pictures in target/shots on the site as WebP. They are taken with:
+# Puts the pictures in target/shots on the site as WebP. They are taken at a release, for the homepage; a change of look
+# is checked with the text snapshots the tests leave, and the last comparison is scripts/compare.sh. They are taken with:
 #   macOS    cargo test -p saseon-gallery --lib -- --ignored macos_pictures
 #   iOS      scripts/gallery-ios.sh shots
 #   Linux    scripts/gallery-linux-shots.sh, on a Linux machine

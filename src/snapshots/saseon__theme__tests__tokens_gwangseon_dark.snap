@@ -1,0 +1,20 @@
+---
+source: src/theme.rs
+expression: "testing::token_table(&Theme::new(scheme, look))"
+---
+gwangseon dark
+ground       #0b0b0c
+panel        #161618
+panel2       #1f1f22
+ink          #f8f8f7
+muted        #919294
+hair         #545656
+faint        #1f1f22
+accent       #ffae34
+plate        #f8f8f7
+onplate      #0b0b0c
+onaccent     #0b0b0c
+shadow       #00000040
+deep_shadow  #00000059
+veil         #00000099
+on_veil      #ffffff

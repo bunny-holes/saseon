@@ -1,4 +1,7 @@
 /target
+# What insta writes while a snapshot waits to be accepted.
+*.snap.new
+*.pending-snap
 # wrangler's local cache: it names the Cloudflare account.
 .wrangler
 .DS_Store

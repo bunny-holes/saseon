@@ -1,0 +1,20 @@
+---
+source: src/theme.rs
+expression: "testing::token_table(&Theme::new(scheme, look))"
+---
+silseon dark
+ground       #111213
+panel        #1b1d21
+panel2       #2b2e36
+ink          #f5f5f7
+muted        #a8aab6
+hair         #636671
+faint        #2b2e36
+accent       #60a4f9
+plate        #f5f5f7
+onplate      #111213
+onaccent     #111213
+shadow       #00000040
+deep_shadow  #00000059
+veil         #00000099
+on_veil      #ffffff

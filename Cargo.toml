@@ -9,16 +9,29 @@ repository = "https://github.com/bunny-holes/saseon"
 keywords = ["gpui", "ui", "design-system", "theme"]
 categories = ["gui"]
 
+[features]
+# `saseon::testing`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes,
+# and the scene drawn with no GPU and no window, as text a test can snapshot.
+test-support = ["gpui/test-support", "dep:serde_json", "dep:image"]
+
 [dependencies]
 # GPUI from crates.io, pinned exactly: an app that uses saseon pins the same release.
 gpui = { version = "=0.3.0", default-features = false }
 # Reads accessibility properties GPUI's div has no method for; today only "disabled" (`a11y`). The version GPUI uses.
 accesskit = "0.24"
+# For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
+serde_json = { version = "1", optional = true }
+# For `testing`: the picture GPUI's headless renderer hands back, which the scene recorder leaves empty. The version GPUI
+# uses.
+image = { version = "0.25", default-features = false, optional = true }
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
-# Reads the accessibility tree GPUI dumps as JSON.
+# What `testing` needs, for the crate's own tests.
 serde_json = "1"
+image = { version = "0.25", default-features = false }
+# Keeps the text the tests leave as snapshots in `snapshots/` beside them.
+insta = "1"
 # Reads the name table of the compiled-in fonts. GPUI already brings it in through usvg.
 skrifa = { version = "0.44", default-features = false, features = ["std"] }
 
