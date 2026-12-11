@@ -514,8 +514,9 @@ impl RenderOnce for SweptRing {
     }
 }
 
-/// How much of its colour a faint ring keeps: the set-aside and the offline rings.
-pub(crate) const FAINT_RING: f32 = 0.6;
+/// How much of its colour a faint ring keeps: the set-aside and the offline rings. Drawn in `muted`, they keep 3:1 on
+/// the panel.
+pub(crate) const FAINT_RING: f32 = 0.75;
 
 /// The ring of something set aside: a small hollow circle, faint.
 pub fn empty_ring(size: f32, color: Hsla) -> impl IntoElement {

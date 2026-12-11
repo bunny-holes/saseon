@@ -27,8 +27,8 @@
 {#snippet marked()}<div class="{shape} border border-hair cut-tr-14"><Marks /></div>{/snippet}
 {#snippet focus()}<span class="cmd cmd-line outline-[1.5px] outline-offset-3 outline-accent outline-solid">Focus</span>{/snippet}
 {#snippet live()}<circle cx="12" cy="12" r="8" /><circle class="fill-ink stroke-none" cx="12" cy="12" r="2.5" />{/snippet}
-{#snippet offline()}<circle class="opacity-60 [stroke-dasharray:2.5_2.5]" cx="12" cy="12" r="7.5" />{/snippet}
-{#snippet empty()}<circle class="opacity-60" cx="12" cy="12" r="3" />{/snippet}
+{#snippet offline()}<circle class="opacity-75 [stroke-dasharray:2.5_2.5]" cx="12" cy="12" r="7.5" />{/snippet}
+{#snippet empty()}<circle class="opacity-75" cx="12" cy="12" r="3" />{/snippet}
 {#snippet found()}
   <circle class="origin-center animate-sweep stroke-accent [transform-box:fill-box]" cx="12" cy="12" r="10" />
   <circle class="stroke-accent" cx="12" cy="12" r="4.5" />

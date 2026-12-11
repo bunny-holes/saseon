@@ -3,7 +3,7 @@ source: src/ui/option_row.rs
 expression: "scene.draw(size(px(400.), px(140.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
 ---
 window 400x140
-quad  #f1622238  338,100 42x22
+quad  #ed5f1e38  338,100 42x22
 quad  #0d0d0f38  338,100 42x1
 quad  #0d0d0f38  338,101 1x20
 quad  #0d0d0f38  379,101 1x20

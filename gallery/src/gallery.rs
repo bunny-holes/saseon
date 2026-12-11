@@ -120,7 +120,7 @@ fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
                                 .child("SASEON"),
                         ),
                 )
-                .child(micro("A LINE LANGUAGE FOR GPUI").text_color(theme.muted)),
+                .child(micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink)),
         )
         .child(
             div()
@@ -128,7 +128,7 @@ fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
                 .items_center()
                 .gap(px(10.))
                 .child(micro(platform).text_color(theme.ink))
-                .child(live_ring(20., theme.accent)),
+                .child(live_ring(20., theme.ink)),
         )
 }
 
@@ -381,8 +381,8 @@ mod tests {
         insta::assert_snapshot!("structure", testing::a11y_tree(&mut window));
     }
 
-    const LINE: &str = "muted on ground: the header's micro line";
-    const RING: &str = "accent on ground: the header's live ring";
+    const LINE: &str = "ink on ground: the header's micro line";
+    const RING: &str = "ink on ground: the header's live ring";
     const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
@@ -390,13 +390,13 @@ mod tests {
         [
             Pair {
                 what: LINE,
-                fore: theme.muted,
+                fore: theme.ink,
                 back: theme.ground,
                 need: Need::Text,
             },
             Pair {
                 what: RING,
-                fore: theme.accent,
+                fore: theme.ink,
                 back: theme.ground,
                 need: Need::Graphic,
             },
@@ -409,13 +409,9 @@ mod tests {
         ]
     }
 
-    /// The pairs under what they need today, by scheme and look: the look is to change for them
-    /// (bunny-holes/saseon#10). A new one fails the test, and so does one of these once it passes.
-    const UNDER: [(&str, Look, &str); 3] = [
-        ("saseon", Look::Light, LINE),
-        ("saseon", Look::Light, RING),
-        ("gwangseon", Look::Light, RING),
-    ];
+    /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none since
+    /// bunny-holes/saseon#10. A new one fails the test, and so does one of these once it passes.
+    const UNDER: [(&str, Look, &str); 0] = [];
 
     #[test]
     fn what_the_gallery_draws_itself_has_the_contrast_it_needs_or_is_known_not_to() {

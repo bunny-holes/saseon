@@ -25,7 +25,8 @@
   --onplate: var(--color-surface-50-950);
   --ink: var(--color-surface-950-50);
   --muted: var(--color-surface-600-400);
-  --hair: var(--color-surface-400-600);
+  /* Surface 500 in both looks, so a line that says something, a switch's while off, stands 3:1 off the panel. */
+  --hair: var(--color-surface-500);
   --faint: light-dark(var(--color-surface-300), var(--color-surface-800));
   --accent: light-dark(var(--color-primary-500), var(--color-primary-400));
   /* Hover on a filled control is a clear step, not a hint: colour moves toward the ink (darker in light, lighter in

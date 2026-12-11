@@ -230,7 +230,7 @@ const ORANGE: Palette = Palette {
         oklch(0.87, 0.09, 46.),
         oklch(0.8, 0.13, 45.),
         oklch(0.73, 0.17, 44.),
-        oklch(0.67, 0.19, 41.),
+        oklch(0.66, 0.19, 41.),
         oklch(0.6, 0.18, 39.),
         oklch(0.52, 0.16, 37.),
         oklch(0.44, 0.13, 36.),
@@ -561,7 +561,8 @@ pub struct Theme {
     pub ink: Hsla,
     /// The draft's `--muted` (surface 600 in light, 400 in dark): icons and the text that matters less.
     pub muted: Hsla,
-    /// A thin line that divides or edges a box.
+    /// A thin line that divides or edges a box, and a control's line while it is off: surface 500 in both looks, so it
+    /// stands 3:1 off the panel in every scheme.
     pub hair: Hsla,
     /// The draft's `--faint`: the line of a box that only says something, quieter than `hair`.
     pub faint: Hsla,
@@ -617,7 +618,7 @@ impl Theme {
             panel2: surface(Shade::S100, Shade::S800),
             ink: surface(Shade::S950, Shade::S50),
             muted: surface(Shade::S600, Shade::S400),
-            hair: surface(Shade::S400, Shade::S600),
+            hair: surface(Shade::S500, Shade::S500),
             faint: surface(Shade::S300, Shade::S800),
             accent: primary(Shade::S500, Shade::S400),
             plate: surface(Shade::S950, Shade::S50),
@@ -888,9 +889,14 @@ mod tests {
                 .strip_prefix("var(--color-")
                 .and_then(|rest| rest.strip_suffix(')'))
             {
-                // Skeleton's pairing, `{role}-{light}-{dark}`.
-                let [role, light, dark] = pairing.split('-').collect::<Vec<_>>()[..] else {
-                    panic!("--{name} is Skeleton's pairing of a role, not {pairing}");
+                // Skeleton's pairing, `{role}-{light}-{dark}`, or one shade in both looks, `{role}-{shade}`: Skeleton
+                // pairs 500 with no other.
+                let (role, light, dark) = match pairing.split('-').collect::<Vec<_>>()[..] {
+                    [role, light, dark] => (role, light, dark),
+                    [role, shade] => (role, shade, shade),
+                    _ => panic!(
+                        "--{name} is Skeleton's pairing of a role or one of its shades, not {pairing}"
+                    ),
                 };
                 tokens.push(CssToken {
                     name,
@@ -1011,14 +1017,14 @@ mod tests {
         assert_eq!(
             tokens(Theme::new(&Scheme::SASEON, Look::Light)),
             [
-                "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#65656b", "#a1a1a1", "#c7c7c5",
-                "#f16222", "#0d0d0f", "#f5f5f3", "#1a0b06",
+                "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#65656b", "#88888e", "#c7c7c5",
+                "#ed5f1e", "#0d0d0f", "#f5f5f3", "#1a0b06",
             ]
         );
         assert_eq!(
             tokens(Theme::new(&Scheme::SASEON, Look::Dark)),
             [
-                "#0d0d0f", "#1a1a1e", "#26262a", "#f5f5f3", "#a1a1a1", "#65656b", "#26262a",
+                "#0d0d0f", "#1a1a1e", "#26262a", "#f5f5f3", "#a1a1a1", "#88888e", "#26262a",
                 "#fd7f44", "#f5f5f3", "#0d0d0f", "#1a0b06",
             ]
         );
@@ -1048,7 +1054,7 @@ mod tests {
     const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on";
     const HAIR: &str = "hair on panel: a switch's line and knob while off";
     const ACCENT: &str = "accent on panel: the focus ring, the new ring";
-    const FAINT_RINGS: &str = "muted at 60% on panel: the offline and empty rings";
+    const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
     fn pairs_drawn(theme: &Theme) -> [Pair; 9] {
@@ -1076,20 +1082,9 @@ mod tests {
         ]
     }
 
-    /// The pairs under what they need today, by scheme and look. The look is to change for them (#10); until it does,
-    /// a pair that falls under its need fails the test, and so does one of these once it passes.
-    const UNDER: [(&str, Look, &str); 10] = [
-        ("saseon", Look::Light, HAIR),
-        ("saseon", Look::Light, ACCENT),
-        ("saseon", Look::Light, FAINT_RINGS),
-        ("silseon", Look::Light, HAIR),
-        ("silseon", Look::Light, FAINT_RINGS),
-        ("silseon", Look::Dark, HAIR),
-        ("gwangseon", Look::Light, HAIR),
-        ("gwangseon", Look::Light, FAINT_RINGS),
-        ("gwangseon", Look::Dark, HAIR),
-        ("gwangseon", Look::Dark, FAINT_RINGS),
-    ];
+    /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none since #10.
+    /// A pair that falls under its need fails the test, and so does one of these once it passes.
+    const UNDER: [(&str, Look, &str); 0] = [];
 
     #[test]
     fn every_pair_the_parts_draw_has_the_contrast_it_needs_or_is_known_not_to() {

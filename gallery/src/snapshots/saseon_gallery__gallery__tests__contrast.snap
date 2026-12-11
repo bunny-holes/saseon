@@ -3,26 +3,26 @@ source: gallery/src/gallery.rs
 expression: table
 ---
 saseon light
-muted on ground: the header's micro line                   #65656b  on #d4d4d2   3.89  text >= 4.5      LOW
-accent on ground: the header's live ring                   #f16222  on #d4d4d2   2.18  graphic >= 3     LOW
-onaccent on accent: the name in the header, 26px semibold  #1a0b06  on #f16222   5.95  large text >= 3  ok
+ink on ground: the header's micro line                     #0d0d0f  on #d4d4d2  13.11  text >= 4.5      ok
+ink on ground: the header's live ring                      #0d0d0f  on #d4d4d2  13.11  graphic >= 3     ok
+onaccent on accent: the name in the header, 26px semibold  #1a0b06  on #ed5f1e   5.72  large text >= 3  ok
 saseon dark
-muted on ground: the header's micro line                   #a1a1a1  on #0d0d0f   7.54  text >= 4.5      ok
-accent on ground: the header's live ring                   #fd7f44  on #0d0d0f   7.64  graphic >= 3     ok
+ink on ground: the header's micro line                     #f5f5f3  on #0d0d0f  17.81  text >= 4.5      ok
+ink on ground: the header's live ring                      #f5f5f3  on #0d0d0f  17.81  graphic >= 3     ok
 onaccent on accent: the name in the header, 26px semibold  #1a0b06  on #fd7f44   7.56  large text >= 3  ok
 silseon light
-muted on ground: the header's micro line                   #636671  on #e7e7ec   4.68  text >= 4.5      ok
-accent on ground: the header's live ring                   #3b81f5  on #e7e7ec   3.03  graphic >= 3     ok
+ink on ground: the header's micro line                     #111213  on #e7e7ec  15.29  text >= 4.5      ok
+ink on ground: the header's live ring                      #111213  on #e7e7ec  15.29  graphic >= 3     ok
 onaccent on accent: the name in the header, 26px semibold  #111213  on #3b81f5   5.05  large text >= 3  ok
 silseon dark
-muted on ground: the header's micro line                   #a8aab6  on #111213   8.14  text >= 4.5      ok
-accent on ground: the header's live ring                   #60a4f9  on #111213   7.29  graphic >= 3     ok
+ink on ground: the header's micro line                     #f5f5f7  on #111213  17.24  text >= 4.5      ok
+ink on ground: the header's live ring                      #f5f5f7  on #111213  17.24  graphic >= 3     ok
 onaccent on accent: the name in the header, 26px semibold  #111213  on #60a4f9   7.29  large text >= 3  ok
 gwangseon light
-muted on ground: the header's micro line                   #545656  on #e0e2db   5.70  text >= 4.5      ok
-accent on ground: the header's live ring                   #c68102  on #e0e2db   2.45  graphic >= 3     LOW
+ink on ground: the header's micro line                     #0b0b0c  on #e0e2db  15.09  text >= 4.5      ok
+ink on ground: the header's live ring                      #0b0b0c  on #e0e2db  15.09  graphic >= 3     ok
 onaccent on accent: the name in the header, 26px semibold  #0b0b0c  on #c68102   6.16  large text >= 3  ok
 gwangseon dark
-muted on ground: the header's micro line                   #919294  on #0b0b0c   6.33  text >= 4.5      ok
-accent on ground: the header's live ring                   #ffae34  on #0b0b0c  10.62  graphic >= 3     ok
+ink on ground: the header's micro line                     #f8f8f7  on #0b0b0c  18.58  text >= 4.5      ok
+ink on ground: the header's live ring                      #f8f8f7  on #0b0b0c  18.58  graphic >= 3     ok
 onaccent on accent: the name in the header, 26px semibold  #0b0b0c  on #ffae34  10.62  large text >= 3  ok
