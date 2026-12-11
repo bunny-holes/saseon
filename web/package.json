@@ -1,6 +1,6 @@
 {
   "name": "saseon",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "saseon's line language for the web: Skeleton colour schemes and Tailwind v4 utilities, the same tokens as the GPUI crate.",
   "license": "MIT OR Apache-2.0",
   "repository": {

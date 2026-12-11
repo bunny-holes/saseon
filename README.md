@@ -18,7 +18,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 | Module     | What                                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark; `follow_look`; the three font families |
+| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark; `follow_look` and `hold_look`; the three font families |
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
 | `text`     | `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
@@ -43,7 +43,7 @@ saseon pins GPUI exactly. An app that uses it pins the same release.
 ```toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.0" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.1" }
 ```
 
 ```rust

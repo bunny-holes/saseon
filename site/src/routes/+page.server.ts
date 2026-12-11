@@ -48,7 +48,9 @@ export const load: PageServerLoad = () => {
       run: [lib("fn run("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
+        rustItem(themeRs, "fn set_theme(", "src/theme.rs"),
         rustItem(themeRs, "fn follow_look(", "src/theme.rs"),
+        rustItem(themeRs, "fn hold_look(", "src/theme.rs"),
         lib("fn held_look("),
         lib("fn scheme("),
         lib("fn scheme_named("),

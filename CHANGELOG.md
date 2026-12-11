@@ -7,6 +7,21 @@ says so here with how to move.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
+### Added
+
+- `hold_look(look, window, cx)`: holds one look whatever the system's, or with `None` lets go so the theme follows the
+  window's look again, and draws every window again. For an app that lets its people choose light, dark or the
+  system's look while it runs. (#5)
+
+### Changed
+
+- `follow_look` keeps following the window while a look is held and keeps to the held look; its `hold` is the look
+  the app holds when the window opens. Before, a window opened with `None` went on following the system even after
+  another call held a look.
+- The homepage's light and dark step shows `hold_look`.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
@@ -84,7 +99,8 @@ says so here with how to move.
   - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
 - GPUI from crates.io, pinned exactly at `=0.3.0`.
 
-[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/bunny-holes/saseon/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/bunny-holes/saseon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/bunny-holes/saseon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bunny-holes/saseon/releases/tag/v0.1.0
