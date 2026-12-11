@@ -8,7 +8,7 @@
   <Panel class="px-6 py-5.5">
     <dl class="grid grid-cols-[max-content_1fr] gap-x-7 gap-y-2.5 text-[15px] [&_dd]:text-muted [&_dd_code]:text-ink [&_dt_code]:font-medium [&_dt_code]:text-accent">
       <dt><code>theme</code></dt>
-      <dd><code>Theme</code>: 밝음·어둠의 색 토큰, 글꼴 셋</dd>
+      <dd><code>Scheme</code>: Skeleton 체계의 색 구성 셋, <code>Theme</code>: 구성 하나를 밝음·어둠으로 짝지은 색 토큰, 글꼴 셋</dd>
       <dt><code>draw</code></dt>
       <dd>깎은 판, 점선 테두리, 빗금, 십자 표식, 포커스 링, 고리</dd>
       <dt><code>text</code></dt>
@@ -24,7 +24,7 @@
       <dt><code>ui</code></dt>
       <dd><code>Toggle</code>, <code>OptionRow</code>, <code>Tip</code>, <code>Toast</code>, <code>AskDialog</code></dd>
       <dt><code>web/</code></dt>
-      <dd>같은 선 언어의 웹 판: Skeleton 팔레트 <code>theme.css</code>, 토큰과 유틸리티 <code>line.css</code></dd>
+      <dd>같은 선 언어의 웹 판: Skeleton 테마 <code>theme.css</code>와 <code>themes/</code>, 토큰과 유틸리티 <code>line.css</code></dd>
     </dl>
   </Panel>
   <Note>

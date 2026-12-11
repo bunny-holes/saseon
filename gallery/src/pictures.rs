@@ -5,13 +5,14 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
-use gpui::{AppContext as _, HeadlessAppContext, WindowAppearance, px, size};
+use gpui::{AppContext as _, HeadlessAppContext, px, size};
 use saseon::assets::{self, Assets};
+use saseon::theme::{Look, Theme};
 
 use crate::gallery::Gallery;
-use crate::{WINDOW, theme_for};
+use crate::{WINDOW, scheme};
 
-fn picture(appearance: WindowAppearance, path: &Path) {
+fn picture(look: Look, path: &Path) {
     let mut cx = HeadlessAppContext::with_platform(
         Arc::new(gpui_platform_apple::AppleTextSystem::new()),
         Arc::new(Assets),
@@ -19,7 +20,7 @@ fn picture(appearance: WindowAppearance, path: &Path) {
     );
     cx.update(|cx| {
         assets::load_fonts(cx);
-        cx.set_global(theme_for(appearance));
+        cx.set_global(Theme::new(scheme(), look));
         // The new ring then stands whole instead of at some point of its sweep.
         cx.set_reduce_motion(true);
     });
@@ -44,10 +45,7 @@ fn picture(appearance: WindowAppearance, path: &Path) {
 fn macos_pictures() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
     fs::create_dir_all(&folder).expect("the target folder is ours to write");
-    for (appearance, name) in [
-        (WindowAppearance::Light, "light"),
-        (WindowAppearance::Dark, "dark"),
-    ] {
-        picture(appearance, &folder.join(format!("macos-{name}.png")));
+    for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+        picture(look, &folder.join(format!("macos-{name}.png")));
     }
 }

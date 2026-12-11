@@ -1,27 +1,10 @@
 // Reads what the page shows out of the repository's own files when the page is built, so the page cannot drift from
 // them: a name it looks for and does not find stops the build.
 
-/** One colour of a theme. */
-export interface Token {
-  name: string;
-  hex: string;
-}
-
 /** One icon: its name in `Icon` and its drawing, in the colour of the text around it. */
 export interface Glyph {
   name: string;
   svg: string;
-}
-
-/** The `rgb(0x…)` colours of `Theme::light()` or `Theme::dark()` in src/theme.rs, in the order they are written. */
-export function palette(themeRs: string, look: "light" | "dark"): Token[] {
-  const body = between(themeRs, `pub fn ${look}() -> Self {`, "\n    }\n", "src/theme.rs");
-  const tokens = [...body.matchAll(/(\w+): rgb\(0x([0-9a-f]{6})\)/g)].map(([, name, hex]) => ({
-    name,
-    hex: `#${hex}`,
-  }));
-  if (tokens.length === 0) throw new Error(`src/theme.rs: Theme::${look}() has no rgb colours`);
-  return tokens;
 }
 
 /** Every icon in the order of `Icon::ALL` (src/assets.rs). `files` holds the SVGs of assets/icons by file name. */
@@ -66,10 +49,20 @@ export interface Shade {
   oklch: string;
 }
 
-/** A role of Skeleton's colour system (primary, surface …) and its eleven shades. */
+/**
+ * A role of Skeleton's colour system (primary, surface …) and its eleven shades. A role that takes another's shades
+ * (secondary as the surface greys) names it in `same`.
+ */
 export interface Ramp {
   role: string;
   shades: Shade[];
+  same?: string;
+}
+
+/** A colour scheme, Skeleton's theme: its name, which is its `data-theme`, and its seven roles. */
+export interface Scheme {
+  name: string;
+  ramps: Ramp[];
 }
 
 /** A token as a pair of palette colours: the one it takes in light and the one in dark (`surface-950`). */
@@ -79,27 +72,90 @@ export interface Pairing {
   dark: string;
 }
 
-/** The roles web/theme.css gives a palette, in the order they are written, each with its eleven shades. */
-export function ramps(themeCss: string): Ramp[] {
+/**
+ * The schemes of web/themes in the order src/theme.rs gives them, each read from its file (`files` holds them by file
+ * name). A scheme with no file, or a file with no scheme, stops the build.
+ */
+export function schemes(themeRs: string, files: Record<string, string>): Scheme[] {
+  const names = [...themeRs.matchAll(/^        name: "(\w+)",$/gm)].map(([, name]) => name);
+  if (names.length === 0) throw new Error("src/theme.rs: no Scheme has a name");
+  const stray = Object.keys(files).find((file) => !names.includes(file.replace(/\.css$/, "")));
+  if (stray) throw new Error(`web/themes/${stray}: src/theme.rs has no Scheme of that name`);
+  return names.map((name) => {
+    const path = `web/themes/${name}.css`;
+    const css = files[`${name}.css`];
+    if (!css)
+      throw new Error(`${path}: src/theme.rs has Scheme ${name} and there is no file for it`);
+    if (!css.includes(`[data-theme="${name}"]`))
+      throw new Error(`${path}: not taken with data-theme="${name}"`);
+    return { name, ramps: ramps(css, path) };
+  });
+}
+
+/** The roles a scheme's file gives a palette, in the order they are written, each with its eleven shades. */
+function ramps(css: string, path: string): Ramp[] {
   const found = new Map<string, Shade[]>();
-  for (const [, role, shade, oklch] of themeCss.matchAll(
-    /--color-([a-z]+)-(\d+): oklch\(([^)]+)\);/g,
-  )) {
-    found.set(role, [...(found.get(role) ?? []), { shade: Number(shade), oklch }]);
+  const same = new Map<string, string>();
+  for (const [, role, shade, value] of css.matchAll(/--color-([a-z]+)-(\d+): (.+);/g)) {
+    const oklch = /^oklch\(([^)]+)\)$/.exec(value)?.[1];
+    const other = /^var\(--color-([a-z]+)-\d+\)$/.exec(value)?.[1];
+    if (!oklch && !other)
+      throw new Error(
+        `${path}: --color-${role}-${shade} is neither an oklch nor another role's shade`,
+      );
+    if (other) same.set(role, other);
+    found.set(role, [...(found.get(role) ?? []), { shade: Number(shade), oklch: oklch ?? "" }]);
   }
-  const all = [...found].map(([role, shades]) => ({ role, shades }));
+  const all = [...found].map(([role, shades]) => {
+    const other = same.get(role);
+    const taken = other ? found.get(other) : shades;
+    if (!taken) throw new Error(`${path}: ${role} takes the shades of ${other}, which has none`);
+    return { role, shades: taken, ...(other ? { same: other } : {}) };
+  });
   const short = all.find(({ shades }) => shades.length !== 11);
-  if (all.length === 0 || short)
-    throw new Error(`web/theme.css: ${short?.role ?? "no role"} has no eleven shades`);
+  if (all.length !== 7 || short)
+    throw new Error(
+      `${path}: ${short?.role ?? "a scheme"} has no eleven shades, or there are not seven roles`,
+    );
   return all;
 }
 
 /**
- * The tokens of web/line.css's :root as pairs of palette colours. A token derived by mixing (`--accent-hover`) is not a
+ * The tokens `Theme::new` in src/theme.rs pairs out of a scheme, as pairs of palette colours: `ground:
+ * surface(Shade::S200, Shade::S950)` is surface-200 in light and surface-950 in dark.
+ */
+export function themePairs(themeRs: string): Pairing[] {
+  const body = between(
+    themeRs,
+    "pub fn new(scheme: &'static Scheme, look: Look) -> Self {",
+    "\n    }\n",
+    "src/theme.rs",
+  );
+  const roles: Record<string, string> = {
+    surface: "surface",
+    primary: "primary",
+    on_primary: "primary-contrast",
+  };
+  const pairs = [...body.matchAll(/(\w+): (\w+)\(Shade::S(\d+), Shade::S(\d+)\)/g)].map(
+    ([, name, pick, light, dark]) => {
+      const role = roles[pick];
+      if (!role)
+        throw new Error(
+          `src/theme.rs: Theme::new pairs ${name} with ${pick}, which the page does not know`,
+        );
+      return { name, light: `${role}-${light}`, dark: `${role}-${dark}` };
+    },
+  );
+  if (pairs.length === 0) throw new Error("src/theme.rs: Theme::new pairs no token");
+  return pairs;
+}
+
+/**
+ * The tokens of web/line.css's :root (and [data-theme]) as pairs of palette colours. A token derived by mixing (`--accent-hover`) is not a
  * pair and is left out.
  */
 export function pairings(lineCss: string): Pairing[] {
-  const root = between(lineCss, ":root {", "\n}", "web/line.css");
+  const root = between(lineCss, "[data-theme] {", "\n}", "web/line.css");
   return [...root.matchAll(/^\s*--([\w-]+): (.+);$/gm)]
     .filter(([, , value]) => !value.startsWith("color-mix("))
     .map(([, name, value]) => {

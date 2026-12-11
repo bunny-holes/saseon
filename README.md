@@ -18,9 +18,9 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 | Module     | What                                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `theme`    | `Theme`: the colour tokens, light and dark, and the three font families                                      |
+| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark; `follow_look`; the three font families |
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
-| `text`     | `micro` (a small spaced upper-case mono line), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
+| `text`     | `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot                       |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
@@ -31,8 +31,8 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 Beside the crate:
 
-- `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5, the same tokens as `theme`
-  (`web/README.md`).
+- `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5, the same tokens as `theme`, and the
+  same schemes as Skeleton themes in `web/themes/` (`web/README.md`).
 - `gallery/`: every part in one window, an app of its own (not published). It runs on macOS, Windows, Linux, iOS and the
   web, and is the smallest whole app that uses saseon.
 
@@ -43,15 +43,21 @@ saseon pins GPUI exactly. An app that uses it pins the same release.
 ```toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.2.0" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.0" }
 ```
 
 ```rust
+use saseon::theme::{Scheme, Theme, follow_look};
+
 let app = gpui_platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
     saseon::assets::load_fonts(cx);
-    cx.set_global(saseon::theme::Theme::light());
-    // Open windows. A View reads the theme with `*cx.global::<saseon::theme::Theme>()`.
+    cx.open_window(WindowOptions::default(), |window, cx| {
+        // saseon's scheme in the window's look, and again each time the system's look changes.
+        follow_look(&Scheme::SASEON, None, window, cx);
+        // A View reads the theme with `*cx.global::<Theme>()`.
+        cx.new(|_| MyView)
+    });
 });
 ```
 

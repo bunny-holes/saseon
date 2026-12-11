@@ -11,11 +11,11 @@ mod gallery;
 mod pictures;
 
 use gpui::{
-    App, AppContext as _, Application, TaskExt as _, TitlebarOptions, Window, WindowAppearance,
-    WindowBounds, WindowOptions, px, size,
+    App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions,
+    px, size,
 };
 use saseon::assets::{self, Assets};
-use saseon::theme::Theme;
+use saseon::theme::{self, Look, Scheme};
 
 use crate::gallery::Gallery;
 
@@ -28,7 +28,9 @@ pub fn run(app: Application) {
         assets::load_fonts(cx);
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         cx.open_window(window_options(cx), |window, cx| {
-            follow_appearance(window, cx);
+            theme::follow_look(scheme(), held_look(), window, cx);
+            #[cfg(target_os = "ios")]
+            follow_status_bar(cx);
             cx.new(|_| Gallery)
         })
         .detach_and_log_err(cx);
@@ -60,46 +62,43 @@ fn window_options(cx: &App) -> WindowOptions {
     }
 }
 
-/// Takes the window's look now, and again each time the system changes it.
-fn follow_appearance(window: &mut Window, cx: &mut App) {
-    take_look(appearance(window), cx);
-    window
-        .observe_window_appearance(|window, cx| {
-            take_look(appearance(window), cx);
-            window.refresh();
-        })
-        .detach();
+/// Keeps the iOS status bar's text readable on the theme: light on the dark look and dark on the light, which it stays
+/// unless told.
+#[cfg(target_os = "ios")]
+fn follow_status_bar(cx: &mut App) {
+    fn take(cx: &mut App) {
+        gpui_platform_ios::ios::set_status_bar_style(
+            match cx.global::<saseon::theme::Theme>().look {
+                Look::Dark => gpui_platform_ios::StatusBarContentStyle::Light,
+                Look::Light => gpui_platform_ios::StatusBarContentStyle::Dark,
+            },
+        );
+    }
+    take(cx);
+    cx.observe_global::<saseon::theme::Theme>(take).detach();
 }
 
-/// Sets the theme for a look and, on iOS, the status bar's text, which stays dark unless told.
-fn take_look(appearance: WindowAppearance, cx: &mut App) {
-    cx.set_global(theme_for(appearance));
-    #[cfg(target_os = "ios")]
-    gpui_platform_ios::ios::set_status_bar_style(match appearance {
-        WindowAppearance::Dark | WindowAppearance::VibrantDark => {
-            gpui_platform_ios::StatusBarContentStyle::Light
-        }
-        WindowAppearance::Light | WindowAppearance::VibrantLight => {
-            gpui_platform_ios::StatusBarContentStyle::Dark
-        }
-    });
-}
-
-/// The system's look, unless `SASEON_APPEARANCE` is `light` or `dark`: that holds one look, so a picture of each
-/// can be taken without changing the system's.
-fn appearance(window: &Window) -> WindowAppearance {
+/// The look `SASEON_APPEARANCE` holds, `light` or `dark`, so a picture of each can be taken without changing the
+/// system's. Otherwise none, and the gallery follows the system.
+fn held_look() -> Option<Look> {
     match std::env::var("SASEON_APPEARANCE").as_deref() {
-        Ok("light") => WindowAppearance::Light,
-        Ok("dark") => WindowAppearance::Dark,
-        _ => window.appearance(),
+        Ok("light") => Some(Look::Light),
+        Ok("dark") => Some(Look::Dark),
+        _ => None,
     }
 }
 
-fn theme_for(appearance: WindowAppearance) -> Theme {
-    match appearance {
-        WindowAppearance::Dark | WindowAppearance::VibrantDark => Theme::dark(),
-        WindowAppearance::Light | WindowAppearance::VibrantLight => Theme::light(),
-    }
+/// The scheme the gallery draws in: saseon's own, unless `SASEON_SCHEME` names another (`silseon`, `gwangseon`), so
+/// each can be looked at and pictured.
+fn scheme() -> &'static Scheme {
+    scheme_named(std::env::var("SASEON_SCHEME").ok().as_deref())
+}
+
+fn scheme_named(name: Option<&str>) -> &'static Scheme {
+    Scheme::ALL
+        .into_iter()
+        .find(|scheme| Some(scheme.name()) == name)
+        .unwrap_or(&Scheme::SASEON)
 }
 
 #[cfg(test)]
@@ -107,10 +106,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_dark_look_takes_the_dark_theme() {
-        assert_eq!(theme_for(WindowAppearance::Dark), Theme::dark());
-        assert_eq!(theme_for(WindowAppearance::VibrantDark), Theme::dark());
-        assert_eq!(theme_for(WindowAppearance::Light), Theme::light());
-        assert_eq!(theme_for(WindowAppearance::VibrantLight), Theme::light());
+    fn a_scheme_is_taken_by_its_name_and_saseon_is_the_default() {
+        assert_eq!(scheme_named(Some("silseon")), &Scheme::SILSEON);
+        assert_eq!(scheme_named(Some("gwangseon")), &Scheme::GWANGSEON);
+        assert_eq!(scheme_named(None), &Scheme::SASEON);
+        assert_eq!(scheme_named(Some("no such scheme")), &Scheme::SASEON);
     }
 }

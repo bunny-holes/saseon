@@ -170,6 +170,7 @@ mod tests {
 
     use super::*;
     use crate::motion;
+    use crate::theme::{Look, Scheme};
 
     #[test]
     fn a_tip_waits_then_fades_in() {
@@ -231,7 +232,7 @@ mod tests {
     }
 
     fn drawn(cx: &mut TestAppContext, host_width: f32) -> (Bounds<Pixels>, Bounds<Pixels>) {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { host_width });
         window.run_until_parked();
         let mut window: VisualTestContext = window.clone();
@@ -262,7 +263,7 @@ mod tests {
 
     #[gpui::test]
     fn a_tip_at_the_right_floats_eight_pixels_beside_its_host_centred(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| RightProbe);
         window.run_until_parked();
         let mut window: VisualTestContext = window.clone();
@@ -282,7 +283,7 @@ mod tests {
 
     #[gpui::test]
     fn a_tip_at_the_top_floats_six_pixels_over_its_host_centred(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| TopProbe);
         window.run_until_parked();
         let mut window: VisualTestContext = window.clone();

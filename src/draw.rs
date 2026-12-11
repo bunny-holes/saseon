@@ -556,13 +556,13 @@ mod tests {
     };
 
     use super::*;
-    use crate::theme::Theme;
+    use crate::theme::{Look, Scheme, Theme};
 
     struct PlateWithMark;
 
     impl Render for PlateWithMark {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = Theme::light();
+            let theme = Theme::new(&Scheme::SASEON, Look::Light);
             div().absolute().left(px(30.)).top(px(40.)).child(
                 div()
                     .debug_selector(|| "box".to_owned())
@@ -578,7 +578,7 @@ mod tests {
 
     impl Render for OneNewRing {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            NewRing::new(22., Theme::light().accent)
+            NewRing::new(22., Theme::new(&Scheme::SASEON, Look::Light).accent)
         }
     }
 

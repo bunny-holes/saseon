@@ -1,0 +1,90 @@
+# Changelog
+
+Every release of saseon, newest first. The crate and the `web/` package share one version and one tag, `vX.Y.Z`. The
+form is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html): before 1.0, a minor release may break what an app wrote, and
+says so here with how to move.
+
+## [Unreleased]
+
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- `Scheme`: a colour scheme in Skeleton's colour system, as it is. Seven roles (primary, secondary, tertiary, success,
+  warning, error, surface), each eleven OKLCH shades from 50 to 950 with the colour text takes on each.
+  `Scheme::color` and `Scheme::contrast` read them in sRGB. (#1)
+- Three schemes come with it, named after lines: `saseon`, the default and the colours saseon was drawn in; `silseon`;
+  and `gwangseon`. `Scheme::ALL` lists them.
+- `Theme::new(scheme, look)` pairs a scheme's shades into the tokens, one shade for light and one for dark, the same
+  pairs `web/line.css` makes. `Theme` keeps the `scheme` and `look` it was made from.
+- `Look`, light or dark, taken from GPUI's `WindowAppearance`; a vibrant appearance is the look it is vibrant in.
+- `follow_look(scheme, hold, window, cx)`: sets the theme for the window's look and again each time the system's look
+  changes, or holds one look. An app no longer writes this itself. (#3)
+- `web/themes/`: the same schemes as Skeleton themes (`saseon.css`, `silseon.css`, `gwangseon.css`), in the same
+  OKLCH numbers as `src/theme.rs`; a test fails when the two differ. `data-theme="silseon"` on any box draws that box
+  in the scheme.
+- Gallery: `SASEON_SCHEME` draws it in another scheme, beside `SASEON_APPEARANCE`.
+- Homepage: the colour section shows each scheme in its own colours, seven palettes of eleven shades, and every token as
+  the pair of shades `Theme::new` takes, checked against `line.css` when the page is built. Each platform's picture of
+  the gallery is drawn inside a frame of its platform.
+
+### Changed
+
+- **Breaking:** `micro` draws its text in the case it is given; it no longer upper-cases it. Case belongs to a
+  language, and GPUI maps it with none, so the caller and its translations give it. The web's `.micro` keeps
+  `text-transform: uppercase`, which a browser maps by the page's `lang`. (#2)
+- **Breaking:** `Theme::light()` and `Theme::dark()` are gone; `Theme::new(&Scheme::SASEON, Look::Light)` and
+  `Look::Dark` give the same sRGB colours. Only anti-aliased edges can change, by one step in 255.
+- `web/theme.css` takes its colours from `themes/saseon.css` and keeps only what is not a colour: the radii and the
+  root backgrounds. `line.css` declares its tokens on `[data-theme]` too, so a box in another scheme gets that scheme's
+  tokens, and `--onaccent` is the contrast colour of the accent's own shade in light and in dark.
+
+### Moving from 0.2
+
+- `cx.set_global(Theme::light())` becomes `cx.set_global(Theme::new(&Scheme::SASEON, Look::Light))`.
+- An app's own code that follows the window's appearance becomes `follow_look(&Scheme::SASEON, None, window, cx)`.
+- `micro("Port")` becomes `micro("PORT")`, or the case the line's language writes it in.
+
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5. `theme.css` holds the palettes (the
+  OKLCH colours `src/theme.rs` was converted from), `line.css` the tokens, the base, the commands and fields, and the
+  utilities for cut corners, hatching, crosshair marks and selection brackets. Both moved from Burrow's draft with its
+  owner's leave; the draft uses them from here.
+- `gallery/`: every part in one window, an app of its own (not published), on macOS, Windows, Linux, iOS and the web;
+  the smallest whole app that uses saseon. Scripts take its pictures on each platform, and `scripts/shots.sh` puts
+  them on the homepage.
+- The homepage at [saseon.xiyo.dev](https://saseon.xiyo.dev) (`site/`): SvelteKit, Tailwind CSS and Skeleton on
+  vite-plus, drawn with `web/`, prerendered and sending no script. The principles, the colour tokens, the type, the
+  drawing parts, the icons, the modules, the gallery and how to use it, all read from this repository when it is built;
+  Burrow's draft at `/draft/` and the gallery's web build at `/gallery/`. `scripts/site.sh deploy` sends it.
+- `Icon::ALL` is public, so an app can show every icon.
+- The licence texts REUSE reads (`LICENSES/`, `REUSE.toml`).
+
+### Changed
+
+- Web: a command's hover uses `:not(:disabled)`, so a link drawn as a command gets it too, and `<code>` is the mono
+  face in the colour around it instead of Skeleton's tinted chip.
+
+## [0.1.0] - 2026-12-11
+
+### Added
+
+- The line language, taken out of Burrow (`crates/burrow-ui/src/shared`) so other apps can use it:
+  - `theme`: the colour tokens, light and dark, and the three font families.
+  - `draw`: cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings and status rings.
+  - `text`: `micro`, `spaced_line` (GPUI has no letter spacing) and the dash for an unknown value.
+  - `motion`: CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve and any `cubic-bezier`.
+  - `a11y`: `disabled`, which GPUI's div cannot tell assistive technology.
+  - `assets`: the icons and fonts (Chakra Petch, Inter Tight, JetBrains Mono), compiled in.
+  - `callback`: `Callback<Event>`, the shape a View reports its input through.
+  - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
+- GPUI from crates.io, pinned exactly at `=0.3.0`.
+
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/bunny-holes/saseon/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/bunny-holes/saseon/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/bunny-holes/saseon/releases/tag/v0.1.0

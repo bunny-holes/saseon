@@ -114,15 +114,21 @@ mod tests {
     use gpui::{Bounds, Context, Element, Pixels, Render, TestAppContext, VisualTestContext};
 
     use super::*;
+    use crate::theme::{Look, Scheme};
 
     #[test]
     fn a_toggle_is_a_switch_named_by_its_label_and_reported_disabled() {
         for checked in [false, true] {
             let mut node = accesskit::Node::new(Role::Switch);
 
-            switch("Share the clipboard".into(), checked, false, Theme::light())
-                .into_element()
-                .write_a11y_info(&mut node);
+            switch(
+                "Share the clipboard".into(),
+                checked,
+                false,
+                Theme::new(&Scheme::SASEON, Look::Light),
+            )
+            .into_element()
+            .write_a11y_info(&mut node);
 
             assert_eq!(node.label(), Some("Share the clipboard"));
             assert_eq!(
@@ -152,7 +158,7 @@ mod tests {
     }
 
     fn drawn(cx: &mut TestAppContext, checked: bool) -> (Bounds<Pixels>, Bounds<Pixels>) {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { checked });
         window.run_until_parked();
         let mut window: VisualTestContext = window.clone();
