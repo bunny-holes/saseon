@@ -25,7 +25,7 @@
   <Hero version={data.version} />
   <Platforms />
   <Principles />
-  <Colour ramps={data.ramps} pairings={data.pairings} palettes={data.palettes} />
+  <Colour schemes={data.schemes} pairings={data.pairings} tokens={data.tokens} />
   <Type />
   <Drawing />
   <Icons glyphs={data.glyphs} />

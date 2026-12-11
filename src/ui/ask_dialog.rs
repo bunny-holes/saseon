@@ -253,6 +253,7 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
+    use crate::theme::{Look, Scheme};
 
     /// Draws the dialog every time it is asked to, since a render consumes it.
     struct Probe {
@@ -272,7 +273,7 @@ mod tests {
     }
 
     fn drawn(cx: &mut TestAppContext, make: fn() -> Question) -> VisualTestContext {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { make });
         let window: VisualTestContext = window.clone();
         window.run_until_parked();
@@ -401,13 +402,23 @@ mod tests {
     fn both_buttons_tell_assistive_technology_they_are_disabled() {
         for (id, name, fill) in [
             ("ask-cancel", "Cancel", None),
-            ("ask-yes", "Change", Some(Theme::light().accent)),
+            (
+                "ask-yes",
+                "Change",
+                Some(Theme::new(&Scheme::SASEON, Look::Light).accent),
+            ),
         ] {
             let mut node = accesskit::Node::new(Role::Button);
 
-            command(id, Icon::Port, name.into(), Theme::light().ink, fill)
-                .into_element()
-                .write_a11y_info(&mut node);
+            command(
+                id,
+                Icon::Port,
+                name.into(),
+                Theme::new(&Scheme::SASEON, Look::Light).ink,
+                fill,
+            )
+            .into_element()
+            .write_a11y_info(&mut node);
 
             assert_eq!(node.label(), Some(name));
             assert!(node.is_disabled(), "{name} does nothing yet");
@@ -425,7 +436,7 @@ mod tests {
             std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
         );
         app.update(crate::assets::load_fonts);
-        app.update(|cx| cx.set_global(Theme::light()));
+        app.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = app.add_window_view(|_, _| Probe {
             make: change_the_port,
         });

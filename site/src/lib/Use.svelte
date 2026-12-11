@@ -50,11 +50,11 @@
 
     <Step number="03" label="밝음·어둠" title="시스템을 따라">
       {#snippet text()}
-        테마는 전역 하나입니다. 창의 모양이 바뀌면 전역을 바꾸고 다시 그리니, 부품마다 할 일이 없습니다. iOS에서는 상태
-        막대의 글자색도 함께 바꿉니다. <code>SASEON_APPEARANCE</code>는 시스템을 건드리지 않고 두 모양을 찍으려고 둔
-        것입니다.
+        테마는 전역 하나입니다. <code>follow_look</code>이 창의 모양을 따라 전역을 바꾸고 다시 그리니, 부품마다 할 일이
+        없습니다. iOS에서는 상태 막대의 글자색도 테마를 따라 바꿉니다. <code>SASEON_APPEARANCE</code>는 시스템을 건드리지
+        않고 두 모양을 찍으려고, <code>SASEON_SCHEME</code>은 다른 색 구성으로 그려 보려고 둔 것입니다.
       {/snippet}
-      <Code file="gallery/src/lib.rs" code={code.look} />
+      <Code file="src/theme.rs · gallery/src/lib.rs" code={code.look} />
     </Step>
 
     <Step number="04" label="그리기" title="판을 깔고, 부품을 얹고">

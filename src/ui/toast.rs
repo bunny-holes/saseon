@@ -136,6 +136,7 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
+    use crate::theme::{Look, Scheme};
 
     /// Draws the toast every time it is asked to, since a render consumes it.
     struct Probe {
@@ -155,7 +156,7 @@ mod tests {
     }
 
     fn drawn(cx: &mut TestAppContext, make: fn() -> Toast) -> VisualTestContext {
-        cx.update(|cx| cx.set_global(Theme::light()));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { make });
         let window: VisualTestContext = window.clone();
         window.run_until_parked();

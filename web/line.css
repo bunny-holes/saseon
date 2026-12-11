@@ -5,15 +5,17 @@
 
   VOICE   a precise instrument panel: quiet, exact, every line carries meaning
   IDEA    a HUD plate: 1px hairlines, 45-degree chamfers, crosshair marks, rings, black plates on grey stock
-  COLOUR  grey stock, white panels, black plates, one orange as the only signal
+  COLOUR  grey stock, white panels, black plates, one signal (saseon's orange unless a scheme says otherwise)
   TYPE    Chakra Petch for display and numerals, Inter Tight for text, JetBrains Mono for micro labels and data
 */
 
 /* Skeleton follows the system colour scheme. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
-/* Semantic tokens for the line language, all taken from Skeleton's palettes and pairings. */
-:root {
+/* Semantic tokens for the line language, all taken from Skeleton's palettes and pairings. They are set again on a box
+   with its own data-theme, so one box can take another scheme. */
+:root,
+[data-theme] {
   color-scheme: light dark;
   --ground: light-dark(var(--color-surface-200), var(--color-surface-950));
   /* Skeleton pairs only mirrored shades (50-950, 100-900 …); panels sit one step off the ground in both modes. */
@@ -30,7 +32,7 @@
      dark); the plate, which is the ink, moves toward the panel. The GPUI build uses the same mix (Theme::hover). */
   --accent-hover: color-mix(in oklab, var(--accent) 82%, var(--ink));
   --plate-hover: color-mix(in oklab, var(--plate) 78%, var(--panel));
-  --onaccent: var(--color-primary-contrast-500);
+  --onaccent: light-dark(var(--color-primary-contrast-500), var(--color-primary-contrast-400));
 }
 
 @theme {

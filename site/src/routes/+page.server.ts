@@ -6,18 +6,23 @@ import galleryView from "../../../gallery/src/gallery.rs?raw";
 import assetsRs from "../../../src/assets.rs?raw";
 import themeRs from "../../../src/theme.rs?raw";
 import lineCss from "../../../web/line.css?raw";
-import themeCss from "../../../web/theme.css?raw";
 import pageCss from "./layout.css?raw";
 import {
   crateVersion,
   glyphs,
   linesStarting,
   pairings,
-  palette,
-  ramps,
   rustItem,
+  schemes,
+  themePairs,
 } from "#lib/source.ts";
 import type { PageServerLoad } from "./$types";
+
+const schemeFiles = import.meta.glob<string>("../../../web/themes/*.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 const icons = import.meta.glob<string>("../../../assets/icons/*.svg", {
   query: "?raw",
@@ -30,13 +35,10 @@ export const load: PageServerLoad = () => {
   const lib = (head: string) => rustItem(galleryLib, head, "gallery/src/lib.rs");
   return {
     version,
-    palettes: { light: palette(themeRs, "light"), dark: palette(themeRs, "dark") },
-    ramps: ramps(themeCss),
+    schemes: schemes(themeRs, byFileName(schemeFiles)),
     pairings: pairings(lineCss),
-    glyphs: glyphs(
-      assetsRs,
-      Object.fromEntries(Object.entries(icons).map(([path, svg]) => [path.split("/").pop(), svg])),
-    ),
+    tokens: themePairs(themeRs),
+    glyphs: glyphs(assetsRs, byFileName(icons)),
     code: {
       dependencies: [
         "[dependencies]",
@@ -46,10 +48,11 @@ export const load: PageServerLoad = () => {
       run: [lib("fn run("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
-        lib("fn follow_appearance("),
-        lib("fn take_look("),
-        lib("fn appearance("),
-        lib("fn theme_for("),
+        rustItem(themeRs, "fn follow_look(", "src/theme.rs"),
+        lib("fn held_look("),
+        lib("fn scheme("),
+        lib("fn scheme_named("),
+        lib("fn follow_status_bar("),
       ].join("\n\n"),
       card: rustItem(galleryView, "fn card(", "gallery/src/gallery.rs"),
       controls: rustItem(galleryView, "fn controls(", "gallery/src/gallery.rs"),
@@ -67,3 +70,10 @@ export const load: PageServerLoad = () => {
     },
   };
 };
+
+/** Files read with import.meta.glob, by their file name. */
+function byFileName(files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, text]) => [path.split("/").pop(), text]),
+  );
+}

@@ -2,6 +2,8 @@
 @import "tailwindcss";
 @import "@skeletonlabs/skeleton";
 @import "saseon/theme.css";
+@import "saseon/themes/silseon.css";
+@import "saseon/themes/gwangseon.css";
 @import "saseon/line.css";
 
 /* The crate's own font files (assets/fonts), so the page and the app draw the same letters. Korean falls back to
