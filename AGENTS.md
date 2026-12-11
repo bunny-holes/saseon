@@ -36,4 +36,5 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   repository or in a branch of it.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
   `Cargo.toml`, `web/package.json` and both READMEs. It reaches `main` through a pull request like any change; the tag
-  `vX.Y.Z` is made on `main` once that is merged. Burrow pins the tag, in Cargo and in the draft's `package.json`.
+  `vX.Y.Z` is made on `main` once that is merged. Burrow follows `main`, in Cargo and in the draft's `package.json`, and
+  its locks keep the commit; another app may pin a tag. So `main` is always ready for an app to take.
