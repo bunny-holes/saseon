@@ -1,0 +1,52 @@
+# saseon
+
+사선 (*saseon*, "diagonal line"): a line language for [GPUI](https://github.com/zed-industries/gpui).
+
+Ink on a quiet panel and one accent colour. 45-degree cut corners, hatching and crosshair marks, small letter-spaced mono
+lines, and a few controls drawn with them. It was drawn first as a web draft for
+[Burrow](https://github.com/bunny-holes/burrow), which is its first user.
+
+## What is in it
+
+| Module     | What                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `theme`    | `Theme`: the colour tokens, light and dark, and the three font families                                      |
+| `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
+| `text`     | `micro` (a small spaced upper-case mono line), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
+| `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
+| `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot                       |
+| `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
+| `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
+| `ui`       | `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`                                                         |
+
+`Toggle`, `OptionRow` and `AskDialog` are drawn but have no actions yet; those come with the first app that needs them.
+
+## Use
+
+saseon pins GPUI exactly. An app that uses it pins the same release.
+
+```toml
+[dependencies]
+gpui = { version = "=0.3.0", default-features = false }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.1.0" }
+```
+
+```rust
+let app = gpui_platform::application().with_assets(saseon::assets::Assets);
+app.run(|cx| {
+    saseon::assets::load_fonts(cx);
+    cx.set_global(saseon::theme::Theme::light());
+    // Open windows. A View reads the theme with `*cx.global::<saseon::theme::Theme>()`.
+});
+```
+
+Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::Toggle`. There is no prelude.
+
+## Check
+
+`scripts/check.sh`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny.
+
+## Licence
+
+MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). The compiled-in fonts keep their own licence,
+OFL-1.1 (`LICENSES/OFL-1.1.txt`): Chakra Petch, Inter Tight and JetBrains Mono. `REUSE.toml` records every file.

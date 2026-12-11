@@ -1,0 +1,21 @@
+//! Saseon (사선, "diagonal line"): a line language for GPUI. Ink on a quiet panel, one accent, 45-degree cut corners,
+//! hatching and crosshair marks, small letter-spaced mono lines, and a few controls drawn with them.
+//!
+//! It was drawn first as a web draft in Svelte (the `design/` folder of
+//! [bunny-holes/burrow](https://github.com/bunny-holes/burrow)); "the draft" in these docs is that, and the sizes here
+//! are measured against it. Colours come only from [`theme::Theme`]; nothing here knows what an app is about.
+//!
+//! An app gives [`assets::Assets`] to `Application::with_assets`, calls [`assets::load_fonts`] once, and sets a
+//! [`theme::Theme`] as a global before it draws. Parts are used by their full path (`saseon::draw::plate`); there is no
+//! prelude.
+
+#![forbid(unsafe_code)]
+
+pub mod a11y;
+pub mod assets;
+pub mod callback;
+pub mod draw;
+pub mod motion;
+pub mod text;
+pub mod theme;
+pub mod ui;
