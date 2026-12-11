@@ -3,5 +3,5 @@ source: src/text.rs
 expression: "scene.draw(size(px(120.), px(60.)), |_, cx| cx.new(|_| Lines))"
 ---
 window 120x60
-text  #65656b  10,16.5 32.5x8  glyphs 4
+text  #5a5a5f  10,16.5 32.5x8  glyphs 4
 text  #0d0d0f  10,37 50x7.5    glyphs 7

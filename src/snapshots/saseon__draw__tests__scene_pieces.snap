@@ -5,7 +5,7 @@ expression: "scene.draw(size(px(280.), px(130.)), |_, cx| cx.new(|_| Pieces))"
 window 280x130
 path  #f5f5f3    10,10 80x40               corners 10,10 90,10 90,41 81,50 10,50
 path  #0d0d0f    10,10 80x40               edges 21
-path  #65656b    100,10 80x40              edges 196
+path  #5a5a5f    100,10 80x40              edges 196
 path  #f5f5f3    190,10 60x40              corners 190,10 250,10 250,36 236,50 190,50
 path  #88888e    190,10 1.98x1.98          corners 190,10 191.98,10 190,11.98
 path  #88888e    190,10 10.47x10.47        corners 198.48,10 200.47,10 190,20.47 190,18.48
@@ -23,9 +23,9 @@ path  #88888e    10,60 60x60               edges 17
 path  #ed5f1e    85.5,65.5 49x33           edges 21
 path  #ed5f1e    151.38,71.37 19.25x19.25  edges 20 curved
 path  #0d0d0f    183.21,73.22 15.58x15.57  edges 20 curved
-path  #65656bbf  213.72,73.67 14.61x14.67  edges 48 curved
+path  #5a5a5fbf  213.72,73.67 14.61x14.67  edges 48 curved
 path  #ed5f1e    156.42,76.42 9.17x9.17    edges 24 curved
-path  #65656bbf  247.79,77.79 6.42x6.42    edges 20 curved
+path  #5a5a5fbf  247.79,77.79 6.42x6.42    edges 20 curved
 path  #0d0d0f    188.71,78.71 4.58x4.58    edges 8 curved
 quad  #88888e    21,67 1x9
 quad  #88888e    17,71 9x1

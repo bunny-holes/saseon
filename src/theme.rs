@@ -251,7 +251,7 @@ const WARM_GREY: Palette = Palette {
         oklch(0.83, 0.003, 106.),
         oklch(0.71, 0., 0.),
         oklch(0.63, 0.008, 286.),
-        oklch(0.51, 0.008, 286.),
+        oklch(0.47, 0.008, 286.),
         oklch(0.42, 0.012, 286.),
         oklch(0.27, 0.008, 286.),
         oklch(0.22, 0.007, 286.),
@@ -1017,7 +1017,7 @@ mod tests {
         assert_eq!(
             tokens(Theme::new(&Scheme::SASEON, Look::Light)),
             [
-                "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#65656b", "#88888e", "#c7c7c5",
+                "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#5a5a5f", "#88888e", "#c7c7c5",
                 "#ed5f1e", "#0d0d0f", "#f5f5f3", "#1a0b06",
             ]
         );

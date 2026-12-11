@@ -17,7 +17,7 @@ path    #f5f5f3    492,316 440x278            corners 492,316 932,316 932,582 92
 path    #88888e    492,316 440x278            edges 21
 path    #ebebe9    46,364 120x80              corners 46,364 166,364 166,430 152,444 46,444
 path    #0d0d0f    46,364 120x80              edges 21
-path    #65656b    178,364 120x80             edges 320
+path    #5a5a5f    178,364 120x80             edges 320
 path    #f5f5f3    310,364 120x80             corners 310,364 430,364 430,430 416,444 310,444
 path    #88888e    310,364 1.98x1.98          corners 310,364 311.98,364 310,365.98
 path    #88888e    310,364 10.47x10.47        corners 318.48,364 320.47,364 310,374.47 310,372.48
@@ -44,9 +44,9 @@ path    #88888e    408.19,422.19 21.81x21.81  corners 430,422.19 430,424.17 410.
 path    #88888e    46,476 120x80              edges 21
 path    #ed5f1e    193.75,500.25 31.5x31.5    edges 17 curved
 path    #0d0d0f    259.75,503.25 25.5x25.5    edges 16 curved
-path    #65656bbf  323.59,504 23.91x24        edges 47 curved
+path    #5a5a5fbf  323.59,504 23.91x24        edges 47 curved
 path    #ed5f1e    202,508.5 15x15            edges 18 curved
-path    #65656bbf  393.25,510.75 10.5x10.5    edges 19 curved
+path    #5a5a5fbf  393.25,510.75 10.5x10.5    edges 19 curved
 path    #0d0d0f    268.75,512.25 7.5x7.5      edges 8 curved
 path    #f5f5f3    28,618 440x223             corners 28,618 468,618 468,829 456,841 28,841
 path    #88888e    28,618 440x223             edges 21
@@ -55,35 +55,35 @@ path    #88888e    492,618 440x223            edges 21
 text    #1a0b06    42,48 93.5x18              glyphs 6
 text    #0d0d0f    166,48.5 202.5x8           glyphs 24
 text    #0d0d0f    859,48.5 41x8              glyphs 5
-text    #65656b    46,118.5 49.5x8            glyphs 6
-text    #65656b    510,118.5 32.5x8           glyphs 4
+text    #5a5a5f    46,118.5 49.5x8            glyphs 6
+text    #5a5a5f    510,118.5 32.5x8           glyphs 4
 text    #0d0d0f    510,158.5 216x21           glyphs 12
-text    #65656b    46,194.5 49.5x8            glyphs 6
-text    #65656b    126,194.5 41x8             glyphs 5
-text    #65656b    206,194.5 49.5x8           glyphs 6
-text    #65656b    286,194.5 24x8             glyphs 3
-text    #65656b    366,194.5 41x8             glyphs 5
+text    #5a5a5f    46,194.5 49.5x8            glyphs 6
+text    #5a5a5f    126,194.5 41x8             glyphs 5
+text    #5a5a5f    206,194.5 49.5x8           glyphs 6
+text    #5a5a5f    286,194.5 24x8             glyphs 3
+text    #5a5a5f    366,194.5 41x8             glyphs 5
 text    #0d0d0f    510,199.5 345.5x11         glyphs 36
-text    #65656b    510,231.5 265x9            glyphs 34
-text    #65656b    510,258.5 219.5x8          glyphs 26
-text    #65656b    46,266.5 32.5x8            glyphs 4
-text    #65656b    126,266.5 41x8             glyphs 5
-text    #65656b    206,266.5 49.5x8           glyphs 6
-text    #65656b    286,266.5 41x8             glyphs 5
-text    #65656b    366,266.5 66.5x8           glyphs 8
-text    #65656b    46,340.5 58x8              glyphs 7
-text    #65656b    510,340.5 66.5x8           glyphs 8
+text    #5a5a5f    510,231.5 265x9            glyphs 34
+text    #5a5a5f    510,258.5 219.5x8          glyphs 26
+text    #5a5a5f    46,266.5 32.5x8            glyphs 4
+text    #5a5a5f    126,266.5 41x8             glyphs 5
+text    #5a5a5f    206,266.5 49.5x8           glyphs 6
+text    #5a5a5f    286,266.5 41x8             glyphs 5
+text    #5a5a5f    366,266.5 66.5x8           glyphs 8
+text    #5a5a5f    46,340.5 58x8              glyphs 7
+text    #5a5a5f    510,340.5 66.5x8           glyphs 8
 icon    #0d0d0f    510,403 20x20
 text    #0d0d0f    542,412 108x10.5           glyphs 12
-icon    #65656b    510,441 20x20
+icon    #5a5a5f    510,441 20x20
 text    #0d0d0f    542,450 81x10.5            glyphs 9
-text    #65656b    46,456.5 41x8              glyphs 5
-text    #65656b    178,456.5 49.5x8           glyphs 6
-text    #65656b    310,456.5 41x8             glyphs 5
-text    #65656b    46,568.5 41x8              glyphs 5
-text    #65656b    178,568.5 41x8             glyphs 5
-text    #65656b    46,642.5 41x8              glyphs 5
-text    #65656b    510,642.5 24x8             glyphs 3
+text    #5a5a5f    46,456.5 41x8              glyphs 5
+text    #5a5a5f    178,456.5 49.5x8           glyphs 6
+text    #5a5a5f    310,456.5 41x8             glyphs 5
+text    #5a5a5f    46,568.5 41x8              glyphs 5
+text    #5a5a5f    178,568.5 41x8             glyphs 5
+text    #5a5a5f    46,642.5 41x8              glyphs 5
+text    #5a5a5f    510,642.5 24x8             glyphs 3
 icon    #0d0d0f    46,666 20x20
 icon    #0d0d0f    82,666 20x20
 icon    #0d0d0f    118,666 20x20
@@ -114,7 +114,7 @@ quad    #ebebe9    206,142 68x40
 quad    #88888e    206,142 68x1
 quad    #0d0d0f    286,142 68x40
 quad    #88888e    286,142 68x1
-quad    #65656b    366,142 68x40
+quad    #5a5a5f    366,142 68x40
 quad    #88888e    366,142 68x1
 quad    #88888e    46,143 1x38
 quad    #88888e    113,143 1x38
@@ -223,7 +223,7 @@ path    #ed5f1e    788,774 109x36             edges 21
 text    #f5f5f3    653.5,502 50.5x10          glyphs 6
 text    #f5f5f3    729.5,502 67x10            glyphs 8
 text    #0d0d0f    595,700.5 192x14           glyphs 16
-text    #65656b    595,729.5 235x10           glyphs 28
+text    #5a5a5f    595,729.5 235x10           glyphs 28
 icon    #0d0d0f    688,784 16x16
 icon    #1a0b06    805,784 16x16
 text    #0d0d0f    712,791 50.5x10            glyphs 6
