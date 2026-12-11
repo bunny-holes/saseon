@@ -26,11 +26,18 @@ skrifa = { version = "0.44", default-features = false, features = ["std"] }
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
 
-[lints.rust]
+[lints]
+workspace = true
+
+# The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev.
+[workspace]
+members = ["gallery"]
+
+[workspace.lints.rust]
 unreachable_pub = "warn"
 missing_docs = "warn"
 
-[lints.clippy]
+[workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 # Pixel and timing maths casts on purpose, and long view builders are easier to read whole.
 cast_precision_loss = "allow"

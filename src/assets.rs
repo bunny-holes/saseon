@@ -56,7 +56,8 @@ pub enum Icon {
 }
 
 impl Icon {
-    const ALL: [Icon; 22] = [
+    /// Every icon, in the order they are declared.
+    pub const ALL: [Icon; 22] = [
         Icon::Mac,
         Icon::Windows,
         Icon::ArrowUp,

@@ -1,0 +1,32 @@
+[package]
+name = "saseon-gallery"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Every part of saseon in one window: the pictures and the live window on saseon.xiyo.dev."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+gpui = { version = "=0.3.0", default-features = false }
+# Picks the platform GPUI runs on. Without its default `multithreaded`, the web build needs neither a nightly toolchain
+# nor a cross-origin-isolated page.
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+saseon = { path = ".." }
+
+# The status bar's text follows the theme; GPUI's iOS platform keeps it dark unless told.
+[target.'cfg(target_os = "ios")'.dependencies]
+gpui_platform_ios = "=0.3.0"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# The entry the browser calls; the version GPUI's web platform uses.
+wasm-bindgen = "0.2"
+
+# The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "test-support"] }
+gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
+
+[lints]
+workspace = true
