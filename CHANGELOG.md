@@ -7,6 +7,8 @@ says so here with how to move.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
 ### Added
 
 - `hold_look(look, window, cx)`: holds one look whatever the system's, or with `None` lets go so the theme follows the
@@ -97,7 +99,8 @@ says so here with how to move.
   - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
 - GPUI from crates.io, pinned exactly at `=0.3.0`.
 
-[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/bunny-holes/saseon/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/bunny-holes/saseon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/bunny-holes/saseon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/bunny-holes/saseon/releases/tag/v0.1.0
