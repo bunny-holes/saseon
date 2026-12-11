@@ -44,7 +44,7 @@ saseon pins GPUI exactly. An app that uses it pins the same release.
 ```toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.1" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0" }
 ```
 
 ```rust
@@ -78,7 +78,7 @@ OS. `cargo insta review` (or `INSTA_UPDATE=always`) accepts a change. An app che
 
 ```toml
 [dev-dependencies]
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.1", features = ["test-support"] }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0", features = ["test-support"] }
 ```
 
 Pictures are drawn only for the last comparison, a release or when asked: `scripts/compare.sh [ref] --attach` (macOS)
