@@ -43,7 +43,7 @@ saseon pins GPUI exactly. An app that uses it pins the same release.
 ```toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.2.0" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.3.0" }
 ```
 
 ```rust

@@ -26,7 +26,7 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
 Install it from the repository, pinned to a release tag:
 
 ```sh
-pnpm add -D "saseon@github:bunny-holes/saseon#v0.2.0&path:/web"
+pnpm add -D "saseon@github:bunny-holes/saseon#v0.3.0&path:/web"
 ```
 
 The page loads the fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
