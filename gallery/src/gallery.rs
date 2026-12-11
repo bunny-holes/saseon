@@ -17,17 +17,17 @@ use saseon::ui::tip::TipLabel;
 use saseon::ui::toast::Toast;
 use saseon::ui::toggle::Toggle;
 
-/// The platform the gallery was built for, as its header names it.
+/// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
-    "Web"
+    "WEB"
 } else if cfg!(target_os = "ios") {
-    "iOS"
+    "IOS"
 } else if cfg!(target_os = "macos") {
-    "macOS"
+    "MACOS"
 } else if cfg!(target_os = "windows") {
-    "Windows"
+    "WINDOWS"
 } else {
-    "Linux"
+    "LINUX"
 };
 
 const PADDING: f32 = 28.;
@@ -71,12 +71,12 @@ impl Render for Gallery {
                             .flex()
                             .flex_wrap()
                             .gap(px(GAP))
-                            .child(card("Colour", tokens(theme), theme))
-                            .child(card("Type", type_specimen(theme), theme))
-                            .child(card("Drawing", drawing(theme), theme))
-                            .child(card("Controls", controls(), theme))
-                            .child(card("Icons", icons(theme), theme))
-                            .child(card("Ask", ask(), theme)),
+                            .child(card("COLOUR", tokens(theme), theme))
+                            .child(card("TYPE", type_specimen(theme), theme))
+                            .child(card("DRAWING", drawing(theme), theme))
+                            .child(card("CONTROLS", controls(), theme))
+                            .child(card("ICONS", icons(theme), theme))
+                            .child(card("ASK", ask(), theme)),
                     ),
             )
     }
@@ -110,7 +110,7 @@ fn header(theme: Theme) -> impl IntoElement {
                                 .child("SASEON"),
                         ),
                 )
-                .child(micro("A line language for GPUI").text_color(theme.muted)),
+                .child(micro("A LINE LANGUAGE FOR GPUI").text_color(theme.muted)),
         )
         .child(
             div()
@@ -143,16 +143,16 @@ fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
 
 fn tokens(theme: Theme) -> impl IntoElement {
     let swatches = [
-        ("ground", theme.ground),
-        ("panel", theme.panel),
-        ("panel2", theme.panel2),
-        ("ink", theme.ink),
-        ("muted", theme.muted),
-        ("hair", theme.hair),
-        ("faint", theme.faint),
-        ("accent", theme.accent),
-        ("plate", theme.plate),
-        ("onaccent", theme.onaccent),
+        ("GROUND", theme.ground),
+        ("PANEL", theme.panel),
+        ("PANEL2", theme.panel2),
+        ("INK", theme.ink),
+        ("MUTED", theme.muted),
+        ("HAIR", theme.hair),
+        ("FAINT", theme.faint),
+        ("ACCENT", theme.accent),
+        ("PLATE", theme.plate),
+        ("ONACCENT", theme.onaccent),
     ];
     div()
         .flex()
@@ -205,7 +205,7 @@ fn type_specimen(theme: Theme) -> impl IntoElement {
                 .text_color(theme.muted)
                 .child("JetBrains Mono  0123456789  {}[]=>"),
         )
-        .child(micro("micro: small, spaced, mono").text_color(theme.muted))
+        .child(micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted))
 }
 
 fn drawing(theme: Theme) -> impl IntoElement {
@@ -215,13 +215,13 @@ fn drawing(theme: Theme) -> impl IntoElement {
         .flex_wrap()
         .gap(px(12.))
         .child(tile(
-            "plate",
+            "PLATE",
             width,
             plate(Cut::bottom_right(14.), Some(theme.panel2), Some(theme.ink)),
             theme,
         ))
         .child(tile(
-            "dashed",
+            "DASHED",
             width,
             edged_plate(
                 Cut::top_right_and_bottom_left(12.),
@@ -231,13 +231,13 @@ fn drawing(theme: Theme) -> impl IntoElement {
             theme,
         ))
         .child(tile(
-            "hatch",
+            "HATCH",
             width,
             hatch(Cut::bottom_right(14.), theme.hair, theme.panel),
             theme,
         ))
         .child(tile(
-            "marks",
+            "MARKS",
             width,
             div()
                 .size_full()
@@ -248,7 +248,7 @@ fn drawing(theme: Theme) -> impl IntoElement {
                 )),
             theme,
         ))
-        .child(tile("rings", 2. * width + 12., rings(theme), theme))
+        .child(tile("RINGS", 2. * width + 12., rings(theme), theme))
 }
 
 /// A drawn part in a box of its own, its name under it.

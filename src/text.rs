@@ -22,8 +22,10 @@ const MICRO_SPACING: f32 = 0.14;
 /// The draft's `.micro` line height, in em.
 const MICRO_LINE_HEIGHT: f32 = 1.2;
 
-/// A small upper-case line in the mono font, spaced and tall as the draft's `.micro`. The colour is left to the
-/// caller, since it depends on what the line sits on.
+/// A small line in the mono font, spaced and tall as the draft's `.micro`, drawn as it is given. The draft upper-cases
+/// `.micro` with CSS, which maps case by the page's language; GPUI maps case with no language, so the caller and its
+/// translations give the case the line is shown in (`PORT`). The colour is left to the caller, since it depends on what
+/// the line sits on.
 ///
 /// GPUI text has no letter spacing, so the line is drawn by `SpacedLine`.
 pub fn micro(text: &str) -> Div {
@@ -32,11 +34,10 @@ pub fn micro(text: &str) -> Div {
         .text_size(px(MICRO_SIZE))
         .font_weight(FontWeight::MEDIUM)
         .line_height(px(MICRO_SIZE * MICRO_LINE_HEIGHT))
-        .child(spaced_line(text.to_uppercase(), MICRO_SPACING))
+        .child(spaced_line(text.to_owned(), MICRO_SPACING))
 }
 
-/// One line of text with `spacing_em` after every letter, in the text style around it and as typed (`micro` is the
-/// one that upper-cases). GPUI text has no letter spacing, so the line is drawn by `SpacedLine`.
+/// One line of text with `spacing_em` after every letter, in the text style around it and as it is given. GPUI text has no letter spacing, so the line is drawn by `SpacedLine`.
 pub fn spaced_line(text: impl Into<SharedString>, spacing_em: f32) -> impl IntoElement {
     SpacedLine {
         text: text.into(),
@@ -313,7 +314,7 @@ mod tests {
             div()
                 .flex()
                 .child(
-                    micro("Burrow")
+                    micro("BURROW")
                         .debug_selector(|| "probe".to_owned())
                         .self_start(),
                 )
