@@ -1,13 +1,16 @@
 # saseon
 
-사선 (*saseon*, "diagonal line"): a line language for [GPUI](https://github.com/zed-industries/gpui).
+사선 (*saseon*, "diagonal line"): a line language for [GPUI](https://github.com/zed-industries/gpui), and the same for web
+pages built with Tailwind CSS and Skeleton.
 
 Ink on a quiet panel and one accent colour. 45-degree cut corners, hatching and crosshair marks, small letter-spaced mono
 lines, and a few controls drawn with them. It was drawn first as a web draft for
 [Burrow](https://github.com/bunny-holes/burrow), which is its first user.
 
 **See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the line language on one page (principles, colour tokens,
-type, drawing, icons, modules). The web draft every part here is measured against is at
+type, drawing, icons, modules), the gallery drawn on macOS, iOS, Windows, Linux and the web, and how to use it. The
+gallery runs in the browser at [saseon.xiyo.dev/gallery](https://saseon.xiyo.dev/gallery/) (WebAssembly, 15 MB). The web
+draft every part here is measured against is at
 [saseon.xiyo.dev/draft](https://saseon.xiyo.dev/draft/): Burrow's window with its controls, in Korean, with buttons that
 play its states. The draft's source is the `design/` folder of Burrow.
 
@@ -26,6 +29,13 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 `Toggle`, `OptionRow` and `AskDialog` are drawn but have no actions yet; those come with the first app that needs them.
 
+Beside the crate:
+
+- `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5, the same tokens as `theme`
+  (`web/README.md`).
+- `gallery/`: every part in one window, an app of its own (not published). It runs on macOS, Windows, Linux, iOS and the
+  web, and is the smallest whole app that uses saseon.
+
 ## Use
 
 saseon pins GPUI exactly. An app that uses it pins the same release.
@@ -33,7 +43,7 @@ saseon pins GPUI exactly. An app that uses it pins the same release.
 ```toml
 [dependencies]
 gpui = { version = "=0.3.0", default-features = false }
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.1.0" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.2.0" }
 ```
 
 ```rust
@@ -45,17 +55,21 @@ app.run(|cx| {
 });
 ```
 
-Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::Toggle`. There is no prelude.
+Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::Toggle`. There is no prelude. How the gallery
+starts on each platform, and what each needs, is on the homepage.
 
 ## Check
 
-`scripts/check.sh`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny.
+`scripts/check.sh`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny, then the homepage's
+checks (svelte-check, and vite-plus's formatting and lint).
 
 ## Homepage
 
-`site/` is the page at saseon.xiyo.dev. `scripts/site.sh` builds it into `target/site` with the fonts and icons from
-`assets/` and the draft from Burrow's `design/` (checked out at `../burrow`, or `BURROW_DESIGN`); `scripts/site.sh deploy`
-also sends it to Cloudflare with wrangler.
+`site/` is the page at saseon.xiyo.dev: SvelteKit with Tailwind CSS and Skeleton, built with vite-plus and drawn with
+`web/`. It reads the colours, icons, fonts and the gallery's code from this repository when it is built, and sends no
+script. `scripts/site.sh` builds it into `target/site` with the draft from Burrow's `design/` (checked out at
+`../burrow`, or `BURROW_DESIGN`) and the gallery's web build; `scripts/site.sh deploy` also sends it to Cloudflare with
+wrangler. The pictures of the gallery are taken with the scripts `scripts/shots.sh` lists, which puts them on the page.
 
 ## Licence
 
