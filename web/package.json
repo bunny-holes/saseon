@@ -1,0 +1,24 @@
+{
+  "name": "saseon",
+  "version": "0.2.0",
+  "description": "saseon's line language for the web: a Skeleton theme and Tailwind v4 utilities, the same tokens as the GPUI crate.",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bunny-holes/saseon.git",
+    "directory": "web"
+  },
+  "type": "module",
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./line.css": "./line.css"
+  },
+  "files": [
+    "theme.css",
+    "line.css"
+  ],
+  "peerDependencies": {
+    "@skeletonlabs/skeleton": "^5.0.7",
+    "tailwindcss": "^4.3.5"
+  }
+}
