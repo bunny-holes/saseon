@@ -46,6 +46,22 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons. The gallery simulates these actions inside its preview.
 
+### Trace an interaction
+
+Run `cargo run --locked -p saseon-gallery --features trace` for the desktop gallery and a separate Event trace
+window. Toggle it with Cmd-Shift-D on macOS. The normal build omits the recorder.
+
+- Each line starts with local time to the millisecond and an event number. The newest of the last 100 entries is
+  at the top. Scroll down to read older entries. **Latest** resumes following and **Clear** resets history and numbering.
+- `ENTER` and `LEAVE` mark crossings of the visible control bounds. `EXIT` records window exit.
+  `PAINT` marks the next observed gallery
+  frame after input. `FILL` shows a change to the solid background in GPUI’s painted rectangles, including alpha.
+  A transparent control may have no matching fill. Text, outlines and the final composite are separate.
+- `DOWN`, `UP`, `SCROLL`, button focus changes and accepted actions are logged separately.
+  Only Tab, Enter, Space and Escape are reported as keys. The history stays in memory.
+- Move from the body to empty title space, out through the top, then back. The gallery test reads the resulting fills without requesting
+  a draw. This catches a stale strip even when a forced snapshot would show the correct colour.
+
 Beside the crate:
 
 - `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5, the same tokens as `theme`, and the

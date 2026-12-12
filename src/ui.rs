@@ -43,6 +43,8 @@ impl RenderOnce for StatusMark {
             .flex_none()
             .text_color(cx.global::<Theme>().muted)
             .child(svg().size_full().path(self.icon.path()));
+        #[cfg(feature = "test-support")]
+        let host = crate::testing::ControlTrace::watch(host, self.id.to_string(), None, cx);
         tip::with_tip(host, self.id, self.name, false, window, cx)
     }
 }

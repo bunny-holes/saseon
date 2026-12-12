@@ -73,6 +73,8 @@ impl Gallery {
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.global::<Theme>();
+        #[cfg(any(test, feature = "trace"))]
+        crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
         let safe = window.insets().safe_area;
         let left_inset = if self.platform == "MACOS" && !window.is_fullscreen() {
@@ -80,8 +82,10 @@ impl Render for Gallery {
         } else {
             PADDING
         };
-        div()
-            .size_full()
+        let root = div();
+        #[cfg(any(test, feature = "trace"))]
+        let root = crate::trace::listen(root, cx);
+        root.size_full()
             .flex()
             .flex_col()
             .bg(theme.ground)
@@ -137,8 +141,10 @@ fn header(theme: Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 cx.notify();
             }))
     };
-    title_bar(theme)
-        .flex_wrap()
+    let bar = title_bar(theme);
+    #[cfg(any(test, feature = "trace"))]
+    let bar = saseon::testing::ControlTrace::watch(bar, "header", None, cx);
+    bar.flex_wrap()
         .justify_between()
         .gap(px(16.))
         .child(
@@ -603,6 +609,59 @@ mod tests {
             click(window, "reset-example");
             assert_eq!(gallery.read_with(window, |view, _| view.answer), None);
         }
+    }
+
+    #[gpui::test]
+    fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
+        use std::fmt::Write as _;
+        let theme = Theme::new(&Scheme::SASEON, Look::Light);
+        cx.update(|cx| cx.set_global(theme));
+        let (_, window) = cx.add_window_view(|_, _| Gallery {
+            platform: "MACOS",
+            ..Gallery::new()
+        });
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        window.run_until_parked();
+        let mut trace = String::new();
+        for (step, x, y, expected) in [
+            ("outside", 480., 80., theme.panel),
+            ("blank", 480., 35., theme.panel2),
+            ("label", 280., 35., theme.panel2),
+            ("leave", 480., 80., theme.panel),
+            ("padding", 500., 63., theme.panel2),
+            ("tab", 600., 35., theme.panel2),
+            ("blank again", 480., 35., theme.panel2),
+            ("outside again", 480., 80., theme.panel),
+            ("top edge", 480., 1., theme.panel2),
+            ("exit above", 480., -1., theme.panel),
+            ("return", 480., 1., theme.panel2),
+            ("exit at boundary", 480., 0., theme.panel),
+        ] {
+            let position = gpui::point(px(x), px(y));
+            if y <= 0. {
+                window.simulate_event(gpui::MouseExitEvent {
+                    position,
+                    ..Default::default()
+                });
+            } else {
+                window.simulate_mouse_move(position, None, gpui::Modifiers::none());
+            }
+            window.run_until_parked();
+            let fill = window.update(|window, _| {
+                window
+                    .painted_quads()
+                    .iter()
+                    .find(|quad| {
+                        quad.bounds.size == size(px(WINDOW.0), px(70.)).scale(window.scale_factor())
+                    })
+                    .and_then(|quad| quad.background.as_solid())
+                    .expect("full-width title fill")
+            });
+            assert_eq!(testing::hex(fill), testing::hex(expected), "{step}");
+            writeln!(trace, "{step} ({x},{y}) {}", testing::hex(fill))
+                .expect("writing to a string");
+        }
+        insta::assert_snapshot!("hover_trace", trace);
     }
 
     const LINE: &str = "ink on panel: the header's micro line";

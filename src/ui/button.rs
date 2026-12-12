@@ -320,6 +320,11 @@ impl RenderOnce for Button {
                 .text_color(theme.onaccent),
             Kind::Ghost => button.border_color(theme.panel.opacity(0.)),
         };
+        #[cfg(feature = "test-support")]
+        let trace_id = id.clone();
+        #[cfg(feature = "test-support")]
+        let button =
+            crate::testing::ControlTrace::watch(button, id.to_string(), Some(focus.clone()), cx);
         let Some(action) = action else {
             return disabled(button.opacity(0.45)).into_any_element();
         };
@@ -403,6 +408,8 @@ impl RenderOnce for Button {
                         return;
                     }
                 }
+                #[cfg(feature = "test-support")]
+                crate::testing::ControlTrace::activated(&trace_id, window, cx);
                 action(event, window, cx);
             })
             .into_any_element()

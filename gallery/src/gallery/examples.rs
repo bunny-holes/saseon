@@ -130,6 +130,12 @@ impl Examples {
                     .on_click(show(Preview::Normal)),
             )
         } else {
+            let strip = TitleBar::new(theme)
+                .rule(self.ruled)
+                .surface_opacity(self.opacity)
+                .build();
+            #[cfg(any(test, feature = "trace"))]
+            let strip = saseon::testing::ControlTrace::watch(strip, "preview", None, cx);
             div()
                 .relative()
                 .flex()
@@ -138,10 +144,7 @@ impl Examples {
                 .justify_center()
                 .child(hatch(Cut::bottom_right(0.), theme.hair, theme.ground))
                 .child(
-                    TitleBar::new(theme)
-                        .rule(self.ruled)
-                        .surface_opacity(self.opacity)
-                        .build()
+                    strip
                         .h(px(if large { 74. } else { 48. }))
                         .px(px(8.))
                         .justify_between()

@@ -1,0 +1,16 @@
+---
+source: gallery/src/gallery.rs
+expression: trace
+---
+outside (480,80) #f5f5f3
+blank (480,35) #ebebe9
+label (280,35) #ebebe9
+leave (480,80) #f5f5f3
+padding (500,63) #ebebe9
+tab (600,35) #ebebe9
+blank again (480,35) #ebebe9
+outside again (480,80) #f5f5f3
+top edge (480,1) #ebebe9
+exit above (480,-1) #f5f5f3
+return (480,1) #ebebe9
+exit at boundary (480,0) #f5f5f3

@@ -7,6 +7,12 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- Entering or leaving empty title strip space now updates the whole background, including when the pointer starts
+  over the strip or leaves through the top window edge. The previous fill could persist until a child control
+  requested a redraw. (#25)
+
 ### Changed
 
 - **Breaking** for exhaustive `Icon` matches. Add arms for `Minimize`, `Maximize` and `Restore`.
@@ -14,6 +20,10 @@ says so here with how to move.
 - The title strip uses `panel2` on hover so muted labels remain readable across the six built-in looks. (#23)
 
 ### Added
+
+- The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
+  and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can
+  observe control bounds and accepted activations with `testing::ControlTrace`. (#25)
 
 - Open Examples in the gallery to try window controls, icon tools, selection, disclosure, guarded removal and
   appearance. The original cards are under Library. (#23)

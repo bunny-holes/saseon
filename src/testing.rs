@@ -1203,6 +1203,93 @@ fn ring(edges: &[(At, At)]) -> Option<Vec<At>> {
     )
 }
 
+type ControlListener = std::rc::Rc<dyn Fn(ControlEvent, &mut App)>;
+
+/// Optional observer of painted control bounds and accepted activations for a single window.
+/// Install as a GPUI global. The observer should never refresh the inspected window.
+pub struct ControlTrace {
+    window: gpui::WindowId,
+    event: ControlListener,
+}
+
+impl gpui::Global for ControlTrace {}
+
+/// Observations emitted by the test build of interactive controls.
+pub enum ControlEvent {
+    /// A control was painted. Bounds and clip are in logical pixels.
+    Paint {
+        /// Stable element id.
+        name: String,
+        /// Layout rectangle.
+        bounds: Bounds<Pixels>,
+        /// Current clipping rectangle.
+        clip: Bounds<Pixels>,
+        /// Whether the control owns focus.
+        focused: bool,
+    },
+    /// A control accepted an action, after disabled and confirmation checks.
+    Activate(String),
+}
+
+impl ControlTrace {
+    /// Trace one window without listening to the inspector itself.
+    pub fn new(window: &Window, event: impl Fn(ControlEvent, &mut App) + 'static) -> Self {
+        Self {
+            window: window.window_handle().window_id(),
+            event: std::rc::Rc::new(event),
+        }
+    }
+
+    /// Add a passive, out-of-flow bounds marker to a named region.
+    pub fn watch<E: gpui::ParentElement>(
+        host: E,
+        name: impl Into<String>,
+        focus: Option<gpui::FocusHandle>,
+        cx: &App,
+    ) -> E {
+        use gpui::Styled as _;
+        if !cx.has_global::<Self>() {
+            return host;
+        }
+        let name = name.into();
+        host.child(
+            gpui::canvas(
+                |_, _, _| (),
+                move |bounds, (), window, cx| {
+                    if let Some(trace) = cx.try_global::<Self>()
+                        && trace.window == window.window_handle().window_id()
+                    {
+                        let event = trace.event.clone();
+                        event(
+                            ControlEvent::Paint {
+                                name,
+                                bounds,
+                                clip: window.content_mask().bounds,
+                                focused: focus.is_some_and(|handle| handle.is_focused(window)),
+                            },
+                            cx,
+                        );
+                    }
+                },
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full(),
+        )
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn activated(name: &impl std::fmt::Display, window: &Window, cx: &mut App) {
+        if let Some(trace) = cx.try_global::<Self>()
+            && trace.window == window.window_handle().window_id()
+        {
+            let event = trace.event.clone();
+            event(ControlEvent::Activate(name.to_string()), cx);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use gpui::{
