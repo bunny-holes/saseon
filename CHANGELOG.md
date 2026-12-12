@@ -7,6 +7,17 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `a11y::modal(element)`: tells assistive technology that a dialog is modal, and `a11y::hidden_when(hidden, element)`:
+  while `hidden` is true, takes an element and everything inside it out of what assistive technology is shown, such as
+  the content behind an open dialog. GPUI 0.3.0's div can say neither. Each writes one AccessKit flag on the element's
+  own node, beside `disabled`, and keeps its id, role, name, children, box and drawing as they were; `hidden_when` with
+  `false` writes nothing. The element needs an id and a role (a dialog's for `modal`), and must be the element that
+  has them, not a component or view that draws one inside itself. Neither moves focus or holds the pointer: that stays
+  the app's. GPUI's tree dump leaves both flags out, so test them on the node an element writes. `AskDialog` is not
+  marked modal: whether it is shown over a window is up to the app. (#18)
+
 ## [0.4.0] - 2026-12-11
 
 ### Added

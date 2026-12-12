@@ -313,7 +313,7 @@ fn place(bounds: Bounds<f32>) -> String {
 /// name: a word as it is, other text in quotes, a list joined by commas. `focused` ends the line of the node GPUI's focus
 /// is on. What changes from run to run or from build to build is left out: AccessKit's ids, the dump's own short ids,
 /// when and in which frame it was drawn, and where each node was made, which only a debug build records. GPUI's dump
-/// has no disabled flag; test that on the node an element writes.
+/// has no disabled, modal or hidden flag; test those on the node an element writes.
 ///
 /// # Panics
 ///

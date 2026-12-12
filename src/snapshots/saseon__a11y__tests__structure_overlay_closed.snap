@@ -1,0 +1,12 @@
+---
+source: src/a11y.rs
+expression: marked
+---
+Window
+  Group "Content"
+    Button "Act"
+
+content  40,40 240x160
+act      40,40 240x26
+dialog   -
+yes      -
