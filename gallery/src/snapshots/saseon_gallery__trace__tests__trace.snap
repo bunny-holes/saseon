@@ -1,0 +1,38 @@
+---
+source: gallery/src/trace.rs
+expression: "format!(\"{}\\n{}\", tree,\ntesting::boxes(&mut trace, &[\"trace-latest\", \"trace-clear\", \"history\"]))"
+---
+Window "Saseon · Event trace"
+  Label  value="Newest first, local time"
+  Button "Latest"  on_action=Click,Focus
+  Button "Clear"  on_action=Click,Focus
+  Label  value="HEADER #f5f5f3    PREVIEW #f5f5f3"
+  Label  value="12:34:56.789 0025 FILL    target #0d0d0f > #404041"
+  Label  value="12:34:56.789 0024 FILL    select #ed5f1e > none"
+  Label  value="12:34:56.789 0023 PAINT   target"
+  Label  value="12:34:56.789 0022 ACTION  target"
+  Label  value="12:34:56.789 0021 UP      target"
+  Label  value="12:34:56.789 0020 FOCUS   target"
+  Label  value="12:34:56.789 0019 FILL    target none > #0d0d0f"
+  Label  value="12:34:56.789 0018 PAINT   target"
+  Label  value="12:34:56.789 0017 DOWN    target"
+  Label  value="12:34:56.789 0016 FILL    preview #ebebe9 > #f5f5f3"
+  Label  value="12:34:56.789 0015 PAINT   target"
+  Label  value="12:34:56.789 0014 ENTER   target"
+  Label  value="12:34:56.789 0013 LEAVE   preview"
+  Label  value="12:34:56.789 0012 FILL    preview #f5f5f3 > #ebebe9"
+  Label  value="12:34:56.789 0011 PAINT   preview"
+  Label  value="12:34:56.789 0010 ENTER   preview"
+  Label  value="12:34:56.789 0009 FILL    header #ebebe9 > #f5f5f3"
+  Label  value="12:34:56.789 0008 PAINT   background"
+  Label  value="12:34:56.789 0007 LEAVE   header"
+  Label  value="12:34:56.789 0006 FILL    header #f5f5f3 > #ebebe9"
+  Label  value="12:34:56.789 0005 PAINT   header"
+  Label  value="12:34:56.789 0004 ENTER   header"
+  Label  value="12:34:56.789 0003 FILL    header #ebebe9 > #f5f5f3"
+  Label  value="12:34:56.789 0002 FILL    preview none > #f5f5f3"
+  Label  value="12:34:56.789 0001 FILL    header none > #ebebe9"
+
+trace-latest  243,14 85x36
+trace-clear   334,14 76x36
+history       0,92 424x528

@@ -1,0 +1,24 @@
+---
+source: gallery/src/trace.rs
+expression: frame
+---
+window 424x620
+quad  #d4d4d2  0,0 424x620
+quad  #f5f5f3  0,0 424x92
+quad  #f5f5f3  243,14 85x36
+quad  #0d0d0f  243,14 85x1
+quad  #f5f5f3  334,14 76x36
+quad  #0d0d0f  334,14 76x1
+quad  #0d0d0f  243,15 1x34
+quad  #0d0d0f  327,15 1x34
+quad  #0d0d0f  334,15 1x34
+quad  #0d0d0f  409,15 1x34
+quad  #0d0d0f  243,49 85x1
+quad  #0d0d0f  334,49 76x1
+text  #0d0d0f  260,31 50.5x10      glyphs 6
+text  #0d0d0f  351,31 42x10        glyphs 5
+text  #0d0d0f  14,31.5 100.5x8     glyphs 12
+text  #0d0d0f  14,67.5 237x8.5     glyphs 33
+text  #0d0d0f  14,115.5 329.5x7.5  glyphs 50
+text  #0d0d0f  14,135.5 211x7.5    glyphs 32
+text  #0d0d0f  14,155.5 211x7.5    glyphs 32

@@ -9,6 +9,8 @@
 mod gallery;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
+#[cfg(any(test, feature = "trace"))]
+mod trace;
 
 use gpui::{
     App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions,
@@ -43,9 +45,18 @@ pub fn run(app: Application) {
             }
         })
         .detach();
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
+
         cx.open_window(window_options(cx), |window, cx| {
+            let main = window.window_handle().window_id();
+            cx.on_window_closed(move |cx, id| {
+                if id == main {
+                    cx.quit();
+                }
+            })
+            .detach();
             theme::follow_look(scheme(), held_look(), window, cx);
+            #[cfg(any(test, feature = "trace"))]
+            trace::install(window, cx);
             #[cfg(target_os = "ios")]
             follow_status_bar(cx);
             cx.new(|_| Gallery::new())

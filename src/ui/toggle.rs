@@ -66,7 +66,11 @@ impl RenderOnce for Toggle {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.global::<Theme>();
         let checked = self.checked;
+        #[cfg(feature = "test-support")]
+        let name = self.label.clone();
         let control = switch(self.label, checked, self.disabled, theme);
+        #[cfg(feature = "test-support")]
+        let control = crate::testing::ControlTrace::watch(control, name.to_string(), None, cx);
         let Some(change) = self.change.filter(|_| !self.disabled) else {
             return disabled(control).into_any_element();
         };
@@ -83,7 +87,11 @@ impl RenderOnce for Toggle {
             })
             .focus_visible(|style| style.border_color(theme.ink).shadow_sm())
             .active(|style| style.opacity(0.75))
-            .on_click(move |_, window, cx| change(&!checked, window, cx))
+            .on_click(move |_, window, cx| {
+                #[cfg(feature = "test-support")]
+                crate::testing::ControlTrace::activated(&name, window, cx);
+                change(&!checked, window, cx);
+            })
             .into_any_element()
     }
 }
