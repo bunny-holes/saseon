@@ -12,6 +12,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
   side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
 - GPUI is pinned exactly (`=0.3.0`), the same release as Burrow. Bump both together; never add `gpui-pre` or gpui-kit.
+  Until a release has zed-industries/gpui#427, `[patch.crates-io]` takes every GPUI crate from v0.3.0 and that one fix
+  (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), in Burrow too; the bump that brings the fix drops it.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.

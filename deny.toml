@@ -34,3 +34,5 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# GPUI 0.3.0 with zed-industries/gpui#427, until a release has it (see `[patch.crates-io]` in Cargo.toml).
+allow-git = ["https://github.com/XIYO/gpui"]

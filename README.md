@@ -71,7 +71,10 @@ Beside the crate:
 
 ## Use
 
-saseon pins GPUI exactly. An app that uses it pins the same release.
+saseon pins GPUI exactly. An app that uses it pins the same release. Until a GPUI release has the window exit fix of
+[zed-industries/gpui#427](https://github.com/zed-industries/gpui/pull/427), saseon takes GPUI 0.3.0 with that fix: the app
+copies the `[patch.crates-io]` table from saseon's [`Cargo.toml`](Cargo.toml) into its own. Without it, the title strip
+keeps its hover after the pointer leaves the window.
 
 ```toml
 [dependencies]
