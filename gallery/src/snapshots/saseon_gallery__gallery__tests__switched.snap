@@ -1,0 +1,49 @@
+---
+source: gallery/src/gallery.rs
+expression: "testing::a11y_tree(window)"
+---
+Window
+  Label  value=Saseon
+  Label  value="A line language for GPUI"
+  Label  value=MACOS
+  Label  value=COLOUR
+  Label  value=GROUND
+  Label  value=PANEL
+  Label  value=PANEL2
+  Label  value=INK
+  Label  value=MUTED
+  Label  value=HAIR
+  Label  value=FAINT
+  Label  value=ACCENT
+  Label  value=PLATE
+  Label  value=ONACCENT
+  Label  value=TYPE
+  Label  value="Chakra Petch"
+  Label  value="Inter Tight sets what a window says."
+  Label  value="JetBrains Mono  0123456789  {}[]=>"
+  Label  value="Micro: small, spaced, mono"
+  Label  value=DRAWING
+  Label  value=PLATE
+  Label  value=DASHED
+  Label  value=HATCH
+  Label  value=MARKS
+  Label  value=RINGS
+  Label  value=CONTROLS
+  Button "Light"  on_action=Click,Focus
+  Button "Dark"  on_action=Click,Focus
+  Button "System"  on_action=Click,Focus
+  Button "Locked"
+  Switch "First switch"  on_action=Click,Focus toggled=True
+  Switch "Second switch"  on_action=Click,Focus toggled=False
+  Switch "Dimmed"  toggled=False
+  Switch "Dimmed and on"  toggled=True
+  Switch "Keep in sync"  on_action=Click,Focus toggled=False
+  Switch "Ask first"  on_action=Click,Focus toggled=True  focused
+  Status "Copied twelve lines"
+  Label  value=ICONS
+  Label  value=ASK
+  Dialog "Remove this one?"
+    Heading "Remove this one?"  level=2
+    Label  value="This only changes the example."
+    Button "Cancel"  on_action=Click,Focus
+    Button "Remove"  on_action=Click,Focus

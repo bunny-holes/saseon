@@ -6,6 +6,7 @@ use gpui::{
 };
 
 use crate::a11y::disabled;
+use crate::callback::Callback;
 use crate::theme::Theme;
 
 const WIDTH: f32 = 42.;
@@ -19,14 +20,13 @@ const KNOB_LEFT_ON: f32 = 25.;
 /// The draft's `disabled:opacity-40`.
 const DISABLED_OPACITY: f32 = 0.4;
 
-/// The draft's Toggle. It does nothing yet: no press, no focus, no hover, and a screen reader is told it is disabled.
-/// Its action comes with the first app that switches something with it. `.disabled(true)` is the draft's dimmed switch, which
-/// stays dimmed after that.
+/// A controlled switch. Without a change handler it stays a read-only specimen.
 #[derive(IntoElement)]
 pub struct Toggle {
     label: SharedString,
     checked: bool,
     disabled: bool,
+    pub(super) change: Option<Callback<bool>>,
 }
 
 impl Toggle {
@@ -36,6 +36,7 @@ impl Toggle {
             label: label.into(),
             checked: false,
             disabled: false,
+            change: None,
         }
     }
 
@@ -52,20 +53,47 @@ impl Toggle {
         self.disabled = disabled;
         self
     }
+
+    /// Report the requested state. The host supplies it on the next render.
+    #[must_use]
+    pub fn on_change(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Box::new(change));
+        self
+    }
 }
 
 impl RenderOnce for Toggle {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        switch(
-            self.label,
-            self.checked,
-            self.disabled,
-            *cx.global::<Theme>(),
-        )
+        let theme = *cx.global::<Theme>();
+        let checked = self.checked;
+        let control = switch(self.label, checked, self.disabled, theme);
+        let Some(change) = self.change.filter(|_| !self.disabled) else {
+            return disabled(control).into_any_element();
+        };
+        control
+            .focusable()
+            .tab_stop(true)
+            .cursor_pointer()
+            .hover(|style| {
+                style.border_color(theme.ink).bg(if checked {
+                    theme.hover(theme.accent)
+                } else {
+                    theme.panel2
+                })
+            })
+            .focus_visible(|style| style.border_color(theme.ink).shadow_sm())
+            .active(|style| style.opacity(0.75))
+            .on_click(move |_, window, cx| change(&!checked, window, cx))
+            .into_any_element()
     }
 }
 
-fn switch(label: SharedString, checked: bool, dimmed: bool, theme: Theme) -> impl IntoElement {
+fn switch(
+    label: SharedString,
+    checked: bool,
+    dimmed: bool,
+    theme: Theme,
+) -> gpui::Stateful<gpui::Div> {
     let knob = div()
         .debug_selector(|| "toggle-knob".to_owned())
         .absolute()
@@ -86,27 +114,25 @@ fn switch(label: SharedString, checked: bool, dimmed: bool, theme: Theme) -> imp
                 .border_color(theme.hair),
         )
     };
-    disabled(
-        div()
-            .id(label.clone())
-            .debug_selector(|| "toggle".to_owned())
-            .role(Role::Switch)
-            .aria_label(label)
-            .aria_toggled(if checked {
-                accesskit::Toggled::True
-            } else {
-                accesskit::Toggled::False
-            })
-            .relative()
-            .flex_none()
-            .w(px(WIDTH))
-            .h(px(HEIGHT))
-            .border_1()
-            .border_color(line)
-            .bg(fill)
-            .when(dimmed, |switch| switch.opacity(DISABLED_OPACITY))
-            .child(knob),
-    )
+    div()
+        .id(label.clone())
+        .debug_selector(|| "toggle".to_owned())
+        .role(Role::Switch)
+        .aria_label(label)
+        .aria_toggled(if checked {
+            accesskit::Toggled::True
+        } else {
+            accesskit::Toggled::False
+        })
+        .relative()
+        .flex_none()
+        .w(px(WIDTH))
+        .h(px(HEIGHT))
+        .border_1()
+        .border_color(line)
+        .bg(fill)
+        .when(dimmed, |switch| switch.opacity(DISABLED_OPACITY))
+        .child(knob)
 }
 
 #[cfg(test)]
@@ -126,12 +152,12 @@ mod tests {
         for checked in [false, true] {
             let mut node = accesskit::Node::new(Role::Switch);
 
-            switch(
+            disabled(switch(
                 "Share the clipboard".into(),
                 checked,
                 false,
                 Theme::new(&Scheme::SASEON, Look::Light),
-            )
+            ))
             .into_element()
             .write_a11y_info(&mut node);
 

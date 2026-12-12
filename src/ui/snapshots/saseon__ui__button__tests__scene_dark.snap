@@ -1,0 +1,134 @@
+---
+source: src/ui/button.rs
+expression: frames
+---
+idle
+window 140x180
+quad  #fd7f44    0,0 76x36
+quad  #fd7f44    0,0 76x1
+quad  #fd7f44    0,1 1x34
+quad  #fd7f44    75,1 1x34
+quad  #fd7f44    0,35 76x1
+quad  #1a1a1e    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #1a0b06    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6
+primary
+window 140x180
+quad  #c5c5c4    0,0 76x36
+quad  #f5f5f3    0,0 76x1
+quad  #f5f5f3    0,1 1x34
+quad  #f5f5f3    75,1 1x34
+quad  #f5f5f3    0,35 76x1
+quad  #1a1a1e    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #0d0d0f    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6
+line
+window 140x180
+quad  #fd7f44    0,0 76x36
+quad  #fd7f44    0,0 76x1
+quad  #fd7f44    0,1 1x34
+quad  #fd7f44    75,1 1x34
+quad  #fd7f44    0,35 76x1
+quad  #26262a    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #1a0b06    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6
+ghost
+window 140x180
+quad  #fd7f44    0,0 76x36
+quad  #fd7f44    0,0 76x1
+quad  #fd7f44    0,1 1x34
+quad  #fd7f44    75,1 1x34
+quad  #fd7f44    0,35 76x1
+quad  #1a1a1e    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #f5f5f3    0,80 90x1
+quad  #f5f5f3    0,81 1x34
+quad  #f5f5f3    89,81 1x34
+quad  #f5f5f3    0,115 90x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #1a0b06    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6
+disabled
+window 140x180
+quad  #fd7f44    0,0 76x36
+quad  #fd7f44    0,0 76x1
+quad  #fd7f44    0,1 1x34
+quad  #fd7f44    75,1 1x34
+quad  #fd7f44    0,35 76x1
+quad  #1a1a1e    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #1a0b06    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6
+pressed
+window 140x180
+quad  #f5f5f3    0,0 76x36
+quad  #f5f5f3    0,0 76x1
+quad  #f5f5f3    0,1 1x34
+quad  #f5f5f3    75,1 1x34
+quad  #f5f5f3    0,35 76x1
+quad  #1a1a1e    0,40 68x36
+quad  #f5f5f3    0,40 68x1
+quad  #f5f5f3    0,41 1x34
+quad  #f5f5f3    67,41 1x34
+quad  #f5f5f3    0,75 68x1
+quad  #1a1a1e73  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+text  #0d0d0f    17,17 42x10     glyphs 5
+text  #f5f5f3    17,57 33.5x10   glyphs 4
+text  #f5f5f3    39,97 33.5x10   glyphs 4
+text  #f5f5f373  17,137 50.5x10  glyphs 6

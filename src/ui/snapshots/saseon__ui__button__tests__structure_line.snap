@@ -1,0 +1,14 @@
+---
+source: src/ui/button.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &ids))"
+---
+Window
+  Button "Apply"  on_action=Click,Focus  focused
+  Button "Edit"  on_action=Click,Focus
+  Button "Undo"  on_action=Click,Focus
+  Button "Locked"
+
+primary   0,0 76x36
+line      0,40 68x36
+ghost     0,80 90x36
+disabled  0,120 85x36

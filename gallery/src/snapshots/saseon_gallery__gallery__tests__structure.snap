@@ -29,17 +29,21 @@ Window
   Label  value=MARKS
   Label  value=RINGS
   Label  value=CONTROLS
-  Switch "Off"  toggled=False
-  Switch "On"  toggled=True
+  Button "Light"  on_action=Click,Focus
+  Button "Dark"  on_action=Click,Focus
+  Button "System"  on_action=Click,Focus
+  Button "Locked"
+  Switch "First switch"  on_action=Click,Focus toggled=False
+  Switch "Second switch"  on_action=Click,Focus toggled=True
   Switch "Dimmed"  toggled=False
   Switch "Dimmed and on"  toggled=True
-  Switch "Keep in sync"  toggled=True
-  Switch "Ask first"  toggled=False
+  Switch "Keep in sync"  on_action=Click,Focus toggled=True
+  Switch "Ask first"  on_action=Click,Focus toggled=False
   Status "Copied twelve lines"
   Label  value=ICONS
   Label  value=ASK
   Dialog "Remove this one?"
     Heading "Remove this one?"  level=2
-    Label  value="It can be added again later."
-    Button "Cancel"
-    Button "Remove"
+    Label  value="This only changes the example."
+    Button "Cancel"  on_action=Click,Focus
+    Button "Remove"  on_action=Click,Focus

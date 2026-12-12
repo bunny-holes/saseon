@@ -13,8 +13,10 @@ use saseon::draw::{
 use saseon::text::micro;
 use saseon::theme::{DISPLAY, MONO, SANS, Theme};
 use saseon::ui::ask_dialog::{AskDialog, Question};
+use saseon::ui::button::Button;
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::tip::TipLabel;
+use saseon::ui::title_bar::title_bar;
 use saseon::ui::toast::Toast;
 use saseon::ui::toggle::Toggle;
 
@@ -46,12 +48,18 @@ const ICON: f32 = 20.;
 pub(crate) struct Gallery {
     /// The platform the header names, in capitals.
     platform: &'static str,
+    switches: [bool; 4],
+    answer: Option<bool>,
 }
 
 impl Gallery {
     /// The gallery as the platform it was built for draws it.
     pub(crate) const fn new() -> Self {
-        Self { platform: PLATFORM }
+        Self {
+            platform: PLATFORM,
+            switches: [false, true, true, false],
+            answer: None,
+        }
     }
 }
 
@@ -60,44 +68,57 @@ impl Render for Gallery {
         let theme = *cx.global::<Theme>();
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
         let safe = window.insets().safe_area;
+        let left_inset = if self.platform == "MACOS" && !window.is_fullscreen() {
+            96.
+        } else {
+            PADDING
+        };
         div()
-            .id("gallery")
             .size_full()
-            .overflow_y_scroll()
+            .flex()
+            .flex_col()
             .bg(theme.ground)
             .text_color(theme.ink)
             .font_family(SANS)
             .child(
+                header(theme, self.platform)
+                    .pt(px(14.) + safe.top)
+                    .pb(px(14.))
+                    .pl(px(left_inset) + safe.left)
+                    .pr(px(PADDING) + safe.right),
+            )
+            .child(
                 div()
+                    .id("gallery")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
                     .flex()
                     .flex_col()
-                    .gap(px(GAP))
-                    .pt(px(PADDING) + safe.top)
+                    .pt(px(GAP))
                     .pr(px(PADDING) + safe.right)
                     .pb(px(PADDING) + safe.bottom)
                     .pl(px(PADDING) + safe.left)
-                    .child(header(theme, self.platform))
                     .child(
                         div()
+                            .flex_none()
                             .flex()
                             .flex_wrap()
                             .gap(px(GAP))
                             .child(card("COLOUR", tokens(theme), theme))
                             .child(card("TYPE", type_specimen(theme), theme))
                             .child(card("DRAWING", drawing(theme), theme))
-                            .child(card("CONTROLS", controls(), theme))
+                            .child(card("CONTROLS", controls(self.switches, cx), theme))
                             .child(card("ICONS", icons(theme), theme))
-                            .child(card("ASK", ask(), theme)),
+                            .child(card("ASK", ask(self.answer, cx), theme)),
                     ),
             )
     }
 }
 
-fn header(theme: Theme, platform: &'static str) -> impl IntoElement {
-    div()
-        .flex()
+fn header(theme: Theme, platform: &'static str) -> Div {
+    title_bar(theme)
         .flex_wrap()
-        .items_center()
         .justify_between()
         .gap(px(16.))
         .child(
@@ -319,7 +340,14 @@ fn rings(theme: Theme) -> impl IntoElement {
         .child(empty_ring(RING, theme.muted))
 }
 
-fn controls() -> impl IntoElement {
+fn controls(switches: [bool; 4], cx: &Context<Gallery>) -> impl IntoElement {
+    use saseon::theme::{Look, hold_look};
+    let change = |index: usize| {
+        cx.listener(move |this, value: &bool, _, cx| {
+            this.switches[index] = *value;
+            cx.notify();
+        })
+    };
     div()
         .flex()
         .flex_col()
@@ -327,15 +355,53 @@ fn controls() -> impl IntoElement {
         .child(
             div()
                 .flex()
+                .flex_wrap()
+                .gap(px(10.))
+                .child(
+                    Button::new("look-light", "Light")
+                        .primary()
+                        .on_click(|_, window, cx| hold_look(Some(Look::Light), window, cx)),
+                )
+                .child(
+                    Button::new("look-dark", "Dark")
+                        .on_click(|_, window, cx| hold_look(Some(Look::Dark), window, cx)),
+                )
+                .child(
+                    Button::new("look-auto", "System")
+                        .ghost()
+                        .icon(Icon::Undo)
+                        .on_click(|_, window, cx| hold_look(None, window, cx)),
+                )
+                .child(Button::new("locked", "Locked").disabled(true)),
+        )
+        .child(
+            div()
+                .flex()
                 .items_center()
                 .gap(px(14.))
-                .child(Toggle::new("Off"))
-                .child(Toggle::new("On").checked(true))
+                .child(
+                    Toggle::new("First switch")
+                        .checked(switches[0])
+                        .on_change(change(0)),
+                )
+                .child(
+                    Toggle::new("Second switch")
+                        .checked(switches[1])
+                        .on_change(change(1)),
+                )
                 .child(Toggle::new("Dimmed").disabled(true))
                 .child(Toggle::new("Dimmed and on").checked(true).disabled(true)),
         )
-        .child(OptionRow::new(Icon::Link, "Keep in sync").checked(true))
-        .child(OptionRow::new(Icon::Lock, "Ask first"))
+        .child(
+            OptionRow::new(Icon::Link, "Keep in sync")
+                .checked(switches[2])
+                .on_change(change(2)),
+        )
+        .child(
+            OptionRow::new(Icon::Lock, "Ask first")
+                .checked(switches[3])
+                .on_change(change(3)),
+        )
         .child(
             div()
                 .flex()
@@ -365,13 +431,41 @@ fn icons(theme: Theme) -> impl IntoElement {
         }))
 }
 
-fn ask() -> impl IntoElement {
+fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
+    if let Some(confirmed) = answer {
+        let message = if confirmed {
+            "Example removed"
+        } else {
+            "Cancelled"
+        };
+        return div()
+            .id("ask-result")
+            .flex()
+            .flex_col()
+            .items_start()
+            .gap(px(16.))
+            .child(Toast::new(Icon::Info, message).part(message))
+            .child(
+                Button::new("reset-example", "Reset example")
+                    .icon(Icon::Undo)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.answer = None;
+                        cx.notify();
+                    })),
+            )
+            .into_any_element();
+    }
     AskDialog::new(Question {
         icon: Icon::Trash,
         title: "Remove this one?".into(),
-        detail: Some("It can be added again later.".into()),
+        detail: Some("This only changes the example.".into()),
         yes: "Remove".into(),
     })
+    .on_answer(cx.listener(|this, answer: &bool, _, cx| {
+        this.answer = Some(*answer);
+        cx.notify();
+    }))
+    .into_any_element()
 }
 
 #[cfg(test)]
@@ -387,7 +481,10 @@ mod tests {
     const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
 
     /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it.
-    const ON_MACOS: Gallery = Gallery { platform: "MACOS" };
+    const ON_MACOS: Gallery = Gallery {
+        platform: "MACOS",
+        ..Gallery::new()
+    };
 
     #[test]
     fn the_gallery_keeps_its_scene_in_each_look() {
@@ -402,7 +499,19 @@ mod tests {
             });
             insta::assert_snapshot!(
                 format!("scene_{name}"),
-                scene.draw(size(px(width), px(height)), |_, cx| cx.new(|_| ON_MACOS))
+                scene.draw_after(
+                    size(px(width), px(height)),
+                    |_, cx| cx.new(|_| ON_MACOS),
+                    |window, cx| {
+                        window.dispatch_event(
+                            gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
+                                position: gpui::point(px(2.), px(100.)),
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                    }
+                )
             );
         }
     }
@@ -416,23 +525,91 @@ mod tests {
         insta::assert_snapshot!("structure", testing::a11y_tree(&mut window));
     }
 
-    const LINE: &str = "ink on ground: the header's micro line";
-    const RING: &str = "ink on ground: the header's live ring";
+    #[gpui::test]
+    fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (gallery, window) = cx.add_window_view(|_, _| ON_MACOS);
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        window.run_until_parked();
+        let click = |window: &mut VisualTestContext, id| {
+            let at = window
+                .debug_bounds(id)
+                .expect("the example is visible")
+                .center();
+            window.simulate_click(at, gpui::Modifiers::none());
+            window.run_until_parked();
+        };
+        click(window, "look-dark");
+        assert_eq!(window.update(|_, cx| cx.global::<Theme>().look), Look::Dark);
+        click(window, "look-light");
+        assert_eq!(
+            window.update(|_, cx| cx.global::<Theme>().look),
+            Look::Light
+        );
+        // Centres of the six switches in the gallery scene at WINDOW, including both dimmed switches.
+        for (x, y) in [
+            (531., 427.),
+            (587., 427.),
+            (643., 427.),
+            (699., 427.),
+            (893., 465.),
+            (893., 503.),
+        ] {
+            window.simulate_click(gpui::point(px(x), px(y)), gpui::Modifiers::none());
+            window.run_until_parked();
+        }
+        assert_eq!(
+            gallery.read_with(window, |view, _| view.switches),
+            [true, false, false, true]
+        );
+        insta::assert_snapshot!("switched", testing::a11y_tree(window));
+        for (id, result) in [("ask-cancel", false), ("ask-yes", true)] {
+            click(window, id);
+            assert_eq!(
+                gallery.read_with(window, |view, _| view.answer),
+                Some(result)
+            );
+            click(window, "reset-example");
+            assert_eq!(gallery.read_with(window, |view, _| view.answer), None);
+        }
+    }
+
+    const LINE: &str = "ink on panel: the header's micro line";
+    const RING: &str = "ink on panel: the header's live ring";
+    const HOVER: &str = "ink on hovered panel: the header's micro line and ring";
     const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 3] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 6] {
         [
             Pair {
                 what: LINE,
                 fore: theme.ink,
-                back: theme.ground,
+                back: theme.panel,
                 need: Need::Text,
             },
             Pair {
                 what: RING,
                 fore: theme.ink,
-                back: theme.ground,
+                back: theme.panel,
+                need: Need::Graphic,
+            },
+            Pair {
+                what: HOVER,
+                fore: theme.ink,
+                back: theme.hover(theme.panel),
+                need: Need::Text,
+            },
+            Pair {
+                what: "onplate on hovered plate: primary button",
+                fore: theme.onplate,
+                back: theme.hover(theme.plate),
+                need: Need::Text,
+            },
+            Pair {
+                what: "onaccent on hovered accent: switch knob",
+                fore: theme.onaccent,
+                back: theme.hover(theme.accent),
                 need: Need::Graphic,
             },
             Pair {

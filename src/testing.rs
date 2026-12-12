@@ -487,6 +487,20 @@ impl SceneTest {
         size: Size<Pixels>,
         build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
     ) -> String {
+        self.draw_after(size, build, |_, _| {})
+    }
+
+    /// Like [`Self::draw`], with input dispatched after layout, before the recorded frame.
+    ///
+    /// # Panics
+    ///
+    /// Panics if opening, drawing or recording the headless window fails.
+    pub fn draw_after<V: Render + 'static>(
+        &mut self,
+        size: Size<Pixels>,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+        input: impl FnOnce(&mut Window, &mut App),
+    ) -> String {
         let window = self
             .cx
             .open_window(size, build)
@@ -495,6 +509,7 @@ impl SceneTest {
         let scale = self
             .cx
             .update_window(window.into(), |_, window, cx| {
+                input(window, cx);
                 window.refresh();
                 window.draw(cx).clear(cx);
                 window.scale_factor()
