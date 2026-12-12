@@ -27,6 +27,7 @@ says so here with how to move.
 
 ### Added
 
+- The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
   and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can
   observe control bounds and accepted activations with `testing::ControlTrace`. (#25)

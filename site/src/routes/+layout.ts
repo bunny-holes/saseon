@@ -1,3 +1,4 @@
-// One page with nothing to run in the browser: drawn once at build time, sent as HTML and CSS.
+// One HTML file per language, with nothing to run in the browser.
 export const prerender = true;
 export const csr = false;
+export const trailingSlash = "always";

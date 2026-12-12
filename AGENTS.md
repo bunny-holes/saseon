@@ -32,7 +32,11 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
-  script. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/` and the gallery at `/gallery/`.
+  script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
+  the page's address and Korean adds `/ko/`. The address alone picks the language. Keep translations of prose the
+  site reads beside the original (`README.ko.md` beside `README.md`) and change both in the same pull request.
+  Code and names stay as written. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/` and
+  the gallery at `/gallery/`.
 - A change is done when `scripts/check.sh` passes (the crate, the gallery and the site). It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
   `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.

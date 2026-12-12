@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
+  import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
+  import { term } from "./inline.svelte";
   import Note from "./Note.svelte";
   import Panel from "./Panel.svelte";
   import Section from "./Section.svelte";
@@ -7,10 +10,9 @@
   const desktop = { width: 1920, height: 1740 };
 </script>
 
-<Section id="platforms" title="어디서나 / platforms">
+<Section id="platforms" title={m.platforms()}>
   <Note>
-    갤러리 앱 하나(<code>gallery/</code>)를 다섯 곳에서 그렸습니다. 앱 코드는 같고, 달라지는 것은 GPUI가 고르는 플랫폼
-    층뿐입니다. 그림은 이 페이지처럼 시스템의 밝음·어둠을 따릅니다.
+    <ParaglideMessage message={m.platforms_note} {term} />
   </Note>
 
   <!-- On a wide window the phone stays in the middle while the desktops pass it at two depths, over a hatched band that
@@ -24,9 +26,9 @@
     ></div>
     <Shot
       name="ios"
-      label="iOS"
-      on="iOS 시뮬레이터"
-      caption="iOS 27.3 시뮬레이터 · Metal · 3배"
+      label={m.ios()}
+      on={m.ios_device()}
+      caption={m.ios_caption()}
       width={1320}
       height={2868}
       device="phone"
@@ -34,18 +36,18 @@
     />
     <Shot
       name="macos"
-      label="macOS"
-      on="macOS"
-      caption="Metal · Core Text · 2배, 창과 같은 렌더러로 창 없이"
+      label={m.macos()}
+      on={m.macos()}
+      caption={m.macos_caption()}
       device="mac"
       {...desktop}
       class="drift-0.5 lg:col-start-1 lg:row-start-1"
     />
     <Shot
       name="windows"
-      label="Windows"
-      on="Windows"
-      caption="Windows 11 · Direct3D 11 · DirectWrite · 100% 배율"
+      label={m.windows()}
+      on={m.windows()}
+      caption={m.windows_caption()}
       device="windows"
       width={960}
       height={870}
@@ -53,20 +55,20 @@
     />
     <Shot
       name="linux"
-      label="Linux"
-      on="Linux"
-      caption="Ubuntu 24.04 · X11 (Xvfb) · wgpu, Mesa 소프트웨어 드라이버 · 2배"
+      label={m.linux()}
+      on={m.linux()}
+      caption={m.linux_caption()}
       device="linux"
       {...desktop}
       class="drift-0.5 lg:col-start-1 lg:row-start-2"
     />
     <Shot
       name="web"
-      label="Web"
-      on="웹 브라우저"
-      caption="Chrome · wasm · WebGL2 · 2배"
+      label={m.web()}
+      on={m.web_device()}
+      caption={m.web_caption()}
       device="browser"
-      title="saseon.xiyo.dev/gallery/"
+      title={m.gallery_address()}
       {...desktop}
       live
       class="drift-1.5 lg:col-start-3 lg:row-start-2"
@@ -75,12 +77,11 @@
 
   <Panel class="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 py-5.5">
     <div>
-      <p class="micro">live / wasm</p>
+      <p class="micro">{m.live_web()}</p>
       <p class="mt-1.5 max-w-160 text-[15px] text-muted">
-        웹 판은 이 사이트에서 바로 돌아갑니다. GPUI가 캔버스 하나에 그리고, WebGPU가 없으면 WebGL2로 그립니다. 처음 한 번
-        15MB를 받습니다.
+        {m.web_note()}
       </p>
     </div>
-    <a class="cmd cmd-primary" href="gallery/">웹에서 실행 <span aria-hidden="true">→</span></a>
+    <a class="cmd cmd-primary" href="/gallery/">{m.run_web()} <span aria-hidden="true">→</span></a>
   </Panel>
 </Section>

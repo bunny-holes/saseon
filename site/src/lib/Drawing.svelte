@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
   import Marks from "./Marks.svelte";
   import Section from "./Section.svelte";
 
@@ -25,7 +26,7 @@
 {#snippet dashed()}<div class="{shape} border border-dashed border-hair"></div>{/snippet}
 {#snippet hatched()}<div class="{shape} hatch border border-hair cut-tr-22"></div>{/snippet}
 {#snippet marked()}<div class="{shape} border border-hair cut-tr-14"><Marks /></div>{/snippet}
-{#snippet focus()}<span class="cmd cmd-line outline-[1.5px] outline-offset-3 outline-accent outline-solid">Focus</span>{/snippet}
+{#snippet focus()}<span class="cmd cmd-line outline-[1.5px] outline-offset-3 outline-accent outline-solid">{m.focus()}</span>{/snippet}
 {#snippet live()}<circle cx="12" cy="12" r="8" /><circle class="fill-ink stroke-none" cx="12" cy="12" r="2.5" />{/snippet}
 {#snippet offline()}<circle class="opacity-75 [stroke-dasharray:2.5_2.5]" cx="12" cy="12" r="7.5" />{/snippet}
 {#snippet empty()}<circle class="opacity-75" cx="12" cy="12" r="3" />{/snippet}
@@ -42,13 +43,13 @@
   </div>
 {/snippet}
 
-<Section id="draw" title="그리기 / draw">
+<Section id="draw" title={m.drawing()}>
   <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
-    {@render tile("draw::plate", "깎은 판", plate)}
-    {@render tile("draw::edged_plate", "점선 테두리", dashed)}
-    {@render tile("draw::hatch", "빗금", hatched)}
-    {@render tile("draw::marks_inside_plate", "십자 표식", marked)}
-    {@render tile("draw::focus_ring", "키보드 포커스", focus)}
-    {@render tile("draw", "고리: 켜짐, 없음, 비켜 둠, 새로 찾음", rings)}
+    {@render tile("draw::plate", m.draw_plate(), plate)}
+    {@render tile("draw::edged_plate", m.draw_edged_plate(), dashed)}
+    {@render tile("draw::hatch", m.draw_hatch(), hatched)}
+    {@render tile("draw::marks_inside_plate", m.draw_marks_inside_plate(), marked)}
+    {@render tile("draw::focus_ring", m.draw_focus_ring(), focus)}
+    {@render tile("draw", m.draw_rings(), rings)}
   </div>
 </Section>
