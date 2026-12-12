@@ -1,0 +1,62 @@
+---
+source: gallery/src/gallery/examples.rs
+expression: structure(window)
+---
+Window
+  Label  value=Saseon
+  Label  value="A line language for GPUI"
+  Tab "Examples"  on_action=Click,Focus selected=true
+  Tab "Library"  on_action=Click,Focus selected=false
+  Label  value=MACOS
+  Label  value="WINDOW PREVIEW"
+  Image "Preview active"
+  Label  value=Sample
+  Button "Minimize"  on_action=Click,Focus
+  Button "Restore"  on_action=Click,Focus
+  Button "Close"  on_action=Click,Focus
+  Button "Bottom rule"  on_action=Click,Focus toggled=False
+  Button "Fill 72%"  on_action=Click,Focus toggled=True
+  Label  value="Window controls affect this preview only."
+  Label  value="ICON BUTTONS"
+  RadioButton "Select"  on_action=Click,Focus toggled=False
+  RadioButton "Target"  on_action=Click,Focus toggled=True
+  RadioButton "Link"  on_action=Click,Focus toggled=False
+  RadioButton "Layout"  on_action=Click,Focus toggled=False
+  Button "Locked"
+  Label  value="Active tool"
+  Label  value=Target
+  Label  value="Hover or press Tab for a name. Use Enter or Space to select."
+  Label  value=SELECTION
+  RadioButton "One"  on_action=Click,Focus toggled=False
+  RadioButton "Two"  on_action=Click,Focus toggled=False
+  RadioButton "Three"  on_action=Click,Focus toggled=True
+  Button "Pin"  on_action=Click,Focus toggled=True
+  CheckBox "Unchecked"  on_action=Click,Focus toggled=False
+  Label  value="DISCLOSURE & FOCUS"
+  Button "Hide details"  expanded=true on_action=Click,Focus
+  Label  value="Opening moves focus to Done. Press Enter to return."
+  Button "Done"  on_action=Click,Focus  focused
+  Button "Focus Done"  on_action=Click,Focus
+  Label  value="GUARDED ACTION"
+  Button "Remove sample"  on_action=Click,Focus
+  Label  value="Press once to arm, again to remove. Escape or click elsewhere to cancel."
+  Label  value=APPEARANCE
+  RadioButton "Light"  on_action=Click,Focus toggled=True
+  RadioButton "Dark"  on_action=Click,Focus toggled=False
+  Button "System"  on_action=Click,Focus
+  Label  value="Compare hover, focus and selection in both looks."
+
+examples-tab  548,17 102x36
+library-tab   656,17 93x36
+minimize      334,161 36x36
+zoom          370,161 36x36
+close         406,161 36x36
+rule          46,230 127x36
+opacity       181,230 102x36
+target        554,142 36x36
+two           114,390 60x36
+pin           46,472 60x36
+check         114,472 110x36
+details       510,390 157x36
+remove        46,620 166x36
+night         594,620 68x36

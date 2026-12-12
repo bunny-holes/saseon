@@ -5,6 +5,8 @@ expression: "testing::a11y_tree(&mut window)"
 Window
   Label  value=Saseon
   Label  value="A line language for GPUI"
+  Tab "Examples"  on_action=Click,Focus selected=false
+  Tab "Library"  on_action=Click,Focus selected=true
   Label  value=MACOS
   Label  value=COLOUR
   Label  value=GROUND

@@ -8,7 +8,17 @@ use gpui::{
     Size, Style, Styled, TextOverflow, Window, div, point, px, size,
 };
 
-use crate::theme::MONO;
+use crate::theme::{DISPLAY, MONO};
+
+/// A compact wordmark in the display face. The surrounding strip supplies its colour.
+pub fn title(text: impl Into<SharedString>) -> Div {
+    div()
+        .font_family(DISPLAY)
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_size(px(18.))
+        .line_height(px(24.))
+        .child(text.into())
+}
 
 /// What a line or a box shows for a value that is not known: the draft's dash.
 pub const NO_VALUE: &str = "\u{2014}";

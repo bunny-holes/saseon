@@ -20,16 +20,31 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark; `follow_look` and `hold_look`; the three font families |
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
-| `text`     | `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
+| `text`     | `title`, `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
-| `ui`       | `title_bar`, `Button`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog` |
+| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button`, `ButtonRole`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog` |
 | `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
 The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.
+
+Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
+**Library** shows the palette, type, drawing, controls, icons and dialog. The working code is in
+[examples.rs](gallery/src/gallery/examples.rs).
+
+- `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tip. Use `.tip(text)` to
+  change the hint. Tab to a control or hover to read it. The host binds Tab and Shift-Tab to GPUI focus navigation.
+- `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
+  Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns group navigation.
+- `.track_focus(&focus).autofocus()` takes focus once at mount. Give each control a stable, unique id.
+- `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
+  Give each target a separate id. The example can be undone.
+- `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
+  on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
+  `.window_control(area)` on real window buttons. The gallery simulates these actions inside its preview.
 
 Beside the crate:
 
