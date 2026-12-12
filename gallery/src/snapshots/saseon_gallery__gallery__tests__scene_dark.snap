@@ -1,10 +1,15 @@
 ---
 source: gallery/src/gallery.rs
-expression: "scene.draw_after(size(px(width), px(height)), |_, cx| cx.new(|_| ON_MACOS),\n|window, cx|\n{\n    window.dispatch_event(gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent\n    { position: gpui::point(px(2.), px(100.)), ..Default::default() }), cx,);\n})"
+expression: "scene.draw_after(size(px(width), px(height)), |_, cx| cx.new(|_| library()),\n|window, cx|\n{\n    window.dispatch_event(gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent\n    { position: gpui::point(px(2.), px(100.)), ..Default::default() }), cx,);\n})"
 ---
 window 960x870
 quad    #0d0d0f    0,0 960x870
 quad    #1a1a1e    0,0 960x70
+quad    #fd7f44    656,17 93x36
+quad    #fd7f44    656,17 93x1
+quad    #fd7f44    656,18 1x34
+quad    #fd7f44    748,18 1x34
+quad    #fd7f44    656,52 93x1
 path    #fd7f44    96,14 122x42               corners 96,14 218,14 218,46 208,56 96,56
 path    #f5f5f3    914.92,27.92 14.17x14.17   edges 20 curved
 path    #f5f5f3    919.92,32.93 4.17x4.15     edges 8 curved
@@ -52,6 +57,8 @@ path    #f5f5f3    268.75,512.25 7.5x7.5      edges 8 curved
 path    #1a1a1e    28,622 440x223             corners 28,622 468,622 468,833 456,845 28,845
 path    #88888e    28,622 440x223             edges 21
 text    #1a0b06    110,34 93.5x18             glyphs 6
+text    #f5f5f3    565,34 67x10               glyphs 8
+text    #1a0b06    673,34 58.5x10             glyphs 7
 text    #f5f5f3    234,34.5 202.5x8           glyphs 24
 text    #f5f5f3    859,34.5 41x8              glyphs 5
 text    #a1a1a1    46,118.5 49.5x8            glyphs 6
@@ -105,6 +112,9 @@ icon    #f5f5f3    298,706 20x20
 icon    #f5f5f3    334,706 20x20
 icon    #f5f5f3    370,706 20x20
 icon    #f5f5f3    406,706 20x20
+icon    #f5f5f3    46,742 20x20
+icon    #f5f5f3    82,742 20x20
+icon    #f5f5f3    118,742 20x20
 quad    #0d0d0f    46,142 68x40
 quad    #88888e    46,142 68x1
 quad    #1a1a1e    126,142 68x40

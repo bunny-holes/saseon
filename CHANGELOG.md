@@ -7,7 +7,20 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking** for exhaustive `Icon` matches. Add arms for `Minimize`, `Maximize` and `Restore`.
+  `Icon::ALL` now contains 25 icons. (#23)
+- The title strip uses `panel2` on hover so muted labels remain readable across the six built-in looks. (#23)
+
 ### Added
+
+- Open Examples in the gallery to try window controls, icon tools, selection, disclosure, guarded removal and
+  appearance. The original cards are under Library. (#23)
+- `Button` supports icon-only commands, pointer and keyboard tips, a shared focus handle, initial focus, roles,
+  selection, pressed and expanded states, guarded activation, danger hover and native window hit areas. (#23)
+- `TitleBar` supports a bottom rule and background opacity. `text::title` and `ui::StatusMark` provide a compact
+  wordmark and an accessible status icon. (#23)
 
 - `ui::title_bar::title_bar(theme)` fills the whole title strip with the panel's hover colour under the pointer.
   The gallery keeps this strip above the scrolling cards and places the native macOS window buttons on it. (#20)

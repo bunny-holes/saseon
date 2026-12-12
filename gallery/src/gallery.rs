@@ -1,5 +1,8 @@
 //! The one view: a header, then a card for each part of the line language.
 
+mod examples;
+
+use examples::Examples;
 use gpui::{
     Context, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
@@ -13,7 +16,7 @@ use saseon::draw::{
 use saseon::text::micro;
 use saseon::theme::{DISPLAY, MONO, SANS, Theme};
 use saseon::ui::ask_dialog::{AskDialog, Question};
-use saseon::ui::button::Button;
+use saseon::ui::button::{Button, ButtonRole};
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::tip::TipLabel;
 use saseon::ui::title_bar::title_bar;
@@ -48,6 +51,8 @@ const ICON: f32 = 20.;
 pub(crate) struct Gallery {
     /// The platform the header names, in capitals.
     platform: &'static str,
+    examples: Examples,
+    library: bool,
     switches: [bool; 4],
     answer: Option<bool>,
 }
@@ -57,6 +62,8 @@ impl Gallery {
     pub(crate) const fn new() -> Self {
         Self {
             platform: PLATFORM,
+            examples: Examples::new(),
+            library: false,
             switches: [false, true, true, false],
             answer: None,
         }
@@ -81,7 +88,7 @@ impl Render for Gallery {
             .text_color(theme.ink)
             .font_family(SANS)
             .child(
-                header(theme, self.platform)
+                header(theme, self, cx)
                     .pt(px(14.) + safe.top)
                     .pb(px(14.))
                     .pl(px(left_inset) + safe.left)
@@ -89,7 +96,7 @@ impl Render for Gallery {
             )
             .child(
                 div()
-                    .id("gallery")
+                    .id(if self.library { "library" } else { "examples" })
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
@@ -99,7 +106,7 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right)
                     .pb(px(PADDING) + safe.bottom)
                     .pl(px(PADDING) + safe.left)
-                    .child(
+                    .child(if self.library {
                         div()
                             .flex_none()
                             .flex()
@@ -110,13 +117,26 @@ impl Render for Gallery {
                             .child(card("DRAWING", drawing(theme), theme))
                             .child(card("CONTROLS", controls(self.switches, cx), theme))
                             .child(card("ICONS", icons(theme), theme))
-                            .child(card("ASK", ask(self.answer, cx), theme)),
-                    ),
+                            .child(card("ASK", ask(self.answer, cx), theme))
+                    } else {
+                        self.examples.cards(theme, cx)
+                    }),
             )
     }
 }
 
-fn header(theme: Theme, platform: &'static str) -> Div {
+fn header(theme: Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
+    let platform = gallery.platform;
+    let page = |id: &'static str, name: &'static str, library| {
+        Button::new(id, name)
+            .ghost()
+            .role(ButtonRole::Tab)
+            .selected(gallery.library == library)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.library = library;
+                cx.notify();
+            }))
+    };
     title_bar(theme)
         .flex_wrap()
         .justify_between()
@@ -153,6 +173,13 @@ fn header(theme: Theme, platform: &'static str) -> Div {
         .child(
             div()
                 .flex()
+                .gap(px(6.))
+                .child(page("examples-tab", "Examples", false))
+                .child(page("library-tab", "Library", true)),
+        )
+        .child(
+            div()
+                .flex()
                 .items_center()
                 .gap(px(10.))
                 .child(static_text(
@@ -170,6 +197,7 @@ fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
         .relative()
         .flex_grow(1.)
         .flex_basis(px(CARD_BASIS))
+        .min_w_0()
         .flex()
         .flex_col()
         .gap(px(16.))
@@ -481,10 +509,13 @@ mod tests {
     const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
 
     /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it.
-    const ON_MACOS: Gallery = Gallery {
-        platform: "MACOS",
-        ..Gallery::new()
-    };
+    fn library() -> Gallery {
+        Gallery {
+            platform: "MACOS",
+            library: true,
+            ..Gallery::new()
+        }
+    }
 
     #[test]
     fn the_gallery_keeps_its_scene_in_each_look() {
@@ -501,7 +532,7 @@ mod tests {
                 format!("scene_{name}"),
                 scene.draw_after(
                     size(px(width), px(height)),
-                    |_, cx| cx.new(|_| ON_MACOS),
+                    |_, cx| cx.new(|_| library()),
                     |window, cx| {
                         window.dispatch_event(
                             gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
@@ -519,7 +550,7 @@ mod tests {
     #[gpui::test]
     fn the_gallery_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
-        let (_gallery, window) = cx.add_window_view(|_, _| ON_MACOS);
+        let (_gallery, window) = cx.add_window_view(|_, _| library());
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
         insta::assert_snapshot!("structure", testing::a11y_tree(&mut window));
@@ -528,7 +559,7 @@ mod tests {
     #[gpui::test]
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
-        let (gallery, window) = cx.add_window_view(|_, _| ON_MACOS);
+        let (gallery, window) = cx.add_window_view(|_, _| library());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
         let click = |window: &mut VisualTestContext, id| {
@@ -580,7 +611,11 @@ mod tests {
     const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 6] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 10] {
+        // The hatch line is closer to the foreground than the ground behind it.
+        let preview = theme
+            .hair
+            .blend(theme.panel2.opacity(examples::PREVIEW_OPACITY));
         [
             Pair {
                 what: LINE,
@@ -597,7 +632,7 @@ mod tests {
             Pair {
                 what: HOVER,
                 fore: theme.ink,
-                back: theme.hover(theme.panel),
+                back: theme.panel2,
                 need: Need::Text,
             },
             Pair {
@@ -611,6 +646,34 @@ mod tests {
                 fore: theme.onaccent,
                 back: theme.hover(theme.accent),
                 need: Need::Graphic,
+            },
+            Pair {
+                what: "muted on hovered panel: status mark and text",
+                fore: theme.muted,
+                back: theme.panel2,
+                need: Need::Text,
+            },
+            Pair {
+                what: "muted on translucent hover over hatch: status icon",
+                fore: theme.muted,
+                back: preview,
+                need: Need::Graphic,
+            },
+            Pair {
+                what: "ink on translucent hover over hatch: title",
+                fore: theme.ink,
+                back: preview,
+                need: Need::Text,
+            },
+            Pair {
+                what: "onplate on error: close and confirmation",
+                fore: theme.onplate,
+                back: theme.pair(
+                    saseon::theme::Role::Error,
+                    saseon::theme::Shade::S800,
+                    saseon::theme::Shade::S200,
+                ),
+                need: Need::Text,
             },
             Pair {
                 what: NAME,

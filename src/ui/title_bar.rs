@@ -1,6 +1,6 @@
 //! A window's title strip, including the space between its controls.
 
-use gpui::{Div, InteractiveElement as _, Styled as _, div};
+use gpui::{Div, InteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _};
 
 use crate::theme::Theme;
 
@@ -8,14 +8,53 @@ use crate::theme::Theme;
 /// Add the title and controls as children. The host owns window dragging and the
 /// space for any native buttons, so the strip never takes their clicks.
 pub fn title_bar(theme: Theme) -> Div {
-    div()
-        .w_full()
-        .flex_none()
-        .flex()
-        .items_center()
-        .bg(theme.panel)
-        .text_color(theme.ink)
-        .hover(|style| style.bg(theme.hover(theme.panel)))
+    TitleBar::new(theme).build()
+}
+
+/// A configurable title strip. Only the background changes opacity.
+pub struct TitleBar {
+    theme: Theme,
+    rule: bool,
+    opacity: f32,
+}
+
+impl TitleBar {
+    /// An opaque strip without a bottom border.
+    pub fn new(theme: Theme) -> Self {
+        Self {
+            theme,
+            rule: false,
+            opacity: 1.,
+        }
+    }
+
+    /// Show a one-pixel rule along the lower edge.
+    #[must_use]
+    pub fn rule(mut self, visible: bool) -> Self {
+        self.rule = visible;
+        self
+    }
+
+    /// Set the fill opacity for both idle and hover. Check text contrast against the host's backdrop.
+    #[must_use]
+    pub fn surface_opacity(mut self, opacity: f32) -> Self {
+        self.opacity = opacity.clamp(0., 1.);
+        self
+    }
+
+    /// The row to populate with your title, status and controls.
+    pub fn build(self) -> Div {
+        let theme = self.theme;
+        div()
+            .w_full()
+            .flex_none()
+            .flex()
+            .items_center()
+            .bg(theme.panel.opacity(self.opacity))
+            .text_color(theme.ink)
+            .when(self.rule, |bar| bar.border_b_1().border_color(theme.hair))
+            .hover(|style| style.bg(theme.panel2.opacity(self.opacity)))
+    }
 }
 
 #[cfg(test)]
@@ -89,11 +128,7 @@ mod tests {
                         );
                     },
                 );
-                let fill = if y < 40. {
-                    theme.hover(theme.panel)
-                } else {
-                    theme.panel
-                };
+                let fill = if y < 40. { theme.panel2 } else { theme.panel };
                 assert!(frame.contains(&testing::hex(fill)), "{state}: {frame}");
                 frames.push_str(state);
                 frames.push('\n');

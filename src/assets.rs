@@ -53,11 +53,17 @@ pub enum Icon {
     Info,
     /// A crosshair.
     Crosshair,
+    /// Minimize a window.
+    Minimize,
+    /// Maximize a window.
+    Maximize,
+    /// Restore a window.
+    Restore,
 }
 
 impl Icon {
     /// Every icon, in the order they are declared.
-    pub const ALL: [Icon; 22] = [
+    pub const ALL: [Icon; 25] = [
         Icon::Mac,
         Icon::Windows,
         Icon::ArrowUp,
@@ -80,6 +86,9 @@ impl Icon {
         Icon::Copy,
         Icon::Info,
         Icon::Crosshair,
+        Icon::Minimize,
+        Icon::Maximize,
+        Icon::Restore,
     ];
 
     /// The path a `svg()` element asks the asset source for.
@@ -107,6 +116,9 @@ impl Icon {
             Icon::Copy => "icons/copy.svg",
             Icon::Info => "icons/info.svg",
             Icon::Crosshair => "icons/crosshair.svg",
+            Icon::Minimize => "icons/minimize.svg",
+            Icon::Maximize => "icons/maximize.svg",
+            Icon::Restore => "icons/restore.svg",
         }
     }
 
@@ -134,6 +146,9 @@ impl Icon {
             Icon::Copy => include_bytes!("../assets/icons/copy.svg"),
             Icon::Info => include_bytes!("../assets/icons/info.svg"),
             Icon::Crosshair => include_bytes!("../assets/icons/crosshair.svg"),
+            Icon::Minimize => include_bytes!("../assets/icons/minimize.svg"),
+            Icon::Maximize => include_bytes!("../assets/icons/maximize.svg"),
+            Icon::Restore => include_bytes!("../assets/icons/restore.svg"),
         }
     }
 }

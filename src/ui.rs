@@ -7,3 +7,42 @@ pub mod tip;
 pub mod title_bar;
 pub mod toast;
 pub mod toggle;
+
+use crate::{assets::Icon, theme::Theme};
+use gpui::{
+    App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+};
+
+/// A non-interactive status icon with an accessible name and a pointer tip.
+#[derive(IntoElement)]
+pub struct StatusMark {
+    id: ElementId,
+    icon: Icon,
+    name: SharedString,
+}
+
+impl StatusMark {
+    /// Label the icon with the current state.
+    pub fn new(id: impl Into<ElementId>, icon: Icon, name: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            icon,
+            name: name.into(),
+        }
+    }
+}
+
+impl RenderOnce for StatusMark {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let host = div()
+            .id(self.id.clone())
+            .role(Role::Image)
+            .aria_label(self.name.clone())
+            .size(px(20.))
+            .flex_none()
+            .text_color(cx.global::<Theme>().muted)
+            .child(svg().size_full().path(self.icon.path()));
+        tip::with_tip(host, self.id, self.name, false, window, cx)
+    }
+}

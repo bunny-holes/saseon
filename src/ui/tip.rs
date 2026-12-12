@@ -3,13 +3,38 @@
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationExt as _, App, FontWeight, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, SharedString, Styled as _, Window, deferred, div, px, relative,
+    Animation, AnimationExt as _, App, Div, ElementId, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement as _, RenderOnce, SharedString, Stateful,
+    StatefulInteractiveElement as _, Styled as _, Window, deferred, div,
+    prelude::FluentBuilder as _, px, relative,
 };
 
 use crate::motion;
 use crate::text::spaced_line;
 use crate::theme::{MONO, Theme};
+
+/// Show the same label on pointer entry and keyboard focus, without occupying layout space.
+pub(super) fn with_tip(
+    host: Stateful<Div>,
+    id: ElementId,
+    text: SharedString,
+    keyboard: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let hovered = window.use_keyed_state(id, cx, |_, _| false);
+    let visible = keyboard || *hovered.read(cx);
+    host.relative()
+        .on_hover(move |inside, _, cx| {
+            hovered.update(cx, |value, cx| {
+                if *value != *inside {
+                    *value = *inside;
+                    cx.notify();
+                }
+            });
+        })
+        .when(visible, |host| host.child(Tip::new(text)))
+}
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
 const TIP_WAIT: Duration = Duration::from_millis(150);
