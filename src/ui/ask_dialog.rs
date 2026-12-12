@@ -8,8 +8,10 @@ use gpui::{
 
 use crate::a11y::{disabled, static_text};
 use crate::assets::Icon;
+use crate::callback::Callback;
 use crate::draw::{Cut, plate};
 use crate::theme::{DISPLAY, SANS, Theme};
+use crate::ui::button::Button;
 
 /// What the ask dialog asks, as the draft's `Question`.
 pub struct Question {
@@ -23,16 +25,27 @@ pub struct Question {
     pub yes: SharedString,
 }
 
-/// The draft's ask dialog, drawn without its action.
+/// A question with two answers. Without a callback the dialog is a disabled specimen.
 #[derive(IntoElement)]
 pub struct AskDialog {
     question: Question,
+    answer: Option<Callback<bool>>,
 }
 
 impl AskDialog {
     /// A dialog that asks `question`.
     pub fn new(question: Question) -> Self {
-        Self { question }
+        Self {
+            question,
+            answer: None,
+        }
+    }
+
+    /// Report `true` for the affirmative answer or `false` for Cancel.
+    #[must_use]
+    pub fn on_answer(mut self, answer: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.answer = Some(Box::new(answer));
+        self
     }
 }
 
@@ -104,7 +117,7 @@ impl RenderOnce for AskDialog {
                 Some(theme.ink),
             ))
             .child(body(icon, title, detail, theme))
-            .child(footer(icon, yes, theme))
+            .child(footer(icon, yes, theme, self.answer))
     }
 }
 
@@ -174,29 +187,50 @@ fn sentence(detail: SharedString, theme: Theme) -> impl IntoElement {
     static_text("ask-detail", detail, text)
 }
 
-/// The two answers: Cancel, which is the safe one, and the one that goes ahead. They are drawn only.
-fn footer(icon: Icon, yes: SharedString, theme: Theme) -> impl IntoElement {
-    div()
+fn footer(
+    icon: Icon,
+    yes: SharedString,
+    theme: Theme,
+    answer: Option<Callback<bool>>,
+) -> impl IntoElement {
+    let row = div()
         .flex()
         .justify_end()
         .gap(px(FOOTER_GAP))
         .p(px(FOOTER_PADDING))
         .border_t_1()
-        .border_color(theme.hair)
-        .child(command(
-            "ask-cancel",
-            Icon::Close,
-            "Cancel".into(),
-            theme.ink,
-            None,
-        ))
-        .child(command(
-            "ask-yes",
-            icon,
-            yes,
-            theme.onaccent,
-            Some(theme.accent),
-        ))
+        .border_color(theme.hair);
+    if let Some(answer) = answer {
+        let confirm = std::rc::Rc::new(answer);
+        let cancel = confirm.clone();
+        return row
+            .child(
+                Button::new("ask-cancel", "Cancel")
+                    .ghost()
+                    .icon(Icon::Close)
+                    .on_click(move |_, window, cx| cancel(&false, window, cx)),
+            )
+            .child(
+                Button::new("ask-yes", yes)
+                    .primary()
+                    .icon(icon)
+                    .on_click(move |_, window, cx| confirm(&true, window, cx)),
+            );
+    }
+    row.child(command(
+        "ask-cancel",
+        Icon::Close,
+        "Cancel".into(),
+        theme.ink,
+        None,
+    ))
+    .child(command(
+        "ask-yes",
+        icon,
+        yes,
+        theme.onaccent,
+        Some(theme.accent),
+    ))
 }
 
 /// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,

@@ -7,6 +7,7 @@ use gpui::{
 };
 
 use crate::assets::Icon;
+use crate::callback::Callback;
 use crate::theme::{SANS, Theme};
 use crate::ui::toggle::Toggle;
 
@@ -20,13 +21,14 @@ const TITLE_LINE_HEIGHT: f32 = TITLE_SIZE * 1.375;
 const DISABLED_OPACITY: f32 = 0.55;
 
 /// A line with an icon, a title and the draft's Toggle at the right. The icon is ink while the switch is on and muted
-/// while it is off. As the Toggle, it does nothing yet.
+/// while it is off. Its switch is interactive when given a change handler.
 #[derive(IntoElement)]
 pub struct OptionRow {
     icon: Icon,
     title: SharedString,
     checked: bool,
     disabled: bool,
+    change: Option<Callback<bool>>,
 }
 
 impl OptionRow {
@@ -37,6 +39,7 @@ impl OptionRow {
             title: title.into(),
             checked: false,
             disabled: false,
+            change: None,
         }
     }
 
@@ -53,12 +56,23 @@ impl OptionRow {
         self.disabled = disabled;
         self
     }
+
+    /// Report a change requested through the switch.
+    #[must_use]
+    pub fn on_change(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Box::new(change));
+        self
+    }
 }
 
 impl RenderOnce for OptionRow {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.global::<Theme>();
         let icon_color = if self.checked { theme.ink } else { theme.muted };
+        let mut toggle = Toggle::new(self.title.clone())
+            .checked(self.checked)
+            .disabled(self.disabled);
+        toggle.change = self.change;
         div()
             .debug_selector(|| "option-row".to_owned())
             .flex()
@@ -85,11 +99,7 @@ impl RenderOnce for OptionRow {
                     .text_color(theme.ink)
                     .child(self.title.clone()),
             )
-            .child(
-                Toggle::new(self.title)
-                    .checked(self.checked)
-                    .disabled(self.disabled),
-            )
+            .child(toggle)
     }
 }
 

@@ -26,6 +26,23 @@ const WINDOW: (f32, f32) = (960., 870.);
 pub fn run(app: Application) {
     app.with_assets(Assets).run(|cx| {
         assets::load_fonts(cx);
+        cx.intercept_keystrokes(|event, window, cx| {
+            let key = &event.keystroke;
+            if key.key == "tab"
+                && !key.modifiers.alt
+                && !key.modifiers.control
+                && !key.modifiers.platform
+                && !key.modifiers.function
+            {
+                if key.modifiers.shift {
+                    window.focus_prev(cx);
+                } else {
+                    window.focus_next(cx);
+                }
+                cx.stop_propagation();
+            }
+        })
+        .detach();
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         cx.open_window(window_options(cx), |window, cx| {
             theme::follow_look(scheme(), held_look(), window, cx);
@@ -56,7 +73,9 @@ fn window_options(cx: &App) -> WindowOptions {
         )),
         titlebar: Some(TitlebarOptions {
             title: Some("saseon".into()),
-            ..TitlebarOptions::default()
+            appears_transparent: cfg!(target_os = "macos"),
+            traffic_light_position: cfg!(target_os = "macos")
+                .then(|| gpui::point(px(18.), px(28.))),
         }),
         ..WindowOptions::default()
     }

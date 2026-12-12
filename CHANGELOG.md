@@ -9,6 +9,13 @@ says so here with how to move.
 
 ### Added
 
+- `ui::title_bar::title_bar(theme)` fills the whole title strip with the panel's hover colour under the pointer.
+  The gallery keeps this strip above the scrolling cards and places the native macOS window buttons on it. (#20)
+- `ui::button::Button` offers outlined, primary and ghost buttons with hover, press, keyboard focus and disabled
+  states. `Toggle` and `OptionRow` accept `on_change`, and `AskDialog` accepts `on_answer`. Without handlers they
+  stay disabled. Try them in the gallery to change the look, flip switches and reset an example. (#21)
+- `testing::SceneTest::draw_after` accepts input after layout and before recording a frame. (#20, #21)
+
 - `a11y::modal(element)`: tells assistive technology that a dialog is modal, and `a11y::hidden_when(hidden, element)`:
   while `hidden` is true, takes an element and everything inside it out of what assistive technology is shown, such as
   the content behind an open dialog. GPUI 0.3.0's div can say neither. Each writes one AccessKit flag on the element's

@@ -25,10 +25,11 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
-| `ui`       | `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`                                                         |
+| `ui`       | `title_bar`, `Button`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog` |
 | `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
-`Toggle`, `OptionRow` and `AskDialog` are drawn but have no actions yet; those come with the first app that needs them.
+`Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
+The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.
 
 Beside the crate:
 
