@@ -16,7 +16,7 @@
       <dt><code>motion</code></dt>
       <dd>CSS <code>ease</code>·<code>ease-out</code>·<code>ease-in-out</code>, Tailwind 곡선, <code>cubic-bezier</code></dd>
       <dt><code>a11y</code></dt>
-      <dd>화면 읽기 프로그램에 비활성을 알리는 <code>disabled</code>, 줄을 정적 글로 읽히는 <code>static_text</code></dd>
+      <dd>화면 읽기 프로그램에 비활성을 알리는 <code>disabled</code>, 줄을 정적 글로 읽히는 <code>static_text</code>, 대화상자가 모달임을 알리는 <code>modal</code>, 그 뒤의 내용을 열려 있는 동안 숨기는 <code>hidden_when</code></dd>
       <dt><code>assets</code></dt>
       <dd>아이콘과 글꼴을 바이너리에: <code>Assets</code>, <code>load_fonts</code></dd>
       <dt><code>callback</code></dt>

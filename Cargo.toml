@@ -17,7 +17,7 @@ test-support = ["gpui/test-support", "dep:serde_json", "dep:image"]
 [dependencies]
 # GPUI from crates.io, pinned exactly: an app that uses saseon pins the same release.
 gpui = { version = "=0.3.0", default-features = false }
-# Reads accessibility properties GPUI's div has no method for; today only "disabled" (`a11y`). The version GPUI uses.
+# Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
 serde_json = { version = "1", optional = true }
