@@ -42,6 +42,30 @@ gpui_platform_apple = { version = "=0.3.0", default-features = false, features =
 [lints]
 workspace = true
 
+# GPUI 0.3.0 with the window exit fix of zed-industries/gpui#427 until a release has it: v0.3.0 and that one commit
+# (XIYO/gpui, branch `backport/v0.3.0-window-pointer-exit`). Every GPUI crate comes from it, so they share one source.
+# An app that uses saseon copies this table into its own Cargo.toml; drop it with the GPUI bump that brings the fix.
+[patch.crates-io]
+gpui = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui-macros = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_bench_metrics = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_derive_refineable = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_http_client = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_apple = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_ios = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_linux = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_macos = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_web = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_platform_windows = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_refineable = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_renderer_d3d11 = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_renderer_wgpu = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_scheduler = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui_util = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev.
 [workspace]
 members = ["gallery"]

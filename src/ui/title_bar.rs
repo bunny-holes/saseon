@@ -1,9 +1,6 @@
 //! A window's title strip, including the space between its controls.
 
-use gpui::{
-    App, Div, InteractiveElement as _, MouseExitEvent, MouseMoveEvent, ParentElement as _,
-    PlatformInput, Styled as _, Window, div, prelude::FluentBuilder as _, px,
-};
+use gpui::{Div, InteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _};
 
 use crate::theme::Theme;
 
@@ -48,70 +45,23 @@ impl TitleBar {
     /// The row to populate with your title, status and controls.
     pub fn build(self) -> Div {
         let theme = self.theme;
-        // GPUI's group listener compares the current hit with the last paint, even
-        // if the pointer was already over the strip when the window first appeared.
-        let surface = div()
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full()
-            .bg(theme.panel.opacity(self.opacity))
-            .group_hover("saseon-title-strip", |style| {
-                style.bg(theme.panel2.opacity(self.opacity))
-            });
         div()
-            .relative()
-            .group("saseon-title-strip")
-            .on_mouse_exit(leave_window)
             .w_full()
             .flex_none()
             .flex()
             .items_center()
-            .child(surface)
+            .bg(theme.panel.opacity(self.opacity))
             .text_color(theme.ink)
             .when(self.rule, |bar| bar.border_b_1().border_color(theme.hair))
+            .hover(|style| style.bg(theme.panel2.opacity(self.opacity)))
     }
-}
-
-// GPUI 0.3 keeps the last in-window point on MouseExited. Its hover listeners
-// only react to MouseMove. Finish that transition locally after exit dispatch,
-// when GPUI has put the window's listeners back. Never move the system cursor.
-fn leave_window(event: &MouseExitEvent, window: &mut Window, cx: &mut App) {
-    if event.pressed_button.is_some() || cx.has_active_drag() || window.captured_hitbox().is_some()
-    {
-        return;
-    }
-    let last = window.mouse_position();
-    let mut position = event.position;
-    let size = window.viewport_size();
-    // Some platforms report the exact edge or even the last point inside.
-    if position.x >= px(0.)
-        && position.y >= px(0.)
-        && position.x <= size.width
-        && position.y <= size.height
-    {
-        position.y = px(-1.);
-    }
-    let modifiers = event.modifiers;
-    window.defer(cx, move |window, cx| {
-        if window.mouse_position() == last {
-            window.dispatch_event(
-                PlatformInput::MouseMove(MouseMoveEvent {
-                    position,
-                    modifiers,
-                    pressed_button: None,
-                }),
-                cx,
-            );
-        }
-    });
 }
 
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, IntoElement, Render, TestAppContext, VisualTestContext, point,
-        size,
+        AppContext as _, Context, IntoElement, MouseMoveEvent, ParentElement as _, PlatformInput,
+        Render, TestAppContext, VisualTestContext, Window, point, px, size,
     };
 
     use super::*;

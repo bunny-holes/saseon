@@ -15,6 +15,12 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking** for apps: until a GPUI release has the window exit fix of zed-industries/gpui#427, saseon takes
+  GPUI 0.3.0 with that fix. Copy the `[patch.crates-io]` table from saseon's `Cargo.toml` into the app's own.
+  Without it, the title strip keeps its hover after the pointer leaves the window. (#27)
+- `TitleBar` sets its own fill and `hover` again, as before #25. GPUI now repaints the hover on empty space and
+  clears it on window exit, so the group surface and the synthetic pointer move after exit are gone. The fill runs
+  under the bottom rule again. (#27)
 - **Breaking** for exhaustive `Icon` matches. Add arms for `Minimize`, `Maximize` and `Restore`.
   `Icon::ALL` now contains 25 icons. (#23)
 - The title strip uses `panel2` on hover so muted labels remain readable across the six built-in looks. (#23)
