@@ -1,6 +1,7 @@
 //! The title strip of a window that has no system frame: the strip that changes fill as one under the pointer, the
 //! window's three controls where the system puts them, and the handle that moves the window. The app puts its title in;
-//! what the controls do beyond Close is the window's own business, so the part does it.
+//! what the controls do beyond Close is the window's own business, so the part does it, and so is what a double click on
+//! the strip does: what the system does on its own title bars.
 //!
 //! The controls are the draft's rings. As the system's own buttons do, they show their signs while the pointer is on
 //! any of them; the one under the pointer fills with ink, and its name shows under it.
@@ -164,14 +165,9 @@ impl RenderOnce for WindowBar {
             .items_center()
             .gap(px(8.))
             .children(self.title);
+        // Windows moves the window from the handle itself, and maximizes or restores it on a double click there.
         #[cfg(windows)]
         let handle = handle.window_control_area(gpui::WindowControlArea::Drag);
-        #[cfg(not(windows))]
-        let handle = handle.on_mouse_down(gpui::MouseButton::Left, |_, window, _| {
-            if !window.is_fullscreen() {
-                window.start_window_move();
-            }
-        });
         let strip = div()
             .debug_selector(|| "window-bar-strip".to_owned())
             .relative()
@@ -210,6 +206,24 @@ impl RenderOnce for WindowBar {
             })
             .when(lit, |bar| {
                 bar.child(plate(Cut::top_right(HOVER_CUT), Some(theme.panel2), None))
+            })
+            // Off Windows the whole strip but the controls is the handle, its ends too. Pressed, it moves the window;
+            // pressed twice, it does what the system does on its own title bars: on macOS, what "Double-click a
+            // window's title bar" in the system settings says (Fill, Zoom, Minimize or nothing, never full screen);
+            // elsewhere, Maximize.
+            .when(!cfg!(windows), |bar| {
+                bar.on_mouse_down(gpui::MouseButton::Left, |event, window, _| {
+                    if window.is_fullscreen() {
+                        return;
+                    }
+                    if event.click_count != 2 {
+                        window.start_window_move();
+                    } else if cfg!(target_os = "macos") {
+                        window.titlebar_double_click();
+                    } else {
+                        window.zoom_window();
+                    }
+                })
             })
             .child(strip)
     }
@@ -260,6 +274,10 @@ fn ring(
                         .group_hover(group, move |sign| sign.text_color(theme.onplate)),
                 ),
         );
+    // A press on a control is the control's: it does not move the window.
+    let ring = ring.when(!cfg!(windows), |ring| {
+        ring.on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+    });
     super::tip::with_tip(
         ring,
         ElementId::Name(format!("window-bar-{name}-tip").into()),
@@ -276,8 +294,8 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
-        VisualTestContext, point, size,
+        AppContext as _, Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+        PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
 
     use super::*;
@@ -372,6 +390,43 @@ mod tests {
             window.simulate_click(at, Modifiers::none());
             assert_eq!(closed.get(), 1, "{name}");
         }
+    }
+
+    /// Past the title, at the strip's right end: not in the handle's box, but still the strip's.
+    const PAST_THE_TITLE: (f32, f32) = (440., 20.);
+
+    fn press_past_the_title(cx: &mut TestAppContext, click_count: usize) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Probe {
+            state: State::Start,
+            closed: Rc::default(),
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.run_until_parked();
+        let (x, y) = PAST_THE_TITLE;
+        window.simulate_event(MouseDownEvent {
+            button: MouseButton::Left,
+            position: point(px(x), px(y)),
+            click_count,
+            ..Default::default()
+        });
+    }
+
+    /// A press anywhere on the strip but a control moves the window. The test window cannot move and says so, which is
+    /// how this test sees the move start.
+    #[cfg(not(windows))]
+    #[gpui::test]
+    #[should_panic(expected = "not implemented")]
+    fn a_press_on_the_strip_moves_the_window(cx: &mut TestAppContext) {
+        press_past_the_title(cx, 1);
+    }
+
+    /// The second press of a double click asks the system what its title bars do then, and does not move the window.
+    #[cfg(target_os = "macos")]
+    #[gpui::test]
+    fn a_double_click_on_the_strip_does_what_the_system_does(cx: &mut TestAppContext) {
+        press_past_the_title(cx, 2);
     }
 
     #[test]

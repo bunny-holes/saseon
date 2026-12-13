@@ -37,7 +37,10 @@ says so here with how to move.
   moved here so every app draws the same one.
 - `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
   pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Zoom as the draft's rings where the system puts its own (at the left on
-  macOS, at the right elsewhere), and the handle that moves the window, with the app's title on it. As the system's
+  macOS, at the right elsewhere), and the handle that moves the window, with the app's title on it: off Windows the
+  whole strip but the controls, its ends too. A double click on it does what the system does on its own title bars, never
+  full screen: on macOS what "Double-click a window's title bar" in the system settings says (Fill, Zoom, Minimize or
+  nothing), on Windows Maximize or Restore, elsewhere Maximize. As the system's
   buttons do, the rings show their signs while the pointer is on any of them; the one under the pointer fills with ink
   and its name shows under it. Close calls the app; Minimize and Zoom act on the window, and on Windows the system
   clicks them, so Maximize restores a maximized window and offers the snap layouts. `labels` names the controls in
