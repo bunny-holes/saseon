@@ -1,0 +1,27 @@
+---
+source: src/app/tests.rs
+expression: text
+---
+About Example           About
+Settings…               OpenSettings
+Hide Example            Hide
+Hide Others             HideOthers
+Show All                ShowAll
+Quit Example            Quit
+New Window              OpenWindow
+Close                   Close
+Undo                    greyed out
+Redo                    greyed out
+Cut                     greyed out
+Copy                    greyed out
+Paste                   greyed out
+Select All              greyed out
+Find…                   Search
+Show Sidebar            ShowSidebar
+Enter Full Screen       FullScreen
+Open Library            OpenLibrary
+Minimize                Minimize
+Zoom                    Zoom
+Cycle Through Windows   nothing to do
+Bring All to Front      BringAllToFront
+Example Help            ShowHelp

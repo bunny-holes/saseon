@@ -31,13 +31,30 @@ says so here with how to move.
 
 ### Added
 
-- `app::install_quit` sets up Quit on macOS, called once at start: the `app::Quit` action, Command-Q, and the item
-  "Quit *name*" in the application menu, which shows Command-Q. Both call the closure the app gives, where it chooses
-  what happens before it quits: `|cx| cx.quit()` quits at once, every window included; an app that asks first calls
-  `App::quit` once it has its answer. It sets the menu bar. The Dock's Quit and the system's, when it logs out or shuts
-  down, stay GPUI's and AppKit's. Windows, Linux, iOS and the browser get no key or menu. (#32)
-- The gallery quits on Command-Q and from Quit in its application menu on macOS, Event trace included, with
-  `app::install_quit`. (#32)
+- `app::install(cx, Commands::new(name))`, called once at start, gives an app the keys and menus a SwiftUI app has
+  from the system, so it writes none of its own (#32, #37):
+  - On macOS, the menu bar: the application menu (About *name*, Services, Hide *name* ⌘H, Hide Others ⌥⌘H, Show All,
+    Quit *name* ⌘Q), File (Close ⌘W), Edit (Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Paste and Select All as GPUI's OS actions),
+    View (Enter Full Screen ⌃⌘F), Window (Minimize ⌘M, Zoom, Cycle Through Windows ⌘\` and ⇧⌘\` back, Bring All to
+    Front, and the system's list of windows) and Help. ⌃⌘Space opens Emoji & Symbols, whose item `AppKit` adds to Edit
+    itself. Settings… ⌘,, New Window ⌘N, Find… ⌘F and *name* Help ⌘? are there only when the app gives an action for
+    them (`Commands::settings`, `new_window`, `find`, `help`).
+  - On Windows and Linux, no menu bar: Alt-F4 closes the window, F11 makes it fill the screen, F1 is Help, Control-N
+    and Control-F New Window and Find when given; Linux adds Control-W and Control-Q.
+  - On every system, the keys of the new `keys` module: Tab and Shift-Tab move the focus, Escape is `keys::Cancel`,
+    Return in a dialog (`keys::DIALOG`) is `keys::Confirm`, the arrows in a choice group or list (`keys::CHOICES`)
+    are `keys::SelectNext` and `SelectPrevious`, the editing keys are `keys::Undo` … `keys::SelectAll` (Command on
+    macOS and iOS, Control elsewhere), and a text field (`keys::TEXT_FIELD`) has `keys::text`: by character, word,
+    line and the whole text, Shift to select, the deletions, and on macOS ⌃A ⌃E ⌃K ⌃D ⌃H.
+  - Quit runs what `Commands::on_quit` gives (`App::quit` until then) and Close what `on_close` gives (closing the
+    window until then). An app adds its own menus with `menu`, items in the standard ones with `items`, and keys with
+    `keys`, which come after saseon's. `Words::english` and `Words::korean` hold the menus' words; an app writes
+    others over them. The Dock's Quit and the system's stay GPUI's and `AppKit`'s.
+- `AskDialog` answers `true` on Return and `false` on Escape while the focus is inside it; Space presses the focused
+  button. (#37)
+- The gallery calls `app::install`: Quit and Close on the keys of each system, Event trace included, Help opens the
+  homepage, Tab moves the focus without the gallery's own key handler, and the arrows move along the column choices
+  of Examples. (#32, #37)
 - `window::open` opens a window with no system frame, for `WindowFrame` and `WindowBar` to draw saseon's in its
   place, with the options and the build an app gives `App::open_window`. It keeps the title, the bounds, whether the
   window is shown and focused, and whether it resizes and minimises. On macOS, where GPUI gives every window the titled

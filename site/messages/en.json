@@ -114,7 +114,7 @@
   "step_dependencies_note": "Saseon pins GPUI to {#term}=0.3.0{/term}. Use that version in your app too. {#term}gpui_platform{/term} picks macOS, Windows, Linux, iOS or the web from the build target.",
   "step_start": "Startup",
   "step_start_title": "One run function everywhere",
-  "step_start_note": "{#term}Assets{/term} loads the icons and {#term}load_fonts{/term} loads all three fonts from the binary. On desktop and iOS, {#term}main{/term} calls {#term}run{/term}. On the web the same function runs when the browser loads the module. On macOS, {#term}install_quit{/term} adds Command-Q and Quit in the application menu, and the closure says what Quit does.",
+  "step_start_note": "{#term}Assets{/term} loads the icons and {#term}load_fonts{/term} loads all three fonts from the binary. On desktop and iOS, {#term}main{/term} calls {#term}run{/term}. On the web the same function runs when the browser loads the module. {#term}install{/term} gives the app the keys and menus of the system it runs on, as a SwiftUI app has them, and the app adds only its own.",
   "step_look": "Light and dark",
   "step_look_title": "Follow the system",
   "step_look_note": "One global theme serves the whole app. {#term}follow_look{/term} updates it and redraws when the window changes appearance. To let people pick light or dark, pass the choice to {#term}hold_look{/term}. Pass {#term}None{/term} to follow the system again. On iOS the status bar text follows the theme too. The gallery uses {#term}SASEON_APPEARANCE{/term} to capture both looks without changing the system and {#term}SASEON_SCHEME{/term} to try other colour schemes.",

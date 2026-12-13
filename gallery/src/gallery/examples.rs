@@ -1,12 +1,15 @@
 //! Live examples. Every action stays within the gallery.
+use std::cell::OnceCell;
+
 use gpui::{
-    App, ClickEvent, Context, Div, FocusHandle, IntoElement, ParentElement as _, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    App, ClickEvent, Context, Div, FocusHandle, InteractiveElement as _, IntoElement,
+    ParentElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use saseon::{
     a11y::static_text,
     assets::Icon,
     draw::{Cut, hatch},
+    keys,
     text::title,
     theme::{Look, Theme, hold_look},
     ui::{
@@ -35,7 +38,12 @@ struct Choices {
     columns: usize,
     pinned: bool,
     checked: bool,
+    /// The focus of each column choice, made when they are first drawn: the arrows move it with the choice.
+    focus: OnceCell<[FocusHandle; COLUMNS]>,
 }
+
+/// How many columns there are to choose from.
+const COLUMNS: usize = 3;
 
 pub(super) struct Examples {
     preview: Preview,
@@ -84,6 +92,7 @@ impl Examples {
                 columns: 2,
                 pinned: false,
                 checked: true,
+                focus: OnceCell::new(),
             },
             details: None,
             removed: false,
@@ -194,17 +203,35 @@ impl Examples {
     }
 
     fn choices(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+        let focus = self
+            .choices
+            .focus
+            .get_or_init(|| std::array::from_fn(|_| cx.focus_handle().tab_stop(true)));
         column()
-            .child(row().children(
-                [("one", "One", 1), ("two", "Two", 2), ("three", "Three", 3)].map(
-                    |(id, name, n)| {
-                        Button::new(id, name)
-                            .role(ButtonRole::Radio)
-                            .selected(self.choices.columns == n)
-                            .on_click(change(cx, move |s| s.choices.columns = n))
-                    },
-                ),
-            ))
+            .child(
+                row()
+                    // The arrows move the focus to the next or the previous choice and choose it.
+                    .key_context(keys::CHOICES)
+                    .on_action(cx.listener(|gallery, _: &keys::SelectNext, window, cx| {
+                        gallery.examples.choose_beside(true, window, cx);
+                    }))
+                    .on_action(
+                        cx.listener(|gallery, _: &keys::SelectPrevious, window, cx| {
+                            gallery.examples.choose_beside(false, window, cx);
+                        }),
+                    )
+                    .children(
+                        [("one", "One", 1), ("two", "Two", 2), ("three", "Three", 3)].map(
+                            |(id, name, n)| {
+                                Button::new(id, name)
+                                    .role(ButtonRole::Radio)
+                                    .selected(self.choices.columns == n)
+                                    .track_focus(&focus[n - 1])
+                                    .on_click(change(cx, move |s| s.choices.columns = n))
+                            },
+                        ),
+                    ),
+            )
             .child(div().flex().gap(px(6.)).children(
                 (0..self.choices.columns).map(|_| div().flex_1().h(px(18.)).bg(theme.accent)),
             ))
@@ -230,6 +257,24 @@ impl Examples {
                         .on_click(change(cx, |s| s.choices.checked = !s.choices.checked)),
                     ),
             )
+    }
+
+    /// Chooses the column choice after the focused one, or before it, and moves the focus to it. At either end it stays.
+    fn choose_beside(&mut self, next: bool, window: &mut Window, cx: &mut Context<Gallery>) {
+        let Some(focus) = self.choices.focus.get() else {
+            return;
+        };
+        let Some(at) = focus.iter().position(|focus| focus.is_focused(window)) else {
+            return;
+        };
+        let to = if next {
+            (at + 1).min(COLUMNS - 1)
+        } else {
+            at.saturating_sub(1)
+        };
+        self.choices.columns = to + 1;
+        focus[to].focus(window, cx);
+        cx.notify();
     }
 
     fn disclosure(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
@@ -455,6 +500,43 @@ mod tests {
         assert!(window.debug_bounds("look-light").is_some());
         click(window, "examples-tab");
         assert!(window.debug_bounds("target").is_some());
+    }
+
+    /// The arrows move the focus along the column choices and choose the one they reach, stopping at either end.
+    #[gpui::test]
+    fn arrows_move_along_the_column_choices(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            saseon::app::install(cx, saseon::app::Commands::new("saseon"));
+        });
+        let (view, window) = cx.add_window_view(|_, _| gallery());
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        window.run_until_parked();
+        let focus = view.read_with(window, |g, _| {
+            g.examples
+                .choices
+                .focus
+                .get()
+                .expect("the choices are drawn")
+                .clone()
+        });
+        window.update(|window, cx| focus[1].focus(window, cx));
+        let at = |window: &mut VisualTestContext| {
+            let columns = view.read_with(window, |g, _| g.examples.choices.columns);
+            let focused = window.update(|w, _| focus.iter().position(|f| f.is_focused(w)));
+            (columns, focused)
+        };
+        for (keys, expected) in [
+            ("right", (3, Some(2))),
+            ("right", (3, Some(2))),
+            ("left", (2, Some(1))),
+            ("up", (1, Some(0))),
+            ("left", (1, Some(0))),
+            ("down", (2, Some(1))),
+        ] {
+            window.simulate_keystrokes(keys);
+            assert_eq!(at(window), expected, "{keys}");
+        }
     }
 
     #[gpui::test]

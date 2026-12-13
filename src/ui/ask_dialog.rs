@@ -10,6 +10,7 @@ use crate::a11y::{disabled, static_text};
 use crate::assets::Icon;
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
+use crate::keys;
 use crate::theme::{DISPLAY, SANS, Theme};
 use crate::ui::button::Button;
 
@@ -26,6 +27,10 @@ pub struct Question {
 }
 
 /// A question with two answers. Without a callback the dialog is a disabled specimen.
+///
+/// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return answers
+/// `true` and Escape `false` ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), and Space presses the focused
+/// button.
 #[derive(IntoElement)]
 pub struct AskDialog {
     question: Question,
@@ -92,8 +97,16 @@ impl RenderOnce for AskDialog {
             detail,
             yes,
         } = self.question;
+        let answer = self.answer.map(std::rc::Rc::new);
         div()
             .id("ask")
+            .key_context(keys::DIALOG)
+            .when_some(answer.clone(), |dialog, answer| {
+                let cancel = answer.clone();
+                dialog
+                    .on_action(move |_: &keys::Confirm, window, cx| answer(&true, window, cx))
+                    .on_action(move |_: &keys::Cancel, window, cx| cancel(&false, window, cx))
+            })
             .role(Role::Dialog)
             .aria_label(title.clone())
             .debug_selector(|| "ask".to_owned())
@@ -117,7 +130,7 @@ impl RenderOnce for AskDialog {
                 Some(theme.ink),
             ))
             .child(body(icon, title, detail, theme))
-            .child(footer(icon, yes, theme, self.answer))
+            .child(footer(icon, yes, theme, answer))
     }
 }
 
@@ -191,7 +204,7 @@ fn footer(
     icon: Icon,
     yes: SharedString,
     theme: Theme,
-    answer: Option<Callback<bool>>,
+    answer: Option<std::rc::Rc<Callback<bool>>>,
 ) -> impl IntoElement {
     let row = div()
         .flex()
@@ -200,8 +213,7 @@ fn footer(
         .p(px(FOOTER_PADDING))
         .border_t_1()
         .border_color(theme.hair);
-    if let Some(answer) = answer {
-        let confirm = std::rc::Rc::new(answer);
+    if let Some(confirm) = answer {
         let cancel = confirm.clone();
         return row
             .child(
@@ -385,6 +397,57 @@ mod tests {
                 scene.draw(size(px(560.), px(400.)), |_, cx| cx.new(|_| Probe { make }))
             );
         }
+    }
+
+    /// A dialog that keeps its answers, with the keys an app has.
+    #[derive(Default)]
+    struct Answering {
+        answers: Vec<bool>,
+    }
+
+    impl Render for Answering {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                AskDialog::new(change_the_port())
+                    .on_answer(cx.listener(|this, answer: &bool, _, _| this.answers.push(*answer))),
+            )
+        }
+    }
+
+    /// With the focus inside the dialog, Return runs its default button and Escape its cancel button, whichever button
+    /// has the focus; Space presses the focused one. With the focus outside it, neither key answers.
+    #[gpui::test]
+    fn return_answers_yes_and_escape_cancels_inside_the_dialog(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            crate::app::install(cx, crate::app::Commands::new("Example"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| Answering::default());
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let answers = |window: &mut VisualTestContext| {
+            probe.read_with(window, |probe, _| probe.answers.clone())
+        };
+        window.simulate_keystrokes("enter escape");
+        assert_eq!(answers(&mut window), Vec::<bool>::new());
+        // The first stop is Cancel.
+        window.simulate_keystrokes("tab");
+        window.simulate_keystrokes("enter");
+        assert_eq!(answers(&mut window), [true]);
+        window.simulate_keystrokes("escape");
+        assert_eq!(answers(&mut window), [true, false]);
+        // GPUI's keystroke helper simulates only key-down. A press happens on release.
+        window.simulate_keystrokes("space");
+        window.update(|window, cx| {
+            window.dispatch_event(
+                gpui::PlatformInput::KeyUp(gpui::KeyUpEvent {
+                    keystroke: gpui::Keystroke::parse("space").expect("Space is a key name"),
+                }),
+                cx,
+            );
+        });
+        assert_eq!(answers(&mut window), [true, false, false]);
     }
 
     fn the_dialog(window: &mut VisualTestContext) -> Bounds<Pixels> {

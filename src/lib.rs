@@ -6,8 +6,8 @@
 //! are measured against it. Colours come only from [`theme::Theme`]; nothing here knows what an app is about.
 //!
 //! An app gives [`assets::Assets`] to `Application::with_assets`, calls [`assets::load_fonts`] once, and sets a
-//! [`theme::Theme`] as a global before it draws. On macOS, [`app::install_quit`] gives it Command-Q. Parts are used by
-//! their full path (`saseon::draw::plate`); there is no prelude.
+//! [`theme::Theme`] as a global before it draws, and [`app::install`] gives it the keys and menus of the system it runs
+//! on, as a `SwiftUI` app has them. Parts are used by their full path (`saseon::draw::plate`); there is no prelude.
 
 #![forbid(unsafe_code)]
 
@@ -16,6 +16,7 @@ pub mod app;
 pub mod assets;
 pub mod callback;
 pub mod draw;
+pub mod keys;
 pub mod motion;
 #[cfg(test)]
 mod site;

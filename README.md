@@ -27,7 +27,8 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button`, `ButtonRole`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners |
-| `app`      | `install_quit`, called once at start: on macOS, the `Quit` action, Command-Q and the item "Quit *name*" in the application menu, which call what the app gives (`App::quit`, or a question first); the Dock's Quit stays the system's, and other platforms get nothing |
+| `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language |
+| `keys`     | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
 | `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
@@ -38,9 +39,10 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 [examples.rs](gallery/src/gallery/examples.rs).
 
 - `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tip. Use `.tip(text)` to
-  change the hint. Tab to a control or hover to read it. The host binds Tab and Shift-Tab to GPUI focus navigation.
+  change the hint. Tab to a control or hover to read it. `app::install` binds Tab and Shift-Tab to the focus.
 - `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
-  Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns group navigation.
+  Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns the group: it sets
+  `key_context(keys::CHOICES)` and takes `keys::SelectNext` and `SelectPrevious`, which the arrows are there.
 - `.track_focus(&focus).autofocus()` takes focus once at mount. Give each control a stable, unique id.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
@@ -93,8 +95,8 @@ use saseon::theme::{Scheme, Theme, follow_look};
 let app = gpui_platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
     saseon::assets::load_fonts(cx);
-    // On macOS, Command-Q and Quit in the application menu. The closure says what Quit does.
-    saseon::app::install_quit(cx, "My App", |cx| cx.quit());
+    // The keys and menus of the system it runs on. The app adds only what is its own.
+    saseon::app::install(cx, saseon::app::Commands::new("My App"));
     cx.open_window(WindowOptions::default(), |window, cx| {
         // saseon's scheme in the window's look, and again each time the system's look changes.
         follow_look(&Scheme::SASEON, None, window, cx);
@@ -106,6 +108,40 @@ app.run(|cx| {
 
 Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::Toggle`. There is no prelude. How the gallery
 starts on each platform, and what each needs, is on the homepage.
+
+### Keys and menus
+
+`app::install` gives an app what a SwiftUI app has from the system, and the app writes none of it:
+
+| Where | What |
+| --- | --- |
+| macOS menu bar | *name*: About, Settings… ⌘, \*, Services, Hide ⌘H, Hide Others ⌥⌘H, Show All, Quit ⌘Q. File: New Window ⌘N \*, Close ⌘W. Edit: Undo ⌘Z, Redo ⇧⌘Z, Cut ⌘X, Copy ⌘C, Paste ⌘V, Select All ⌘A, Find… ⌘F \*, and the system's Emoji & Symbols ⌃⌘Space. View: Enter Full Screen ⌃⌘F. The app's menus. Window: Minimize ⌘M, Zoom, Cycle Through Windows ⌘\` (⇧⌘\` back), Bring All to Front, the windows. Help: *name* Help ⌘? \* |
+| Windows, Linux | No menu bar. Alt-F4 closes the window, F11 fills the screen, F1 is Help \*, Control-N and Control-F are New Window and Find \*. Linux adds Control-W (close) and Control-Q (quit) |
+| Every system | Tab and Shift-Tab move the focus. Escape is `keys::Cancel`; in a dialog Return is `keys::Confirm`, and Space and Return press the focused button elsewhere. The arrows move in a choice group or list. Undo, Redo, Cut, Copy, Paste and Select All with Command on macOS and iOS, Control elsewhere. A text field's keys (`keys::text`), with the Mac's ⌥ word, ⌘ line, ⌘↑↓, ⌃A ⌃E ⌃K ⌃D ⌃H |
+
+\* Only when the app gives an action for it. An app adds what is its own:
+
+```rust
+use saseon::app::{Commands, StandardMenu, Words};
+
+saseon::app::install(
+    cx,
+    Commands::new("My App")
+        .words(Words::korean("My App"))   // the menus' words, in the app's language
+        .on_quit(|cx| ask_then_quit(cx))  // what Quit does; App::quit until then
+        .on_close(|window, cx| hide(window, cx)) // what Close does; closing the window until then
+        .settings(OpenSettings)           // Settings… ⌘,: an action of the app's
+        .find(FocusSearch)                // Find… ⌘F
+        .menu(Menu::new("Library").items([MenuItem::action("Open Library", OpenLibrary)]))
+        .items(StandardMenu::View, [MenuItem::action("Show Sidebar", ShowSidebar)])
+        .keys([KeyBinding::new("cmd-l", OpenLibrary, None)]), // after saseon's keys
+);
+```
+
+A view takes the keys it answers with `on_action`, where the focus is: a dialog sets `key_context(keys::DIALOG)` and
+takes `keys::Confirm` and `keys::Cancel` (`AskDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with the
+editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in the
+window the keys went to.
 
 ## Check
 
