@@ -22,6 +22,7 @@ pub struct Choice {
     label: SharedString,
     icon: Option<Icon>,
     tip: Option<SharedString>,
+    id: Option<ElementId>,
 }
 
 impl Choice {
@@ -31,6 +32,7 @@ impl Choice {
             label: label.into(),
             icon: None,
             tip: None,
+            id: None,
         }
     }
 
@@ -41,6 +43,7 @@ impl Choice {
             tip: Some(name.clone()),
             label: name,
             icon: Some(icon),
+            id: None,
         }
     }
 
@@ -48,6 +51,14 @@ impl Choice {
     #[must_use]
     pub fn tip(mut self, tip: impl Into<SharedString>) -> Self {
         self.tip = Some(tip.into());
+        self
+    }
+
+    /// Give the cell an id of its own, for the app's tests and debug selectors to find it by what it stands for. A
+    /// cell without one is `{group}-{place}`, counted from 0.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
         self
     }
 }
@@ -231,7 +242,10 @@ impl RenderOnce for Segmented {
                 let chosen = self.selected == Some(at);
                 // GPUI takes a tracked handle's own tab stop, not the element's.
                 let handle = focus[at].clone().tab_stop(at == stop && select.is_some());
-                let id = ElementId::Name(format!("{}-{at}", self.id).into());
+                let id = choice
+                    .id
+                    .clone()
+                    .unwrap_or_else(|| ElementId::Name(format!("{}-{at}", self.id).into()));
                 let selector = id.to_string();
                 let fore = if chosen { theme.onplate } else { theme.ink };
                 let cell = div()
@@ -380,14 +394,15 @@ mod tests {
                 .child(
                     Segmented::new("tabs", "Pages")
                         .tabs()
-                        .choices(["One", "Two"].map(Choice::text))
+                        .choice(Choice::text("One").id("page-one"))
+                        .choice(Choice::text("Two").id("page-two"))
                         .selected(Some(1)),
                 )
         }
     }
 
-    const BOXES: [&str; 7] = [
-        "look", "look-0", "look-1", "look-2", "view", "view-0", "tip",
+    const BOXES: [&str; 8] = [
+        "look", "look-0", "look-1", "look-2", "view", "view-0", "page-two", "tip",
     ];
 
     #[gpui::test]

@@ -30,7 +30,8 @@ says so here with how to move.
   - `ui::segmented::Segmented`: one of a few drawn as one box, the chosen cell filled with the plate and a hair line
     between the cells, as a radio group or a tab list. Words or icons with a name and a tip; one stop in the tab order.
     It sets `keys::CHOICES`, so the arrows (`SelectNext`, `SelectPrevious`) choose and take the focus along, wrapping,
-    and Home and End go to the ends.
+    and Home and End go to the ends. `Choice::id` names a cell for the app's tests; without it a cell is
+    `{group}-{place}`.
   - `ui::chip::Chip`: a small labelled toggle or command among others: chosen (the plate), a count past a hair line, a
     square status dot, a tone for the line and the label, an icon, or only an icon with a name.
   - `ui::link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tip.

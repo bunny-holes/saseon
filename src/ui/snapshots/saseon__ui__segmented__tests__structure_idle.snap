@@ -15,10 +15,11 @@ Window
     Tab "One"  selected=false
     Tab "Two"  selected=true
 
-look    10,10 215x36
-look-0  11,11 79x34
-look-1  90,11 71x34
-look-2  161,11 63x34
-view    10,56 92x28
-view-0  11,57 30x26
-tip     -
+look      10,10 215x36
+look-0    11,11 79x34
+look-1    90,11 71x34
+look-2    161,11 63x34
+view      10,56 92x28
+view-0    11,57 30x26
+page-two  65,95 55x34
+tip       -
