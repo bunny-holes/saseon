@@ -30,6 +30,7 @@ Window
   Label  value=HATCH
   Label  value=MARKS
   Label  value=RINGS
+  Label  value=WINDOW
   Label  value=CONTROLS
   Button "Light"  on_action=Click,Focus
   Button "Dark"  on_action=Click,Focus

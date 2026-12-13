@@ -19,9 +19,10 @@ use saseon::ui::ask_dialog::{AskDialog, Question};
 use saseon::ui::button::{Button, ButtonRole};
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::tip::TipLabel;
-use saseon::ui::title_bar::title_bar;
+use saseon::ui::title_bar::{TitleBar, title_bar};
 use saseon::ui::toast::Toast;
 use saseon::ui::toggle::Toggle;
+use saseon::ui::window_frame::WindowFrame;
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
@@ -339,6 +340,7 @@ fn drawing(theme: Theme) -> impl IntoElement {
             theme,
         ))
         .child(tile("RINGS", 2. * width + 12., rings(theme), theme))
+        .child(tile("WINDOW", width, window_sample(theme), theme))
 }
 
 /// A drawn part in a box of its own, its name under it.
@@ -360,6 +362,11 @@ fn said_name(kind: &str, name: &str, theme: Theme) -> impl IntoElement {
         name.to_owned(),
         micro(name).text_color(theme.muted),
     )
+}
+
+/// A window's own edge, drawn small: what an app draws in place of the system's frame, with a title strip inside.
+fn window_sample(theme: Theme) -> impl IntoElement {
+    WindowFrame::new().child(TitleBar::new(theme).rule(true).build().h(px(22.)))
 }
 
 fn rings(theme: Theme) -> impl IntoElement {
@@ -566,7 +573,9 @@ mod tests {
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (gallery, window) = cx.add_window_view(|_, _| library());
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
+        // view without scrolling.
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 2.)));
         window.run_until_parked();
         let click = |window: &mut VisualTestContext, id| {
             let at = window

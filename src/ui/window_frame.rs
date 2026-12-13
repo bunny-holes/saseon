@@ -1,0 +1,199 @@
+//! The edge of a window that has no system frame: the draft's window plate, cut at the top right and bottom left, its
+//! line in ink, and a crosshair in the two square corners. The app takes the system frame off and lays its rows out
+//! inside; this draws what stands in the frame's place.
+
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
+    AnyElement, App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Styled as _,
+    Window, div, px,
+};
+
+use crate::draw::{Corner, Cut, mark, plate};
+use crate::theme::Theme;
+
+/// How much the window's top right and bottom left corners are cut, as in the draft's window.
+pub const WINDOW_CUT: f32 = 30.;
+
+/// The whole window's edge. Its children stack from the top inside the line, so a title strip, the rows and a footer go
+/// in as they are; what goes [`over`](Self::over) covers the line too.
+#[derive(IntoElement)]
+pub struct WindowFrame {
+    marks: bool,
+    rows: Vec<AnyElement>,
+    over: Option<AnyElement>,
+}
+
+impl WindowFrame {
+    /// The draft's window, with its crosshairs.
+    pub fn new() -> Self {
+        Self {
+            marks: true,
+            rows: Vec::new(),
+            over: None,
+        }
+    }
+
+    /// Whether the crosshairs stand in the top left and bottom right corners.
+    #[must_use]
+    pub fn marks(mut self, shown: bool) -> Self {
+        self.marks = shown;
+        self
+    }
+
+    /// Stands `element` over the whole window, line included: the veil under a dialog.
+    #[must_use]
+    pub fn over(mut self, element: impl IntoElement) -> Self {
+        self.over = Some(element.into_any_element());
+        self
+    }
+}
+
+impl Default for WindowFrame {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ParentElement for WindowFrame {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.rows.extend(elements);
+    }
+}
+
+impl RenderOnce for WindowFrame {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.global::<Theme>();
+        // The 1px padding keeps the rows inside the plate's line, as the draft's border does.
+        div()
+            .debug_selector(|| "window-frame".to_owned())
+            .relative()
+            .size_full()
+            .p(px(1.))
+            .child(plate(
+                Cut::top_right_and_bottom_left(WINDOW_CUT),
+                Some(theme.panel),
+                Some(theme.ink),
+            ))
+            .child(
+                div()
+                    .debug_selector(|| "window-frame-rows".to_owned())
+                    .relative()
+                    .size_full()
+                    .flex()
+                    .flex_col()
+                    .when(self.marks, |rows| {
+                        rows.child(mark(Corner::TopLeft, theme.hair))
+                            .child(mark(Corner::BottomRight, theme.hair))
+                    })
+                    .children(self.rows),
+            )
+            .children(self.over)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};
+
+    use super::*;
+    use crate::a11y::static_text;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
+    use crate::theme::{Look, Scheme};
+
+    #[derive(Clone, Copy)]
+    enum State {
+        Plain,
+        NoMarks,
+        Over,
+    }
+
+    struct Probe(State);
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let rows = |frame: WindowFrame| {
+                frame
+                    .child(
+                        div()
+                            .debug_selector(|| "strip".to_owned())
+                            .h(px(40.))
+                            .child(static_text("title", "Title", div().child("Title"))),
+                    )
+                    .child(div().debug_selector(|| "body".to_owned()).flex_1())
+            };
+            match self.0 {
+                State::Plain => rows(WindowFrame::new()),
+                State::NoMarks => rows(WindowFrame::new().marks(false)),
+                State::Over => rows(
+                    WindowFrame::new().over(
+                        div()
+                            .id("veil")
+                            .debug_selector(|| "veil".to_owned())
+                            .absolute()
+                            .inset_0(),
+                    ),
+                ),
+            }
+        }
+    }
+
+    const STATES: [(State, &str); 3] = [
+        (State::Plain, "plain"),
+        (State::NoMarks, "no_marks"),
+        (State::Over, "over"),
+    ];
+
+    #[gpui::test]
+    fn the_rows_stand_inside_the_line(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        for (state, name) in STATES {
+            let (_, window) = cx.add_window_view(move |_, _| Probe(state));
+            let mut window: VisualTestContext = window.clone();
+            window.simulate_resize(size(px(320.), px(200.)));
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(
+                        &mut window,
+                        &[
+                            "window-frame",
+                            "window-frame-rows",
+                            "strip",
+                            "body",
+                            "mark",
+                            "veil"
+                        ]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn the_plate_is_drawn_in_each_look() {
+        for (look, look_name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let theme = Theme::new(&Scheme::SASEON, look);
+            let mut scene = SceneTest::new(Assets);
+            scene.app().update(|cx| cx.set_global(theme));
+            let mut frames = String::new();
+            for (state, name) in STATES {
+                let frame = scene.draw(size(px(320.), px(200.)), move |_, cx| {
+                    cx.new(|_| Probe(state))
+                });
+                assert!(
+                    frame.contains(&testing::hex(theme.panel)),
+                    "{name}: {frame}"
+                );
+                assert!(frame.contains(&testing::hex(theme.ink)), "{name}: {frame}");
+                frames.push_str(name);
+                frames.push('\n');
+                frames.push_str(&frame);
+            }
+            insta::assert_snapshot!(format!("scene_{look_name}"), frames);
+        }
+    }
+}

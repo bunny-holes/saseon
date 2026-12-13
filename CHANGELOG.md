@@ -27,6 +27,10 @@ says so here with how to move.
 
 ### Added
 
+- `ui::window_frame::WindowFrame` draws the edge of a window that has no system frame: the draft's window plate, cut
+  by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
+  stacked inside the line. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
+  moved here so every app draws the same one.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
   and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can

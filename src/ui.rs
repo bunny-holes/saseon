@@ -7,6 +7,7 @@ pub mod tip;
 pub mod title_bar;
 pub mod toast;
 pub mod toggle;
+pub mod window_frame;
 
 use crate::{assets::Icon, theme::Theme};
 use gpui::{
