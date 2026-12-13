@@ -1,0 +1,459 @@
+//! A dialog over the window: a frame with any body and commands, and the scrim behind it.
+
+use std::rc::Rc;
+
+use gpui::{
+    AnyElement, App, BoxShadow, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    KeyDownEvent, MouseButton, ParentElement, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, point, prelude::FluentBuilder as _,
+    px,
+};
+
+use crate::a11y::{modal, static_text};
+use crate::assets::Icon;
+use crate::draw::{Cut, plate};
+use crate::style::{Side, Styling as _};
+use crate::text::Step;
+use crate::theme::{Theme, Tone};
+use crate::ui::button::{Button, ButtonSize};
+
+/// The host's way to close the dialog, shared by the button, Escape and the scrim.
+type Close = Rc<dyn Fn(&(), &mut Window, &mut App)>;
+
+/// The corner the frame has cut, as the ask dialog's.
+const CUT: f32 = 18.;
+/// The frame's 1px border, which the plate draws without taking room, so the box keeps this much for it.
+const BORDER: f32 = 1.;
+/// The ask dialog's shadow.
+const SHADOW_DROP: f32 = 24.;
+const SHADOW_BLUR: f32 = 48.;
+/// How far the scrim keeps the frame from the window's edges.
+const MARGIN: f32 = 16.;
+/// How many tab stops Tab passes at most looking for the next one in the dialog.
+const TAB_STOPS: usize = 512;
+
+/// A dialog over the window: the scrim (the veil) over everything behind, and on it a frame cut at its bottom right
+/// corner with a title, an optional line under it, a close button, a body that scrolls, and a row of commands.
+///
+/// It is modal to assistive technology, and to the keyboard: Tab and Shift-Tab go round the dialog's own controls,
+/// Escape closes it. A press on the scrim closes it as well. It takes the focus when it opens, onto the frame or onto
+/// [`Self::focus_on_open`]; the app gives it back where it was when it closes the dialog, and hides what is behind from
+/// assistive technology with [`hidden_when`](crate::a11y::hidden_when). Put it last in a relative box that covers the
+/// window, so it lies over the rest. Add the body with `.child`.
+#[derive(IntoElement)]
+pub struct Dialog {
+    id: ElementId,
+    title: SharedString,
+    note: Option<SharedString>,
+    detail: Option<SharedString>,
+    width: f32,
+    close: Option<(SharedString, Close)>,
+    focus: Option<FocusHandle>,
+    body: Vec<AnyElement>,
+    actions: Vec<AnyElement>,
+}
+
+impl Dialog {
+    /// A dialog with a stable id and a title, which is its accessible name.
+    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            title: title.into(),
+            note: None,
+            detail: None,
+            width: 420.,
+            close: None,
+            focus: None,
+            body: Vec::new(),
+            actions: Vec::new(),
+        }
+    }
+
+    /// A short note beside the title in the mono face, such as a version.
+    #[must_use]
+    pub fn note(mut self, note: impl Into<SharedString>) -> Self {
+        self.note = Some(note.into());
+        self
+    }
+
+    /// A line under the title in the muted colour, cut short when it is too long: what the dialog is about.
+    #[must_use]
+    pub fn detail(mut self, detail: impl Into<SharedString>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
+
+    /// How wide the frame is, 420px by default. It never passes the window.
+    #[must_use]
+    pub fn width(mut self, width: f32) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Close with a button named `name` in the corner, Escape, or a press on the scrim. Without it the dialog stays
+    /// until one of its commands closes it.
+    #[must_use]
+    pub fn on_close(
+        mut self,
+        name: impl Into<SharedString>,
+        close: impl Fn(&(), &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.close = Some((name.into(), Rc::new(close)));
+        self
+    }
+
+    /// Give the focus to `focus` when the dialog opens instead of to its frame: the field it asks for.
+    #[must_use]
+    pub fn focus_on_open(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+
+    /// Add a command to the row at the bottom, from left to right; the row stands at the right.
+    #[must_use]
+    pub fn action(mut self, action: impl IntoElement) -> Self {
+        self.actions.push(action.into_any_element());
+        self
+    }
+}
+
+impl ParentElement for Dialog {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.body.extend(elements);
+    }
+}
+
+/// Move the focus to the next of the window's tab stops (the previous with `back`) that lies inside `frame`, round
+/// the window if need be.
+fn focus_round(frame: &FocusHandle, back: bool, window: &mut Window, cx: &mut App) {
+    for _ in 0..TAB_STOPS {
+        if back {
+            window.focus_prev(cx);
+        } else {
+            window.focus_next(cx);
+        }
+        if frame.contains_focused(window, cx) && !frame.is_focused(window) {
+            return;
+        }
+    }
+    // The dialog has no control of its own: the focus stays on its frame.
+    frame.focus(window, cx);
+}
+
+impl RenderOnce for Dialog {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.global::<Theme>();
+        let id = self.id;
+        let first = self.focus.clone();
+        let frame_focus = window
+            .use_keyed_state(
+                ElementId::Name(format!("{id}-frame").into()),
+                cx,
+                |window, cx| {
+                    let frame = cx.focus_handle();
+                    first.as_ref().unwrap_or(&frame).focus(window, cx);
+                    frame
+                },
+            )
+            .read(cx)
+            .clone();
+        let close = self.close.clone();
+        let heading_id = ElementId::Name(format!("{id}-title").into());
+        let header = div()
+            .flex()
+            .items_start()
+            .justify_between()
+            .gap(px(12.))
+            .pl(px(20.))
+            .pr(px(if close.is_some() { 12. } else { 20. }))
+            .py(px(14.))
+            .rule(Side::Bottom, Tone::Hair, &theme)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.))
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .flex()
+                            .items_baseline()
+                            .gap(px(8.))
+                            .child(
+                                div()
+                                    .id(heading_id.clone())
+                                    .role(Role::Heading)
+                                    .aria_level(2)
+                                    .aria_label(self.title.clone())
+                                    .debug_selector(move || heading_id.to_string())
+                                    .step(Step::Title)
+                                    .tone(Tone::Ink, &theme)
+                                    .child(self.title.clone()),
+                            )
+                            .when_some(self.note, |row, note| {
+                                row.child(static_text(
+                                    ElementId::Name(format!("{id}-note").into()),
+                                    note.clone(),
+                                    div().step(Step::Mono).tone(Tone::Muted, &theme).child(note),
+                                ))
+                            }),
+                    )
+                    .when_some(self.detail, |words, detail| {
+                        words.child(static_text(
+                            ElementId::Name(format!("{id}-detail").into()),
+                            detail.clone(),
+                            div()
+                                .step(Step::Small)
+                                .tone(Tone::Muted, &theme)
+                                .truncate()
+                                .child(detail),
+                        ))
+                    }),
+            )
+            .when_some(close.clone(), |header, (name, close)| {
+                header.child(
+                    Button::icon_only(
+                        ElementId::Name(format!("{id}-close").into()),
+                        Icon::Close,
+                        name,
+                    )
+                    .ghost()
+                    .size(ButtonSize::Small)
+                    .on_click(move |_, window, cx| close(&(), window, cx)),
+                )
+            });
+        let body = div()
+            .id(ElementId::Name(format!("{id}-body").into()))
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .p(px(20.))
+            .step(Step::Body)
+            .tone(Tone::Ink, &theme)
+            .children(self.body);
+        let footer = (!self.actions.is_empty()).then(|| {
+            div()
+                .flex()
+                .justify_end()
+                .flex_wrap()
+                .gap(px(8.))
+                .p(px(12.))
+                .rule(Side::Top, Tone::Hair, &theme)
+                .children(self.actions)
+        });
+        let selector = id.clone();
+        let keys = frame_focus.clone();
+        let escape = close.clone();
+        let frame = div()
+            .id(id.clone())
+            .role(Role::Dialog)
+            .aria_label(self.title)
+            .debug_selector(move || selector.to_string())
+            .track_focus(&frame_focus)
+            .relative()
+            .flex()
+            .flex_col()
+            .w(px(self.width))
+            .max_w_full()
+            .max_h_full()
+            .p(px(BORDER))
+            // The box shadow is a rectangle, so it ignores the cut corner.
+            .shadow(vec![BoxShadow {
+                color: theme.deep_shadow,
+                offset: point(px(0.), px(SHADOW_DROP)),
+                blur_radius: px(SHADOW_BLUR),
+                spread_radius: px(0.),
+                inset: false,
+            }])
+            .child(plate(
+                Cut::bottom_right(CUT),
+                Some(theme.panel),
+                Some(theme.ink),
+            ))
+            // A press inside the frame is not a press on the scrim.
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                let key = &event.keystroke;
+                let plain = !key.modifiers.control && !key.modifiers.alt && !key.modifiers.platform;
+                match key.key.as_str() {
+                    "escape" if plain => {
+                        if let Some((_, close)) = &escape {
+                            cx.stop_propagation();
+                            close(&(), window, cx);
+                        }
+                    }
+                    "tab" if plain => {
+                        cx.stop_propagation();
+                        focus_round(&keys, key.modifiers.shift, window, cx);
+                    }
+                    _ => {}
+                }
+            })
+            .child(header)
+            .child(body)
+            .children(footer);
+        div()
+            .id(ElementId::Name(format!("{id}-scrim").into()))
+            .absolute()
+            .inset_0()
+            .occlude()
+            .flex()
+            .items_center()
+            .justify_center()
+            .p(px(MARGIN))
+            .fill(crate::theme::Fill::Veil, &theme)
+            .when_some(close, |scrim, (_, close)| {
+                scrim.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    close(&(), window, cx);
+                })
+            })
+            .child(modal(frame))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, point, size,
+    };
+
+    use super::*;
+    use crate::a11y::hidden_when;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
+    use crate::theme::{Look, Scheme};
+    use crate::ui::toggle::Toggle;
+
+    struct Probe {
+        open: bool,
+        kept: bool,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = *cx.global::<Theme>();
+            div()
+                .relative()
+                .size_full()
+                .fill(crate::theme::Fill::Ground, &theme)
+                .child(hidden_when(
+                    self.open,
+                    div().id("behind").role(Role::Group).p(px(10.)).child(
+                        Button::new("open", "Settings").on_click(cx.listener(|this, _, _, cx| {
+                            this.open = true;
+                            cx.notify();
+                        })),
+                    ),
+                ))
+                .when(self.open, |root| {
+                    root.child(
+                        Dialog::new("settings", "Settings")
+                            .note("1.2.0")
+                            .detail("For this computer")
+                            .width(320.)
+                            .on_close(
+                                "Close",
+                                cx.listener(|this, (): &(), _, cx| {
+                                    this.open = false;
+                                    cx.notify();
+                                }),
+                            )
+                            .child(Toggle::new("Keep downloads").checked(self.kept).on_change(
+                                cx.listener(|this, on: &bool, _, cx| {
+                                    this.kept = *on;
+                                    cx.notify();
+                                }),
+                            ))
+                            .action(
+                                Button::new("cancel", "Cancel")
+                                    .ghost()
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.open = false;
+                                        cx.notify();
+                                    })),
+                            )
+                            .action(Button::new("save", "Save").plate().on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.open = false;
+                                    cx.notify();
+                                },
+                            ))),
+                    )
+                })
+        }
+    }
+
+    const BOXES: [&str; 6] = [
+        "settings",
+        "settings-title",
+        "settings-close",
+        "cancel",
+        "save",
+        "focus-ring",
+    ];
+
+    #[gpui::test]
+    fn the_keyboard_stays_in_the_dialog_and_escape_closes_it(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (probe, window) = cx.add_window_view(|_, _| Probe {
+            open: false,
+            kept: false,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(360.)));
+        window.run_until_parked();
+        let at = window.debug_bounds("open").expect("drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        testing::marks();
+        // The dialog takes the focus; Tab goes round its four controls and no further.
+        let mut stops = Vec::new();
+        for _ in 0..5 {
+            testing::press(&mut window, "tab");
+            let focused = testing::a11y_tree(&mut window)
+                .lines()
+                .find(|line| line.ends_with("focused"))
+                .map(|line| line.trim().to_owned());
+            stops.extend(focused);
+        }
+        insta::assert_snapshot!("tab_round", stops.join("\n"));
+        insta::assert_snapshot!(
+            "structure_open",
+            format!(
+                "{}\n{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::marks(),
+                testing::boxes(&mut window, &BOXES)
+            )
+        );
+        testing::press(&mut window, "escape");
+        assert!(!probe.read_with(&window, |p, _| p.open));
+        // A press on the scrim closes it; one in the frame does not.
+        window.simulate_click(at, Modifiers::none());
+        let frame = window.debug_bounds("settings").expect("drawn");
+        window.simulate_click(frame.center(), Modifiers::none());
+        assert!(probe.read_with(&window, |p, _| p.open));
+        window.simulate_click(point(px(5.), px(5.)), Modifiers::none());
+        assert!(!probe.read_with(&window, |p, _| p.open));
+    }
+
+    #[test]
+    fn the_dialog_in_both_looks() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw(size(px(400.), px(300.)), |_, cx| {
+                cx.new(|_| Probe {
+                    open: true,
+                    kept: true,
+                })
+            });
+            insta::assert_snapshot!(format!("scene_{name}"), frame);
+        }
+    }
+}

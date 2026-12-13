@@ -3,6 +3,7 @@
 mod examples;
 
 use examples::Examples;
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AppContext as _, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _, IntoElement,
     ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
@@ -15,12 +16,16 @@ use saseon::draw::{
 };
 use saseon::style::{Side, Styling as _};
 use saseon::text::{Step, micro};
-use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, Tone};
+use saseon::theme::{DISPLAY, Fill, Look, MONO, SANS, Theme, Tone, in_look};
 use saseon::ui::ask_dialog::{AskDialog, Question};
+use saseon::ui::banner::{Banner, Notice};
 use saseon::ui::button::{Button, ButtonRole};
+use saseon::ui::card::{Card, ListRow};
 use saseon::ui::chip::Chip;
+use saseon::ui::dialog::Dialog;
 use saseon::ui::link::Link;
 use saseon::ui::option_row::OptionRow;
+use saseon::ui::progress::Progress;
 use saseon::ui::segmented::{Choice, Segmented};
 use saseon::ui::slider::{Slide, Slider};
 use saseon::ui::text_field::TextField;
@@ -72,6 +77,8 @@ pub(crate) struct Gallery {
     volume: f32,
     /// The two text fields, made the first time they are drawn.
     fields: Option<[Entity<TextField>; 2]>,
+    /// Whether the example dialog is open.
+    dialog: bool,
 }
 
 impl Gallery {
@@ -90,6 +97,7 @@ impl Gallery {
             seek: 0.25,
             volume: 0.7,
             fields: None,
+            dialog: false,
         }
     }
 }
@@ -123,7 +131,8 @@ impl Render for Gallery {
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
-        root.size_full()
+        root.relative()
+            .size_full()
             .flex()
             .flex_col()
             .bg(theme.ground)
@@ -165,10 +174,14 @@ impl Render for Gallery {
                             .child(card("CHOOSING", choosing(self, cx), theme))
                             .child(card("TYPING", typing(fields), theme))
                             .child(card("SLIDERS", sliders(self, cx), theme))
+                            .child(card("NOTICES", notices(), theme))
+                            .child(card("CARDS & ROWS", things(theme), theme))
+                            .child(card("DIALOG & DARK", dialog_and_dark(cx), theme))
                     } else {
                         self.examples.cards(theme, cx)
                     }),
             )
+            .when(self.dialog, |root| root.child(dialog(cx)))
     }
 }
 
@@ -745,6 +758,179 @@ fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         )
 }
 
+/// A banner of each notice, and progress bars: plain, counted, failed and unknown.
+fn notices() -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(10.))
+        .child(Banner::new("banner-saved", "Saved to the library").notice(Notice::Success))
+        .child(
+            Banner::new("banner-failed", "The copy failed")
+                .notice(Notice::Error)
+                .action(
+                    Button::new("banner-retry", "Retry")
+                        .small()
+                        .on_click(|_, _, _| {}),
+                ),
+        )
+        .child(
+            Progress::new("progress-copy", "Copy")
+                .value(Some(0.42))
+                .value_text("42%"),
+        )
+        .child(
+            Progress::new("progress-files", "Files")
+                .value(Some(3. / 8.))
+                .segments(8)
+                .value_text("3 of 8 files"),
+        )
+        .child(Progress::new("progress-waiting", "Waiting"))
+}
+
+/// A card of each state, and rows.
+fn things(theme: &Theme) -> impl IntoElement {
+    let picture = || div().h(px(54.)).bg(theme.panel2);
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child(
+            div()
+                .flex()
+                .gap(px(10.))
+                .child(
+                    div().flex_1().min_w_0().child(
+                        Card::new("card-new", "A new one")
+                            .media(picture())
+                            .meta("12:04")
+                            .on(Fill::Panel)
+                            .cut(saseon::draw::Cut::top_right(12.))
+                            .new_mark(true)
+                            .on_click(|_, _, _| {}),
+                    ),
+                )
+                .child(
+                    div().flex_1().min_w_0().child(
+                        Card::new("card-chosen", "A chosen one")
+                            .media(picture())
+                            .meta("Kept")
+                            .on(Fill::Panel)
+                            .chosen(true),
+                    ),
+                )
+                .child(
+                    div().flex_1().min_w_0().child(
+                        Card::new("card-offline", "Out of reach")
+                            .media(picture())
+                            .meta("Not here")
+                            .on(Fill::Panel)
+                            .offline(true),
+                    ),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .child(
+                    ListRow::new("row-new", "A new row")
+                        .meta("Today")
+                        .new_mark(true),
+                )
+                .child(
+                    ListRow::new("row-chosen", "A chosen row")
+                        .meta("Yesterday")
+                        .chosen(true),
+                ),
+        )
+}
+
+/// A button that opens the example dialog, and a strip drawn dark whatever the look.
+fn dialog_and_dark(cx: &Context<Gallery>) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(12.))
+        .child(
+            Button::new("dialog-open", "Open a dialog").on_click(cx.listener(|this, _, _, cx| {
+                this.dialog = true;
+                cx.notify();
+            })),
+        )
+        .child(in_look(Look::Dark, dark_strip()))
+}
+
+/// A player's strip, in whatever look it is drawn.
+#[derive(IntoElement)]
+struct DarkStrip;
+
+fn dark_strip() -> DarkStrip {
+    DarkStrip
+}
+
+impl gpui::RenderOnce for DarkStrip {
+    fn render(self, _: &mut Window, cx: &mut gpui::App) -> impl IntoElement {
+        let theme = *cx.global::<Theme>();
+        div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .p(px(8.))
+            .w(px(260.))
+            .fill(Fill::Ground, &theme)
+            .child(
+                Button::icon_only("dark-play", Icon::Play, "Play")
+                    .small()
+                    .plate(),
+            )
+            .child(
+                div().flex_1().child(
+                    Slider::new("dark-seek", "Position")
+                        .value(0.3)
+                        .reach(0.5)
+                        .on_change(|_, _, _| {}),
+                ),
+            )
+    }
+}
+
+/// The example dialog.
+fn dialog(cx: &Context<Gallery>) -> impl IntoElement {
+    Dialog::new("dialog", "Settings")
+        .note("0.4.0")
+        .detail("Only the example changes")
+        .on_close(
+            "Close",
+            cx.listener(|this, (): &(), _, cx| {
+                this.dialog = false;
+                cx.notify();
+            }),
+        )
+        .child(static_text(
+            "dialog-body",
+            "A dialog holds any body and any commands.",
+            div().child("A dialog holds any body and any commands."),
+        ))
+        .action(
+            Button::new("dialog-cancel", "Cancel")
+                .ghost()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.dialog = false;
+                    cx.notify();
+                })),
+        )
+        .action(
+            Button::new("dialog-save", "Save")
+                .plate()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.dialog = false;
+                    cx.notify();
+                })),
+        )
+}
+
 fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
     if let Some(confirmed) = answer {
         let message = if confirmed {
@@ -891,6 +1077,37 @@ mod tests {
             click(window, "reset-example");
             assert_eq!(gallery.read_with(window, |view, _| view.answer), None);
         }
+    }
+
+    #[gpui::test]
+    fn the_example_dialog_opens_over_the_gallery_and_escape_closes_it(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (gallery, window) = cx.add_window_view(|_, _| library());
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
+        window.run_until_parked();
+        let at = window
+            .debug_bounds("dialog-open")
+            .expect("the button is visible")
+            .center();
+        window.simulate_click(at, gpui::Modifiers::none());
+        testing::marks();
+        testing::press(window, "tab");
+        // The marks are written as assistive technology reads the tree.
+        let tree = testing::a11y_tree(window);
+        assert!(
+            tree.contains("Button \"Close\"  on_action=Click,Focus  focused"),
+            "{tree}"
+        );
+        insta::assert_snapshot!(
+            "dialog",
+            format!(
+                "{}\n{}",
+                testing::marks(),
+                testing::boxes(window, &["dialog", "dialog-close", "dialog-save"])
+            )
+        );
+        testing::press(window, "escape");
+        assert!(!gallery.read_with(window, |view, _| view.dialog));
     }
 
     #[gpui::test]

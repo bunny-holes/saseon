@@ -1,0 +1,25 @@
+---
+source: src/theme.rs
+expression: frame
+---
+window 300x68
+quad  #d4d4d2  0,0 300x68
+quad  #f5f5f3  8,8 85x36
+quad  #0d0d0f  8,8 85x1
+quad  #0d0d0f  101,8 84x52
+quad  #f5f5f3  193,8 76x36
+quad  #0d0d0f  193,8 76x1
+quad  #0d0d0f  8,9 1x34
+quad  #0d0d0f  92,9 1x34
+quad  #0d0d0f  193,9 1x34
+quad  #0d0d0f  268,9 1x34
+quad  #f5f5f3  109,16 68x36
+quad  #f5f5f3  109,16 68x1
+quad  #f5f5f3  109,17 1x34
+quad  #f5f5f3  176,17 1x34
+quad  #0d0d0f  8,43 85x1
+quad  #0d0d0f  193,43 76x1
+quad  #f5f5f3  109,51 68x1
+text  #0d0d0f  25,25 50.5x10   glyphs 6
+text  #0d0d0f  210,25 42x10    glyphs 5
+text  #0d0d0f  126,33 33.5x10  glyphs 4

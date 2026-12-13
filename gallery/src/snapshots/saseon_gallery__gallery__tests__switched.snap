@@ -109,3 +109,30 @@ Window
   Label  value=SLIDERS
   Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
   Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal
+  Label  value=NOTICES
+  Status "Saved to the library"
+  Alert "The copy failed"
+    Button "Retry"  on_action=Click,Focus
+  ProgressIndicator "Copy"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.42 value="42%"
+  ProgressIndicator "Files"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.375 value="3 of 8 files"
+  ProgressIndicator "Waiting"  max_numeric_value=1.0 min_numeric_value=0.0
+  Label  value="CARDS & ROWS"
+  Button "A new one"  on_action=Click,Focus
+    Label  value="A new one"
+    Label  value="12:04"
+  Group "A chosen one"  selected=true
+    Label  value="A chosen one"
+    Label  value=Kept
+  Group "Out of reach"
+    Label  value="Out of reach"
+    Label  value="Not here"
+  Group "A new row"
+    Label  value="A new row"
+    Label  value=Today
+  Group "A chosen row"  selected=true
+    Label  value="A chosen row"
+    Label  value=Yesterday
+  Label  value="DIALOG & DARK"
+  Button "Open a dialog"  on_action=Click,Focus
+  Button "Play"
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.3 numeric_value_step=0.05 on_action=Focus orientation=Horizontal

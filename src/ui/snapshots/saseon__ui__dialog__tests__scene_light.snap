@@ -1,0 +1,35 @@
+---
+source: src/ui/dialog.rs
+expression: frame
+---
+window 400x300
+quad    #d4d4d2    0,0 400x300
+quad    #f5f5f3    10,10 380x36
+quad    #0d0d0f    10,10 380x1
+quad    #0d0d0f    10,11 1x34
+quad    #0d0d0f    389,11 1x34
+quad    #0d0d0f    10,45 380x1
+text    #0d0d0f    166,27 67x10       glyphs 8
+quad    #00000099  0,0 400x300
+shadow  #00000059  40,76 320x196      blur 48
+path    #f5f5f3    40,52 320x196      corners 40,52 360,52 360,230 342,248 40,248
+path    #0d0d0f    40,52 320x196      edges 21
+icon    #0d0d0f    325,73 16x16
+text    #0d0d0f    61,78 86.5x12.5    glyphs 8
+text    #5a5a5f    156,82.5 35.5x8.5  glyphs 5
+text    #5a5a5f    61,100.5 122x8.5   glyphs 17
+text    #0d0d0f    203,216 50.5x10    glyphs 6
+quad    #88888e    41,123 318x1
+quad    #ed5f1e    61,144 42x22
+quad    #0d0d0f    61,144 42x1
+quad    #0d0d0f    61,145 1x20
+quad    #0d0d0f    102,145 1x20
+quad    #1a0b06    87,149 12x12
+quad    #0d0d0f    61,165 42x1
+quad    #88888e    41,186 318x1
+quad    #0d0d0f    279,199 68x36
+quad    #0d0d0f    279,199 68x1
+quad    #0d0d0f    279,200 1x34
+quad    #0d0d0f    346,200 1x34
+quad    #0d0d0f    279,234 68x1
+text    #f5f5f3    296,216 33.5x10    glyphs 4

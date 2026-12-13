@@ -1,0 +1,14 @@
+---
+source: gallery/src/gallery.rs
+expression: "format!(\"{}\\n{}\", testing::marks(),\ntesting::boxes(window, &[\"dialog\", \"dialog-close\", \"dialog-save\"]))"
+---
+Dimmed         disabled
+Dimmed and on  disabled
+chip-off       disabled
+dark-play      disabled
+dialog         modal
+locked         disabled
+
+dialog        270,1208 420x194
+dialog-close  649,1223 28x28
+dialog-save   609,1353 68x36

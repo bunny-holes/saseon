@@ -317,6 +317,46 @@ fn place(bounds: Bounds<f32>) -> String {
     )
 }
 
+thread_local! {
+    /// What `a11y`'s wrappers marked since `marks` last took it: each element's id with its mark.
+    static MARKS: std::cell::RefCell<BTreeSet<(String, &'static str)>> =
+        const { std::cell::RefCell::new(BTreeSet::new()) };
+}
+
+/// Keeps the marks `node` carries for [`marks`], under the id of the element that wrote it.
+pub(crate) fn note_marks(id: Option<gpui::ElementId>, node: &accesskit::Node) {
+    let Some(id) = id else {
+        return;
+    };
+    MARKS.with_borrow_mut(|marks| {
+        for (on, mark) in [
+            (node.is_modal(), "modal"),
+            (node.is_hidden(), "hidden"),
+            (node.is_disabled(), "disabled"),
+        ] {
+            if on {
+                marks.insert((id.to_string(), mark));
+            }
+        }
+    });
+}
+
+/// What GPUI's dump of the accessibility tree leaves out: the elements saseon marked modal, hidden or disabled (with
+/// `a11y::modal`, `a11y::hidden_when` and `a11y::disabled`, and every part that uses them) since the last call, one a
+/// line as `id  mark`, sorted. It empties the record, so call it once before what the test looks at and once after.
+/// It holds what this thread wrote; each test runs in a thread of its own.
+pub fn marks() -> String {
+    let marks = MARKS.with_borrow_mut(std::mem::take);
+    let width = marks.iter().map(|(id, _)| id.len()).max().unwrap_or(0);
+    marks
+        .into_iter()
+        .fold(String::new(), |mut text, (id, mark)| {
+            use std::fmt::Write as _;
+            let _ = writeln!(text, "{id:width$}  {mark}");
+            text
+        })
+}
+
 /// Press `keys` as a person does, each down and up: GPUI's own keystroke helper sends only the key down, and a control
 /// activates on the key up. `keys` is written as for `VisualTestContext::simulate_keystrokes`: names apart by spaces,
 /// such as `"tab enter"` or `"cmd-a"`.

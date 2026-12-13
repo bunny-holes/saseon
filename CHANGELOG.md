@@ -53,6 +53,24 @@ says so here with how to move.
 - `ui::tip::with_tip` is public: a tip under the pointer and the keyboard focus on any element, at the side `TipAt` says.
 - `testing::press` presses keys and lets them go, as a person does: GPUI's own helper sends only the key down, and a
   control activates on the key up.
+- Boxes and windows apps drew themselves (#36), in the gallery's Library (NOTICES, CARDS & ROWS, DIALOG & DARK), each
+  with its tree, boxes, keyboard use and scene in both looks as snapshots:
+  - `ui::dialog::Dialog`: the ask dialog's frame with any body (its children) and any commands, a title, a note, a
+    line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: Tab and
+    Shift-Tab go round its own controls, Escape and a press on the scrim close it. It takes the focus as it opens.
+  - `ui::banner::Banner`: a notice strip across a view, edged in the colour of its `Notice` (information, success,
+    warning, error), with commands and a close button; a status or an alert to assistive technology.
+  - `ui::card::Card` and `ui::card::ListRow`: a thing in a grid or a list, with a picture or something at its start,
+    its name, a line about it and commands; new (an accent square), out of reach (a dashed line, a muted name) and
+    chosen (an ink line and crosshairs, or a bar); the whole of it a button with `on_click`. A card's cut is the app's
+    to choose, and `draw::cut_away` cuts the picture under it.
+  - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
+    knowing how far.
+  - `theme::in_look`: a subtree drawn in a look of its own, a player dark in a light window, the scheme kept.
+  - `window::open` opens pop-ups (`WindowKind::PopUp`) and floating windows (`WindowKind::Floating`) with their frame
+    off: on macOS a pop-up stays a panel that does not take the app forward, and both stay shown while the app is in
+    the background. `WindowFrame::cut` gives a window another cut, such as a picture in picture's at its top right.
+  - `testing::marks` gives what GPUI's dump of the tree leaves out: the elements marked modal, hidden or disabled.
 - Four contrast pairs for what these draw under the pointer: the plate lightened, and the statuses on `panel2`. A link
   belongs on a panel: on the page's ground `signal` does not reach 4.5:1 in every scheme.
 

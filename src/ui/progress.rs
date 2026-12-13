@@ -1,0 +1,195 @@
+//! How far something under way has come: a download, an update, a copy.
+
+use gpui::{
+    App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px, relative,
+};
+
+use crate::draw::{Cut, hatch};
+use crate::theme::{Theme, Tone};
+
+/// The height of the bar.
+const HEIGHT: f32 = 6.;
+
+/// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet hatched, as the line language
+/// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. Without a value it is
+/// under way with no knowing how far: hatched whole. It is a progress indicator to assistive technology, with its
+/// value from 0 to 1 or the words the app gives.
+#[derive(IntoElement)]
+pub struct Progress {
+    id: ElementId,
+    name: SharedString,
+    value: Option<f32>,
+    segments: usize,
+    tone: Tone,
+    value_text: Option<SharedString>,
+}
+
+impl Progress {
+    /// A bar with a stable id, named `name` for assistive technology.
+    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            name: name.into(),
+            value: None,
+            segments: 1,
+            tone: Tone::Ink,
+            value_text: None,
+        }
+    }
+
+    /// How far it has come, from 0 to 1, or `None` when there is no knowing.
+    #[must_use]
+    pub fn value(mut self, value: Option<f32>) -> Self {
+        self.value = value.map(|value| value.clamp(0., 1.));
+        self
+    }
+
+    /// Cut the bar into `segments` equal cells, one for each step it counts.
+    #[must_use]
+    pub fn segments(mut self, segments: usize) -> Self {
+        self.segments = segments.max(1);
+        self
+    }
+
+    /// Fill what is done in `tone` instead of ink: a status, such as an error.
+    #[must_use]
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// What assistive technology reads as the value, such as `3 of 8 files` or `42%`.
+    #[must_use]
+    pub fn value_text(mut self, text: impl Into<SharedString>) -> Self {
+        self.value_text = Some(text.into());
+        self
+    }
+}
+
+impl RenderOnce for Progress {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.global::<Theme>();
+        let id = self.id;
+        let selector = id.clone();
+        let done = self.value.unwrap_or(0.);
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a bar is never cut into more cells than an f32 counts exactly"
+        )]
+        let cells = self.segments as f32;
+        div()
+            .id(id)
+            .debug_selector(move || selector.to_string())
+            .role(Role::ProgressIndicator)
+            .aria_label(self.name)
+            .aria_min_numeric_value(0.)
+            .aria_max_numeric_value(1.)
+            .when_some(self.value, |bar, value| {
+                bar.aria_numeric_value((f64::from(value) * 10_000.).round() / 10_000.)
+            })
+            .when_some(
+                self.value_text,
+                gpui::StatefulInteractiveElement::aria_value,
+            )
+            .relative()
+            .w_full()
+            .h(px(HEIGHT))
+            .flex_none()
+            .child(hatch(Cut::default(), theme.hair, theme.panel))
+            .child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left_0()
+                    .w(relative(done))
+                    .bg(theme.tone(self.tone)),
+            )
+            // The gaps between the cells, in the panel, over both.
+            .children((1..self.segments).map(|cell| {
+                #[expect(
+                    clippy::cast_precision_loss,
+                    reason = "a bar is never cut into more cells than an f32 counts exactly"
+                )]
+                let at = cell as f32 / cells;
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(relative(at))
+                    .w(px(2.))
+                    .ml(px(-1.))
+                    .bg(theme.panel)
+            }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
+    use crate::theme::{Look, Scheme};
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .p(px(10.))
+                .w(px(220.))
+                .child(
+                    Progress::new("download", "Download")
+                        .value(Some(0.42))
+                        .value_text("42%"),
+                )
+                .child(
+                    Progress::new("files", "Files")
+                        .value(Some(3. / 8.))
+                        .segments(8)
+                        .value_text("3 of 8 files"),
+                )
+                .child(
+                    Progress::new("failed", "Failed")
+                        .value(Some(0.7))
+                        .tone(Tone::Error),
+                )
+                .child(Progress::new("waiting", "Waiting"))
+        }
+    }
+
+    #[gpui::test]
+    fn the_bars_say_how_far_they_have_come(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| Probe);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure",
+            format!(
+                "{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::boxes(&mut window, &["download", "files", "failed", "waiting"])
+            )
+        );
+    }
+
+    #[test]
+    fn the_bars_in_both_looks() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw(size(px(220.), px(80.)), |_, cx| cx.new(|_| Probe));
+            insta::assert_snapshot!(format!("scene_{name}"), frame);
+        }
+    }
+}

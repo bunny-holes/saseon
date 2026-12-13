@@ -1,0 +1,18 @@
+---
+source: src/ui/banner.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &BOXES))"
+---
+Window
+  Status "Saved to the library"
+  Status "A new version is ready"
+  Alert "Little room left on the disk"
+  Alert "The download failed"
+    Button "Retry"  on_action=Click,Focus
+    Button "Dismiss"  on_action=Click,Focus
+
+saved           8,8 344x40
+update          8,56 344x40
+space           8,104 344x40
+failed          8,152 344x42
+retry           249,159 58x28
+failed-dismiss  317,159 28x28

@@ -9,15 +9,20 @@
 
 use gpui::{
     App, Entity, Render, Task, Window, WindowBackgroundAppearance, WindowBounds, WindowDecorations,
-    WindowHandle, WindowOptions,
+    WindowHandle, WindowKind, WindowOptions,
 };
 
 /// Opens a window with no system frame, as `App::open_window` opens one with `options` and `build`. The app draws
 /// the frame: `WindowFrame` round the window's rows, `WindowBar` the first of them.
 ///
 /// The window keeps what `options` asks of it: its title, its bounds, whether it is shown and takes the keyboard
-/// focus, whether it resizes and minimises. On macOS it opens hidden and windowed, and is shown, then zoomed or made full screen as
+/// focus, whether it resizes and minimises, and its kind. On macOS it opens hidden and windowed, and is shown, then zoomed or made full screen as
 /// `options` asks, once its frame is off, so it is never seen in the system's frame.
+///
+/// A small window of another kind opens the same way: a [`WindowKind::PopUp`] that stands over every window and never
+/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`] one that stands over the app's own
+/// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
+/// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
 pub fn open<V: 'static + Render>(
     cx: &mut App,
     options: WindowOptions,
@@ -28,6 +33,7 @@ pub fn open<V: 'static + Render>(
         shown: Shown::of(&options),
         resizable: options.is_resizable,
         minimizable: options.is_minimizable,
+        panel: Panel::of(&options.kind),
     };
     // The system shows a window's title outside its frame too: in the task bar, the Window menu and to assistive
     // technology.
@@ -64,6 +70,28 @@ struct Asked {
     shown: Shown,
     resizable: bool,
     minimizable: bool,
+    panel: Panel,
+}
+
+/// Whether the window is a panel over the others, which `AppKit` makes of a pop-up and a floating window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Panel {
+    /// An ordinary window.
+    None,
+    /// Over the app's own windows.
+    Floating,
+    /// Over every window, never taking the app forward.
+    PopUp,
+}
+
+impl Panel {
+    fn of(kind: &WindowKind) -> Self {
+        match kind {
+            WindowKind::Floating => Self::Floating,
+            WindowKind::PopUp => Self::PopUp,
+            _ => Self::None,
+        }
+    }
 }
 
 /// Whether the window is shown, and whether it takes the keyboard focus when it is.
@@ -116,12 +144,16 @@ mod macos {
     };
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-    use super::{Asked, Shown};
+    use super::{Asked, Panel, Shown};
 
     /// The style of a window with no frame that resizes and minimises as the app asked. GPUI gives a window with no
     /// title bar neither, so they come from what the app asked, not from the window.
     pub(super) fn style(asked: Asked) -> NSWindowStyleMask {
         let mut style = NSWindowStyleMask::Borderless;
+        // GPUI makes a pop-up a panel that does not take the app forward; the new style must say so again.
+        if asked.panel == Panel::PopUp {
+            style |= NSWindowStyleMask::NonactivatingPanel;
+        }
         if asked.resizable {
             style |= NSWindowStyleMask::Resizable;
         }
@@ -142,6 +174,10 @@ mod macos {
             return;
         };
         native.take_frame_off(style(asked));
+        if asked.panel != Panel::None {
+            // A panel hides when its app goes to the background; a picture in picture or a notice stays.
+            native.window.setHidesOnDeactivate(false);
+        }
         let focus = match asked.shown {
             Shown::Hidden => return,
             Shown::Unfocused => false,
@@ -279,6 +315,7 @@ mod tests {
             shown: Shown::Focused,
             resizable,
             minimizable,
+            panel: Panel::None,
         };
         assert_eq!(
             macos::style(asked(true, true)),
@@ -293,5 +330,35 @@ mod tests {
             NSWindowStyleMask::Borderless
         );
         assert!(!macos::style(asked(true, true)).contains(NSWindowStyleMask::Titled));
+        // A pop-up stays a panel that does not take the app forward; a floating window is an ordinary panel.
+        let popup = Asked {
+            panel: Panel::PopUp,
+            ..asked(false, false)
+        };
+        assert_eq!(
+            macos::style(popup),
+            NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel
+        );
+        let floating = Asked {
+            panel: Panel::Floating,
+            ..asked(true, false)
+        };
+        assert_eq!(macos::style(floating), NSWindowStyleMask::Resizable);
+    }
+
+    #[test]
+    fn a_pop_up_and_a_floating_window_keep_their_kind() {
+        for (kind, panel) in [
+            (WindowKind::Normal, Panel::None),
+            (WindowKind::Floating, Panel::Floating),
+            (WindowKind::PopUp, Panel::PopUp),
+        ] {
+            let options = WindowOptions {
+                kind: kind.clone(),
+                ..WindowOptions::default()
+            };
+            assert_eq!(Panel::of(&options.kind), panel);
+            assert_eq!(frameless(options).kind, kind);
+        }
     }
 }
