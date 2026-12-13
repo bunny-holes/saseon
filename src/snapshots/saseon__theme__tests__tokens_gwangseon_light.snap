@@ -14,8 +14,6 @@ accent       #c68102
 plate        #0b0b0c
 onplate      #f8f8f7
 onaccent     #0b0b0c
-shadow       #00000040
-deep_shadow  #00000059
 signal       #885700
 success      #3d5e08
 onsuccess    #f1f8eb
@@ -24,5 +22,7 @@ onwarning    #fbf4eb
 error        #a32f4c
 onerror      #fff1f3
 selection    #ffdfb8
+shadow       #00000040
+deep_shadow  #00000059
 veil         #00000099
 on_veil      #ffffff

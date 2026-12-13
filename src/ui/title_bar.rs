@@ -7,7 +7,7 @@ use crate::theme::Theme;
 /// A full-width row that changes fill as one when the pointer enters it.
 /// Add the title and controls as children. The host owns window dragging and the
 /// space for any native buttons, so the strip never takes their clicks.
-pub fn title_bar(theme: Theme) -> Div {
+pub fn title_bar(theme: &Theme) -> Div {
     TitleBar::new(theme).build()
 }
 
@@ -20,9 +20,9 @@ pub struct TitleBar {
 
 impl TitleBar {
     /// An opaque strip without a bottom border.
-    pub fn new(theme: Theme) -> Self {
+    pub fn new(theme: &Theme) -> Self {
         Self {
-            theme,
+            theme: *theme,
             rule: false,
             opacity: 1.,
         }
@@ -74,7 +74,7 @@ mod tests {
 
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            title_bar(*cx.global::<Theme>())
+            title_bar(cx.global::<Theme>())
                 .debug_selector(|| "bar".into())
                 .h(px(40.))
                 .justify_center()

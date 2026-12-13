@@ -574,6 +574,24 @@ pub struct Theme {
     pub onplate: Hsla,
     /// Text and lines on the accent.
     pub onaccent: Hsla,
+    /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
+    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
+    /// the pointer.
+    pub signal: Hsla,
+    /// What went well, as text or a line on the panel, and the fill of a notice that says so.
+    pub success: Hsla,
+    /// Text and lines on `success`.
+    pub onsuccess: Hsla,
+    /// What asks for a look, as text or a line on the panel, and the fill of a notice that says so.
+    pub warning: Hsla,
+    /// Text and lines on `warning`.
+    pub onwarning: Hsla,
+    /// What failed, as text or a line on the panel, and the fill of a notice that says so.
+    pub error: Hsla,
+    /// Text and lines on `error`.
+    pub onerror: Hsla,
+    /// What is chosen in a text field, behind the ink.
+    pub selection: Hsla,
     /// What a floating notice casts under it: the draft's `rgb(0 0 0 / 0.25)`, the same in both looks.
     pub shadow: Hsla,
     /// What the ask dialog casts under it: the draft's `rgb(0 0 0 / 0.35)`, the same in both looks.
@@ -610,6 +628,12 @@ impl Theme {
         let surface = |light, dark| scheme.color(Role::Surface, pick(light, dark));
         let primary = |light, dark| scheme.color(Role::Primary, pick(light, dark));
         let on_primary = |light, dark| scheme.contrast(Role::Primary, pick(light, dark));
+        let success = |light, dark| scheme.color(Role::Success, pick(light, dark));
+        let on_success = |light, dark| scheme.contrast(Role::Success, pick(light, dark));
+        let warning = |light, dark| scheme.color(Role::Warning, pick(light, dark));
+        let on_warning = |light, dark| scheme.contrast(Role::Warning, pick(light, dark));
+        let error = |light, dark| scheme.color(Role::Error, pick(light, dark));
+        let on_error = |light, dark| scheme.contrast(Role::Error, pick(light, dark));
         Self {
             scheme,
             look,
@@ -624,6 +648,14 @@ impl Theme {
             plate: surface(Shade::S950, Shade::S50),
             onplate: surface(Shade::S50, Shade::S950),
             onaccent: on_primary(Shade::S500, Shade::S400),
+            signal: primary(Shade::S700, Shade::S400),
+            success: success(Shade::S800, Shade::S400),
+            onsuccess: on_success(Shade::S800, Shade::S400),
+            warning: warning(Shade::S800, Shade::S400),
+            onwarning: on_warning(Shade::S800, Shade::S400),
+            error: error(Shade::S700, Shade::S400),
+            onerror: on_error(Shade::S700, Shade::S400),
+            selection: primary(Shade::S200, Shade::S800),
             shadow: gpui::black().opacity(0.25),
             deep_shadow: gpui::black().opacity(0.35),
         }
@@ -652,51 +684,6 @@ impl Theme {
                 Look::Dark => dark,
             },
         )
-    }
-
-    /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
-    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
-    /// the pointer.
-    ///
-    /// This token, the statuses and the selection are paired when they are asked for, so a theme stays small enough to
-    /// pass by value; `web/line.css` pairs them as it pairs the others.
-    pub fn signal(&self) -> Hsla {
-        self.pair(Role::Primary, Shade::S700, Shade::S400)
-    }
-
-    /// What went well, as text or a line on the panel, and the fill of a notice that says so.
-    pub fn success(&self) -> Hsla {
-        self.pair(Role::Success, Shade::S800, Shade::S400)
-    }
-
-    /// Text and lines on [`Theme::success`].
-    pub fn onsuccess(&self) -> Hsla {
-        self.on_pair(Role::Success, Shade::S800, Shade::S400)
-    }
-
-    /// What asks for a look, as text or a line on the panel, and the fill of a notice that says so.
-    pub fn warning(&self) -> Hsla {
-        self.pair(Role::Warning, Shade::S800, Shade::S400)
-    }
-
-    /// Text and lines on [`Theme::warning`].
-    pub fn onwarning(&self) -> Hsla {
-        self.on_pair(Role::Warning, Shade::S800, Shade::S400)
-    }
-
-    /// What failed, as text or a line on the panel, and the fill of a notice that says so.
-    pub fn error(&self) -> Hsla {
-        self.pair(Role::Error, Shade::S700, Shade::S400)
-    }
-
-    /// Text and lines on [`Theme::error`].
-    pub fn onerror(&self) -> Hsla {
-        self.on_pair(Role::Error, Shade::S700, Shade::S400)
-    }
-
-    /// What is chosen in a text field, behind the ink.
-    pub fn selection(&self) -> Hsla {
-        self.pair(Role::Primary, Shade::S200, Shade::S800)
     }
 
     /// The hover colour of a filled control: a clear step, not a hint. Colour moves toward the ink (darker in light,
@@ -775,10 +762,10 @@ impl Theme {
             Tone::Hair => self.hair,
             Tone::Faint => self.faint,
             Tone::Accent => self.accent,
-            Tone::Signal => self.signal(),
-            Tone::Success => self.success(),
-            Tone::Warning => self.warning(),
-            Tone::Error => self.error(),
+            Tone::Signal => self.signal,
+            Tone::Success => self.success,
+            Tone::Warning => self.warning,
+            Tone::Error => self.error,
             Tone::OnPlate => self.onplate,
             Tone::OnAccent => self.onaccent,
             Tone::OnVeil => Self::ON_VEIL,
@@ -793,10 +780,10 @@ impl Theme {
             Fill::Panel2 => (self.panel2, self.ink),
             Fill::Plate => (self.plate, self.onplate),
             Fill::Accent => (self.accent, self.onaccent),
-            Fill::Success => (self.success(), self.onsuccess()),
-            Fill::Warning => (self.warning(), self.onwarning()),
-            Fill::Error => (self.error(), self.onerror()),
-            Fill::Selection => (self.selection(), self.ink),
+            Fill::Success => (self.success, self.onsuccess),
+            Fill::Warning => (self.warning, self.onwarning),
+            Fill::Error => (self.error, self.onerror),
+            Fill::Selection => (self.selection, self.ink),
             Fill::Veil => (Self::VEIL, Self::ON_VEIL),
         }
     }
@@ -1241,15 +1228,15 @@ mod tests {
                 theme.panel,
                 Need::Graphic,
             ),
-            pair(SIGNAL, theme.signal(), theme.panel, Need::Text),
-            pair(SIGNAL_HOVER, theme.signal(), theme.panel2, Need::Text),
-            pair(SUCCESS, theme.success(), theme.panel, Need::Text),
-            pair(WARNING, theme.warning(), theme.panel, Need::Text),
-            pair(ERROR, theme.error(), theme.panel, Need::Text),
-            pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),
-            pair(ON_WARNING, theme.onwarning(), theme.warning(), Need::Text),
-            pair(ON_ERROR, theme.onerror(), theme.error(), Need::Text),
-            pair(SELECTION, theme.ink, theme.selection(), Need::Text),
+            pair(SIGNAL, theme.signal, theme.panel, Need::Text),
+            pair(SIGNAL_HOVER, theme.signal, theme.panel2, Need::Text),
+            pair(SUCCESS, theme.success, theme.panel, Need::Text),
+            pair(WARNING, theme.warning, theme.panel, Need::Text),
+            pair(ERROR, theme.error, theme.panel, Need::Text),
+            pair(ON_SUCCESS, theme.onsuccess, theme.success, Need::Text),
+            pair(ON_WARNING, theme.onwarning, theme.warning, Need::Text),
+            pair(ON_ERROR, theme.onerror, theme.error, Need::Text),
+            pair(SELECTION, theme.ink, theme.selection, Need::Text),
             pair(ON_VEIL, Theme::ON_VEIL, veil, Need::Text),
         ]
     }

@@ -135,6 +135,12 @@ export function themePairs(themeRs: string): Pairing[] {
     surface: "surface",
     primary: "primary",
     on_primary: "primary-contrast",
+    success: "success",
+    on_success: "success-contrast",
+    warning: "warning",
+    on_warning: "warning-contrast",
+    error: "error",
+    on_error: "error-contrast",
   };
   const pairs = [...body.matchAll(/(\w+): (\w+)\(Shade::S(\d+), Shade::S(\d+)\)/g)].map(
     ([, name, pick, light, dark]) => {
@@ -147,17 +153,7 @@ export function themePairs(themeRs: string): Pairing[] {
     },
   );
   if (pairs.length === 0) throw new Error("src/theme.rs: Theme::new pairs no token");
-  // The tokens a theme pairs when asked, each a method: `pub fn signal(&self) -> Hsla { self.pair(Role::Primary,
-  // Shade::S700, Shade::S400) }`, or `on_pair` for the colour of text on one.
-  const asked = [
-    ...themeRs.matchAll(
-      /pub fn (\w+)\(&self\) -> Hsla \{\s*self\.(pair|on_pair)\(Role::(\w+), Shade::S(\d+), Shade::S(\d+)\)/g,
-    ),
-  ].map(([, name, pick, role, light, dark]) => {
-    const palette = role.toLowerCase() + (pick === "on_pair" ? "-contrast" : "");
-    return { name, light: `${palette}-${light}`, dark: `${palette}-${dark}` };
-  });
-  return [...pairs, ...asked];
+  return pairs;
 }
 
 /**

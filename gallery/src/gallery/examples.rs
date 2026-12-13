@@ -61,7 +61,7 @@ fn column() -> Div {
     div().flex().flex_col().gap(px(14.))
 }
 
-fn note(id: &'static str, text: &'static str, theme: Theme) -> impl IntoElement {
+fn note(id: &'static str, text: &'static str, theme: &Theme) -> impl IntoElement {
     static_text(
         id,
         text,
@@ -99,7 +99,7 @@ impl Examples {
         }
     }
 
-    pub(super) fn cards(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    pub(super) fn cards(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         div()
             .flex_none()
             .flex()
@@ -117,7 +117,7 @@ impl Examples {
             .child(card("APPEARANCE", appearance(theme), theme))
     }
 
-    fn window(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    fn window(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let show = |mode| change(cx, move |s| s.preview = mode);
         let large = self.preview == Preview::Large;
         let (zoom, next) = if large {
@@ -171,7 +171,7 @@ impl Examples {
         ))
     }
 
-    fn tools(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    fn tools(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let tools = [
             ("select", Icon::Cursor, "Select"),
             ("target", Icon::Crosshair, "Target"),
@@ -202,7 +202,7 @@ impl Examples {
             ))
     }
 
-    fn choices(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    fn choices(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let focus = self
             .choices
             .focus
@@ -277,7 +277,7 @@ impl Examples {
         cx.notify();
     }
 
-    fn disclosure(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    fn disclosure(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let expanded = self.details.is_some();
         column()
             .child(
@@ -334,7 +334,7 @@ impl Examples {
             })
     }
 
-    fn guard(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
+    fn guard(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         if self.removed {
             return column()
                 .child(note("removed", "Sample removed.", theme))
@@ -363,7 +363,7 @@ impl Examples {
     }
 }
 
-fn appearance(theme: Theme) -> Div {
+fn appearance(theme: &Theme) -> Div {
     column()
         .child(
             row()

@@ -129,8 +129,8 @@ impl RenderOnce for AskDialog {
                 Some(theme.panel),
                 Some(theme.ink),
             ))
-            .child(body(icon, title, detail, theme))
-            .child(footer(icon, yes, theme, answer))
+            .child(body(icon, title, detail, &theme))
+            .child(footer(icon, yes, &theme, answer))
     }
 }
 
@@ -138,7 +138,7 @@ fn body(
     icon: Icon,
     title: SharedString,
     detail: Option<SharedString>,
-    theme: Theme,
+    theme: &Theme,
 ) -> impl IntoElement {
     div()
         .flex()
@@ -187,7 +187,7 @@ fn heading(title: SharedString) -> impl IntoElement {
 }
 
 /// The detail under the title, read as the static text it is, as the draft's paragraph is.
-fn sentence(detail: SharedString, theme: Theme) -> impl IntoElement {
+fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
     let text = div()
         .debug_selector(|| "ask-detail".to_owned())
         .mt(px(DETAIL_TOP))
@@ -203,7 +203,7 @@ fn sentence(detail: SharedString, theme: Theme) -> impl IntoElement {
 fn footer(
     icon: Icon,
     yes: SharedString,
-    theme: Theme,
+    theme: &Theme,
     answer: Option<std::rc::Rc<Callback<bool>>>,
 ) -> impl IntoElement {
     let row = div()

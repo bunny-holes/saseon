@@ -120,9 +120,8 @@ pub fn palette_table(scheme: &Scheme) -> String {
     format!("{}\n{}", scheme.name(), columns(&rows))
 }
 
-/// Every token of a theme by the name its field has, in the order of the fields, then those it pairs when asked, by the
-/// name of their method (`signal` to `selection`), then the two that are the same in every theme. Built by taking the theme apart, so a new
-/// field does not build until it is here.
+/// Every token of a theme by the name its field has, in the order of the fields, then the two that are the same in every
+/// theme. Built by taking the theme apart, so a new field does not build until it is here.
 pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
     let Theme {
         scheme: _,
@@ -138,6 +137,14 @@ pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
         plate,
         onplate,
         onaccent,
+        signal,
+        success,
+        onsuccess,
+        warning,
+        onwarning,
+        error,
+        onerror,
+        selection,
         shadow,
         deep_shadow,
     } = *theme;
@@ -153,24 +160,23 @@ pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
         ("plate", plate),
         ("onplate", onplate),
         ("onaccent", onaccent),
+        ("signal", signal),
+        ("success", success),
+        ("onsuccess", onsuccess),
+        ("warning", warning),
+        ("onwarning", onwarning),
+        ("error", error),
+        ("onerror", onerror),
+        ("selection", selection),
         ("shadow", shadow),
         ("deep_shadow", deep_shadow),
-        ("signal", theme.signal()),
-        ("success", theme.success()),
-        ("onsuccess", theme.onsuccess()),
-        ("warning", theme.warning()),
-        ("onwarning", theme.onwarning()),
-        ("error", theme.error()),
-        ("onerror", theme.onerror()),
-        ("selection", theme.selection()),
         ("veil", Theme::VEIL),
         ("on_veil", Theme::ON_VEIL),
     ]
 }
 
 /// Every token of `theme`: the scheme and the look, then a line for each token, by the name of its field in the order of
-/// the fields, then those it pairs when asked by the name of their method (`signal` to `selection`), then `veil` and
-/// `on_veil` ([`Theme::VEIL`], [`Theme::ON_VEIL`]).
+/// the fields, then `veil` and `on_veil` ([`Theme::VEIL`], [`Theme::ON_VEIL`]).
 ///
 /// ```text
 /// saseon light

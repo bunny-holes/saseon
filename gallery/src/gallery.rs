@@ -75,7 +75,7 @@ impl Gallery {
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = *cx.global::<Theme>();
+        let theme = &cx.global::<Theme>().clone();
         #[cfg(any(test, feature = "trace"))]
         crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
@@ -129,7 +129,7 @@ impl Render for Gallery {
     }
 }
 
-fn header(theme: Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
+fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
     let platform = gallery.platform;
     let page = |id: &'static str, name: &'static str, library| {
         Button::new(id, name)
@@ -198,7 +198,7 @@ fn header(theme: Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
 }
 
 /// A box with its name over what it shows, the name read as it is shown.
-fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
+fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement {
     div()
         .relative()
         .flex_grow(1.)
@@ -221,7 +221,7 @@ fn card(title: &str, body: impl IntoElement, theme: Theme) -> impl IntoElement {
         .child(body)
 }
 
-fn tokens(theme: Theme) -> impl IntoElement {
+fn tokens(theme: &Theme) -> impl IntoElement {
     let swatches = [
         ("GROUND", theme.ground),
         ("PANEL", theme.panel),
@@ -241,7 +241,7 @@ fn tokens(theme: Theme) -> impl IntoElement {
         .children(swatches.map(|(name, color)| swatch(name, color, theme)))
 }
 
-fn swatch(name: &str, color: Hsla, theme: Theme) -> impl IntoElement {
+fn swatch(name: &str, color: Hsla, theme: &Theme) -> impl IntoElement {
     let (width, height) = SWATCH;
     div()
         .flex()
@@ -258,7 +258,7 @@ fn swatch(name: &str, color: Hsla, theme: Theme) -> impl IntoElement {
         .child(said_name("swatch", name, theme))
 }
 
-fn type_specimen(theme: Theme) -> impl IntoElement {
+fn type_specimen(theme: &Theme) -> impl IntoElement {
     div()
         .flex()
         .flex_col()
@@ -298,7 +298,7 @@ fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
 }
 
-fn drawing(theme: Theme) -> impl IntoElement {
+fn drawing(theme: &Theme) -> impl IntoElement {
     let (width, _) = TILE;
     div()
         .flex()
@@ -348,7 +348,7 @@ fn drawing(theme: Theme) -> impl IntoElement {
 }
 
 /// A drawn part in a box of its own, its name under it.
-fn tile(name: &str, width: f32, art: impl IntoElement, theme: Theme) -> impl IntoElement {
+fn tile(name: &str, width: f32, art: impl IntoElement, theme: &Theme) -> impl IntoElement {
     let (_, height) = TILE;
     div()
         .flex()
@@ -360,7 +360,7 @@ fn tile(name: &str, width: f32, art: impl IntoElement, theme: Theme) -> impl Int
 
 /// A name in capitals under a swatch or a tile, as a micro line shows it, read as it is shown. `kind` keeps it apart
 /// from the same name of the other kind: the plate has a swatch and a tile.
-fn said_name(kind: &str, name: &str, theme: Theme) -> impl IntoElement {
+fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
     static_text(
         format!("{kind}-{name}"),
         name.to_owned(),
@@ -370,12 +370,12 @@ fn said_name(kind: &str, name: &str, theme: Theme) -> impl IntoElement {
 
 /// A window's own edge and title strip, drawn small: what an app draws in place of the system's frame. Minimize and Zoom
 /// act on the gallery's window, as they would on the app's; Close does nothing, since closing is the app's to decide.
-fn window_sample(theme: Theme) -> impl IntoElement {
+fn window_sample(theme: &Theme) -> impl IntoElement {
     WindowFrame::new()
         .child(WindowBar::new(|_, _, _| {}).child(micro("TITLE").text_color(theme.ink)))
 }
 
-fn rings(theme: Theme) -> impl IntoElement {
+fn rings(theme: &Theme) -> impl IntoElement {
     div()
         .size_full()
         .flex()
@@ -464,7 +464,7 @@ fn controls(switches: [bool; 4], cx: &Context<Gallery>) -> impl IntoElement {
         )
 }
 
-fn icons(theme: Theme) -> impl IntoElement {
+fn icons(theme: &Theme) -> impl IntoElement {
     div()
         .flex()
         .flex_wrap()
@@ -480,7 +480,7 @@ fn icons(theme: Theme) -> impl IntoElement {
 
 /// Each fill with the text it carries, each tone a line takes, and a box ruled on one side: the look an app lays on its
 /// own boxes with `Styling`.
-fn fills(theme: Theme) -> impl IntoElement {
+fn fills(theme: &Theme) -> impl IntoElement {
     let fills = [
         ("PANEL2", Fill::Panel2),
         ("PLATE", Fill::Plate),
@@ -515,7 +515,7 @@ fn fills(theme: Theme) -> impl IntoElement {
                         div()
                             .px(px(8.))
                             .py(px(6.))
-                            .fill(fill, &theme)
+                            .fill(fill, theme)
                             .child(micro(name)),
                     )
                 })),
@@ -529,7 +529,7 @@ fn fills(theme: Theme) -> impl IntoElement {
                     static_text(
                         format!("tone-{name}"),
                         name,
-                        div().step(Step::Strong).tone(tone, &theme).child(name),
+                        div().step(Step::Strong).tone(tone, theme).child(name),
                     )
                 })),
         )
@@ -539,14 +539,14 @@ fn fills(theme: Theme) -> impl IntoElement {
             div()
                 .pb(px(8.))
                 .step(Step::Body)
-                .tone(Tone::Muted, &theme)
-                .rule(Side::Bottom, Tone::Hair, &theme)
+                .tone(Tone::Muted, theme)
+                .rule(Side::Bottom, Tone::Hair, theme)
                 .child("A box ruled below in hair"),
         ))
 }
 
 /// Each step of text, by its name.
-fn steps(theme: Theme) -> impl IntoElement {
+fn steps(theme: &Theme) -> impl IntoElement {
     div()
         .flex()
         .flex_col()
@@ -556,7 +556,7 @@ fn steps(theme: Theme) -> impl IntoElement {
             static_text(
                 format!("step-{name}"),
                 name.clone(),
-                div().step(step).tone(Tone::Ink, &theme).child(name),
+                div().step(step).tone(Tone::Ink, theme).child(name),
             )
         }))
 }

@@ -12,8 +12,8 @@ says so here with how to move.
 - Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
   panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
   enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
-  in a field. They are methods of `Theme` (`theme.signal()`), paired when asked, so a theme stays small enough to pass by
-  value; `Theme::on_pair` gives the colour of text on any `Theme::pair`. `web/line.css` pairs them the same way, with a
+  in a field. They are fields of `Theme` like the others (`theme.signal`), and `Theme::on_pair` gives the colour of text
+  on any `Theme::pair`. `web/line.css` pairs them the same way, with a
   Tailwind colour each (`text-signal`, `bg-error`), and the homepage lists them. Every scheme and look keeps them over
   their need: the contrast tables have their ten new pairs.
 - `theme::Tone` and `theme::Fill` name a colour by what it says, and `Theme::tone` and `Theme::fill` give it: a fill
@@ -29,6 +29,11 @@ says so here with how to move.
 ### Changed
 
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
+- **Breaking** for code that writes a `Theme` out field by field or takes one apart: it has eight more fields (`signal`,
+  `success`, `onsuccess`, `warning`, `onwarning`, `error`, `onerror`, `selection`). Build one with `Theme::new`, and end
+  a pattern that takes one apart with `..`. A `Theme` is now past clippy's size for passing by value
+  (`large_types_passed_by_value`): a function that takes `Theme` takes `&Theme`. `title_bar` and `TitleBar::new` take
+  `&Theme`: write `title_bar(cx.global::<Theme>())` or `title_bar(&theme)`.
 
 ### Fixed
 
