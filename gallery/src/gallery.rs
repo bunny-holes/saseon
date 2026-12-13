@@ -908,6 +908,11 @@ fn dialog(cx: &Context<Gallery>) -> impl IntoElement {
                 cx.notify();
             }),
         )
+        // Return is Save, the plate button.
+        .on_confirm(cx.listener(|this, (): &(), _, cx| {
+            this.dialog = false;
+            cx.notify();
+        }))
         .child(static_text(
             "dialog-body",
             "A dialog holds any body and any commands.",
@@ -1081,8 +1086,13 @@ mod tests {
 
     #[gpui::test]
     fn the_example_dialog_opens_over_the_gallery_and_escape_closes_it(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            saseon::app::install(cx, saseon::app::Commands::new("saseon"));
+        });
         let (gallery, window) = cx.add_window_view(|_, _| library());
+        // The keys go to the active window; the test platform opens one inactive.
+        window.update(|window, _| window.activate_window());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
         window.run_until_parked();
         let at = window
@@ -1107,6 +1117,11 @@ mod tests {
             )
         );
         testing::press(window, "escape");
+        assert!(!gallery.read_with(window, |view, _| view.dialog));
+        // Return is Save from anywhere in it.
+        window.simulate_click(at, gpui::Modifiers::none());
+        assert!(gallery.read_with(window, |view, _| view.dialog));
+        testing::press(window, "enter");
         assert!(!gallery.read_with(window, |view, _| view.dialog));
     }
 

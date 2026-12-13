@@ -4,21 +4,21 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, BoxShadow, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
-    KeyDownEvent, MouseButton, ParentElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, point, prelude::FluentBuilder as _,
-    px,
+    MouseButton, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
 };
 
 use crate::a11y::{modal, static_text};
 use crate::assets::Icon;
 use crate::draw::{Cut, plate};
+use crate::keys;
 use crate::style::{Side, Styling as _};
 use crate::text::Step;
 use crate::theme::{Theme, Tone};
 use crate::ui::button::{Button, ButtonSize};
 
-/// The host's way to close the dialog, shared by the button, Escape and the scrim.
-type Close = Rc<dyn Fn(&(), &mut Window, &mut App)>;
+/// The host's way to close the dialog, shared by the button, Escape and the scrim; or to run its default command.
+type Command = Rc<dyn Fn(&(), &mut Window, &mut App)>;
 
 /// The corner the frame has cut, as the ask dialog's.
 const CUT: f32 = 18.;
@@ -35,11 +35,14 @@ const TAB_STOPS: usize = 512;
 /// A dialog over the window: the scrim (the veil) over everything behind, and on it a frame cut at its bottom right
 /// corner with a title, an optional line under it, a close button, a body that scrolls, and a row of commands.
 ///
-/// It is modal to assistive technology, and to the keyboard: Tab and Shift-Tab go round the dialog's own controls,
-/// Escape closes it. A press on the scrim closes it as well. It takes the focus when it opens, onto the frame or onto
-/// [`Self::focus_on_open`]; the app gives it back where it was when it closes the dialog, and hides what is behind from
-/// assistive technology with [`hidden_when`](crate::a11y::hidden_when). Put it last in a relative box that covers the
-/// window, so it lies over the rest. Add the body with `.child`.
+/// It is modal to assistive technology, and to the keyboard. It sets [`keys::DIALOG`] and, with
+/// [`crate::app::install`], takes the keys an `AppKit` dialog does: Tab and Shift-Tab ([`keys::FocusNext`],
+/// [`keys::FocusPrevious`]) go round the dialog's own controls, Escape ([`keys::Cancel`]) closes it, and Return
+/// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, a text field
+/// included; Space presses the focused button. A press on the scrim closes it as well. It takes the focus when it opens,
+/// onto the frame or onto [`Self::focus_on_open`]; the app gives it back where it was when it closes the dialog, and
+/// hides what is behind from assistive technology with [`hidden_when`](crate::a11y::hidden_when). Put it last in a
+/// relative box that covers the window, so it lies over the rest. Add the body with `.child`.
 #[derive(IntoElement)]
 pub struct Dialog {
     id: ElementId,
@@ -47,7 +50,8 @@ pub struct Dialog {
     note: Option<SharedString>,
     detail: Option<SharedString>,
     width: f32,
-    close: Option<(SharedString, Close)>,
+    close: Option<(SharedString, Command)>,
+    confirm: Option<Command>,
     focus: Option<FocusHandle>,
     body: Vec<AnyElement>,
     actions: Vec<AnyElement>,
@@ -63,6 +67,7 @@ impl Dialog {
             detail: None,
             width: 420.,
             close: None,
+            confirm: None,
             focus: None,
             body: Vec::new(),
             actions: Vec::new(),
@@ -99,6 +104,14 @@ impl Dialog {
         close: impl Fn(&(), &mut Window, &mut App) + 'static,
     ) -> Self {
         self.close = Some((name.into(), Rc::new(close)));
+        self
+    }
+
+    /// Run `confirm` on Return: the dialog's default command, which the app draws as its plate button. Without it Return
+    /// does nothing in the dialog.
+    #[must_use]
+    pub fn on_confirm(mut self, confirm: impl Fn(&(), &mut Window, &mut App) + 'static) -> Self {
+        self.confirm = Some(Rc::new(confirm));
         self
     }
 
@@ -246,8 +259,8 @@ impl RenderOnce for Dialog {
                 .children(self.actions)
         });
         let selector = id.clone();
-        let keys = frame_focus.clone();
-        let escape = close.clone();
+        let next = frame_focus.clone();
+        let previous = frame_focus.clone();
         let frame = div()
             .id(id.clone())
             .role(Role::Dialog)
@@ -276,22 +289,17 @@ impl RenderOnce for Dialog {
             ))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                let key = &event.keystroke;
-                let plain = !key.modifiers.control && !key.modifiers.alt && !key.modifiers.platform;
-                match key.key.as_str() {
-                    "escape" if plain => {
-                        if let Some((_, close)) = &escape {
-                            cx.stop_propagation();
-                            close(&(), window, cx);
-                        }
-                    }
-                    "tab" if plain => {
-                        cx.stop_propagation();
-                        focus_round(&keys, key.modifiers.shift, window, cx);
-                    }
-                    _ => {}
-                }
+            .key_context(keys::DIALOG)
+            // A view's listener runs before the global one that moves the focus through the whole window.
+            .on_action(move |_: &keys::FocusNext, window, cx| focus_round(&next, false, window, cx))
+            .on_action(move |_: &keys::FocusPrevious, window, cx| {
+                focus_round(&previous, true, window, cx);
+            })
+            .when_some(close.clone(), |frame, (_, close)| {
+                frame.on_action(move |_: &keys::Cancel, window, cx| close(&(), window, cx))
+            })
+            .when_some(self.confirm, |frame, confirm| {
+                frame.on_action(move |_: &keys::Confirm, window, cx| confirm(&(), window, cx))
             })
             .child(header)
             .child(body)
@@ -331,6 +339,7 @@ mod tests {
     struct Probe {
         open: bool,
         kept: bool,
+        saved: bool,
     }
 
     impl Render for Probe {
@@ -362,6 +371,11 @@ mod tests {
                                     cx.notify();
                                 }),
                             )
+                            .on_confirm(cx.listener(|this, (): &(), _, cx| {
+                                this.saved = true;
+                                this.open = false;
+                                cx.notify();
+                            }))
                             .child(Toggle::new("Keep downloads").checked(self.kept).on_change(
                                 cx.listener(|this, on: &bool, _, cx| {
                                     this.kept = *on;
@@ -398,12 +412,18 @@ mod tests {
 
     #[gpui::test]
     fn the_keyboard_stays_in_the_dialog_and_escape_closes_it(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
         let (probe, window) = cx.add_window_view(|_, _| Probe {
             open: false,
             kept: false,
+            saved: false,
         });
         let mut window: VisualTestContext = window.clone();
+        // The keys go to the active window; the test platform opens one inactive.
+        window.update(|window, _| window.activate_window());
         window.simulate_resize(size(px(480.), px(360.)));
         window.run_until_parked();
         let at = window.debug_bounds("open").expect("drawn").center();
@@ -431,6 +451,15 @@ mod tests {
         );
         testing::press(&mut window, "escape");
         assert!(!probe.read_with(&window, |p, _| p.open));
+        assert!(!probe.read_with(&window, |p, _| p.saved));
+        // Return runs the default command wherever the focus is in the dialog: here on Cancel.
+        window.simulate_click(at, Modifiers::none());
+        testing::press(&mut window, "tab");
+        testing::press(&mut window, "tab");
+        testing::press(&mut window, "tab");
+        testing::press(&mut window, "enter");
+        assert!(probe.read_with(&window, |p, _| p.saved));
+        assert!(!probe.read_with(&window, |p, _| p.open));
         // A press on the scrim closes it; one in the frame does not.
         window.simulate_click(at, Modifiers::none());
         let frame = window.debug_bounds("settings").expect("drawn");
@@ -451,6 +480,7 @@ mod tests {
                 cx.new(|_| Probe {
                     open: true,
                     kept: true,
+                    saved: false,
                 })
             });
             insta::assert_snapshot!(format!("scene_{name}"), frame);

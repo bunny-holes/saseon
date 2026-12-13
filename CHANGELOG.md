@@ -56,8 +56,10 @@ says so here with how to move.
 - Boxes and windows apps drew themselves (#36), in the gallery's Library (NOTICES, CARDS & ROWS, DIALOG & DARK), each
   with its tree, boxes, keyboard use and scene in both looks as snapshots:
   - `ui::dialog::Dialog`: the ask dialog's frame with any body (its children) and any commands, a title, a note, a
-    line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: Tab and
-    Shift-Tab go round its own controls, Escape and a press on the scrim close it. It takes the focus as it opens.
+    line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: it sets
+    `keys::DIALOG`, Tab and Shift-Tab (`FocusNext`, `FocusPrevious`) go round its own controls, Escape (`Cancel`) and a
+    press on the scrim close it, and Return (`Confirm`) runs `on_confirm`, its default command, from anywhere inside it.
+    It takes the focus as it opens.
   - `ui::banner::Banner`: a notice strip across a view, edged in the colour of its `Notice` (information, success,
     warning, error), with commands and a close button; a status or an alert to assistive technology.
   - `ui::card::Card` and `ui::card::ListRow`: a thing in a grid or a list, with a picture or something at its start,
