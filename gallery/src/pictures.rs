@@ -16,9 +16,9 @@ use crate::{WINDOW, scheme};
 
 fn picture(look: Look, path: &Path) {
     let mut cx = HeadlessAppContext::with_platform(
-        Arc::new(gpui_platform_apple::AppleTextSystem::new()),
+        Arc::new(saseon::platform::AppleTextSystem::new()),
         Arc::new(Assets),
-        gpui_platform::current_headless_renderer,
+        saseon::platform::current_headless_renderer,
     );
     cx.update(|cx| {
         assets::load_fonts(cx);

@@ -11,17 +11,12 @@ publish = false
 # Desktop diagnostics only. Production gallery builds do not need the scene inspection API.
 trace = ["saseon/test-support", "dep:jiff"]
 
+# GPUI only through saseon, as an app takes it: `gpui` is saseon's re-export under the name GPUI's macros write, and the
+# platform the gallery starts on is `saseon::platform`. No GPUI version is written here.
 [dependencies]
 jiff = { version = "0.2", optional = true }
-gpui = { version = "=0.3.0", default-features = false }
-# Picks the platform GPUI runs on. Without its default `multithreaded`, the web build needs neither a nightly toolchain
-# nor a cross-origin-isolated page.
-gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui = { package = "saseon-gpui", path = "../gpui" }
 saseon = { path = ".." }
-
-# The status bar's text follows the theme; GPUI's iOS platform keeps it dark unless told.
-[target.'cfg(target_os = "ios")'.dependencies]
-gpui_platform_ios = "=0.3.0"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # The entry the browser calls; the version GPUI's web platform uses.
@@ -30,16 +25,13 @@ wasm-bindgen = "0.2"
 [dev-dependencies]
 jiff = "0.2"
 # The text the tests leave: the gallery's scene drawn with no GPU and no window, its accessibility tree, and the contrast
-# of what it draws itself.
+# of what it draws itself. It turns on GPUI's test support too, for `#[gpui::test]`.
 saseon = { path = "..", features = ["test-support"] }
 insta = "1"
 
-# The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses, and the last
-# comparison puts the base's and this checkout's side by side.
+# The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses (both from
+# `saseon::platform` with `test-support`), and the last comparison puts the base's and this checkout's side by side.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
-gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
-gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "test-support"] }
-gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
 # Reads and joins the pictures; the version GPUI uses.
 image = { version = "0.25", default-features = false, features = ["png"] }
 

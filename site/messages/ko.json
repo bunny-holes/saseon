@@ -110,8 +110,8 @@
   "use": "쓰기 / use",
   "use_note": "아래 Rust 코드는 페이지를 만들 때 갤러리 앱의 소스에서 그대로 읽어 옵니다. {#term}scripts/check.sh{/term}가 매번 컴파일하고 clippy로 검사하는 코드입니다.",
   "step_dependencies": "의존성",
-  "step_dependencies_title": "GPUI와 같은 판으로",
-  "step_dependencies_note": "사선은 GPUI를 정확한 판({#term}=0.3.0{/term})으로 묶으니, 앱도 같은 판을 씁니다. {#term}gpui_platform{/term}이 빌드 대상에 맞춰 macOS, Windows, Linux, iOS, 웹 가운데 하나를 고릅니다.",
+  "step_dependencies_title": "GPUI는 사선에서",
+  "step_dependencies_note": "GPUI의 판은 사선이 정하니, 앱에는 판을 적지 않습니다. {#term}gpui{/term}는 사선이 다시 내보내는 GPUI를 GPUI의 매크로가 쓰는 이름으로 받는 것입니다. {#term}saseon::platform{/term}이 빌드 대상에 맞춰 macOS, Windows, Linux, iOS, 웹 가운데 하나를 고릅니다. 창 이탈 수정이 든 GPUI 판이 나올 때까지는 사선의 {#term}Cargo.toml{/term}에 있는 {#term}[patch.crates-io]{/term} 표를 앱 워크스페이스 루트의 {#term}Cargo.toml{/term}에 옮겨 적습니다. Cargo는 패치를 거기서만 읽습니다.",
   "step_start": "앱 열기",
   "step_start_title": "어디서나 같은 run",
   "step_start_note": "{#term}Assets{/term}는 아이콘을, {#term}load_fonts{/term}는 글꼴 셋을 바이너리에서 올립니다. 데스크톱과 iOS는 {#term}main{/term}에서, 웹은 브라우저가 모듈을 읽을 때 같은 {#term}run{/term}을 부릅니다.",
@@ -138,5 +138,5 @@
   "serve_web": "{#term}scripts/gallery-web.sh{/term}, 그다음 {#term}target/web{/term}을 아무 정적 서버로",
   "shell": "셸",
   "page_css": "이 페이지의 src/routes/layout.css",
-  "build_note": "iOS 앱은 {#term}Info.plist{/term}에서 장면 대리자를 GPUI의 {#term}GPUIIosSceneDelegate{/term}로 둡니다 ({#term}gallery/ios{/term}). 웹은 {#term}gpui_platform{/term}의 기본 기능 {#term}multithreaded{/term}를 끄면 안정판 Rust로 빌드되고, 페이지에 교차 출처 격리가 필요 없습니다. 글꼴은 페이지가 직접 올립니다: 이 페이지는 크레이트의 {#term}assets/fonts{/term}를 씁니다."
+  "build_note": "iOS 앱은 {#term}Info.plist{/term}에서 장면 대리자를 GPUI의 {#term}GPUIIosSceneDelegate{/term}로 둡니다 ({#term}gallery/ios{/term}). 웹에서는 {#term}saseon::platform{/term}이 {#term}gpui_platform{/term}의 기본 기능 {#term}multithreaded{/term}를 끄고 쓰니, 갤러리가 안정판 Rust로 빌드되고 페이지에 교차 출처 격리가 필요 없습니다. 글꼴은 페이지가 직접 올립니다: 이 페이지는 크레이트의 {#term}assets/fonts{/term}를 씁니다."
 }
