@@ -1,6 +1,7 @@
 //! Small controls drawn the same wherever they are used.
 
 pub mod ask_dialog;
+pub mod badge;
 pub mod banner;
 pub mod button;
 pub mod card;

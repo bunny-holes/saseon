@@ -140,6 +140,8 @@ Window
   ProgressIndicator "Waiting"  max_numeric_value=1.0 min_numeric_value=0.0
   Label  value="CARDS & ROWS"
   Button "A new one"  on_action=Click,Focus
+    Label  value=Waiting
+    Label  value="12:04"
     Label  value="A new one"
     Label  value="12:04"
   Group "A chosen one"  selected=true

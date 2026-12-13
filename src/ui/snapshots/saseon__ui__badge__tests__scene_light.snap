@@ -1,0 +1,15 @@
+---
+source: src/ui/badge.rs
+expression: "scene.draw(size(px(256.), px(151.)), |_, cx| cx.new(|_| Probe))"
+---
+window 256x151
+quad  #ebebe9    8,8 240x135
+quad  #864e10    16,16 59x20
+quad  #00000099  220,16 20x20
+quad  #00000099  16,115 32x20
+quad  #00000099  196,115 44x20
+icon  #ffffff    224,20 12x12
+text  #fffde9    20,25.5 50x8.5      glyphs 7
+icon  #ffffff    20,119 12x12
+text  #ffffff    36,124.5 7x8.5      glyphs 1
+text  #ffffff    200,124.5 35.5x8.5  glyphs 5

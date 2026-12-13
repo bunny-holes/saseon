@@ -19,6 +19,7 @@ use saseon::style::{Side, Styling as _};
 use saseon::text::{Step, micro};
 use saseon::theme::{DISPLAY, Fill, Look, MONO, SANS, Theme, Tone, in_look};
 use saseon::ui::ask_dialog::{AskDialog, Question};
+use saseon::ui::badge::Badge;
 use saseon::ui::banner::{Banner, Notice};
 use saseon::ui::button::{Button, ButtonRole};
 use saseon::ui::card::{Card, ListRow};
@@ -916,7 +917,15 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .child(
                     div().flex_1().min_w_0().child(
                         Card::new("card-new", "A new one")
-                            .media(picture())
+                            .media(
+                                picture()
+                                    .relative()
+                                    .child(Badge::new("badge-state", "Waiting").fill(Fill::Warning))
+                                    .child(
+                                        Badge::new("badge-length", "12:04")
+                                            .corner(Corner::BottomRight),
+                                    ),
+                            )
                             .meta("12:04")
                             .on(Fill::Panel)
                             .cut(saseon::draw::Cut::top_right(12.))
