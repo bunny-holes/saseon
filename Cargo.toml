@@ -19,6 +19,8 @@ test-support = ["gpui/test-support", "dep:serde_json", "dep:image"]
 gpui = { version = "=0.3.0", default-features = false }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
+# For `ui::text_field`: moves the caret by what a reader sees as one character. The version GPUI uses.
+unicode-segmentation = "1.14"
 # For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
 serde_json = { version = "1", optional = true }
 # For `testing`: the picture GPUI's headless renderer hands back, which the scene recorder leaves empty. The version GPUI

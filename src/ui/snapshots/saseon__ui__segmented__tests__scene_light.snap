@@ -1,0 +1,37 @@
+---
+source: src/ui/segmented.rs
+expression: frame
+---
+window 260x140
+quad  #f5f5f3    10,10 215x36
+quad  #88888e    10,10 215x1
+quad  #88888e    10,11 1x34
+quad  #ebebe9    11,11 79x34
+quad  #0d0d0f    90,11 71x34
+quad  #88888e    90,11 1x34
+quad  #88888e    161,11 1x34
+quad  #88888e    224,11 1x34
+quad  #88888e    10,45 215x1
+quad  #f5f5f3    10,56 92x28
+quad  #88888e    10,56 92x1
+quad  #88888e    10,57 1x26
+quad  #88888e    41,57 1x26
+quad  #0d0d0f    71,57 30x26
+quad  #88888e    71,57 1x26
+quad  #88888e    101,57 1x26
+quad  #88888e    10,83 92x1
+quad  #f5f5f3    10,94 111x36
+quad  #88888e    10,94 111x1
+quad  #88888e    10,95 1x34
+quad  #0d0d0f73  65,95 55x34
+quad  #88888e73  65,95 1x34
+quad  #88888e    120,95 1x34
+quad  #88888e    10,129 111x1
+text  #0d0d0f    25,27 50.5x10   glyphs 6
+text  #f5f5f3    105,27 42x10    glyphs 5
+text  #0d0d0f    176,27 33.5x10  glyphs 4
+icon  #0d0d0f    18,62 16x16
+icon  #0d0d0f    48.5,62 16x16
+icon  #f5f5f3    78.5,62 16x16
+text  #0d0d0f73  25,111 25x10    glyphs 3
+text  #f5f5f373  80,111 25x10    glyphs 3

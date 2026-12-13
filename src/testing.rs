@@ -317,6 +317,28 @@ fn place(bounds: Bounds<f32>) -> String {
     )
 }
 
+/// Press `keys` as a person does, each down and up: GPUI's own keystroke helper sends only the key down, and a control
+/// activates on the key up. `keys` is written as for `VisualTestContext::simulate_keystrokes`: names apart by spaces,
+/// such as `"tab enter"` or `"cmd-a"`.
+///
+/// # Panics
+///
+/// When a name is not a key GPUI knows.
+pub fn press(cx: &mut VisualTestContext, keys: &'static str) {
+    for key in keys.split_whitespace() {
+        let keystroke = gpui::Keystroke::parse(key).expect("a key GPUI knows");
+        cx.update(|window, cx| window.dispatch_keystroke(keystroke.clone(), cx));
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            window.dispatch_event(
+                gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }),
+                cx,
+            );
+        });
+        cx.run_until_parked();
+    }
+}
+
 /// What a screen reader is told about the window: GPUI's dump of its accessibility tree, a line for each node from the
 /// root in the order a screen reader reads them, each child two spaces in from its parent.
 ///

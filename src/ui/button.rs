@@ -6,7 +6,7 @@ use gpui::{
     Styled as _, Window, WindowControlArea, div, prelude::FluentBuilder as _, px, svg,
 };
 
-use super::tip::with_tip;
+use super::tip::{TipAt, with_tip};
 use crate::a11y::disabled;
 use crate::assets::Icon;
 use crate::callback::Callback;
@@ -54,7 +54,46 @@ struct Interaction {
 enum Kind {
     Line,
     Primary,
+    Plate,
     Ghost,
+}
+
+/// How big a button is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum ButtonSize {
+    /// The draft's `.cmd`: 36px high, 14px text, a 16px icon.
+    #[default]
+    Regular,
+    /// 28px high, 12px text, a 16px icon: a command among other small things, such as on a card or in a player.
+    Small,
+    /// 24px high, 12px text, a 16px icon: an icon button inside a small field or a dense row.
+    Tiny,
+}
+
+impl ButtonSize {
+    /// The height of a button of this size, and the side of one that shows only its icon.
+    pub const fn height(self) -> f32 {
+        match self {
+            Self::Regular => 36.,
+            Self::Small => 28.,
+            Self::Tiny => 24.,
+        }
+    }
+
+    const fn padding(self) -> f32 {
+        match self {
+            Self::Regular => 16.,
+            Self::Small => 10.,
+            Self::Tiny => 8.,
+        }
+    }
+
+    const fn text(self) -> f32 {
+        match self {
+            Self::Regular => 14.,
+            Self::Small | Self::Tiny => 12.,
+        }
+    }
 }
 
 /// A labelled command. Supply an action with [`Self::on_click`] to enable it.
@@ -63,10 +102,13 @@ enum Kind {
 pub struct Button {
     id: ElementId,
     label: SharedString,
+    name: Option<SharedString>,
     kind: Kind,
+    size: ButtonSize,
     icon: Option<Icon>,
     display: Label,
     tip: Option<SharedString>,
+    tip_at: TipAt,
     role: ButtonRole,
     selected: Option<bool>,
     pressed: Option<bool>,
@@ -86,10 +128,13 @@ impl Button {
         Self {
             id: id.into(),
             label: label.into(),
+            name: None,
             kind: Kind::Line,
+            size: ButtonSize::Regular,
             icon: None,
             display: Label::Visible,
             tip: None,
+            tip_at: TipAt::Bottom,
             role: ButtonRole::Button,
             selected: None,
             pressed: None,
@@ -117,6 +162,35 @@ impl Button {
     pub fn tip(mut self, text: impl Into<SharedString>) -> Self {
         self.tip = Some(text.into());
         self
+    }
+
+    /// Float the tip at another side of the button than under it: over it at the bottom of a window, beside it in a
+    /// column.
+    #[must_use]
+    pub fn tip_at(mut self, at: TipAt) -> Self {
+        self.tip_at = at;
+        self
+    }
+
+    /// Give assistive technology `name` instead of the visible label, when the label alone does not say what the
+    /// button does: a count, a sign, or the same word on every row ("Remove" on each, named "Remove Ann").
+    #[must_use]
+    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Draw the button at `size`.
+    #[must_use]
+    pub fn size(mut self, size: ButtonSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Draw the button small: 28px high. The same as `.size(ButtonSize::Small)`.
+    #[must_use]
+    pub fn small(self) -> Self {
+        self.size(ButtonSize::Small)
     }
 
     /// Set the accessible role. The host owns group navigation and state.
@@ -187,6 +261,14 @@ impl Button {
     #[must_use]
     pub fn primary(mut self) -> Self {
         self.kind = Kind::Primary;
+        self
+    }
+
+    /// Fill the button with the plate: the one command of a view that goes ahead, as the line language draws it. Under
+    /// the pointer the plate lightens toward the panel.
+    #[must_use]
+    pub fn plate(mut self) -> Self {
+        self.kind = Kind::Plate;
         self
     }
 
@@ -269,14 +351,14 @@ impl RenderOnce for Button {
         // GPUI draws an icon only in the colour set on the icon itself, so the icon takes the colour the label has in each
         // state: at rest, under the pointer and while pressed.
         let group = SharedString::from(format!("button-{id}"));
-        let icon_color = if armed {
+        let icon_color = if armed || matches!(kind, Kind::Plate) {
             theme.onplate
         } else if matches!(kind, Kind::Primary) {
             theme.onaccent
         } else {
             theme.ink
         };
-        let icon_hover = if close || armed || matches!(kind, Kind::Primary) {
+        let icon_hover = if close || armed || matches!(kind, Kind::Primary | Kind::Plate) {
             theme.onplate
         } else {
             icon_color
@@ -288,7 +370,11 @@ impl RenderOnce for Button {
             .id(id.clone())
             .debug_selector(move || selector.to_string())
             .role(self.role.role())
-            .aria_label(label.clone())
+            .aria_label(if armed {
+                label.clone()
+            } else {
+                self.name.clone().unwrap_or_else(|| label.clone())
+            })
             .when_some(
                 self.selected.filter(|_| !toggle),
                 gpui::StatefulInteractiveElement::aria_selected,
@@ -309,19 +395,19 @@ impl RenderOnce for Button {
             .items_center()
             .justify_center()
             .gap(px(6.))
-            .h(px(36.))
+            .h(px(self.size.height()))
             .map(|b| {
                 if self.display == Label::IconOnly && !armed {
-                    b.w(px(36.))
+                    b.w(px(self.size.height()))
                 } else {
-                    b.px(px(16.))
+                    b.px(px(self.size.padding()))
                 }
             })
             .border_1()
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(14.))
-            .line_height(px(14.))
+            .text_size(px(self.size.text()))
+            .line_height(px(self.size.text()))
             .whitespace_nowrap()
             .text_color(theme.ink)
             .when_some(
@@ -347,6 +433,10 @@ impl RenderOnce for Button {
                 .border_color(theme.accent)
                 .bg(theme.accent)
                 .text_color(theme.onaccent),
+            Kind::Plate => button
+                .border_color(theme.plate)
+                .bg(theme.plate)
+                .text_color(theme.onplate),
             Kind::Ghost => button.border_color(theme.panel.opacity(0.)),
         };
         #[cfg(feature = "test-support")]
@@ -363,7 +453,7 @@ impl RenderOnce for Button {
                 .child(focus_ring(Cut::bottom_right(0.), theme.ink))
         });
         let button = if let Some(text) = self.tip.filter(|_| !armed) {
-            with_tip(button, id, text, keyboard, window, cx)
+            with_tip(button, id, text, self.tip_at, keyboard, window, cx)
         } else {
             button
         };
@@ -409,6 +499,9 @@ impl RenderOnce for Button {
                             .bg(theme.hover(theme.plate))
                             .border_color(theme.ink)
                             .text_color(theme.onplate),
+                        Kind::Plate => style
+                            .bg(theme.hover(theme.plate))
+                            .border_color(theme.hover(theme.plate)),
                     }
                 }
             })
@@ -692,6 +785,127 @@ mod tests {
                 frames.push_str(&frame);
             }
             insta::assert_snapshot!(format!("scene_{name}"), frames);
+        }
+    }
+
+    /// A plate button, a small one with its own name, and a small icon button with its tip over it.
+    #[derive(Default)]
+    struct SizeProbe(usize);
+
+    impl Render for SizeProbe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let count = || cx.listener(|this, _: &ClickEvent, _, _| this.0 += 1);
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(8.))
+                .p(px(8.))
+                .child(Button::new("plate", "Keep").plate().on_click(count()))
+                .child(
+                    Button::new("small", "3")
+                        .small()
+                        .icon(Icon::Folder)
+                        .name("In three folders")
+                        .on_click(count()),
+                )
+                .child(
+                    Button::icon_only("small-icon", Icon::Play, "Play")
+                        .small()
+                        .ghost()
+                        .tip_at(TipAt::Top)
+                        .on_click(count()),
+                )
+        }
+    }
+
+    #[gpui::test]
+    fn plate_and_small_buttons_keep_their_names_and_sizes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (probe, cx) = cx.add_window_view(|_, _| SizeProbe::default());
+        let mut window: VisualTestContext = cx.clone();
+        window.run_until_parked();
+        let ids = ["plate", "small", "small-icon", "tip"];
+        for id in ["plate", "small", "small-icon"] {
+            let at = window
+                .debug_bounds(id)
+                .expect("each button is drawn")
+                .center();
+            window.simulate_click(at, Modifiers::none());
+        }
+        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 3);
+        // The pointer rests on the small icon button, so its tip shows over it.
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_sizes",
+            format!(
+                "{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::boxes(&mut window, &ids)
+            )
+        );
+        assert_eq!(
+            window
+                .debug_bounds("small")
+                .map(|b| f32::from(b.size.height)),
+            Some(28.)
+        );
+        assert_eq!(
+            window
+                .debug_bounds("small-icon")
+                .map(|b| (f32::from(b.size.width), f32::from(b.size.height))),
+            Some((28., 28.))
+        );
+        let (icon, tip) = (
+            window.debug_bounds("small-icon").expect("drawn"),
+            window.debug_bounds("tip").expect("the tip shows"),
+        );
+        assert!(
+            tip.bottom() <= icon.top(),
+            "the tip floats over: {tip:?} {icon:?}"
+        );
+        // Enter on the focused plate button activates it.
+        window.update(Window::focus_next);
+        window.run_until_parked();
+        window.simulate_keystrokes("enter");
+        window.update(|window, cx| {
+            window.dispatch_event(
+                PlatformInput::KeyUp(gpui::KeyUpEvent {
+                    keystroke: gpui::Keystroke::parse("enter").expect("Enter is a key name"),
+                }),
+                cx,
+            );
+        });
+        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 4);
+    }
+
+    #[test]
+    fn plate_and_small_buttons_in_both_looks() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let mut frames = String::new();
+            for (state, y) in [("idle", 130.), ("plate hover", 26.), ("small hover", 62.)] {
+                let frame = scene.draw_after(
+                    size(px(140.), px(140.)),
+                    |_, cx| cx.new(|_| SizeProbe::default()),
+                    |window, cx| {
+                        window.dispatch_event(
+                            PlatformInput::MouseMove(MouseMoveEvent {
+                                position: point(px(14.), px(y)),
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                    },
+                );
+                frames.push_str(state);
+                frames.push('\n');
+                frames.push_str(&frame);
+            }
+            insta::assert_snapshot!(format!("scene_sizes_{name}"), frames);
         }
     }
 }

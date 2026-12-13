@@ -1202,9 +1202,14 @@ mod tests {
     const ON_ERROR: &str = "onerror on error: a notice of what failed";
     const SELECTION: &str = "ink on selection: what is chosen in a field";
     const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
+    const ONPLATE_HOVER: &str =
+        "onplate on the plate lightened: a plate button or chosen chip under the pointer";
+    const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
+    const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
+    const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 19] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 23] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1238,6 +1243,15 @@ mod tests {
             pair(ON_ERROR, theme.onerror, theme.error, Need::Text),
             pair(SELECTION, theme.ink, theme.selection, Need::Text),
             pair(ON_VEIL, Theme::ON_VEIL, veil, Need::Text),
+            pair(
+                ONPLATE_HOVER,
+                theme.onplate,
+                theme.hover(theme.plate),
+                Need::Text,
+            ),
+            pair(SUCCESS_HOVER, theme.success, theme.panel2, Need::Text),
+            pair(WARNING_HOVER, theme.warning, theme.panel2, Need::Text),
+            pair(ERROR_HOVER, theme.error, theme.panel2, Need::Text),
         ]
     }
 

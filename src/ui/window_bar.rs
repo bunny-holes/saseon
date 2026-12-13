@@ -416,6 +416,7 @@ fn key(
         key,
         ElementId::Name(format!("window-bar-{name}-tip").into()),
         label,
+        super::tip::TipAt::Bottom,
         false,
         window,
         cx,

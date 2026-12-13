@@ -2,7 +2,12 @@
 
 pub mod ask_dialog;
 pub mod button;
+pub mod chip;
+pub mod link;
 pub mod option_row;
+pub mod segmented;
+pub mod slider;
+pub mod text_field;
 pub mod tip;
 pub mod title_bar;
 pub mod toast;
@@ -53,6 +58,14 @@ impl RenderOnce for StatusMark {
             );
         #[cfg(feature = "test-support")]
         let host = crate::testing::ControlTrace::watch(host, self.id.to_string(), None, cx);
-        tip::with_tip(host, self.id, self.name, false, window, cx)
+        tip::with_tip(
+            host,
+            self.id,
+            self.name,
+            tip::TipAt::Bottom,
+            false,
+            window,
+            cx,
+        )
     }
 }
