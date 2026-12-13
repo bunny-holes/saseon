@@ -1,25 +1,36 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
+  import { page } from "$app/state";
+  import { getLocale, locales, localizeHref } from "#lib/paraglide/runtime.js";
+
   let { version }: { version: string } = $props();
 </script>
 
 <header class="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,480px)]">
   <div>
-    <p class="micro">Bunny Holes / saseon / {version}</p>
+    <p class="micro flex flex-wrap justify-between gap-2">
+      <span>{m.release({ version })}</span>
+      {#each locales as locale (locale)}
+        {#if locale !== getLocale()}
+          <a class="link" lang={locale} hreflang={locale} href={localizeHref(page.url.pathname, { locale })}>
+            {m.language({}, { locale })}
+          </a>
+        {/if}
+      {/each}
+    </p>
     <h1 class="mt-4.5 font-display text-[clamp(56px,9vw,104px)] leading-none font-semibold tracking-[0.02em]">
-      <span class="inline-block bg-accent pt-3.5 pr-10 pb-2.5 pl-7 text-onaccent cut-br-30">SASEON</span>
+      <span class="inline-block bg-accent pt-3.5 pr-10 pb-2.5 pl-7 text-onaccent cut-br-30">{m.wordmark()}</span>
     </h1>
     <p class="micro mt-4.5 flex items-center gap-3 text-ink">
-      사선 <span class="h-px w-8 bg-ink"></span> line language <span class="h-1 w-10 bg-accent"></span> GPUI
+      {m.name()} <span class="h-px w-8 bg-ink"></span> {m.line_language()} <span class="h-1 w-10 bg-accent"></span> {m.gpui()}
     </p>
     <p class="mt-5.5 max-w-155 text-muted">
-      사선(斜線)은 GPUI 앱을 위한 선 언어입니다. 회색 바탕 위에 1px 선을 긋고, 모서리를 45도로 깎고, 십자 표식과
-      빗금을 두고, 주황 하나로만 신호를 줍니다. 테마 토큰과 그리기, 글꼴과 아이콘, 작은 컨트롤을 Rust 크레이트 하나에
-      담았고, 같은 선 언어를 Tailwind CSS와 Skeleton으로 웹에서도 씁니다.
+      {m.introduction()}
     </p>
-    <nav class="mt-6 flex flex-wrap gap-2.5" aria-label="바로 가기">
-      <a class="cmd cmd-primary" href="https://github.com/bunny-holes/saseon">GitHub</a>
-      <a class="cmd cmd-line" href="gallery/">웹에서 실행 <span aria-hidden="true">→</span></a>
-      <a class="cmd cmd-line" href="draft/">시안 보기 <span aria-hidden="true">→</span></a>
+    <nav class="mt-6 flex flex-wrap gap-2.5" aria-label={m.shortcuts()}>
+      <a class="cmd cmd-primary" href="https://github.com/bunny-holes/saseon">{m.github()}</a>
+      <a class="cmd cmd-line" href="/gallery/">{m.run_web()} <span aria-hidden="true">→</span></a>
+      <a class="cmd cmd-line" href="/draft/">{m.see_draft()} <span aria-hidden="true">→</span></a>
     </nav>
   </div>
 

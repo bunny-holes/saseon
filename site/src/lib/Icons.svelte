@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
+  import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
+  import { term } from "./inline.svelte";
   import type { Glyph } from "./source";
   import Note from "./Note.svelte";
   import Panel from "./Panel.svelte";
@@ -7,9 +10,9 @@
   let { glyphs }: { glyphs: Glyph[] } = $props();
 </script>
 
-<Section id="icons" title="아이콘 / icons">
+<Section id="icons" title={m.icons()}>
   <Note>
-    24단위 정사각형에 1.25단위 선, 사각 끝과 각진 이음. <code>assets::Icon</code>으로 고르고, 색은 글자색을 따릅니다.
+    <ParaglideMessage message={m.icons_note} {term} />
   </Note>
   <Panel as="ul" class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-1 p-6">
     {#each glyphs as glyph (glyph.name)}

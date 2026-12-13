@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
   import Device from "./Device.svelte";
 
   let {
@@ -9,7 +10,7 @@
     width,
     height,
     device,
-    title = "saseon",
+    title = m.gallery_title(),
     live = false,
     class: place = "",
   }: {
@@ -30,14 +31,14 @@
 <figure class={["m-0", place]}>
   <Device kind={device} {title}>
     <picture class="block">
-      <source media="(prefers-color-scheme: dark)" srcset="shots/{name}-dark.webp" />
+      <source media="(prefers-color-scheme: dark)" srcset="/shots/{name}-dark.webp" />
       <img
         class="block h-auto w-full"
-        src="shots/{name}-light.webp"
+        src="/shots/{name}-light.webp"
         {width}
         {height}
         loading="lazy"
-        alt="{on}에서 그린 사선 갤러리: 색 토큰, 글꼴, 그리기, 컨트롤, 아이콘, 묻는 상자"
+        alt={m.gallery_alt({ on })}
       />
     </picture>
   </Device>
@@ -49,6 +50,6 @@
   >
     <span class="micro text-ink">{label}</span>
     <span>{caption}</span>
-    {#if live}<a class="link" href="gallery/">직접 실행</a>{/if}
+    {#if live}<a class="link" href="/gallery/">{m.try_it()}</a>{/if}
   </figcaption>
 </figure>

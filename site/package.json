@@ -8,17 +8,21 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build",
+    "build": "vp build && node scripts/check.mjs",
     "preview": "vp preview",
     "prepare": "svelte-kit sync || echo ''",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vp check"
+    "check": "pnpm run build && svelte-check --tsconfig ./tsconfig.json && vp check"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/paraglide-js-svelte": "^1.0.6",
+    "@inlang/plugin-message-format": "4.5.0",
     "@skeletonlabs/skeleton": "^5.0.7",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
+    "linkedom": "^0.18.15",
     "saseon": "link:../web",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",

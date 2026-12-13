@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { m } from "#lib/paraglide/messages.js";
+  import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
+  import { term } from "./inline.svelte";
   import type { Pairing, Scheme } from "./source";
   import Note from "./Note.svelte";
   import Panel from "./Panel.svelte";
@@ -7,33 +10,33 @@
   let { schemes, pairings, tokens }: { schemes: Scheme[]; pairings: Pairing[]; tokens: Pairing[] } = $props();
 
   const looks: Record<string, string> = {
-    saseon: "기본. 따뜻한 회색 위에 주황 신호 하나",
-    silseon: "차가운 회색 위에 파랑 신호 하나, 조용하고 평평하게",
-    gwangseon: "먹과 종이 위에 호박색 신호. 어둠이 먼저라, 신호와 상태가 400에서 먹 위에 밝게 앉습니다",
+    saseon: m.colour_saseon(),
+    silseon: m.colour_silseon(),
+    gwangseon: m.colour_gwangseon(),
   };
 
   const roles: Record<string, string> = {
-    primary: "신호: 켜짐, 고름, 새것",
-    secondary: "둘째 신호",
-    tertiary: "셋째 신호",
-    success: "잘 된 것",
-    warning: "살펴볼 것",
-    error: "실패한 것",
-    surface: "바탕과 판, 글과 선",
+    primary: m.colour_primary(),
+    secondary: m.colour_secondary(),
+    tertiary: m.colour_tertiary(),
+    success: m.colour_success(),
+    warning: m.colour_warning(),
+    error: m.colour_error(),
+    surface: m.colour_surface(),
   };
 
   const uses: Record<string, string> = {
-    ground: "창 밖의 바탕",
-    panel: "창과 상자의 판",
-    panel2: "판 위 컨트롤의 hover",
-    ink: "중요한 글과 선",
-    muted: "아이콘, 덜 중요한 글",
-    hair: "나누고 두르는 가는 선",
-    faint: "말만 하는 상자의 선",
-    accent: "켜짐, 고름, 새것: 신호 하나",
-    plate: "알림의 판, 잉크와 같은 색",
-    onplate: "판 위의 글",
-    onaccent: "신호 위의 글",
+    ground: m.colour_ground(),
+    panel: m.colour_panel(),
+    panel2: m.colour_panel2(),
+    ink: m.colour_ink(),
+    muted: m.colour_muted(),
+    hair: m.colour_hair(),
+    faint: m.colour_faint(),
+    accent: m.colour_accent(),
+    plate: m.colour_plate(),
+    onplate: m.colour_onplate(),
+    onaccent: m.colour_onaccent(),
   };
 
   // Every name here must be described before the page builds.
@@ -64,13 +67,9 @@
   </span>
 {/snippet}
 
-<Section id="colour" title="색 / colour">
+<Section id="colour" title={m.colour()}>
   <Note>
-    사선의 색은 Skeleton의 색 체계를 그대로 따릅니다. 색 구성 하나가 Skeleton의 테마 하나입니다: 일곱 역할마다 50에서
-    950까지 열한 단계를 OKLCH로 두고, 단계마다 그 위에 쓸 글자색(대비색)을 정합니다. 구성은 셋을 내장하고 기본은
-    <code>saseon</code>이며, 다른 구성은 <code>data-theme</code>로 페이지에도, 상자 하나에도 씌웁니다. 아래 판은 저마다 제
-    구성으로 그렸습니다. 값은 <code>web/themes/</code>에서 그대로 읽었고, GPUI의 <code>Scheme</code>도 같은 수입니다. 둘이
-    다르면 크레이트의 시험이 실패합니다.
+    <ParaglideMessage message={m.schemes} {term} />
   </Note>
   <div class="mt-4 grid gap-4">
     {#each schemes as scheme (scheme.name)}
@@ -82,7 +81,7 @@
               <div class="grid gap-1.5 sm:grid-cols-[9rem_1fr] sm:items-center">
                 <p class="micro text-[10.5px]">
                   <span class="text-ink">{ramp.role}</span>
-                  {#if ramp.same}· {ramp.same}와 같음{:else}· {described(roles, ramp.role, "role")}{/if}
+                  {#if ramp.same}· {m.same_shades({ role: ramp.same })}{:else}· {described(roles, ramp.role, "role")}{/if}
                 </p>
                 <ol class="flex flex-wrap gap-px border border-hair bg-hair">
                   {#each ramp.shades as { shade, oklch } (shade)}
@@ -107,20 +106,16 @@
   </div>
 
   <Note>
-    밝음과 어둠은 테마 두 벌이 아니라 한 구성의 짝입니다. 토큰마다 밝음에서 쓸 단계와 어둠에서 쓸 단계를 고르고(<code
-      >ink</code
-    >는 <code>surface-950</code>과 <code>surface-50</code>), 브라우저는 <code>light-dark()</code>로, GPUI는 같은 짝을
-    <code>Theme::new</code>로 그립니다. 짝은 <code>web/line.css</code>에서 읽었고, <code>src/theme.rs</code>의 짝과 하나라도
-    다르면 이 페이지가 만들어지지 않습니다.
+    <ParaglideMessage message={m.pairings} {term} />
   </Note>
   <Panel class="mt-4 overflow-x-auto px-6 py-3">
     <table class="w-full min-w-170 text-sm whitespace-nowrap">
       <thead>
         <tr class="text-left [&>th]:micro [&>th]:py-2.5 [&>th]:font-medium">
-          <th scope="col">토큰</th>
-          <th scope="col">밝음</th>
-          <th scope="col">어둠</th>
-          <th scope="col">쓰임</th>
+          <th scope="col">{m.token()}</th>
+          <th scope="col">{m.light()}</th>
+          <th scope="col">{m.dark()}</th>
+          <th scope="col">{m.token_use()}</th>
         </tr>
       </thead>
       <tbody>
