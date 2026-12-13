@@ -59,13 +59,14 @@ says so here with how to move.
     line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: it sets
     `keys::DIALOG`, Tab and Shift-Tab (`FocusNext`, `FocusPrevious`) go round its own controls, Escape (`Cancel`) and a
     press on the scrim close it, and Return (`Confirm`) runs `on_confirm`, its default command, from anywhere inside it.
-    It takes the focus as it opens.
+    It takes the focus as it opens. `track_scroll` hands the body's scrolling to the app.
   - `ui::banner::Banner`: a notice strip across a view, edged in the colour of its `Notice` (information, success,
     warning, error), with commands and a close button; a status or an alert to assistive technology.
   - `ui::card::Card` and `ui::card::ListRow`: a thing in a grid or a list, with a picture or something at its start,
     its name, a line about it and commands; new (an accent square), out of reach (a dashed line, a muted name) and
     chosen (an ink line and crosshairs, or a bar); the whole of it a button with `on_click`. A card's cut is the app's
-    to choose, and `draw::cut_away` cuts the picture under it.
+    to choose, and `draw::cut_away` cuts the picture under it. A card fills the height its cell gives it with its
+    commands at the bottom, so the cards of a grid row stand as tall as each other.
   - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
     knowing how far.
   - `theme::in_look`: a subtree drawn in a look of its own, a player dark in a light window, the scheme kept.

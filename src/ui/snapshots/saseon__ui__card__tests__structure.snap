@@ -21,7 +21,7 @@ Window
     Label  value="A row out of reach"
 
 fresh       12,12 190x178
-far         214,12 190x122
+far         214,12 190x178
 row-new     12,202 396x55
 row-chosen  12,257 396x55
 row-far     12,312 396x52

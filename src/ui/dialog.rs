@@ -4,8 +4,9 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, BoxShadow, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
+    MouseButton, ParentElement, RenderOnce, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, point, prelude::FluentBuilder as _,
+    px,
 };
 
 use crate::a11y::{modal, static_text};
@@ -53,6 +54,7 @@ pub struct Dialog {
     close: Option<(SharedString, Command)>,
     confirm: Option<Command>,
     focus: Option<FocusHandle>,
+    scroll: Option<ScrollHandle>,
     body: Vec<AnyElement>,
     actions: Vec<AnyElement>,
 }
@@ -69,6 +71,7 @@ impl Dialog {
             close: None,
             confirm: None,
             focus: None,
+            scroll: None,
             body: Vec::new(),
             actions: Vec::new(),
         }
@@ -119,6 +122,13 @@ impl Dialog {
     #[must_use]
     pub fn focus_on_open(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
+        self
+    }
+
+    /// Let `scroll` follow and move the body's scrolling: the app puts it back at the top when the dialog opens again.
+    #[must_use]
+    pub fn track_scroll(mut self, scroll: &ScrollHandle) -> Self {
+        self.scroll = Some(scroll.clone());
         self
     }
 
@@ -241,6 +251,7 @@ impl RenderOnce for Dialog {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
+            .when_some(self.scroll, |body, scroll| body.track_scroll(&scroll))
             .flex()
             .flex_col()
             .gap(px(12.))
@@ -340,6 +351,7 @@ mod tests {
         open: bool,
         kept: bool,
         saved: bool,
+        scroll: ScrollHandle,
     }
 
     impl Render for Probe {
@@ -371,6 +383,7 @@ mod tests {
                                     cx.notify();
                                 }),
                             )
+                            .track_scroll(&self.scroll)
                             .on_confirm(cx.listener(|this, (): &(), _, cx| {
                                 this.saved = true;
                                 this.open = false;
@@ -420,6 +433,7 @@ mod tests {
             open: false,
             kept: false,
             saved: false,
+            scroll: ScrollHandle::new(),
         });
         let mut window: VisualTestContext = window.clone();
         // The keys go to the active window; the test platform opens one inactive.
@@ -440,6 +454,10 @@ mod tests {
             stops.extend(focused);
         }
         insta::assert_snapshot!("tab_round", stops.join("\n"));
+        // The app's handle follows the body.
+        let body = window.debug_bounds("settings").expect("drawn");
+        let tracked = probe.read_with(&window, |p, _| p.scroll.bounds());
+        assert!(tracked.size.height > px(0.) && body.contains(&tracked.origin));
         insta::assert_snapshot!(
             "structure_open",
             format!(
@@ -481,6 +499,7 @@ mod tests {
                     open: true,
                     kept: true,
                     saved: false,
+                    scroll: ScrollHandle::new(),
                 })
             });
             insta::assert_snapshot!(format!("scene_{name}"), frame);

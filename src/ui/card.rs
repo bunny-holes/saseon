@@ -121,7 +121,8 @@ impl Parts {
 }
 
 /// A thing in a grid: a plate cut at one corner, a picture at its top if it has one, its name in two lines at most, a
-/// line about it, more as children, and a row of small commands at the bottom. A new one carries an accent square in
+/// line about it, more as children, and a row of small commands at the bottom. It fills the height its cell gives it,
+/// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent square in
 /// its top left corner, one out of reach a dashed line, a chosen one an ink line with crosshairs. With
 /// [`Self::on_click`] the whole card is a button: one stop in the tab order, its line ink under the pointer.
 #[derive(IntoElement)]
@@ -239,6 +240,7 @@ impl RenderOnce for Card {
         host.flex()
             .flex_col()
             .min_w_0()
+            .h_full()
             .child(edged_plate(cut, Some(theme.panel), None))
             .when_some(self.media, |card, media| {
                 card.child(
@@ -252,12 +254,20 @@ impl RenderOnce for Card {
             })
             .child(
                 div()
+                    .flex_1()
                     .flex()
                     .flex_col()
+                    .justify_between()
                     .gap(px(8.))
                     .p(px(12.))
-                    .child(words)
-                    .children(children)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(8.))
+                            .child(words)
+                            .children(children),
+                    )
                     .when(!actions.is_empty(), |body| {
                         body.child(
                             div()
