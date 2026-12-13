@@ -4,5 +4,7 @@ expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::box
 ---
 Window
   Label  value="0:42 is where it turns, and 1:05 ends it"
+  Link "0:42"  on_action=Click,Focus
+  Link "1:05"  on_action=Click,Focus
 
 comment-box  10,10 200x40
