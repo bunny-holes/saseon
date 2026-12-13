@@ -3,8 +3,9 @@
 //! what the controls do beyond Close is the window's own business, so the part does it, and so is what a double click on
 //! the strip does: what the system does on its own title bars.
 //!
-//! The controls are the draft's rings. As the system's own buttons do, they show their signs while the pointer is on
-//! any of them; the one under the pointer fills with ink, and its name shows under it.
+//! The controls are saseon's own keys, not the system's lights: three keys in one plate cut as the window is, a seam
+//! between each two, every sign engraved in ink at all times. The key under the pointer lights in ink, the key held down
+//! takes the accent, and its name shows under it.
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
@@ -29,11 +30,19 @@ const END: f32 = 56.;
 /// smaller than the frame's puts the fill's slant against the inside of the line's slant: the line is 1px across, the
 /// slant moves `√2` along the edge for each pixel across, and the strip starts 1px in on both edges.
 const HOVER_CUT: f32 = WINDOW_CUT - (2. - std::f32::consts::SQRT_2);
-const RING: f32 = 14.;
-const DOT: f32 = 5.;
-const SIGN: f32 = 8.;
-/// The group the three rings are, which shows their signs while the pointer is on any of them.
-const CONTROLS: &str = "window-bar-controls";
+/// The keys stand in one plate cut as the window is, at a small size: at the top right and the bottom left.
+const BANK_CUT: f32 = 6.;
+/// A key's fill stands 1px inside the plate's line on both edges of a cut corner, so its cut is smaller by as much as
+/// `HOVER_CUT` is.
+const KEY_CUT: f32 = BANK_CUT - (2. - std::f32::consts::SQRT_2);
+/// A key inside the plate's line; keys are 1px apart, the seam between them.
+const KEY_WIDTH: f32 = 30.;
+const KEY_HEIGHT: f32 = 22.;
+/// The bank stands this far down the strip. Centred in the strip's 39px above its rule, it would stand 7.5px down, its
+/// lines between two pixels.
+const BANK_TOP: f32 = 8.;
+/// A sign at the size the library's icon buttons draw theirs.
+const SIGN: f32 = 16.;
 
 /// Which end of the strip the controls stand at.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -122,26 +131,33 @@ impl RenderOnce for WindowBar {
         } else {
             Icon::Maximize
         };
-        // The draft's dot marks the close ring until the signs show.
-        let close = ring("close", Icon::Close, close_label, theme, window, cx)
-            .child(
-                div()
-                    .size(px(DOT))
-                    .rounded_full()
-                    .bg(theme.accent)
-                    .group_hover(CONTROLS, |dot| dot.opacity(0.)),
-            )
-            .on_click(move |event, window, cx| on_close(event, window, cx));
-        let minimize = ring(
+        // The keys stand in the order of the system's own buttons, so a key's place in the bank says which corner of it
+        // the bank's cut takes.
+        let (close_at, minimize_at, zoom_at) = match self.side {
+            Side::Start => (Place::First, Place::Middle, Place::Last),
+            Side::End => (Place::Last, Place::First, Place::Middle),
+        };
+        let close = key(
+            "close",
+            Icon::Close,
+            close_label,
+            close_at,
+            theme,
+            window,
+            cx,
+        )
+        .on_click(move |event, window, cx| on_close(event, window, cx));
+        let minimize = key(
             "minimize",
             Icon::Minimize,
             minimize_label,
+            minimize_at,
             theme,
             window,
             cx,
         )
         .on_click(|_, window, _| window.minimize_window());
-        let zoom = ring("zoom", zoom_sign, zoom_label, theme, window, cx)
+        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx)
             .on_click(|_, window, _| window.zoom_window());
         // Windows clicks these itself, as its own buttons: Maximize restores a maximized window and offers the snap
         // layouts.
@@ -150,10 +166,34 @@ impl RenderOnce for WindowBar {
             minimize.window_control_area(gpui::WindowControlArea::Min),
             zoom.window_control_area(gpui::WindowControlArea::Max),
         );
-        let controls = div().group(CONTROLS).flex().flex_none().gap(px(8.));
+        let seam = || div().flex_none().w(px(1.)).h_full().bg(theme.ink);
+        let bank = div()
+            .debug_selector(|| "window-bar-keys".to_owned())
+            .relative()
+            .flex()
+            .flex_none()
+            .self_start()
+            .mt(px(BANK_TOP))
+            .h(px(KEY_HEIGHT + 2.))
+            .p(px(1.))
+            .child(plate(
+                Cut::top_right_and_bottom_left(BANK_CUT),
+                Some(theme.panel),
+                Some(theme.ink),
+            ));
         let controls = match self.side {
-            Side::Start => controls.child(close).child(minimize).child(zoom),
-            Side::End => controls.child(minimize).child(zoom).child(close),
+            Side::Start => bank
+                .child(close)
+                .child(seam())
+                .child(minimize)
+                .child(seam())
+                .child(zoom),
+            Side::End => bank
+                .child(minimize)
+                .child(seam())
+                .child(zoom)
+                .child(seam())
+                .child(close),
         };
         let handle = div()
             .id("window-bar-handle")
@@ -229,63 +269,111 @@ impl RenderOnce for WindowBar {
     }
 }
 
-/// One control: a small ring on the panel, its sign in ink while the pointer is on the controls, filled with ink and its
-/// sign in the panel's colour while the pointer is on it, its name under it. The ring keeps the panel inside while the
-/// strip around it changes fill, so what is drawn in it stands on the panel it is drawn for.
-fn ring(
+/// Where a key stands in the bank, which says which of the bank's cut corners its fill follows.
+#[derive(Clone, Copy)]
+enum Place {
+    First,
+    Middle,
+    Last,
+}
+
+impl Place {
+    fn cut(self) -> Cut {
+        match self {
+            Self::First => Cut::bottom_left(KEY_CUT),
+            Self::Middle => Cut::default(),
+            Self::Last => Cut::top_right(KEY_CUT),
+        }
+    }
+}
+
+/// One control: a key of the bank, its sign engraved in ink at all times. Under the pointer the key lights in ink and
+/// its sign turns the panel's colour; held down, it takes the accent; its name shows under it.
+fn key(
     name: &'static str,
     sign: Icon,
     label: SharedString,
+    place: Place,
     theme: Theme,
     window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
-    let group = format!("window-bar-{name}");
-    let ring = div()
+    let group = SharedString::from(format!("window-bar-{name}"));
+    // GPUI paints nothing of a layer at no opacity, so it would never hear the press that should show it: the key keeps
+    // whether it is held itself.
+    let held = window.use_keyed_state(
+        ElementId::Name(format!("window-bar-{name}-held").into()),
+        cx,
+        |_, _| false,
+    );
+    let is_held = *held.read(cx);
+    let press = {
+        let held = held.clone();
+        move |_: &gpui::MouseDownEvent, _: &mut Window, cx: &mut App| {
+            hold(&held, true, cx);
+            // A press on a control is the control's: it does not move the window.
+            if !cfg!(windows) {
+                cx.stop_propagation();
+            }
+        }
+    };
+    let release =
+        move |_: &gpui::MouseUpEvent, _: &mut Window, cx: &mut App| hold(&held, false, cx);
+    let key = div()
         .id(name)
         .debug_selector(move || format!("window-bar-{name}"))
         .group(group.clone())
         .role(Role::Button)
         .aria_label(label.clone())
-        .size(px(RING))
+        .relative()
+        .flex_none()
+        .w(px(KEY_WIDTH))
+        .h_full()
         .flex()
         .items_center()
         .justify_center()
-        .rounded_full()
-        .border_1()
-        .border_color(theme.ink)
-        .bg(theme.panel)
         .cursor_pointer()
-        .hover(move |ring| ring.bg(theme.plate))
+        .on_mouse_down(gpui::MouseButton::Left, press)
+        .on_mouse_up(gpui::MouseButton::Left, release.clone())
+        .on_mouse_up_out(gpui::MouseButton::Left, release)
         .child(
             div()
                 .absolute()
                 .inset_0()
-                .flex()
-                .items_center()
-                .justify_center()
                 .opacity(0.)
-                .group_hover(CONTROLS, |signs| signs.opacity(1.))
-                .child(
-                    svg()
-                        .size(px(SIGN))
-                        .path(sign.path())
-                        .text_color(theme.ink)
-                        .group_hover(group, move |sign| sign.text_color(theme.onplate)),
-                ),
+                .group_hover(group.clone(), |lit| lit.opacity(1.))
+                .child(plate(place.cut(), Some(theme.plate), None)),
+        )
+        .when(is_held, |key| {
+            key.child(plate(place.cut(), Some(theme.accent), None))
+        })
+        .child(
+            svg()
+                .path(sign.path())
+                .size(px(SIGN))
+                .text_color(if is_held { theme.onaccent } else { theme.ink })
+                .when(!is_held, |sign| {
+                    sign.group_hover(group, move |sign| sign.text_color(theme.onplate))
+                }),
         );
-    // A press on a control is the control's: it does not move the window.
-    let ring = ring.when(!cfg!(windows), |ring| {
-        ring.on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-    });
     super::tip::with_tip(
-        ring,
+        key,
         ElementId::Name(format!("window-bar-{name}-tip").into()),
         label,
         false,
         window,
         cx,
     )
+}
+
+/// Holds a key down or lets it go, and draws it again when that changes.
+fn hold(held: &gpui::Entity<bool>, value: bool, cx: &mut App) {
+    held.update(cx, |held, cx| {
+        if *held != value {
+            *held = value;
+            cx.notify();
+        }
+    });
 }
 
 #[cfg(test)]
@@ -436,13 +524,15 @@ mod tests {
             let mut scene = SceneTest::new(Assets);
             scene.app().update(|cx| cx.set_global(theme));
             let mut frames = String::new();
-            // The close ring's centre is 20px + 7px from the window's left, 20px down: 1px of line, then the rows.
-            for (step, x, y) in [
-                ("idle", 240., 120.),
-                ("strip", 240., 20.),
-                ("minimize", 50., 21.),
-                ("close", 28., 21.),
-                ("leave", 240., 120.),
+            // The close key's centre is 1px of line, 20px, 1px of the bank's line and 15px from the window's left, and
+            // 1px of line, 8px, 1px and 11px down.
+            for (step, x, y, held) in [
+                ("idle", 240., 120., false),
+                ("strip", 240., 20., false),
+                ("minimize", 68., 21., false),
+                ("close", 37., 21., false),
+                ("held", 68., 21., true),
+                ("leave", 240., 120., false),
             ] {
                 let frame = scene.draw_after(
                     size(px(480.), px(200.)),
@@ -453,24 +543,49 @@ mod tests {
                         })
                     },
                     |window, cx| {
+                        let position = point(px(x), px(y));
                         window.dispatch_event(
                             PlatformInput::MouseMove(MouseMoveEvent {
-                                position: point(px(x), px(y)),
+                                position,
                                 ..Default::default()
                             }),
                             cx,
                         );
+                        if held {
+                            window.dispatch_event(
+                                PlatformInput::MouseDown(MouseDownEvent {
+                                    button: MouseButton::Left,
+                                    position,
+                                    click_count: 1,
+                                    ..Default::default()
+                                }),
+                                cx,
+                            );
+                        }
                     },
                 );
                 let strip = if y < 40. { theme.panel2 } else { theme.panel };
                 assert!(frame.contains(&testing::hex(strip)), "{step}: {frame}");
-                // The ring under the pointer fills with ink; the strip does not.
-                if matches!(step, "minimize" | "close") {
-                    assert!(
-                        frame.contains(&testing::hex(theme.plate)),
-                        "{step}: {frame}"
-                    );
-                }
+                // The key under the pointer lights in ink, and the key held down takes the accent; the strip does
+                // neither. A press on a key stays the key's, or the test window, which cannot move, would fail.
+                let filled = |color, key: &str| {
+                    let fill = format!("path  {} ", testing::hex(color));
+                    frame
+                        .lines()
+                        .any(|line| line.starts_with(&fill) && line.contains(key))
+                };
+                let (minimize, close) = ("53,10 30x22", "22,10 30x22");
+                assert_eq!(
+                    filled(theme.plate, minimize),
+                    matches!(step, "minimize" | "held"),
+                    "{step}: {frame}"
+                );
+                assert_eq!(
+                    filled(theme.plate, close),
+                    step == "close",
+                    "{step}: {frame}"
+                );
+                assert_eq!(filled(theme.accent, minimize), held, "{step}: {frame}");
                 frames.push_str(step);
                 frames.push('\n');
                 frames.push_str(&frame);

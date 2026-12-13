@@ -36,16 +36,17 @@ says so here with how to move.
   stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
   moved here so every app draws the same one.
 - `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
-  pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Zoom as the draft's rings where the system puts its own (at the left on
-  macOS, at the right elsewhere), and the handle that moves the window, with the app's title on it: off Windows the
-  whole strip but the controls, its ends too. A double click on it does what the system does on its own title bars, never
-  full screen: on macOS what "Double-click a window's title bar" in the system settings says (Fill, Zoom, Minimize or
-  nothing), on Windows Maximize or Restore, elsewhere Maximize. As the system's
-  buttons do, the rings show their signs while the pointer is on any of them; the one under the pointer fills with ink
-  and its name shows under it. Close calls the app; Minimize and Zoom act on the window, and on Windows the system
-  clicks them, so Maximize restores a maximized window and offers the snap layouts. `labels` names the controls in
-  the app's language and `maximized` shows the sign that restores. It is Burrow's title bar, moved here so every app
-  draws the same one, with the hover it lacked.
+  pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Zoom where
+  the system puts its own (at the left on macOS, at the right elsewhere), and the handle that moves the window, with the
+  app's title on it: off Windows the whole strip but the controls, its ends too. The controls are saseon's own, not the
+  system's lights: three keys in one plate cut as the window is, a seam between each two, every sign drawn in ink at all
+  times. The key under the pointer lights in ink, the key held down takes the accent, and its name shows under it. A
+  press on a key never moves the window. A double click on the handle does what the system does on its own title bars,
+  never full screen: on macOS what "Double-click a window's title bar" in the system settings says (Fill, Zoom, Minimize
+  or nothing), on Windows Maximize or Restore, elsewhere Maximize. Close calls the app; Minimize and Zoom act on the
+  window, and on Windows the system clicks them, so Maximize restores a maximized window and offers the snap layouts.
+  `labels` names the controls in the app's language and `maximized` shows the sign that restores. It is Burrow's title
+  bar, moved here so every app draws the same one, with the hover it lacked.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
   and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can

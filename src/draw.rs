@@ -40,6 +40,14 @@ impl Cut {
         }
     }
 
+    /// Only the bottom left corner is cut.
+    pub(crate) fn bottom_left(size: f32) -> Self {
+        Self {
+            bottom_left: size,
+            ..Self::default()
+        }
+    }
+
     /// Only the top right corner is cut.
     pub fn top_right(size: f32) -> Self {
         Self {

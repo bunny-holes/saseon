@@ -10,10 +10,10 @@ Window
 
 window-bar           1,1 478x40
 window-bar-strip     1,1 478x39
-window-bar-close     21,13.5 14x14
-window-bar-minimize  43,13.5 14x14
-window-bar-zoom      65,13.5 14x14
-window-bar-handle    95,1 328x39
+window-bar-close     22,10 30x22
+window-bar-minimize  53,10 30x22
+window-bar-zoom      84,10 30x22
+window-bar-handle    131,1 292x39
 mark                 464,184 9x9
 body                 1,41 478x158
 tip                  -
