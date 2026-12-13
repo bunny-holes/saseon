@@ -11,6 +11,7 @@ pub mod option_row;
 pub mod progress;
 pub mod segmented;
 pub mod slider;
+pub mod surface;
 pub mod text_field;
 pub mod tip;
 pub mod title_bar;

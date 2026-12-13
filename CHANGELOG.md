@@ -69,6 +69,9 @@ says so here with how to move.
     commands at the bottom, so the cards of a grid row stand as tall as each other.
   - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
     knowing how far.
+  - `ui::surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
+    it (press, pull, let go, click) and its size; scrolls and pinches come through `InteractiveElement`. It draws
+    nothing and is not a control: a group with a name, out of the tab order.
   - `theme::in_look`: a subtree drawn in a look of its own, a player dark in a light window, the scheme kept.
   - `window::open` opens pop-ups (`WindowKind::PopUp`) and floating windows (`WindowKind::Floating`) with their frame
     off: on macOS a pop-up stays a panel that does not take the app forward, and both stay shown while the app is in

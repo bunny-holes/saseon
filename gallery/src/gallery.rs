@@ -28,6 +28,7 @@ use saseon::ui::option_row::OptionRow;
 use saseon::ui::progress::Progress;
 use saseon::ui::segmented::{Choice, Segmented};
 use saseon::ui::slider::{Slide, Slider};
+use saseon::ui::surface::Surface;
 use saseon::ui::text_field::TextField;
 use saseon::ui::tip::TipLabel;
 use saseon::ui::title_bar::title_bar;
@@ -75,6 +76,8 @@ pub(crate) struct Gallery {
     starred: bool,
     seek: f32,
     volume: f32,
+    /// Where the picture's area was last pressed.
+    pressed: Option<(f32, f32)>,
     /// The two text fields, made the first time they are drawn.
     fields: Option<[Entity<TextField>; 2]>,
     /// Whether the example dialog is open.
@@ -96,6 +99,7 @@ impl Gallery {
             starred: true,
             seek: 0.25,
             volume: 0.7,
+            pressed: None,
             fields: None,
             dialog: false,
         }
@@ -756,6 +760,32 @@ fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                     })),
             ),
         )
+        .child({
+            // A picture's area: it says where it was pressed, as a player would seek or pan there.
+            let theme = *cx.global::<Theme>();
+            let said = gallery.pressed.map_or_else(
+                || "Press the picture".to_owned(),
+                |(x, y)| format!("Pressed at {x:.0}, {y:.0}"),
+            );
+            Surface::new("surface-picture", "Picture")
+                .flex()
+                .items_center()
+                .justify_center()
+                .h(px(72.))
+                .fill(Fill::Panel2, &theme)
+                .on_press(cx.listener(|this, at: &gpui::Point<gpui::Pixels>, _, cx| {
+                    this.pressed = Some((f32::from(at.x), f32::from(at.y)));
+                    cx.notify();
+                }))
+                .child(static_text(
+                    "surface-said",
+                    said.clone(),
+                    div()
+                        .step(Step::Small)
+                        .tone(Tone::Muted, &theme)
+                        .child(said),
+                ))
+        })
 }
 
 /// A banner of each notice, and progress bars: plain, counted, failed and unknown.
