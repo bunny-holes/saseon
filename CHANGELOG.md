@@ -41,7 +41,9 @@ says so here with how to move.
   `saseon-os` crate of the workspace.
 - The gallery opens its desktop window with `window::open` and draws saseon's frame: the title strip with the keys, the
   cut corners, and a strip at the foot that holds the bottom left cut. The system's lights and the room the header kept
-  for them are gone.
+  for them are gone. The window preview in Examples is drawn with the same `WindowFrame` and `WindowBar`, in place of
+  a strip made of `TitleBar` and icon buttons: maximized, it fills its hatched desk. Its rule and fill switches went
+  with the old strip, and so did the trace's PREVIEW fill.
 - `ui::window_frame::WindowFrame` draws the edge of a window that has no system frame: the draft's window plate, cut
   by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
   stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
@@ -59,8 +61,9 @@ says so here with how to move.
   full screen, and the key brings it back. On Windows the system clicks Minimize and Maximize, so Maximize restores a
   maximized window and offers the snap layouts. The third key shows the sign that restores while the window is full
   screen (macOS) or maximized, read from the window. `labels` names the controls in the app's language, and
-  `maximized` shows the sign that restores in a picture of the strip. It is Burrow's title
-  bar, moved here so every app draws the same one, with the hover it lacked.
+  `maximized` shows the sign that restores in a picture of the strip. `preview` draws the strip in a picture of a
+  window: Minimize and the third key call the app instead of acting on the window, and the strip moves nothing. It is
+  Burrow's title bar, moved here so every app draws the same one, with the hover it lacked.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
   and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can

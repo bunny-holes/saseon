@@ -682,11 +682,7 @@ mod tests {
     const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 10] {
-        // The hatch line is closer to the foreground than the ground behind it.
-        let preview = theme
-            .hair
-            .blend(theme.panel2.opacity(examples::PREVIEW_OPACITY));
+    fn pairs_drawn(theme: &Theme) -> [Pair; 8] {
         [
             Pair {
                 what: LINE,
@@ -722,18 +718,6 @@ mod tests {
                 what: "muted on hovered panel: status mark and text",
                 fore: theme.muted,
                 back: theme.panel2,
-                need: Need::Text,
-            },
-            Pair {
-                what: "muted on translucent hover over hatch: status icon",
-                fore: theme.muted,
-                back: preview,
-                need: Need::Graphic,
-            },
-            Pair {
-                what: "ink on translucent hover over hatch: title",
-                fore: theme.ink,
-                back: preview,
                 need: Need::Text,
             },
             Pair {

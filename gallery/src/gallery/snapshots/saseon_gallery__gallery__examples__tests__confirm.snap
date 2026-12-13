@@ -9,13 +9,11 @@ Window
   Tab "Library"  on_action=Click,Focus selected=false
   Label  value=MACOS
   Label  value="WINDOW PREVIEW"
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Restore"  on_action=Click
   Image "Preview active"
   Label  value=Sample
-  Button "Minimize"  on_action=Click,Focus
-  Button "Restore"  on_action=Click,Focus
-  Button "Close"  on_action=Click,Focus
-  Button "Bottom rule"  on_action=Click,Focus toggled=False
-  Button "Fill 72%"  on_action=Click,Focus toggled=True
   Label  value="Window controls affect this preview only."
   Label  value="ICON BUTTONS"
   RadioButton "Select"  on_action=Click,Focus toggled=False
@@ -44,17 +42,15 @@ Window
   Button "System"  on_action=Click,Focus
   Label  value="Compare hover, focus and selection in both looks."
 
-examples-tab  514,17 102x36
-library-tab   622,17 93x36
-minimize      334,161 36x36
-zoom          370,161 36x36
-close         406,161 36x36
-rule          46,230 127x36
-opacity       181,230 102x36
-target        554,142 36x36
-two           114,390 60x36
-pin           46,472 60x36
-check         114,472 110x36
-details       510,390 157x36
-remove        46,598 183x36
-night         594,598 68x36
+examples-tab         514,17 102x36
+library-tab          622,17 93x36
+window-bar-minimize  99,152 30x22
+window-bar-zoom      130,152 30x22
+window-bar-close     68,152 30x22
+target               554,142 36x36
+two                  114,416 60x36
+pin                  46,498 60x36
+check                114,498 110x36
+details              510,416 157x36
+remove               46,624 183x36
+night                594,624 68x36

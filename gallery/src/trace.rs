@@ -227,9 +227,7 @@ impl Log {
         for (name, target) in &targets {
             let fill = target.fill(&quads, window.scale_factor());
             let previous = self.fills.get(name).copied().flatten();
-            if previous != fill
-                && (self.fills.contains_key(name) || name == "header" || name == "preview")
-            {
+            if previous != fill && (self.fills.contains_key(name) || name == "header") {
                 let colour = |value: Option<Hsla>| value.map_or_else(|| "none".into(), hex);
                 self.record(
                     "FILL",
@@ -290,7 +288,7 @@ impl Render for Log {
                 .flatten()
                 .map_or_else(|| "—".into(), hex)
         };
-        let header = format!("HEADER {}    PREVIEW {}", fill("header"), fill("preview"));
+        let header = format!("HEADER {}", fill("header"));
         div()
             .size_full()
             .flex()
@@ -447,7 +445,6 @@ mod tests {
             assert!(events.contains("ENTER   header"), "{events}");
             assert!(events.contains("header #f5f5f3 > #ebebe9"), "{events}");
             assert!(events.contains("header #ebebe9 > #f5f5f3"), "{events}");
-            assert_eq!(log.fills["preview"], Some(theme.panel2), "{events}");
         });
         let at = window
             .debug_bounds("target")
@@ -546,10 +543,7 @@ mod tests {
             scene.app().update(|cx| cx.set_global(theme));
             let frame = scene.draw(size(px(424.), px(620.)), |_, cx| {
                 cx.new(|_| Log {
-                    fills: BTreeMap::from([
-                        ("header".into(), Some(theme.panel2)),
-                        ("preview".into(), Some(theme.panel)),
-                    ]),
+                    fills: BTreeMap::from([("header".into(), Some(theme.panel2))]),
                     lines: VecDeque::from([
                         format!(
                             "12:34:56.789 0003 FILL    header {} > {}",

@@ -12,13 +12,16 @@ use saseon::{
     ui::{
         StatusMark,
         button::{Button, ButtonRole},
-        title_bar::TitleBar,
+        window_bar::WindowBar,
+        window_frame::WindowFrame,
     },
 };
 
 use super::{GAP, Gallery, card};
 
-pub(super) const PREVIEW_OPACITY: f32 = 0.72;
+/// The desk the window preview stands on, hatched. The window stands this far inside it, and fills it maximized.
+const DESK: f32 = 150.;
+const DESK_MARGIN: f32 = 16.;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Preview {
@@ -36,8 +39,6 @@ struct Choices {
 
 pub(super) struct Examples {
     preview: Preview,
-    ruled: bool,
-    opacity: f32,
     tool: &'static str,
     choices: Choices,
     details: Option<(FocusHandle, Option<FocusHandle>)>,
@@ -78,8 +79,6 @@ impl Examples {
     pub(super) const fn new() -> Self {
         Self {
             preview: Preview::Normal,
-            ruled: true,
-            opacity: 1.,
             tool: "Select",
             choices: Choices {
                 columns: 2,
@@ -112,104 +111,55 @@ impl Examples {
     fn window(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
         let show = |mode| change(cx, move |s| s.preview = mode);
         let large = self.preview == Preview::Large;
-        let (zoom, label, next) = if large {
-            (Icon::Restore, "Restore", Preview::Normal)
+        let (zoom, next) = if large {
+            ("Restore", Preview::Normal)
         } else {
-            (Icon::Maximize, "Maximize", Preview::Large)
+            ("Maximize", Preview::Large)
         };
-        // A native hit area here would give the operating system a handle on the gallery itself.
         let preview = if matches!(self.preview, Preview::Closed | Preview::Minimized) {
             let label = if self.preview == Preview::Closed {
                 "Reopen preview"
             } else {
                 "Restore preview"
             };
-            row().h(px(74.)).justify_center().child(
+            row().h(px(DESK)).justify_center().child(
                 Button::new("reopen", label)
                     .icon(Icon::Restore)
                     .on_click(show(Preview::Normal)),
             )
         } else {
-            let strip = TitleBar::new(theme)
-                .rule(self.ruled)
-                .surface_opacity(self.opacity)
-                .build();
-            #[cfg(any(test, feature = "trace"))]
-            let strip = saseon::testing::ControlTrace::watch(strip, "preview", None, cx);
+            // saseon's frame and title strip, as the gallery's own window draws them, standing for a window: its keys
+            // act on the preview, not on the gallery.
+            let bar = WindowBar::new(show(Preview::Closed))
+                .preview(show(Preview::Minimized), show(next))
+                .maximized(large)
+                .labels("Close", "Minimize", zoom)
+                .child(StatusMark::new(
+                    "preview-status",
+                    Icon::Pulse,
+                    "Preview active",
+                ))
+                .child(static_text("preview-name", "Sample", title("Sample")));
+            let inset = px(if large { 0. } else { DESK_MARGIN });
             div()
                 .relative()
-                .flex()
-                .flex_col()
-                .h(px(74.))
-                .justify_center()
+                .h(px(DESK))
                 .child(hatch(Cut::bottom_right(0.), theme.hair, theme.ground))
                 .child(
-                    strip
-                        .h(px(if large { 74. } else { 48. }))
-                        .px(px(8.))
-                        .justify_between()
-                        .child(
-                            row()
-                                .child(StatusMark::new(
-                                    "preview-status",
-                                    Icon::Pulse,
-                                    "Preview active",
-                                ))
-                                .child(static_text("preview-name", "Sample", title("Sample"))),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .child(
-                                    Button::icon_only("minimize", Icon::Minimize, "Minimize")
-                                        .ghost()
-                                        .on_click(show(Preview::Minimized)),
-                                )
-                                .child(
-                                    Button::icon_only("zoom", zoom, label)
-                                        .ghost()
-                                        .on_click(show(next)),
-                                )
-                                .child(
-                                    Button::icon_only("close", Icon::Close, "Close")
-                                        .ghost()
-                                        .danger_on_hover()
-                                        .on_click(show(Preview::Closed)),
-                                ),
-                        ),
+                    div()
+                        .absolute()
+                        .top(inset)
+                        .left(inset)
+                        .right(inset)
+                        .bottom(inset)
+                        .child(WindowFrame::new().child(bar).child(div().flex_1())),
                 )
         };
-        column()
-            .child(preview)
-            .child(
-                row()
-                    .child(
-                        Button::new("rule", "Bottom rule")
-                            .role(ButtonRole::Toggle)
-                            .pressed(self.ruled)
-                            .on_click(change(cx, |s| s.ruled = !s.ruled)),
-                    )
-                    .child(
-                        Button::new(
-                            "opacity",
-                            if self.opacity < 1. {
-                                "Fill 72%"
-                            } else {
-                                "Fill 100%"
-                            },
-                        )
-                        .role(ButtonRole::Toggle)
-                        .pressed(self.opacity < 1.)
-                        .on_click(change(cx, |s| {
-                            s.opacity = if s.opacity < 1. { 1. } else { PREVIEW_OPACITY }
-                        })),
-                    ),
-            )
-            .child(note(
-                "preview-help",
-                "Window controls affect this preview only.",
-                theme,
-            ))
+        column().child(preview).child(note(
+            "preview-help",
+            "Window controls affect this preview only.",
+            theme,
+        ))
     }
 
     fn tools(&self, theme: Theme, cx: &Context<Gallery>) -> Div {
@@ -432,11 +382,9 @@ mod tests {
                 &[
                     "examples-tab",
                     "library-tab",
-                    "minimize",
-                    "zoom",
-                    "close",
-                    "rule",
-                    "opacity",
+                    "window-bar-minimize",
+                    "window-bar-zoom",
+                    "window-bar-close",
                     "target",
                     "two",
                     "pin",
@@ -456,18 +404,23 @@ mod tests {
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
         insta::assert_snapshot!("examples", structure(window));
-        for id in ["minimize", "close"] {
+        for id in ["window-bar-minimize", "window-bar-close"] {
             click(window, id);
             click(window, "reopen");
         }
         for id in [
-            "zoom", "rule", "opacity", "target", "three", "pin", "check", "details",
+            "window-bar-zoom",
+            "target",
+            "three",
+            "pin",
+            "check",
+            "details",
         ] {
             click(window, id);
         }
         let focus = view.read_with(window, |g, _| {
             let s = &g.examples;
-            assert!(s.preview == Preview::Large && !s.ruled && s.opacity < 1.);
+            assert!(s.preview == Preview::Large);
             assert_eq!(s.tool, "Target");
             assert_eq!(s.choices.columns, 3);
             assert!(s.choices.pinned && !s.choices.checked);
@@ -545,8 +498,6 @@ mod tests {
                             let mut g = gallery();
                             if changed {
                                 g.examples.preview = Preview::Large;
-                                g.examples.opacity = PREVIEW_OPACITY;
-                                g.examples.ruled = false;
                                 g.examples.removed = true;
                                 g.examples.choices.columns = 3;
                                 g.examples.choices.pinned = true;

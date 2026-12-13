@@ -67,6 +67,7 @@ pub struct WindowBar {
     on_close: Callback<ClickEvent>,
     labels: [SharedString; 3],
     maximized: bool,
+    preview: Option<Preview>,
     side: Side,
     title: Vec<AnyElement>,
 }
@@ -83,6 +84,7 @@ impl WindowBar {
             on_close: Box::new(on_close),
             labels: ["Close".into(), "Minimize".into(), zoom.into()],
             maximized: false,
+            preview: None,
             side: Side::OF_THIS_SYSTEM,
             title: Vec::new(),
         }
@@ -109,6 +111,22 @@ impl WindowBar {
         self
     }
 
+    /// Draws the strip in a picture of a window, as a gallery shows one, not for the window it stands in: Minimize and
+    /// the third key call `on_minimize` and `on_zoom`, a press on the strip moves nothing, and on Windows the system
+    /// is not handed the keys. The third key's sign follows [`maximized`](Self::maximized) alone.
+    #[must_use]
+    pub fn preview(
+        mut self,
+        on_minimize: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+        on_zoom: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.preview = Some(Preview {
+            on_minimize: Box::new(on_minimize),
+            on_zoom: Box::new(on_zoom),
+        });
+        self
+    }
+
     #[cfg(test)]
     fn side(mut self, side: Side) -> Self {
         self.side = side;
@@ -127,11 +145,29 @@ impl RenderOnce for WindowBar {
         let theme = *cx.global::<Theme>();
         let [close_label, minimize_label, zoom_label] = self.labels;
         let on_close = self.on_close;
-        let filled = if cfg!(target_os = "macos") {
-            window.is_fullscreen()
-        } else {
-            window.is_maximized()
-        };
+        let previewing = self.preview.is_some();
+        // On macOS the third key does what the system's green button does: the window fills a space of its own, full
+        // screen, and the key brings it back. A double click on the strip still zooms it, as on the system's title bars.
+        let (on_minimize, on_zoom): (Callback<ClickEvent>, Callback<ClickEvent>) =
+            match self.preview {
+                Some(preview) => (preview.on_minimize, preview.on_zoom),
+                None => (
+                    Box::new(|_, window, _| window.minimize_window()),
+                    Box::new(|_, window, _| {
+                        if cfg!(target_os = "macos") {
+                            window.toggle_fullscreen();
+                        } else {
+                            window.zoom_window();
+                        }
+                    }),
+                ),
+            };
+        let filled = !previewing
+            && if cfg!(target_os = "macos") {
+                window.is_fullscreen()
+            } else {
+                window.is_maximized()
+            };
         let zoom_sign = if self.maximized || filled {
             Icon::Restore
         } else {
@@ -162,25 +198,20 @@ impl RenderOnce for WindowBar {
             window,
             cx,
         )
-        .on_click(|_, window, _| window.minimize_window());
-        // On macOS the third key does what the system's green button does: the window fills a space of its own, full
-        // screen, and the key brings it back. A double click on the strip still zooms it, as on the system's title bars.
-        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx).on_click(
-            |_, window, _| {
-                if cfg!(target_os = "macos") {
-                    window.toggle_fullscreen();
-                } else {
-                    window.zoom_window();
-                }
-            },
-        );
+        .on_click(move |event, window, cx| on_minimize(event, window, cx));
+        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx)
+            .on_click(move |event, window, cx| on_zoom(event, window, cx));
         // Windows clicks these itself, as its own buttons: Maximize restores a maximized window and offers the snap
         // layouts.
         #[cfg(windows)]
-        let (minimize, zoom) = (
-            minimize.window_control_area(gpui::WindowControlArea::Min),
-            zoom.window_control_area(gpui::WindowControlArea::Max),
-        );
+        let (minimize, zoom) = if previewing {
+            (minimize, zoom)
+        } else {
+            (
+                minimize.window_control_area(gpui::WindowControlArea::Min),
+                zoom.window_control_area(gpui::WindowControlArea::Max),
+            )
+        };
         let seam = || div().flex_none().w(px(1.)).h_full().bg(theme.ink);
         let bank = div()
             .debug_selector(|| "window-bar-keys".to_owned())
@@ -222,7 +253,11 @@ impl RenderOnce for WindowBar {
             .children(self.title);
         // Windows moves the window from the handle itself, and maximizes or restores it on a double click there.
         #[cfg(windows)]
-        let handle = handle.window_control_area(gpui::WindowControlArea::Drag);
+        let handle = if previewing {
+            handle
+        } else {
+            handle.window_control_area(gpui::WindowControlArea::Drag)
+        };
         let strip = div()
             .debug_selector(|| "window-bar-strip".to_owned())
             .relative()
@@ -266,7 +301,7 @@ impl RenderOnce for WindowBar {
             // pressed twice, it does what the system does on its own title bars: on macOS, what "Double-click a
             // window's title bar" in the system settings says (Fill, Zoom, Minimize or nothing, never full screen);
             // elsewhere, Maximize.
-            .when(!cfg!(windows), |bar| {
+            .when(!cfg!(windows) && !previewing, |bar| {
                 bar.on_mouse_down(gpui::MouseButton::Left, |event, window, _| {
                     if window.is_fullscreen() {
                         return;
@@ -282,6 +317,12 @@ impl RenderOnce for WindowBar {
             })
             .child(strip)
     }
+}
+
+/// What Minimize and the third key do in a picture of a window.
+struct Preview {
+    on_minimize: Callback<ClickEvent>,
+    on_zoom: Callback<ClickEvent>,
 }
 
 /// Where a key stands in the bank, which says which of the bank's cut corners its fill follows.
@@ -556,6 +597,60 @@ mod tests {
                 window.update(|window, _| window.is_fullscreen()),
                 full_screen
             );
+        }
+    }
+
+    /// In a picture of a window the keys call the app, not the window, and a press on the strip moves nothing: the test
+    /// window cannot move or minimise and would say so.
+    #[gpui::test]
+    fn a_preview_calls_the_app_and_leaves_the_window_alone(cx: &mut TestAppContext) {
+        struct Picture {
+            calls: Rc<std::cell::RefCell<Vec<&'static str>>>,
+        }
+
+        impl Render for Picture {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let call = |name| {
+                    let calls = self.calls.clone();
+                    move |_: &ClickEvent, _: &mut Window, _: &mut App| calls.borrow_mut().push(name)
+                };
+                WindowFrame::new()
+                    .child(
+                        WindowBar::new(call("close"))
+                            .preview(call("minimize"), call("zoom"))
+                            .child(static_text("title", "Title", div().child("Title"))),
+                    )
+                    .child(div().flex_1())
+            }
+        }
+
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let calls = Rc::default();
+        let picture_calls = Rc::clone(&calls);
+        let (_, window) = cx.add_window_view(move |_, _| Picture {
+            calls: picture_calls,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.run_until_parked();
+        for selector in ["window-bar-minimize", "window-bar-zoom", "window-bar-close"] {
+            let at = window
+                .debug_bounds(selector)
+                .expect("the key is drawn")
+                .center();
+            window.simulate_click(at, Modifiers::none());
+            window.run_until_parked();
+        }
+        assert_eq!(*calls.borrow(), ["minimize", "zoom", "close"]);
+        assert!(!window.update(|window, _| window.is_fullscreen()));
+        let (x, y) = PAST_THE_TITLE;
+        for click_count in [1, 2] {
+            window.simulate_event(MouseDownEvent {
+                button: MouseButton::Left,
+                position: point(px(x), px(y)),
+                click_count,
+                ..Default::default()
+            });
         }
     }
 

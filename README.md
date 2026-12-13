@@ -45,7 +45,10 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   Give each target a separate id. The example can be undone.
 - `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
-  `.window_control(area)` on real window buttons. The gallery simulates these actions inside its preview.
+  `.window_control(area)` on real window buttons.
+- `WindowBar::new(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a window: the keys
+  call the app instead of acting on the window, and the strip never moves it. **Examples** draws its window preview
+  this way, in `WindowFrame`, as the gallery's own window is drawn.
 
 ### Trace an interaction
 
