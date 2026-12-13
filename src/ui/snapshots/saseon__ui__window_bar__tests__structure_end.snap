@@ -5,7 +5,7 @@ expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::box
 Window
   Label  value=Title
   Button "Minimize"  on_action=Click
-  Button "Zoom"  on_action=Click
+  Button "Full Screen"  on_action=Click
   Button "Close"  on_action=Click
 
 window-bar           1,1 478x40

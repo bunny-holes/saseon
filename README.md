@@ -26,6 +26,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button`, `ButtonRole`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
+| `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners |
 | `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.

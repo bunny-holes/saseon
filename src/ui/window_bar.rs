@@ -47,7 +47,7 @@ const SIGN: f32 = 16.;
 /// Which end of the strip the controls stand at.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Side {
-    /// macOS: Close, Minimize and Zoom from the left, where the system's own buttons stand.
+    /// macOS: Close, Minimize and Full Screen from the left, where the system's own buttons stand.
     Start,
     /// Elsewhere: Minimize, Maximize and Close at the right.
     End,
@@ -75,7 +75,7 @@ impl WindowBar {
     /// A strip whose Close control calls `on_close`: closing a window is the app's to decide (hide it, ask, quit).
     pub fn new(on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         let zoom = if cfg!(target_os = "macos") {
-            "Zoom"
+            "Full Screen"
         } else {
             "Maximize"
         };
@@ -88,8 +88,8 @@ impl WindowBar {
         }
     }
 
-    /// The names the controls are read by, in the app's language: Close, Minimize, then Zoom (Maximize, or Restore
-    /// while the window is maximized).
+    /// The names the controls are read by, in the app's language: Close, Minimize, then Full Screen on macOS, and
+    /// elsewhere Maximize, or Restore while the window is maximized.
     #[must_use]
     pub fn labels(
         mut self,
@@ -101,7 +101,8 @@ impl WindowBar {
         self
     }
 
-    /// Whether the window fills the screen now, so the zoom ring's sign is the one that restores it.
+    /// Shows the sign that restores, as if the window filled the screen. The strip reads the window itself: full
+    /// screen on macOS, maximized elsewhere; this is for a picture of the strip.
     #[must_use]
     pub fn maximized(mut self, maximized: bool) -> Self {
         self.maximized = maximized;
@@ -126,7 +127,12 @@ impl RenderOnce for WindowBar {
         let theme = *cx.global::<Theme>();
         let [close_label, minimize_label, zoom_label] = self.labels;
         let on_close = self.on_close;
-        let zoom_sign = if self.maximized {
+        let filled = if cfg!(target_os = "macos") {
+            window.is_fullscreen()
+        } else {
+            window.is_maximized()
+        };
+        let zoom_sign = if self.maximized || filled {
             Icon::Restore
         } else {
             Icon::Maximize
@@ -157,8 +163,17 @@ impl RenderOnce for WindowBar {
             cx,
         )
         .on_click(|_, window, _| window.minimize_window());
-        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx)
-            .on_click(|_, window, _| window.zoom_window());
+        // On macOS the third key does what the system's green button does: the window fills a space of its own, full
+        // screen, and the key brings it back. A double click on the strip still zooms it, as on the system's title bars.
+        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx).on_click(
+            |_, window, _| {
+                if cfg!(target_os = "macos") {
+                    window.toggle_fullscreen();
+                } else {
+                    window.zoom_window();
+                }
+            },
+        );
         // Windows clicks these itself, as its own buttons: Maximize restores a maximized window and offers the snap
         // layouts.
         #[cfg(windows)]
@@ -515,6 +530,33 @@ mod tests {
     #[gpui::test]
     fn a_double_click_on_the_strip_does_what_the_system_does(cx: &mut TestAppContext) {
         press_past_the_title(cx, 2);
+    }
+
+    /// On macOS the third key fills a space of its own with the window, full screen, as the system's green button does,
+    /// and brings it back; a double click on the strip zooms it instead.
+    #[cfg(target_os = "macos")]
+    #[gpui::test]
+    fn the_third_key_makes_the_window_full_screen_and_back(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Probe {
+            state: State::Start,
+            closed: Rc::default(),
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.run_until_parked();
+        let at = window
+            .debug_bounds("window-bar-zoom")
+            .expect("the third key is drawn")
+            .center();
+        for full_screen in [true, false] {
+            window.simulate_click(at, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(
+                window.update(|window, _| window.is_fullscreen()),
+                full_screen
+            );
+        }
     }
 
     #[test]

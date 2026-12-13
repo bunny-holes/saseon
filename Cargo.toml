@@ -25,6 +25,18 @@ serde_json = { version = "1", optional = true }
 # uses.
 image = { version = "0.25", default-features = false, optional = true }
 
+# For `window`: reaches the system's window behind a GPUI window. The versions GPUI uses.
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+raw-window-handle = "0.6"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+saseon-os = { path = "os", version = "0.4.0" }
+
 [dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
 # What `testing` needs, for the crate's own tests.
@@ -68,7 +80,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00
 
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev.
 [workspace]
-members = ["gallery"]
+members = ["gallery", "os"]
 
 [workspace.lints.rust]
 unreachable_pub = "warn"

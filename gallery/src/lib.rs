@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(not(any(target_os = "ios", target_family = "wasm")))]
+mod frame;
 mod gallery;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
@@ -46,7 +48,7 @@ pub fn run(app: Application) {
         })
         .detach();
 
-        cx.open_window(window_options(cx), |window, cx| {
+        let build = |window: &mut gpui::Window, cx: &mut App| {
             let main = window.window_handle().window_id();
             cx.on_window_closed(move |cx, id| {
                 if id == main {
@@ -60,8 +62,17 @@ pub fn run(app: Application) {
             #[cfg(target_os = "ios")]
             follow_status_bar(cx);
             cx.new(|_| Gallery::new())
+        };
+        // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
+        #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
+        saseon::window::open(cx, window_options(cx), move |window, cx| {
+            let gallery = build(window, cx);
+            cx.new(|_| frame::Framed::new(gallery))
         })
         .detach_and_log_err(cx);
+        #[cfg(any(target_os = "ios", target_family = "wasm"))]
+        cx.open_window(window_options(cx), build)
+            .detach_and_log_err(cx);
         cx.activate(true);
     });
 }
@@ -84,9 +95,7 @@ fn window_options(cx: &App) -> WindowOptions {
         )),
         titlebar: Some(TitlebarOptions {
             title: Some("saseon".into()),
-            appears_transparent: cfg!(target_os = "macos"),
-            traffic_light_position: cfg!(target_os = "macos")
-                .then(|| gpui::point(px(18.), px(28.))),
+            ..TitlebarOptions::default()
         }),
         ..WindowOptions::default()
     }

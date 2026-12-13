@@ -31,21 +31,35 @@ says so here with how to move.
 
 ### Added
 
+- `window::open` opens a window with no system frame, for `WindowFrame` and `WindowBar` to draw saseon's in its
+  place, with the options and the build an app gives `App::open_window`. It keeps the title, the bounds, whether the
+  window is shown and focused, and whether it resizes and minimises. On macOS, where GPUI gives every window the titled
+  frame with the rounded corners and the lights, the frame comes off once the window is open, before it is shown, with
+  its content's size and place kept, its shadow, and full screen for a window that resizes; then it is zoomed or made
+  full screen as asked. Windows 11 is asked to leave the corners square. An app that took the frame off itself can drop
+  that code. saseon still forbids `unsafe`; the one call Rust cannot make safe, Windows' corner preference, is in the new
+  `saseon-os` crate of the workspace.
+- The gallery opens its desktop window with `window::open` and draws saseon's frame: the title strip with the keys, the
+  cut corners, and a strip at the foot that holds the bottom left cut. The system's lights and the room the header kept
+  for them are gone.
 - `ui::window_frame::WindowFrame` draws the edge of a window that has no system frame: the draft's window plate, cut
   by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
   stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
   moved here so every app draws the same one.
 - `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
-  pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Zoom where
+  pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Full Screen (Maximize off macOS) where
   the system puts its own (at the left on macOS, at the right elsewhere), and the handle that moves the window, with the
   app's title on it: off Windows the whole strip but the controls, its ends too. The controls are saseon's own, not the
   system's lights: three keys in one plate cut as the window is, a seam between each two, every sign drawn in ink at all
   times. The key under the pointer lights in ink, the key held down takes the accent, and its name shows under it. A
   press on a key never moves the window. A double click on the handle does what the system does on its own title bars,
   never full screen: on macOS what "Double-click a window's title bar" in the system settings says (Fill, Zoom, Minimize
-  or nothing), on Windows Maximize or Restore, elsewhere Maximize. Close calls the app; Minimize and Zoom act on the
-  window, and on Windows the system clicks them, so Maximize restores a maximized window and offers the snap layouts.
-  `labels` names the controls in the app's language and `maximized` shows the sign that restores. It is Burrow's title
+  or nothing), on Windows Maximize or Restore, elsewhere Maximize. Close calls the app; Minimize and the third key act
+  on the window. On macOS the third key does what the system's green button does: the window fills a space of its own,
+  full screen, and the key brings it back. On Windows the system clicks Minimize and Maximize, so Maximize restores a
+  maximized window and offers the snap layouts. The third key shows the sign that restores while the window is full
+  screen (macOS) or maximized, read from the window. `labels` names the controls in the app's language, and
+  `maximized` shows the sign that restores in a picture of the strip. It is Burrow's title
   bar, moved here so every app draws the same one, with the hover it lacked.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint

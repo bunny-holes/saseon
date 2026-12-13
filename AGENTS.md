@@ -18,7 +18,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
-  only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`.
+  only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`. A call to the system that Rust cannot make safe
+  goes in `os/` (`saseon-os`, a crate of the workspace) with its reason, and nowhere else.
 - No code for a later need: a part comes here when an app uses it.
 - MIT OR Apache-2.0; fonts OFL-1.1. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
@@ -28,6 +29,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   made in both, and a test there fails when they differ. A change here changes the draft, so it is in the draft's last
   comparison too.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
+  On a desktop it opens its window with `window::open` and draws saseon's frame, as an app does.
   Its pictures on the homepage are retaken at a release, with the scripts `scripts/shots.sh` lists.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of

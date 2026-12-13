@@ -1,0 +1,15 @@
+[package]
+name = "saseon-os"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.100"
+description = "The calls saseon's window makes to the system that Rust cannot make safe."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+
+[target.'cfg(windows)'.dependencies]
+# The version GPUI's Windows platform brings in.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+
+[lints]
+workspace = true

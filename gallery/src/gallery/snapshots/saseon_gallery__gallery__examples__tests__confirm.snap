@@ -44,8 +44,8 @@ Window
   Button "System"  on_action=Click,Focus
   Label  value="Compare hover, focus and selection in both looks."
 
-examples-tab  548,17 102x36
-library-tab   656,17 93x36
+examples-tab  514,17 102x36
+library-tab   622,17 93x36
 minimize      334,161 36x36
 zoom          370,161 36x36
 close         406,161 36x36

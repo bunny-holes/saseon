@@ -79,11 +79,6 @@ impl Render for Gallery {
         crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
         let safe = window.insets().safe_area;
-        let left_inset = if self.platform == "MACOS" && !window.is_fullscreen() {
-            96.
-        } else {
-            PADDING
-        };
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -97,7 +92,7 @@ impl Render for Gallery {
                 header(theme, self, cx)
                     .pt(px(14.) + safe.top)
                     .pb(px(14.))
-                    .pl(px(left_inset) + safe.left)
+                    .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
             .child(
