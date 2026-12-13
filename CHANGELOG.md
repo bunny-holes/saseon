@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Fixed
 
+- `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
+  the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The
+  icon now takes the colour the label has at rest, under the pointer and while pressed.
+
 - Entering or leaving empty title strip space now updates the whole background, including when the pointer starts
   over the strip or leaves through the top window edge. The previous fill could persist until a child control
   requested a redraw. (#25)

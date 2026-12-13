@@ -266,6 +266,23 @@ impl RenderOnce for Button {
             .filter(|_| armed)
             .unwrap_or(&self.label)
             .clone();
+        // GPUI draws an icon only in the colour set on the icon itself, so the icon takes the colour the label has in each
+        // state: at rest, under the pointer and while pressed.
+        let group = SharedString::from(format!("button-{id}"));
+        let icon_color = if armed {
+            theme.onplate
+        } else if matches!(kind, Kind::Primary) {
+            theme.onaccent
+        } else {
+            theme.ink
+        };
+        let icon_hover = if close || armed || matches!(kind, Kind::Primary) {
+            theme.onplate
+        } else {
+            icon_color
+        };
+        let icon_group = group.clone();
+        let icon_id = ElementId::Name(format!("{id}-icon").into());
         let selector = id.clone();
         let button = div()
             .id(id.clone())
@@ -309,7 +326,19 @@ impl RenderOnce for Button {
             .text_color(theme.ink)
             .when_some(
                 if armed { Some(Icon::Warn) } else { self.icon },
-                |row, icon| row.child(svg().size(px(16.)).path(icon.path())),
+                |row, icon| {
+                    row.child(
+                        svg()
+                            .path(icon.path())
+                            .id(icon_id)
+                            .size(px(16.))
+                            .text_color(icon_color)
+                            .group_hover(icon_group.clone(), move |style| {
+                                style.text_color(icon_hover)
+                            })
+                            .group_active(icon_group, move |style| style.text_color(theme.onplate)),
+                    )
+                },
             )
             .when(self.display == Label::Visible || armed, |b| b.child(label));
         let button = match kind {
@@ -339,6 +368,7 @@ impl RenderOnce for Button {
             button
         };
         button
+            .group(group)
             .track_focus(&focus)
             .when_some(self.area, gpui::InteractiveElement::window_control_area)
             .when(armed, |b| {

@@ -44,7 +44,13 @@ impl RenderOnce for StatusMark {
             .size(px(20.))
             .flex_none()
             .text_color(cx.global::<Theme>().muted)
-            .child(svg().size_full().path(self.icon.path()));
+            // GPUI draws an icon only in the colour set on the icon itself.
+            .child(
+                svg()
+                    .size_full()
+                    .path(self.icon.path())
+                    .text_color(cx.global::<Theme>().muted),
+            );
         #[cfg(feature = "test-support")]
         let host = crate::testing::ControlTrace::watch(host, self.id.to_string(), None, cx);
         tip::with_tip(host, self.id, self.name, false, window, cx)
