@@ -26,10 +26,12 @@ use crate::gallery::Gallery;
 /// The window on a desktop: two columns of cards.
 const WINDOW: (f32, f32) = (960., 870.);
 
-/// Opens the gallery's window in `app` and runs it; closing the window quits.
+/// Opens the gallery's window in `app` and runs it; closing the window quits, and so does Command-Q on macOS.
 pub fn run(app: Application) {
     app.with_assets(Assets).run(|cx| {
         assets::load_fonts(cx);
+        // Command-Q and the Quit item quit at once, Event trace included. Nothing off macOS.
+        saseon::app::install_quit(cx, "saseon", |cx| cx.quit());
         cx.intercept_keystrokes(|event, window, cx| {
             let key = &event.keystroke;
             if key.key == "tab"
