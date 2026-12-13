@@ -16,6 +16,7 @@ use unicode_segmentation::UnicodeSegmentation as _;
 use super::button::{Button, ButtonSize};
 use crate::assets::Icon;
 use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::keys::{self, text};
 use crate::theme::{SANS, Theme};
 
 /// What a [`TextField`] tells the View that holds it. Subscribe with `cx.subscribe`.
@@ -25,19 +26,26 @@ pub enum FieldEvent {
     Changed,
     /// Enter, or the return key of a software keyboard, which then goes down.
     Submitted,
-    /// Escape or the clear button emptied the field.
+    /// Escape or the clear button emptied a field that has one.
     Cleared,
 }
 
 /// One line a person types into, 36px (or 28px) high, with a hair line round it that turns ink while it has the focus.
-/// It keeps its own text, caret and selection, takes input methods (Korean, Japanese, Chinese and the like) with the
-/// text being composed underlined, and handles the keys a line of text answers: the arrows and Home and End with or
-/// without Shift, Backspace and Delete, select all, copy, cut and paste with the platform's command key. Enter submits;
-/// Escape clears a field that has text and lets other keys through to the View. It is an entity: make it once with
+/// It keeps its own text, caret, selection and undo, and takes input methods (Korean, Japanese, Chinese and the like)
+/// with the text being composed underlined. It is an entity: make it once with
 /// `cx.new(|cx| TextField::new("id", cx).placeholder(..))` and render the entity.
+///
+/// It sets [`keys::TEXT_FIELD`] and takes the keys [`crate::app::install`] binds there: [`keys::text`], by character,
+/// word, line and the whole text, with Shift to select, and the deletions. It takes the Edit menu's [`keys::Undo`],
+/// [`keys::Redo`], [`keys::Cut`], [`keys::Copy`], [`keys::Paste`] and [`keys::SelectAll`] while there is something for
+/// them to do, so the menu greys out the rest, as `AppKit` does. Return submits; inside a [`keys::DIALOG`] it is the
+/// dialog's [`keys::Confirm`] instead, as in an `AppKit` alert. Escape ([`keys::Cancel`]) empties a field with a clear
+/// button, as a search field does, and goes on to the View otherwise.
 pub struct TextField {
     id: ElementId,
     focus: FocusHandle,
+    /// The clear button's focus, out of the tab order: Escape does what it does, as in a Mac search field.
+    clear_focus: FocusHandle,
     text: String,
     anchor: usize,
     cursor: usize,
@@ -51,6 +59,38 @@ pub struct TextField {
     masked: bool,
     size: ButtonSize,
     action: TextInputAction,
+    /// What Undo puts back, the last on top.
+    undo: Vec<Kept>,
+    /// What Redo puts back, the last on top.
+    redo: Vec<Kept>,
+    /// Whether the last edit was typed, so the next typed character joins it in one undo.
+    typing: bool,
+}
+
+/// A text and its selection, as Undo and Redo put them back.
+#[derive(Clone, Debug)]
+struct Kept {
+    text: String,
+    anchor: usize,
+    cursor: usize,
+}
+
+/// How far a key moves the caret or deletes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Unit {
+    /// A character as a person sees one: a grapheme.
+    Character,
+    /// To the start or the end of a word. A masked field has no words, so it goes to the end of the line.
+    Word,
+    /// To the start or the end of the line, which is the whole text.
+    Line,
+}
+
+/// Whether an edit was typed, which joins a run of typing in one undo, or anything else.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Edit {
+    Typed,
+    Other,
 }
 
 impl EventEmitter<FieldEvent> for TextField {}
@@ -61,6 +101,7 @@ impl TextField {
         Self {
             id: id.into(),
             focus: cx.focus_handle().tab_stop(true),
+            clear_focus: cx.focus_handle().tab_stop(false),
             text: String::new(),
             anchor: 0,
             cursor: 0,
@@ -74,6 +115,9 @@ impl TextField {
             masked: false,
             size: ButtonSize::Regular,
             action: TextInputAction::Done,
+            undo: Vec::new(),
+            redo: Vec::new(),
+            typing: false,
         }
     }
 
@@ -93,7 +137,8 @@ impl TextField {
         self
     }
 
-    /// Show a clear button named `name` at the end while the field has text.
+    /// Show a clear button named `name` at the end while the field has text. It is out of the tab order, as a Mac
+    /// search field's is: Escape empties the field from the keyboard.
     #[must_use]
     pub fn clearable(mut self, name: impl Into<SharedString>) -> Self {
         self.clear = Some(name.into());
@@ -150,12 +195,16 @@ impl TextField {
         cx.notify();
     }
 
-    /// Replace the text, with the caret at its end. It sends no event: the View that sets it knows.
+    /// Replace the text, with the caret at its end, and forget what Undo would put back. It sends no event: the View
+    /// that sets it knows.
     pub fn set_text(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.text = text.into().replace(['\r', '\n'], " ");
         self.anchor = self.text.len();
         self.cursor = self.text.len();
         self.marked = None;
+        self.undo.clear();
+        self.redo.clear();
+        self.typing = false;
         cx.notify();
     }
 
@@ -164,9 +213,9 @@ impl TextField {
         &self.text
     }
 
-    /// Empty the field and say so with [`FieldEvent::Cleared`].
+    /// Empty the field, which Undo can put back, and say so with [`FieldEvent::Cleared`].
     pub fn clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.replace(0..self.text.len(), "", window, cx);
+        self.replace(0..self.text.len(), "", Edit::Other, window, cx);
         cx.emit(FieldEvent::Cleared);
     }
 
@@ -216,22 +265,54 @@ impl TextField {
         if !extend {
             self.anchor = cursor;
         }
+        // A move ends a run of typing: what is typed next is undone apart.
+        self.typing = false;
         window.notify_text_selection_changed(&self.focus);
         cx.notify();
+    }
+
+    /// The text and selection as they are, for Undo or Redo to put back.
+    fn kept(&self) -> Kept {
+        Kept {
+            text: self.text.clone(),
+            anchor: self.anchor,
+            cursor: self.cursor,
+        }
     }
 
     fn replace(
         &mut self,
         range: Range<usize>,
         text: &str,
+        edit: Edit,
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        // Undo takes back a run of typing at once, and what an input method composes with the edit that began it.
+        let run =
+            edit == Edit::Typed && self.typing && range.is_empty() && range.start == self.cursor;
+        if !run && self.marked.is_none() {
+            self.undo.push(self.kept());
+        }
+        self.redo.clear();
+        self.typing = edit == Edit::Typed;
         let cursor = range.start + text.len();
         self.text.replace_range(range, text);
         self.marked = None;
         self.cursor = cursor;
         self.anchor = cursor;
+        window.notify_text_input_changed(&self.focus);
+        cx.emit(FieldEvent::Changed);
+        cx.notify();
+    }
+
+    /// Puts `kept` back, as Undo and Redo do.
+    fn restore(&mut self, kept: Kept, window: &Window, cx: &mut Context<Self>) {
+        self.text = kept.text;
+        self.anchor = kept.anchor;
+        self.cursor = kept.cursor;
+        self.marked = None;
+        self.typing = false;
         window.notify_text_input_changed(&self.focus);
         cx.emit(FieldEvent::Changed);
         cx.notify();
@@ -250,6 +331,126 @@ impl TextField {
             .grapheme_indices(true)
             .find_map(|(index, _)| (index > self.cursor).then_some(index))
             .unwrap_or(self.text.len())
+    }
+
+    /// The words of the text, each as the range of its bytes: what Option-← and Option-→ stop at.
+    fn words(&self) -> impl Iterator<Item = Range<usize>> + '_ {
+        self.text
+            .split_word_bound_indices()
+            .filter(|(_, word)| word.chars().any(char::is_alphanumeric))
+            .map(|(at, word)| at..at + word.len())
+    }
+
+    /// Where `unit` takes the caret from where it is, back or `forward`. Without `extend`, the character keys first
+    /// collapse a selection to its edge, as a Mac text field does.
+    fn reach(&self, unit: Unit, forward: bool, extend: bool) -> usize {
+        let selection = self.selection();
+        if unit == Unit::Character && !extend && !selection.is_empty() {
+            return if forward {
+                selection.end
+            } else {
+                selection.start
+            };
+        }
+        match (unit, forward) {
+            (Unit::Character, false) => self.previous(),
+            (Unit::Character, true) => self.next(),
+            (Unit::Word, false) if !self.masked => self
+                .words()
+                .map(|word| word.start)
+                .filter(|&start| start < self.cursor)
+                .last()
+                .unwrap_or(0),
+            (Unit::Word, true) if !self.masked => self
+                .words()
+                .map(|word| word.end)
+                .find(|&end| end > self.cursor)
+                .unwrap_or(self.text.len()),
+            (_, false) => 0,
+            (_, true) => self.text.len(),
+        }
+    }
+
+    /// Moves the caret by `unit`, selecting with `extend`.
+    fn go(
+        &mut self,
+        unit: Unit,
+        forward: bool,
+        extend: bool,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.marked.is_none() {
+            let to = self.reach(unit, forward, extend);
+            self.set_cursor(to, extend, window, cx);
+        }
+    }
+
+    /// Deletes the selection, or `unit` back or `forward` from the caret.
+    fn delete(&mut self, unit: Unit, forward: bool, window: &Window, cx: &mut Context<Self>) {
+        if self.marked.is_some() {
+            return;
+        }
+        let selection = self.selection();
+        let range = if selection.is_empty() {
+            let to = self.reach(unit, forward, true);
+            self.cursor.min(to)..self.cursor.max(to)
+        } else {
+            selection
+        };
+        if !range.is_empty() {
+            self.replace(range, "", Edit::Other, window, cx);
+        }
+    }
+
+    /// The text chosen, for the clipboard: none in a masked field.
+    fn chosen(&self) -> Option<String> {
+        let selection = self.selection();
+        (!selection.is_empty() && !self.masked).then(|| self.text[selection].to_owned())
+    }
+
+    fn undo(&mut self, _: &keys::Undo, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(kept) = self.undo.pop() {
+            self.redo.push(self.kept());
+            self.restore(kept, window, cx);
+        }
+    }
+
+    fn redo(&mut self, _: &keys::Redo, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(kept) = self.redo.pop() {
+            self.undo.push(self.kept());
+            self.restore(kept, window, cx);
+        }
+    }
+
+    fn copy(&mut self, _: &keys::Copy, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(chosen) = self.chosen() {
+            cx.write_to_clipboard(ClipboardItem::new_string(chosen));
+        }
+    }
+
+    fn cut(&mut self, _: &keys::Cut, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(chosen) = self.chosen() {
+            cx.write_to_clipboard(ClipboardItem::new_string(chosen));
+            self.replace(self.selection(), "", Edit::Other, window, cx);
+        }
+    }
+
+    fn paste(&mut self, _: &keys::Paste, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
+            self.replace(
+                self.selection(),
+                &text.replace(['\r', '\n'], " "),
+                Edit::Other,
+                window,
+                cx,
+            );
+        }
+    }
+
+    fn select_all(&mut self, _: &keys::SelectAll, window: &mut Window, cx: &mut Context<Self>) {
+        self.anchor = 0;
+        self.set_cursor(self.text.len(), true, window, cx);
     }
 
     fn range_from_utf16(&self, range: Range<usize>) -> Range<usize> {
@@ -290,79 +491,12 @@ impl TextField {
         cx.emit(FieldEvent::Submitted);
     }
 
+    /// Return, which no binding takes outside a dialog: it submits.
     fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.marked.is_some() {
-            return;
-        }
-        let key = event.keystroke.key.as_str();
-        let modifiers = event.keystroke.modifiers;
-        let command = if cfg!(target_os = "macos") {
-            modifiers.platform
-        } else {
-            modifiers.control
-        };
-        let selection = self.selection();
-        if command {
-            match key {
-                "a" => {
-                    self.anchor = 0;
-                    self.set_cursor(self.text.len(), true, window, cx);
-                }
-                "c" | "x" => {
-                    // A masked field gives nothing to the clipboard.
-                    if !selection.is_empty() && !self.masked {
-                        cx.write_to_clipboard(ClipboardItem::new_string(
-                            self.text[selection.clone()].to_owned(),
-                        ));
-                        if key == "x" {
-                            self.replace(selection, "", window, cx);
-                        }
-                    }
-                }
-                "v" => {
-                    if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
-                        self.replace(selection, &text.replace(['\r', '\n'], " "), window, cx);
-                    }
-                }
-                "left" | "right" if cfg!(target_os = "macos") => {
-                    let cursor = if key == "left" { 0 } else { self.text.len() };
-                    self.set_cursor(cursor, modifiers.shift, window, cx);
-                }
-                _ => return,
-            }
+        if self.marked.is_none() && event.keystroke.key == "enter" {
             cx.stop_propagation();
-            return;
+            Self::submit(window, cx);
         }
-        match key {
-            "enter" => Self::submit(window, cx),
-            "escape" if !self.text.is_empty() => self.clear(window, cx),
-            "left" | "right" | "home" | "end" => {
-                let extend = modifiers.shift;
-                let cursor = match key {
-                    "home" => 0,
-                    "end" => self.text.len(),
-                    "left" if !extend && !selection.is_empty() => selection.start,
-                    "right" if !extend && !selection.is_empty() => selection.end,
-                    "left" => self.previous(),
-                    _ => self.next(),
-                };
-                self.set_cursor(cursor, extend, window, cx);
-            }
-            "backspace" | "delete" => {
-                let range = if !selection.is_empty() {
-                    selection
-                } else if key == "backspace" {
-                    self.previous()..self.cursor
-                } else {
-                    self.cursor..self.next()
-                };
-                if !range.is_empty() {
-                    self.replace(range, "", window, cx);
-                }
-            }
-            _ => return,
-        }
-        cx.stop_propagation();
     }
 }
 
@@ -436,7 +570,13 @@ impl EntityInputHandler for TextField {
             .map(|range| self.range_from_utf16(range))
             .or_else(|| self.marked.clone())
             .unwrap_or_else(|| self.selection());
-        self.replace(range, &text.replace(['\r', '\n'], " "), window, cx);
+        self.replace(
+            range,
+            &text.replace(['\r', '\n'], " "),
+            Edit::Typed,
+            window,
+            cx,
+        );
     }
 
     fn text_input_configuration(
@@ -463,7 +603,7 @@ impl EntityInputHandler for TextField {
             .or_else(|| self.marked.clone())
             .unwrap_or_else(|| self.selection());
         let start = range.start;
-        self.replace(range, text, window, cx);
+        self.replace(range, text, Edit::Typed, window, cx);
         self.marked = (!text.is_empty()).then_some(start..self.cursor);
         if let Some(selection) = selection {
             let offset = self.text[..start].encode_utf16().count();
@@ -532,6 +672,7 @@ impl Render for TextField {
                     .child(
                         Button::icon_only(id, Icon::Close, name)
                             .ghost()
+                            .track_focus(&self.clear_focus)
                             .size(if small {
                                 ButtonSize::Tiny
                             } else {
@@ -576,6 +717,90 @@ impl Render for TextField {
             .cursor(CursorStyle::IBeam)
             .when(keyboard, |field| {
                 field.child(focus_ring(Cut::default(), theme.ink))
+            })
+            .key_context(keys::TEXT_FIELD)
+            .on_action(
+                cx.listener(|f, _: &text::Left, w, cx| f.go(Unit::Character, false, false, w, cx)),
+            )
+            .on_action(
+                cx.listener(|f, _: &text::Right, w, cx| f.go(Unit::Character, true, false, w, cx)),
+            )
+            .on_action(cx.listener(|f, _: &text::SelectLeft, w, cx| {
+                f.go(Unit::Character, false, true, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::SelectRight, w, cx| {
+                f.go(Unit::Character, true, true, w, cx);
+            }))
+            .on_action(
+                cx.listener(|f, _: &text::WordLeft, w, cx| f.go(Unit::Word, false, false, w, cx)),
+            )
+            .on_action(
+                cx.listener(|f, _: &text::WordRight, w, cx| f.go(Unit::Word, true, false, w, cx)),
+            )
+            .on_action(cx.listener(|f, _: &text::SelectWordLeft, w, cx| {
+                f.go(Unit::Word, false, true, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::SelectWordRight, w, cx| {
+                f.go(Unit::Word, true, true, w, cx);
+            }))
+            .on_action(
+                cx.listener(|f, _: &text::LineStart, w, cx| f.go(Unit::Line, false, false, w, cx)),
+            )
+            .on_action(
+                cx.listener(|f, _: &text::LineEnd, w, cx| f.go(Unit::Line, true, false, w, cx)),
+            )
+            .on_action(cx.listener(|f, _: &text::SelectToLineStart, w, cx| {
+                f.go(Unit::Line, false, true, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::SelectToLineEnd, w, cx| {
+                f.go(Unit::Line, true, true, w, cx);
+            }))
+            .on_action(
+                cx.listener(|f, _: &text::Start, w, cx| f.go(Unit::Line, false, false, w, cx)),
+            )
+            .on_action(cx.listener(|f, _: &text::End, w, cx| f.go(Unit::Line, true, false, w, cx)))
+            .on_action(cx.listener(|f, _: &text::SelectToStart, w, cx| {
+                f.go(Unit::Line, false, true, w, cx);
+            }))
+            .on_action(
+                cx.listener(|f, _: &text::SelectToEnd, w, cx| f.go(Unit::Line, true, true, w, cx)),
+            )
+            .on_action(cx.listener(|f, _: &text::DeleteBackward, w, cx| {
+                f.delete(Unit::Character, false, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::DeleteForward, w, cx| {
+                f.delete(Unit::Character, true, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::DeleteWordBackward, w, cx| {
+                f.delete(Unit::Word, false, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::DeleteWordForward, w, cx| {
+                f.delete(Unit::Word, true, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::DeleteToLineStart, w, cx| {
+                f.delete(Unit::Line, false, w, cx);
+            }))
+            .on_action(cx.listener(|f, _: &text::DeleteToLineEnd, w, cx| {
+                f.delete(Unit::Line, true, w, cx);
+            }))
+            // The Edit menu greys out what has nothing to do.
+            .when(!self.undo.is_empty(), |field| {
+                field.on_action(cx.listener(Self::undo))
+            })
+            .when(!self.redo.is_empty(), |field| {
+                field.on_action(cx.listener(Self::redo))
+            })
+            .when(self.chosen().is_some(), |field| {
+                field
+                    .on_action(cx.listener(Self::cut))
+                    .on_action(cx.listener(Self::copy))
+            })
+            .on_action(cx.listener(Self::paste))
+            .on_action(cx.listener(Self::select_all))
+            .when(self.clear.is_some() && !self.text.is_empty(), |field| {
+                field.on_action(cx.listener(|field, _: &keys::Cancel, window, cx| {
+                    field.clear(window, cx);
+                }))
             })
             .on_key_down(cx.listener(Self::key_down))
             .on_mouse_down(
@@ -782,7 +1007,10 @@ mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
-    use gpui::{AppContext as _, Modifiers, TestAppContext, VisualTestContext};
+    use gpui::{
+        AppContext as _, Modifiers, OperatingSystem, PlatformInfo, PlatformTarget, TestAppContext,
+        VisualTestContext,
+    };
 
     use super::*;
     use crate::assets::Assets;
@@ -843,6 +1071,23 @@ mod tests {
 
     const BOXES: [&str; 5] = ["search", "search-clear", "token", "port", "focus-ring"];
 
+    /// A window with the probe in it, on a Mac with saseon's keys, the window active as the one the keys go to.
+    fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+        cx.set_platform_info(PlatformInfo {
+            os: OperatingSystem::Mac,
+            target: PlatformTarget::Native,
+        });
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        (probe, window)
+    }
+
     fn structure(window: &mut VisualTestContext) -> String {
         format!(
             "{}\n{}",
@@ -853,15 +1098,12 @@ mod tests {
 
     #[gpui::test]
     fn typing_moving_and_clearing_with_the_keyboard(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
-        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
-        let mut window: VisualTestContext = window.clone();
-        window.run_until_parked();
+        let (probe, mut window) = opened(cx);
         insta::assert_snapshot!("structure_empty", structure(&mut window));
         let (search, events) =
             probe.read_with(&window, |p, _| (p.search.clone(), p.events.clone()));
         // Tab takes the focus to the first field; typing fills it.
-        window.update(Window::focus_next);
+        window.simulate_keystrokes("tab");
         window.simulate_input("line lnaguage");
         assert_eq!(
             search.read_with(&window, |f, _| f.text().to_owned()),
@@ -875,17 +1117,17 @@ mod tests {
             search.read_with(&window, |f, _| f.text().to_owned()),
             "line language"
         );
-        window.simulate_keystrokes("backspace home delete");
+        window.simulate_keystrokes("backspace cmd-left delete");
         assert_eq!(
             search.read_with(&window, |f, _| f.text().to_owned()),
             "ine lanuage"
         );
         window.simulate_keystrokes("enter");
         assert_eq!(events.borrow().last(), Some(&FieldEvent::Submitted));
-        window.simulate_keystrokes("shift-end");
+        window.simulate_keystrokes("cmd-shift-right");
         window.run_until_parked();
         insta::assert_snapshot!("structure_typed", structure(&mut window));
-        // Escape empties a field with text and says so.
+        // Escape empties a field with a clear button and says so.
         window.simulate_keystrokes("escape");
         assert_eq!(search.read_with(&window, |f, _| f.text().to_owned()), "");
         assert_eq!(events.borrow().last(), Some(&FieldEvent::Cleared));
@@ -899,18 +1141,93 @@ mod tests {
         assert_eq!(search.read_with(&window, |f, _| f.text().to_owned()), "");
         assert_eq!(events.borrow().last(), Some(&FieldEvent::Cleared));
         // The masked field shows stars, to assistive technology as well.
-        window.update(Window::focus_next);
+        window.simulate_keystrokes("tab");
         window.simulate_input("s3cr3t");
         window.run_until_parked();
         insta::assert_snapshot!("structure_masked", structure(&mut window));
     }
 
+    /// The keys of a Mac text field by word and line, the deletions, Undo and Redo, the clipboard, and the Edit menu,
+    /// whose items are there only while they have something to do.
+    #[gpui::test]
+    fn words_lines_undo_and_the_edit_menu(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let (search, token, port) = probe.read_with(&window, |p, _| {
+            (p.search.clone(), p.token.clone(), p.port.clone())
+        });
+        let text = |window: &mut VisualTestContext, field: &Entity<TextField>| {
+            field.read_with(window, |f, _| f.text().to_owned())
+        };
+        let offers = |window: &mut VisualTestContext| {
+            window.update(|window, cx| {
+                [
+                    ("undo", window.is_action_available(&keys::Undo, cx)),
+                    ("redo", window.is_action_available(&keys::Redo, cx)),
+                    ("cut", window.is_action_available(&keys::Cut, cx)),
+                    ("copy", window.is_action_available(&keys::Copy, cx)),
+                    ("paste", window.is_action_available(&keys::Paste, cx)),
+                    (
+                        "select all",
+                        window.is_action_available(&keys::SelectAll, cx),
+                    ),
+                ]
+                .iter()
+                .filter(|(_, on)| *on)
+                .map(|(name, _)| *name)
+                .collect::<Vec<_>>()
+            })
+        };
+        window.simulate_keystrokes("tab");
+        assert_eq!(offers(&mut window), ["paste", "select all"]);
+        // A run of typing is one undo.
+        window.simulate_input("one two three");
+        assert_eq!(offers(&mut window), ["undo", "paste", "select all"]);
+        // ⌥← stops at the start of each word; ⌥⇧→ chooses to the end of one.
+        window.simulate_keystrokes("alt-left alt-left alt-shift-right");
+        assert_eq!(
+            offers(&mut window),
+            ["undo", "cut", "copy", "paste", "select all"]
+        );
+        window.simulate_keystrokes("cmd-x");
+        assert_eq!(text(&mut window, &search), "one  three");
+        // ⌘→ goes to the end of the line, where the cut word goes back in.
+        window.simulate_keystrokes("cmd-right space cmd-v");
+        assert_eq!(text(&mut window, &search), "one  three two");
+        // ⌥⌫ deletes the word before the caret, ⌃K the rest of the line from it.
+        window.simulate_keystrokes("alt-backspace");
+        assert_eq!(text(&mut window, &search), "one  three ");
+        window.simulate_keystrokes("cmd-left alt-right ctrl-k");
+        assert_eq!(text(&mut window, &search), "one");
+        // Undo goes back one edit at a time, Redo forward again.
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(text(&mut window, &search), "one  three ");
+        window.simulate_keystrokes("cmd-z cmd-z cmd-z");
+        assert_eq!(text(&mut window, &search), "one  three");
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(text(&mut window, &search), "one  three ");
+        // Undo puts back the selection too: the cut word is chosen again.
+        window.simulate_keystrokes("cmd-z cmd-z");
+        assert_eq!(text(&mut window, &search), "one two three");
+        assert_eq!(
+            offers(&mut window),
+            ["undo", "redo", "cut", "copy", "paste", "select all"]
+        );
+        // ⌘A then ⌘C copies everything; a masked field gives nothing to the clipboard and takes neither Cut nor Copy.
+        window.simulate_keystrokes("cmd-a cmd-c tab");
+        window.simulate_input("secret");
+        window.simulate_keystrokes("cmd-a");
+        assert_eq!(offers(&mut window), ["undo", "paste", "select all"]);
+        window.simulate_keystrokes("cmd-c tab cmd-v");
+        assert_eq!(text(&mut window, &token), "secret");
+        assert_eq!(text(&mut window, &port), "one two three");
+        // Escape in a field without a clear button leaves the text and goes on.
+        window.simulate_keystrokes("escape");
+        assert_eq!(text(&mut window, &port), "one two three");
+    }
+
     #[gpui::test]
     fn an_input_method_composes_then_commits(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
-        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
-        let mut window: VisualTestContext = window.clone();
-        window.run_until_parked();
+        let (probe, mut window) = opened(cx);
         let search = probe.read_with(&window, |p, _| p.search.clone());
         window.update(Window::focus_next);
         search.update_in(&mut window, |field, window, cx| {
@@ -931,9 +1248,10 @@ mod tests {
     fn the_fields_in_both_looks() {
         for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
             let mut scene = SceneTest::new(Assets);
-            scene
-                .app()
-                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            scene.app().update(|cx| {
+                cx.set_global(Theme::new(&Scheme::SASEON, look));
+                crate::app::install(cx, crate::app::Commands::new("saseon"));
+            });
             let frame = scene.draw_after(
                 size(px(240.), px(140.)),
                 |_, cx| {
@@ -951,18 +1269,12 @@ mod tests {
                 |window, cx| {
                     // The search has the focus, with its last three letters chosen.
                     window.focus_next(cx);
-                    window.dispatch_keystroke(
-                        gpui::Keystroke::parse("shift-left").expect("a key"),
-                        cx,
-                    );
-                    window.dispatch_keystroke(
-                        gpui::Keystroke::parse("shift-left").expect("a key"),
-                        cx,
-                    );
-                    window.dispatch_keystroke(
-                        gpui::Keystroke::parse("shift-left").expect("a key"),
-                        cx,
-                    );
+                    for _ in 0..3 {
+                        window.dispatch_keystroke(
+                            gpui::Keystroke::parse("shift-left").expect("a key"),
+                            cx,
+                        );
+                    }
                 },
             );
             insta::assert_snapshot!(format!("scene_{name}"), frame);

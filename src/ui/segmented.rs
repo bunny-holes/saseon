@@ -14,6 +14,7 @@ use crate::a11y::disabled;
 use crate::assets::Icon;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::keys;
 use crate::theme::{SANS, Theme};
 
 /// One cell of a [`Segmented`]: a word, or an icon with a name that its tip and assistive technology say.
@@ -52,9 +53,10 @@ impl Choice {
 }
 
 /// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
-/// filled with the plate. It is a radio group (or a tab list), one stop in the tab order: the arrow keys, Home and End
-/// choose another cell and take the focus to it. The host owns the choice and gives it again on the next render.
-/// Without [`Self::on_select`] it is a disabled specimen.
+/// filled with the plate. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so
+/// with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
+/// previous cell, wrapping, and take the focus to it; Home and End choose the first and the last. The host owns the
+/// choice and gives it again on the next render. Without [`Self::on_select`] it is a disabled specimen.
 #[derive(IntoElement)]
 pub struct Segmented {
     id: ElementId,
@@ -132,15 +134,50 @@ impl Segmented {
     }
 }
 
-/// The cell a key moves to from `at` among `count`, or `None` for a key that moves nothing.
-fn moved(key: &str, at: usize, count: usize) -> Option<usize> {
-    let last = count.checked_sub(1)?;
-    match key {
-        "left" | "up" => Some(if at == 0 { last } else { at - 1 }),
-        "right" | "down" => Some(if at >= last { 0 } else { at + 1 }),
-        "home" => Some(0),
-        "end" => Some(last),
-        _ => None,
+/// Where the keyboard moves from a cell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Move {
+    /// [`keys::SelectNext`]: → and ↓, wrapping past the last cell.
+    Next,
+    /// [`keys::SelectPrevious`]: ← and ↑, wrapping past the first.
+    Previous,
+    /// Home: the first cell.
+    First,
+    /// End: the last cell.
+    Last,
+}
+
+impl Move {
+    /// The move of a plain key the bindings leave to the view: Home and End.
+    fn of_key(key: &str) -> Option<Self> {
+        match key {
+            "home" => Some(Self::First),
+            "end" => Some(Self::Last),
+            _ => None,
+        }
+    }
+
+    /// The cell this moves to from `at` among `count`, or `None` when there are none.
+    fn from(self, at: usize, count: usize) -> Option<usize> {
+        let last = count.checked_sub(1)?;
+        Some(match self {
+            Self::Next => {
+                if at >= last {
+                    0
+                } else {
+                    at + 1
+                }
+            }
+            Self::Previous => {
+                if at == 0 {
+                    last
+                } else {
+                    at - 1
+                }
+            }
+            Self::First => 0,
+            Self::Last => last,
+        })
     }
 }
 
@@ -174,6 +211,7 @@ impl RenderOnce for Segmented {
             .debug_selector(move || group_id.to_string())
             .role(group_role)
             .aria_label(self.name)
+            .key_context(keys::CHOICES)
             .flex_none()
             .flex()
             .h(px(height))
@@ -236,6 +274,20 @@ impl RenderOnce for Segmented {
                     return disabled(cell.opacity(0.45)).into_any_element();
                 };
                 let keyboard = focus_visible(&handle, window);
+                // Moves the choice and the focus together, as a radio group and a tab list do.
+                let go = {
+                    let focus = focus.clone();
+                    let select = select.clone();
+                    Rc::new(
+                        move |to: Move, at: usize, window: &mut Window, cx: &mut App| {
+                            let Some(to) = to.from(at, count) else {
+                                return;
+                            };
+                            focus[to].focus(window, cx);
+                            select(&to, window, cx);
+                        },
+                    )
+                };
                 let cell = cell
                     .track_focus(&handle)
                     .cursor_pointer()
@@ -249,15 +301,23 @@ impl RenderOnce for Segmented {
                         let select = select.clone();
                         move |_, window, cx| select(&at, window, cx)
                     })
+                    .on_action({
+                        let go = go.clone();
+                        move |_: &keys::SelectNext, window, cx| go(Move::Next, at, window, cx)
+                    })
+                    .on_action({
+                        let go = go.clone();
+                        move |_: &keys::SelectPrevious, window, cx| {
+                            go(Move::Previous, at, window, cx);
+                        }
+                    })
                     .on_key_down({
-                        let focus = focus.clone();
+                        let go = go.clone();
                         move |event: &KeyDownEvent, window, cx| {
-                            let Some(to) = moved(&event.keystroke.key, at, count) else {
-                                return;
-                            };
-                            cx.stop_propagation();
-                            focus[to].focus(window, cx);
-                            select(&to, window, cx);
+                            if let Some(to) = Move::of_key(&event.keystroke.key) {
+                                cx.stop_propagation();
+                                go(to, at, window, cx);
+                            }
                         }
                     });
                 match choice.tip {
@@ -332,9 +392,14 @@ mod tests {
 
     #[gpui::test]
     fn the_pointer_and_the_arrow_keys_choose_a_cell(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
         let (probe, window) = cx.add_window_view(|_, _| Probe { look: 0, view: 0 });
         let mut window: VisualTestContext = window.clone();
+        // Tab goes to the active window; the test platform opens one inactive.
+        window.update(|window, _| window.activate_window());
         window.run_until_parked();
         insta::assert_snapshot!(
             "structure_idle",
@@ -357,7 +422,7 @@ mod tests {
         window.simulate_keystrokes("end");
         assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
         // Tab leaves the group for the next one, landing on its chosen cell.
-        window.update(Window::focus_next);
+        window.simulate_keystrokes("tab");
         window.simulate_keystrokes("down");
         assert_eq!(probe.read_with(&window, |p, _| p.view), 1);
         window.run_until_parked();
@@ -373,13 +438,13 @@ mod tests {
 
     #[test]
     fn the_moves_wrap_and_reach_the_ends() {
-        assert_eq!(moved("right", 2, 3), Some(0));
-        assert_eq!(moved("left", 0, 3), Some(2));
-        assert_eq!(moved("down", 0, 3), Some(1));
-        assert_eq!(moved("end", 0, 3), Some(2));
-        assert_eq!(moved("home", 2, 3), Some(0));
-        assert_eq!(moved("a", 1, 3), None);
-        assert_eq!(moved("right", 0, 0), None);
+        assert_eq!(Move::Next.from(2, 3), Some(0));
+        assert_eq!(Move::Previous.from(0, 3), Some(2));
+        assert_eq!(Move::Next.from(0, 3), Some(1));
+        assert_eq!(Move::Last.from(0, 3), Some(2));
+        assert_eq!(Move::First.from(2, 3), Some(0));
+        assert_eq!(Move::of_key("a"), None);
+        assert_eq!(Move::Next.from(0, 0), None);
     }
 
     #[test]
