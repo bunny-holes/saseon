@@ -222,6 +222,42 @@ mod tests {
         assert_eq!(fade_in(1.), 1.);
     }
 
+    /// A tip shown under a host, as the pointer leaves it.
+    struct Shown;
+
+    impl Render for Shown {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(20.))
+                .top(px(20.))
+                .w(px(40.))
+                .h(px(20.))
+                .child(Tip::new("Shown"))
+        }
+    }
+
+    /// How many frames the shown tip asks for once it is drawn.
+    fn frames_asked_for(cx: &mut TestAppContext) -> usize {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_tip, window) = cx.add_window_view(|_, _| Shown);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        window.update(Window::simulate_next_frame)
+    }
+
+    #[gpui::test]
+    fn a_tip_asks_for_frames_while_it_fades_in(cx: &mut TestAppContext) {
+        assert!(frames_asked_for(cx) > 0);
+    }
+
+    /// With reduced motion the tip is there at once, whole, and asks for no frame.
+    #[gpui::test]
+    fn with_reduced_motion_a_tip_shows_at_once(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_reduce_motion(true));
+        assert_eq!(frames_asked_for(cx), 0);
+    }
+
     /// A host at (100, 100), 61 by 19.5 as the draft's Latency fact is, or as wide as the test says.
     struct Probe {
         host_width: f32,

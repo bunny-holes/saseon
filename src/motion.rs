@@ -1,4 +1,59 @@
-//! The easing of the web draft's transitions.
+//! Motion: the easing of the web draft's transitions, and the system's Reduce Motion, which every part follows.
+//!
+//! Every part that moves (a tip fading in, the new ring sweeping out) moves through GPUI's `with_animation`, which
+//! stands still while `App::reduce_motion` is set: a one-shot motion shows its end at once and a repeating one its
+//! start, and no frame is asked for. [`follow_system`] sets it from the system and keeps it set as the system's
+//! setting changes. An app's own motion, a value it moves on a timer, asks `App::reduce_motion` and jumps to its end.
+
+use gpui::App;
+
+/// Follows the system's Reduce Motion: sets `App::reduce_motion` from it now, and again each time it changes on macOS
+/// and iOS, drawing every window again. On Windows it reads "Animation effects" at the call; Linux and Android do not
+/// say, and leave it off. An app calls it once, at start; a test sets `App::set_reduce_motion` itself.
+pub fn follow_system(cx: &mut App) {
+    cx.set_reduce_motion(system::reduces_motion());
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        use futures::StreamExt as _;
+
+        let (changed, mut heard) = futures::channel::mpsc::unbounded();
+        let watch = saseon_os::watch_reduce_motion(move || {
+            // The app may be gone, with the receiver.
+            let _ = changed.unbounded_send(());
+        });
+        cx.spawn(async move |cx| {
+            let _watch = watch;
+            while heard.next().await.is_some() {
+                cx.update(|cx| cx.set_reduce_motion(system::reduces_motion()));
+            }
+        })
+        .detach();
+    }
+}
+
+/// What the system says of Reduce Motion.
+mod system {
+    /// Whether the system asks for less motion: Reduce Motion on macOS and iOS, "Animation effects" off on Windows.
+    #[cfg(target_os = "macos")]
+    pub(super) fn reduces_motion() -> bool {
+        objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
+    }
+
+    #[cfg(target_os = "ios")]
+    pub(super) fn reduces_motion() -> bool {
+        objc2_ui_kit::UIAccessibilityIsReduceMotionEnabled()
+    }
+
+    #[cfg(windows)]
+    pub(super) fn reduces_motion() -> bool {
+        saseon_os::animates().is_some_and(|animates| !animates)
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "ios", windows)))]
+    pub(super) fn reduces_motion() -> bool {
+        false
+    }
+}
 
 /// CSS `ease`, that is cubic-bezier(0.25, 0.1, 0.25, 1): GPUI has no such curve, and the draft's notice moves along it.
 pub fn ease(t: f32) -> f32 {

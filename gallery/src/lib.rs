@@ -45,6 +45,8 @@ pub fn run(app: Application) {
         // window the keys went to; the main window's closing quits, below. Help opens the homepage.
         cx.on_action(|_: &OpenHomepage, cx| cx.open_url(HOMEPAGE));
         saseon::app::install(cx, Commands::new("saseon").help(OpenHomepage));
+        // The new ring and the tips stand still when the system asks for less motion.
+        saseon::motion::follow_system(cx);
 
         let build = |window: &mut gpui::Window, cx: &mut App| {
             let main = window.window_handle().window_id();

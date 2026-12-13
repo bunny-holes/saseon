@@ -36,8 +36,17 @@ objc2 = "0.6"
 objc2-app-kit = "0.3"
 objc2-foundation = "0.3"
 
-[target.'cfg(windows)'.dependencies]
+# For `motion`: reads Reduce Motion on iOS. The version GPUI uses.
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }
+
+# The calls to the system Rust cannot make safe: the window's square corners and Reduce Motion.
+[target.'cfg(any(target_os = "macos", target_os = "ios", windows))'.dependencies]
 saseon-os = { path = "os", version = "0.4.0" }
+
+# For `motion`: hears the system's Reduce Motion change on the main thread. The version GPUI uses.
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+futures = "0.3"
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }

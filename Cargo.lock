@@ -4699,6 +4699,7 @@ name = "saseon"
 version = "0.4.0"
 dependencies = [
  "accesskit",
+ "futures",
  "gpui",
  "gpui_platform_apple",
  "image",
@@ -4706,6 +4707,7 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
+ "objc2-ui-kit",
  "raw-window-handle",
  "saseon-os",
  "serde_json",
@@ -4732,6 +4734,11 @@ dependencies = [
 name = "saseon-os"
 version = "0.4.0"
 dependencies = [
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "objc2-ui-kit",
  "windows-sys 0.61.2",
 ]
 

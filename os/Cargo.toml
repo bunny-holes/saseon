@@ -3,13 +3,25 @@ name = "saseon-os"
 version = "0.4.0"
 edition = "2024"
 rust-version = "1.100"
-description = "The calls saseon's window makes to the system that Rust cannot make safe."
+description = "The calls saseon makes to the system that Rust cannot make safe."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/bunny-holes/saseon"
 
 [target.'cfg(windows)'.dependencies]
 # The version GPUI's Windows platform brings in.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging"] }
+
+# Watching Reduce Motion. The versions saseon and GPUI use.
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSNotification", "NSOperation", "NSString", "NSObject"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }
 
 [lints]
 workspace = true
