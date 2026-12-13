@@ -11,3 +11,13 @@ onaccent on accent: the button that goes ahead, icons on the accent, a switch's 
 hair on panel: a switch's line and knob while off                                                                                       #737576    on #161618   3.89  graphic >= 3  ok
 accent on panel: the focus ring, the new ring                                                                                           #ffae34    on #161618   9.78  graphic >= 3  ok
 muted at 75% on panel: the offline and empty rings                                                                                      #919294bf  on #161618   3.82  graphic >= 3  ok
+signal on panel: a link, what is under way                                                                                              #ffae34    on #161618   9.78  text >= 4.5   ok
+signal on panel2: a link or a chosen mark under the pointer                                                                             #ffae34    on #1f1f22   8.89  text >= 4.5   ok
+success on panel: what went well                                                                                                        #a0cf6c    on #161618  10.07  text >= 4.5   ok
+warning on panel: what asks for a look                                                                                                  #dfae67    on #161618   8.93  text >= 4.5   ok
+error on panel: what failed                                                                                                             #f6758e    on #161618   6.78  text >= 4.5   ok
+onsuccess on success: a notice of what went well                                                                                        #1b2d03    on #a0cf6c   8.24  text >= 4.5   ok
+onwarning on warning: a notice of what asks for a look                                                                                  #352204    on #dfae67   7.48  text >= 4.5   ok
+onerror on error: a notice of what failed                                                                                               #44121e    on #f6758e   5.81  text >= 4.5   ok
+ink on selection: what is chosen in a field                                                                                             #f8f8f7    on #6b4300   8.14  text >= 4.5   ok
+on_veil on veil over white: text on a picture                                                                                           #ffffff    on #666666   5.74  text >= 4.5   ok

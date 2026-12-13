@@ -16,5 +16,13 @@ onplate      #f5f5f3
 onaccent     #1a0b06
 shadow       #00000040
 deep_shadow  #00000059
+signal       #b13c16
+success      #186634
+onsuccess    #effcf3
+warning      #864e10
+onwarning    #fffde9
+error        #ba1f1c
+onerror      #fef2f2
+selection    #ffc2a2
 veil         #00000099
 on_veil      #ffffff

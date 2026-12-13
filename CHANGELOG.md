@@ -7,6 +7,29 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
+  panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
+  enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
+  in a field. They are methods of `Theme` (`theme.signal()`), paired when asked, so a theme stays small enough to pass by
+  value; `Theme::on_pair` gives the colour of text on any `Theme::pair`. `web/line.css` pairs them the same way, with a
+  Tailwind colour each (`text-signal`, `bg-error`), and the homepage lists them. Every scheme and look keeps them over
+  their need: the contrast tables have their ten new pairs.
+- `theme::Tone` and `theme::Fill` name a colour by what it says, and `Theme::tone` and `Theme::fill` give it: a fill
+  comes with the colour of its text.
+- `text::Step`, the named steps of text (small, label, body, strong, lead, title, heading, figure, mono), so an app stops
+  setting sizes and weights itself.
+- `style::Styling`, saseon's look on any element by name: `fill`, `tone`, `step` and `rule`. It is what `web/line.css`
+  gives a page as utilities, for an app's own boxes. The gallery's Library shows it in FILLS & TONES and TEXT STEPS.
+- 26 icons in the same 24-unit line: `Search`, `Star`, `StarFilled`, `Folder`, `Play`, `Pause`, `Pip`, `Fullscreen`,
+  `ExitFullscreen`, `Volume`, `Mute`, `Speed`, `Grid`, `List`, `Large`, `Sort`, `Refresh`, `Download`, `Check`, `Eye`,
+  `Asterisk`, `Similar`, `Spark`, `Heart`, `Forward` and `Rewind`.
+
+### Changed
+
+- **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
+
 ### Fixed
 
 - `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in

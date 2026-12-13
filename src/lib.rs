@@ -20,6 +20,7 @@ pub mod keys;
 pub mod motion;
 #[cfg(test)]
 mod site;
+pub mod style;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;
 pub mod text;

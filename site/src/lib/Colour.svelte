@@ -37,6 +37,14 @@
     plate: m.colour_plate(),
     onplate: m.colour_onplate(),
     onaccent: m.colour_onaccent(),
+    signal: m.colour_signal(),
+    success: m.colour_success(),
+    onsuccess: m.colour_onsuccess(),
+    warning: m.colour_warning(),
+    onwarning: m.colour_onwarning(),
+    error: m.colour_error(),
+    onerror: m.colour_onerror(),
+    selection: m.colour_selection(),
   };
 
   // Every name here must be described before the page builds.

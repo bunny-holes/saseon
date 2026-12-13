@@ -13,8 +13,9 @@ use saseon::draw::{
     Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
     offline_ring, plate,
 };
-use saseon::text::micro;
-use saseon::theme::{DISPLAY, MONO, SANS, Theme};
+use saseon::style::{Side, Styling as _};
+use saseon::text::{Step, micro};
+use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, Tone};
 use saseon::ui::ask_dialog::{AskDialog, Question};
 use saseon::ui::button::{Button, ButtonRole};
 use saseon::ui::option_row::OptionRow;
@@ -119,6 +120,8 @@ impl Render for Gallery {
                             .child(card("CONTROLS", controls(self.switches, cx), theme))
                             .child(card("ICONS", icons(theme), theme))
                             .child(card("ASK", ask(self.answer, cx), theme))
+                            .child(card("FILLS & TONES", fills(theme), theme))
+                            .child(card("TEXT STEPS", steps(theme), theme))
                     } else {
                         self.examples.cards(theme, cx)
                     }),
@@ -472,6 +475,89 @@ fn icons(theme: Theme) -> impl IntoElement {
                 .size(px(ICON))
                 .flex_none()
                 .text_color(theme.ink)
+        }))
+}
+
+/// Each fill with the text it carries, each tone a line takes, and a box ruled on one side: the look an app lays on its
+/// own boxes with `Styling`.
+fn fills(theme: Theme) -> impl IntoElement {
+    let fills = [
+        ("PANEL2", Fill::Panel2),
+        ("PLATE", Fill::Plate),
+        ("ACCENT", Fill::Accent),
+        ("SUCCESS", Fill::Success),
+        ("WARNING", Fill::Warning),
+        ("ERROR", Fill::Error),
+        ("SELECTION", Fill::Selection),
+        ("VEIL", Fill::Veil),
+    ];
+    let tones = [
+        ("Ink", Tone::Ink),
+        ("Muted", Tone::Muted),
+        ("Signal", Tone::Signal),
+        ("Success", Tone::Success),
+        ("Warning", Tone::Warning),
+        ("Error", Tone::Error),
+    ];
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(px(8.))
+                .children(fills.map(|(name, fill)| {
+                    static_text(
+                        format!("fill-{name}"),
+                        name.to_owned(),
+                        div()
+                            .px(px(8.))
+                            .py(px(6.))
+                            .fill(fill, &theme)
+                            .child(micro(name)),
+                    )
+                })),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(px(14.))
+                .children(tones.map(|(name, tone)| {
+                    static_text(
+                        format!("tone-{name}"),
+                        name,
+                        div().step(Step::Strong).tone(tone, &theme).child(name),
+                    )
+                })),
+        )
+        .child(static_text(
+            "ruled",
+            "A box ruled below in hair",
+            div()
+                .pb(px(8.))
+                .step(Step::Body)
+                .tone(Tone::Muted, &theme)
+                .rule(Side::Bottom, Tone::Hair, &theme)
+                .child("A box ruled below in hair"),
+        ))
+}
+
+/// Each step of text, by its name.
+fn steps(theme: Theme) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .children(Step::ALL.map(|step| {
+            let name = format!("{step:?}");
+            static_text(
+                format!("step-{name}"),
+                name.clone(),
+                div().step(step).tone(Tone::Ink, &theme).child(name),
+            )
         }))
 }
 

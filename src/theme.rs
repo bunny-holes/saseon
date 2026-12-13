@@ -642,6 +642,63 @@ impl Theme {
         )
     }
 
+    /// The colour of text on [`Theme::pair`] of the same shades: Skeleton's `--color-{role}-contrast-{shade}` for the
+    /// shade the look takes.
+    pub fn on_pair(&self, role: Role, light: Shade, dark: Shade) -> Hsla {
+        self.scheme.contrast(
+            role,
+            match self.look {
+                Look::Light => light,
+                Look::Dark => dark,
+            },
+        )
+    }
+
+    /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
+    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
+    /// the pointer.
+    ///
+    /// This token, the statuses and the selection are paired when they are asked for, so a theme stays small enough to
+    /// pass by value; `web/line.css` pairs them as it pairs the others.
+    pub fn signal(&self) -> Hsla {
+        self.pair(Role::Primary, Shade::S700, Shade::S400)
+    }
+
+    /// What went well, as text or a line on the panel, and the fill of a notice that says so.
+    pub fn success(&self) -> Hsla {
+        self.pair(Role::Success, Shade::S800, Shade::S400)
+    }
+
+    /// Text and lines on [`Theme::success`].
+    pub fn onsuccess(&self) -> Hsla {
+        self.on_pair(Role::Success, Shade::S800, Shade::S400)
+    }
+
+    /// What asks for a look, as text or a line on the panel, and the fill of a notice that says so.
+    pub fn warning(&self) -> Hsla {
+        self.pair(Role::Warning, Shade::S800, Shade::S400)
+    }
+
+    /// Text and lines on [`Theme::warning`].
+    pub fn onwarning(&self) -> Hsla {
+        self.on_pair(Role::Warning, Shade::S800, Shade::S400)
+    }
+
+    /// What failed, as text or a line on the panel, and the fill of a notice that says so.
+    pub fn error(&self) -> Hsla {
+        self.pair(Role::Error, Shade::S700, Shade::S400)
+    }
+
+    /// Text and lines on [`Theme::error`].
+    pub fn onerror(&self) -> Hsla {
+        self.on_pair(Role::Error, Shade::S700, Shade::S400)
+    }
+
+    /// What is chosen in a text field, behind the ink.
+    pub fn selection(&self) -> Hsla {
+        self.pair(Role::Primary, Shade::S200, Shade::S800)
+    }
+
     /// The hover colour of a filled control: a clear step, not a hint. Colour moves toward the ink (darker in light,
     /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
     pub fn hover(&self, color: Hsla) -> Hsla {
@@ -649,6 +706,98 @@ impl Theme {
             color.blend(self.panel.opacity(0.22))
         } else {
             color.blend(self.ink.opacity(0.18))
+        }
+    }
+}
+
+/// The colour of text or of a thin line, by what it says rather than by its value: a part takes it from the theme with
+/// [`Theme::tone`], so an app names what a line is and never writes a colour.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Tone {
+    /// `ink`: text and lines that matter.
+    Ink,
+    /// `muted`: details, and the text that matters less.
+    Muted,
+    /// `hair`: a line that divides or edges a box. Not for text.
+    Hair,
+    /// `faint`: the quieter line of a box that only says something. Not for text.
+    Faint,
+    /// `accent`: a line or mark that calls the eye on the panel. Not for text; `Signal` is the accent for text.
+    Accent,
+    /// `signal`: the accent as text, or as a line on `panel2`.
+    Signal,
+    /// `success`: what went well.
+    Success,
+    /// `warning`: what asks for a look.
+    Warning,
+    /// `error`: what failed.
+    Error,
+    /// `onplate`: text on the plate.
+    OnPlate,
+    /// `onaccent`: text on the accent.
+    OnAccent,
+    /// [`Theme::ON_VEIL`]: text on the veil.
+    OnVeil,
+}
+
+/// What a box is filled with. Each fill carries the colour of what is written on it, so a box and its text never
+/// disagree: [`Theme::fill`] gives both.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Fill {
+    /// `ground`, with `ink`: what lies under the window's panels.
+    Ground,
+    /// `panel`, with `ink`: a window and its boxes.
+    Panel,
+    /// `panel2`, with `ink`: a step off the panel.
+    Panel2,
+    /// `plate`, with `onplate`: a filled notice or command.
+    Plate,
+    /// `accent`, with `onaccent`: the one thing that calls the eye.
+    Accent,
+    /// `success`, with `onsuccess`.
+    Success,
+    /// `warning`, with `onwarning`.
+    Warning,
+    /// `error`, with `onerror`.
+    Error,
+    /// `selection`, with `ink`: what is chosen in a text field.
+    Selection,
+    /// [`Theme::VEIL`], with [`Theme::ON_VEIL`]: what covers a picture, and the scrim under a dialog.
+    Veil,
+}
+
+impl Theme {
+    /// The colour `tone` names in this theme.
+    pub fn tone(&self, tone: Tone) -> Hsla {
+        match tone {
+            Tone::Ink => self.ink,
+            Tone::Muted => self.muted,
+            Tone::Hair => self.hair,
+            Tone::Faint => self.faint,
+            Tone::Accent => self.accent,
+            Tone::Signal => self.signal(),
+            Tone::Success => self.success(),
+            Tone::Warning => self.warning(),
+            Tone::Error => self.error(),
+            Tone::OnPlate => self.onplate,
+            Tone::OnAccent => self.onaccent,
+            Tone::OnVeil => Self::ON_VEIL,
+        }
+    }
+
+    /// The colour of `fill` in this theme, and the colour of text on it.
+    pub fn fill(&self, fill: Fill) -> (Hsla, Hsla) {
+        match fill {
+            Fill::Ground => (self.ground, self.ink),
+            Fill::Panel => (self.panel, self.ink),
+            Fill::Panel2 => (self.panel2, self.ink),
+            Fill::Plate => (self.plate, self.onplate),
+            Fill::Accent => (self.accent, self.onaccent),
+            Fill::Success => (self.success(), self.onsuccess()),
+            Fill::Warning => (self.warning(), self.onwarning()),
+            Fill::Error => (self.error(), self.onerror()),
+            Fill::Selection => (self.selection(), self.ink),
+            Fill::Veil => (Self::VEIL, Self::ON_VEIL),
         }
     }
 }
@@ -1056,15 +1205,27 @@ mod tests {
     const HAIR: &str = "hair on panel: a switch's line and knob while off";
     const ACCENT: &str = "accent on panel: the focus ring, the new ring";
     const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
+    const SIGNAL: &str = "signal on panel: a link, what is under way";
+    const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer";
+    const SUCCESS: &str = "success on panel: what went well";
+    const WARNING: &str = "warning on panel: what asks for a look";
+    const ERROR: &str = "error on panel: what failed";
+    const ON_SUCCESS: &str = "onsuccess on success: a notice of what went well";
+    const ON_WARNING: &str = "onwarning on warning: a notice of what asks for a look";
+    const ON_ERROR: &str = "onerror on error: a notice of what failed";
+    const SELECTION: &str = "ink on selection: what is chosen in a field";
+    const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 9] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 19] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
             back,
             need,
         };
+        // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
+        let veil = gpui::white().blend(Theme::VEIL);
         [
             pair(INK, theme.ink, theme.panel, Need::Text),
             pair(INK_HOVER, theme.ink, theme.panel2, Need::Text),
@@ -1080,6 +1241,16 @@ mod tests {
                 theme.panel,
                 Need::Graphic,
             ),
+            pair(SIGNAL, theme.signal(), theme.panel, Need::Text),
+            pair(SIGNAL_HOVER, theme.signal(), theme.panel2, Need::Text),
+            pair(SUCCESS, theme.success(), theme.panel, Need::Text),
+            pair(WARNING, theme.warning(), theme.panel, Need::Text),
+            pair(ERROR, theme.error(), theme.panel, Need::Text),
+            pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),
+            pair(ON_WARNING, theme.onwarning(), theme.warning(), Need::Text),
+            pair(ON_ERROR, theme.onerror(), theme.error(), Need::Text),
+            pair(SELECTION, theme.ink, theme.selection(), Need::Text),
+            pair(ON_VEIL, Theme::ON_VEIL, veil, Need::Text),
         ]
     }
 
