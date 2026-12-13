@@ -49,6 +49,16 @@ pub trait Styling: Styled + Sized {
             .font_weight(weight)
     }
 
+    /// Sets the box's numbers in figures of one width (OpenType `tnum`), so a count, a time or a size that changes as
+    /// it runs keeps its width digit for digit and moves nothing after it.
+    #[must_use]
+    fn tabular(self) -> Self {
+        self.font_features(gpui::FontFeatures(std::sync::Arc::new(vec![(
+            "tnum".to_owned(),
+            1,
+        )])))
+    }
+
     /// Draws a 1px rule in `tone` on `side`, inside the box. A box has one colour for its rules: the last given.
     #[must_use]
     fn rule(self, side: Side, tone: Tone, theme: &Theme) -> Self {

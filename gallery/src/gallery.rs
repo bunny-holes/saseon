@@ -14,6 +14,7 @@ use saseon::draw::{
     Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
     offline_ring, plate,
 };
+use saseon::space::{Space, Spacing as _};
 use saseon::style::{Side, Styling as _};
 use saseon::text::{Step, micro};
 use saseon::theme::{DISPLAY, Fill, Look, MONO, SANS, Theme, Tone, in_look};
@@ -26,6 +27,7 @@ use saseon::ui::dialog::Dialog;
 use saseon::ui::link::Link;
 use saseon::ui::linked_text::LinkedText;
 use saseon::ui::option_row::OptionRow;
+use saseon::ui::placeholder::Placeholder;
 use saseon::ui::progress::Progress;
 use saseon::ui::segmented::{Choice, Segmented};
 use saseon::ui::slider::{Slide, Slider};
@@ -35,7 +37,7 @@ use saseon::ui::tip::TipLabel;
 use saseon::ui::title_bar::title_bar;
 use saseon::ui::toast::Toast;
 use saseon::ui::toggle::Toggle;
-use saseon::ui::window_bar::WindowBar;
+use saseon::ui::window_bar::{WindowBar, WindowKey};
 use saseon::ui::window_frame::WindowFrame;
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
@@ -176,6 +178,7 @@ impl Render for Gallery {
                             .child(card("ASK", ask(self.answer, cx), theme))
                             .child(card("FILLS & TONES", fills(theme), theme))
                             .child(card("TEXT STEPS", steps(theme), theme))
+                            .child(card("SPACE", spacing(theme), theme))
                             .child(card("CHOOSING", choosing(self, cx), theme))
                             .child(card("TYPING", typing(fields), theme))
                             .child(card("SLIDERS", sliders(self, cx), theme))
@@ -406,6 +409,27 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             window_sample(theme),
             theme,
         ))
+        .child(tile(
+            "CLOSE ONLY",
+            2. * width + 12.,
+            small_window_sample(theme),
+            theme,
+        ))
+}
+
+/// A small window that only closes, as a picture in picture is: its strip shows Close alone.
+fn small_window_sample(theme: &Theme) -> impl IntoElement {
+    // Its own id, so its keys are not the other sample's.
+    div().id("small-window").size_full().child(
+        WindowFrame::new()
+            .cut(Cut::top_right(16.))
+            .marks(false)
+            .child(
+                WindowBar::new(|_, _, _| {})
+                    .keys([WindowKey::Close])
+                    .child(micro("PICTURE").text_color(theme.ink)),
+            ),
+    )
 }
 
 /// A drawn part in a box of its own, its name under it.
@@ -434,6 +458,57 @@ fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
 fn window_sample(theme: &Theme) -> impl IntoElement {
     WindowFrame::new()
         .child(WindowBar::new(|_, _, _| {}).child(micro("TITLE").text_color(theme.ink)))
+}
+
+/// The steps of space, each as a bar of its length, and numbers in figures of one width beside proportional ones.
+fn spacing(theme: &Theme) -> impl IntoElement {
+    let figures = |id: &'static str, tabular: bool| {
+        div()
+            .flex()
+            .flex_col()
+            .step(Step::Body)
+            .tone(Tone::Ink, theme)
+            .when(tabular, saseon::style::Styling::tabular)
+            .children(["1:11", "10:08", "88:00"].map(|time| {
+                static_text(format!("{id}-{time}"), time.to_owned(), div().child(time))
+            }))
+    };
+    div()
+        .flex()
+        .flex_col()
+        .gap_by(Space::Gap)
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_by(Space::Tight)
+                .children(Space::ALL.map(|space| {
+                    let name = format!("{space:?}");
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_by(Space::Near)
+                        .child(
+                            div()
+                                .w(px(64.))
+                                .step(Step::Mono)
+                                .tone(Tone::Muted, theme)
+                                .child(static_text(
+                                    format!("space-{name}"),
+                                    format!("{name} {}", space.px()),
+                                    div().child(format!("{name} {}", space.px())),
+                                )),
+                        )
+                        .child(div().w(px(space.px())).h(px(8.)).bg(theme.accent))
+                })),
+        )
+        .child(
+            div()
+                .flex()
+                .gap_by(Space::Section)
+                .child(figures("figures-tabular", true))
+                .child(figures("figures-proportional", false)),
+        )
 }
 
 fn rings(theme: &Theme) -> impl IntoElement {
@@ -865,6 +940,31 @@ fn things(theme: &Theme) -> impl IntoElement {
                             .meta("Not here")
                             .on(Fill::Panel)
                             .offline(true),
+                    ),
+                ),
+        )
+        .child(
+            // The places of a picture and a card still coming, and of a picture that will not come.
+            div()
+                .flex()
+                .gap(px(10.))
+                .h(px(54.))
+                .child(
+                    div()
+                        .flex_1()
+                        .child(Placeholder::new("place-coming", "Loading").words("Loading")),
+                )
+                .child(
+                    div().flex_1().child(
+                        Placeholder::new("place-card", "Loading")
+                            .cut(saseon::draw::Cut::top_right(12.)),
+                    ),
+                )
+                .child(
+                    div().flex_1().child(
+                        Placeholder::new("place-none", "No picture")
+                            .words("None")
+                            .still(),
                     ),
                 ),
         )

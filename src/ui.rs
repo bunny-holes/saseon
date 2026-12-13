@@ -9,6 +9,7 @@ pub mod dialog;
 pub mod link;
 pub mod linked_text;
 pub mod option_row;
+pub mod placeholder;
 pub mod progress;
 pub mod segmented;
 pub mod slider;
