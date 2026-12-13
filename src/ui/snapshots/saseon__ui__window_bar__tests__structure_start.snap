@@ -1,0 +1,19 @@
+---
+source: src/ui/window_bar.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &BOXES))"
+---
+Window
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Zoom"  on_action=Click
+  Label  value=Title
+
+window-bar           1,1 478x40
+window-bar-strip     17,1 430x39
+window-bar-close     21,13.5 14x14
+window-bar-minimize  43,13.5 14x14
+window-bar-zoom      65,13.5 14x14
+window-bar-handle    95,1 328x39
+mark                 464,184 9x9
+body                 1,41 478x158
+tip                  -

@@ -19,9 +19,10 @@ use saseon::ui::ask_dialog::{AskDialog, Question};
 use saseon::ui::button::{Button, ButtonRole};
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::tip::TipLabel;
-use saseon::ui::title_bar::{TitleBar, title_bar};
+use saseon::ui::title_bar::title_bar;
 use saseon::ui::toast::Toast;
 use saseon::ui::toggle::Toggle;
+use saseon::ui::window_bar::WindowBar;
 use saseon::ui::window_frame::WindowFrame;
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
@@ -340,7 +341,12 @@ fn drawing(theme: Theme) -> impl IntoElement {
             theme,
         ))
         .child(tile("RINGS", 2. * width + 12., rings(theme), theme))
-        .child(tile("WINDOW", width, window_sample(theme), theme))
+        .child(tile(
+            "WINDOW",
+            2. * width + 12.,
+            window_sample(theme),
+            theme,
+        ))
 }
 
 /// A drawn part in a box of its own, its name under it.
@@ -364,9 +370,11 @@ fn said_name(kind: &str, name: &str, theme: Theme) -> impl IntoElement {
     )
 }
 
-/// A window's own edge, drawn small: what an app draws in place of the system's frame, with a title strip inside.
+/// A window's own edge and title strip, drawn small: what an app draws in place of the system's frame. Minimize and Zoom
+/// act on the gallery's window, as they would on the app's; Close does nothing, since closing is the app's to decide.
 fn window_sample(theme: Theme) -> impl IntoElement {
-    WindowFrame::new().child(TitleBar::new(theme).rule(true).build().h(px(22.)))
+    WindowFrame::new()
+        .child(WindowBar::new(|_, _, _| {}).child(micro("TITLE").text_color(theme.ink)))
 }
 
 fn rings(theme: Theme) -> impl IntoElement {

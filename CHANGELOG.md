@@ -31,6 +31,14 @@ says so here with how to move.
   by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
   stacked inside the line. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
   moved here so every app draws the same one.
+- `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
+  pointer, the window's Close, Minimize and Zoom as the draft's rings where the system puts its own (at the left on
+  macOS, at the right elsewhere), and the handle that moves the window, with the app's title on it. As the system's
+  buttons do, the rings show their signs while the pointer is on any of them; the one under the pointer fills with ink
+  and its name shows under it. Close calls the app; Minimize and Zoom act on the window, and on Windows the system
+  clicks them, so Maximize restores a maximized window and offers the snap layouts. `labels` names the controls in
+  the app's language and `maximized` shows the sign that restores. It is Burrow's title bar, moved here so every app
+  draws the same one, with the hover it lacked.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
 - The desktop gallery's optional `trace` feature shows time-stamped pointer events, focus, activation, paint
   and fill changes in a separate window. Latest returns to the top and Clear resets the history. Tests can

@@ -1046,14 +1046,15 @@ mod tests {
         }
     }
 
-    const INK: &str = "ink on panel: text, the switch's line while on, the live ring";
+    const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's ring and sign";
     const INK_HOVER: &str = "ink on panel2: a control under the pointer";
     const INK_PAGE: &str = "ink on ground: the page";
     const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off";
-    const ONPLATE: &str = "onplate on plate: tips and toasts";
+    const ONPLATE: &str =
+        "onplate on plate: tips and toasts, a window control's sign under the pointer";
     const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on";
     const HAIR: &str = "hair on panel: a switch's line and knob while off";
-    const ACCENT: &str = "accent on panel: the focus ring, the new ring";
+    const ACCENT: &str = "accent on panel: the focus ring, the new ring, the close control's dot";
     const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
