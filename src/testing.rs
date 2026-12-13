@@ -500,7 +500,8 @@ pub fn boxes(cx: &mut VisualTestContext, selectors: &[&'static str]) -> String {
 ///
 /// [`Still::table`] is the text to snapshot: a line per box with where it stands in the first state, then a column per
 /// later state, `=` where the box stands as it stood and its new place where it moved. `-` is a box not drawn. With
-/// [`Still::rows`] only the top and the height are held, for states that change the window's width.
+/// [`Still::rows`] only the top and the height are held, for states that change the window's width; with
+/// [`Still::corners`] only the top left corner, for a box whose content grows downward as it arrives.
 ///
 /// ```text
 /// box       loaded          banner  more
@@ -509,8 +510,16 @@ pub fn boxes(cx: &mut VisualTestContext, selectors: &[&'static str]) -> String {
 /// ```
 pub struct Still {
     selectors: Vec<&'static str>,
-    rows_only: bool,
+    hold: Hold,
     states: Vec<(String, Vec<Option<Bounds<f32>>>)>,
+}
+
+/// What of a box a [`Still`] holds.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Hold {
+    Box,
+    Row,
+    Corner,
 }
 
 impl Still {
@@ -519,7 +528,7 @@ impl Still {
     pub fn boxes(selectors: &[&'static str]) -> Self {
         Self {
             selectors: selectors.to_vec(),
-            rows_only: false,
+            hold: Hold::Box,
             states: Vec::new(),
         }
     }
@@ -528,7 +537,17 @@ impl Still {
     #[must_use]
     pub fn rows(selectors: &[&'static str]) -> Self {
         Self {
-            rows_only: true,
+            hold: Hold::Row,
+            ..Self::boxes(selectors)
+        }
+    }
+
+    /// Holds only where the top left corner of each of `selectors` stands: a list that fills as it arrives grows down
+    /// from it.
+    #[must_use]
+    pub fn corners(selectors: &[&'static str]) -> Self {
+        Self {
+            hold: Hold::Corner,
             ..Self::boxes(selectors)
         }
     }
@@ -605,14 +624,17 @@ impl Still {
 
     fn same(&self, was: Option<Bounds<f32>>, is: Option<Bounds<f32>>) -> bool {
         match (was, is) {
-            (Some(was), Some(is)) if self.rows_only => {
-                close(was.origin.y, is.origin.y) && close(was.size.height, is.size.height)
-            }
             (Some(was), Some(is)) => {
-                close(was.origin.x, is.origin.x)
-                    && close(was.origin.y, is.origin.y)
-                    && close(was.size.width, is.size.width)
-                    && close(was.size.height, is.size.height)
+                let corner = close(was.origin.x, is.origin.x) && close(was.origin.y, is.origin.y);
+                let row =
+                    close(was.origin.y, is.origin.y) && close(was.size.height, is.size.height);
+                let size =
+                    close(was.size.width, is.size.width) && close(was.size.height, is.size.height);
+                match self.hold {
+                    Hold::Box => corner && size,
+                    Hold::Row => row,
+                    Hold::Corner => corner,
+                }
             }
             (None, None) => true,
             _ => false,
@@ -1779,6 +1801,12 @@ mod tests {
         window.simulate_resize(size(px(600.), px(1080.)));
         still.look(&mut window, "narrow");
         still.assert();
+        let mut corners = Still::corners(&["bar"]);
+        corners.states = still.states.clone();
+        assert!(
+            corners.moved().is_empty(),
+            "the corner holds as the bar narrows"
+        );
         let mut boxes = Still::boxes(&["bar"]);
         boxes.states = still
             .states
