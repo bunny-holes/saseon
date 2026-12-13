@@ -96,6 +96,13 @@ impl ButtonSize {
     }
 }
 
+/// How a button takes focus: its own handle or the host's, whether Tab stops at it, and whether it takes focus at mount.
+struct Focusing {
+    shared: Option<FocusHandle>,
+    tab_stop: bool,
+    autofocus: bool,
+}
+
 /// A labelled command. Supply an action with [`Self::on_click`] to enable it.
 /// Enabled buttons respond to the pointer, Enter and Space and take part in tab order.
 #[derive(IntoElement)]
@@ -113,8 +120,7 @@ pub struct Button {
     selected: Option<bool>,
     pressed: Option<bool>,
     expanded: Option<bool>,
-    focus: Option<FocusHandle>,
-    autofocus: bool,
+    focus: Focusing,
     confirm: Option<SharedString>,
     danger_on_hover: bool,
     area: Option<WindowControlArea>,
@@ -139,8 +145,11 @@ impl Button {
             selected: None,
             pressed: None,
             expanded: None,
-            focus: None,
-            autofocus: false,
+            focus: Focusing {
+                shared: None,
+                tab_stop: true,
+                autofocus: false,
+            },
             confirm: None,
             danger_on_hover: false,
             area: None,
@@ -221,17 +230,26 @@ impl Button {
         self
     }
 
-    /// Share the host's focus handle, for example inside a dialog.
+    /// Share the host's focus handle, for example inside a dialog, or so the host can move focus to the button.
+    /// The button keeps its place in the Tab order whatever the handle was made with.
     #[must_use]
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
-        self.focus = Some(focus.clone());
+        self.focus.shared = Some(focus.clone());
+        self
+    }
+
+    /// Whether Tab stops at the button: `true` unless set. Leave out only a button whose work a key on what holds it
+    /// does too, as a field's clear button, whose work Escape in the field does.
+    #[must_use]
+    pub fn tab_stop(mut self, stop: bool) -> Self {
+        self.focus.tab_stop = stop;
         self
     }
 
     /// Focus once when the enabled button first mounts.
     #[must_use]
     pub fn autofocus(mut self) -> Self {
-        self.autofocus = true;
+        self.focus.autofocus = true;
         self
     }
 
@@ -309,17 +327,24 @@ impl RenderOnce for Button {
         let theme = *cx.global::<Theme>();
         let id = self.id;
         let action = self.action.filter(|_| !self.disabled);
+        let tab_stop = self.focus.tab_stop;
         let state = window.use_keyed_state(id.clone(), cx, |window, cx| {
             let focus = self
                 .focus
+                .shared
                 .clone()
                 .unwrap_or_else(|| cx.focus_handle().tab_stop(true));
-            if self.autofocus && action.is_some() {
+            if self.focus.autofocus && action.is_some() {
                 focus.focus(window, cx);
             }
             Interaction { focus, armed: None }
         });
-        let focus = self.focus.unwrap_or_else(|| state.read(cx).focus.clone());
+        // GPUI takes a handle's own flag for the Tab order, and a shared one was made by the host: the button says.
+        let focus = self
+            .focus
+            .shared
+            .unwrap_or_else(|| state.read(cx).focus.clone())
+            .tab_stop(tab_stop);
         let armed = state.update(cx, |state, _| {
             if self.confirm.is_none()
                 || action.is_none()
@@ -483,7 +508,7 @@ impl RenderOnce for Button {
                         }
                     })
             })
-            .tab_stop(true)
+            .tab_stop(tab_stop)
             .cursor_pointer()
             .hover(move |style| {
                 if close || armed {
@@ -620,6 +645,38 @@ mod tests {
             });
         }
         assert_eq!(probe.read_with(&window, |probe, _| probe.0), 5);
+    }
+
+    /// A host that shares a plain focus handle with its button, as a view does to focus the button later.
+    struct SharedProbe(FocusHandle);
+
+    impl Render for SharedProbe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .gap(px(4.))
+                .child(Button::new("first", "First").on_click(|_, _, _| {}))
+                .child(
+                    Button::new("shared", "Shared")
+                        .track_focus(&self.0)
+                        .on_click(|_, _, _| {}),
+                )
+        }
+    }
+
+    #[gpui::test]
+    fn a_shared_focus_keeps_the_button_in_the_tab_order(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (probe, cx) = cx.add_window_view(|_, cx| SharedProbe(cx.focus_handle()));
+        let mut window: VisualTestContext = cx.clone();
+        window.run_until_parked();
+        window.update(Window::focus_next);
+        window.update(Window::focus_next);
+        window.run_until_parked();
+        let shared = probe.read_with(&window, |probe, _| probe.0.clone());
+        assert!(window.update(|window, _| shared.is_focused(window)));
+        window.update(Window::focus_next);
+        assert!(!window.update(|window, _| shared.is_focused(window)));
     }
 
     #[derive(Default)]

@@ -96,6 +96,9 @@ says so here with how to move.
 - `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
   the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The
   icon now takes the colour the label has at rest, under the pointer and while pressed.
+- A `Button` given the host's focus handle with `track_focus` stays in the Tab order. GPUI takes a shared handle's own
+  flag for that, and a handle made with `cx.focus_handle()` is not a stop, so Tab passed the button by. The button now
+  says itself: `Button::tab_stop(false)` leaves it out, as a text field's clear button is.
 
 - Entering or leaving empty title strip space now updates the whole background, including when the pointer starts
   over the strip or leaves through the top window edge. The previous fill could persist until a child control

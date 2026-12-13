@@ -44,7 +44,8 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 - `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
   Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns the group: it sets
   `key_context(keys::CHOICES)` and takes `keys::SelectNext` and `SelectPrevious`, which the arrows are there.
-- `.track_focus(&focus).autofocus()` takes focus once at mount. Give each control a stable, unique id.
+- `.track_focus(&focus).autofocus()` takes focus once at mount. Give each control a stable, unique id. A button that
+  shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
 - `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
