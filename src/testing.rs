@@ -494,6 +494,141 @@ pub fn boxes(cx: &mut VisualTestContext, selectors: &[&'static str]) -> String {
     columns(&rows)
 }
 
+/// Boxes that must hold still while a view goes through its states: a test of layout shift. A test lists the boxes
+/// (each a `debug_selector`), [`Still::look`]s at them in the first state and after each change (a list arriving, a
+/// banner shown, a pointer over a card, a scrollbar, more rows), and [`Still::assert`] fails when one moved.
+///
+/// [`Still::table`] is the text to snapshot: a line per box with where it stands in the first state, then a column per
+/// later state, `=` where the box stands as it stood and its new place where it moved. `-` is a box not drawn. With
+/// [`Still::rows`] only the top and the height are held, for states that change the window's width.
+///
+/// ```text
+/// box       loaded          banner  more
+/// toolbar   0,0 1100x54     =       =
+/// list      0,54 1100x674   =       0,54 1100x642
+/// ```
+pub struct Still {
+    selectors: Vec<&'static str>,
+    rows_only: bool,
+    states: Vec<(String, Vec<Option<Bounds<f32>>>)>,
+}
+
+impl Still {
+    /// Holds where each of `selectors` stands and how big it is.
+    #[must_use]
+    pub fn boxes(selectors: &[&'static str]) -> Self {
+        Self {
+            selectors: selectors.to_vec(),
+            rows_only: false,
+            states: Vec::new(),
+        }
+    }
+
+    /// Holds only the top and the height of each of `selectors`, for states that change the window's width.
+    #[must_use]
+    pub fn rows(selectors: &[&'static str]) -> Self {
+        Self {
+            rows_only: true,
+            ..Self::boxes(selectors)
+        }
+    }
+
+    /// Looks at the boxes as the window last drew them, in the state named `state`. The first look is what the rest
+    /// are held to.
+    pub fn look(&mut self, cx: &mut VisualTestContext, state: impl Into<String>) {
+        cx.run_until_parked();
+        let places = self
+            .selectors
+            .iter()
+            .map(|&selector| {
+                cx.debug_bounds(selector)
+                    .map(|bounds| bounds.map(f32::from))
+            })
+            .collect();
+        self.states.push((state.into(), places));
+    }
+
+    /// A line for each box that moved: the state, the box, where it stood first and where it stands.
+    #[must_use]
+    pub fn moved(&self) -> Vec<String> {
+        let Some((_, first)) = self.states.first() else {
+            return Vec::new();
+        };
+        let mut moved = Vec::new();
+        for (state, places) in &self.states[1..] {
+            for ((selector, was), is) in self.selectors.iter().zip(first).zip(places) {
+                if !self.same(*was, *is) {
+                    moved.push(format!("{state}: {selector} {} -> {}", at(*was), at(*is)));
+                }
+            }
+        }
+        moved
+    }
+
+    /// The boxes in every state, as the type's docs show.
+    #[must_use]
+    pub fn table(&self) -> String {
+        let mut header = vec!["box".to_owned()];
+        header.extend(self.states.iter().map(|(state, _)| state.clone()));
+        let mut rows = vec![header];
+        for (column, selector) in self.selectors.iter().enumerate() {
+            let mut row = vec![(*selector).to_owned()];
+            let first = self.states.first().map(|(_, places)| places[column]);
+            for (at_state, (_, places)) in self.states.iter().enumerate() {
+                let is = places[column];
+                row.push(match first {
+                    Some(was) if at_state > 0 && self.same(was, is) => "=".to_owned(),
+                    _ => at(is),
+                });
+            }
+            rows.push(row);
+        }
+        columns(&rows)
+    }
+
+    /// Fails with the table and the moves when a box moved.
+    ///
+    /// # Panics
+    ///
+    /// When a box stands elsewhere, or is another size, in a later state than in the first, or is drawn in one and not
+    /// the other.
+    #[track_caller]
+    pub fn assert(&self) {
+        let moved = self.moved();
+        assert!(
+            moved.is_empty(),
+            "boxes moved:\n{}\n\n{}",
+            moved.join("\n"),
+            self.table()
+        );
+    }
+
+    fn same(&self, was: Option<Bounds<f32>>, is: Option<Bounds<f32>>) -> bool {
+        match (was, is) {
+            (Some(was), Some(is)) if self.rows_only => {
+                close(was.origin.y, is.origin.y) && close(was.size.height, is.size.height)
+            }
+            (Some(was), Some(is)) => {
+                close(was.origin.x, is.origin.x)
+                    && close(was.origin.y, is.origin.y)
+                    && close(was.size.width, is.size.width)
+                    && close(was.size.height, is.size.height)
+            }
+            (None, None) => true,
+            _ => false,
+        }
+    }
+}
+
+/// Two lengths that round to the same hundredth, as the table writes them.
+fn close(a: f32, b: f32) -> bool {
+    number(a) == number(b)
+}
+
+fn at(bounds: Option<Bounds<f32>>) -> String {
+    bounds.map_or_else(|| "-".to_owned(), place)
+}
+
 /// A headless app that draws frames with no GPU and no window, on any OS, and gives each frame as text: everything it
 /// drew, in the order it drew it.
 ///
@@ -1376,6 +1511,7 @@ mod tests {
     };
 
     use super::*;
+    use gpui::prelude::FluentBuilder as _;
 
     #[test]
     fn a_colour_is_its_screen_hex_with_the_alpha_only_when_it_shows() {
@@ -1575,6 +1711,81 @@ mod tests {
             "probe    10,20 40x30\nnothing  -\n"
         );
         assert_eq!(a11y_tree(&mut window), "Window\n");
+    }
+
+    /// A bar over a list; a notice is either pushed in between (and moves the list) or laid over the list.
+    struct Shifting {
+        notice: bool,
+        over: bool,
+    }
+
+    impl Render for Shifting {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            let notice = || div().h(px(24.)).debug_selector(|| "notice".to_owned());
+            div()
+                .relative()
+                .flex()
+                .flex_col()
+                .size_full()
+                .child(div().h(px(40.)).debug_selector(|| "bar".to_owned()))
+                .when(self.notice && !self.over, |page| page.child(notice()))
+                .child(div().flex_1().debug_selector(|| "list".to_owned()))
+                .when(self.notice && self.over, |page| {
+                    page.child(notice().absolute().top(px(40.)).left_0().right_0())
+                })
+        }
+    }
+
+    #[gpui::test]
+    fn still_tells_which_boxes_moved(cx: &mut TestAppContext) {
+        let (view, window) = cx.add_window_view(|_, _| Shifting {
+            notice: false,
+            over: false,
+        });
+        let mut window = window.clone();
+        let mut still = Still::boxes(&["bar", "list"]);
+        still.look(&mut window, "plain");
+        view.update(&mut window, |view, cx| {
+            view.notice = true;
+            cx.notify();
+        });
+        still.look(&mut window, "pushed");
+        view.update(&mut window, |view, cx| {
+            view.over = true;
+            cx.notify();
+        });
+        still.look(&mut window, "over");
+        assert_eq!(
+            still.moved(),
+            ["pushed: list 0,40 1920x1040 -> 0,64 1920x1016"]
+        );
+        assert_eq!(
+            still.table(),
+            "box   plain           pushed          over\n\
+             bar   0,0 1920x40     =               =\n\
+             list  0,40 1920x1040  0,64 1920x1016  =\n"
+        );
+    }
+
+    #[gpui::test]
+    fn still_rows_hold_only_the_top_and_the_height(cx: &mut TestAppContext) {
+        let (_view, window) = cx.add_window_view(|_, _| Shifting {
+            notice: false,
+            over: false,
+        });
+        let mut window = window.clone();
+        let mut still = Still::rows(&["bar", "list"]);
+        still.look(&mut window, "wide");
+        window.simulate_resize(size(px(600.), px(1080.)));
+        still.look(&mut window, "narrow");
+        still.assert();
+        let mut boxes = Still::boxes(&["bar"]);
+        boxes.states = still
+            .states
+            .iter()
+            .map(|(state, places)| (state.clone(), vec![places[0]]))
+            .collect();
+        assert_eq!(boxes.moved(), ["narrow: bar 0,0 1920x40 -> 0,0 600x40"]);
     }
 
     #[test]
