@@ -1,6 +1,6 @@
 //! What an app sets up once, at start: the keys and menus every app built on saseon has, as a `SwiftUI` app has them from
 //! the system. One call, [`install`] with [`Commands`], sets them up; an app adds its own menus, items and keys to them
-//! and builds none of these again.
+//! and builds none of these again. When its people choose another language, [`set_words`] writes the menus again in it.
 //!
 //! On macOS, the menu bar:
 //!
@@ -31,7 +31,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    Action, AnyWindowHandle, App, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction,
+    Action, AnyWindowHandle, App, Global, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction,
     PlatformTarget, SharedString, SystemMenuType, Window,
 };
 
@@ -426,9 +426,79 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
     cx.bind_keys(app_keys);
     // After the keys: GPUI shows on each item the keys bound to its action when the menus are set.
     if desktop && os == OperatingSystem::Mac {
+        let bar = MenuBar {
+            given,
+            menus,
+            items,
+        };
+        bar.set(words, cx);
+        cx.set_global(bar);
+    }
+}
+
+/// Writes the menu bar again in `words`, as an app does when its people choose another language while it runs. What
+/// `install` was given stays: the items and what each does, their keys, and the app's own menus and items, which keep
+/// the words they were given in. Where there is no menu bar, as off macOS, it does nothing.
+pub fn set_words(cx: &mut App, words: Words) {
+    if let Some(bar) = cx.try_global::<MenuBar>() {
+        bar.set(words, cx);
+    }
+}
+
+/// What the menu bar is built from besides its words, kept so [`set_words`] can build it again.
+struct MenuBar {
+    given: Given,
+    menus: Vec<Menu>,
+    items: Vec<(StandardMenu, MenuItem)>,
+}
+
+impl Global for MenuBar {}
+
+impl MenuBar {
+    /// Sets the menu bar in `words` and hands the system its Window and Help menus.
+    fn set(&self, words: Words, cx: &App) {
         let (window_menu, help_menu) = (words.window.clone(), words.help.clone());
-        cx.set_menus(menu_bar(words, given, menus, items));
+        cx.set_menus(menu_bar(
+            words,
+            self.given.copy(),
+            self.menus.iter().map(copy_menu).collect(),
+            self.items
+                .iter()
+                .map(|(menu, item)| (*menu, copy_item(item)))
+                .collect(),
+        ));
         macos::hand_over(&window_menu, &help_menu);
+    }
+}
+
+/// `menu` again, with every item's action cloned: GPUI's menus are not `Clone`.
+fn copy_menu(menu: &Menu) -> Menu {
+    Menu {
+        name: menu.name.clone(),
+        items: menu.items.iter().map(copy_item).collect(),
+        disabled: menu.disabled,
+    }
+}
+
+/// `item` again, its action cloned.
+fn copy_item(item: &MenuItem) -> MenuItem {
+    match item {
+        MenuItem::Separator => MenuItem::Separator,
+        MenuItem::Submenu(menu) => MenuItem::Submenu(copy_menu(menu)),
+        MenuItem::SystemMenu(menu) => MenuItem::os_submenu(menu.name.clone(), menu.menu_type),
+        MenuItem::Action {
+            name,
+            action,
+            os_action,
+            checked,
+            disabled,
+        } => MenuItem::Action {
+            name: name.clone(),
+            action: action.boxed_clone(),
+            os_action: *os_action,
+            checked: *checked,
+            disabled: *disabled,
+        },
     }
 }
 
@@ -563,6 +633,20 @@ struct Given {
     new_window: Option<Box<dyn Action>>,
     find: Option<Box<dyn Action>>,
     help: Option<Box<dyn Action>>,
+}
+
+impl Given {
+    /// The same actions, cloned.
+    fn copy(&self) -> Self {
+        let copy =
+            |action: &Option<Box<dyn Action>>| action.as_ref().map(|action| action.boxed_clone());
+        Self {
+            settings: copy(&self.settings),
+            new_window: copy(&self.new_window),
+            find: copy(&self.find),
+            help: copy(&self.help),
+        }
+    }
 }
 
 /// The keys of the commands on a desktop running `os`, and of the actions the app gave.

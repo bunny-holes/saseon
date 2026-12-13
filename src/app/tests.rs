@@ -316,6 +316,57 @@ fn the_menu_bar_has_every_item_with_its_key(cx: &mut TestAppContext) {
     insta::assert_snapshot!("menu_bar_every_item", menu_bar_text(cx));
 }
 
+/// An app that changes its language writes the menus again in it: every standard menu and item takes the new words,
+/// keeps its key and does what it did; the app's own keep the words they were given.
+#[gpui::test]
+fn the_menus_change_their_words_with_the_app(cx: &mut TestAppContext) {
+    let log = set_up(cx, OperatingSystem::Mac, true);
+    cx.update(|cx| set_words(cx, Words::korean("예시")));
+    insta::assert_snapshot!("menu_bar_korean", menu_bar_text(cx));
+    // Words alone change: the app's items still reach its actions.
+    let _window = window(cx);
+    let actions: Vec<Box<dyn Action>> = cx.update(|cx| {
+        cx.get_menus()
+            .unwrap_or_default()
+            .into_iter()
+            .flat_map(|menu| menu.items)
+            .filter_map(|item| match item {
+                OwnedMenuItem::Action { action, .. } if action.name().starts_with("example::") => {
+                    Some(action)
+                }
+                _ => None,
+            })
+            .collect()
+    });
+    for action in actions {
+        cx.update(|cx| cx.dispatch_action(action.as_ref()));
+    }
+    cx.run_until_parked();
+    assert_eq!(
+        *log.borrow(),
+        [
+            "OpenSettings",
+            "OpenWindow",
+            "Search",
+            "ShowSidebar",
+            "OpenLibrary",
+            "ShowHelp"
+        ]
+    );
+}
+
+/// Off macOS there is no menu bar to write again, and nothing happens.
+#[gpui::test]
+fn the_words_change_nothing_where_there_is_no_menu_bar(cx: &mut TestAppContext) {
+    set_up(cx, OperatingSystem::Windows, true);
+    cx.update(|cx| set_words(cx, Words::korean("예시")));
+    assert!(
+        cx.update(|cx| cx.get_menus())
+            .unwrap_or_default()
+            .is_empty()
+    );
+}
+
 /// Settings, New Window, Find and Help are there only when the app gives them.
 #[gpui::test]
 fn an_app_that_gives_nothing_has_the_standard_items_only(cx: &mut TestAppContext) {
