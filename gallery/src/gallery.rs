@@ -24,6 +24,7 @@ use saseon::ui::card::{Card, ListRow};
 use saseon::ui::chip::Chip;
 use saseon::ui::dialog::Dialog;
 use saseon::ui::link::Link;
+use saseon::ui::linked_text::LinkedText;
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::progress::Progress;
 use saseon::ui::segmented::{Choice, Segmented};
@@ -731,6 +732,14 @@ fn typing(fields: [Entity<TextField>; 2]) -> impl IntoElement {
                     Link::new("link-guide", "the guide")
                         .href("https://github.com/bunny-holes/saseon"),
                 ),
+        )
+        .child(
+            // Times in a line of text that a pointer presses, as a comment under a video has them.
+            div().step(Step::Body).child(
+                LinkedText::new("typing-times", "The turn at 0:42, the end at 1:05")
+                    .parts([12..16, 29..33])
+                    .on_press(|_, _, _| {}),
+            ),
         )
 }
 

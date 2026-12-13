@@ -7,6 +7,7 @@ pub mod card;
 pub mod chip;
 pub mod dialog;
 pub mod link;
+pub mod linked_text;
 pub mod option_row;
 pub mod progress;
 pub mod segmented;

@@ -106,6 +106,7 @@ Window
   TextInput "Token"  on_action=Focus placeholder=Token value=""
   Label  value=Read
   Link "the guide"  on_action=Click,Focus
+  Label  value="The turn at 0:42, the end at 1:05"
   Label  value=SLIDERS
   Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
   Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal

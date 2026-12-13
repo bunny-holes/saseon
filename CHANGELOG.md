@@ -69,6 +69,8 @@ says so here with how to move.
     commands at the bottom, so the cards of a grid row stand as tall as each other.
   - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
     knowing how far.
+  - `ui::linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that the pointer
+    presses (the times in a comment), each reported by its place; read whole as static text.
   - `ui::surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
     it (press, pull, let go, click) and its size; scrolls and pinches come through `InteractiveElement`. It draws
     nothing and is not a control: a group with a name, out of the tab order.
