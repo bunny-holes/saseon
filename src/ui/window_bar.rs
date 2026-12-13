@@ -61,11 +61,23 @@ impl Side {
     };
 }
 
+/// A key of the strip's bank.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum WindowKey {
+    /// Close: what `WindowBar::new` is given.
+    Close,
+    /// Minimize.
+    Minimize,
+    /// Full Screen on macOS, Maximize or Restore elsewhere.
+    Zoom,
+}
+
 /// The title strip of a frameless window. Its children are the title, laid out on the handle that moves the window.
 #[derive(IntoElement)]
 pub struct WindowBar {
     on_close: Callback<ClickEvent>,
     labels: [SharedString; 3],
+    keys: [bool; 3],
     maximized: bool,
     preview: Option<Preview>,
     side: Side,
@@ -83,6 +95,7 @@ impl WindowBar {
         Self {
             on_close: Box::new(on_close),
             labels: ["Close".into(), "Minimize".into(), zoom.into()],
+            keys: [true; 3],
             maximized: false,
             preview: None,
             side: Side::OF_THIS_SYSTEM,
@@ -100,6 +113,17 @@ impl WindowBar {
         zoom: impl Into<SharedString>,
     ) -> Self {
         self.labels = [close.into(), minimize.into(), zoom.into()];
+        self
+    }
+
+    /// Shows only `keys`, in the system's order whatever order they are given in: a window that never minimises or fills
+    /// the screen, such as a picture in picture, leaves those keys out. With none, the strip has no bank.
+    #[must_use]
+    pub fn keys(mut self, keys: impl IntoIterator<Item = WindowKey>) -> Self {
+        self.keys = [false; 3];
+        for key in keys {
+            self.keys[key as usize] = true;
+        }
         self
     }
 
@@ -173,74 +197,106 @@ impl RenderOnce for WindowBar {
         } else {
             Icon::Maximize
         };
-        // The keys stand in the order of the system's own buttons, so a key's place in the bank says which corner of it
-        // the bank's cut takes.
-        let (close_at, minimize_at, zoom_at) = match self.side {
-            Side::Start => (Place::First, Place::Middle, Place::Last),
-            Side::End => (Place::Last, Place::First, Place::Middle),
+        // The keys stand in the order of the system's own buttons, and those shown take the bank's corners: the first
+        // the bottom left, the last the top right.
+        let order = match self.side {
+            Side::Start => [WindowKey::Close, WindowKey::Minimize, WindowKey::Zoom],
+            Side::End => [WindowKey::Minimize, WindowKey::Zoom, WindowKey::Close],
         };
-        let close = key(
-            "close",
-            Icon::Close,
-            close_label,
-            close_at,
-            &theme,
-            window,
-            cx,
-        )
-        .on_click(move |event, window, cx| on_close(event, window, cx));
-        let minimize = key(
-            "minimize",
-            Icon::Minimize,
-            minimize_label,
-            minimize_at,
-            &theme,
-            window,
-            cx,
-        )
-        .on_click(move |event, window, cx| on_minimize(event, window, cx));
-        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, &theme, window, cx)
-            .on_click(move |event, window, cx| on_zoom(event, window, cx));
-        // Windows clicks these itself, as its own buttons: Maximize restores a maximized window and offers the snap
-        // layouts.
-        #[cfg(windows)]
-        let (minimize, zoom) = if previewing {
-            (minimize, zoom)
-        } else {
-            (
-                minimize.window_control_area(gpui::WindowControlArea::Min),
-                zoom.window_control_area(gpui::WindowControlArea::Max),
-            )
+        let shown: Vec<WindowKey> = order
+            .into_iter()
+            .filter(|key| self.keys[*key as usize])
+            .collect();
+        let place = |key: WindowKey| {
+            let at = shown
+                .iter()
+                .position(|shown| *shown == key)
+                .expect("only a key shown is placed");
+            match (at == 0, at + 1 == shown.len()) {
+                (true, true) => Place::Only,
+                (true, false) => Place::First,
+                (false, true) => Place::Last,
+                (false, false) => Place::Middle,
+            }
         };
-        let seam = || div().flex_none().w(px(1.)).h_full().bg(theme.ink);
-        let bank = div()
-            .debug_selector(|| "window-bar-keys".to_owned())
-            .relative()
-            .flex()
-            .flex_none()
-            .self_start()
-            .mt(px(BANK_TOP))
-            .h(px(KEY_HEIGHT + 2.))
-            .p(px(1.))
-            .child(plate(
-                Cut::top_right_and_bottom_left(BANK_CUT),
-                Some(theme.panel),
-                Some(theme.ink),
-            ));
-        let controls = match self.side {
-            Side::Start => bank
-                .child(close)
-                .child(seam())
-                .child(minimize)
-                .child(seam())
-                .child(zoom),
-            Side::End => bank
-                .child(minimize)
-                .child(seam())
-                .child(zoom)
-                .child(seam())
-                .child(close),
-        };
+        let mut on_close = Some(on_close);
+        let mut on_minimize = Some(on_minimize);
+        let mut on_zoom = Some(on_zoom);
+        let mut labels = [Some(close_label), Some(minimize_label), Some(zoom_label)];
+        let mut bank_keys = Vec::new();
+        for key in shown.iter().copied() {
+            let label = labels[key as usize].take().expect("each key is shown once");
+            let drawn = match key {
+                WindowKey::Close => {
+                    let on_close = on_close.take().expect("each key is shown once");
+                    key_of("close", Icon::Close, label, place(key), &theme, window, cx)
+                        .on_click(move |event, window, cx| on_close(event, window, cx))
+                }
+                WindowKey::Minimize => {
+                    let on_minimize = on_minimize.take().expect("each key is shown once");
+                    let minimize = key_of(
+                        "minimize",
+                        Icon::Minimize,
+                        label,
+                        place(key),
+                        &theme,
+                        window,
+                        cx,
+                    )
+                    .on_click(move |event, window, cx| on_minimize(event, window, cx));
+                    // Windows clicks this itself, as its own button.
+                    #[cfg(windows)]
+                    let minimize = if previewing {
+                        minimize
+                    } else {
+                        minimize.window_control_area(gpui::WindowControlArea::Min)
+                    };
+                    minimize
+                }
+                WindowKey::Zoom => {
+                    let on_zoom = on_zoom.take().expect("each key is shown once");
+                    let zoom = key_of("zoom", zoom_sign, label, place(key), &theme, window, cx)
+                        .on_click(move |event, window, cx| on_zoom(event, window, cx));
+                    // Windows clicks this itself, as its own button: Maximize restores a maximized window and offers
+                    // the snap layouts.
+                    #[cfg(windows)]
+                    let zoom = if previewing {
+                        zoom
+                    } else {
+                        zoom.window_control_area(gpui::WindowControlArea::Max)
+                    };
+                    zoom
+                }
+            };
+            if !bank_keys.is_empty() {
+                bank_keys.push(
+                    div()
+                        .flex_none()
+                        .w(px(1.))
+                        .h_full()
+                        .bg(theme.ink)
+                        .into_any_element(),
+                );
+            }
+            bank_keys.push(drawn.into_any_element());
+        }
+        let controls = (!bank_keys.is_empty()).then(|| {
+            div()
+                .debug_selector(|| "window-bar-keys".to_owned())
+                .relative()
+                .flex()
+                .flex_none()
+                .self_start()
+                .mt(px(BANK_TOP))
+                .h(px(KEY_HEIGHT + 2.))
+                .p(px(1.))
+                .child(plate(
+                    Cut::top_right_and_bottom_left(BANK_CUT),
+                    Some(theme.panel),
+                    Some(theme.ink),
+                ))
+                .children(bank_keys)
+        });
         let handle = div()
             .id("window-bar-handle")
             .debug_selector(|| "window-bar-handle".to_owned())
@@ -269,8 +325,8 @@ impl RenderOnce for WindowBar {
             .gap(px(16.))
             .text_color(theme.ink);
         let strip = match self.side {
-            Side::Start => strip.child(controls).child(handle),
-            Side::End => strip.child(handle).child(controls),
+            Side::Start => strip.children(controls).child(handle),
+            Side::End => strip.child(handle).children(controls),
         };
         // The whole strip changes fill as one under the pointer, edge to edge inside the frame's line and along its cut
         // corner; the frame draws its crosshair over it.
@@ -331,6 +387,8 @@ enum Place {
     First,
     Middle,
     Last,
+    /// The bank's one key, with both its corners.
+    Only,
 }
 
 impl Place {
@@ -339,13 +397,14 @@ impl Place {
             Self::First => Cut::bottom_left(KEY_CUT),
             Self::Middle => Cut::default(),
             Self::Last => Cut::top_right(KEY_CUT),
+            Self::Only => Cut::top_right_and_bottom_left(KEY_CUT),
         }
     }
 }
 
 /// One control: a key of the bank, its sign engraved in ink at all times. Under the pointer the key lights in ink and
 /// its sign turns the panel's colour; held down, it takes the accent; its name shows under it.
-fn key(
+fn key_of(
     name: &'static str,
     sign: Icon,
     label: SharedString,
@@ -455,6 +514,10 @@ mod tests {
         Start,
         End,
         Named,
+        /// Close alone, as a picture in picture has it.
+        CloseOnly,
+        /// Close and Minimize at the end, as a small tool window has them elsewhere.
+        NoZoom,
     }
 
     struct Probe {
@@ -473,6 +536,10 @@ mod tests {
                 State::Named => bar
                     .side(Side::Start)
                     .labels("Fermer", "Réduire", "Agrandir"),
+                State::CloseOnly => bar.side(Side::Start).keys([WindowKey::Close]),
+                State::NoZoom => bar
+                    .side(Side::End)
+                    .keys([WindowKey::Close, WindowKey::Minimize]),
             };
             WindowFrame::new()
                 .child(bar)
@@ -480,10 +547,12 @@ mod tests {
         }
     }
 
-    const STATES: [(State, &str); 3] = [
+    const STATES: [(State, &str); 5] = [
         (State::Start, "start"),
         (State::End, "end"),
         (State::Named, "named"),
+        (State::CloseOnly, "close_only"),
+        (State::NoZoom, "no_zoom"),
     ];
 
     const BOXES: [&str; 9] = [
