@@ -94,6 +94,7 @@ icon    #a1a1a1    510,493 20x20
 text    #f5f5f3    542,502 81x10.5            glyphs 9
 text    #a1a1a1    46,568.5 41x8              glyphs 5
 text    #a1a1a1    178,568.5 41x8             glyphs 5
+text    #f5f5f3    141,608 41x8               glyphs 5
 text    #a1a1a1    46,680.5 49.5x8            glyphs 6
 text    #a1a1a1    46,754.5 41x8              glyphs 5
 text    #a1a1a1    510,754.5 24x8             glyphs 3
@@ -243,7 +244,6 @@ quad    #f5f5f3    510,544.5 76.5x1
 quad    #f5f5f3    510,545.5 1x19
 quad    #f5f5f3    585.5,545.5 1x19
 quad    #f5f5f3    510,564.5 76.5x1
-quad    #1a1a1e    63,589 202x39
 quad    #88888e    57,595 1x9
 quad    #88888e    53,599 9x1
 quad    #1a1a1e    67,601.5 14x2.55           corners 7
@@ -271,7 +271,6 @@ text    #0d0d0f    519,554.5 57x7.5           glyphs 8
 icon    #f5f5f300  70,604.5 8x8
 icon    #f5f5f300  92,604.5 8x8
 icon    #f5f5f300  114,604.5 8x8
-text    #f5f5f3    141,608 41x8               glyphs 5
 shadow  #00000040  600.5,540 218x50           blur 24
 shadow  #00000059  510,802 400x157            blur 48
 quad    #f5f5f300  67,601.5 14x3.26           border 1 #f5f5f3 corners 7

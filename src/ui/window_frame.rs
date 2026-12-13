@@ -81,11 +81,12 @@ impl RenderOnce for WindowFrame {
                     .size_full()
                     .flex()
                     .flex_col()
+                    .children(self.rows)
+                    // Over the rows, so a fill in a row, such as a title strip under the pointer, never hides them.
                     .when(self.marks, |rows| {
                         rows.child(mark(Corner::TopLeft, theme.hair))
                             .child(mark(Corner::BottomRight, theme.hair))
-                    })
-                    .children(self.rows),
+                    }),
             )
             .children(self.over)
     }

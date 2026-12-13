@@ -9,7 +9,7 @@ Window
   Label  value=Title
 
 window-bar           1,1 478x40
-window-bar-strip     17,1 430x39
+window-bar-strip     1,1 478x39
 window-bar-close     21,13.5 14x14
 window-bar-minimize  43,13.5 14x14
 window-bar-zoom      65,13.5 14x14

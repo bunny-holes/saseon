@@ -33,10 +33,10 @@ says so here with how to move.
 
 - `ui::window_frame::WindowFrame` draws the edge of a window that has no system frame: the draft's window plate, cut
   by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
-  stacked inside the line. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
+  stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
   moved here so every app draws the same one.
 - `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
-  pointer, the window's Close, Minimize and Zoom as the draft's rings where the system puts its own (at the left on
+  pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Zoom as the draft's rings where the system puts its own (at the left on
   macOS, at the right elsewhere), and the handle that moves the window, with the app's title on it. As the system's
   buttons do, the rings show their signs while the pointer is on any of them; the one under the pointer fills with ink
   and its name shows under it. Close calls the app; Minimize and Zoom act on the window, and on Windows the system

@@ -6,7 +6,7 @@ idle
 window 480x200
 path  #1a1a1e    0,0 480x200            corners 0,0 450,0 480,30 480,200 30,200 0,170
 path  #f5f5f3    0,0 480x200            edges 25
-quad  #1a1a1e    17,1 430x39
+text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #88888e    11,7 1x9
 quad  #88888e    7,11 9x1
 quad  #1a1a1e    21,13.5 14x2.55        corners 7
@@ -30,7 +30,6 @@ quad  #88888e    464,188 9x1
 icon  #f5f5f300  24,16.5 8x8
 icon  #f5f5f300  46,16.5 8x8
 icon  #f5f5f300  68,16.5 8x8
-text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #f5f5f300  21,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  43,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  65,13.5 14x3.26        border 1 #f5f5f3 corners 7
@@ -52,7 +51,8 @@ strip
 window 480x200
 path  #1a1a1e    0,0 480x200            corners 0,0 450,0 480,30 480,200 30,200 0,170
 path  #f5f5f3    0,0 480x200            edges 25
-quad  #26262a    17,1 430x39
+path  #26262a    1,1 478x39             corners 1,1 449.59,1 479,30.41 479,40 1,40
+text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #88888e    11,7 1x9
 quad  #88888e    7,11 9x1
 quad  #1a1a1e    21,13.5 14x2.55        corners 7
@@ -76,7 +76,6 @@ quad  #88888e    464,188 9x1
 icon  #f5f5f300  24,16.5 8x8
 icon  #f5f5f300  46,16.5 8x8
 icon  #f5f5f300  68,16.5 8x8
-text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #f5f5f300  21,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  43,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  65,13.5 14x3.26        border 1 #f5f5f3 corners 7
@@ -98,8 +97,9 @@ minimize
 window 480x200
 path  #1a1a1e    0,0 480x200            corners 0,0 450,0 480,30 480,200 30,200 0,170
 path  #f5f5f3    0,0 480x200            edges 25
+path  #26262a    1,1 478x39             corners 1,1 449.59,1 479,30.41 479,40 1,40
+text  #f5f5f3    95,20 47.5x11          glyphs 5
 text  #0d0d0f00  20.5,42.5 57x7.5       glyphs 8
-quad  #26262a    17,1 430x39
 quad  #88888e    11,7 1x9
 quad  #88888e    7,11 9x1
 quad  #1a1a1e    21,13.5 14x2.55        corners 7
@@ -123,7 +123,6 @@ quad  #88888e    464,188 9x1
 icon  #f5f5f3    24,16.5 8x8
 icon  #0d0d0f    46,16.5 8x8
 icon  #f5f5f3    68,16.5 8x8
-text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #f5f5f300  21,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  43,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  65,13.5 14x3.26        border 1 #f5f5f3 corners 7
@@ -140,8 +139,9 @@ close
 window 480x200
 path  #1a1a1e    0,0 480x200            corners 0,0 450,0 480,30 480,200 30,200 0,170
 path  #f5f5f3    0,0 480x200            edges 25
+path  #26262a    1,1 478x39             corners 1,1 449.59,1 479,30.41 479,40 1,40
+text  #f5f5f3    95,20 47.5x11          glyphs 5
 text  #0d0d0f00  9.5,42.5 35.5x7.5      glyphs 5
-quad  #26262a    17,1 430x39
 quad  #88888e    11,7 1x9
 quad  #88888e    7,11 9x1
 quad  #f5f5f3    21,13.5 14x2.55        corners 7
@@ -165,7 +165,6 @@ quad  #88888e    464,188 9x1
 icon  #0d0d0f    24,16.5 8x8
 icon  #f5f5f3    46,16.5 8x8
 icon  #f5f5f3    68,16.5 8x8
-text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #f5f5f300  21,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  43,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  65,13.5 14x3.26        border 1 #f5f5f3 corners 7
@@ -182,7 +181,7 @@ leave
 window 480x200
 path  #1a1a1e    0,0 480x200            corners 0,0 450,0 480,30 480,200 30,200 0,170
 path  #f5f5f3    0,0 480x200            edges 25
-quad  #1a1a1e    17,1 430x39
+text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #88888e    11,7 1x9
 quad  #88888e    7,11 9x1
 quad  #1a1a1e    21,13.5 14x2.55        corners 7
@@ -206,7 +205,6 @@ quad  #88888e    464,188 9x1
 icon  #f5f5f300  24,16.5 8x8
 icon  #f5f5f300  46,16.5 8x8
 icon  #f5f5f300  68,16.5 8x8
-text  #f5f5f3    95,20 47.5x11          glyphs 5
 quad  #f5f5f300  21,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  43,13.5 14x3.26        border 1 #f5f5f3 corners 7
 quad  #f5f5f300  65,13.5 14x3.26        border 1 #f5f5f3 corners 7

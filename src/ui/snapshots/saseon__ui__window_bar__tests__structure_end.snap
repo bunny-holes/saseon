@@ -9,7 +9,7 @@ Window
   Button "Close"  on_action=Click
 
 window-bar           1,1 478x40
-window-bar-strip     17,1 430x39
+window-bar-strip     1,1 478x39
 window-bar-close     409,13.5 14x14
 window-bar-minimize  365,13.5 14x14
 window-bar-zoom      387,13.5 14x14

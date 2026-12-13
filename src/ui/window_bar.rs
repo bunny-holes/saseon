@@ -5,6 +5,7 @@
 //! The controls are the draft's rings. As the system's own buttons do, they show their signs while the pointer is on
 //! any of them; the one under the pointer fills with ink, and its name shows under it.
 
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
@@ -13,20 +14,20 @@ use gpui::{
 
 use crate::assets::Icon;
 use crate::callback::Callback;
+use crate::draw::{Cut, plate};
 use crate::theme::Theme;
-use crate::ui::title_bar::TitleBar;
 use crate::ui::window_frame::WINDOW_CUT;
 
 /// How tall the strip is, as the draft's title bar.
 const HEIGHT: f32 = 40.;
-/// The strip starts past the crosshair in the frame's top left corner, so its fill never covers it.
-const MARK_CLEARANCE: f32 = 16.;
-/// The strip stops before the frame's cut top right corner, so its fill never covers the cut.
-const CUT_CLEARANCE: f32 = WINDOW_CUT + 2.;
-/// Inside the strip, the first control stands 20px from the window's left, as in the draft.
-const START: f32 = 4.;
-/// Inside the strip, the content ends 56px from the window's right, the draft's `pr-14`.
-const END: f32 = 24.;
+/// The first control stands 20px from the window's left, the draft's `pl-5`.
+const START: f32 = 20.;
+/// The content ends 56px from the window's right, the draft's `pr-14`, short of the cut corner.
+const END: f32 = 56.;
+/// The cut of the strip's fill under the pointer. The strip stands inside the frame's 1px line, so a cut this much
+/// smaller than the frame's puts the fill's slant against the inside of the line's slant: the line is 1px across, the
+/// slant moves `√2` along the edge for each pixel across, and the strip starts 1px in on both edges.
+const HOVER_CUT: f32 = WINDOW_CUT - (2. - std::f32::consts::SQRT_2);
 const RING: f32 = 14.;
 const DOT: f32 = 5.;
 const SIGN: f32 = 8.;
@@ -171,29 +172,45 @@ impl RenderOnce for WindowBar {
                 window.start_window_move();
             }
         });
-        let strip = TitleBar::new(theme)
-            .build()
+        let strip = div()
             .debug_selector(|| "window-bar-strip".to_owned())
-            .w_auto()
-            .flex_1()
-            .h_full()
-            .ml(px(MARK_CLEARANCE))
-            .mr(px(CUT_CLEARANCE))
+            .relative()
+            .size_full()
+            .flex()
+            .items_center()
             .pl(px(START))
             .pr(px(END))
-            .gap(px(16.));
+            .gap(px(16.))
+            .text_color(theme.ink);
         let strip = match self.side {
             Side::Start => strip.child(controls).child(handle),
             Side::End => strip.child(handle).child(controls),
         };
+        // The whole strip changes fill as one under the pointer, edge to edge inside the frame's line and along its cut
+        // corner; the frame draws its crosshair over it.
+        let hovered = window.use_keyed_state("window-bar-hover", cx, |_, _| false);
+        let lit = *hovered.read(cx);
         div()
+            .id("window-bar")
             .debug_selector(|| "window-bar".to_owned())
+            .relative()
             .flex()
             .flex_none()
             .w_full()
             .h(px(HEIGHT))
             .border_b_1()
             .border_color(theme.hair)
+            .on_hover(move |inside, _, cx| {
+                hovered.update(cx, |value, cx| {
+                    if *value != *inside {
+                        *value = *inside;
+                        cx.notify();
+                    }
+                });
+            })
+            .when(lit, |bar| {
+                bar.child(plate(Cut::top_right(HOVER_CUT), Some(theme.panel2), None))
+            })
             .child(strip)
     }
 }
