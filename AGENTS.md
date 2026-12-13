@@ -20,6 +20,11 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
   only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`. A call to the system that Rust cannot make safe
   goes in `os/` (`saseon-os`, a crate of the workspace) with its reason, and nowhere else.
+- saseon does all of its apps' UI. It is made for one owner's apps, as a backend-for-frontend is: every control, the
+  window with its frame, strip and keys, its behaviour, the colours, the drawing and the text an app shows come from
+  here, and an app draws nothing saseon lacks. When an app needs something new, it is made here first, generic and
+  with its tests, and the app then uses it. An app keeps only what is its own (its logo, its words, its data) and how
+  it lays saseon's parts out.
 - No code for a later need: a part comes here when an app uses it.
 - MIT OR Apache-2.0; fonts OFL-1.1. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
