@@ -31,7 +31,8 @@ says so here with how to move.
     between the cells, as a radio group or a tab list. Words or icons with a name and a tip; one stop in the tab order.
     It sets `keys::CHOICES`, so the arrows (`SelectNext`, `SelectPrevious`) choose and take the focus along, wrapping,
     and Home and End go to the ends. `Choice::id` names a cell for the app's tests; without it a cell is
-    `{group}-{place}`.
+    `{group}-{place}`. `Segmented::wrap` sets the cells apart, each in its own hair box, so that a long choice runs
+    onto more lines in a narrow row.
   - `ui::chip::Chip`: a small labelled toggle or command among others: chosen (the plate), a count past a hair line, a
     square status dot, a tone for the line and the label, an icon, or only an icon with a name.
   - `ui::link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tip.

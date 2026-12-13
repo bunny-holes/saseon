@@ -67,7 +67,8 @@ impl Choice {
 /// filled with the plate. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so
 /// with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
 /// previous cell, wrapping, and take the focus to it; Home and End choose the first and the last. The host owns the
-/// choice and gives it again on the next render. Without [`Self::on_select`] it is a disabled specimen.
+/// choice and gives it again on the next render. Without [`Self::on_select`] it is a disabled specimen. With
+/// [`Self::wrap`] the cells stand apart, each in its own hair box, and run onto more lines when the row is narrow.
 #[derive(IntoElement)]
 pub struct Segmented {
     id: ElementId,
@@ -76,6 +77,7 @@ pub struct Segmented {
     selected: Option<usize>,
     size: ButtonSize,
     tabs: bool,
+    wrap: bool,
     disabled: bool,
     select: Option<Callback<usize>>,
 }
@@ -90,6 +92,7 @@ impl Segmented {
             selected: None,
             size: ButtonSize::Regular,
             tabs: false,
+            wrap: false,
             disabled: false,
             select: None,
         }
@@ -127,6 +130,14 @@ impl Segmented {
     #[must_use]
     pub fn tabs(mut self) -> Self {
         self.tabs = true;
+        self
+    }
+
+    /// Set the cells apart, each in its own hair box, 4px between them, so that a long choice runs onto more lines
+    /// in a narrow row instead of overflowing it.
+    #[must_use]
+    pub fn wrap(mut self) -> Self {
+        self.wrap = true;
         self
     }
 
@@ -223,12 +234,19 @@ impl RenderOnce for Segmented {
             .role(group_role)
             .aria_label(self.name)
             .key_context(keys::CHOICES)
-            .flex_none()
             .flex()
-            .h(px(height))
-            .border_1()
-            .border_color(theme.hair)
-            .bg(theme.panel)
+            .map(|group| {
+                if self.wrap {
+                    group.flex_wrap().gap(px(4.))
+                } else {
+                    group
+                        .flex_none()
+                        .h(px(height))
+                        .border_1()
+                        .border_color(theme.hair)
+                        .bg(theme.panel)
+                }
+            })
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(if height < 36. { 12. } else { 14. }))
@@ -267,7 +285,16 @@ impl RenderOnce for Segmented {
                     .items_center()
                     .justify_center()
                     .gap(px(6.))
-                    .h_full()
+                    .map(|cell| {
+                        if self.wrap {
+                            cell.h(px(height))
+                                .border_1()
+                                .border_color(theme.hair)
+                                .bg(theme.panel)
+                        } else {
+                            cell.h_full()
+                        }
+                    })
                     .map(|cell| {
                         if choice.icon.is_some() {
                             cell.w(px(height + 2.))
@@ -275,7 +302,9 @@ impl RenderOnce for Segmented {
                             cell.px(px(if height < 36. { 10. } else { 14. }))
                         }
                     })
-                    .when(at > 0, |cell| cell.border_l_1().border_color(theme.hair))
+                    .when(at > 0 && !self.wrap, |cell| {
+                        cell.border_l_1().border_color(theme.hair)
+                    })
                     .when(chosen, |cell| cell.bg(theme.plate))
                     .text_color(fore)
                     .when_some(choice.icon, |cell, icon| {
@@ -360,6 +389,7 @@ mod tests {
     struct Probe {
         look: usize,
         view: usize,
+        speed: usize,
     }
 
     impl Render for Probe {
@@ -398,11 +428,25 @@ mod tests {
                         .choice(Choice::text("Two").id("page-two"))
                         .selected(Some(1)),
                 )
+                .child(
+                    div().w(px(150.)).child(
+                        Segmented::new("speed", "Speed")
+                            .size(ButtonSize::Small)
+                            .wrap()
+                            .choices(["0.5×", "1×", "1.5×", "2×", "3×"].map(Choice::text))
+                            .selected(Some(self.speed))
+                            .on_select(cx.listener(|this, at: &usize, _, cx| {
+                                this.speed = *at;
+                                cx.notify();
+                            })),
+                    ),
+                )
         }
     }
 
-    const BOXES: [&str; 8] = [
-        "look", "look-0", "look-1", "look-2", "view", "view-0", "page-two", "tip",
+    const BOXES: [&str; 12] = [
+        "look", "look-0", "look-1", "look-2", "view", "view-0", "page-two", "speed", "speed-0",
+        "speed-3", "speed-4", "tip",
     ];
 
     #[gpui::test]
@@ -411,7 +455,11 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Probe { look: 0, view: 0 });
+        let (probe, window) = cx.add_window_view(|_, _| Probe {
+            look: 0,
+            view: 0,
+            speed: 1,
+        });
         let mut window: VisualTestContext = window.clone();
         // Tab goes to the active window; the test platform opens one inactive.
         window.update(|window, _| window.activate_window());
@@ -449,6 +497,12 @@ mod tests {
                 testing::boxes(&mut window, &BOXES)
             )
         );
+        // A wrapped group is one stop too, and its arrows run past the line's end onto the next line.
+        window.simulate_keystrokes("tab");
+        window.simulate_keystrokes("right right right");
+        assert_eq!(probe.read_with(&window, |p, _| p.speed), 4);
+        window.simulate_keystrokes("right");
+        assert_eq!(probe.read_with(&window, |p, _| p.speed), 0);
     }
 
     #[test]
@@ -470,8 +524,14 @@ mod tests {
                 .app()
                 .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
             let frame = scene.draw_after(
-                size(px(260.), px(140.)),
-                |_, cx| cx.new(|_| Probe { look: 1, view: 2 }),
+                size(px(260.), px(220.)),
+                |_, cx| {
+                    cx.new(|_| Probe {
+                        look: 1,
+                        view: 2,
+                        speed: 3,
+                    })
+                },
                 |window, cx| {
                     // Under the pointer: "System", a cell not chosen.
                     window.dispatch_event(

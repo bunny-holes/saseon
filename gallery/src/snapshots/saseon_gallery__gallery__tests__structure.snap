@@ -88,6 +88,14 @@ Window
     RadioButton "Grid"  on_action=Click,Focus toggled=True
     RadioButton "Large"  on_action=Click,Focus toggled=False
     RadioButton "List"  on_action=Click,Focus toggled=False
+  RadioGroup "Speed"
+    RadioButton "0.5×"  on_action=Click,Focus toggled=False
+    RadioButton "0.75×"  on_action=Click,Focus toggled=False
+    RadioButton "1×"  on_action=Click,Focus toggled=True
+    RadioButton "1.25×"  on_action=Click,Focus toggled=False
+    RadioButton "1.5×"  on_action=Click,Focus toggled=False
+    RadioButton "2×"  on_action=Click,Focus toggled=False
+    RadioButton "3×"  on_action=Click,Focus toggled=False
   Button "Star"  on_action=Click,Focus toggled=True
   Button "In three folders"  on_action=Click,Focus
   Button "Live"  on_action=Click,Focus

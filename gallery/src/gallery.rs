@@ -66,6 +66,7 @@ pub(crate) struct Gallery {
     /// The segmented choices' cells, the starred chip and the two sliders.
     look: usize,
     view: usize,
+    speed: usize,
     starred: bool,
     seek: f32,
     volume: f32,
@@ -84,6 +85,7 @@ impl Gallery {
             answer: None,
             look: 0,
             view: 0,
+            speed: 2,
             starred: true,
             seek: 0.25,
             volume: 0.7,
@@ -635,6 +637,20 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                             cx.notify();
                         })),
                 ),
+        )
+        .child(
+            // A long choice set apart, so that it runs onto more lines in a narrow column.
+            div().max_w(px(240.)).child(
+                Segmented::new("choice-speed", "Speed")
+                    .size(saseon::ui::button::ButtonSize::Small)
+                    .wrap()
+                    .choices(["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"].map(Choice::text))
+                    .selected(Some(gallery.speed))
+                    .on_select(cx.listener(|this, at: &usize, _, cx| {
+                        this.speed = *at;
+                        cx.notify();
+                    })),
+            ),
         )
         .child(
             div()
