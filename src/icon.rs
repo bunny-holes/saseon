@@ -319,6 +319,10 @@ impl Icon {
 
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        debug_assert!(
+            !self.name.is_empty(),
+            "an icon that stands alone is read by its accessibility_label"
+        );
         let host = div()
             .id(self.id.clone())
             .role(Role::Image)
@@ -344,5 +348,31 @@ impl RenderOnce for Icon {
             window,
             cx,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Context, Render, TestAppContext};
+
+    use super::*;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// An icon given no name: an image assistive technology cannot read, so a debug build stops at it.
+    struct Unnamed;
+
+    impl Render for Unnamed {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(Icon::new("unnamed", IconName::Pulse))
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "an icon that stands alone is read by its accessibility_label")]
+    fn an_icon_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        window.run_until_parked();
     }
 }

@@ -81,6 +81,10 @@ impl RenderOnce for Notification {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         debug_assert!(self.icon.is_some(), "a toast is drawn with its icon");
+        debug_assert!(
+            !self.say.is_empty(),
+            "a toast is read by its accessibility_label"
+        );
         let mut row = div()
             .id("toast")
             .role(Role::Status)
@@ -364,5 +368,23 @@ mod tests {
         // The icon and the parts are the draft's `aria-hidden`: the sentence is the only thing read.
         assert_eq!(nodes.len(), 2, "the window and the status, no more");
         assert_eq!(said[0]["aria"]["label"], "Port is now automatic.");
+    }
+
+    /// A toast given no name: a status assistive technology cannot read, so a debug build stops at it.
+    struct Unnamed;
+
+    impl Render for Unnamed {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(Notification::new().icon(IconName::Info).part("Saved"))
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "a toast is read by its accessibility_label")]
+    fn a_toast_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        window.run_until_parked();
     }
 }

@@ -29,6 +29,9 @@ says so here with how to move.
 - `AlertDialog::on_close`, GPUI Kit's, where the app takes the dialog away (#57). It runs after `on_ok` or `on_cancel`,
   and alone for an answer the app leaves out: Cancel and Escape without `on_cancel`, the go-ahead without `on_ok`. A
   dialog given one answer needs it, so a debug build stops at one drawn without it.
+- A debug build stops at a `ToggleGroup`, `Toggle`, `Skeleton`, `Icon` or `Notification` drawn with no name for
+  assistive technology (#57), as an `AlertDialog` without its icon or title does. Their names are builders now, as in
+  GPUI Kit (`accessibility_label`, and a toggle's label or tooltip), where they were the constructors' arguments.
 - `AlertDialog::cancel_text`, GPUI Kit's name, and `Alert::close_label`, saseon's own, name the Cancel button and the
   close button in the app's language; "Cancel" and "Dismiss" until they are given (#57).
 - `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).

@@ -72,6 +72,10 @@ impl Skeleton {
 
 impl RenderOnce for Skeleton {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        debug_assert!(
+            !self.name.is_empty(),
+            "a skeleton is read by its accessibility_label"
+        );
         let theme = *cx.theme();
         let id = self.id;
         let selector = id.clone();
@@ -180,5 +184,23 @@ mod tests {
                 scene.draw(size(px(290.), px(70.)), |_, cx| cx.new(|_| Probe))
             );
         }
+    }
+
+    /// A skeleton given no name: a box assistive technology cannot read, so a debug build stops at it.
+    struct Unnamed;
+
+    impl Render for Unnamed {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(Skeleton::new("unnamed"))
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "a skeleton is read by its accessibility_label")]
+    fn a_skeleton_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        window.run_until_parked();
     }
 }

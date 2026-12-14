@@ -166,6 +166,10 @@ impl Move {
 
 impl RenderOnce for ToggleGroup {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        debug_assert!(
+            !self.name.is_empty(),
+            "a toggle group is read by its accessibility_label"
+        );
         let theme = *cx.theme();
         let count = self.items.len();
         let handles = window.use_keyed_state(
@@ -229,6 +233,10 @@ impl RenderOnce for ToggleGroup {
                 let handle = focus[at].clone().tab_stop(at == stop && select.is_some());
                 let id = choice.id.clone();
                 let spoken = choice.spoken();
+                debug_assert!(
+                    !spoken.is_empty(),
+                    "each toggle of a group is read by its accessibility_label, its label or its tooltip"
+                );
                 let selector = id.to_string();
                 let fore = if chosen { theme.onplate } else { theme.ink };
                 let cell = div()
@@ -550,5 +558,69 @@ mod tests {
             );
             insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
+    }
+
+    /// A group given no name: assistive technology cannot say what it chooses, so a debug build stops at it.
+    struct UnnamedGroup;
+
+    impl Render for UnnamedGroup {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                ToggleGroup::new("unnamed").child(Toggle::new("one").label("One").checked(true)),
+            )
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "a toggle group is read by its accessibility_label")]
+    fn a_toggle_group_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| UnnamedGroup);
+        window.run_until_parked();
+    }
+
+    /// A group whose toggle has neither name, label nor tooltip: a debug build stops at it.
+    struct UnnamedCell;
+
+    impl Render for UnnamedCell {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                ToggleGroup::new("group")
+                    .accessibility_label("Look")
+                    .child(Toggle::new("bare").icon(IconName::Pulse).checked(true)),
+            )
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(
+        expected = "each toggle of a group is read by its accessibility_label, its label or its tooltip"
+    )]
+    fn a_toggle_without_a_name_in_a_group_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| UnnamedCell);
+        window.run_until_parked();
+    }
+
+    /// A toggle on its own with neither name, label nor tooltip: a debug build stops at it.
+    struct UnnamedToggle;
+
+    impl Render for UnnamedToggle {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(Toggle::new("bare").icon(IconName::Pulse))
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(
+        expected = "a toggle is read by its accessibility_label, its label or its tooltip"
+    )]
+    fn a_toggle_without_a_name_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| UnnamedToggle);
+        window.run_until_parked();
     }
 }

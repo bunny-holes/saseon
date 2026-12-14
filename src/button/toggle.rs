@@ -152,6 +152,10 @@ impl RenderOnce for Toggle {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let checked = self.checked;
         let spoken = self.spoken();
+        debug_assert!(
+            !spoken.is_empty(),
+            "a toggle is read by its accessibility_label, its label or its tooltip"
+        );
         let mut tag = match (self.label, self.icon) {
             (Some(label), icon) => {
                 let tag = Tag::new(self.id, label);
