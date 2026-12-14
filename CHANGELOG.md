@@ -225,6 +225,7 @@ says so here with how to move.
   | --- | --- |
   | `ui::button::{Button, ButtonRole}` | `button::{Button, ButtonRole}` |
   | `ButtonSize::{Regular, Small, Tiny}`, `.size(…)` | `Size::{Medium, Small, XSmall}`, `.with_size(…)`; `.small()` stays (`Sizable`) |
+  | `ButtonSize::…::height()` | `button::height(Size::…)`, still a `const fn` |
   | `Button`'s `.primary()`, `.plate()`, `.ghost()` | the same, from `button::ButtonVariants` (or `.with_variant(ButtonVariant::…)`); a button has one variant, the last given |
   | **`Button`'s `.danger()`, outlined red** | **`.danger().outline()`; `.danger()` alone is filled red** |
   | `.plate().danger()` | `.danger()` |
