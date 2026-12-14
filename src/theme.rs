@@ -700,6 +700,34 @@ impl Theme {
     }
 }
 
+/// The colours of a command that destroys, as `ui::button::Button::danger` draws it: shades of the error role that follow
+/// the look, read with [`Theme::danger`]. The words on a fill are `onplate`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Danger {
+    /// The words, icon and line of one that is not filled: error 800 in light and 400 in dark, so they read on the panel,
+    /// `panel2` and the ground alike, where `error` (700) is too light on the ground.
+    Tone,
+    /// The fill: error 800 and 200. An outlined one fills with it under the pointer, a filled one or one that is on at
+    /// rest; a guard armed and a close key under the pointer too.
+    Fill,
+    /// The fill under the pointer, a step toward the panel as the plate's is: error 700 and 400.
+    Lit,
+    /// The fill held down, toward the ink as a held button's plate is: error 950 and 50.
+    Held,
+}
+
+impl Theme {
+    /// The colour `danger` names in this theme.
+    pub(crate) fn danger(&self, danger: Danger) -> Hsla {
+        match danger {
+            Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
+            Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
+            Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),
+            Danger::Held => self.pair(Role::Error, Shade::S950, Shade::S50),
+        }
+    }
+}
+
 /// The colour of text or of a thin line, by what it says rather than by its value: a part takes it from the theme with
 /// [`Theme::tone`], so an app names what a line is and never writes a colour.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -1418,9 +1446,16 @@ mod tests {
     const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
     const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
     const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
+    const DANGER: &str = "danger tone on panel: a danger button's words, icon and line at rest";
+    const DANGER_RAISED: &str = "danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer";
+    const DANGER_GROUND: &str =
+        "danger tone on ground: a danger ghost on the page, a danger choice off held down";
+    const ON_DANGER: &str = "onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer";
+    const ON_DANGER_LIT: &str = "onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer";
+    const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button held down";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 23] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 29] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1463,6 +1498,37 @@ mod tests {
             pair(SUCCESS_HOVER, theme.success, theme.panel2, Need::Text),
             pair(WARNING_HOVER, theme.warning, theme.panel2, Need::Text),
             pair(ERROR_HOVER, theme.error, theme.panel2, Need::Text),
+            pair(DANGER, theme.danger(Danger::Tone), theme.panel, Need::Text),
+            pair(
+                DANGER_RAISED,
+                theme.danger(Danger::Tone),
+                theme.panel2,
+                Need::Text,
+            ),
+            pair(
+                DANGER_GROUND,
+                theme.danger(Danger::Tone),
+                theme.ground,
+                Need::Text,
+            ),
+            pair(
+                ON_DANGER,
+                theme.onplate,
+                theme.danger(Danger::Fill),
+                Need::Text,
+            ),
+            pair(
+                ON_DANGER_LIT,
+                theme.onplate,
+                theme.danger(Danger::Lit),
+                Need::Text,
+            ),
+            pair(
+                ON_DANGER_HELD,
+                theme.onplate,
+                theme.danger(Danger::Held),
+                Need::Text,
+            ),
         ]
     }
 

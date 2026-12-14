@@ -178,18 +178,18 @@ quad  #fd7f44    206,499 1x34
 quad  #f5f5f3    46,533 60x1
 quad  #fd7f44    114,533 93x1
 quad  #1a1a1e    46,624 166x36
-quad  #f5f5f3    46,624 166x1
+quad  #f87171    46,624 166x1
 quad  #1a1a1e    510,624 76x36
 quad  #f5f5f3    510,624 76x1
 quad  #fd7f44    594,624 68x36
 quad  #fd7f44    594,624 68x1
-quad  #f5f5f3    46,625 1x34
-quad  #f5f5f3    211,625 1x34
+quad  #f87171    46,625 1x34
+quad  #f87171    211,625 1x34
 quad  #f5f5f3    510,625 1x34
 quad  #f5f5f3    585,625 1x34
 quad  #fd7f44    594,625 1x34
 quad  #fd7f44    661,625 1x34
-quad  #f5f5f3    46,659 166x1
+quad  #f87171    46,659 166x1
 quad  #f5f5f3    510,659 76x1
 quad  #fd7f44    594,659 68x1
 icon  #1a0b06    520,152 16x16
@@ -201,7 +201,7 @@ text  #f5f5f3    199,433 42x10                glyphs 5
 text  #f5f5f3    549,433 100.5x10             glyphs 12
 text  #f5f5f3    63,515 25x10                 glyphs 3
 text  #1a0b06    131,515 58.5x10              glyphs 7
-icon  #f5f5f3    63,634 16x16
-text  #f5f5f3    85,641 109x10                glyphs 13
+icon  #f87171    63,634 16x16
+text  #f87171    85,641 109x10                glyphs 13
 text  #f5f5f3    527,641 42x10                glyphs 5
 text  #1a0b06    611,641 33.5x10              glyphs 4

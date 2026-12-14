@@ -48,6 +48,12 @@ Window
   Switch "Keep in sync"  on_action=Click,Focus toggled=True
   Switch "Ask first"  on_action=Click,Focus toggled=False
   Status "Copied twelve lines"
+  Button "Remove"  on_action=Click,Focus
+  Button "Delete"  on_action=Click,Focus
+  Button "Stop"  on_action=Click,Focus
+  Button "End"  on_action=Click,Focus
+  CheckBox "Replace"  on_action=Click,Focus toggled=False
+  Button "Erase"
   Label  value=ICONS
   Label  value=ASK
   Dialog "Remove this one?"

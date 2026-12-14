@@ -9,6 +9,19 @@ says so here with how to move.
 
 ### Added
 
+- `Button::danger` marks a command that destroys (#49). At rest its words, icon and line are red (error 800 in light,
+  400 in dark, which read on the panel, `panel2` and the ground); a filled one (primary, plate) takes the error fill.
+  Under the pointer an outlined one fills, and a filled one takes a step toward the panel (error 700 and 400); held
+  down, either takes a step toward the ink (error 950 and 50), with `onplate` on each fill. A choice (`selected`,
+  `pressed`) fills only while it is on; off, it steps to `panel2` and the ground and stays red, so on and off differ at
+  rest, under the pointer, held down and under the keyboard. Disabled, it is its kind's own disabled look, with no red.
+  The keyboard's ring is as before; the line keeps the red where the button is outlined and takes its words' colour on
+  a fill. With `guarded` it is red at rest and armed as before. `danger_on_hover` and a window's Close key are as they
+  were. `AskDialog::danger` draws the go-ahead of a question before something that destroys so, and its glyph's box in
+  the error fill. The contrast tables have six new pairs (the danger tone on `panel`, `panel2` and `ground`, and
+  `onplate` on the error fill at rest, under the pointer and held down), each over 4.5:1 in every scheme and look. In
+  the gallery, the Library shows danger buttons under CONTROLS (a choice among them) and asks its ASK question so, and
+  the Examples' guarded removal is one.
 - Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
   panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
   enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
@@ -124,6 +137,8 @@ says so here with how to move.
 
 ### Changed
 
+- An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
+  hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
 - **Breaking** for code that writes a `Theme` out field by field or takes one apart: it has eight more fields (`signal`,
   `success`, `onsuccess`, `warning`, `onwarning`, `error`, `onerror`, `selection`). Build one with `Theme::new`, and end

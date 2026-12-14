@@ -25,3 +25,9 @@ onplate on the plate lightened: a plate button or chosen chip under the pointer 
 success on panel2: a chip in that tone under the pointer                                                                                #186634    on #ebebe9   5.93  text >= 4.5   ok
 warning on panel2: a chip in that tone under the pointer                                                                                #864e10    on #ebebe9   5.65  text >= 4.5   ok
 error on panel2: a chip in that tone under the pointer                                                                                  #ba1f1c    on #ebebe9   5.32  text >= 4.5   ok
+danger tone on panel: a danger button's words, icon and line at rest                                                                    #981a1a    on #f5f5f3   7.74  text >= 4.5   ok
+danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer                                            #981a1a    on #ebebe9   7.08  text >= 4.5   ok
+danger tone on ground: a danger ghost on the page, a danger choice off held down                                                        #981a1a    on #d4d4d2   5.70  text >= 4.5   ok
+onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer              #f5f5f3    on #981a1a   7.74  text >= 4.5   ok
+onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer                                         #f5f5f3    on #ba1f1c   5.81  text >= 4.5   ok
+onplate on the danger fill held: a danger button held down                                                                              #f5f5f3    on #460b0b  14.71  text >= 4.5   ok

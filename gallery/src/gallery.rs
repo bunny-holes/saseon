@@ -71,7 +71,8 @@ pub(crate) struct Gallery {
     platform: &'static str,
     examples: Examples,
     library: bool,
-    switches: [bool; 4],
+    /// The four switches in CONTROLS, then its danger choice.
+    switches: [bool; 5],
     answer: Option<bool>,
     /// The segmented choices' cells, the starred chip and the two sliders.
     look: usize,
@@ -95,7 +96,7 @@ impl Gallery {
             platform: PLATFORM,
             examples: Examples::new(),
             library: false,
-            switches: [false, true, true, false],
+            switches: [false, true, true, false, false],
             answer: None,
             look: 0,
             view: 0,
@@ -524,7 +525,7 @@ fn rings(theme: &Theme) -> impl IntoElement {
         .child(empty_ring(RING, theme.muted))
 }
 
-fn controls(switches: [bool; 4], cx: &Context<Gallery>) -> impl IntoElement {
+fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
     use saseon::theme::{Look, hold_look};
     let change = |index: usize| {
         cx.listener(move |this, value: &bool, _, cx| {
@@ -597,6 +598,55 @@ fn controls(switches: [bool; 4], cx: &Context<Gallery>) -> impl IntoElement {
                     Toast::new(Icon::Copy, "Copied twelve lines")
                         .part("Copied")
                         .part("12 lines"),
+                ),
+        )
+        // Commands that destroy: red at rest, filled under the pointer, plain while disabled. Filled, it steps; a choice
+        // fills only while it is on.
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(px(10.))
+                .child(
+                    Button::new("danger-remove", "Remove")
+                        .icon(Icon::Trash)
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::icon_only("danger-trash", Icon::Trash, "Delete")
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::icon_only("danger-ghost", Icon::Close, "Stop")
+                        .ghost()
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("danger-end", "End")
+                        .primary()
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("danger-replace", "Replace")
+                        .icon(Icon::Trash)
+                        .role(ButtonRole::Check)
+                        .selected(switches[4])
+                        .danger()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.switches[4] = !this.switches[4];
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    Button::new("danger-locked", "Erase")
+                        .icon(Icon::Trash)
+                        .danger()
+                        .disabled(true),
                 ),
         )
 }
@@ -1131,6 +1181,7 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
         detail: Some("This only changes the example.".into()),
         yes: "Remove".into(),
     })
+    .danger()
     .on_answer(cx.listener(|this, answer: &bool, _, cx| {
         this.answer = Some(*answer);
         cx.notify();
@@ -1235,7 +1286,7 @@ mod tests {
         }
         assert_eq!(
             gallery.read_with(window, |view, _| view.switches),
-            [true, false, false, true]
+            [true, false, false, true, false]
         );
         insta::assert_snapshot!("switched", testing::a11y_tree(window));
         for (id, result) in [("ask-cancel", false), ("ask-yes", true)] {
