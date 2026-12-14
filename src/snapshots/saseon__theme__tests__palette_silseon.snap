@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::palette_table(scheme)"
+expression: "test::palette_table(scheme)"
 ---
 silseon
 primary-50     #eff6ff  on #111213

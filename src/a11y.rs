@@ -75,7 +75,7 @@ macro_rules! wraps_element {
                 let mark = |$this: &Self, $node: &mut accesskit::Node| $mark;
                 mark(self, $node);
                 #[cfg(any(test, feature = "test-support"))]
-                crate::testing::note_marks(self.$field.id(), $node);
+                crate::test::note_marks(self.$field.id(), $node);
             }
 
             fn a11y_synthetic_children(
@@ -173,8 +173,8 @@ wraps_element!(HiddenWhen, element, |wrapper, node| if wrapper.hidden {
 });
 
 /// Reads the element it wraps to assistive technology as static text, the way a screen reader reads a line on a web
-/// page. GPUI's div puts no text in the accessibility tree, and neither do [`micro`](crate::text::micro) and
-/// [`spaced_line`](crate::text::spaced_line), so a line drawn with them is skipped.
+/// page. GPUI's div puts no text in the accessibility tree, and neither does a [`Label`](crate::label::Label), so a line
+/// drawn with them is skipped.
 ///
 /// It is AccessKit's `Label` with the text as its value, as GPUI's own `Text` writes it: AccessKit names a `Label` by
 /// its value on Windows and Linux, and macOS reads it as the value of static text. The wrapper takes no box of its own,
@@ -188,7 +188,7 @@ pub struct StaticText<E> {
 /// Wraps `element` so assistive technology reads `text` where it stands.
 ///
 /// `text` is what the line says, which the element does not tell GPUI: the drawn words, in the case a sentence writes
-/// them when the line is drawn in capitals (`micro("PORT")` says `"Port"`), or the parts of a line drawn in pieces as
+/// them when the line is drawn in capitals (`Label::micro("PORT")` says `"Port"`), or the parts of a line drawn in pieces as
 /// one. `id` names the line among the ids around it, as any GPUI id does; two lines with one id are one node.
 ///
 /// For an element that is text and nothing else. It gives the element its id and its role, so one that has its own,
@@ -197,11 +197,11 @@ pub struct StaticText<E> {
 /// ```
 /// # use gpui::{IntoElement, ParentElement as _, div};
 /// use saseon::a11y::static_text;
-/// use saseon::text::micro;
+/// use saseon::label::Label;
 ///
 /// # fn view() -> impl IntoElement {
 /// div()
-///     .child(static_text("port-name", "Port", micro("PORT")))
+///     .child(static_text("port-name", "Port", Label::micro("PORT")))
 ///     .child(static_text("no-devices", "No devices yet.", div().child("No devices yet.")))
 /// # }
 /// ```
@@ -293,8 +293,8 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::testing::{self, SceneTest};
-    use crate::text::micro;
+    use crate::label::Label;
+    use crate::test::{self, SceneTest};
 
     fn probe() -> impl Element {
         div().id("probe").role(Role::Button).aria_label("Probe")
@@ -318,7 +318,7 @@ mod tests {
             let notice = div()
                 .debug_selector(|| "notice".to_owned())
                 .child("Nothing here yet.");
-            let name = micro("PORT").debug_selector(|| "name".to_owned());
+            let name = Label::micro("PORT").debug_selector(|| "name".to_owned());
             let (notice, name) = if self.said {
                 (
                     static_text("notice", "Nothing here yet.", notice).into_any_element(),
@@ -346,8 +346,8 @@ mod tests {
         window.run_until_parked();
         format!(
             "{}\n{}",
-            testing::a11y_tree(&mut window),
-            testing::boxes(&mut window, &["notice", "name"])
+            test::a11y_tree(&mut window),
+            test::boxes(&mut window, &["notice", "name"])
         )
     }
 
@@ -560,8 +560,8 @@ mod tests {
         window.run_until_parked();
         format!(
             "{}\n{}",
-            testing::a11y_tree(&mut window),
-            testing::boxes(&mut window, &["content", "act", "dialog", "yes"])
+            test::a11y_tree(&mut window),
+            test::boxes(&mut window, &["content", "act", "dialog", "yes"])
         )
     }
 

@@ -1,0 +1,13 @@
+---
+source: src/window_border.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"window-frame\", \"window-frame-rows\", \"strip\", \"body\", \"mark\", \"veil\"]))"
+---
+Window
+  Label  value=Title
+
+window-frame       0,0 320x200
+window-frame-rows  1,1 318x198
+strip              1,1 318x40
+body               1,41 318x158
+mark               304,184 9x9
+veil               0,0 320x200

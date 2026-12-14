@@ -1,0 +1,8 @@
+---
+source: src/title_bar.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"bar\"]))"
+---
+Window
+  Label  value=Example
+
+bar  0,0 200x40

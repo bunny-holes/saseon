@@ -7,10 +7,10 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use crate::testing::{self, Need, Pair, ROLES};
-use crate::theme::{Look, Scheme, Theme};
+use crate::test::{self, Need, Pair, ROLES};
+use crate::theme::{Scheme, Theme, ThemeMode};
 
-const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
+const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
 const INK_PAGE: &str = "ink on ground: the page's text, titles, links and code";
 const MUTED_PAGE: &str =
@@ -73,7 +73,7 @@ const WRITTEN: &[(&str, &str)] = &[
 
 /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none today. A new one
 /// fails the test, and so does one of these once it passes.
-const UNDER: [(&str, Look, &str); 0] = [];
+const UNDER: [(&str, ThemeMode, &str); 0] = [];
 
 /// Every Svelte file under `site/src`, by its path from there with `/` between the parts, and what it says.
 fn svelte_files() -> Vec<(String, String)> {
@@ -154,7 +154,7 @@ fn utility(word: &str) -> &str {
 /// (`primary-500`). The other `text-` utilities set a size or an alignment.
 fn is_colour(name: &str) -> bool {
     let base = name.split_once('/').map_or(name, |(base, _)| base);
-    testing::tokens(&Theme::new(&Scheme::SASEON, Look::Light))
+    test::tokens(&Theme::new(&Scheme::SASEON, ThemeMode::Light))
         .iter()
         .any(|(token, _)| *token == base)
         || ROLES.iter().any(|(_, role)| {
@@ -193,7 +193,7 @@ fn fore(what: &str) -> &'static str {
 }
 
 fn token(theme: &Theme, name: &str) -> gpui::Hsla {
-    let Some((_, color)) = testing::tokens(theme)
+    let Some((_, color)) = test::tokens(theme)
         .into_iter()
         .find(|(token, _)| *token == name)
     else {
@@ -261,7 +261,7 @@ fn every_pair_the_homepage_writes_has_the_contrast_it_needs_or_is_known_not_to()
             table.push(' ');
             table.push_str(look_name);
             table.push('\n');
-            table.push_str(&testing::contrast_table(&pairs));
+            table.push_str(&test::contrast_table(&pairs));
             let under: BTreeSet<&str> = pairs
                 .iter()
                 .filter(|pair| !pair.passes())

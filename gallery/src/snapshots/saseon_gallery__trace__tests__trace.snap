@@ -1,6 +1,6 @@
 ---
 source: gallery/src/trace.rs
-expression: "format!(\"{}\\n{}\", tree,\ntesting::boxes(&mut trace, &[\"trace-latest\", \"trace-clear\", \"history\"]))"
+expression: "format!(\"{}\\n{}\", tree,\ntest::boxes(&mut trace, &[\"trace-latest\", \"trace-clear\", \"history\"]))"
 ---
 Window "Saseon · Event trace"
   Label  value="Newest first, local time"

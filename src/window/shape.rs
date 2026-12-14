@@ -1,5 +1,5 @@
 //! The shape of a window on a system that cuts a window by a region and asks it where its edges are, as Windows does:
-//! the plate [`WindowFrame`](crate::ui::window_frame::WindowFrame) draws, in the window's own physical pixels, and the
+//! the plate [`WindowBorder`](crate::window_border::WindowBorder) draws, in the window's own physical pixels, and the
 //! bands along the inside of it that resize the window. Pure geometry; the system's calls are in `saseon-os`.
 
 use std::f32::consts::SQRT_2;
@@ -133,7 +133,7 @@ pub(super) fn edge(place: &Place, cut: Cut, at: (i32, i32)) -> Option<Edge> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::window_frame::WINDOW_CUT;
+    use crate::window_border::WINDOW_CUT;
 
     /// A window that resizes, at `scale`, with the resize border Windows keeps at that scale: GPUI leaves it at the
     /// left, the right and the bottom of the client area.

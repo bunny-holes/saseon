@@ -9,7 +9,35 @@ says so here with how to move.
 
 ### Added
 
-- `ui::message_list::MessageList` and `MessageListState` (#54): a long list that starts at the bottom, as a
+- `saseon-kit` (`kit/`), a crate of the workspace under GPUI Kit's licence, Apache-2.0, for the code saseon takes from
+  Kit (#57). Each file says in its header the Kit version, commit and path it came from and what saseon changed, and
+  `REUSE.toml` records it. It holds `Size` and `Sizable`, and Kit's UI test helpers behind `test-support`.
+- GPUI Kit's shared traits stand at saseon's root (#57): `Sizable` and `Size` (`with_size`, `xsmall`, `small`,
+  `large`), `Disableable` and `Selectable` from the behaviour layer, `StyledExt`, and `ActiveTheme` (`cx.theme()`).
+  `Button`, `Tag`, `Toggle`, `ToggleGroup`, `Switch`, `Card` and `ListItem` take them. What Kit's root holds besides
+  stands at saseon's too, each still in its module: `Theme`, `ThemeMode`, `Icon`, `IconName`, `TitleBar`,
+  `WindowBorder` and `Placement`.
+- `saseon::test` gives GPUI Kit's UI test helpers (#57): `TestWindowExt` (`window.press("enter", cx)`, `click`,
+  `hover`, `scroll`, `drag_to`, `input`), `TestQueryExt`, `TestEventExt`, `TestInput`, `TestAppContextExt` and the
+  rest.
+- `button::Toggle`, a tag turned on and off, built as Kit's is (#57): `Toggle::new(id)`, then `label`, `icon`,
+  `tooltip` and `checked`; `on_click` reports the state a press asks for. A `ToggleGroup`'s cells are `Toggle`s.
+- `Button::outline`, GPUI Kit's modifier, and `ButtonVariant::DangerGhost` (`danger_ghost`), saseon's own (#57): a
+  command that destroys drawn outlined or as a ghost, where `ButtonVariant::Danger` is filled.
+- `Switch::on_change`, GPUI Kit's name for what a switch reports; `on_click` stays as its other name (#57).
+- `TitleBar::on_close_window`, what the Close key does; without it the key closes the window, as in GPUI Kit (#57).
+- `AlertDialog::on_close`, GPUI Kit's, where the app takes the dialog away (#57). It runs after `on_ok` or `on_cancel`,
+  and alone for an answer the app leaves out: Cancel and Escape without `on_cancel`, the go-ahead without `on_ok`. A
+  dialog given one answer needs it, so a debug build stops at one drawn without it.
+- A debug build stops at a `ToggleGroup`, `Toggle`, `Skeleton`, `Icon` or `Notification` drawn with no name for
+  assistive technology (#57), as an `AlertDialog` without its icon or title does. Their names are builders now, as in
+  GPUI Kit (`accessibility_label`, and a toggle's label or tooltip), where they were the constructors' arguments.
+- `AlertDialog::cancel_text`, GPUI Kit's name, and `Alert::close_label`, saseon's own, name the Cancel button and the
+  close button in the app's language; "Cancel" and "Dismiss" until they are given (#57).
+- `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
+- A tooltip can stand left of its host: `Placement::Left` (#57).
+
+- `message_list::MessageList` and `MessageListState` (#54): a long list that starts at the bottom, as a
   conversation does, on GPUI's `list`. It makes, lays out and draws only the rows in view. Around them it lays out, but
   does not paint, a 2,000px margin of rows, and keeps their sizes, so a later frame lays out only the rows in view and
   those it has not measured: a frame makes as many rows for 100,000 as for 100. A change of the list's width, as in each
@@ -37,27 +65,28 @@ says so here with how to move.
   the rows the state holds, the head not counted, and is told only of the rows drawn; the keys bound to the state's
   moves bring others into view. The gallery's Library shows ten thousand lines in MESSAGE LIST.
 - The behaviour layer under the parts draws in saseon's theme, light and dark (#56). After `saseon::init`, each theme
-  the app sets (with `follow_look`, `hold_look` or its own `set_global`) hands its look and colours to it, and
-  `in_look` hands its look over for the subtree it draws. Each of the layer's eighteen colours takes the saseon token
-  that does the same work: the panel and the ink, `panel2` for its quieter fills, `muted`, `signal` for a link, the
-  danger fill, `hair` for its lines, the accent for its focus ring, and `selection`. A table for each scheme and look
-  lists them with the contrast of every pair the layer can draw, each over what it needs but one: its focus ring on a
-  quieter fill (`panel2`) is under 3:1 in some schemes. The layer 1.0.0 draws its ring only round a resize handle,
-  never on that fill, so a part on it that draws one there waits for the pair to be mended (#59). Nothing saseon draws
-  changes.
-- `Button::danger` marks a command that destroys (#49). At rest its words, icon and line are red (error 800 in light,
-  400 in dark, which read on the panel, `panel2` and the ground); a filled one (primary, plate) takes the error fill.
-  Under the pointer an outlined one fills, and a filled one takes a step toward the panel (error 700 and 400); held
-  down, either takes a step toward the ink (error 950 and 50), with `onplate` on each fill. A choice (`selected`,
-  `pressed`) fills only while it is on; off, it steps to `panel2` and the ground and stays red, so on and off differ at
-  rest, under the pointer, held down and under the keyboard. Disabled, it is its kind's own disabled look, with no red.
-  The keyboard's ring is as before; the line keeps the red where the button is outlined and takes its words' colour on
-  a fill. With `guarded` it is red at rest and armed as before. `danger_on_hover` and a window's Close key are as they
-  were. `AskDialog::danger` draws the go-ahead of a question before something that destroys so, and its glyph's box in
-  the error fill. The contrast tables have six new pairs (the danger tone on `panel`, `panel2` and `ground`, and
-  `onplate` on the error fill at rest, under the pointer and held down), each over 4.5:1 in every scheme and look. In
-  the gallery, the Library shows danger buttons under CONTROLS (a choice among them) and asks its ASK question so, and
-  the Examples' guarded removal is one.
+  the app sets (with `Theme::sync_system_appearance`, `Theme::change` or its own `set_global`) hands its mode and
+  colours to it, and `in_mode` hands its mode over for the subtree it draws. Each of the layer's eighteen colours takes
+  the saseon token that does the same work: the panel and the ink, `panel2` for its quieter fills, `muted`, `signal` for
+  a link, the danger fill, `hair` for its lines, the accent for its focus ring, and `selection`. A table for each scheme
+  and look lists them with the contrast of every pair the layer can draw, each over what it needs but one: its focus
+  ring on a quieter fill (`panel2`) is under 3:1 in some schemes. The layer 1.0.0 draws its ring only round a resize
+  handle, never on that fill, so a part on it that draws one there waits for the pair to be mended (#59). Nothing saseon
+  draws changes.
+- `ButtonVariants::danger` marks a command that destroys (#49, #57): filled with the error fill, outlined with
+  `Button::outline`, or a ghost with `danger_ghost`. At rest the words, icon and line of an outlined one or a ghost are
+  red (error 800 in light, 400 in dark, which read on the panel, `panel2` and the ground). Under the pointer an outlined
+  one or a ghost fills, and a filled one takes a step toward the panel (error 700 and 400); held down, any takes a step
+  toward the ink (error 950 and 50), with `onplate` on each fill. A choice (`selected`, `pressed`) fills only while it
+  is on; off, it steps to `panel2` and the ground and stays red, so on and off differ at rest, under the pointer, held
+  down and under the keyboard. Disabled or with nothing to do, it has no red: a filled one is on the plate, an outlined
+  one keeps its line and a ghost stays bare. The keyboard's ring is as before; the line keeps the red where the button
+  is outlined and takes its words' colour on a fill. With `guarded` it is red at rest and armed as before.
+  `danger_on_hover` and a window's Close key are as they were. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws
+  the go-ahead of a question before something that destroys so, and its glyph's box in the error fill. The contrast
+  tables have six new pairs (the danger tone on `panel`, `panel2` and `ground`, and `onplate` on the error fill at rest,
+  under the pointer and held down), each over 4.5:1 in every scheme and look. In the gallery, the Library shows danger
+  buttons under CONTROLS (a choice among them) and asks its ASK question so, and the Examples' guarded removal is one.
 - Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
   panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
   enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
@@ -69,23 +98,24 @@ says so here with how to move.
   comes with the colour of its text.
 - `text::Step`, the named steps of text (small, label, body, strong, lead, title, heading, figure, mono), so an app stops
   setting sizes and weights itself.
-- `style::Styling`, saseon's look on any element by name: `fill`, `tone`, `step` and `rule`. It is what `web/line.css`
-  gives a page as utilities, for an app's own boxes. The gallery's Library shows it in FILLS & TONES and TEXT STEPS.
+- `styled::StyledExt`, saseon's look on any element by name: `fill`, `tone`, `step` and `rule`. It is what
+  `web/line.css` gives a page as utilities, for an app's own boxes. The gallery's Library shows it in FILLS & TONES and
+  TEXT STEPS.
 - 26 icons in the same 24-unit line: `Search`, `Star`, `StarFilled`, `Folder`, `Play`, `Pause`, `Pip`, `Fullscreen`,
   `ExitFullscreen`, `Volume`, `Mute`, `Speed`, `Grid`, `List`, `Large`, `Sort`, `Refresh`, `Download`, `Check`, `Eye`,
   `Asterisk`, `Similar`, `Spark`, `Heart`, `Forward` and `Rewind`.
 - Controls apps drew themselves (#36), each in the gallery's Library (CHOOSING, TYPING, SLIDERS), with its tree, boxes,
   keyboard use and scene in both looks as snapshots:
-  - `ui::segmented::Segmented`: one of a few drawn as one box, the chosen cell filled with the plate and a hair line
-    between the cells, as a radio group or a tab list. Words or icons with a name and a tip; one stop in the tab order.
-    It sets `keys::CHOICES`, so the arrows (`SelectNext`, `SelectPrevious`) choose and take the focus along, wrapping,
-    and Home and End go to the ends. `Choice::id` names a cell for the app's tests; without it a cell is
-    `{group}-{place}`. `Segmented::wrap` sets the cells apart, each in its own hair box, so that a long choice runs
-    onto more lines in a narrow row.
-  - `ui::chip::Chip`: a small labelled toggle or command among others: chosen (the plate), a count past a hair line, a
-    square status dot, a tone for the line and the label, an icon, or only an icon with a name.
-  - `ui::link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tip.
-  - `ui::text_field::TextField`: one line to type into, an entity that sends `FieldEvent::Changed`, `Submitted` and
+  - `button::ToggleGroup`: one of a few drawn as one box, the chosen cell filled with the plate and a hair line
+    between the cells, as a radio group or a tab list, as GPUI Kit's group is when `segmented` and `single`. Its cells
+    are `Toggle`s, words or an icon named by its tooltip, each with its id; one stop in the tab order. It sets
+    `keys::CHOICES`, so the arrows (`SelectNext`, `SelectPrevious`) choose and take the focus along, wrapping, and Home
+    and End go to the ends. `on_click` reports the cells as Kit's does, one `bool` each. `ToggleGroup::wrap` sets the
+    cells apart, each in its own hair box, so that a long choice runs onto more lines in a narrow row.
+  - `tag::Tag` and `button::Toggle`: a small labelled command or toggle among others: on (the plate), a count past a
+    hair line, a square status dot, a tone for the line and the label, an icon, or only an icon with a name.
+  - `link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tooltip.
+  - `text_field::TextField`: one line to type into, an entity that sends `FieldEvent::Changed`, `Submitted` and
     `Cleared`. It takes input methods with the composed text underlined and sets `keys::TEXT_FIELD`: every
     `keys::text` key (by character as a reader sees one, word, line and the whole text, Shift to select, the
     deletions), Undo and Redo with a run of typing undone at once, and Cut, Copy, Paste and Select All, each taken only
@@ -93,70 +123,69 @@ says so here with how to move.
     and never to the clipboard) and shows a search icon and a clear button when asked; Escape (`keys::Cancel`) empties
     a field with a clear button. Return submits, except inside a `keys::DIALOG`, where it is the dialog's `Confirm`. The
     return key of a software keyboard submits and its label is the app's to choose.
-  - `ui::slider::Slider`: a value from 0 to 1, played in ink, kept in the hair colour, the rest hatched, marked by an
+  - `slider::Slider`: a value from 0 to 1, played in ink, kept in the hair colour, the rest hatched, marked by an
     accent bar. The pointer presses and pulls past the edges; the arrows step, Page Up and Page Down step by ten, Home
     and End go to the ends. Each move says whether it is done, so a player seeks only on letting go.
-- `Button::plate` fills a button with the plate: the one command that goes ahead, as the line language draws it.
-  `ButtonSize` (`Regular` 36px, `Small` 28px, `Tiny` 24px) with `Button::size` and `Button::small`; `Button::name` gives
-  assistive technology another name than the label; `Button::tip_at` floats the tip at another side.
-- `ui::tip::with_tip` is public: a tip under the pointer and the keyboard focus on any element, at the side `TipAt` says.
-- `testing::press` presses keys and lets them go, as a person does: GPUI's own helper sends only the key down, and a
-  control activates on the key up.
+- `ButtonVariants::plate` fills a button with the plate: the one command that goes ahead, as the line language draws
+  it. A button's size by `Sizable` (`Medium` 36px, `Small` 28px, `XSmall` 24px); `Button::accessibility_label` gives
+  assistive technology another name than the label; `Button::tooltip_placement` floats the tooltip at another side.
+- `tooltip::with_tooltip` is public: a tooltip under the pointer and the keyboard focus on any element, at the side
+  `Placement` says.
 - Boxes and windows apps drew themselves (#36), in the gallery's Library (NOTICES, CARDS & ROWS, DIALOG & DARK), each
   with its tree, boxes, keyboard use and scene in both looks as snapshots:
-  - `ui::dialog::Dialog`: the ask dialog's frame with any body (its children) and any commands, a title, a note, a
+  - `dialog::Dialog`: the ask dialog's frame with any body (its children) and any commands, a title, a note, a
     line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: it sets
     `keys::DIALOG`, Tab and Shift-Tab (`FocusNext`, `FocusPrevious`) go round its own controls, Escape (`Cancel`) and a
     press on the scrim close it, and Return (`Confirm`) runs `on_confirm`, its default command, from anywhere inside it.
     It takes the focus as it opens. `track_scroll` hands the body's scrolling to the app.
-  - `ui::banner::Banner`: a notice strip across a view, edged in the colour of its `Notice` (information, success,
-    warning, error), with commands and a close button; a status or an alert to assistive technology.
-  - `ui::card::Card` and `ui::card::ListRow`: a thing in a grid or a list, with a picture or something at its start,
+  - `alert::Alert`: a notice strip across a view, edged in the colour of its `AlertVariant` (information, success,
+    warning, error), with commands and a close button (`on_close`, named in the app's language by `close_label`); a
+    status or an alert to assistive technology.
+  - `card::Card` and `list::ListItem`: a thing in a grid or a list, with a picture or something at its start,
     its name, a line about it and commands; new (an accent square), out of reach (a dashed line, a muted name) and
     chosen (an ink line and crosshairs, or a bar); the whole of it a button with `on_click`. A card's cut is the app's
     to choose, and `draw::cut_away` cuts the picture under it. A card fills the height its cell gives it with its
     commands at the bottom, so the cards of a grid row stand as tall as each other.
-  - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
+  - `progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
     knowing how far.
-  - `ui::linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that act (the times in
+  - `linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that act (the times in
     a comment), each reported by its place; read whole as static text. Each part is a link in the Tab order, named by
     its words, that the pointer, Enter and Space press (#42); the part the keyboard is on is set in ink on the
     selection colour and lined, which moves nothing.
-  - `ui::surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
+  - `surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
     it (press, pull, let go, click) and its size; scrolls and pinches come through `InteractiveElement`. It draws
     nothing and is not a control: a group with a name, out of the tab order.
-  - `theme::in_look`: a subtree drawn in a look of its own, a player dark in a light window, the scheme kept.
-  - `window::open` opens pop-ups (`WindowKind::PopUp`) and floating windows (`WindowKind::Floating`) with their frame
+  - `theme::in_mode`: a subtree drawn in a mode of its own, a player dark in a light window, the scheme kept.
+  - `open_window` opens pop-ups (`WindowKind::PopUp`) and floating windows (`WindowKind::Floating`) with their frame
     off: on macOS a pop-up stays a panel that does not take the app forward, and both stay shown while the app is in
-    the background. `WindowFrame::cut` gives a window another cut, such as a picture in picture's at its top right.
-  - `testing::marks` gives what GPUI's dump of the tree leaves out: the elements marked modal, hidden or disabled.
+    the background. `WindowBorder::cut` gives a window another cut, such as a picture in picture's at its top right.
+  - `test::marks` gives what GPUI's dump of the tree leaves out: the elements marked modal, hidden or disabled.
 - Four contrast pairs for what these draw under the pointer: the plate lightened, and the statuses on `panel2`. A link
   belongs on a panel: on the page's ground `signal` does not reach 4.5:1 in every scheme.
 - What an app needs to hold still, follow the system, change its language and keep its memory (#42), each with its
   snapshots, and the parts in the gallery's Library:
   - `app::set_words` writes the menu bar again in new `Words`, as an app does when its people choose another language
     while it runs. The items, their keys and what each does stay as `app::install` set them, the app's own included.
-  - `motion::follow_system` follows the system's Reduce Motion: it sets `App::reduce_motion` from it at start and again
-    each time it changes on macOS and iOS, and reads "Animation effects" on Windows. Every part that moves (a tip fading
-    in, the new ring sweeping out) then stands still: a tip shows at once and asks for no frame. The gallery calls it.
-    `saseon-os` holds the two calls Rust cannot make safe: watching the setting on macOS and iOS, and reading it on
-    Windows.
-  - `WindowBar::keys` and `WindowKey` choose which of Close, Minimize and the third key a window's strip shows, in the
+  - `motion::follow_system_reduce_motion` follows the system's Reduce Motion where the behaviour layer, which reads it
+    at `saseon::init`, does not: each time it changes on macOS, and at start and each change on iOS. Every part that
+    moves (a tip fading in, the new ring sweeping out) then stands still: a tip shows at once and asks for no frame. The
+    gallery calls it. `saseon-os` holds the call Rust cannot make safe: watching the setting on macOS and iOS.
+  - `TitleBar::keys` and `WindowKey` choose which of Close, Minimize and the third key a window's strip shows, in the
     system's order: a picture in picture shows Close alone. The keys shown take the bank's cut corners.
   - `space::Space`, one scale of space on a 4px grid with a name for each use (`Hair` 2, `Tight` 4, `Near` 8, `Gap` 12,
-    `Inset` 16, `Margin` 20, `Section` 24, `Wide` 32), `space::Spacing` to lay it on a box (`gap_by`, `pad`, `pad_x`,
-    `pad_y`), and `space::bar`, the height of a bar of controls. The Library's SPACE card shows them.
-  - `Styling::tabular` sets a box's numbers in figures of one width (`tnum`), so a count or a time that runs keeps its
+    `Inset` 16, `Margin` 20, `Section` 24, `Wide` 32), `StyledExt`'s `gap_by`, `pad`, `pad_x` and `pad_y` to lay it on
+    a box, and `space::bar`, the height of a bar of controls. The Library's SPACE card shows them.
+  - `StyledExt::tabular` sets a box's numbers in figures of one width (`tnum`), so a count or a time that runs keeps its
     width and moves nothing after it.
-  - `ui::placeholder::Placeholder`: the place of something still coming, a picture or a card, held at the size its
-    parent gives it: the panel crossed by faint hatch lines, cut as the thing is, with words in the middle if it has
-    any; `still` leaves the hatch out for a place that stays empty. Read as an image with its name.
-  - `ui::badge::Badge`: a short label over a corner of a picture (its length, its state, a mark that it was seen), on
+  - `skeleton::Skeleton`: the place of something still coming, a picture or a card, held at the size its parent gives
+    it: the panel crossed by faint hatch lines, cut as the thing is, with words in the middle if it has any; `still`
+    leaves the hatch out for a place that stays empty. Read as an image with its name.
+  - `badge::Badge`: a short label over a corner of a picture (its length, its state, a mark that it was seen), on
     the veil or on a fill of its own, all of one height, `Near` in from the `draw::Corner` given. It takes no room,
     sets its figures at one width, and is read as its words or its name.
-  - `Chip::count_room` keeps room for a count of so many figures, so a chip whose count grows from 9 to 10 keeps its
-    width and moves nothing beside it.
-  - `testing::Still` fails a test when a box moves: it looks at the boxes it names in each state the test passes
+  - `Tag::count_room` (and `Toggle::count_room`) keeps room for a count of so many figures, so a tag whose count grows
+    from 9 to 10 keeps its width and moves nothing beside it.
+  - `test::Still` fails a test when a box moves: it looks at the boxes it names in each state the test passes
     through, tells which moved and from where to where, and makes a table of the states to snapshot. `Still::rows`
     holds only a box's top and height, for one that may widen with its window, and `Still::corners` only its top left
     corner, for one that grows downward as it fills.
@@ -166,12 +195,96 @@ says so here with how to move.
     `held` says what it keeps. `image::within` stands it over a view: unlike `gpui::image_cache`, it holds the cache
     while a list lays its rows out, so a picture in a list row is loaded once, through it, and not again into GPUI's
     own cache, which keeps everything until the app quits.
-- `Styling::clamp(lines)` keeps a box's text to so many lines, the last ending in an ellipsis (`…`) where the text is
+- `StyledExt::clamp(lines)` keeps a box's text to so many lines, the last ending in an ellipsis (`…`) where the text is
   cut: the draft's `line-clamp-2` (#44). GPUI's own `line_clamp` stops the text at the end of the last line and adds
   nothing, so a cut name ended mid-word. FILLS & TONES in the gallery's Library shows a text clamped to two lines, and
   CARDS & ROWS a card whose name is too long for its two.
 
 ### Changed
+
+- **Breaking for every app: saseon takes GPUI Kit's structure, names and builders (#57).** Each part is a module of
+  its own at the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits, and what else
+  Kit's root holds, stand at the root. A part is built as Kit builds it where that changes nothing drawn. Nothing saseon
+  draws is different: every scene, box, accessibility tree and contrast table is as it was. To move, write the new
+  path, name or builder for each old one below, and bring the traits a call uses into scope (`use
+  saseon::{Disableable as _, Selectable as _, Sizable as _, ActiveTheme as _}; use saseon::button::ButtonVariants as
+  _;`), since their methods are no longer the parts' own.
+
+  **Some changes are silent: a button's chain with `.danger()` in it can compile as it is and draw differently. A
+  button now has one variant, the last it is given, as in Kit, where `.danger()` was laid over whatever kind the button
+  had. Search the app for `.danger()` and write each chain as below:**
+  - **`.danger()` alone was outlined red; it is now filled red. Write `.danger().outline()`.**
+  - **`.ghost().danger()` was a red ghost; it is now filled red. Write `.danger_ghost()`.**
+  - **`.danger().primary()`, `.danger().plate()` and `.danger().ghost()` lose their red, the variant after `.danger()`
+    taking its place. Write `.danger()` for the first two and `.danger_ghost()` for the third.**
+  - **`.primary().danger()` written as `.danger()` looks the same while it can be used. Disabled, or with no
+    `on_click`, it is now drawn on the plate where it was on the accent, as `.plate().danger()` was: a danger button
+    that cannot be used is on the plate, whatever it was before.**
+
+  | Was | Is |
+  | --- | --- |
+  | `ui::button::{Button, ButtonRole}` | `button::{Button, ButtonRole}` |
+  | `ButtonSize::{Regular, Small, Tiny}`, `.size(…)` | `Size::{Medium, Small, XSmall}`, `.with_size(…)`; `.small()` stays (`Sizable`) |
+  | `ButtonSize::…::height()` | `button::height(Size::…)`, still a `const fn` |
+  | `Button`'s `.primary()`, `.plate()`, `.ghost()` | the same, from `button::ButtonVariants` (or `.with_variant(ButtonVariant::…)`); a button has one variant, the last given |
+  | **`Button`'s `.danger()`, outlined red** | **`.danger().outline()`; `.danger()` alone is filled red** |
+  | `.plate().danger()` | `.danger()` |
+  | **`.primary().danger()`** | **`.danger()`; disabled or with no `on_click`, on the plate where it was on the accent** |
+  | **`.ghost().danger()`** | **`.danger_ghost()`; as it is written, it is filled red** |
+  | **`.danger().primary()`, `.danger().plate()`, `.danger().ghost()`** | **`.danger()`, `.danger()`, `.danger_ghost()`; as they are written, they have no red** |
+  | `.name(…)` on `Button`, `Chip`, `Badge`, `Link` | `.accessibility_label(…)` |
+  | `.disabled(…)` on any part | the same, from `Disableable` |
+  | `Button::selected(…)` | `Selectable::selected` |
+  | `.tip(…)`, `.tip_at(…)` on a part | `.tooltip(…)`, `.tooltip_placement(…)` |
+  | `ui::tip::{Tip, TipAt, TipLabel, with_tip}` | `tooltip::{Tooltip, Placement, TooltipLabel, with_tooltip}`; `Tooltip::at` is `placement`; `Placement` is GPUI Kit's, also `saseon::Placement` |
+  | `ui::toggle::Toggle` | `switch::Switch`; `.on_change(…)` as it was, or its other name `.on_click(…)` |
+  | `ui::option_row::OptionRow::new(icon, title)` | `switch::Switch::new(title).label(title).icon(icon)` |
+  | `ui::segmented::Segmented::new(id, name)` | `button::ToggleGroup::new(id).accessibility_label(name)` |
+  | `Choice::text(label)`, `Choice::icon(icon, name)`, `Choice::id(id)`, `Choice::tip(text)` | a `button::Toggle` each, given with `.child(…)` or `.children(…)`: `Toggle::new(id).label(label)`, `Toggle::new(id).icon(icon).tooltip(name)`, `.tooltip(text)`; a cell had the id `{group}-{place}`, now `Toggle::new((group, place))` |
+  | `Segmented::selected(Some(at))` | `.checked(true)` on that cell |
+  | `Segmented::on_select(\|at: &usize, …\|)` | `ToggleGroup::on_click(\|cells: &Vec<bool>, …\|)`, `true` for the cell chosen |
+  | `ui::chip::Chip` | `tag::Tag`; one with `.chosen(on)` is a `button::Toggle`, `Toggle::new(id).label(label).checked(on)` (or `.icon(icon).tooltip(name)` for `Chip::icon_only(id, icon, name)`), whose `on_click` takes `&bool`, the state asked for |
+  | `ui::toast::Toast::new(icon, say).part(…)` | `notification::Notification::new().icon(icon).accessibility_label(say).part(…)` |
+  | `ui::ask_dialog::AskDialog::new(Question { icon, title, detail, yes })` | `dialog::AlertDialog::new().icon(icon).title(title).description(detail).ok_text(yes)`, and `.cancel_text(…)` for Cancel in the app's language; `Question` is gone |
+  | `AskDialog::danger()` | `AlertDialog::ok_variant(ButtonVariant::Danger)` |
+  | `AskDialog::on_answer(\|yes: &bool, …\|)` | `AlertDialog::on_ok(\|_: &ClickEvent, …\|)` and `on_cancel(…)`; Return and Escape give a keyboard `ClickEvent`. Give both, as `on_answer` took both; one alone needs `on_close`, which runs after either answer and alone for the one left out |
+  | `ui::dialog::Dialog` | `dialog::Dialog` |
+  | `ui::banner::{Banner, Notice}` | `alert::{Alert, AlertVariant}`; `.notice(…)` is `.with_variant(…)`, `.on_dismiss(name, \|(): &(), …\|)` is `.on_close(\|_: &ClickEvent, …\|).close_label(name)`; without `close_label` its button is named "Dismiss" |
+  | `ui::card::{Card, ListRow}`, `.chosen(…)` | `card::Card`, `list::ListItem`, `Selectable::selected` |
+  | `ui::placeholder::Placeholder::new(id, name)` | `skeleton::Skeleton::new(id).accessibility_label(name)` |
+  | `ui::window_frame::{WindowFrame, WINDOW_CUT}` | `window_border::{WindowBorder, WINDOW_CUT}`, or `saseon::WindowBorder` |
+  | `ui::window_bar::{WindowBar, WindowKey}` | `title_bar::{TitleBar, WindowKey}`, or `saseon::TitleBar` |
+  | `WindowBar::new(on_close)` | `TitleBar::new().on_close_window(on_close)`; without it Close closes the window |
+  | `ui::title_bar::{title_bar, TitleBar}` | `title_bar::{strip, Strip}` |
+  | `ui::StatusMark::new(id, icon, name)` | `icon::Icon::new(id, icon).accessibility_label(name)`, or `saseon::Icon` |
+  | `assets::Icon` | `icon::IconName`, or `saseon::IconName` |
+  | `ui::{badge, link, linked_text, message_list, progress, slider, surface, text_field}::…` | `badge::…`, `link::…` and so on, the same names |
+  | `TextField::size(ButtonSize::…)` | `TextField::size(Size::…)`; `TextField` is otherwise as it was (#58) |
+  | `style::{Styling, Side}` | `styled::{StyledExt, Side}`, or `saseon::StyledExt` |
+  | `space::Spacing` (`gap_by`, `pad`, `pad_x`, `pad_y`) | the same methods, on `StyledExt` |
+  | `text::{title, micro}`, `text::spaced_line(text, em)` | `label::Label::{title, micro}`, `Label::new(text).letter_spacing(em)` |
+  | `theme::Look`, `Theme::look` | `theme::ThemeMode`, `Theme::mode`; `saseon::ThemeMode` and `saseon::Theme` too |
+  | `theme::{follow_look, hold_look}` | `Theme::sync_system_appearance`, `Theme::change` |
+  | `theme::{in_look, InLook}` | `theme::{in_mode, InMode}` |
+  | `cx.global::<Theme>()` | `cx.theme()`, with `ActiveTheme` in scope (the first still works) |
+  | `window::open(cx, options, build)` | `saseon::open_window(options, cx, build)` (and `window::open_window`), in GPUI Kit's order |
+  | `callback::Callback<E>` | private: write `Box<dyn Fn(&E, &mut Window, &mut App)>` |
+  | `motion::follow_system` | `motion::follow_system_reduce_motion` (below) |
+  | `testing::…` | `test::…` |
+  | `testing::press(&mut cx, "tab enter")` | `cx.update(\|window, cx\| window.press("tab", cx))` for each key, then `cx.run_until_parked()`, with `test::TestWindowExt` in scope |
+
+- **Breaking** for an app on iOS or the web that opens its window with `cx.open_window`: open it with
+  `saseon::open_window`, as on a desktop (#57). There it opens the window as asked, with no frame to take off, and puts
+  the view under the behaviour layer's root, as everywhere, so Tab, Shift-Tab and copying work the same. GPUI stretches
+  only a window's root to the window, so the view's outermost element says `.size_full()`, as on a desktop.
+- **Breaking** for an app that calls `motion::follow_system`: it is `follow_system_reduce_motion`, and reads less
+  (#57). `saseon::init` already sets Reduce Motion from the system through the behaviour layer
+  (`gpui_base::apply_system_reduce_motion`): once on macOS and Windows, and on Linux from the desktop portal, following
+  it as it changes. `follow_system_reduce_motion` adds what the layer does not: on macOS it reads the setting again each
+  time it changes, through the layer, and on iOS, which the layer does not read, it reads it now and each time it
+  changes. It no longer reads Windows' setting a second time, and no longer writes "off" on Linux and Android, so on
+  Linux the layer keeps following the portal whenever the call comes. To move, rename the call and keep it after
+  `init`.
 
 - **Breaking** for an app that keeps what `saseon::window::open` gives: it is now `(AnyWindowHandle, Entity<V>)`, the
   window and the view `build` made, as GPUI Kit's `open_window` gives them, where it was `WindowHandle<V>` (#56). The
@@ -185,19 +298,19 @@ says so here with how to move.
   and now gives `None`**, the window's root being the behaviour layer's (#56). To move, search the app for
   `.downcast::<` on every window handle, whether it came from `cx.windows()`, `cx.active_window()` or
   `window.window_handle()`, and write `saseon::window::view::<V>(window, cx)` in its place. `view` reads saseon's own
-  table of the windows `open` opened, so it finds the view anywhere: inside that window's update, and in an action a
-  key runs there, where GPUI holds the window out of `cx.windows()` and a read through the handle fails too.
-- **Breaking** for an app whose window's view fills the window without saying so: the view `saseon::window::open` opens
+  table of the windows `open_window` opened, so it finds the view anywhere: inside that window's update, and in an
+  action a key runs there, where GPUI holds the window out of `cx.windows()` and a read through the handle fails too.
+- **Breaking** for an app whose window's view fills the window without saying so: the view `saseon::open_window` opens
   is no longer the window's root but a child of the behaviour layer's, as in GPUI Kit, and GPUI stretches only a
   window's root to the window (#56). The root's box is a block as big as the window, so a view that sets no size is
   still as wide as the window, but only as tall as what it holds; one placed absolutely is as small as what it holds.
   To move, give the outermost element of such a view `.size_full()`, or `.h_full()` where it sets its width, as Kit's
-  views do; a view whose outermost element is a `WindowFrame` has it already. `testing::SceneTest` draws a view as
-  `window::open` puts it, so a test's probe that should fill the window says so too.
+  views do; a view whose outermost element is a `WindowBorder` has it already. `test::SceneTest` draws a view as
+  `open_window` puts it, so a test's probe that should fill the window says so too.
 - **Breaking** for every app: `saseon::assets::load_fonts` is gone; call `saseon::init(cx)` once at start in its place,
-  before `saseon::app::install` and the first `saseon::window::open` (#56). It loads the same fonts and starts the
+  before `saseon::app::install` and the first `saseon::open_window` (#56). It loads the same fonts and starts the
   behaviour layer under the parts. Without it nothing panics, but the text falls back to the system's fonts and the
-  layer draws in Kit's colours, so `window::open` asserts it in a debug build. A test that drew with the real fonts
+  layer draws in Kit's colours, so `open_window` asserts it in a debug build. A test that drew with the real fonts
   calls it too: `cx.update(saseon::init)` where it had `cx.update(saseon::assets::load_fonts)`.
 - saseon stands on [GPUI Kit](https://github.com/longbridge/gpui-kit)'s behaviour layer, `gpui-base` 1.0.0 (Apache-2.0),
   pinned exactly beside GPUI and never handed to an app (#56). Kit pins the same GPUI, so the `[patch.crates-io]` table
@@ -216,11 +329,16 @@ says so here with how to move.
 
 ### Fixed
 
-- `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
+- Calling `saseon::init` a second time changes nothing (#57). It started the table of the windows `open_window` opened
+  again, empty, so `window::view` lost every window open until then.
+- A window `open_window` opened leaves that table when it closes even in an app that never called `init` (#57). In a
+  release build, where nothing asserts `init`, a closed window's view stayed in the table.
+
+- `Button` and `Icon` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
   the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The
   icon now takes the colour the label has at rest, under the pointer and while pressed.
-- A `Card`'s name cut at its two lines, and a `ListRow`'s at its one, ends in an ellipsis instead of stopping
-  mid-word: both set it with `Styling::clamp` (#44). The name is still read whole, as the card's or the row's name.
+- A `Card`'s name cut at its two lines, and a `ListItem`'s at its one, ends in an ellipsis instead of stopping
+  mid-word: both set it with `StyledExt::clamp` (#44). The name is still read whole, as the card's or the row's name.
 - A tip goes when its host is pressed, and when the window stops being the active one, not only when the pointer moves
   off (#44). A click on the window bar's Minimize key minimised the window before any pointer move came, so its name
   was still drawn when the window came back, and stayed until the pointer moved. A pressed host's tip comes again when

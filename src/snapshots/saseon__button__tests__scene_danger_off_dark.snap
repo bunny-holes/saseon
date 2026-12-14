@@ -1,0 +1,26 @@
+---
+source: src/button.rs
+expression: danger_off_frame(look)
+---
+window 160x160
+quad  #f5f5f373  0,0 107x36
+quad  #f5f5f373  0,0 107x1
+quad  #f5f5f373  0,1 1x34
+quad  #f5f5f373  106,1 1x34
+quad  #f5f5f373  0,35 107x1
+quad  #1a1a1e73  0,40 107x36
+quad  #f5f5f373  0,40 107x1
+quad  #f5f5f373  0,41 1x34
+quad  #f5f5f373  106,41 1x34
+quad  #f5f5f373  0,75 107x1
+quad  #f5f5f373  0,120 85x36
+quad  #f5f5f373  0,120 85x1
+quad  #f5f5f373  0,121 1x34
+quad  #f5f5f373  84,121 1x34
+quad  #f5f5f373  0,155 85x1
+icon  #0d0d0f73  17,10 16x16
+text  #0d0d0f73  39,17 50.5x10   glyphs 6
+icon  #f5f5f373  17,50 16x16
+text  #f5f5f373  39,57 50.5x10   glyphs 6
+icon  #f5f5f373  10,90 16x16
+text  #0d0d0f73  17,137 50.5x10  glyphs 6

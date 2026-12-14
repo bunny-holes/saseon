@@ -1,0 +1,14 @@
+---
+source: src/message_list.rs
+expression: drawn
+---
+window 320x400
+quad  #88888e  0,79 320x1
+quad  #88888e  0,119 320x1
+quad  #88888e  0,159 320x1
+quad  #88888e  0,199 320x1
+quad  #88888e  0,239 320x1
+quad  #88888e  0,279 320x1
+quad  #88888e  0,319 320x1
+quad  #88888e  0,359 320x1
+quad  #88888e  0,399 320x1

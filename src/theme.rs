@@ -12,16 +12,23 @@ use gpui::{
     IntoElement, LayoutId, Pixels, Rgba, Window, WindowAppearance,
 };
 
-/// Light or dark: which shade of each pair a token takes.
+/// Light or dark, the look of a theme: which shade of each pair a token takes. GPUI Kit's name for it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Look {
+pub enum ThemeMode {
     /// Dark ink on light panels.
     Light,
     /// Light ink on dark panels.
     Dark,
 }
 
-impl From<WindowAppearance> for Look {
+impl ThemeMode {
+    /// Whether it is the dark look.
+    pub const fn is_dark(self) -> bool {
+        matches!(self, Self::Dark)
+    }
+}
+
+impl From<WindowAppearance> for ThemeMode {
     fn from(appearance: WindowAppearance) -> Self {
         match appearance {
             WindowAppearance::Light | WindowAppearance::VibrantLight => Self::Light,
@@ -556,7 +563,7 @@ pub struct Theme {
     /// The scheme the tokens are paired out of.
     pub scheme: &'static Scheme,
     /// Which shade of each pair the tokens took.
-    pub look: Look,
+    pub mode: ThemeMode,
     /// What lies under the window: the page around it.
     pub ground: Hsla,
     /// The surface of a window and its boxes.
@@ -624,12 +631,12 @@ impl Theme {
         a: 1.,
     };
 
-    /// The tokens of `scheme` in `look`, paired the way `web/line.css` pairs them: each takes its first shade in light
+    /// The tokens of `scheme` in `mode`, paired the way `web/line.css` pairs them: each takes its first shade in light
     /// and its second in dark.
-    pub fn new(scheme: &'static Scheme, look: Look) -> Self {
-        let pick = |light, dark| match look {
-            Look::Light => light,
-            Look::Dark => dark,
+    pub fn new(scheme: &'static Scheme, mode: ThemeMode) -> Self {
+        let pick = |light, dark| match mode {
+            ThemeMode::Light => light,
+            ThemeMode::Dark => dark,
         };
         let surface = |light, dark| scheme.color(Role::Surface, pick(light, dark));
         let primary = |light, dark| scheme.color(Role::Primary, pick(light, dark));
@@ -642,7 +649,7 @@ impl Theme {
         let on_error = |light, dark| scheme.contrast(Role::Error, pick(light, dark));
         Self {
             scheme,
-            look,
+            mode,
             ground: surface(Shade::S200, Shade::S950),
             panel: surface(Shade::S50, Shade::S900),
             panel2: surface(Shade::S100, Shade::S800),
@@ -673,9 +680,9 @@ impl Theme {
     pub fn pair(&self, role: Role, light: Shade, dark: Shade) -> Hsla {
         self.scheme.color(
             role,
-            match self.look {
-                Look::Light => light,
-                Look::Dark => dark,
+            match self.mode {
+                ThemeMode::Light => light,
+                ThemeMode::Dark => dark,
             },
         )
     }
@@ -685,9 +692,9 @@ impl Theme {
     pub fn on_pair(&self, role: Role, light: Shade, dark: Shade) -> Hsla {
         self.scheme.contrast(
             role,
-            match self.look {
-                Look::Light => light,
-                Look::Dark => dark,
+            match self.mode {
+                ThemeMode::Light => light,
+                ThemeMode::Dark => dark,
             },
         )
     }
@@ -703,8 +710,8 @@ impl Theme {
     }
 }
 
-/// The colours of a command that destroys, as `ui::button::Button::danger` draws it: shades of the error role that follow
-/// the look, read with [`Theme::danger`]. The words on a fill are `onplate`.
+/// The colours of a command that destroys, as a `button::Button` with `ButtonVariants::danger` draws it: shades of the
+/// error role that follow the look, read with [`Theme::danger`]. The words on a fill are `onplate`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Danger {
     /// The words, icon and line of one that is not filled: error 800 in light and 400 in dark, so they read on the panel,
@@ -737,9 +744,9 @@ impl Theme {
 impl Theme {
     /// Light or dark, for the behaviour layer.
     fn base_appearance(&self) -> gpui_base::ThemeAppearance {
-        match self.look {
-            Look::Light => gpui_base::ThemeAppearance::Light,
-            Look::Dark => gpui_base::ThemeAppearance::Dark,
+        match self.mode {
+            ThemeMode::Light => gpui_base::ThemeAppearance::Light,
+            ThemeMode::Dark => gpui_base::ThemeAppearance::Dark,
         }
     }
 
@@ -749,9 +756,9 @@ impl Theme {
     /// destructive, with `onplate`; `hair` its lines; the accent its focus ring, as saseon draws one; and `selection`.
     fn base_colors(&self) -> gpui_base::ColorTokens {
         // Kit's own colours for the look under saseon's, so a colour a later Kit adds is the look's.
-        let mut colors = match self.look {
-            Look::Light => gpui_base::ColorTokens::light(),
-            Look::Dark => gpui_base::ColorTokens::dark(),
+        let mut colors = match self.mode {
+            ThemeMode::Light => gpui_base::ColorTokens::light(),
+            ThemeMode::Dark => gpui_base::ColorTokens::dark(),
         };
         colors.background = self.panel;
         colors.foreground = self.ink;
@@ -792,7 +799,7 @@ fn hand_to_base(theme: &Theme, cx: &mut App) {
 }
 
 /// Keeps the behaviour layer in the app's theme from now on: in the one set now, if any, and in each one set after,
-/// however it is set (`follow_look`, `hold_look`, or the app's own `set_global`). [`crate::init`] calls it once.
+/// however it is set ([`Theme::sync_system_appearance`], [`Theme::change`], or the app's own `set_global`). [`crate::init`] calls it once.
 pub(crate) fn keep_base_in_theme(cx: &mut App) {
     if let Some(theme) = cx.try_global::<Theme>().copied() {
         hand_to_base(&theme, cx);
@@ -897,80 +904,106 @@ impl Theme {
     }
 }
 
-/// The look the app holds whatever the system's, set by `follow_look` and `hold_look`; `None` follows the system.
-struct Held(Option<Look>);
+/// The look the app holds whatever the system's, set by [`Theme::sync_system_appearance`] and [`Theme::change`]; `None`
+/// follows the system.
+struct Held(Option<ThemeMode>);
 
 impl Global for Held {}
 
 /// Sets `scheme`'s theme for the look held, or for the window's when none is.
 fn set_theme(scheme: &'static Scheme, window: &Window, cx: &mut App) {
-    let look = cx
+    let mode = cx
         .global::<Held>()
         .0
         .unwrap_or_else(|| window.appearance().into());
-    cx.set_global(Theme::new(scheme, look));
+    cx.set_global(Theme::new(scheme, mode));
 }
 
-/// Sets `scheme`'s theme for the window's look now, and again each time the system's look changes, drawing the window
-/// again. `hold` is the look the app holds whatever the system's, `None` to follow the system; `hold_look` changes it
-/// later.
-pub fn follow_look(scheme: &'static Scheme, hold: Option<Look>, window: &mut Window, cx: &mut App) {
-    cx.set_global(Held(hold));
-    set_theme(scheme, window, cx);
-    window
-        .observe_window_appearance(move |window, cx| {
-            set_theme(scheme, window, cx);
-            window.refresh();
-        })
-        .detach();
+/// Setting the theme, by GPUI Kit's names: from the system's look and as it changes, or held in a look of the app's.
+impl Theme {
+    /// Sets `scheme`'s theme for the window's look now, and again each time the system's look changes, drawing the
+    /// window again. `hold` is the look the app holds whatever the system's, `None` to follow the system;
+    /// [`Theme::change`] changes it later.
+    pub fn sync_system_appearance(
+        scheme: &'static Scheme,
+        hold: Option<ThemeMode>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        cx.set_global(Held(hold));
+        set_theme(scheme, window, cx);
+        window
+            .observe_window_appearance(move |window, cx| {
+                set_theme(scheme, window, cx);
+                window.refresh();
+            })
+            .detach();
+    }
+
+    /// Holds `mode` whatever the system's, or with `None` lets go so the theme follows the window's look again, and
+    /// draws every window again. It keeps the scheme [`Theme::sync_system_appearance`] set, for an app that lets its
+    /// people choose light, dark or the system's look while it runs.
+    ///
+    /// # Panics
+    ///
+    /// Before [`Theme::sync_system_appearance`] has set a theme.
+    pub fn change(mode: Option<ThemeMode>, window: &mut Window, cx: &mut App) {
+        let scheme = cx.theme().scheme;
+        cx.set_global(Held(mode));
+        set_theme(scheme, window, cx);
+        cx.refresh_windows();
+    }
 }
 
-/// Holds `look` whatever the system's, or with `None` lets go so the theme follows the window's look again, and draws
-/// every window again. It keeps the scheme `follow_look` set, for an app that lets its people choose light, dark or the
-/// system's look while it runs.
-///
-/// # Panics
-///
-/// Before `follow_look` has set a theme.
-pub fn hold_look(look: Option<Look>, window: &mut Window, cx: &mut App) {
-    let scheme = cx.global::<Theme>().scheme;
-    cx.set_global(Held(look));
-    set_theme(scheme, window, cx);
-    cx.refresh_windows();
+/// The theme the app has set, read from anywhere the app is: `cx.theme()`. GPUI Kit's name for reading it.
+pub trait ActiveTheme {
+    /// The theme set as the app's global.
+    ///
+    /// # Panics
+    ///
+    /// Before the app has set a theme.
+    fn theme(&self) -> &Theme;
 }
 
-/// Draws `element` and everything in it in `look`, whatever the app's: a player or a picture-in-picture that stays dark
+impl ActiveTheme for App {
+    #[inline]
+    fn theme(&self) -> &Theme {
+        self.global::<Theme>()
+    }
+}
+
+/// Draws `element` and everything in it in `mode`, whatever the app's: a player or a picture-in-picture that stays dark
 /// in a light window. The scheme stays the app's.
 ///
 /// Every part reads the theme from the app's global while it is laid out and drawn; the wrapper puts the theme of
-/// `look` there for that time, and the app's back after. So a part inside takes the colours of `look` at rest, under
+/// `mode` there for that time, and the app's back after. So a part inside takes the colours of `mode` at rest, under
 /// the pointer and in the commands it runs; one that reads the global later, outside a frame, finds the app's. The
-/// behaviour layer under the parts takes `look` for that time too. An app that observes the theme global hears each
+/// behaviour layer under the parts takes `mode` for that time too. An app that observes the theme global hears each
 /// change of a frame; it can watch its look instead.
 ///
 /// ```
 /// # use gpui::{IntoElement, ParentElement as _, div};
-/// use saseon::theme::{Look, in_look};
-/// use saseon::ui::button::Button;
+/// use saseon::theme::{ThemeMode, in_mode};
+/// use saseon::button::{Button, ButtonVariants as _};
 ///
 /// # fn view() -> impl IntoElement {
-/// div().child(in_look(Look::Dark, Button::new("play", "Play").plate()))
+/// div().child(in_mode(ThemeMode::Dark, Button::new("play", "Play").plate()))
 /// # }
 /// ```
-pub fn in_look<E: IntoElement>(look: Look, element: E) -> InLook<E::Element> {
-    InLook {
-        look,
+pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element> {
+    InMode {
+        mode,
         element: element.into_element(),
     }
 }
 
-/// An element drawn in a look of its own: see [`in_look`].
-pub struct InLook<E> {
-    look: Look,
+/// An element drawn in a look of its own: see [`in_mode`].
+pub struct InMode<E> {
+    mode: ThemeMode,
     element: E,
 }
 
-impl<E> InLook<E> {
+impl<E> InMode<E> {
     /// Runs `draw` with the theme of this look in the app's global, and puts the app's back after.
     fn within<R>(
         &mut self,
@@ -978,11 +1011,11 @@ impl<E> InLook<E> {
         cx: &mut App,
         draw: impl FnOnce(&mut E, &mut Window, &mut App) -> R,
     ) -> R {
-        let outer = *cx.global::<Theme>();
-        if outer.look == self.look {
+        let outer = *cx.theme();
+        if outer.mode == self.mode {
             return draw(&mut self.element, window, cx);
         }
-        let inner = Theme::new(outer.scheme, self.look);
+        let inner = Theme::new(outer.scheme, self.mode);
         cx.set_global(inner);
         hand_to_base(&inner, cx);
         let drawn = draw(&mut self.element, window, cx);
@@ -992,7 +1025,7 @@ impl<E> InLook<E> {
     }
 }
 
-impl<E: Element> Element for InLook<E> {
+impl<E: Element> Element for InMode<E> {
     type RequestLayoutState = E::RequestLayoutState;
     type PrepaintState = E::PrepaintState;
 
@@ -1071,7 +1104,7 @@ impl<E: Element> Element for InLook<E> {
 }
 
 #[cfg(test)]
-mod in_look_tests {
+mod in_mode_tests {
     use gpui::{
         AppContext as _, Context, InteractiveElement as _, ParentElement as _, Render, Styled as _,
         TestAppContext, VisualTestContext, div, px, size,
@@ -1079,24 +1112,25 @@ mod in_look_tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::style::Styling as _;
-    use crate::testing::{self, SceneTest};
-    use crate::ui::button::Button;
+    use crate::button::Button;
+    use crate::button::ButtonVariants as _;
+    use crate::styled::StyledExt as _;
+    use crate::test::{self, SceneTest};
 
     /// A light window with a dark player in it, and a button after it that is light again.
     struct Probe;
 
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = *cx.global::<Theme>();
+            let theme = *cx.theme();
             div()
                 .flex()
                 .gap(px(8.))
                 .p(px(8.))
                 .fill(Fill::Ground, &theme)
                 .child(Button::new("before", "Before").on_click(|_, _, _| {}))
-                .child(in_look(
-                    Look::Dark,
+                .child(in_mode(
+                    ThemeMode::Dark,
                     div()
                         .id("player")
                         .relative()
@@ -1114,7 +1148,7 @@ mod in_look_tests {
 
     impl gpui::RenderOnce for Player {
         fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-            let theme = *cx.global::<Theme>();
+            let theme = *cx.theme();
             div().absolute().inset_0().fill(Fill::Ground, &theme)
         }
     }
@@ -1124,12 +1158,12 @@ mod in_look_tests {
         let mut scene = SceneTest::new(Assets);
         scene
             .app()
-            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let frame = scene.draw(size(px(300.), px(68.)), |_, cx| cx.new(|_| Probe));
         insta::assert_snapshot!("scene_dark_in_light", frame);
         assert_eq!(
-            scene.app().update(|cx| cx.global::<Theme>().look),
-            Look::Light,
+            scene.app().update(|cx| cx.theme().mode),
+            ThemeMode::Light,
             "the app's theme is back after the frame"
         );
     }
@@ -1165,8 +1199,8 @@ mod in_look_tests {
             div()
                 .flex()
                 .child(self.canvas("before laid out", "before drawn"))
-                .child(in_look(
-                    Look::Dark,
+                .child(in_mode(
+                    ThemeMode::Dark,
                     div().child(self.canvas("inside laid out", "inside drawn")),
                 ))
                 .child(self.canvas("after laid out", "after drawn"))
@@ -1178,7 +1212,7 @@ mod in_look_tests {
         use gpui_base::ThemeAppearance::{Dark, Light};
 
         cx.update(crate::init);
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let seen = Seen::default();
         let (_probe, window) = cx.add_window_view({
             let seen = seen.clone();
@@ -1199,7 +1233,7 @@ mod in_look_tests {
                 ("inside laid out", Dark),
             ]
         );
-        let light = Theme::new(&Scheme::SASEON, Look::Light);
+        let light = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         assert_eq!(
             window.update(|_, cx| {
                 let base = gpui_base::Theme::global(cx);
@@ -1212,7 +1246,7 @@ mod in_look_tests {
 
     #[gpui::test]
     fn a_subtree_in_its_own_look_reads_as_before(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe);
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
@@ -1220,8 +1254,8 @@ mod in_look_tests {
             "structure_dark_in_light",
             format!(
                 "{}\n{}",
-                testing::a11y_tree(&mut window),
-                testing::boxes(&mut window, &["before", "play", "after"])
+                test::a11y_tree(&mut window),
+                test::boxes(&mut window, &["before", "play", "after"])
             )
         );
     }
@@ -1242,9 +1276,9 @@ mod tests {
 
     use super::*;
     use crate::draw::FAINT_RING;
-    use crate::testing::{self, Need, Pair, ROLES, SHADES};
+    use crate::test::{self, Need, Pair, ROLES, SHADES};
 
-    const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
+    const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
     /// Each scheme's web side, as `web/themes/` writes it.
     const WEB: [(&Scheme, &str); 3] = [
@@ -1459,7 +1493,7 @@ mod tests {
     }
 
     fn token(theme: &Theme, name: &str) -> Hsla {
-        let Some((_, color)) = testing::tokens(theme)
+        let Some((_, color)) = test::tokens(theme)
             .into_iter()
             .find(|(token_name, _)| *token_name == name)
         else {
@@ -1473,7 +1507,7 @@ mod tests {
         let (tokens, mixes) = line_css();
         // The same tokens in both: line.css gives each a shade for light and for dark, and Theme has one field for both.
         let declared: BTreeSet<&str> = tokens.iter().map(|token| token.name).collect();
-        let paired: BTreeSet<&str> = testing::tokens(&Theme::new(&Scheme::SASEON, Look::Light))
+        let paired: BTreeSet<&str> = test::tokens(&Theme::new(&Scheme::SASEON, ThemeMode::Light))
             .into_iter()
             .map(|(name, _)| name)
             // The shadows and the veil are black and white with an alpha, the same in every scheme and look.
@@ -1494,8 +1528,8 @@ mod tests {
                 let theme = Theme::new(scheme, look);
                 for css in &tokens {
                     let shade = match look {
-                        Look::Light => css.light,
-                        Look::Dark => css.dark,
+                        ThemeMode::Light => css.light,
+                        ThemeMode::Dark => css.dark,
                     };
                     let expected = if css.contrast {
                         scheme.contrast(css.role, shade)
@@ -1544,17 +1578,17 @@ mod tests {
                 theme.onplate,
                 theme.onaccent,
             ]
-            .map(testing::hex)
+            .map(test::hex)
         };
         assert_eq!(
-            tokens(Theme::new(&Scheme::SASEON, Look::Light)),
+            tokens(Theme::new(&Scheme::SASEON, ThemeMode::Light)),
             [
                 "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#5a5a5f", "#88888e", "#c7c7c5",
                 "#ed5f1e", "#0d0d0f", "#f5f5f3", "#1a0b06",
             ]
         );
         assert_eq!(
-            tokens(Theme::new(&Scheme::SASEON, Look::Dark)),
+            tokens(Theme::new(&Scheme::SASEON, ThemeMode::Dark)),
             [
                 "#0d0d0f", "#1a1a1e", "#26262a", "#f5f5f3", "#a1a1a1", "#88888e", "#26262a",
                 "#fd7f44", "#f5f5f3", "#0d0d0f", "#1a0b06",
@@ -1567,12 +1601,12 @@ mod tests {
         for scheme in Scheme::ALL {
             insta::assert_snapshot!(
                 format!("palette_{}", scheme.name),
-                testing::palette_table(scheme)
+                test::palette_table(scheme)
             );
             for (look, look_name) in LOOKS {
                 insta::assert_snapshot!(
                     format!("tokens_{}_{look_name}", scheme.name),
-                    testing::token_table(&Theme::new(scheme, look))
+                    test::token_table(&Theme::new(scheme, look))
                 );
             }
         }
@@ -1691,7 +1725,7 @@ mod tests {
 
     /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none since #10.
     /// A pair that falls under its need fails the test, and so does one of these once it passes.
-    const UNDER: [(&str, Look, &str); 0] = [];
+    const UNDER: [(&str, ThemeMode, &str); 0] = [];
 
     #[test]
     fn every_pair_the_parts_draw_has_the_contrast_it_needs_or_is_known_not_to() {
@@ -1700,7 +1734,7 @@ mod tests {
                 let pairs = pairs_drawn(&Theme::new(scheme, look));
                 insta::assert_snapshot!(
                     format!("contrast_{}_{look_name}", scheme.name),
-                    testing::contrast_table(&pairs)
+                    test::contrast_table(&pairs)
                 );
                 let under: BTreeSet<&str> = pairs
                     .iter()
@@ -1739,55 +1773,80 @@ mod tests {
     fn a_pair_takes_its_first_shade_in_light_and_its_second_in_dark() {
         let scheme = &Scheme::SILSEON;
         let pair = |look| Theme::new(scheme, look).pair(Role::Error, Shade::S600, Shade::S400);
-        assert_eq!(pair(Look::Light), scheme.color(Role::Error, Shade::S600));
-        assert_eq!(pair(Look::Dark), scheme.color(Role::Error, Shade::S400));
+        assert_eq!(
+            pair(ThemeMode::Light),
+            scheme.color(Role::Error, Shade::S600)
+        );
+        assert_eq!(
+            pair(ThemeMode::Dark),
+            scheme.color(Role::Error, Shade::S400)
+        );
     }
 
     #[test]
     fn a_vibrant_appearance_is_the_look_it_is_vibrant_in() {
-        assert_eq!(Look::from(WindowAppearance::Light), Look::Light);
-        assert_eq!(Look::from(WindowAppearance::VibrantLight), Look::Light);
-        assert_eq!(Look::from(WindowAppearance::Dark), Look::Dark);
-        assert_eq!(Look::from(WindowAppearance::VibrantDark), Look::Dark);
+        assert_eq!(ThemeMode::from(WindowAppearance::Light), ThemeMode::Light);
+        assert_eq!(
+            ThemeMode::from(WindowAppearance::VibrantLight),
+            ThemeMode::Light
+        );
+        assert_eq!(ThemeMode::from(WindowAppearance::Dark), ThemeMode::Dark);
+        assert_eq!(
+            ThemeMode::from(WindowAppearance::VibrantDark),
+            ThemeMode::Dark
+        );
     }
 
     #[gpui::test]
     fn the_theme_takes_the_windows_look_unless_one_is_held(cx: &mut gpui::TestAppContext) {
         let window = cx.add_empty_window();
-        let theme =
-            |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.global::<Theme>());
+        let theme = |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.theme());
         // The test window's look is light.
-        window.update(|window, cx| follow_look(&Scheme::SILSEON, None, window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::SILSEON, Look::Light));
-        window.update(|window, cx| follow_look(&Scheme::SILSEON, Some(Look::Dark), window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::SILSEON, Look::Dark));
+        window
+            .update(|window, cx| Theme::sync_system_appearance(&Scheme::SILSEON, None, window, cx));
+        assert_eq!(
+            theme(window),
+            Theme::new(&Scheme::SILSEON, ThemeMode::Light)
+        );
+        window.update(|window, cx| {
+            Theme::sync_system_appearance(&Scheme::SILSEON, Some(ThemeMode::Dark), window, cx);
+        });
+        assert_eq!(theme(window), Theme::new(&Scheme::SILSEON, ThemeMode::Dark));
     }
 
     #[gpui::test]
     fn a_held_look_is_kept_until_it_is_let_go(cx: &mut gpui::TestAppContext) {
         let window = cx.add_empty_window();
-        let theme =
-            |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.global::<Theme>());
+        let theme = |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.theme());
         // The test window's look is light.
-        window.update(|window, cx| follow_look(&Scheme::GWANGSEON, None, window, cx));
-        window.update(|window, cx| hold_look(Some(Look::Dark), window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::GWANGSEON, Look::Dark));
-        window.update(|window, cx| hold_look(None, window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::GWANGSEON, Look::Light));
+        window.update(|window, cx| {
+            Theme::sync_system_appearance(&Scheme::GWANGSEON, None, window, cx);
+        });
+        window.update(|window, cx| Theme::change(Some(ThemeMode::Dark), window, cx));
+        assert_eq!(
+            theme(window),
+            Theme::new(&Scheme::GWANGSEON, ThemeMode::Dark)
+        );
+        window.update(|window, cx| Theme::change(None, window, cx));
+        assert_eq!(
+            theme(window),
+            Theme::new(&Scheme::GWANGSEON, ThemeMode::Light)
+        );
     }
 
     #[gpui::test]
     fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAppContext) {
         let window = cx.add_empty_window();
-        let theme =
-            |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.global::<Theme>());
-        window.update(|window, cx| follow_look(&Scheme::SASEON, Some(Look::Dark), window, cx));
+        let theme = |window: &mut gpui::VisualTestContext| window.update(|_, cx| *cx.theme());
+        window.update(|window, cx| {
+            Theme::sync_system_appearance(&Scheme::SASEON, Some(ThemeMode::Dark), window, cx);
+        });
         // What the observer does when the system's look changes: GPUI 0.3.0 keeps the change it can simulate to itself.
         window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, Look::Dark));
-        window.update(|window, cx| hold_look(None, window, cx));
+        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Dark));
+        window.update(|window, cx| Theme::change(None, window, cx));
         window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
-        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, Look::Light));
+        assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Light));
     }
 
     const BASE_TEXT: &str = "foreground on background: the behaviour layer's text";
@@ -1902,23 +1961,28 @@ mod tests {
         };
         let lines: Vec<String> = named
             .iter()
-            .map(|(name, color)| format!("{name:<24}{}", testing::hex(*color)))
+            .map(|(name, color)| format!("{name:<24}{}", test::hex(*color)))
             .collect();
         format!(
             "{} {appearance}\n{}\n\n{}",
             theme.scheme.name(),
             lines.join("\n"),
-            testing::contrast_table(&base_pairs(&colors))
+            test::contrast_table(&base_pairs(&colors))
         )
     }
 
-    /// The pairs some schemes leave under what they need, kept in the tables until they are mended (#59). The behaviour
-    /// layer 1.0.0 draws its ring only round a resize handle, never on these fills, so nothing draws them yet; a part on
-    /// the layer that draws a focus ring on a quieter fill waits for this.
-    const BASE_SHORT: [&str; 1] = [BASE_RING_ON_FILL];
+    /// The pairs some schemes leave under what they need, by scheme and look, kept in the tables until they are mended
+    /// (#59): the ring on `panel2` in the light looks of saseon and gwangseon. The behaviour layer 1.0.0 draws its ring
+    /// only round a resize handle, never on these fills, so nothing draws them yet; a part on the layer that draws a
+    /// focus ring on a quieter fill waits for this.
+    const BASE_SHORT: [(&str, &str, &str); 2] = [
+        ("saseon", "light", BASE_RING_ON_FILL),
+        ("gwangseon", "light", BASE_RING_ON_FILL),
+    ];
 
     #[test]
     fn the_behaviour_layer_takes_every_scheme_and_look_with_the_contrast_it_needs() {
+        let mut excused = Vec::new();
         for scheme in Scheme::ALL {
             for (look, look_name) in LOOKS {
                 let theme = Theme::new(scheme, look);
@@ -1926,11 +1990,18 @@ mod tests {
                     format!("base_{}_{look_name}", scheme.name),
                     base_table(&theme)
                 );
-                let under: Vec<&str> = base_pairs(&theme.base_colors())
-                    .iter()
-                    .filter(|pair| !pair.passes() && !BASE_SHORT.contains(&pair.what))
-                    .map(|pair| pair.what)
-                    .collect();
+                let mut under: Vec<&str> = Vec::new();
+                for pair in base_pairs(&theme.base_colors()) {
+                    if pair.passes() {
+                        continue;
+                    }
+                    let short = (scheme.name, look_name, pair.what);
+                    if BASE_SHORT.contains(&short) {
+                        excused.push(short);
+                    } else {
+                        under.push(pair.what);
+                    }
+                }
                 assert!(
                     under.is_empty(),
                     "{} {look_name}: the behaviour layer's pairs under what they need: {under:?}",
@@ -1938,6 +2009,11 @@ mod tests {
                 );
             }
         }
+        // A pair mended leaves the list too, so the list says what is still short.
+        assert_eq!(
+            excused, BASE_SHORT,
+            "the pairs excused are the pairs still short"
+        );
     }
 
     /// What the behaviour layer draws in now: its look and its colours.
@@ -1949,7 +2025,7 @@ mod tests {
     /// What it draws in when it has `scheme` in `look`.
     fn base_in(
         scheme: &'static Scheme,
-        look: Look,
+        look: ThemeMode,
     ) -> (gpui_base::ThemeAppearance, gpui_base::ColorTokens) {
         let theme = Theme::new(scheme, look);
         (theme.base_appearance(), theme.base_colors())
@@ -1958,11 +2034,11 @@ mod tests {
     #[gpui::test]
     fn the_behaviour_layer_draws_in_each_theme_the_app_sets(cx: &mut gpui::TestAppContext) {
         // A theme set before `init` is handed over as it starts.
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Dark)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Dark)));
         cx.update(crate::init);
         assert_eq!(
             cx.update(|cx| base_now(cx)),
-            base_in(&Scheme::SASEON, Look::Dark)
+            base_in(&Scheme::SASEON, ThemeMode::Dark)
         );
         let window = cx.add_empty_window();
         let now = |window: &mut gpui::VisualTestContext| {
@@ -1970,18 +2046,19 @@ mod tests {
             window.update(|_, cx| base_now(cx))
         };
         // The test window's look is light.
-        window.update(|window, cx| follow_look(&Scheme::SILSEON, None, window, cx));
-        assert_eq!(now(window), base_in(&Scheme::SILSEON, Look::Light));
-        window.update(|window, cx| hold_look(Some(Look::Dark), window, cx));
-        assert_eq!(now(window), base_in(&Scheme::SILSEON, Look::Dark));
+        window
+            .update(|window, cx| Theme::sync_system_appearance(&Scheme::SILSEON, None, window, cx));
+        assert_eq!(now(window), base_in(&Scheme::SILSEON, ThemeMode::Light));
+        window.update(|window, cx| Theme::change(Some(ThemeMode::Dark), window, cx));
+        assert_eq!(now(window), base_in(&Scheme::SILSEON, ThemeMode::Dark));
         // An app, or its test, that sets a theme itself.
-        window.update(|_, cx| cx.set_global(Theme::new(&Scheme::GWANGSEON, Look::Light)));
-        assert_eq!(now(window), base_in(&Scheme::GWANGSEON, Look::Light));
+        window.update(|_, cx| cx.set_global(Theme::new(&Scheme::GWANGSEON, ThemeMode::Light)));
+        assert_eq!(now(window), base_in(&Scheme::GWANGSEON, ThemeMode::Light));
     }
 
     #[test]
     fn the_plate_lightens_toward_the_panel_and_other_fills_darken_toward_the_ink() {
-        let light = Theme::new(&Scheme::SASEON, Look::Light);
+        let light = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         assert_eq!(
             light.hover(light.plate),
             light.plate.blend(light.panel.opacity(0.22))

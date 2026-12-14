@@ -9,12 +9,12 @@ use std::sync::Arc;
 use gpui::{AppContext as _, HeadlessAppContext, px, size};
 use image::{Rgba, RgbaImage, imageops};
 use saseon::assets::Assets;
-use saseon::theme::{Look, Theme};
+use saseon::theme::{Theme, ThemeMode};
 
 use crate::gallery::Gallery;
 use crate::{WINDOW, scheme};
 
-fn picture(look: Look, path: &Path) {
+fn picture(look: ThemeMode, path: &Path) {
     let mut cx = HeadlessAppContext::with_platform(
         Arc::new(saseon::platform::AppleTextSystem::new()),
         Arc::new(Assets),
@@ -49,7 +49,7 @@ fn picture(look: Look, path: &Path) {
 fn macos_pictures() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
     fs::create_dir_all(&folder).expect("the target folder is ours to write");
-    for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
         picture(look, &folder.join(format!("macos-{name}.png")));
     }
 }

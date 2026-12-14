@@ -9,11 +9,12 @@ use gpui::{
     canvas, div, point, px, size,
 };
 use saseon::{
+    ActiveTheme as _,
     a11y::static_text,
-    testing::{ControlEvent, ControlTrace, hex},
-    text::micro,
-    theme::{MONO, Theme},
-    ui::button::Button,
+    button::Button,
+    label::Label,
+    test::{ControlEvent, ControlTrace, hex},
+    theme::MONO,
 };
 
 const ROW_HEIGHT: f32 = 20.;
@@ -280,7 +281,7 @@ impl Target {
 
 impl Render for Log {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = *cx.global::<Theme>();
+        let theme = *cx.theme();
         let fill = |id| {
             self.fills
                 .get(id)
@@ -316,7 +317,7 @@ impl Render for Log {
                             .child(static_text(
                                 "trace-heading",
                                 "Newest first, local time",
-                                micro("NEWEST FIRST"),
+                                Label::micro("NEWEST FIRST"),
                             ))
                             .child(
                                 div()
@@ -422,12 +423,12 @@ mod tests {
     use super::*;
     use crate::{WINDOW, gallery::Gallery};
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
-    use saseon::testing;
-    use saseon::theme::{Look, Scheme};
+    use saseon::test;
+    use saseon::theme::{Scheme, Theme, ThemeMode};
 
     #[gpui::test]
     fn trace_records_actual_input_and_paint_in_separate_windows(cx: &mut TestAppContext) {
-        let theme = Theme::new(&Scheme::SASEON, Look::Light);
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
         let (_, window) = cx.add_window_view(|w, cx| {
             install(w, cx);
@@ -463,7 +464,7 @@ mod tests {
         trace.simulate_resize(size(px(424.), px(620.)));
         trace.run_until_parked();
         // Keep the timestamp shape in the snapshot without depending on the wall clock.
-        let mut tree = testing::a11y_tree(&mut trace);
+        let mut tree = test::a11y_tree(&mut trace);
         log.read_with(window, |log, _| {
             for line in &log.lines {
                 let stamp = &line[..12];
@@ -476,7 +477,7 @@ mod tests {
             format!(
                 "{}\n{}",
                 tree,
-                testing::boxes(&mut trace, &["trace-latest", "trace-clear", "history"])
+                test::boxes(&mut trace, &["trace-latest", "trace-clear", "history"])
             )
         );
         // Exercise both controls after prepending enough entries to scroll.
@@ -537,8 +538,8 @@ mod tests {
 
     #[test]
     fn trace_in_both_looks() {
-        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
-            let mut scene = testing::SceneTest::new(saseon::assets::Assets);
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut scene = test::SceneTest::new(saseon::assets::Assets);
             let theme = Theme::new(&Scheme::SASEON, look);
             scene.app().update(|cx| cx.set_global(theme));
             let frame = scene.draw(size(px(424.), px(620.)), |_, cx| {

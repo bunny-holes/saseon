@@ -1,0 +1,36 @@
+[package]
+name = "saseon-kit"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Code saseon takes from GPUI Kit, under GPUI Kit's own licence: the size trait its parts share and its UI test helpers."
+# GPUI Kit's licence. saseon gives its own code under MIT OR Apache-2.0, but has no right to give GPUI Kit's under MIT, so
+# what it takes stays in this crate, whose licence is Kit's alone (bunny-holes/saseon#56).
+license = "Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+keywords = ["gpui", "ui"]
+categories = ["gui"]
+
+[features]
+# `test`: GPUI Kit's UI test helpers, for saseon's `test-support`. They read the elements the behaviour layer observes, so
+# its own test support comes on with them.
+test-support = ["gpui/test-support", "gpui-base/test-support"]
+
+[dependencies]
+gpui.workspace = true
+gpui-base.workspace = true
+
+# Its own lints rather than the workspace's: the code here is GPUI Kit's, kept close to the release it came from so the
+# next port is a diff, and the workspace's pedantic set would rewrite it.
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+missing_docs = "warn"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "deny"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+unwrap_used = "warn"

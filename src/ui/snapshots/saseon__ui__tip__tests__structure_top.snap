@@ -1,8 +1,0 @@
----
-source: src/ui/tip.rs
-expression: "structure_of(cx, TopProbe)"
----
-Window
-
-host  100,100 28x28
-tip   83,73 62x21

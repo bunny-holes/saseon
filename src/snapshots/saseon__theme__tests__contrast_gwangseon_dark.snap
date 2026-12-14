@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::contrast_table(&pairs)"
+expression: "test::contrast_table(&pairs)"
 ---
 ink on panel: text, the switch's line while on, the live ring, a window control's line and sign                                         #f8f8f7    on #161618  17.10  text >= 4.5   ok
 ink on panel2: a control under the pointer                                                                                              #f8f8f7    on #1f1f22  15.55  text >= 4.5   ok

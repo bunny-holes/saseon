@@ -1,0 +1,14 @@
+---
+source: src/progress.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"download\", \"files\", \"failed\", \"waiting\"]))"
+---
+Window
+  ProgressIndicator "Download"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.42 value="42%"
+  ProgressIndicator "Files"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.375 value="3 of 8 files"
+  ProgressIndicator "Failed"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7
+  ProgressIndicator "Waiting"  max_numeric_value=1.0 min_numeric_value=0.0
+
+download  10,10 200x6
+files     10,26 200x6
+failed    10,42 200x6
+waiting   10,58 200x6

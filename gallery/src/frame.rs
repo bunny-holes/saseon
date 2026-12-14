@@ -5,10 +5,10 @@
 use gpui::{
     Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
 };
-use saseon::text::micro;
-use saseon::theme::Theme;
-use saseon::ui::window_bar::WindowBar;
-use saseon::ui::window_frame::{WINDOW_CUT, WindowFrame};
+use saseon::ActiveTheme as _;
+use saseon::label::Label;
+use saseon::title_bar::TitleBar;
+use saseon::window_border::{WINDOW_CUT, WindowBorder};
 
 use crate::gallery::Gallery;
 
@@ -26,12 +26,9 @@ impl Framed {
 
 impl Render for Framed {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = *cx.global::<Theme>();
-        WindowFrame::new()
-            .child(
-                WindowBar::new(|_, window, _| window.remove_window())
-                    .child(micro("SASEON").text_color(theme.ink)),
-            )
+        let theme = *cx.theme();
+        WindowBorder::new()
+            .child(TitleBar::new().child(Label::micro("SASEON").text_color(theme.ink)))
             .child(div().flex_1().min_h_0().child(self.gallery.clone()))
             // The gallery paints its ground to its edges; this strip, the cut's height, holds the cut corner.
             .child(

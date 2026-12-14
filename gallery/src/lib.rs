@@ -20,7 +20,7 @@ use gpui::{
 };
 use saseon::app::Commands;
 use saseon::assets::Assets;
-use saseon::theme::{self, Look, Scheme};
+use saseon::theme::{Scheme, Theme, ThemeMode};
 
 use crate::gallery::Gallery;
 
@@ -45,8 +45,8 @@ pub fn run(app: Application) {
         // window the keys went to; the main window's closing quits, below. Help opens the homepage.
         cx.on_action(|_: &OpenHomepage, cx| cx.open_url(HOMEPAGE));
         saseon::app::install(cx, Commands::new("saseon").help(OpenHomepage));
-        // The new ring and the tips stand still when the system asks for less motion.
-        saseon::motion::follow_system(cx);
+        // The new ring and the tips stand still when the system asks for less motion, and follow it as it changes.
+        saseon::motion::follow_system_reduce_motion(cx);
 
         let build = |window: &mut gpui::Window, cx: &mut App| {
             let main = window.window_handle().window_id();
@@ -56,7 +56,7 @@ pub fn run(app: Application) {
                 }
             })
             .detach();
-            theme::follow_look(scheme(), held_look(), window, cx);
+            Theme::sync_system_appearance(scheme(), held_mode(), window, cx);
             #[cfg(any(test, feature = "trace"))]
             trace::install(window, cx);
             #[cfg(target_os = "ios")]
@@ -65,14 +65,13 @@ pub fn run(app: Application) {
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
         #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
-        saseon::window::open(cx, window_options(cx), move |window, cx| {
+        saseon::open_window(window_options(cx), cx, move |window, cx| {
             let gallery = build(window, cx);
             cx.new(|_| frame::Framed::new(gallery))
         })
         .detach_and_log_err(cx);
         #[cfg(any(target_os = "ios", target_family = "wasm"))]
-        cx.open_window(window_options(cx), build)
-            .detach_and_log_err(cx);
+        saseon::open_window(window_options(cx), cx, build).detach_and_log_err(cx);
         cx.activate(true);
     });
 }
@@ -105,10 +104,12 @@ fn window_options(cx: &App) -> WindowOptions {
 /// unless told.
 #[cfg(target_os = "ios")]
 fn follow_status_bar(cx: &mut App) {
+    use saseon::ActiveTheme as _;
+
     fn take(cx: &mut App) {
-        saseon::platform::set_status_bar_style(match cx.global::<saseon::theme::Theme>().look {
-            Look::Dark => saseon::platform::StatusBarContentStyle::Light,
-            Look::Light => saseon::platform::StatusBarContentStyle::Dark,
+        saseon::platform::set_status_bar_style(match cx.theme().mode {
+            ThemeMode::Dark => saseon::platform::StatusBarContentStyle::Light,
+            ThemeMode::Light => saseon::platform::StatusBarContentStyle::Dark,
         });
     }
     take(cx);
@@ -117,10 +118,10 @@ fn follow_status_bar(cx: &mut App) {
 
 /// The look `SASEON_APPEARANCE` holds, `light` or `dark`, so a picture of each can be taken without changing the
 /// system's. Otherwise none, and the gallery follows the system.
-fn held_look() -> Option<Look> {
+fn held_mode() -> Option<ThemeMode> {
     match std::env::var("SASEON_APPEARANCE").as_deref() {
-        Ok("light") => Some(Look::Light),
-        Ok("dark") => Some(Look::Dark),
+        Ok("light") => Some(ThemeMode::Light),
+        Ok("dark") => Some(ThemeMode::Dark),
         _ => None,
     }
 }

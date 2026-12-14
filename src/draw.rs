@@ -620,15 +620,15 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::testing::SceneTest;
-    use crate::theme::{Look, Scheme, Theme};
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
 
     /// Each piece of the line language once, in the colours the draft draws it with.
     struct Pieces;
 
     impl Render for Pieces {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = Theme::new(&Scheme::SASEON, Look::Light);
+            let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
             let at = |x: f32, y: f32, width: f32, height: f32| {
                 div()
                     .absolute()
@@ -692,7 +692,7 @@ mod tests {
 
     impl Render for PlateWithMark {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = Theme::new(&Scheme::SASEON, Look::Light);
+            let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
             div().absolute().left(px(30.)).top(px(40.)).child(
                 div()
                     .debug_selector(|| "box".to_owned())
@@ -708,7 +708,7 @@ mod tests {
 
     impl Render for OneNewRing {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            NewRing::new(22., Theme::new(&Scheme::SASEON, Look::Light).accent)
+            NewRing::new(22., Theme::new(&Scheme::SASEON, ThemeMode::Light).accent)
         }
     }
 

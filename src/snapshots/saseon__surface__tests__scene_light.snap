@@ -1,0 +1,24 @@
+---
+source: src/surface.rs
+expression: frame
+---
+window 240x240
+quad  #f5f5f3  10,10 220x36
+quad  #0d0d0f  10,10 220x1
+quad  #0d0d0f  10,11 1x34
+quad  #0d0d0f  229,11 1x34
+quad  #0d0d0f  10,45 220x1
+quad  #ebebe9  10,56 200x120
+quad  #f5f5f3  136,64 66x28
+quad  #0d0d0f  136,64 66x1
+quad  #0d0d0f  136,65 1x26
+quad  #0d0d0f  201,65 1x26
+quad  #0d0d0f  136,91 66x1
+quad  #f5f5f3  10,186 220x36
+quad  #0d0d0f  10,186 220x1
+quad  #0d0d0f  10,187 1x34
+quad  #0d0d0f  229,187 1x34
+quad  #0d0d0f  10,221 220x1
+text  #0d0d0f  94.5,27 50.5x10  glyphs 6
+text  #0d0d0f  147,77.5 43x8.5  glyphs 6
+text  #0d0d0f  99,203 42x10     glyphs 5

@@ -1,0 +1,18 @@
+---
+source: src/title_bar.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
+---
+Window
+  Label  value=Title
+  Button "Minimize"  on_action=Click
+  Button "Close"  on_action=Click
+
+window-bar           1,1 478x40
+window-bar-strip     1,1 478x39
+window-bar-close     392,10 30x22
+window-bar-minimize  361,10 30x22
+window-bar-zoom      -
+window-bar-handle    21,1 323x39
+mark                 464,184 9x9
+body                 1,41 478x158
+tip                  -

@@ -16,33 +16,57 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 ## What is in it
 
-| Module     | What                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark, the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `follow_look` and `hold_look`; `in_look`, a subtree drawn in a look of its own (a player dark in a light window); the three font families |
-| `style`    | `Styling`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing), `clamp(lines)` (so many lines, the last ending in an ellipsis) |
-| `space`    | `Space`: one scale on a 4px grid with a name for each use (hair, tight, near, gap, inset, margin, section, wide); `Spacing` (`gap_by`, `pad`, `pad_x`, `pad_y`); `bar`, the height of a bar of controls |
-| `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
-| `text`     | `Step`: the named steps of text (small, label, body, strong, lead, title, heading, figure, mono); `title`, `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
-| `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`; `follow_system`: the system's Reduce Motion, which every part's motion follows |
-| `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
-| `image`    | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
-| `assets`   | The icons and fonts, compiled in: `Assets`; `saseon::init` loads the fonts                                   |
-| `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
-| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words; red for a command that destroys), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element, gone when the pointer leaves or presses and when the window goes to the back), `Toast`, `AskDialog` (its go-ahead red before something that destroys), `Dialog` (any body and commands over a scrim, modal to the keyboard too), `Banner`, `Card` and `ListRow` (new, out of reach and chosen), `Progress` (counted in cells, the rest hatched), `Placeholder` (the place of something still coming, held at its size), `Badge` (a short label over a picture's corner), `Surface` (a picture's area that reports the pointer), `LinkedText` (text with parts that act, each a link the keyboard reaches), `MessageList` (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, and turns a page or goes to an end at a key), `WindowFrame` (with the cut a window asks for), `WindowBar` (with the keys a window chooses) |
-| `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place, with the app's view under the behaviour layer's root, and gives the window and the view (`view` finds the view of such a window); macOS without its rounded frame and lights, Windows without its rounded corners, border and shadow and with the cut corners cut away for the pointer too; pop-ups and floating windows (a notice, a picture in picture) that stay shown while the app is in the background |
-| `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language, and `set_words` to write the menus again in another |
-| `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
-| `keys`     | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
-| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `marks`, what GPUI's dump of the tree leaves out (modal, hidden, disabled); `press`, keys pressed and let go as a person does; `Still`, which fails a test when a box moves between the states it passes through |
+saseon follows the structure of [GPUI Kit](https://github.com/longbridge/gpui-kit) 1.0: a module for each part at the
+crate's root, named as Kit names it, and Kit's shared builders as traits at the root, so an app that knows Kit knows
+where everything is. The look is saseon's own.
 
-`Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
-The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.
+| Module | What |
+| --- | --- |
+| crate root | `init`, `open_window`; GPUI Kit's traits: `Sizable` and `Size` (extra small, small, medium, large), `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme` (`cx.theme()`); and what Kit's root holds too, each also in its module: `Theme`, `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement` |
+| `theme` | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark (`ThemeMode`), the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `Theme::sync_system_appearance` and `Theme::change`; `in_mode`, a subtree drawn in a mode of its own (a player dark in a light window); the three font families |
+| `styled` | `StyledExt`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing), `clamp(lines)` (so many lines, the last ending in an ellipsis), and the steps of space: `gap_by`, `pad`, `pad_x`, `pad_y` |
+| `space` | `Space`: one scale on a 4px grid with a name for each use (hair, tight, near, gap, inset, margin, section, wide); `bar`, the height of a bar of controls |
+| `draw` | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings |
+| `text` | `Step`: the named steps of text (small, label, body, strong, lead, title, heading, figure, mono); the dash for an unknown value |
+| `label` | `Label`: a line of words, `Label::title` (a wordmark), `Label::micro` (a small spaced mono line, drawn in the case it is given), `letter_spacing` (GPUI has no letter spacing) |
+| `motion` | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`; `follow_system_reduce_motion`: the system's Reduce Motion, which every part's motion follows, kept as it changes |
+| `a11y` | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and a `Label` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
+| `image` | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
+| `assets` | The icons and fonts, compiled in: `Assets`; `saseon::init` loads the fonts |
+| `icon` | `IconName`, every icon; `Icon`, a glyph that stands alone as a status, read by its name |
+| `button` | `Button` (one `ButtonVariant`: the default line, primary, plate, ghost, or danger for a command that destroys, filled, `.outline()` or a ghost; medium, small or extra small by `Sizable`; with or without its words), `ButtonRole`; `Toggle`, a tag turned on and off; `ToggleGroup` (one of a few `Toggle`s, as one box, or set apart and wrapping) |
+| `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
+| `tag` | `Tag` (counted, toned, with a status dot) |
+| `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
+| `text_field` | `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking) |
+| `slider` | `Slider` (seek and volume, with a kept part hatched past it) |
+| `tooltip` | `Tooltip`, `with_tooltip` (a tooltip on any element, gone when the pointer leaves or presses and when the window goes to the back) and `Placement` |
+| `notification` | `Notification` |
+| `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` (a question with two answers, `ok_text` and `cancel_text`, its go-ahead red before something that destroys; `on_close` after either answer, and alone for one the app leaves out, as in GPUI Kit) |
+| `alert` | `Alert` and `AlertVariant`; `on_close`, its button named in the app's language by `close_label` |
+| `card`, `list` | `Card` and `ListItem` (new, out of reach and chosen by `Selectable`) |
+| `progress`, `skeleton` | `Progress` (counted in cells, the rest hatched); `Skeleton` (the place of something still coming, held at its size) |
+| `badge`, `surface` | `Badge` (a short label over a picture's corner); `Surface` (a picture's area that reports the pointer) |
+| `message_list` | `MessageList` (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, and turns a page or goes to an end at a key) |
+| `title_bar`, `window_border` | `TitleBar` (with the keys a window chooses) and `Strip`, the plain title strip; `WindowBorder` (with the cut a window asks for) |
+| `window` | `open_window` opens a window with the system's frame off, for `WindowBorder` and `TitleBar` to draw saseon's in its place, with the app's view under the behaviour layer's root, and gives the window and the view (`view` finds the view of such a window); on iOS and the web, which have no system frame, it opens the window as asked, under the same root; macOS without its rounded frame and lights, Windows without its rounded corners, border and shadow and with the cut corners cut away for the pointer too; pop-ups and floating windows (a notice, a picture in picture) that stay shown while the app is in the background |
+| `app` | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language, and `set_words` to write the menus again in another |
+| `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
+| `keys` | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
+| `test` | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `marks`, what GPUI's dump of the tree leaves out (modal, hidden, disabled); `Still`, which fails a test when a box moves between the states it passes through; and GPUI Kit's UI test helpers, `TestWindowExt` (`window.press("enter", cx)`, clicks, hovers, drags) and the rest |
+
+`kit/` is `saseon-kit`, the code taken from GPUI Kit under its Apache-2.0 licence, each file with where it came from and
+what saseon changed: `Size` and `Sizable`, and the UI test helpers. saseon re-exports what an app uses of it.
+
+`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok`,
+`on_cancel` and `on_close` enable the controls. The caller owns the value and provides it again on the next render.
+Without a handler a control stays disabled.
 
 Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
 **Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, the steps of text and of space. The working code is in
 [examples.rs](gallery/src/gallery/examples.rs).
 
-- `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tip. Use `.tip(text)` to
+- `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tooltip. Use `.tooltip(text)` to
   change the hint. Tab to a control or hover to read it. `app::install` binds Tab and Shift-Tab to the focus.
 - `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
   Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns the group: it sets
@@ -51,33 +75,36 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
-- `.danger()` marks a command that removes, deletes or ends something: its words, icon and line red at rest, the error
-  fill under the pointer, a step toward the ink held down, and its kind's own look while disabled. A filled one
-  (primary, plate) takes the error fill at rest and steps under the pointer and held down. A choice (`.selected`,
-  `.pressed`) fills only while it is on, so on and off never look alike. With `.guarded(…)` it is red at rest and asks
-  as any guard does. `AskDialog::danger()` draws the go-ahead of a question before something that destroys so, and its
-  glyph's box in the same fill.
-- `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
+- `.danger()` (`ButtonVariants`) marks a command that removes, deletes or ends something, as GPUI Kit's danger variant
+  does: filled red at rest, a step toward the panel under the pointer and toward the ink held down. With `.outline()`
+  its words, icon and line are red at rest on the panel, and it takes the error fill under the pointer;
+  `.danger_ghost()` is the same with no line at rest. A button has one variant, the last it is given, so a chain with
+  `.danger()` in it ends with the danger variant it means. Disabled or with nothing to do, it has no red, a filled one
+  on the plate. A choice (`.selected`, `.pressed`) fills only while it is on, so on and off never look alike. With
+  `.guarded(…)` it is red at rest and asks as any guard does. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws the
+  go-ahead of a question before something that destroys so, and its glyph's box in the same fill.
+- `title_bar::strip(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons.
-- An app's own boxes take saseon's look with `saseon::style::Styling`, never with a colour, a size or a weight:
+- An app's own boxes take saseon's look with `saseon::StyledExt`, never with a colour, a size or a weight:
   `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Faint, &theme)`, and text with
   `.step(Step::Small).tone(Tone::Muted, &theme)`. A fill carries the colour of its text, and every fill and step is
   checked: the text on each fill reads 4.5:1 in every scheme and look, and each step stands as tall as its line. Cut a
   long text with `.clamp(2)`, never with GPUI's `line_clamp`, which leaves no ellipsis, and give its whole as its name.
-- `WindowBar::new(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a window: the keys
-  call the app instead of acting on the window, and the strip never moves it. **Examples** draws its window preview
-  this way, in `WindowFrame`, as the gallery's own window is drawn. `.keys([WindowKey::Close])` shows Close alone, for
-  a window that never minimises or fills the screen, such as a picture in picture.
-- Lay an app's boxes out on `saseon::space`: `div().pad_x(Space::Margin).gap_by(Space::Near)`, and a bar of regular
-  buttons `space::bar(ButtonSize::Regular.height())` tall, so its screens line up with each other and with saseon's
-  parts. Hold the place of what is still coming with a `Placeholder` of its size, and set numbers that run with
-  `.tabular()`, so nothing moves when it comes or changes. Check it with `testing::Still`: look at the boxes in each
+- `TitleBar::new().on_close_window(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a
+  window: the keys call the app instead of acting on the window, and the strip never moves it. **Examples** draws its
+  window preview this way, in `WindowBorder`, as the gallery's own window is drawn. `.keys([WindowKey::Close])` shows
+  Close alone, for a window that never minimises or fills the screen, such as a picture in picture.
+- Lay an app's boxes out on `saseon::space`: `div().pad_x(Space::Margin).gap_by(Space::Near)`, and a bar of medium
+  buttons `space::bar(button::height(Size::Medium))` tall, so its screens line up with each other and with saseon's
+  parts. Hold the place of what is still coming with a `Skeleton` of its size, and set numbers that run with
+  `.tabular()`, so nothing moves when it comes or changes. Check it with `test::Still`: look at the boxes in each
   state a test passes through, and the test fails when one moves.
 - Stand an `image::Recent` over a view that shows many pictures, with `image::within`, so it keeps only the pictures
   drawn last, each at the size it is drawn at.
-- Call `motion::follow_system(cx)` once at start: every part's motion then stands still while the system asks for
-  less, and an app's own motion asks `cx.reduce_motion()`.
+- `saseon::init` sets Reduce Motion from the system; call `motion::follow_system_reduce_motion(cx)` once after it to
+  keep it as the system's setting changes: every part's motion then stands still while the system asks for less, and an
+  app's own motion asks `cx.reduce_motion()`.
 
 ### Trace an interaction
 
@@ -141,7 +168,7 @@ GPUI, so the copied table changes Kit's GPUI too, and a GPUI bump comes with the
 
 ```rust
 use gpui::{AppContext as _, WindowOptions};
-use saseon::theme::{Scheme, Theme, follow_look};
+use saseon::theme::{Scheme, Theme};
 
 let app = saseon::platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
@@ -149,16 +176,18 @@ app.run(|cx| {
     saseon::init(cx);
     // The keys and menus of the system it runs on. The app adds only what is its own.
     saseon::app::install(cx, saseon::app::Commands::new("My App"));
-    cx.open_window(WindowOptions::default(), |window, cx| {
+    saseon::open_window(WindowOptions::default(), cx, |window, cx| {
         // saseon's scheme in the window's look, and again each time the system's look changes.
-        follow_look(&Scheme::SASEON, None, window, cx);
-        // A View reads the theme with `*cx.global::<Theme>()`.
+        Theme::sync_system_appearance(&Scheme::SASEON, None, window, cx);
+        // A View reads the theme with `*cx.theme()`, with `saseon::ActiveTheme` in scope.
         cx.new(|_| MyView)
     });
 });
 ```
 
-Parts are used by their full path: `saseon::draw::plate`, `saseon::ui::toggle::Toggle`. There is no prelude. How the gallery
+Parts are used by their module's path, as in GPUI Kit: `saseon::draw::plate`, `saseon::switch::Switch`. GPUI Kit's
+shared traits stand at the root (`saseon::Sizable`), to be brought in scope with `use … as _`, and so does what Kit's
+root holds besides (`saseon::IconName`, `saseon::TitleBar`, `saseon::Placement`). There is no prelude. How the gallery
 starts on each platform, and what each needs, is on the homepage.
 
 ### Keys and menus
@@ -191,9 +220,9 @@ saseon::app::install(
 ```
 
 A view takes the keys it answers with `on_action`, where the focus is: a dialog sets `key_context(keys::DIALOG)` and
-takes `keys::Confirm` and `keys::Cancel` (`AskDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with the
-editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in the
-window the keys went to.
+takes `keys::Confirm` and `keys::Cancel` (`AlertDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with
+the editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in
+the window the keys went to.
 
 ## Check
 
@@ -204,7 +233,7 @@ A change of look is checked with the text the tests leave, kept with [insta](htt
 them, cheapest first: the colour table of every scheme and look and the contrast of every pair the parts draw; each
 View's accessibility tree and boxes in each state; and the scene of each state drawn with no GPU and no window, on any
 OS. `cargo insta review` (or `INSTA_UPDATE=always`) accepts a change. An app checks its own the same way with
-`saseon::testing`; its `test-support` turns on GPUI's own too, for `#[gpui::test]`:
+`saseon::test`; its `test-support` turns on GPUI's own too, for `#[gpui::test]`:
 
 ```toml
 [dev-dependencies]

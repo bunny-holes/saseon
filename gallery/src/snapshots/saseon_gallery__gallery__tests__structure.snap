@@ -1,6 +1,6 @@
 ---
 source: gallery/src/gallery.rs
-expression: "testing::a11y_tree(&mut window)"
+expression: "test::a11y_tree(&mut window)"
 ---
 Window
   Label  value=Saseon

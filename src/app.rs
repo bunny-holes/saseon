@@ -275,8 +275,8 @@ impl Commands {
         self
     }
 
-    /// What Close does to the window the keys went to: what the window's own Close key does (`WindowBar::new`), since
-    /// closing a window is the app's to decide (hide it, ask, quit).
+    /// What Close does to the window the keys went to: what the window's own Close key does
+    /// (`TitleBar::on_close_window`), since closing a window is the app's to decide (hide it, ask, quit).
     #[must_use]
     pub fn on_close(mut self, close: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.close = Rc::new(close);

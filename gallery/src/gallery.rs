@@ -5,42 +5,45 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AppContext as _, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    AppContext as _, ClickEvent, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
+    div, px, svg,
 };
 use saseon::a11y::static_text;
-use saseon::assets::Icon;
+use saseon::alert::{Alert, AlertVariant};
+use saseon::badge::Badge;
+use saseon::button::{Button, ButtonRole, ButtonVariant, ButtonVariants as _};
+use saseon::button::{Toggle, ToggleGroup};
+use saseon::card::Card;
+use saseon::dialog::AlertDialog;
+use saseon::dialog::Dialog;
 use saseon::draw::{
     Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
     offline_ring, plate,
 };
-use saseon::space::{Space, Spacing as _};
-use saseon::style::{Side, Styling as _};
-use saseon::text::{Step, micro};
-use saseon::theme::{DISPLAY, Fill, Look, MONO, SANS, Theme, Tone, in_look};
-use saseon::ui::ask_dialog::{AskDialog, Question};
-use saseon::ui::badge::Badge;
-use saseon::ui::banner::{Banner, Notice};
-use saseon::ui::button::{Button, ButtonRole};
-use saseon::ui::card::{Card, ListRow};
-use saseon::ui::chip::Chip;
-use saseon::ui::dialog::Dialog;
-use saseon::ui::link::Link;
-use saseon::ui::linked_text::LinkedText;
-use saseon::ui::message_list::{ListChange, MessageList, MessageListState, MessageRow};
-use saseon::ui::option_row::OptionRow;
-use saseon::ui::placeholder::Placeholder;
-use saseon::ui::progress::Progress;
-use saseon::ui::segmented::{Choice, Segmented};
-use saseon::ui::slider::{Slide, Slider};
-use saseon::ui::surface::Surface;
-use saseon::ui::text_field::TextField;
-use saseon::ui::tip::TipLabel;
-use saseon::ui::title_bar::title_bar;
-use saseon::ui::toast::Toast;
-use saseon::ui::toggle::Toggle;
-use saseon::ui::window_bar::{WindowBar, WindowKey};
-use saseon::ui::window_frame::WindowFrame;
+use saseon::icon::IconName;
+use saseon::label::Label;
+use saseon::link::Link;
+use saseon::linked_text::LinkedText;
+use saseon::list::ListItem;
+use saseon::message_list::{ListChange, MessageList, MessageListState, MessageRow};
+use saseon::notification::Notification;
+use saseon::progress::Progress;
+use saseon::skeleton::Skeleton;
+use saseon::slider::{Slide, Slider};
+use saseon::space::Space;
+use saseon::styled::{Side, StyledExt as _};
+use saseon::surface::Surface;
+use saseon::switch::Switch;
+use saseon::tag::Tag;
+use saseon::text::Step;
+use saseon::text_field::TextField;
+use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
+use saseon::title_bar::strip;
+use saseon::title_bar::{TitleBar, WindowKey};
+use saseon::tooltip::TooltipLabel;
+use saseon::window_border::WindowBorder;
+use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _};
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
@@ -117,7 +120,7 @@ impl Gallery {
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = &cx.global::<Theme>().clone();
+        let theme = &cx.theme().clone();
         #[cfg(any(test, feature = "trace"))]
         crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
@@ -129,7 +132,7 @@ impl Render for Gallery {
                     cx.new(|cx| {
                         TextField::new("field-search", cx)
                             .placeholder("Search")
-                            .icon(Icon::Search)
+                            .icon(IconName::Search)
                             .clearable("Clear the search")
                     }),
                     cx.new(|cx| {
@@ -216,9 +219,9 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 cx.notify();
             }))
     };
-    let bar = title_bar(theme);
+    let bar = strip(theme);
     #[cfg(any(test, feature = "trace"))]
-    let bar = saseon::testing::ControlTrace::watch(bar, "header", None, cx);
+    let bar = saseon::test::ControlTrace::watch(bar, "header", None, cx);
     bar.flex_wrap()
         .justify_between()
         .gap(px(16.))
@@ -248,7 +251,7 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 .child(static_text(
                     "tagline",
                     "A line language for GPUI",
-                    micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink),
+                    Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink),
                 )),
         )
         .child(
@@ -266,7 +269,7 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 .child(static_text(
                     "platform",
                     platform,
-                    micro(platform).text_color(theme.ink),
+                    Label::micro(platform).text_color(theme.ink),
                 ))
                 .child(live_ring(20., theme.ink)),
         )
@@ -291,7 +294,7 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .child(static_text(
             format!("card-{title}"),
             title.to_owned(),
-            micro(title).text_color(theme.muted),
+            Label::micro(title).text_color(theme.muted),
         ))
         .child(body)
 }
@@ -364,7 +367,7 @@ fn type_specimen(theme: &Theme) -> impl IntoElement {
         .child(static_text(
             "micro",
             "Micro: small, spaced, mono",
-            micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted),
+            Label::micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted),
         ))
 }
 
@@ -432,13 +435,14 @@ fn drawing(theme: &Theme) -> impl IntoElement {
 fn small_window_sample(theme: &Theme) -> impl IntoElement {
     // Its own id, so its keys are not the other sample's.
     div().id("small-window").size_full().child(
-        WindowFrame::new()
+        WindowBorder::new()
             .cut(Cut::top_right(16.))
             .marks(false)
             .child(
-                WindowBar::new(|_, _, _| {})
+                TitleBar::new()
+                    .on_close_window(|_, _, _| {})
                     .keys([WindowKey::Close])
-                    .child(micro("PICTURE").text_color(theme.ink)),
+                    .child(Label::micro("PICTURE").text_color(theme.ink)),
             ),
     )
 }
@@ -460,15 +464,18 @@ fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
     static_text(
         format!("{kind}-{name}"),
         name.to_owned(),
-        micro(name).text_color(theme.muted),
+        Label::micro(name).text_color(theme.muted),
     )
 }
 
 /// A window's own edge and title strip, drawn small: what an app draws in place of the system's frame. Minimize and Zoom
 /// act on the gallery's window, as they would on the app's; Close does nothing, since closing is the app's to decide.
 fn window_sample(theme: &Theme) -> impl IntoElement {
-    WindowFrame::new()
-        .child(WindowBar::new(|_, _, _| {}).child(micro("TITLE").text_color(theme.ink)))
+    WindowBorder::new().child(
+        TitleBar::new()
+            .on_close_window(|_, _, _| {})
+            .child(Label::micro("TITLE").text_color(theme.ink)),
+    )
 }
 
 /// The steps of space, each as a bar of its length, and numbers in figures of one width beside proportional ones.
@@ -479,7 +486,7 @@ fn spacing(theme: &Theme) -> impl IntoElement {
             .flex_col()
             .step(Step::Body)
             .tone(Tone::Ink, theme)
-            .when(tabular, saseon::style::Styling::tabular)
+            .when(tabular, saseon::styled::StyledExt::tabular)
             .children(["1:11", "10:08", "88:00"].map(|time| {
                 static_text(format!("{id}-{time}"), time.to_owned(), div().child(time))
             }))
@@ -535,7 +542,7 @@ fn rings(theme: &Theme) -> impl IntoElement {
 }
 
 fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
-    use saseon::theme::{Look, hold_look};
+    use saseon::theme::ThemeMode;
     let change = |index: usize| {
         cx.listener(move |this, value: &bool, _, cx| {
             this.switches[index] = *value;
@@ -554,17 +561,19 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .child(
                     Button::new("look-light", "Light")
                         .primary()
-                        .on_click(|_, window, cx| hold_look(Some(Look::Light), window, cx)),
+                        .on_click(|_, window, cx| {
+                            Theme::change(Some(ThemeMode::Light), window, cx);
+                        }),
                 )
                 .child(
                     Button::new("look-dark", "Dark")
-                        .on_click(|_, window, cx| hold_look(Some(Look::Dark), window, cx)),
+                        .on_click(|_, window, cx| Theme::change(Some(ThemeMode::Dark), window, cx)),
                 )
                 .child(
                     Button::new("look-auto", "System")
                         .ghost()
-                        .icon(Icon::Undo)
-                        .on_click(|_, window, cx| hold_look(None, window, cx)),
+                        .icon(IconName::Undo)
+                        .on_click(|_, window, cx| Theme::change(None, window, cx)),
                 )
                 .child(Button::new("locked", "Locked").disabled(true)),
         )
@@ -574,25 +583,29 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .items_center()
                 .gap(px(14.))
                 .child(
-                    Toggle::new("First switch")
+                    Switch::new("First switch")
                         .checked(switches[0])
                         .on_change(change(0)),
                 )
                 .child(
-                    Toggle::new("Second switch")
+                    Switch::new("Second switch")
                         .checked(switches[1])
                         .on_change(change(1)),
                 )
-                .child(Toggle::new("Dimmed").disabled(true))
-                .child(Toggle::new("Dimmed and on").checked(true).disabled(true)),
+                .child(Switch::new("Dimmed").disabled(true))
+                .child(Switch::new("Dimmed and on").checked(true).disabled(true)),
         )
         .child(
-            OptionRow::new(Icon::Link, "Keep in sync")
+            Switch::new("Keep in sync")
+                .label("Keep in sync")
+                .icon(IconName::Link)
                 .checked(switches[2])
                 .on_change(change(2)),
         )
         .child(
-            OptionRow::new(Icon::Lock, "Ask first")
+            Switch::new("Ask first")
+                .label("Ask first")
+                .icon(IconName::Lock)
                 .checked(switches[3])
                 .on_change(change(3)),
         )
@@ -602,9 +615,11 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .flex_wrap()
                 .items_center()
                 .gap(px(14.))
-                .child(TipLabel::new("Settings"))
+                .child(TooltipLabel::new("Settings"))
                 .child(
-                    Toast::new(Icon::Copy, "Copied twelve lines")
+                    Notification::new()
+                        .icon(IconName::Copy)
+                        .accessibility_label("Copied twelve lines")
                         .part("Copied")
                         .part("12 lines"),
                 ),
@@ -619,33 +634,34 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .gap(px(10.))
                 .child(
                     Button::new("danger-remove", "Remove")
-                        .icon(Icon::Trash)
+                        .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::icon_only("danger-trash", Icon::Trash, "Delete")
+                    Button::icon_only("danger-trash", IconName::Trash, "Delete")
                         .danger()
+                        .outline()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::icon_only("danger-ghost", Icon::Close, "Stop")
-                        .ghost()
-                        .danger()
+                    Button::icon_only("danger-ghost", IconName::Close, "Stop")
+                        .danger_ghost()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
                     Button::new("danger-end", "End")
-                        .primary()
                         .danger()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
                     Button::new("danger-replace", "Replace")
-                        .icon(Icon::Trash)
+                        .icon(IconName::Trash)
                         .role(ButtonRole::Check)
                         .selected(switches[4])
                         .danger()
+                        .outline()
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.switches[4] = !this.switches[4];
                             cx.notify();
@@ -653,8 +669,9 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 )
                 .child(
                     Button::new("danger-locked", "Erase")
-                        .icon(Icon::Trash)
+                        .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .disabled(true),
                 ),
         )
@@ -665,7 +682,7 @@ fn icons(theme: &Theme) -> impl IntoElement {
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(Icon::ALL.map(|icon| {
+        .children(IconName::ALL.map(|icon| {
             svg()
                 .path(icon.path())
                 .size(px(ICON))
@@ -679,7 +696,7 @@ const CLAMPED: &str = "A long text kept to two lines with clamp(2): what does no
                        second line, and that line ends in an ellipsis. Its whole is its name.";
 
 /// Each fill with the text it carries, each tone a line takes, a box ruled on one side and a text clamped to two lines:
-/// the look an app lays on its own boxes with `Styling`.
+/// the look an app lays on its own boxes with `StyledExt`.
 fn fills(theme: &Theme) -> impl IntoElement {
     let fills = [
         ("PANEL2", Fill::Panel2),
@@ -716,7 +733,7 @@ fn fills(theme: &Theme) -> impl IntoElement {
                             .px(px(8.))
                             .py(px(6.))
                             .fill(fill, theme)
-                            .child(micro(name)),
+                            .child(Label::micro(name)),
                     )
                 })),
         )
@@ -771,6 +788,11 @@ fn steps(theme: &Theme) -> impl IntoElement {
         }))
 }
 
+/// The place of the cell a choice reports chosen: the one that is on.
+fn chosen(cells: &[bool]) -> usize {
+    cells.iter().position(|on| *on).unwrap_or_default()
+}
+
 /// One of a few, as a segmented choice, and chips: chosen, counted, toned and with a status dot.
 fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
     div()
@@ -784,23 +806,41 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .flex_wrap()
                 .gap(px(10.))
                 .child(
-                    Segmented::new("choice-look", "Look")
-                        .choices(["System", "Light", "Dark"].map(Choice::text))
-                        .selected(Some(gallery.look))
-                        .on_select(cx.listener(|this, at: &usize, _, cx| {
-                            this.look = *at;
+                    ToggleGroup::new("choice-look")
+                        .accessibility_label("Look")
+                        .children(["System", "Light", "Dark"].into_iter().enumerate().map(
+                            |(at, label)| {
+                                Toggle::new(("choice-look", at))
+                                    .label(label)
+                                    .checked(at == gallery.look)
+                            },
+                        ))
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.look = chosen(cells);
                             cx.notify();
                         })),
                 )
                 .child(
-                    Segmented::new("choice-view", "View")
-                        .size(saseon::ui::button::ButtonSize::Small)
-                        .choice(Choice::icon(Icon::Grid, "Grid"))
-                        .choice(Choice::icon(Icon::Large, "Large"))
-                        .choice(Choice::icon(Icon::List, "List"))
-                        .selected(Some(gallery.view))
-                        .on_select(cx.listener(|this, at: &usize, _, cx| {
-                            this.view = *at;
+                    ToggleGroup::new("choice-view")
+                        .accessibility_label("View")
+                        .with_size(saseon::Size::Small)
+                        .children(
+                            [
+                                (IconName::Grid, "Grid"),
+                                (IconName::Large, "Large"),
+                                (IconName::List, "List"),
+                            ]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, (icon, name))| {
+                                Toggle::new(("choice-view", at))
+                                    .icon(icon)
+                                    .tooltip(name)
+                                    .checked(at == gallery.view)
+                            }),
+                        )
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.view = chosen(cells);
                             cx.notify();
                         })),
                 ),
@@ -808,13 +848,22 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         .child(
             // A long choice set apart, so that it runs onto more lines in a narrow column.
             div().max_w(px(240.)).child(
-                Segmented::new("choice-speed", "Speed")
-                    .size(saseon::ui::button::ButtonSize::Small)
+                ToggleGroup::new("choice-speed")
+                    .accessibility_label("Speed")
+                    .with_size(saseon::Size::Small)
                     .wrap()
-                    .choices(["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"].map(Choice::text))
-                    .selected(Some(gallery.speed))
-                    .on_select(cx.listener(|this, at: &usize, _, cx| {
-                        this.speed = *at;
+                    .children(
+                        ["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, label)| {
+                                Toggle::new(("choice-speed", at))
+                                    .label(label)
+                                    .checked(at == gallery.speed)
+                            }),
+                    )
+                    .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                        this.speed = chosen(cells);
                         cx.notify();
                     })),
             ),
@@ -825,40 +874,38 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .flex_wrap()
                 .gap(px(8.))
                 .child(
-                    Chip::icon_only(
-                        "chip-star",
-                        if gallery.starred {
-                            Icon::StarFilled
+                    Toggle::new("chip-star")
+                        .icon(if gallery.starred {
+                            IconName::StarFilled
                         } else {
-                            Icon::Star
-                        },
-                        "Star",
-                    )
-                    .chosen(gallery.starred)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.starred = !this.starred;
-                        cx.notify();
-                    })),
+                            IconName::Star
+                        })
+                        .tooltip("Star")
+                        .checked(gallery.starred)
+                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            this.starred = *on;
+                            cx.notify();
+                        })),
                 )
                 .child(
-                    Chip::icon_only("chip-folders", Icon::Folder, "Folders")
-                        .name("In three folders")
+                    Tag::icon_only("chip-folders", IconName::Folder, "Folders")
+                        .accessibility_label("In three folders")
                         .count(3)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Chip::new("chip-live", "Live")
+                    Tag::new("chip-live", "Live")
                         .dot(Tone::Success)
                         .count(12)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Chip::new("chip-retry", "Retry")
-                        .icon(Icon::Refresh)
+                    Tag::new("chip-retry", "Retry")
+                        .icon(IconName::Refresh)
                         .tone(Tone::Error)
                         .on_click(|_, _, _| {}),
                 )
-                .child(Chip::new("chip-off", "Off")),
+                .child(Tag::new("chip-off", "Off")),
         )
 }
 
@@ -987,7 +1034,7 @@ fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         )
         .child({
             // A picture's area: it says where it was pressed, as a player would seek or pan there.
-            let theme = *cx.global::<Theme>();
+            let theme = *cx.theme();
             let said = gallery.pressed.map_or_else(
                 || "Press the picture".to_owned(),
                 |(x, y)| format!("Pressed at {x:.0}, {y:.0}"),
@@ -1019,10 +1066,12 @@ fn notices() -> impl IntoElement {
         .flex()
         .flex_col()
         .gap(px(10.))
-        .child(Banner::new("banner-saved", "Saved to the library").notice(Notice::Success))
         .child(
-            Banner::new("banner-failed", "The copy failed")
-                .notice(Notice::Error)
+            Alert::new("banner-saved", "Saved to the library").with_variant(AlertVariant::Success),
+        )
+        .child(
+            Alert::new("banner-failed", "The copy failed")
+                .with_variant(AlertVariant::Error)
                 .action(
                     Button::new("banner-retry", "Retry")
                         .small()
@@ -1082,7 +1131,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                         .media(picture())
                         .meta("Kept")
                         .on(Fill::Panel)
-                        .chosen(true),
+                        .selected(true),
                     ),
                 )
                 .child(
@@ -1102,19 +1151,23 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .gap(px(10.))
                 .h(px(54.))
                 .child(
-                    div()
-                        .flex_1()
-                        .child(Placeholder::new("place-coming", "Loading").words("Loading")),
+                    div().flex_1().child(
+                        Skeleton::new("place-coming")
+                            .accessibility_label("Loading")
+                            .words("Loading"),
+                    ),
                 )
                 .child(
                     div().flex_1().child(
-                        Placeholder::new("place-card", "Loading")
+                        Skeleton::new("place-card")
+                            .accessibility_label("Loading")
                             .cut(saseon::draw::Cut::top_right(12.)),
                     ),
                 )
                 .child(
                     div().flex_1().child(
-                        Placeholder::new("place-none", "No picture")
+                        Skeleton::new("place-none")
+                            .accessibility_label("No picture")
                             .words("None")
                             .still(),
                     ),
@@ -1125,14 +1178,14 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .flex()
                 .flex_col()
                 .child(
-                    ListRow::new("row-new", "A new row")
+                    ListItem::new("row-new", "A new row")
                         .meta("Today")
                         .new_mark(true),
                 )
                 .child(
-                    ListRow::new("row-chosen", "A chosen row")
+                    ListItem::new("row-chosen", "A chosen row")
                         .meta("Yesterday")
-                        .chosen(true),
+                        .selected(true),
                 ),
         )
 }
@@ -1150,7 +1203,7 @@ fn dialog_and_dark(cx: &Context<Gallery>) -> impl IntoElement {
                 cx.notify();
             })),
         )
-        .child(in_look(Look::Dark, dark_strip()))
+        .child(in_mode(ThemeMode::Dark, dark_strip()))
 }
 
 /// A player's strip, in whatever look it is drawn.
@@ -1163,7 +1216,7 @@ fn dark_strip() -> DarkStrip {
 
 impl gpui::RenderOnce for DarkStrip {
     fn render(self, _: &mut Window, cx: &mut gpui::App) -> impl IntoElement {
-        let theme = *cx.global::<Theme>();
+        let theme = *cx.theme();
         div()
             .flex()
             .items_center()
@@ -1172,7 +1225,7 @@ impl gpui::RenderOnce for DarkStrip {
             .w(px(260.))
             .fill(Fill::Ground, &theme)
             .child(
-                Button::icon_only("dark-play", Icon::Play, "Play")
+                Button::icon_only("dark-play", IconName::Play, "Play")
                     .small()
                     .plate(),
             )
@@ -1240,10 +1293,15 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
             .flex_col()
             .items_start()
             .gap(px(16.))
-            .child(Toast::new(Icon::Info, message).part(message))
+            .child(
+                Notification::new()
+                    .icon(IconName::Info)
+                    .accessibility_label(message)
+                    .part(message),
+            )
             .child(
                 Button::new("reset-example", "Reset example")
-                    .icon(Icon::Undo)
+                    .icon(IconName::Undo)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.answer = None;
                         cx.notify();
@@ -1251,31 +1309,34 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
             )
             .into_any_element();
     }
-    AskDialog::new(Question {
-        icon: Icon::Trash,
-        title: "Remove this one?".into(),
-        detail: Some("This only changes the example.".into()),
-        yes: "Remove".into(),
-    })
-    .danger()
-    .on_answer(cx.listener(|this, answer: &bool, _, cx| {
-        this.answer = Some(*answer);
-        cx.notify();
-    }))
-    .into_any_element()
+    AlertDialog::new()
+        .icon(IconName::Trash)
+        .title("Remove this one?")
+        .description("This only changes the example.")
+        .ok_text("Remove")
+        .ok_variant(ButtonVariant::Danger)
+        .on_ok(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(true);
+            cx.notify();
+        }))
+        .on_cancel(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(false);
+            cx.notify();
+        }))
+        .into_any_element()
 }
 
 #[cfg(test)]
 mod tests {
     use gpui::{TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
-    use saseon::testing::{self, Need, Pair, SceneTest};
-    use saseon::theme::{Look, Scheme};
+    use saseon::test::{self, Need, Pair, SceneTest, TestWindowExt as _};
+    use saseon::theme::{Scheme, ThemeMode};
 
     use super::*;
     use crate::WINDOW;
 
-    const LOOKS: [(Look, &str); 2] = [(Look::Light, "light"), (Look::Dark, "dark")];
+    const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
     /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it.
     fn library() -> Gallery {
@@ -1318,16 +1379,16 @@ mod tests {
 
     #[gpui::test]
     fn the_gallery_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_gallery, window) = cx.add_window_view(|_, _| library());
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
-        insta::assert_snapshot!("structure", testing::a11y_tree(&mut window));
+        insta::assert_snapshot!("structure", test::a11y_tree(&mut window));
     }
 
     #[gpui::test]
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (gallery, window) = cx.add_window_view(|_, _| library());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
@@ -1342,12 +1403,9 @@ mod tests {
             window.run_until_parked();
         };
         click(window, "look-dark");
-        assert_eq!(window.update(|_, cx| cx.global::<Theme>().look), Look::Dark);
+        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Dark);
         click(window, "look-light");
-        assert_eq!(
-            window.update(|_, cx| cx.global::<Theme>().look),
-            Look::Light
-        );
+        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Light);
         // Centres of the six switches in the gallery scene at WINDOW, including both dimmed switches.
         for (x, y) in [
             (531., 427.),
@@ -1364,7 +1422,7 @@ mod tests {
             gallery.read_with(window, |view, _| view.switches),
             [true, false, false, true, false]
         );
-        insta::assert_snapshot!("switched", testing::a11y_tree(window));
+        insta::assert_snapshot!("switched", test::a11y_tree(window));
         for (id, result) in [("ask-cancel", false), ("ask-yes", true)] {
             click(window, id);
             assert_eq!(
@@ -1379,7 +1437,7 @@ mod tests {
     #[gpui::test]
     fn the_example_dialog_opens_over_the_gallery_and_escape_closes_it(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
         let (gallery, window) = cx.add_window_view(|_, _| library());
@@ -1392,10 +1450,11 @@ mod tests {
             .expect("the button is visible")
             .center();
         window.simulate_click(at, gpui::Modifiers::none());
-        testing::marks();
-        testing::press(window, "tab");
+        test::marks();
+        window.update(|window, cx| window.press("tab", cx));
+        window.run_until_parked();
         // The marks are written as assistive technology reads the tree.
-        let tree = testing::a11y_tree(window);
+        let tree = test::a11y_tree(window);
         assert!(
             tree.contains("Button \"Close\"  on_action=Click,Focus  focused"),
             "{tree}"
@@ -1404,23 +1463,25 @@ mod tests {
             "dialog",
             format!(
                 "{}\n{}",
-                testing::marks(),
-                testing::boxes(window, &["dialog", "dialog-close", "dialog-save"])
+                test::marks(),
+                test::boxes(window, &["dialog", "dialog-close", "dialog-save"])
             )
         );
-        testing::press(window, "escape");
+        window.update(|window, cx| window.press("escape", cx));
+        window.run_until_parked();
         assert!(!gallery.read_with(window, |view, _| view.dialog));
         // Return is Save from anywhere in it.
         window.simulate_click(at, gpui::Modifiers::none());
         assert!(gallery.read_with(window, |view, _| view.dialog));
-        testing::press(window, "enter");
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
         assert!(!gallery.read_with(window, |view, _| view.dialog));
     }
 
     #[gpui::test]
     fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
         use std::fmt::Write as _;
-        let theme = Theme::new(&Scheme::SASEON, Look::Light);
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
         let (_, window) = cx.add_window_view(|_, _| Gallery {
             platform: "MACOS",
@@ -1463,9 +1524,8 @@ mod tests {
                     .and_then(|quad| quad.background.as_solid())
                     .expect("full-width title fill")
             });
-            assert_eq!(testing::hex(fill), testing::hex(expected), "{step}");
-            writeln!(trace, "{step} ({x},{y}) {}", testing::hex(fill))
-                .expect("writing to a string");
+            assert_eq!(test::hex(fill), test::hex(expected), "{step}");
+            writeln!(trace, "{step} ({x},{y}) {}", test::hex(fill)).expect("writing to a string");
         }
         insta::assert_snapshot!("hover_trace", trace);
     }
@@ -1535,7 +1595,7 @@ mod tests {
 
     /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none since
     /// bunny-holes/saseon#10. A new one fails the test, and so does one of these once it passes.
-    const UNDER: [(&str, Look, &str); 0] = [];
+    const UNDER: [(&str, ThemeMode, &str); 0] = [];
 
     #[test]
     fn what_the_gallery_draws_itself_has_the_contrast_it_needs_or_is_known_not_to() {
@@ -1547,7 +1607,7 @@ mod tests {
                 table.push(' ');
                 table.push_str(look_name);
                 table.push('\n');
-                table.push_str(&testing::contrast_table(&pairs));
+                table.push_str(&test::contrast_table(&pairs));
                 let under: Vec<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())

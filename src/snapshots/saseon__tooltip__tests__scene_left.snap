@@ -1,0 +1,11 @@
+---
+source: src/tooltip.rs
+expression: "scene.draw(size(px(200.), px(200.)), |_, cx| cx.new(|_| LeftProbe))"
+---
+window 200x200
+quad  #0d0d0f  44.5,113.5 47.5x21
+quad  #0d0d0f  44.5,113.5 47.5x1
+quad  #0d0d0f  44.5,114.5 1x19
+quad  #0d0d0f  91,114.5 1x19
+quad  #0d0d0f  44.5,133.5 47.5x1
+text  #f5f5f3  53.5,123.5 28x7.5   glyphs 4

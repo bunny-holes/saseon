@@ -1,0 +1,198 @@
+//! A tag a person turns on and off: a filter, a star.
+
+use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
+
+use crate::callback::Callback;
+use crate::icon::IconName;
+use crate::tag::Tag;
+use crate::theme::Tone;
+use crate::tooltip::Placement;
+use crate::{Disableable, Sizable, Size};
+
+/// A [`Tag`] that is on or off: filled with the plate when [`Self::checked`], and saying so to assistive technology.
+/// Built as GPUI Kit's `Toggle` is: an id, then [`Self::label`] and [`Self::icon`]. With a label it says the label,
+/// after the icon if it has one; with only an icon it is square, and its [`Self::tooltip`] is its name and its tip. The
+/// host owns the state: [`Self::on_click`] reports the state a press asks for, and the host gives it again on the next
+/// render. Without [`Self::on_click`] it is a disabled specimen. In a [`ToggleGroup`](super::ToggleGroup) it is one of
+/// the group's cells.
+#[derive(IntoElement)]
+pub struct Toggle {
+    pub(super) id: ElementId,
+    pub(super) label: Option<SharedString>,
+    pub(super) icon: Option<IconName>,
+    pub(super) name: Option<SharedString>,
+    pub(super) tip: Option<SharedString>,
+    tip_at: Option<Placement>,
+    dot: Option<Tone>,
+    count: Option<usize>,
+    room: Option<usize>,
+    pub(super) checked: bool,
+    size: Option<Size>,
+    disabled: bool,
+    change: Option<Callback<bool>>,
+}
+
+impl Toggle {
+    /// A toggle with a stable id, off, that says nothing until it is given a [`Self::label`] or an [`Self::icon`].
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            label: None,
+            icon: None,
+            name: None,
+            tip: None,
+            tip_at: None,
+            dot: None,
+            count: None,
+            room: None,
+            checked: false,
+            size: None,
+            disabled: false,
+            change: None,
+        }
+    }
+
+    /// Say `label`. It is also the toggle's accessible name.
+    #[must_use]
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// Draw `icon`: before the label, or alone in a square toggle without one.
+    #[must_use]
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Give assistive technology `name` instead of the label or the tip.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Put a square dot in `tone` before the label.
+    #[must_use]
+    pub fn dot(mut self, tone: Tone) -> Self {
+        self.dot = Some(tone);
+        self
+    }
+
+    /// Show `count` after the label, past a hair line.
+    #[must_use]
+    pub fn count(mut self, count: usize) -> Self {
+        self.count = Some(count);
+        self
+    }
+
+    /// Keep room in the count for `digits` digits; see [`Tag::count_room`].
+    #[must_use]
+    pub fn count_room(mut self, digits: usize) -> Self {
+        self.room = Some(digits);
+        self
+    }
+
+    /// Show a tooltip under the pointer and the keyboard focus. A toggle with only an icon is named by it too.
+    #[must_use]
+    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
+        self.tip = Some(tip.into());
+        self
+    }
+
+    /// Float the tooltip at another side of the toggle than under it.
+    #[must_use]
+    pub fn tooltip_placement(mut self, at: Placement) -> Self {
+        self.tip_at = Some(at);
+        self
+    }
+
+    /// Whether the toggle is on.
+    #[must_use]
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.checked = checked;
+        self
+    }
+
+    /// Report the state a press asks for: the opposite of [`Self::checked`].
+    #[must_use]
+    pub fn on_click(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Box::new(change));
+        self
+    }
+
+    /// What assistive technology reads for the toggle: its name, else its label, else its tip.
+    pub(super) fn spoken(&self) -> SharedString {
+        self.name
+            .clone()
+            .or_else(|| self.label.clone())
+            .or_else(|| self.tip.clone())
+            .unwrap_or_default()
+    }
+}
+
+/// Draw the toggle at a size, as a [`Tag`] of that size.
+impl Sizable for Toggle {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = Some(size.into());
+        self
+    }
+}
+
+/// Dim the toggle and take it out of the tab order, even with a callback.
+impl Disableable for Toggle {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl RenderOnce for Toggle {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let checked = self.checked;
+        let spoken = self.spoken();
+        debug_assert!(
+            !spoken.is_empty(),
+            "a toggle is read by its accessibility_label, its label or its tooltip"
+        );
+        let mut tag = match (self.label, self.icon) {
+            (Some(label), icon) => {
+                let tag = Tag::new(self.id, label);
+                let tag = match icon {
+                    Some(icon) => tag.icon(icon),
+                    None => tag,
+                };
+                match self.name {
+                    Some(name) => tag.accessibility_label(name),
+                    None => tag,
+                }
+            }
+            (None, Some(icon)) => Tag::icon_only(self.id, icon, spoken),
+            (None, None) => Tag::new(self.id, spoken),
+        };
+        if let Some(tip) = self.tip {
+            tag = tag.tooltip(tip);
+        }
+        if let Some(at) = self.tip_at {
+            tag = tag.tooltip_placement(at);
+        }
+        if let Some(tone) = self.dot {
+            tag = tag.dot(tone);
+        }
+        if let Some(count) = self.count {
+            tag = tag.count(count);
+        }
+        if let Some(room) = self.room {
+            tag = tag.count_room(room);
+        }
+        if let Some(size) = self.size {
+            tag = tag.with_size(size);
+        }
+        let tag = tag.disabled(self.disabled).chosen(checked);
+        match self.change {
+            Some(change) => tag.on_click(move |_, window, cx| change(&!checked, window, cx)),
+            None => tag,
+        }
+    }
+}

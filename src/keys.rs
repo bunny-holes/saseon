@@ -294,7 +294,7 @@ mod tests {
     enum Opened {
         /// The probe is the window's root.
         Alone,
-        /// Under the behaviour layer's root, with the layer started first, as `window::open` and `crate::init` give an
+        /// Under the behaviour layer's root, with the layer started first, as `open_window` and `crate::init` give an
         /// app: its keys are bound too, before saseon's.
         Rooted,
     }
@@ -543,7 +543,7 @@ mod tests {
     }
 
     /// The behaviour layer's root and its keys (Tab, Shift-Tab and Copy at the root, Return and Escape in its dialogs,
-    /// which share saseon's "Dialog") change nothing a key reaches in a window `window::open` opened.
+    /// which share saseon's "Dialog") change nothing a key reaches in a window `open_window` opened.
     #[gpui::test]
     fn every_key_reaches_its_action_under_the_root_on_macos(cx: &mut TestAppContext) {
         check(

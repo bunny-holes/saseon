@@ -2,18 +2,26 @@
 //!
 //! Every part that moves (a tip fading in, the new ring sweeping out) moves through GPUI's `with_animation`, which
 //! stands still while `App::reduce_motion` is set: a one-shot motion shows its end at once and a repeating one its
-//! start, and no frame is asked for. [`follow_system`] sets it from the system and keeps it set as the system's
-//! setting changes. An app's own motion, a value it moves on a timer, asks `App::reduce_motion` and jumps to its end.
+//! start, and no frame is asked for. The behaviour layer that [`crate::init`] starts sets it from the system
+//! (`gpui_base::apply_system_reduce_motion`), and [`follow_system_reduce_motion`] keeps it set as the system's setting
+//! changes where that layer does not. An app's own motion, a value it moves on a timer, asks `App::reduce_motion` and
+//! jumps to its end.
 
 use gpui::App;
 
-/// Follows the system's Reduce Motion: sets `App::reduce_motion` from it now, and again each time it changes on macOS
-/// and iOS, drawing every window again. On Windows it reads "Animation effects" at the call. On Linux and Android it
-/// reads nothing and leaves it off; on Linux the behaviour layer [`crate::init`] starts follows the desktop portal's
-/// `reduced-motion` instead, from its first answer, which comes a moment after the call, and as it changes. An app
-/// calls it once, at start, after `init`; a test sets `App::set_reduce_motion` itself.
-pub fn follow_system(cx: &mut App) {
-    cx.set_reduce_motion(system::reduces_motion());
+/// Keeps `App::reduce_motion` with the system's Reduce Motion where the behaviour layer does not, drawing every window
+/// again when it changes. The layer reads it once when [`crate::init`] starts it on macOS and Windows, and follows the
+/// desktop portal's `reduced-motion` on Linux, from its first answer, which comes a moment after `init`, and as it
+/// changes. On top of that:
+///
+/// - macOS: each time the setting changes, the layer reads it again (`gpui_base::apply_system_reduce_motion`).
+/// - iOS, which the layer does not read: Reduce Motion is read now and each time it changes.
+/// - Windows, Linux, Android and the web: nothing more.
+///
+/// An app calls it once, at start, after `init`; a test sets `App::set_reduce_motion` itself.
+pub fn follow_system_reduce_motion(cx: &mut App) {
+    #[cfg(target_os = "ios")]
+    cx.set_reduce_motion(objc2_ui_kit::UIAccessibilityIsReduceMotionEnabled());
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     {
         use futures::StreamExt as _;
@@ -26,35 +34,18 @@ pub fn follow_system(cx: &mut App) {
         cx.spawn(async move |cx| {
             let _watch = watch;
             while heard.next().await.is_some() {
-                cx.update(|cx| cx.set_reduce_motion(system::reduces_motion()));
+                cx.update(|cx| {
+                    #[cfg(target_os = "macos")]
+                    gpui_base::apply_system_reduce_motion(cx);
+                    #[cfg(target_os = "ios")]
+                    cx.set_reduce_motion(objc2_ui_kit::UIAccessibilityIsReduceMotionEnabled());
+                });
             }
         })
         .detach();
     }
-}
-
-/// What the system says of Reduce Motion.
-mod system {
-    /// Whether the system asks for less motion: Reduce Motion on macOS and iOS, "Animation effects" off on Windows.
-    #[cfg(target_os = "macos")]
-    pub(super) fn reduces_motion() -> bool {
-        objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
-    }
-
-    #[cfg(target_os = "ios")]
-    pub(super) fn reduces_motion() -> bool {
-        objc2_ui_kit::UIAccessibilityIsReduceMotionEnabled()
-    }
-
-    #[cfg(windows)]
-    pub(super) fn reduces_motion() -> bool {
-        saseon_os::animates().is_some_and(|animates| !animates)
-    }
-
-    #[cfg(not(any(target_os = "macos", target_os = "ios", windows)))]
-    pub(super) fn reduces_motion() -> bool {
-        false
-    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = cx;
 }
 
 /// CSS `ease`, that is cubic-bezier(0.25, 0.1, 0.25, 1): GPUI has no such curve, and the draft's notice moves along it.
@@ -73,7 +64,7 @@ pub fn ease_in_out(t: f32) -> f32 {
 }
 
 /// Tailwind's default transition curve, cubic-bezier(0.4, 0, 0.2, 1): what the draft's `transition-opacity` runs along,
-/// so a `Tip` fades in on it.
+/// so a `Tooltip` fades in on it.
 pub fn standard(t: f32) -> f32 {
     cubic_bezier(t, [0.4, 0., 0.2, 1.])
 }

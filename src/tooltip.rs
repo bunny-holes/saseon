@@ -1,0 +1,589 @@
+//! A tooltip, the draft's `Tip` (`design/src/lib/components/Tip.svelte`): the name of a control, shown beside it.
+//! Where it stands is gpui-base's [`Placement`].
+
+use std::time::Duration;
+
+use gpui::{
+    Animation, AnimationExt as _, App, Div, ElementId, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement as _, RenderOnce, SharedString, Stateful, Styled as _, Window,
+    deferred, div, prelude::FluentBuilder as _, px, relative,
+};
+
+use crate::hover::Hover;
+use crate::motion;
+use crate::text::spaced_line;
+use crate::theme::{ActiveTheme as _, MONO};
+
+pub use gpui_base::Placement;
+
+/// Puts a tooltip on `host`, any element with an id: `text` shows `at` its side while the pointer rests on it, and while
+/// `keyboard` says the keyboard focus is on it ([`focus_visible`](crate::draw::focus_visible) of its handle). It takes no
+/// room, so nothing moves when it shows. It goes when the pointer leaves, when the host is pressed (until the pointer
+/// comes again) and when the window stops being the active one, as when it is minimised. `id` keeps the pointer's state
+/// apart from other tips': give each host its own.
+///
+/// ```
+/// # use gpui::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
+/// use saseon::tooltip::{Placement, with_tooltip};
+///
+/// # fn view(window: &mut Window, cx: &mut App) -> impl IntoElement {
+/// with_tooltip(div().id("latency").child("12 ms"), "latency-tip", "Latency", Placement::Bottom, false, window, cx)
+/// # }
+/// ```
+pub fn with_tooltip(
+    host: Stateful<Div>,
+    id: impl Into<ElementId>,
+    text: impl Into<SharedString>,
+    at: Placement,
+    keyboard: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let hover = Hover::of(id, window, cx);
+    let shown = hover.resting();
+    tooltip_on(hover.listen(host), text, at, keyboard || shown)
+}
+
+/// Puts the tip `text` on `host` when `shown`, which is the host's to say, as a part that already follows the pointer on
+/// the host with [`Hover`] says it.
+pub(crate) fn tooltip_on(
+    host: Stateful<Div>,
+    text: impl Into<SharedString>,
+    at: Placement,
+    shown: bool,
+) -> Stateful<Div> {
+    let text = text.into();
+    host.relative()
+        .when(shown, |host| host.child(Tooltip::new(text).placement(at)))
+}
+
+/// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
+const TIP_WAIT: Duration = Duration::from_millis(150);
+
+/// The draft's `transition-opacity`, whose default is 150ms.
+const TIP_FADE: Duration = Duration::from_millis(150);
+
+const TEXT_SIZE: f32 = 11.;
+
+/// The draft's `tracking-[.06em]`.
+const SPACING_EM: f32 = 0.06;
+
+/// The gap between the host and its tip under it, as in the draft's `top-[calc(100%+6px)]`.
+const GAP: f32 = 6.;
+
+/// The gap between the host and its tip beside it, as in the draft's `left-[calc(100%+8px)]`.
+const SIDE_GAP: f32 = 8.;
+
+/// The draft's `Tip`: the name of a control, floating beside it (6px under it, centred, unless given another
+/// [`Placement`]), so it never moves anything. The host is `relative()` and puts a `Tooltip` in only while its name shows: while
+/// the pointer is on it, or the keyboard focus. It fades in after a short wait and goes at once.
+#[derive(IntoElement)]
+pub struct Tooltip {
+    text: SharedString,
+    placement: Placement,
+}
+
+impl Tooltip {
+    /// A tip that says `text`, under its host.
+    pub fn new(text: impl Into<SharedString>) -> Self {
+        Self {
+            text: text.into(),
+            placement: Placement::Bottom,
+        }
+    }
+
+    /// Where the tip floats beside its host.
+    #[must_use]
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.placement = placement;
+        self
+    }
+}
+
+impl RenderOnce for Tooltip {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let label = TooltipLabel::new(self.text).with_animation(
+            "tip-fade",
+            Animation::new(TIP_WAIT + TIP_FADE),
+            |label, progress| label.opacity(fade_in(progress)),
+        );
+        // Deferred, so it is drawn over what comes after its host, such as the panel under the toolbar.
+        deferred(match self.placement {
+            // The box spans the host and centres the label, which then overflows both sides alike when it is the
+            // wider.
+            Placement::Bottom => div()
+                .absolute()
+                .top_full()
+                .left_0()
+                .right_0()
+                .pt(px(GAP))
+                .flex()
+                .justify_center()
+                .child(label),
+            // The mirror of `Bottom`: the box's bottom edge is the host's top, so the label stands 6px over the host.
+            Placement::Top => div()
+                .absolute()
+                .bottom(relative(1.))
+                .left_0()
+                .right_0()
+                .pb(px(GAP))
+                .flex()
+                .justify_center()
+                .child(label),
+            // The box spans the host's height and centres the label on it.
+            Placement::Right => div()
+                .absolute()
+                .left(relative(1.))
+                .top_0()
+                .bottom_0()
+                .pl(px(SIDE_GAP))
+                .flex()
+                .items_center()
+                .child(label),
+            // The mirror of `Right`.
+            Placement::Left => div()
+                .absolute()
+                .right(relative(1.))
+                .top_0()
+                .bottom_0()
+                .pr(px(SIDE_GAP))
+                .flex()
+                .items_center()
+                .justify_end()
+                .child(label),
+        })
+    }
+}
+
+/// How visible the label is when `progress` of the wait and the fade has passed: nothing while it waits (the draft's
+/// `delay-150`), then along the curve of the draft's `transition-opacity`.
+fn fade_in(progress: f32) -> f32 {
+    let waited = TIP_WAIT.as_secs_f32() / (TIP_WAIT + TIP_FADE).as_secs_f32();
+    if progress <= waited {
+        return 0.;
+    }
+    motion::standard((progress - waited) / (1. - waited))
+}
+
+/// The box of a tip on its own, as a gallery shows it beside the draft's.
+#[derive(IntoElement)]
+pub struct TooltipLabel {
+    text: SharedString,
+    opacity: f32,
+}
+
+impl TooltipLabel {
+    /// The box of a tip that says `text`, fully shown.
+    pub fn new(text: impl Into<SharedString>) -> Self {
+        Self {
+            text: text.into(),
+            opacity: 1.,
+        }
+    }
+
+    fn opacity(mut self, opacity: f32) -> Self {
+        self.opacity = opacity;
+        self
+    }
+}
+
+impl RenderOnce for TooltipLabel {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        div()
+            .debug_selector(|| "tip".to_owned())
+            .flex_none()
+            .whitespace_nowrap()
+            .px(px(8.))
+            .py(px(4.))
+            .border_1()
+            .border_color(theme.plate)
+            .bg(theme.plate)
+            .font_family(MONO)
+            .text_size(px(TEXT_SIZE))
+            .font_weight(FontWeight::MEDIUM)
+            .line_height(px(TEXT_SIZE))
+            .text_color(theme.onplate)
+            .opacity(self.opacity)
+            .child(spaced_line(self.text, SPACING_EM))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Bounds, Context, Modifiers, MouseButton, MouseExitEvent, Pixels, Render,
+        TestAppContext, VisualTestContext, point, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::motion;
+    use crate::test::{self, SceneTest};
+    use crate::theme::{Scheme, Theme, ThemeMode};
+
+    #[test]
+    fn a_tip_waits_then_fades_in() {
+        assert_eq!(fade_in(0.), 0.);
+        assert_eq!(fade_in(0.49), 0.);
+        assert_eq!(fade_in(0.75), motion::standard(0.5));
+        assert_eq!(fade_in(1.), 1.);
+    }
+
+    /// A tip shown under a host, as the pointer leaves it.
+    struct Shown;
+
+    impl Render for Shown {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(20.))
+                .top(px(20.))
+                .w(px(40.))
+                .h(px(20.))
+                .child(Tooltip::new("Shown"))
+        }
+    }
+
+    /// How many frames the shown tip asks for once it is drawn.
+    fn frames_asked_for(cx: &mut TestAppContext) -> usize {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_tip, window) = cx.add_window_view(|_, _| Shown);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        window.update(Window::simulate_next_frame)
+    }
+
+    #[gpui::test]
+    fn a_tip_asks_for_frames_while_it_fades_in(cx: &mut TestAppContext) {
+        assert!(frames_asked_for(cx) > 0);
+    }
+
+    /// With reduced motion the tip is there at once, whole, and asks for no frame.
+    #[gpui::test]
+    fn with_reduced_motion_a_tip_shows_at_once(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_reduce_motion(true));
+        assert_eq!(frames_asked_for(cx), 0);
+    }
+
+    /// A 40px host at (100, 100) with a tip, as an app puts one on an element of its own, with room around it.
+    struct Hosted;
+
+    impl Render for Hosted {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(
+                div()
+                    .absolute()
+                    .left(px(100.))
+                    .top(px(100.))
+                    .child(with_tooltip(
+                        div()
+                            .id("host")
+                            .debug_selector(|| "host".to_owned())
+                            .size(px(40.)),
+                        "host-tip",
+                        "Minimize",
+                        Placement::Bottom,
+                        false,
+                        window,
+                        cx,
+                    )),
+            )
+        }
+    }
+
+    /// Whether the tip is drawn once the window has settled.
+    fn tip_shown(window: &mut VisualTestContext) -> bool {
+        window.run_until_parked();
+        window.debug_bounds("tip").is_some()
+    }
+
+    fn point_at(window: &mut VisualTestContext, at: gpui::Point<Pixels>) {
+        window.simulate_mouse_move(at, None, Modifiers::none());
+    }
+
+    /// A tip shows while the pointer rests on its host, and goes when the pointer leaves the host or the window, when
+    /// the host is pressed (until the pointer comes again), and when the window goes to the back, as a window minimised
+    /// by a press on its Minimize key does: it comes back with the pointer, not with the window.
+    #[gpui::test]
+    fn a_tip_goes_when_the_pointer_leaves_presses_or_the_window_goes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_hosted, window) = cx.add_window_view(|_, _| Hosted);
+        let mut window: VisualTestContext = window.clone();
+        // The test window opens in the back; a person's is in front.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let on = window
+            .debug_bounds("host")
+            .expect("the host is drawn")
+            .center();
+        let still_on = on + point(px(4.), px(4.));
+        let off = point(px(10.), px(10.));
+
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "under the pointer");
+        point_at(&mut window, off);
+        assert!(!tip_shown(&mut window), "the pointer left the host");
+
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "the pointer came again");
+        window.simulate_event(MouseExitEvent {
+            position: on,
+            pressed_button: None,
+            modifiers: Modifiers::none(),
+        });
+        assert!(!tip_shown(&mut window), "the pointer left the window");
+
+        point_at(&mut window, on);
+        assert!(
+            tip_shown(&mut window),
+            "the pointer came back into the window"
+        );
+        window.simulate_mouse_down(on, MouseButton::Left, Modifiers::none());
+        assert!(!tip_shown(&mut window), "the host is pressed");
+        window.simulate_mouse_up(on, MouseButton::Left, Modifiers::none());
+        point_at(&mut window, still_on);
+        assert!(
+            !tip_shown(&mut window),
+            "the pointer stays on, but has not come again since the press"
+        );
+        point_at(&mut window, off);
+        point_at(&mut window, on);
+        assert!(
+            tip_shown(&mut window),
+            "the pointer came again after the press"
+        );
+
+        window.deactivate_window();
+        assert!(!tip_shown(&mut window), "the window went to the back");
+        window.update(|window, _| window.activate_window());
+        assert!(
+            !tip_shown(&mut window),
+            "the window is back, and the pointer has not come"
+        );
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "the pointer came again");
+    }
+
+    /// A host at (100, 100), 61 by 19.5 as the draft's Latency fact is, or as wide as the test says.
+    struct Probe {
+        host_width: f32,
+    }
+
+    /// A host at (100, 100), 48 by 48 as the draft's tab is, with its tip at the right.
+    struct RightProbe;
+
+    /// A host at (100, 100), 28 by 28 as the draft's shelf button is, with its tip over it.
+    struct TopProbe;
+
+    impl Render for TopProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                div()
+                    .id("host")
+                    .debug_selector(|| "host".to_owned())
+                    .relative()
+                    .size(px(28.))
+                    .child(Tooltip::new("Ignore").placement(Placement::Top)),
+            )
+        }
+    }
+
+    /// A host at (100, 100), 48 by 48, with its tip at its left: the mirror of [`RightProbe`].
+    struct LeftProbe;
+
+    impl Render for LeftProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                div()
+                    .id("host")
+                    .debug_selector(|| "host".to_owned())
+                    .relative()
+                    .size(px(48.))
+                    .child(Tooltip::new("Desk").placement(Placement::Left)),
+            )
+        }
+    }
+
+    impl Render for RightProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                div()
+                    .id("host")
+                    .debug_selector(|| "host".to_owned())
+                    .relative()
+                    .size(px(48.))
+                    .child(Tooltip::new("Desk").placement(Placement::Right)),
+            )
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                div()
+                    .id("host")
+                    .debug_selector(|| "host".to_owned())
+                    .relative()
+                    .w(px(self.host_width))
+                    .h(px(19.5))
+                    .child(Tooltip::new("Latency")),
+            )
+        }
+    }
+
+    /// The tree and the boxes of the host and its tip, as `view` draws them.
+    fn structure_of<V: Render + 'static>(cx: &mut TestAppContext, view: V) -> String {
+        let (_view, window) = cx.add_window_view(|_, _| view);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        format!(
+            "{}\n{}",
+            test::a11y_tree(&mut window),
+            test::boxes(&mut window, &["host", "tip"])
+        )
+    }
+
+    #[gpui::test]
+    fn each_place_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "structure_bottom",
+            structure_of(cx, Probe { host_width: 120. })
+        );
+        insta::assert_snapshot!("structure_right", structure_of(cx, RightProbe));
+        insta::assert_snapshot!("structure_top", structure_of(cx, TopProbe));
+        insta::assert_snapshot!("structure_left", structure_of(cx, LeftProbe));
+    }
+
+    /// The box of a tip on its own, fully shown.
+    struct LabelProbe;
+
+    impl Render for LabelProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            // As big as the window, as the probe was drawn when it was the window's root: the label is as wide.
+            div()
+                .absolute()
+                .left(px(20.))
+                .top(px(20.))
+                .size_full()
+                .child(TooltipLabel::new("Latency"))
+        }
+    }
+
+    #[test]
+    fn the_label_keeps_its_scene() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "scene_label",
+            scene.draw(size(px(120.), px(50.)), |_, cx| cx.new(|_| LabelProbe))
+        );
+    }
+
+    /// The host and its tip at its left, the tip whole: with reduced motion it does not fade in.
+    #[test]
+    fn a_tip_at_the_left_keeps_its_scene() {
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            cx.set_reduce_motion(true);
+        });
+        insta::assert_snapshot!(
+            "scene_left",
+            scene.draw(size(px(200.), px(200.)), |_, cx| cx.new(|_| LeftProbe))
+        );
+    }
+
+    fn drawn(cx: &mut TestAppContext, host_width: f32) -> (Bounds<Pixels>, Bounds<Pixels>) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| Probe { host_width });
+        window.run_until_parked();
+        let mut window: VisualTestContext = window.clone();
+        (
+            window.debug_bounds("host").expect("the host is drawn"),
+            window.debug_bounds("tip").expect("the tip is drawn"),
+        )
+    }
+
+    #[gpui::test]
+    fn a_tip_floats_six_pixels_under_its_host_centred(cx: &mut TestAppContext) {
+        // 10px is narrower than any tip, so the tip overflows both sides; 120px is wider than the "Latency" tip on any text
+        // system (69px on a Mac), so the tip has room to spare on both.
+        for host_width in [10., 120.] {
+            let (host, tip) = drawn(cx, host_width);
+
+            assert!(tip.size.width > px(18.), "the tip has its name: {tip:?}");
+            assert!(
+                (f32::from(tip.top() - host.bottom()) - 6.).abs() <= 0.5,
+                "6px under a {host_width}px host: {tip:?} under {host:?}"
+            );
+            assert!(
+                (f32::from(tip.center().x - host.center().x)).abs() <= 0.5,
+                "centred on a {host_width}px host: {tip:?} on {host:?}"
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn a_tip_at_the_right_floats_eight_pixels_beside_its_host_centred(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| RightProbe);
+        window.run_until_parked();
+        let mut window: VisualTestContext = window.clone();
+
+        let host = window.debug_bounds("host").expect("the host is drawn");
+        let tip = window.debug_bounds("tip").expect("the tip is drawn");
+
+        assert!(
+            (f32::from(tip.left() - host.right()) - 8.).abs() <= 0.5,
+            "8px right of the host: {tip:?} beside {host:?}"
+        );
+        assert!(
+            f32::from(tip.center().y - host.center().y).abs() <= 0.5,
+            "centred on the host's height: {tip:?} beside {host:?}"
+        );
+    }
+
+    #[gpui::test]
+    fn a_tip_at_the_left_floats_eight_pixels_beside_its_host_centred(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| LeftProbe);
+        window.run_until_parked();
+        let mut window: VisualTestContext = window.clone();
+
+        let host = window.debug_bounds("host").expect("the host is drawn");
+        let tip = window.debug_bounds("tip").expect("the tip is drawn");
+
+        assert!(
+            (f32::from(host.left() - tip.right()) - 8.).abs() <= 0.5,
+            "8px left of the host: {tip:?} beside {host:?}"
+        );
+        assert!(
+            f32::from(tip.center().y - host.center().y).abs() <= 0.5,
+            "centred on the host's height: {tip:?} beside {host:?}"
+        );
+    }
+
+    #[gpui::test]
+    fn a_tip_at_the_top_floats_six_pixels_over_its_host_centred(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| TopProbe);
+        window.run_until_parked();
+        let mut window: VisualTestContext = window.clone();
+
+        let host = window.debug_bounds("host").expect("the host is drawn");
+        let tip = window.debug_bounds("tip").expect("the tip is drawn");
+
+        assert!(
+            (f32::from(host.top() - tip.bottom()) - 6.).abs() <= 0.5,
+            "6px over the host: {tip:?} over {host:?}"
+        );
+        assert!(
+            f32::from(tip.center().x - host.center().x).abs() <= 0.5,
+            "centred on the host: {tip:?} over {host:?}"
+        );
+    }
+}
