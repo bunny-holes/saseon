@@ -615,8 +615,12 @@ fn icons(theme: &Theme) -> impl IntoElement {
         }))
 }
 
-/// Each fill with the text it carries, each tone a line takes, and a box ruled on one side: the look an app lays on its
-/// own boxes with `Styling`.
+/// A text longer than two lines of its box, cut by `clamp(2)`.
+const CLAMPED: &str = "A long text kept to two lines with clamp(2): what does not fit is cut at the end of the \
+                       second line, and that line ends in an ellipsis. Its whole is its name.";
+
+/// Each fill with the text it carries, each tone a line takes, a box ruled on one side and a text clamped to two lines:
+/// the look an app lays on its own boxes with `Styling`.
 fn fills(theme: &Theme) -> impl IntoElement {
     let fills = [
         ("PANEL2", Fill::Panel2),
@@ -679,6 +683,16 @@ fn fills(theme: &Theme) -> impl IntoElement {
                 .tone(Tone::Muted, theme)
                 .rule(Side::Bottom, Tone::Hair, theme)
                 .child("A box ruled below in hair"),
+        ))
+        .child(static_text(
+            "clamped",
+            CLAMPED,
+            div()
+                .max_w(px(280.))
+                .step(Step::Body)
+                .tone(Tone::Ink, theme)
+                .clamp(2)
+                .child(CLAMPED),
         ))
 }
 
@@ -935,11 +949,14 @@ fn things(theme: &Theme) -> impl IntoElement {
                 )
                 .child(
                     div().flex_1().min_w_0().child(
-                        Card::new("card-chosen", "A chosen one")
-                            .media(picture())
-                            .meta("Kept")
-                            .on(Fill::Panel)
-                            .chosen(true),
+                        Card::new(
+                            "card-chosen",
+                            "A chosen one, with a name too long for its two lines",
+                        )
+                        .media(picture())
+                        .meta("Kept")
+                        .on(Fill::Panel)
+                        .chosen(true),
                     ),
                 )
                 .child(
