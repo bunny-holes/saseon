@@ -389,6 +389,22 @@ mod tests {
         }
     }
 
+    /// A host at (100, 100), 48 by 48, with its tip at its left: the mirror of [`RightProbe`].
+    struct LeftProbe;
+
+    impl Render for LeftProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div().absolute().left(px(100.)).top(px(100.)).child(
+                div()
+                    .id("host")
+                    .debug_selector(|| "host".to_owned())
+                    .relative()
+                    .size(px(48.))
+                    .child(Tooltip::new("Desk").placement(Placement::Left)),
+            )
+        }
+    }
+
     impl Render for RightProbe {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
             div().absolute().left(px(100.)).top(px(100.)).child(
@@ -437,6 +453,7 @@ mod tests {
         );
         insta::assert_snapshot!("structure_right", structure_of(cx, RightProbe));
         insta::assert_snapshot!("structure_top", structure_of(cx, TopProbe));
+        insta::assert_snapshot!("structure_left", structure_of(cx, LeftProbe));
     }
 
     /// The box of a tip on its own, fully shown.
@@ -463,6 +480,20 @@ mod tests {
         insta::assert_snapshot!(
             "scene_label",
             scene.draw(size(px(120.), px(50.)), |_, cx| cx.new(|_| LabelProbe))
+        );
+    }
+
+    /// The host and its tip at its left, the tip whole: with reduced motion it does not fade in.
+    #[test]
+    fn a_tip_at_the_left_keeps_its_scene() {
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            cx.set_reduce_motion(true);
+        });
+        insta::assert_snapshot!(
+            "scene_left",
+            scene.draw(size(px(200.), px(200.)), |_, cx| cx.new(|_| LeftProbe))
         );
     }
 
@@ -509,6 +540,26 @@ mod tests {
         assert!(
             (f32::from(tip.left() - host.right()) - 8.).abs() <= 0.5,
             "8px right of the host: {tip:?} beside {host:?}"
+        );
+        assert!(
+            f32::from(tip.center().y - host.center().y).abs() <= 0.5,
+            "centred on the host's height: {tip:?} beside {host:?}"
+        );
+    }
+
+    #[gpui::test]
+    fn a_tip_at_the_left_floats_eight_pixels_beside_its_host_centred(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| LeftProbe);
+        window.run_until_parked();
+        let mut window: VisualTestContext = window.clone();
+
+        let host = window.debug_bounds("host").expect("the host is drawn");
+        let tip = window.debug_bounds("tip").expect("the tip is drawn");
+
+        assert!(
+            (f32::from(host.left() - tip.right()) - 8.).abs() <= 0.5,
+            "8px left of the host: {tip:?} beside {host:?}"
         );
         assert!(
             f32::from(tip.center().y - host.center().y).abs() <= 0.5,
