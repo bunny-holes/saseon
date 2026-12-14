@@ -22,3 +22,10 @@ SPDX-License-Identifier = "OFL-1.1"
 path = "assets/fonts/jetbrains-mono-*.ttf"
 SPDX-FileCopyrightText = "2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
 SPDX-License-Identifier = "OFL-1.1"
+
+# The code taken from GPUI Kit keeps Kit's licence, Apache-2.0 alone, with Kit's copyright beside saseon's for what
+# saseon changed (bunny-holes/saseon#56). A file's own header, which says where it came from, comes first.
+[[annotations]]
+path = "kit/**"
+SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
+SPDX-License-Identifier = "Apache-2.0"

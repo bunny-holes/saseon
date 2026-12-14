@@ -111,7 +111,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["gallery", "gpui", "os"]
+members = ["gallery", "gpui", "kit", "os"]
 
 # The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
 # from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.

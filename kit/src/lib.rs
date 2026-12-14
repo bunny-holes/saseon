@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 Saseon Devs
+// SPDX-License-Identifier: Apache-2.0
+//
+// Written by saseon; not taken from GPUI Kit.
+
+//! The code saseon takes from [GPUI Kit](https://github.com/longbridge/gpui-kit), under Kit's own licence, Apache-2.0:
+//! what is not design (no colour, size or look), which saseon takes rather than writes again (bunny-holes/saseon#56).
+//! Each file says the Kit release, commit and path it came from, and what saseon changed.
+//!
+//! An app never names this crate: `saseon` re-exports what it uses, under the paths Kit gives it (`saseon::Sizable`,
+//! `saseon::test::TestWindowExt`).
+
+mod sizing;
+#[cfg(feature = "test-support")]
+pub mod test;
+
+pub use sizing::{Sizable, Size};
