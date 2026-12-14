@@ -1,0 +1,329 @@
+---
+source: src/ui/button.rs
+expression: frames
+---
+idle
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+remove hover
+window 160x240
+quad  #981a1a    0,0 107x36
+quad  #0d0d0f    0,0 107x1
+quad  #0d0d0f    0,1 1x34
+quad  #0d0d0f    106,1 1x34
+quad  #0d0d0f    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #f5f5f3    17,10 16x16
+text  #f5f5f3    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+remove pressed
+window 160x240
+quad  #981a1a    0,0 107x36
+quad  #981a1a    0,0 107x1
+quad  #981a1a    0,1 1x34
+quad  #981a1a    106,1 1x34
+quad  #981a1a    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #f5f5f3    17,10 16x16
+text  #f5f5f3    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+trash hover
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #981a1a    0,40 36x36
+quad  #0d0d0f    0,40 36x1
+quad  #0d0d0f    0,41 1x34
+quad  #0d0d0f    35,41 1x34
+quad  #0d0d0f    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #f5f5f3    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+text  #f5f5f300  0,91 38.5x7.5   glyphs 6
+ghost hover
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,80 36x36
+quad  #0d0d0f    0,80 36x1
+quad  #0d0d0f    0,81 1x34
+quad  #0d0d0f    35,81 1x34
+quad  #0d0d0f    0,115 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #f5f5f3    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+text  #f5f5f300  0,131 38.5x7.5  glyphs 6
+filled hover
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #0d0d0f    0,120 60x1
+quad  #0d0d0f    0,121 1x34
+quad  #0d0d0f    59,121 1x34
+quad  #0d0d0f    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+dimmed hover
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #f5f5f3    0,160 85x36
+quad  #ba1f1c    0,160 85x1
+quad  #ba1f1c    0,161 1x34
+quad  #ba1f1c    84,161 1x34
+quad  #ba1f1c    0,195 85x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+text  #ba1f1c    17,177 50.5x10  glyphs 6
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6
+remove keyboard
+window 160x240
+quad       #f5f5f3    0,0 107x36
+quad       #f5f5f3    0,40 36x36
+quad       #ba1f1c    0,40 36x1
+quad       #ba1f1c    0,41 1x34
+quad       #ba1f1c    35,41 1x34
+quad       #ba1f1c    0,75 36x1
+quad       #981a1a    0,120 60x36
+quad       #981a1a    0,120 60x1
+quad       #981a1a    0,121 1x34
+quad       #981a1a    59,121 1x34
+quad       #981a1a    0,155 60x1
+quad       #f5f5f3    0,160 85x36
+quad       #ba1f1c    0,160 85x1
+quad       #ba1f1c    0,161 1x34
+quad       #ba1f1c    84,161 1x34
+quad       #ba1f1c    0,195 85x1
+quad       #f5f5f373  0,200 107x36
+quad       #0d0d0f73  0,200 107x1
+quad       #0d0d0f73  0,201 1x34
+quad       #0d0d0f73  106,201 1x34
+quad       #0d0d0f73  0,235 107x1
+underline  #ba1f1c    39,24.5 50.5x1  thickness 1
+icon       #ba1f1c    17,10 16x16
+text       #ba1f1c    39,17 50.5x10   glyphs 6
+icon       #ba1f1c    10,50 16x16
+icon       #ba1f1c    10,90 16x16
+text       #f5f5f3    17,137 25x10    glyphs 3
+text       #ba1f1c    17,177 50.5x10  glyphs 6
+icon       #0d0d0f73  17,210 16x16
+text       #0d0d0f73  39,217 50.5x10  glyphs 6
+path       #0d0d0f    0,0 110.5x39.5  edges 17
+quad       #ba1f1c    0,0 107x1
+quad       #ba1f1c    0,1 1x34
+quad       #ba1f1c    106,1 1x34
+quad       #ba1f1c    0,35 107x1
+guarded armed
+window 160x240
+quad  #f5f5f3    0,0 107x36
+quad  #ba1f1c    0,0 107x1
+quad  #ba1f1c    0,1 1x34
+quad  #ba1f1c    106,1 1x34
+quad  #ba1f1c    0,35 107x1
+quad  #f5f5f3    0,40 36x36
+quad  #ba1f1c    0,40 36x1
+quad  #ba1f1c    0,41 1x34
+quad  #ba1f1c    35,41 1x34
+quad  #ba1f1c    0,75 36x1
+quad  #981a1a    0,120 60x36
+quad  #981a1a    0,120 60x1
+quad  #981a1a    0,121 1x34
+quad  #981a1a    59,121 1x34
+quad  #981a1a    0,155 60x1
+quad  #981a1a    0,160 115x36
+quad  #981a1a    0,160 115x1
+quad  #981a1a    0,161 1x34
+quad  #981a1a    114,161 1x34
+quad  #981a1a    0,195 115x1
+quad  #f5f5f373  0,200 107x36
+quad  #0d0d0f73  0,200 107x1
+quad  #0d0d0f73  0,201 1x34
+quad  #0d0d0f73  106,201 1x34
+quad  #0d0d0f73  0,235 107x1
+icon  #ba1f1c    17,10 16x16
+text  #ba1f1c    39,17 50.5x10   glyphs 6
+icon  #ba1f1c    10,50 16x16
+icon  #ba1f1c    10,90 16x16
+text  #f5f5f3    17,137 25x10    glyphs 3
+icon  #f5f5f3    17,170 16x16
+text  #f5f5f3    39,177 58.5x10  glyphs 7
+icon  #0d0d0f73  17,210 16x16
+text  #0d0d0f73  39,217 50.5x10  glyphs 6

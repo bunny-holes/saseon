@@ -599,6 +599,37 @@ fn controls(switches: [bool; 4], cx: &Context<Gallery>) -> impl IntoElement {
                         .part("12 lines"),
                 ),
         )
+        // Commands that destroy: red at rest, filled under the pointer, plain while disabled.
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(px(10.))
+                .child(
+                    Button::new("danger-remove", "Remove")
+                        .icon(Icon::Trash)
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::icon_only("danger-trash", Icon::Trash, "Remove")
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::icon_only("danger-ghost", Icon::Close, "End")
+                        .ghost()
+                        .danger()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("danger-locked", "Remove")
+                        .icon(Icon::Trash)
+                        .danger()
+                        .disabled(true),
+                ),
+        )
 }
 
 fn icons(theme: &Theme) -> impl IntoElement {

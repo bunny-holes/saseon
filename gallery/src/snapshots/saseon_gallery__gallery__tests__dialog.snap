@@ -5,6 +5,7 @@ expression: "format!(\"{}\\n{}\", testing::marks(),\ntesting::boxes(window, &[\"
 Dimmed         disabled
 Dimmed and on  disabled
 chip-off       disabled
+danger-locked  disabled
 dark-play      disabled
 dialog         modal
 locked         disabled

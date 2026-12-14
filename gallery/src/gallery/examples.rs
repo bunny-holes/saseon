@@ -356,6 +356,7 @@ impl Examples {
                 row().child(
                     Button::new("remove", "Remove sample")
                         .icon(Icon::Trash)
+                        .danger()
                         .guarded("Confirm removal")
                         .on_click(change(cx, |s| s.removed = true)),
                 ),

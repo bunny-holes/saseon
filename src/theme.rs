@@ -589,7 +589,8 @@ pub struct Theme {
     pub warning: Hsla,
     /// Text and lines on `warning`.
     pub onwarning: Hsla,
-    /// What failed, as text or a line on the panel, and the fill of a notice that says so.
+    /// What failed, as text or a line on the panel, and the fill of a notice that says so; and, at rest, the words, icon
+    /// and line of a command that destroys.
     pub error: Hsla,
     /// Text and lines on `error`.
     pub onerror: Hsla,
@@ -1418,9 +1419,13 @@ mod tests {
     const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
     const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
     const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
+    const DANGER: &str = "error on panel: a danger button's words, icon and line at rest";
+    const DANGER_RAISED: &str =
+        "error on panel2: a danger ghost button's words and icon on a raised box";
+    const ON_DANGER: &str = "onplate on the error fill: a danger button held, under the pointer or filled, an armed guard, a close key under the pointer";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 23] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 26] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1463,6 +1468,14 @@ mod tests {
             pair(SUCCESS_HOVER, theme.success, theme.panel2, Need::Text),
             pair(WARNING_HOVER, theme.warning, theme.panel2, Need::Text),
             pair(ERROR_HOVER, theme.error, theme.panel2, Need::Text),
+            pair(DANGER, theme.error, theme.panel, Need::Text),
+            pair(DANGER_RAISED, theme.error, theme.panel2, Need::Text),
+            pair(
+                ON_DANGER,
+                theme.onplate,
+                crate::ui::button::danger_fill(theme),
+                Need::Text,
+            ),
         ]
     }
 

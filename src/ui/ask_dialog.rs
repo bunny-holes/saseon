@@ -12,7 +12,7 @@ use crate::callback::Callback;
 use crate::draw::{Cut, plate};
 use crate::keys;
 use crate::theme::{DISPLAY, SANS, Theme};
-use crate::ui::button::Button;
+use crate::ui::button::{Button, danger_fill};
 
 /// What the ask dialog asks, as the draft's `Question`.
 pub struct Question {
@@ -34,6 +34,7 @@ pub struct Question {
 #[derive(IntoElement)]
 pub struct AskDialog {
     question: Question,
+    danger: bool,
     answer: Option<Callback<bool>>,
 }
 
@@ -42,8 +43,17 @@ impl AskDialog {
     pub fn new(question: Question) -> Self {
         Self {
             question,
+            danger: false,
             answer: None,
         }
+    }
+
+    /// Ask before something that destroys: the go-ahead button is drawn as [`Button::danger`] draws it, in the error
+    /// fill instead of the accent.
+    #[must_use]
+    pub fn danger(mut self) -> Self {
+        self.danger = true;
+        self
     }
 
     /// Report `true` for the affirmative answer or `false` for Cancel.
@@ -130,7 +140,7 @@ impl RenderOnce for AskDialog {
                 Some(theme.ink),
             ))
             .child(body(icon, title, detail, &theme))
-            .child(footer(icon, yes, &theme, answer))
+            .child(footer(icon, yes, self.danger, &theme, answer))
     }
 }
 
@@ -203,6 +213,7 @@ fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
 fn footer(
     icon: Icon,
     yes: SharedString,
+    danger: bool,
     theme: &Theme,
     answer: Option<std::rc::Rc<Callback<bool>>>,
 ) -> impl IntoElement {
@@ -225,6 +236,7 @@ fn footer(
             .child(
                 Button::new("ask-yes", yes)
                     .primary()
+                    .when(danger, Button::danger)
                     .icon(icon)
                     .on_click(move |_, window, cx| confirm(&true, window, cx)),
             );
@@ -236,13 +248,17 @@ fn footer(
         theme.ink,
         None,
     ))
-    .child(command(
-        "ask-yes",
-        icon,
-        yes,
-        theme.onaccent,
-        Some(theme.accent),
-    ))
+    .child(if danger {
+        command(
+            "ask-yes",
+            icon,
+            yes,
+            theme.onplate,
+            Some(danger_fill(theme)),
+        )
+    } else {
+        command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
+    })
 }
 
 /// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,
@@ -396,6 +412,66 @@ mod tests {
                 format!("scene_{name}"),
                 scene.draw(size(px(560.), px(400.)), |_, cx| cx.new(|_| Probe { make }))
             );
+        }
+    }
+
+    fn remove_the_sample() -> Question {
+        Question {
+            icon: Icon::Trash,
+            title: "Remove the sample?".into(),
+            detail: Some("It goes from the list.".into()),
+            yes: "Remove".into(),
+        }
+    }
+
+    /// A question before something that destroys, as a specimen or with its answer.
+    struct DangerProbe {
+        answers: bool,
+    }
+
+    impl Render for DangerProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            let dialog = AskDialog::new(remove_the_sample()).danger();
+            div()
+                .absolute()
+                .left(px(100.))
+                .top(px(100.))
+                .flex()
+                .items_start()
+                .child(if self.answers {
+                    dialog.on_answer(|_, _, _| {})
+                } else {
+                    dialog
+                })
+        }
+    }
+
+    /// The go-ahead button of a question before something that destroys takes the error fill, as a specimen and with
+    /// its answer, in both looks; the rest of the dialog is as any other's.
+    #[test]
+    fn a_danger_question_goes_ahead_in_the_error_fill() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let theme = Theme::new(&Scheme::SASEON, look);
+            let mut scene = SceneTest::new(Assets);
+            scene.app().update(|cx| cx.set_global(theme));
+            let mut frames = String::new();
+            for (state, answers) in [("specimen", false), ("answering", true)] {
+                let frame = scene.draw(size(px(560.), px(400.)), |_, cx| {
+                    cx.new(|_| DangerProbe { answers })
+                });
+                let fill = testing::hex(danger_fill(&theme));
+                assert!(
+                    frame.lines().any(|line| {
+                        (line.starts_with("quad") || line.starts_with("path"))
+                            && line.contains(&fill)
+                    }),
+                    "{name} {state}: the go-ahead in the error fill\n{frame}"
+                );
+                frames.push_str(state);
+                frames.push('\n');
+                frames.push_str(&frame);
+            }
+            insta::assert_snapshot!(format!("scene_danger_{name}"), frames);
         }
     }
 

@@ -9,6 +9,14 @@ says so here with how to move.
 
 ### Added
 
+- `Button::danger` marks a command that destroys (#49): at rest its words, icon and line take the error tone
+  (`theme.error`), and a filled one (primary, plate) the error fill; under the pointer and held down it fills with the
+  error colour, with `onplate` on it; disabled, it is its kind's own disabled look, with no red. The keyboard's ring is
+  as before and the line keeps the error tone. With `guarded` it is red at rest and armed as before. `danger_on_hover`
+  and a window's Close key are as they were. `AskDialog::danger` draws the go-ahead of a question before something
+  that destroys so. The contrast tables have three new pairs (the error tone on `panel` and `panel2`, `onplate` on the
+  error fill), each over 4.5:1 in every scheme and look; the gallery's Library shows danger buttons under CONTROLS, and
+  the Examples' guarded removal is one.
 - Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
   panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
   enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
