@@ -1,0 +1,33 @@
+---
+source: src/ui/message_list.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &BOXES))"
+---
+Window
+  List "Lines"
+    Label "Start"
+    ListItem  position_in_set=1 size_of_set=200
+      Label "Line 0"
+    ListItem  position_in_set=2 size_of_set=200
+      Label "Line 1"
+    ListItem  position_in_set=3 size_of_set=200
+      Label "Line 2"
+    ListItem  position_in_set=4 size_of_set=200
+      Label "Line 3"
+    ListItem  position_in_set=5 size_of_set=200
+      Label "Line 4"
+    ListItem  position_in_set=6 size_of_set=200
+      Label "Line 5"
+    ListItem  position_in_set=7 size_of_set=200
+      Label "Line 6"
+    ListItem  position_in_set=8 size_of_set=200
+      Label "Line 7"
+    ListItem  position_in_set=9 size_of_set=200
+      Label "Line 8"
+
+messages       0,0 320x400
+start          0,0 320x40
+line-0         0,40 320x40
+line-2         0,120 320x40
+line-199       -
+line-201       -
+messages-jump  -

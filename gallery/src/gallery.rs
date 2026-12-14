@@ -27,6 +27,7 @@ use saseon::ui::chip::Chip;
 use saseon::ui::dialog::Dialog;
 use saseon::ui::link::Link;
 use saseon::ui::linked_text::LinkedText;
+use saseon::ui::message_list::{ListChange, MessageList, MessageListState, MessageRow};
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::placeholder::Placeholder;
 use saseon::ui::progress::Progress;
@@ -87,6 +88,8 @@ pub(crate) struct Gallery {
     fields: Option<[Entity<TextField>; 2]>,
     /// Whether the example dialog is open.
     dialog: bool,
+    /// The long list's lines, made the first time it is drawn.
+    lines: Option<MessageListState>,
 }
 
 impl Gallery {
@@ -107,6 +110,7 @@ impl Gallery {
             pressed: None,
             fields: None,
             dialog: false,
+            lines: None,
         }
     }
 }
@@ -136,6 +140,10 @@ impl Render for Gallery {
                     }),
                 ]
             })
+            .clone();
+        let lines = self
+            .lines
+            .get_or_insert_with(|| MessageListState::new(LINES))
             .clone();
         let root = div();
         #[cfg(any(test, feature = "trace"))]
@@ -186,6 +194,7 @@ impl Render for Gallery {
                             .child(card("SLIDERS", sliders(self, cx), theme))
                             .child(card("NOTICES", notices(), theme))
                             .child(card("CARDS & ROWS", things(theme), theme))
+                            .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme))
                             .child(card("DIALOG & DARK", dialog_and_dark(cx), theme))
                     } else {
                         self.examples.cards(theme, cx)
@@ -879,6 +888,73 @@ fn typing(fields: [Entity<TextField>; 2]) -> impl IntoElement {
                 LinkedText::new("typing-times", "The turn at 0:42, the end at 1:05")
                     .parts([12..16, 29..33])
                     .on_press(|_, _, _| {}),
+            ),
+        )
+}
+
+/// How many lines the long list starts with.
+const LINES: usize = 10_000;
+
+/// Ten thousand lines in a list that makes only the ones in view, from the bottom, with a mark before the first; a line
+/// added at the bottom is followed there, and counted under a key to the bottom when the list is read above it.
+fn message_list(
+    lines: &MessageListState,
+    theme: &Theme,
+    cx: &Context<Gallery>,
+) -> impl IntoElement {
+    let muted = theme.muted;
+    let add = lines.clone();
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child(
+            div().h(px(200.)).flex().flex_col().child(
+                MessageList::new("message-list", lines, |ix, _, _| {
+                    // Lines only come at the end, so a line's place is a key that stays with it.
+                    let line = format!("Line {}", ix + 1);
+                    MessageRow::new(
+                        ("row", ix),
+                        static_text(
+                            ("line", ix),
+                            line.clone(),
+                            div().step(Step::Body).child(line),
+                        ),
+                    )
+                })
+                .name("Lines")
+                .gap(px(4.))
+                .head(Some(move |_: &mut Window, _: &mut gpui::App| {
+                    static_text(
+                        "message-list-start",
+                        "The first line",
+                        div()
+                            .step(Step::Small)
+                            .text_color(muted)
+                            .child("The first line"),
+                    )
+                    .into_any_element()
+                }))
+                .jump(
+                    |unseen| {
+                        if unseen == 0 {
+                            "Newest".into()
+                        } else {
+                            format!("{unseen} new").into()
+                        }
+                    },
+                    None,
+                ),
+            ),
+        )
+        .child(
+            div().flex().child(
+                Button::new("message-list-add", "Add a line")
+                    .small()
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        add.apply(ListChange::Appended(1));
+                        cx.notify();
+                    })),
             ),
         )
 }

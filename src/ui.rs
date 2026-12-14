@@ -10,6 +10,7 @@ pub mod dialog;
 mod hover;
 pub mod link;
 pub mod linked_text;
+pub mod message_list;
 pub mod option_row;
 pub mod placeholder;
 pub mod progress;
