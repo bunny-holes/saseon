@@ -118,8 +118,8 @@
   "use": "Using saseon",
   "use_note": "The build reads the Rust below straight from the gallery app. Each run of {#term}scripts/check.sh{/term} compiles it and checks it with Clippy.",
   "step_dependencies": "Dependencies",
-  "step_dependencies_title": "Match the GPUI version",
-  "step_dependencies_note": "Saseon pins GPUI to {#term}=0.3.0{/term}. Use that version in your app too. {#term}gpui_platform{/term} picks macOS, Windows, Linux, iOS or the web from the build target.",
+  "step_dependencies_title": "Take GPUI from saseon",
+  "step_dependencies_note": "Saseon decides the GPUI version, so your app writes none. {#term}gpui{/term} is GPUI as saseon re-exports it, under the name GPUI’s macros write. {#term}saseon::platform{/term} picks macOS, Windows, Linux, iOS or the web from the build target. Until a GPUI release has the window exit fix, copy the {#term}[patch.crates-io]{/term} table from saseon’s {#term}Cargo.toml{/term} into the one at your workspace root. Cargo reads patches only there.",
   "step_start": "Startup",
   "step_start_title": "One run function everywhere",
   "step_start_note": "{#term}Assets{/term} loads the icons and {#term}load_fonts{/term} loads all three fonts from the binary. On desktop and iOS, {#term}main{/term} calls {#term}run{/term}. On the web the same function runs when the browser loads the module. {#term}install{/term} gives the app the keys and menus of the system it runs on, as a SwiftUI app has them, and the app adds only its own.",
@@ -146,5 +146,5 @@
   "serve_web": "Run {#term}scripts/gallery-web.sh{/term}, then serve {#term}target/web{/term} with any static server.",
   "shell": "Shell",
   "page_css": "This page’s src/routes/layout.css",
-  "build_note": "On iOS, set the scene delegate in {#term}Info.plist{/term} to {#term}GPUIIosSceneDelegate{/term} as in {#term}gallery/ios{/term}. For the web, turn off the default {#term}multithreaded{/term} feature of {#term}gpui_platform{/term} to build with stable Rust and run without cross-origin isolation. The page loads its own fonts. This one uses {#term}assets/fonts{/term} from the crate."
+  "build_note": "On iOS, set the scene delegate in {#term}Info.plist{/term} to {#term}GPUIIosSceneDelegate{/term} as in {#term}gallery/ios{/term}. On the web, {#term}saseon::platform{/term} leaves out the default {#term}multithreaded{/term} feature of {#term}gpui_platform{/term}, so the gallery builds with stable Rust and runs without cross-origin isolation. The page loads its own fonts. This one uses {#term}assets/fonts{/term} from the crate."
 }

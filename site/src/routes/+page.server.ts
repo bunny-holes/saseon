@@ -8,6 +8,7 @@ import themeRs from "../../../src/theme.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
 import {
+  asApp,
   crateVersion,
   glyphs,
   linesStarting,
@@ -32,6 +33,7 @@ const icons = import.meta.glob<string>("../../../assets/icons/*.svg", {
 
 export const load: PageServerLoad = () => {
   const version = crateVersion(cargoToml);
+  const saseon = `git = "https://github.com/bunny-holes/saseon", tag = "v${version}"`;
   const lib = (head: string) => rustItem(galleryLib, head, "gallery/src/lib.rs");
   return {
     version,
@@ -42,8 +44,10 @@ export const load: PageServerLoad = () => {
     code: {
       dependencies: [
         "[dependencies]",
-        ...linesStarting(galleryToml, ["gpui = ", "gpui_platform = "], "gallery/Cargo.toml"),
-        `saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v${version}" }`,
+        ...linesStarting(galleryToml, ["gpui = "], "gallery/Cargo.toml").map((line) =>
+          asApp(line, saseon, "gallery/Cargo.toml"),
+        ),
+        `saseon = { ${saseon} }`,
       ].join("\n"),
       run: [lib("fn run("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),

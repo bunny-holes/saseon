@@ -27,6 +27,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element), `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
+| `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners |
 | `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language |
 | `keys`     | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
@@ -76,6 +77,7 @@ window. Toggle it with Cmd-Shift-D on macOS. The normal build omits the recorder
 
 Beside the crate:
 
+- `gpui/`: `saseon-gpui`, GPUI as saseon pins it, for an app to depend on under the name `gpui` (see [Use](#use)).
 - `web/`: the line language for pages built with Tailwind CSS v4 and Skeleton v5, the same tokens as `theme`, and the
   same schemes as Skeleton themes in `web/themes/` (`web/README.md`).
 - `gallery/`: every part in one window, an app of its own (not published). It runs on macOS, Windows, Linux, iOS and the
@@ -83,21 +85,41 @@ Beside the crate:
 
 ## Use
 
-saseon pins GPUI exactly. An app that uses it pins the same release. Until a GPUI release has the window exit fix of
-[zed-industries/gpui#427](https://github.com/zed-industries/gpui/pull/427), saseon takes GPUI 0.3.0 with that fix: the app
-copies the `[patch.crates-io]` table from saseon's [`Cargo.toml`](Cargo.toml) into its own. Without it, the title strip
-keeps its hover after the pointer leaves the window.
+An app reaches GPUI only through saseon, so the GPUI release it runs on is decided once, here:
+
+```
+gpui -> saseon -> burrow, chrona, veil
+```
+
+saseon pins GPUI exactly, in the `[workspace.dependencies]` of its [`Cargo.toml`](Cargo.toml). An app takes GPUI from
+`saseon-gpui`, a crate of saseon's workspace that re-exports it whole, under the name `gpui`, and starts on
+`saseon::platform`. It has no GPUI crate of its own and writes no GPUI version:
 
 ```toml
 [dependencies]
-gpui = { version = "=0.3.0", default-features = false }
 saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0" }
+# GPUI as saseon pins it, with no version here: it follows saseon.
+gpui = { package = "saseon-gpui", git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0" }
+
+# In the workspace root's Cargo.toml, until a GPUI release has the window exit fix:
+# [patch.crates-io], copied whole from saseon's Cargo.toml.
 ```
 
+Keep the two lines on the same tag or branch, so they come from one commit. The second is named `gpui` because GPUI's
+macros (`#[gpui::test]`, `#[derive(IntoElement)]`, `actions!`) write `::gpui::…` into the code they make, and Rust finds
+a name with `::` in front only among the crates the app depends on itself, so `saseon::gpui` would not do.
+
+The `[patch.crates-io]` table still has to be copied. Until a GPUI release has the window exit fix of
+[zed-industries/gpui#427](https://github.com/zed-industries/gpui/pull/427), saseon takes every GPUI crate from 0.3.0 with
+that fix. Cargo reads patches only from the root `Cargo.toml` of the workspace it builds, never from a dependency's, so
+saseon's table does nothing for an app: the app copies it into its own workspace root. Without it, the title strip keeps
+its hover after the pointer leaves the window. The GPUI bump that brings the fix drops the table, here and in each app.
+
 ```rust
+use gpui::{AppContext as _, WindowOptions};
 use saseon::theme::{Scheme, Theme, follow_look};
 
-let app = gpui_platform::application().with_assets(saseon::assets::Assets);
+let app = saseon::platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
     saseon::assets::load_fonts(cx);
     // The keys and menus of the system it runs on. The app adds only what is its own.
@@ -157,7 +179,7 @@ A change of look is checked with the text the tests leave, kept with [insta](htt
 them, cheapest first: the colour table of every scheme and look and the contrast of every pair the parts draw; each
 View's accessibility tree and boxes in each state; and the scene of each state drawn with no GPU and no window, on any
 OS. `cargo insta review` (or `INSTA_UPDATE=always`) accepts a change. An app checks its own the same way with
-`saseon::testing`:
+`saseon::testing`; its `test-support` turns on GPUI's own too, for `#[gpui::test]`:
 
 ```toml
 [dev-dependencies]

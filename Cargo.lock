@@ -4700,7 +4700,9 @@ version = "0.4.0"
 dependencies = [
  "accesskit",
  "gpui",
+ "gpui_platform",
  "gpui_platform_apple",
+ "gpui_platform_ios",
  "image",
  "insta",
  "objc2 0.6.5",
@@ -4717,15 +4719,19 @@ dependencies = [
 name = "saseon-gallery"
 version = "0.0.0"
 dependencies = [
- "gpui",
- "gpui_platform",
- "gpui_platform_apple",
- "gpui_platform_ios",
  "image",
  "insta",
  "jiff",
  "saseon",
+ "saseon-gpui",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "saseon-gpui"
+version = "0.4.0"
+dependencies = [
+ "gpui",
 ]
 
 [[package]]
