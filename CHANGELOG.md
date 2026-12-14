@@ -295,6 +295,11 @@ says so here with how to move.
     stay ⌘.
   - Escape in an input still reaches it before `keys::Cancel`: saseon binds the layer's Escape inside `keys::INPUT`
     after its own Cancel, which would otherwise come first.
+  - Return in an input inside a dialog sends `InputEvent::PressEnter` too, after the dialog's `keys::Confirm` has run,
+    where `FieldEvent::Submitted` did not come there. An app that does the same on `on_confirm` and on `PressEnter`
+    does it twice: keep one.
+  - The clear button shows only while the input can be edited, and a press beside the text of a disabled input does
+    not put the focus in it.
 
 - **Breaking for every app: saseon takes GPUI Kit's structure, names and builders (#57).** Each part is a module of
   its own at the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits, and what else

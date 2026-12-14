@@ -45,7 +45,8 @@ const TAB_STOPS: usize = 512;
 /// [`crate::app::install`], takes the keys an `AppKit` dialog does: Tab and Shift-Tab ([`keys::FocusNext`],
 /// [`keys::FocusPrevious`]) go round the dialog's own controls, Escape ([`keys::Cancel`]) closes it, and Return
 /// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, an
-/// [`crate::input::Input`] included (which tells its app first); Space presses the focused button. A press on the scrim
+/// [`crate::input::Input`] included, which tells its app with `InputEvent::PressEnter` after the command has run; Space
+/// presses the focused button. A press on the scrim
 /// closes it as well. It takes the focus when it opens, onto the frame or onto [`Self::focus_on_open`]; the app gives
 /// it back where it was when it closes the dialog, and hides what is behind from assistive technology with
 /// [`hidden_when`](crate::a11y::hidden_when). Put it last in a relative box that covers the window, so it lies over the

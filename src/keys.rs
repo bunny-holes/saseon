@@ -8,7 +8,8 @@
 //! - [`Confirm`] and [`Cancel`] are a dialog's default and cancel buttons. Return is [`Confirm`] only inside
 //!   [`DIALOG`], so elsewhere Return and Space press the focused button, as GPUI's click does. Escape is [`Cancel`]
 //!   anywhere, for the nearest view that takes it, after an input: it empties an input made to (`clean_on_escape`) and
-//!   goes on to [`Cancel`] otherwise.
+//!   goes on to [`Cancel`] otherwise. An app takes [`Cancel`] rather than binding Escape itself: an Escape bound with
+//!   no context would come before an input's again.
 //! - [`SelectNext`] and [`SelectPrevious`] move inside [`CHOICES`].
 //! - The Edit menu's actions, [`input::Undo`](crate::input::Undo), `Redo`, `Cut`, `Copy`, `Paste` and `SelectAll`, are
 //!   the behaviour layer's own, in [`crate::input`] where Kit puts them; the keys here bind them for every view. They

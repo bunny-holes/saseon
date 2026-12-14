@@ -51,7 +51,8 @@ use crate::{Sizable, Size};
 /// The state takes the keys of the behaviour layer's `Input` context, bound by [`crate::init`]: by character, word,
 /// line and the whole text, with Shift to select, the deletions, and the Edit menu's [`Undo`], [`Redo`], [`Cut`],
 /// [`Copy`](struct@Copy), [`Paste`] and [`SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
-/// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too. Escape empties a state made with
+/// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too, which runs first: the event comes once the
+/// key has been dispatched. Escape empties a state made with
 /// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. The return key of a software keyboard on iOS
 /// comes as a line break, which the state drops: it sends nothing.
 #[derive(IntoElement)]
@@ -691,9 +692,8 @@ mod tests {
     /// An input in a dialog, which takes Return as its default button and Escape as its cancel button.
     struct Asking {
         answer: Entity<InputState>,
-        confirmed: usize,
-        cancelled: usize,
-        entered: usize,
+        /// What came, in order: the input's `PressEnter`, and the dialog's `Confirm` and `Cancel`.
+        heard: Vec<&'static str>,
     }
 
     impl Asking {
@@ -705,15 +705,13 @@ mod tests {
             });
             cx.subscribe(&answer, |this, _, event: &InputEvent, _| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
-                    this.entered += 1;
+                    this.heard.push("PressEnter");
                 }
             })
             .detach();
             Self {
                 answer,
-                confirmed: 0,
-                cancelled: 0,
-                entered: 0,
+                heard: Vec::new(),
             }
         }
     }
@@ -722,8 +720,8 @@ mod tests {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             div()
                 .key_context(keys::DIALOG)
-                .on_action(cx.listener(|this, _: &keys::Confirm, _, _| this.confirmed += 1))
-                .on_action(cx.listener(|this, _: &keys::Cancel, _, _| this.cancelled += 1))
+                .on_action(cx.listener(|this, _: &keys::Confirm, _, _| this.heard.push("Confirm")))
+                .on_action(cx.listener(|this, _: &keys::Cancel, _, _| this.heard.push("Cancel")))
                 .w(px(240.))
                 .child(Input::new(&self.answer).id("answer"))
         }
@@ -735,21 +733,21 @@ mod tests {
         let (asking, window) = cx.add_window_view(Asking::new);
         let mut window: VisualTestContext = window.clone();
         let answer = asking.read_with(&window, |a, _| a.answer.clone());
-        let counts = |window: &mut VisualTestContext| {
-            asking.read_with(window, |a, _| (a.entered, a.confirmed, a.cancelled))
-        };
+        let heard =
+            |window: &mut VisualTestContext| asking.read_with(window, |a, _| a.heard.clone());
         answer.update_in(&mut window, |state, window, cx| state.focus(window, cx));
-        // Return says so to the app and goes on to the dialog's default button.
+        // Return goes on to the dialog's default button, and the input says so to the app after it: the input's event
+        // comes once the key has been dispatched, the dialog's action while it is.
         window.simulate_input("yes");
         window.simulate_keystrokes("enter");
         assert_eq!(value(&mut window, &answer), "yes");
-        assert_eq!(counts(&mut window), (1, 1, 0));
+        assert_eq!(heard(&mut window), ["Confirm", "PressEnter"]);
         // Escape empties the input first, and cancels the dialog once there is nothing to empty.
         window.simulate_keystrokes("escape");
         assert_eq!(value(&mut window, &answer), "");
-        assert_eq!(counts(&mut window), (1, 1, 0));
+        assert_eq!(heard(&mut window), ["Confirm", "PressEnter"]);
         window.simulate_keystrokes("escape");
-        assert_eq!(counts(&mut window), (1, 1, 1));
+        assert_eq!(heard(&mut window), ["Confirm", "PressEnter", "Cancel"]);
     }
 
     /// What the search is in the middle of as a scene draws it.
