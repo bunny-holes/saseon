@@ -174,7 +174,7 @@ app.run(|cx| {
     saseon::init(cx);
     // The keys and menus of the system it runs on. The app adds only what is its own.
     saseon::app::install(cx, saseon::app::Commands::new("My App"));
-    saseon::open_window(cx, WindowOptions::default(), |window, cx| {
+    saseon::open_window(WindowOptions::default(), cx, |window, cx| {
         // saseon's scheme in the window's look, and again each time the system's look changes.
         Theme::sync_system_appearance(&Scheme::SASEON, None, window, cx);
         // A View reads the theme with `*cx.theme()`, with `saseon::ActiveTheme` in scope.

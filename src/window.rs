@@ -57,8 +57,8 @@ mod shape;
 /// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
 /// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
 pub fn open_window<V: 'static + Render>(
-    cx: &mut App,
     options: WindowOptions,
+    cx: &mut App,
     build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
 ) -> Task<gpui::Result<(AnyWindowHandle, Entity<V>)>> {
     debug_assert!(
@@ -75,12 +75,13 @@ pub fn open_window<V: 'static + Render>(
         minimizable: options.is_minimizable,
         panel: Panel::of(&options.kind),
     };
-    // The system shows a window's title outside its frame too: in the task bar, the Window menu and to assistive
-    // technology.
-    let title = options
-        .titlebar
-        .as_ref()
-        .and_then(|titlebar| titlebar.title.clone());
+    // Taking the frame off takes the title bar's options with it, and the system shows a window's title outside its
+    // frame too: in the task bar, the Window menu and to assistive technology. So the title the app gave goes back on
+    // the window. Where there is no frame to take off, the options go as they are, as GPUI Kit's `open_window` gives
+    // them, and the platform does with the title what it does.
+    let title = SYSTEM_FRAME
+        .then(|| options.titlebar.as_ref()?.title.clone())
+        .flatten();
     let made = Rc::new(RefCell::new(None));
     let options = if SYSTEM_FRAME {
         frameless(options)
@@ -543,7 +544,7 @@ mod tests {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::maximized(None, cx))),
                 ..WindowOptions::default()
             };
-            let opening = open_window(cx, options, |_, cx| cx.new(|_| Parts));
+            let opening = open_window(options, cx, |_, cx| cx.new(|_| Parts));
             let opened = opened.clone();
             cx.spawn(async move |_| {
                 let window = opening.await.expect("the test platform opens a window");

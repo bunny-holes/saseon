@@ -65,13 +65,13 @@ pub fn run(app: Application) {
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
         #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
-        saseon::open_window(cx, window_options(cx), move |window, cx| {
+        saseon::open_window(window_options(cx), cx, move |window, cx| {
             let gallery = build(window, cx);
             cx.new(|_| frame::Framed::new(gallery))
         })
         .detach_and_log_err(cx);
         #[cfg(any(target_os = "ios", target_family = "wasm"))]
-        saseon::open_window(cx, window_options(cx), build).detach_and_log_err(cx);
+        saseon::open_window(window_options(cx), cx, build).detach_and_log_err(cx);
         cx.activate(true);
     });
 }
