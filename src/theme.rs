@@ -748,7 +748,11 @@ impl Theme {
     /// text; `signal` its primary, which it draws a link in, with the colour of text on those shades; the danger fill its
     /// destructive, with `onplate`; `hair` its lines; the accent its focus ring, as saseon draws one; and `selection`.
     fn base_colors(&self) -> gpui_base::ColorTokens {
-        let mut colors = gpui_base::ColorTokens::light();
+        // Kit's own colours for the look under saseon's, so a colour a later Kit adds is the look's.
+        let mut colors = match self.look {
+            Look::Light => gpui_base::ColorTokens::light(),
+            Look::Dark => gpui_base::ColorTokens::dark(),
+        };
         colors.background = self.panel;
         colors.foreground = self.ink;
         colors.surface = self.panel;
@@ -1799,10 +1803,12 @@ mod tests {
     const BASE_BORDER: &str = "border on background: its lines";
     const BASE_INPUT: &str = "input on background: the line of a field";
     const BASE_RING: &str = "ring on background: its focus ring";
+    const BASE_RING_ON_FILL: &str =
+        "ring on accent, secondary and muted (panel2): its focus ring round a quieter fill";
     const BASE_SELECTION: &str = "foreground on selection: chosen text";
 
     /// The pairs the behaviour layer can draw with the colours it is handed, and what each needs.
-    fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 13] {
+    fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 14] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1857,6 +1863,7 @@ mod tests {
             pair(BASE_BORDER, colors.border, colors.background, Need::Graphic),
             pair(BASE_INPUT, colors.input, colors.background, Need::Graphic),
             pair(BASE_RING, colors.ring, colors.background, Need::Graphic),
+            pair(BASE_RING_ON_FILL, colors.ring, colors.accent, Need::Graphic),
             pair(
                 BASE_SELECTION,
                 colors.foreground,
@@ -1905,6 +1912,11 @@ mod tests {
         )
     }
 
+    /// The pairs some schemes leave under what they need, kept in the tables until they are mended (#59). The behaviour
+    /// layer 1.0.0 draws its ring only round a resize handle, never on these fills, so nothing draws them yet; a part on
+    /// the layer that draws a focus ring on a quieter fill waits for this.
+    const BASE_SHORT: [&str; 1] = [BASE_RING_ON_FILL];
+
     #[test]
     fn the_behaviour_layer_takes_every_scheme_and_look_with_the_contrast_it_needs() {
         for scheme in Scheme::ALL {
@@ -1916,7 +1928,7 @@ mod tests {
                 );
                 let under: Vec<&str> = base_pairs(&theme.base_colors())
                     .iter()
-                    .filter(|pair| !pair.passes())
+                    .filter(|pair| !pair.passes() && !BASE_SHORT.contains(&pair.what))
                     .map(|pair| pair.what)
                     .collect();
                 assert!(
