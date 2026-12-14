@@ -830,7 +830,7 @@ impl PlatformTextSystem for BlockText {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Held {
     Glyph,
-    IconName,
+    Icon,
     Image,
 }
 
@@ -860,7 +860,7 @@ impl PlatformAtlas for KeptAtlas {
     ) -> Result<Option<AtlasTile>> {
         let held = match key {
             AtlasKey::Glyph(_) => Held::Glyph,
-            AtlasKey::Svg(_) => Held::IconName,
+            AtlasKey::Svg(_) => Held::Icon,
             AtlasKey::Image(_) => Held::Image,
         };
         let tile = self.atlas.get_or_insert_with(key, build)?;

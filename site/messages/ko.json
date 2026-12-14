@@ -94,7 +94,7 @@
   "mono": "MONO · JetBrains Mono 400 · 500",
   "algorithm": "ml-kem",
   "mono_sample": "latency 2 ms · port 24800 ·",
-  "type_note": "GPUI 글자에는 자간이 없어서 {#term}text::spaced_line{/term}이 글리프를 하나씩 밀어 그립니다. 작은 대문자 줄은 {#term}text::micro{/term}입니다.",
+  "type_note": "GPUI 글자에는 자간이 없어서 {#term}Label::letter_spacing{/term}이 글리프를 하나씩 밀어 그립니다. 작은 대문자 줄은 {#term}Label::micro{/term}입니다.",
   "icons": "아이콘 / icons",
   "icons_note": "24단위 정사각형에 1.25단위 선, 사각 끝과 각진 이음. {#term}icon::IconName{/term}으로 고르고, 색은 글자색을 따릅니다.",
   "drawing": "그리기 / draw",

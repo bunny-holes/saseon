@@ -94,7 +94,7 @@
   "mono": "MONO · JetBrains Mono 400 · 500",
   "algorithm": "ml-kem",
   "mono_sample": "latency 2 ms · port 24800 ·",
-  "type_note": "GPUI has no letter spacing, so {#term}text::spaced_line{/term} shifts each glyph as it draws. Use {#term}text::micro{/term} for small uppercase labels.",
+  "type_note": "GPUI has no letter spacing, so {#term}Label::letter_spacing{/term} shifts each glyph as it draws. Use {#term}Label::micro{/term} for small uppercase labels.",
   "icons": "Icons",
   "icons_note": "Each icon fits a 24-unit square, with a 1.25-unit stroke, square ends and sharp joins. Choose one with {#term}icon::IconName{/term}. It takes the colour of the text.",
   "drawing": "Drawing",
