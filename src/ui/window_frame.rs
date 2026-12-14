@@ -1,11 +1,12 @@
 //! The edge of a window that has no system frame: the draft's window plate, cut at the top right and bottom left, its
 //! line in ink, and a crosshair in the two square corners. The app takes the system frame off and lays its rows out
-//! inside; this draws what stands in the frame's place.
+//! inside; this draws what stands in the frame's place. A window that fills its screen, maximised or full screen, has
+//! no cut. Where the system cuts a window by a region (Windows), the window takes the shape this draws.
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Styled as _,
-    Window, div, px,
+    Window, canvas, div, px,
 };
 
 use crate::draw::{Corner, Cut, mark, plate};
@@ -20,6 +21,7 @@ pub const WINDOW_CUT: f32 = 30.;
 pub struct WindowFrame {
     cut: Cut,
     marks: bool,
+    maximized: Option<bool>,
     rows: Vec<AnyElement>,
     over: Option<AnyElement>,
 }
@@ -30,6 +32,7 @@ impl WindowFrame {
         Self {
             cut: Cut::top_right_and_bottom_left(WINDOW_CUT),
             marks: true,
+            maximized: None,
             rows: Vec::new(),
             over: None,
         }
@@ -47,6 +50,15 @@ impl WindowFrame {
     #[must_use]
     pub fn marks(mut self, shown: bool) -> Self {
         self.marks = shown;
+        self
+    }
+
+    /// Draws the frame as a window that fills its screen has it, with no cut, or as any other window has it, whatever
+    /// the window it stands in does: for a picture of a window. Without it, the frame reads the window, and a frame
+    /// that is the window's whole edge gives the window its shape.
+    #[must_use]
+    pub fn maximized(mut self, maximized: bool) -> Self {
+        self.maximized = Some(maximized);
         self
     }
 
@@ -71,15 +83,36 @@ impl ParentElement for WindowFrame {
 }
 
 impl RenderOnce for WindowFrame {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.global::<Theme>();
+        let cut = self.cut;
+        let filled = self
+            .maximized
+            .unwrap_or_else(|| crate::window::fills_screen(window));
+        let drawn = if filled { Cut::default() } else { cut };
         // The 1px padding keeps the rows inside the plate's line, as the draft's border does.
         div()
             .debug_selector(|| "window-frame".to_owned())
             .relative()
             .size_full()
             .p(px(1.))
-            .child(plate(self.cut, Some(theme.panel), Some(theme.ink)))
+            .child(plate(drawn, Some(theme.panel), Some(theme.ink)))
+            // Only where the system cuts a window by a region, and never in a picture of a window. The window is told
+            // the cut it has when it does not fill its screen, so it takes it back at once when it stops filling it.
+            .when(cfg!(windows) && self.maximized.is_none(), |frame| {
+                frame.child(
+                    canvas(
+                        |_, _, _| (),
+                        move |bounds, (), window: &mut Window, _: &mut App| {
+                            crate::window::follow_frame(window, bounds, cut);
+                        },
+                    )
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full(),
+                )
+            })
             .child(
                 div()
                     .debug_selector(|| "window-frame-rows".to_owned())
@@ -114,6 +147,8 @@ mod tests {
         NoMarks,
         Over,
         Small,
+        /// A picture of a window that fills its screen.
+        Maximized,
     }
 
     struct Probe(State);
@@ -134,6 +169,7 @@ mod tests {
                 State::Plain => rows(WindowFrame::new()),
                 State::NoMarks => rows(WindowFrame::new().marks(false)),
                 State::Small => rows(WindowFrame::new().cut(Cut::top_right(16.)).marks(false)),
+                State::Maximized => rows(WindowFrame::new().maximized(true)),
                 State::Over => rows(
                     WindowFrame::new().over(
                         div()
@@ -147,11 +183,12 @@ mod tests {
         }
     }
 
-    const STATES: [(State, &str); 4] = [
+    const STATES: [(State, &str); 5] = [
         (State::Plain, "plain"),
         (State::NoMarks, "no_marks"),
         (State::Over, "over"),
         (State::Small, "small"),
+        (State::Maximized, "maximized"),
     ];
 
     #[gpui::test]
@@ -205,5 +242,31 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{look_name}"), frames);
         }
+    }
+
+    /// The frame reads the window: full screen, it is drawn with no cut, as a picture of a maximized window is.
+    #[test]
+    fn a_window_that_fills_its_screen_has_no_cut() {
+        let theme = Theme::new(&Scheme::SASEON, Look::Light);
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| cx.set_global(theme));
+        let mut draw = |full_screen: bool| {
+            scene.draw_after(
+                size(px(320.), px(200.)),
+                |_, cx| cx.new(|_| Probe(State::Plain)),
+                move |window, _| {
+                    if full_screen {
+                        window.toggle_fullscreen();
+                    }
+                },
+            )
+        };
+        let windowed = draw(false);
+        let full_screen = draw(true);
+        let pictured = scene.draw(size(px(320.), px(200.)), |_, cx| {
+            cx.new(|_| Probe(State::Maximized))
+        });
+        assert_ne!(full_screen, windowed);
+        assert_eq!(full_screen, pictured);
     }
 }

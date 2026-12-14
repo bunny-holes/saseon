@@ -3,14 +3,29 @@
 //! saseon's in its place: the edge, the cut corners and the crosshairs, the title strip and its keys.
 //!
 //! What lies outside the cut corners shows what is behind the window, and the strip moves the window, so the window
-//! is transparent and its app owns the drag. On macOS GPUI gives every window a titled frame, the one with the rounded
-//! corners and the lights, even with no title bar; it comes off once GPUI has opened the window. Windows 11 rounds the
-//! corners of a window too, so the window asks it not to. On X11 and Wayland the app draws the frame.
+//! is transparent and its app owns the drag. A window that fills its screen, maximised or full screen, has no cut: the
+//! frame is square, and so is the strip's fill.
+//!
+//! - macOS: GPUI gives every window a titled frame, the one with the rounded corners and the lights, even with no title
+//!   bar; it comes off once GPUI has opened the window. The window keeps its shadow, which `AppKit` takes from what is
+//!   drawn, so it follows the cut.
+//! - Windows: DWM rounds a window's corners, draws its border and its shadow round the window's rectangle, and Windows
+//!   hands the window the pointer wherever that rectangle is, drawn or not. So DWM is asked to draw none of them, and
+//!   the window takes as its region the shape [`WindowFrame`](crate::ui::window_frame::WindowFrame) draws, which cuts
+//!   the corners away for the eye and for the pointer alike. The region also cuts away the invisible border Windows
+//!   keeps round a resizable window, so the window resizes from bands along the inside of its edges instead (`shape`).
+//! - X11 and Wayland: the app draws the frame. The compositor draws no shadow; the cut corners are clear but still take
+//!   the pointer, and the edges do not resize the window.
 
 use gpui::{
-    App, Entity, Render, Task, Window, WindowBackgroundAppearance, WindowBounds, WindowDecorations,
-    WindowHandle, WindowKind, WindowOptions,
+    App, Bounds, Entity, Pixels, Render, Task, Window, WindowBackgroundAppearance, WindowBounds,
+    WindowDecorations, WindowHandle, WindowKind, WindowOptions,
 };
+
+use crate::draw::Cut;
+
+#[cfg(any(windows, test))]
+mod shape;
 
 /// Opens a window with no system frame, as `App::open_window` opens one with `options` and `build`. The app draws
 /// the frame: `WindowFrame` round the window's rows, `WindowBar` the first of them.
@@ -46,7 +61,7 @@ pub fn open<V: 'static + Render>(
             window.set_window_title(title);
         }
         #[cfg(windows)]
-        windows::square_corners(window);
+        windows::own_frame(window);
         build(window, cx)
     });
     cx.spawn(async move |cx| {
@@ -57,6 +72,29 @@ pub fn open<V: 'static + Render>(
         let _ = (asked, cx);
         Ok(handle)
     })
+}
+
+/// Whether `window` fills its screen, maximised or full screen: its frame then has no cut.
+pub(crate) fn fills_screen(window: &Window) -> bool {
+    window.is_maximized() || window.is_fullscreen()
+}
+
+/// Tells the window that a frame cut by `cut` stands at `bounds`. When the frame is the window's whole edge, the window
+/// takes its shape where the system cuts a window by a region (Windows); a frame drawn smaller, in a picture of a
+/// window, changes nothing.
+pub(crate) fn follow_frame(window: &Window, bounds: Bounds<Pixels>, cut: Cut) {
+    let whole = window.viewport_size();
+    let near = |a: Pixels, b: Pixels| (f32::from(a) - f32::from(b)).abs() < 0.5;
+    let edge = near(bounds.origin.x, Pixels::ZERO)
+        && near(bounds.origin.y, Pixels::ZERO)
+        && near(bounds.size.width, whole.width)
+        && near(bounds.size.height, whole.height);
+    #[cfg(windows)]
+    if edge {
+        windows::follow_cut(window, cut);
+    }
+    #[cfg(not(windows))]
+    let _ = (edge, cut);
 }
 
 /// What the app asked of the window, which on macOS is done once its frame is off.
@@ -255,15 +293,93 @@ mod macos {
 
 #[cfg(windows)]
 mod windows {
+    use std::cell::{Cell, RefCell};
+    use std::collections::HashMap;
+    use std::rc::{Rc, Weak};
+
     use gpui::Window;
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-    /// Asks Windows 11 to leave the window's corners square: saseon cuts them itself.
-    pub(super) fn square_corners(window: &Window) {
-        if let Ok(handle) = HasWindowHandle::window_handle(window)
-            && let RawWindowHandle::Win32(win32) = handle.as_raw()
-        {
-            saseon_os::square_corners(win32.hwnd.get());
+    use super::shape;
+    use crate::draw::Cut;
+
+    /// The cut of a window's own frame, which Windows asks for each time the window moves or resizes.
+    struct Frame {
+        cut: Cell<Cut>,
+    }
+
+    impl saseon_os::OwnFrame for Frame {
+        fn region(&self, place: &saseon_os::Place) -> Vec<(i32, i32)> {
+            shape::region(&place_of(place), self.cut.get())
+        }
+
+        fn edge(&self, place: &saseon_os::Place, at: (i32, i32)) -> Option<saseon_os::Edge> {
+            shape::edge(&place_of(place), self.cut.get(), at).map(|edge| match edge {
+                shape::Edge::Left => saseon_os::Edge::Left,
+                shape::Edge::Right => saseon_os::Edge::Right,
+                shape::Edge::Top => saseon_os::Edge::Top,
+                shape::Edge::Bottom => saseon_os::Edge::Bottom,
+                shape::Edge::TopLeft => saseon_os::Edge::TopLeft,
+                shape::Edge::TopRight => saseon_os::Edge::TopRight,
+                shape::Edge::BottomLeft => saseon_os::Edge::BottomLeft,
+                shape::Edge::BottomRight => saseon_os::Edge::BottomRight,
+            })
+        }
+    }
+
+    fn place_of(place: &saseon_os::Place) -> shape::Place {
+        shape::Place {
+            origin: place.origin,
+            size: place.size,
+            scale: place.dpi as f32 / 96.,
+            fills_screen: place.fills_screen,
+            resizable: place.resizable,
+            band: place.band,
+        }
+    }
+
+    thread_local! {
+        /// The frame of each window `own_frame` took, by its handle. `saseon-os` holds the frame for as long as the
+        /// window lives.
+        static FRAMES: RefCell<HashMap<isize, Weak<Frame>>> = RefCell::new(HashMap::new());
+    }
+
+    /// The window's handle; the test platform's windows have none.
+    fn hwnd(window: &Window) -> Option<isize> {
+        let handle = HasWindowHandle::window_handle(window).ok()?;
+        match handle.as_raw() {
+            RawWindowHandle::Win32(win32) => Some(win32.hwnd.get()),
+            _ => None,
+        }
+    }
+
+    /// Takes the window's frame from DWM. Until a `WindowFrame` says its cut, the window is its client area whole.
+    pub(super) fn own_frame(window: &Window) {
+        let Some(hwnd) = hwnd(window) else {
+            return;
+        };
+        let frame = Rc::new(Frame {
+            cut: Cell::new(Cut::default()),
+        });
+        FRAMES.with_borrow_mut(|frames| {
+            frames.retain(|_, frame| frame.strong_count() > 0);
+            frames.insert(hwnd, Rc::downgrade(&frame));
+        });
+        saseon_os::own_frame(hwnd, frame);
+    }
+
+    /// Gives the window the shape of a frame cut by `cut`, when that is not its shape already.
+    pub(super) fn follow_cut(window: &Window, cut: Cut) {
+        let Some(hwnd) = hwnd(window) else {
+            return;
+        };
+        let Some(frame) = FRAMES.with_borrow(|frames| frames.get(&hwnd).and_then(Weak::upgrade))
+        else {
+            return;
+        };
+        if frame.cut.get() != cut {
+            frame.cut.set(cut);
+            saseon_os::reshape(hwnd);
         }
     }
 }

@@ -129,8 +129,9 @@ impl WindowBar {
         self
     }
 
-    /// Shows the sign that restores, as if the window filled the screen. The strip reads the window itself: full
-    /// screen on macOS, maximized elsewhere; this is for a picture of the strip.
+    /// Shows the sign that restores and fills the strip square under the pointer, as if the window filled the screen.
+    /// The strip reads the window itself: for the sign, full screen on macOS and maximized elsewhere; for the fill,
+    /// either. This is for a picture of the strip.
     #[must_use]
     pub fn maximized(mut self, maximized: bool) -> Self {
         self.maximized = maximized;
@@ -194,6 +195,8 @@ impl RenderOnce for WindowBar {
             } else {
                 window.is_maximized()
             };
+        // A window that fills its screen has no cut, so neither has the fill under the pointer.
+        let square = self.maximized || (!previewing && crate::window::fills_screen(window));
         let zoom_sign = if self.maximized || filled {
             Icon::Restore
         } else {
@@ -347,12 +350,17 @@ impl RenderOnce for WindowBar {
         hover
             .listen(bar)
             .when(lit, |bar| {
+                let cut = if square {
+                    Cut::default()
+                } else {
+                    Cut::top_right(HOVER_CUT)
+                };
                 bar.child(
                     div()
                         .debug_selector(|| "window-bar-lit".to_owned())
                         .absolute()
                         .inset_0()
-                        .child(plate(Cut::top_right(HOVER_CUT), Some(theme.panel2), None)),
+                        .child(plate(cut, Some(theme.panel2), None)),
                 )
             })
             // Off Windows the whole strip but the controls is the handle, its ends too. Pressed, it moves the window;
@@ -611,6 +619,8 @@ mod tests {
     /// Past the title, at the strip's right end: not in the handle's box, but still the strip's.
     const PAST_THE_TITLE: (f32, f32) = (440., 20.);
 
+    /// Windows moves the window itself from the strip's hit test, so only the other systems press here.
+    #[cfg(not(windows))]
     fn press_past_the_title(cx: &mut TestAppContext, click_count: usize) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_, window) = cx.add_window_view(|_, _| Probe {
@@ -878,5 +888,51 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{look_name}"), frames);
         }
+    }
+
+    /// A window that fills its screen has no cut, and neither has the strip's fill under the pointer: in a picture of
+    /// one, as here, and in a window that is maximized or full screen, which the strip reads itself.
+    #[test]
+    fn the_strip_of_a_window_that_fills_its_screen_fills_square() {
+        struct Picture;
+
+        impl Render for Picture {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                WindowFrame::new()
+                    .maximized(true)
+                    .child(
+                        WindowBar::new(|_, _, _| {})
+                            .preview(|_, _, _| {}, |_, _, _| {})
+                            .maximized(true)
+                            .side(Side::End)
+                            .child(static_text("title", "Title", div().child("Title"))),
+                    )
+                    .child(div().flex_1())
+            }
+        }
+
+        let theme = Theme::new(&Scheme::SASEON, Look::Light);
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| cx.set_global(theme));
+        let frame = scene.draw_after(
+            size(px(480.), px(200.)),
+            |_, cx| cx.new(|_| Picture),
+            |window, cx| {
+                window.dispatch_event(
+                    PlatformInput::MouseMove(MouseMoveEvent {
+                        position: point(px(240.), px(20.)),
+                        ..Default::default()
+                    }),
+                    cx,
+                );
+            },
+        );
+        let fill = format!("path  {} ", testing::hex(theme.panel2));
+        let strip = frame
+            .lines()
+            .find(|line| line.starts_with(&fill))
+            .expect("the strip is filled under the pointer");
+        assert!(strip.ends_with("corners 1,1 479,1 479,40 1,40"), "{frame}");
+        insta::assert_snapshot!(frame);
     }
 }

@@ -11,7 +11,7 @@ use gpui::{
 use crate::motion::ease_out;
 
 /// How much each corner is cut, in pixels. Zero keeps the corner square.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, PartialEq)]
 pub struct Cut {
     top_left: f32,
     top_right: f32,
@@ -56,6 +56,20 @@ impl Cut {
             bottom_right: 0.,
             bottom_left: 0.,
         }
+    }
+
+    /// The cuts from the top left going clockwise: top left, top right, bottom right, bottom left.
+    #[cfg_attr(
+        not(any(windows, test)),
+        expect(dead_code, reason = "only Windows cuts a window by a region")
+    )]
+    pub(crate) fn corners(self) -> [f32; 4] {
+        [
+            self.top_left,
+            self.top_right,
+            self.bottom_right,
+            self.bottom_left,
+        ]
     }
 
     /// The same cuts, grown to go round a box that is `gap` bigger on every side: the edge keeps its 45 degrees and

@@ -138,7 +138,7 @@ impl Examples {
             )
         } else {
             // saseon's frame and title strip, as the gallery's own window draws them, standing for a window: its keys
-            // act on the preview, not on the gallery.
+            // act on the preview, not on the gallery, and maximized it has no cut, as a window that fills its screen.
             let bar = WindowBar::new(show(Preview::Closed))
                 .preview(show(Preview::Minimized), show(next))
                 .maximized(large)
@@ -161,7 +161,12 @@ impl Examples {
                         .left(inset)
                         .right(inset)
                         .bottom(inset)
-                        .child(WindowFrame::new().child(bar).child(div().flex_1())),
+                        .child(
+                            WindowFrame::new()
+                                .maximized(large)
+                                .child(bar)
+                                .child(div().flex_1()),
+                        ),
                 )
         };
         column().child(preview).child(note(
