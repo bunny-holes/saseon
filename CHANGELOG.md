@@ -117,6 +117,10 @@ says so here with how to move.
     `held` says what it keeps. `image::within` stands it over a view: unlike `gpui::image_cache`, it holds the cache
     while a list lays its rows out, so a picture in a list row is loaded once, through it, and not again into GPUI's
     own cache, which keeps everything until the app quits.
+- `Styling::clamp(lines)` keeps a box's text to so many lines, the last ending in an ellipsis (`…`) where the text is
+  cut: the draft's `line-clamp-2` (#44). GPUI's own `line_clamp` stops the text at the end of the last line and adds
+  nothing, so a cut name ended mid-word. FILLS & TONES in the gallery's Library shows a text clamped to two lines, and
+  CARDS & ROWS a card whose name is too long for its two.
 
 ### Changed
 
@@ -132,6 +136,14 @@ says so here with how to move.
 - `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
   the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The
   icon now takes the colour the label has at rest, under the pointer and while pressed.
+- A `Card`'s name cut at its two lines, and a `ListRow`'s at its one, ends in an ellipsis instead of stopping
+  mid-word: both set it with `Styling::clamp` (#44). The name is still read whole, as the card's or the row's name.
+- A tip goes when its host is pressed, and when the window stops being the active one, not only when the pointer moves
+  off (#44). A click on the window bar's Minimize key minimised the window before any pointer move came, so its name
+  was still drawn when the window came back, and stayed until the pointer moved. A pressed host's tip comes again when
+  the pointer leaves and comes back, and so does one put away by the window going to the back.
+- The window bar's strip and its keys let go of the pointer the same way: the strip's fill and the key lit under the
+  pointer are gone when the window comes back from being minimised (#44).
 - A `Button` given the host's focus handle with `track_focus` stays in the Tab order. GPUI takes a shared handle's own
   flag for that, and a handle made with `cx.focus_handle()` is not a stop, so Tab passed the button by. The button now
   says itself: `Button::tab_stop(false)` leaves it out, as a text field's clear button is.
