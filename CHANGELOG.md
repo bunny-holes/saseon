@@ -134,14 +134,15 @@ says so here with how to move.
   - `tag::Tag` and `button::Toggle`: a small labelled command or toggle among others: on (the plate), a count past a
     hair line, a square status dot, a tone for the line and the label, an icon, or only an icon with a name.
   - `link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tooltip.
-  - `text_field::TextField`: one line to type into, an entity that sends `FieldEvent::Changed`, `Submitted` and
-    `Cleared`. It takes input methods with the composed text underlined and sets `keys::TEXT_FIELD`: every
-    `keys::text` key (by character as a reader sees one, word, line and the whole text, Shift to select, the
-    deletions), Undo and Redo with a run of typing undone at once, and Cut, Copy, Paste and Select All, each taken only
-    while it has something to do so the Edit menu greys out the rest. It masks a password (to assistive technology too,
-    and never to the clipboard) and shows a search icon and a clear button when asked; Escape (`keys::Cancel`) empties
-    a field with a clear button. Return submits, except inside a `keys::DIALOG`, where it is the dialog's `Confirm`. The
-    return key of a software keyboard submits and its label is the app's to choose.
+  - `input::Input`: one line to type into, GPUI Kit's (#58). The app holds the behaviour layer's `InputState`, which
+    keeps the text and does the typing: input methods with the composed text underlined, the text keys of the system
+    saseon was built for (by character, word, line and the whole text, Shift to select, the deletions), Undo and Redo
+    with a run of typing undone at once, the clipboard, masking (from assistive technology and the clipboard too) and
+    a `MaskPattern`. It sends `InputEvent::Change`, `PressEnter`, `Focus` and `Blur`. `Input::new(&state)` draws it in
+    saseon's line, 36px or 28px high by `Sizable`, with a `prefix` icon, a clear button (`cleanable`, named by
+    `clear_label`) and an `aria_label` when asked. Return says `PressEnter` and goes on, so inside a `keys::DIALOG` it
+    is the dialog's `Confirm` too; Escape empties a state made with `clean_on_escape` and goes on to `keys::Cancel`
+    otherwise. The software keyboard's return key is labelled by `InputState::input_action`.
   - `slider::Slider`: a value from 0 to 1, played in ink, kept in the hair colour, the rest hatched, marked by an
     accent bar. The pointer presses and pulls past the edges; the arrows step, Page Up and Page Down step by ten, Home
     and End go to the ends. Each move says whether it is done, so a player seeks only on letting go.
@@ -249,6 +250,52 @@ says so here with how to move.
   nothing, for a range outside the list, as Kit's do, where `apply` cut a range that ran past the last row there. The
   inset now rides on the first row and the last, so the room above and below the rows is as it was, and the scrollbar
   and the list's bottom count it.
+
+- **Breaking for every app that types: one line to type into is GPUI Kit's `input::Input` now, drawn from an
+  `input::InputState` the app holds, and `text_field` is gone (#58).** The behaviour layer's state keeps the text and
+  does the typing, and saseon draws it as the field was drawn: every box is where it was, and every scene is as it was
+  but that the caret is drawn beside a selection too, and the selection, of the same colour and place, is a path where
+  it was a rectangle. To move, hold the state where the app held the field and draw it in `render`:
+
+  | Was | Is |
+  | --- | --- |
+  | `text_field::{TextField, FieldEvent}` | `input::{Input, InputState, InputEvent}` |
+  | `cx.new(\|cx\| TextField::new(id, cx))`, drawn as a child | `cx.new(\|cx\| InputState::new(window, cx))`, drawn as `Input::new(&state).id(id)` |
+  | `.placeholder(…)`, `set_placeholder(…, cx)` | `InputState::placeholder(…)`, `set_placeholder(…, window, cx)` |
+  | `.masked()` | `InputState::masked(true)` |
+  | `.action(TextInputAction::…)` | `InputState::input_action(…)` |
+  | `.name(…)`, `set_name(…, cx)` | `Input::aria_label(…)`, given in each frame |
+  | `.icon(IconName::Search)` | `Input::prefix(IconName::Search)` |
+  | `.clearable(name)`, `set_clear_name(…, cx)` | `Input::cleanable(true).clear_label(name)`, and `InputState::clean_on_escape()` for Escape to empty it |
+  | `.size(Size::Small)` | `Input::small()`, or `with_size` (`Sizable`) |
+  | `text()` | `value()`: the text, masked or not |
+  | `set_text(…, cx)` | `set_value(…, window, cx)`, which sends nothing and forgets what Undo would put back, as `set_text` did |
+  | `clear(window, cx)` | `clean(window, cx)` |
+  | `FieldEvent::Changed` | `InputEvent::Change` |
+  | `FieldEvent::Submitted` | `InputEvent::PressEnter { .. }` |
+  | `FieldEvent::Cleared` | `InputEvent::Change`, with an empty `value()` |
+  | `keys::TEXT_FIELD` | `keys::INPUT`, the behaviour layer's `"Input"` |
+  | `keys::text::*` | gone: the behaviour layer's `input` actions, which `saseon::init` binds |
+  | `keys::{Undo, Redo, Cut, Copy, Paste, SelectAll}` | the same names, now the behaviour layer's: `input::Undo` and so on in a keymap, where it was `saseon::Undo` |
+
+  What else changes, each as GPUI Kit's input does it:
+  - **On iOS the software keyboard's return key no longer submits or lowers the keyboard: the behaviour layer takes
+    its line break as text, which one line drops. Until that changes, a form on iOS needs a button to submit.**
+  - `Change` comes when an input method commits, not at each step of a syllable, so a list filtered as Korean is
+    typed catches up as each syllable is committed.
+  - The Edit menu's six items stay on while an input has the focus: it takes them all, and does nothing where there
+    is nothing to do. A read-only input takes only Copy and Select All.
+  - A masked input reads to assistive technology as a password input with no value, where it was a text input that
+    read a mark for each character; its marks are • where they were *.
+  - The clear button follows its input in the accessibility tree where it was inside it. An input also reads its text
+    as a `TextRun` and takes `SetValue`.
+  - On a Mac, Home and End go to the ends of the line, and ⌃D no longer deletes forward. On an iPad's keyboard and in
+    a browser on a Mac, an input's word and line keys are those of Windows and Linux (Control-←, Home, End), the layer
+    binding them for the system saseon was built for, where they were the Mac's (⌥←, ⌘←); the Edit menu's keys there
+    stay ⌘.
+  - Escape in an input still reaches it before `keys::Cancel`: saseon binds the layer's Escape inside `keys::INPUT`
+    after its own Cancel, which would otherwise come first.
+
 - **Breaking for every app: saseon takes GPUI Kit's structure, names and builders (#57).** Each part is a module of
   its own at the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits, and what else
   Kit's root holds, stand at the root. A part is built as Kit builds it where that changes nothing drawn. Nothing saseon
@@ -305,8 +352,8 @@ says so here with how to move.
   | `ui::title_bar::{title_bar, TitleBar}` | `title_bar::{strip, Strip}` |
   | `ui::StatusMark::new(id, icon, name)` | `icon::Icon::new(id, icon).accessibility_label(name)`, or `saseon::Icon` |
   | `assets::Icon` | `icon::IconName`, or `saseon::IconName` |
-  | `ui::{badge, link, linked_text, message_list, progress, slider, surface, text_field}::…` | `badge::…`, `link::…` and so on, the same names; `message_list` is `message_scroller` now (#61, above) |
-  | `TextField::size(ButtonSize::…)` | `TextField::size(Size::…)`; `TextField` is otherwise as it was (#58) |
+  | `ui::{badge, link, linked_text, message_list, progress, slider, surface}::…` | `badge::…`, `link::…` and so on, the same names; `message_list` is `message_scroller` now (#61, above) |
+  | `ui::text_field::{TextField, FieldEvent}` | `input::{Input, InputState, InputEvent}`, in the entry above (#58) |
   | `style::{Styling, Side}` | `styled::{StyledExt, Side}`, or `saseon::StyledExt` |
   | `space::Spacing` (`gap_by`, `pad`, `pad_x`, `pad_y`) | the same methods, on `StyledExt` |
   | `text::{title, micro}`, `text::spaced_line(text, em)` | `label::Label::{title, micro}`, `Label::new(text).letter_spacing(em)` |

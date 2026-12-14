@@ -38,7 +38,7 @@ where everything is. The look is saseon's own.
 | `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
 | `tag` | `Tag` (counted, toned, with a status dot) |
 | `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
-| `text_field` | `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking) |
+| `input` | `Input`, GPUI Kit's one line to type into, drawn from the behaviour layer's `InputState` the app holds (input methods, the text keys, undo, the clipboard, masking, a clear button, a prefix icon); `InputEvent`, `MaskPattern` |
 | `slider` | `Slider` (seek and volume, with a kept part hatched past it) |
 | `tooltip` | `Tooltip`, `with_tooltip` (a tooltip on any element, gone when the pointer leaves or presses and when the window goes to the back) and `Placement` |
 | `notification` | `Notification` |
@@ -200,7 +200,7 @@ starts on each platform, and what each needs, is on the homepage.
 | --- | --- |
 | macOS menu bar | *name*: About, Settings… ⌘, \*, Services, Hide ⌘H, Hide Others ⌥⌘H, Show All, Quit ⌘Q. File: New Window ⌘N \*, Close ⌘W. Edit: Undo ⌘Z, Redo ⇧⌘Z, Cut ⌘X, Copy ⌘C, Paste ⌘V, Select All ⌘A, Find… ⌘F \*, and the system's Emoji & Symbols ⌃⌘Space. View: Enter Full Screen ⌃⌘F. The app's menus. Window: Minimize ⌘M, Zoom, Cycle Through Windows ⌘\` (⇧⌘\` back), Bring All to Front, the windows. Help: *name* Help ⌘? \* |
 | Windows, Linux | No menu bar. Alt-F4 closes the window, F11 fills the screen, F1 is Help \*, Control-N and Control-F are New Window and Find \*. Linux adds Control-W (close) and Control-Q (quit) |
-| Every system | Tab and Shift-Tab move the focus. Escape is `keys::Cancel`; in a dialog Return is `keys::Confirm`, and Space and Return press the focused button elsewhere. The arrows move in a choice group or list. Undo, Redo, Cut, Copy, Paste and Select All with Command on macOS and iOS, Control elsewhere. A text field's keys (`keys::text`), with the Mac's ⌥ word, ⌘ line, ⌘↑↓, ⌃A ⌃E ⌃K ⌃D ⌃H |
+| Every system | Tab and Shift-Tab move the focus. Escape is `keys::Cancel`; in a dialog Return is `keys::Confirm`, and Space and Return press the focused button elsewhere. The arrows move in a choice group or list. Undo, Redo, Cut, Copy, Paste and Select All with Command on macOS and iOS, Control elsewhere. An input's keys, the behaviour layer's, for the system saseon was built for: on a Mac ⌥ word, ⌘ line, ⌘↑↓, ⌃A ⌃E ⌃K ⌃H, Home and End |
 
 \* Only when the app gives an action for it. An app adds what is its own:
 
@@ -222,8 +222,9 @@ saseon::app::install(
 ```
 
 A view takes the keys it answers with `on_action`, where the focus is: a dialog sets `key_context(keys::DIALOG)` and
-takes `keys::Confirm` and `keys::Cancel` (`AlertDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with
-the editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in
+takes `keys::Confirm` and `keys::Cancel` (`AlertDialog` does); an `Input` takes the editing actions (`keys::INPUT`, the
+behaviour layer's `Input`), and Return and Escape there go on to the dialog when it has done with them. A view that
+does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in
 the window the keys went to.
 
 ## Check
