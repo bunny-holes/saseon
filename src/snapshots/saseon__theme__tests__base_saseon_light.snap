@@ -1,0 +1,37 @@
+---
+source: src/theme.rs
+expression: base_table(&theme)
+---
+saseon light
+background              #f5f5f3
+foreground              #0d0d0f
+surface                 #f5f5f3
+surface_foreground      #0d0d0f
+primary                 #b13c16
+primary_foreground      #fff2e9
+secondary               #ebebe9
+secondary_foreground    #0d0d0f
+muted                   #ebebe9
+muted_foreground        #5a5a5f
+accent                  #ebebe9
+accent_foreground       #0d0d0f
+destructive             #981a1a
+destructive_foreground  #f5f5f3
+border                  #88888e
+input                   #88888e
+ring                    #ed5f1e
+selection               #ffc2a2
+
+foreground on background: the behaviour layer's text              #0d0d0f  on #f5f5f3  17.81  text >= 4.5   ok
+surface_foreground on surface: its text on a raised box           #0d0d0f  on #f5f5f3  17.81  text >= 4.5   ok
+muted_foreground on background: its quieter text                  #5a5a5f  on #f5f5f3   6.27  text >= 4.5   ok
+muted_foreground on muted: its quieter text on a quieter fill     #5a5a5f  on #ebebe9   5.74  text >= 4.5   ok
+primary on background: a link                                     #b13c16  on #f5f5f3   5.45  text >= 4.5   ok
+primary_foreground on primary: text on its primary fill           #fff2e9  on #b13c16   5.40  text >= 4.5   ok
+secondary_foreground on secondary: text on its secondary fill     #0d0d0f  on #ebebe9  16.29  text >= 4.5   ok
+accent_foreground on accent: text on a control under the pointer  #0d0d0f  on #ebebe9  16.29  text >= 4.5   ok
+destructive_foreground on destructive: text on the danger fill    #f5f5f3  on #981a1a   7.74  text >= 4.5   ok
+border on background: its lines                                   #88888e  on #f5f5f3   3.21  graphic >= 3  ok
+input on background: the line of a field                          #88888e  on #f5f5f3   3.21  graphic >= 3  ok
+ring on background: its focus ring                                #ed5f1e  on #f5f5f3   3.08  graphic >= 3  ok
+foreground on selection: chosen text                              #0d0d0f  on #ffc2a2  12.50  text >= 4.5   ok

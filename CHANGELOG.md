@@ -29,6 +29,13 @@ says so here with how to move.
   shows. Assistive technology reads a list with its name and each row as an item, "k of n" among the rows the state
   holds, the head not counted, and is told only of the rows drawn; the keys bound to the state's moves bring others
   into view. The gallery's Library shows ten thousand lines in MESSAGE LIST.
+- The behaviour layer under the parts draws in saseon's theme, light and dark (#56). After `saseon::init`, each theme
+  the app sets (with `follow_look`, `hold_look` or its own `set_global`) hands its look and colours to it, and
+  `in_look` hands its look over for the subtree it draws. Each of the layer's eighteen colours takes the saseon token
+  that does the same work: the panel and the ink, `panel2` for its quieter fills, `muted`, `signal` for a link, the
+  danger fill, `hair` for its lines, the accent for its focus ring, and `selection`. A table for each scheme and look
+  lists them with the contrast of every pair the layer can draw, each over what it needs. Nothing saseon draws
+  changes.
 - `Button::danger` marks a command that destroys (#49). At rest its words, icon and line are red (error 800 in light,
   400 in dark, which read on the panel, `panel2` and the ground); a filled one (primary, plate) takes the error fill.
   Under the pointer an outlined one fills, and a filled one takes a step toward the panel (error 700 and 400); held

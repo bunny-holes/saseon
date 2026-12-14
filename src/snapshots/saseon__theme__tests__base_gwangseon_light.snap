@@ -1,0 +1,37 @@
+---
+source: src/theme.rs
+expression: base_table(&theme)
+---
+gwangseon light
+background              #f8f8f7
+foreground              #0b0b0c
+surface                 #f8f8f7
+surface_foreground      #0b0b0c
+primary                 #885700
+primary_foreground      #fef3e6
+secondary               #ebece6
+secondary_foreground    #0b0b0c
+muted                   #ebece6
+muted_foreground        #545656
+accent                  #ebece6
+accent_foreground       #0b0b0c
+destructive             #81223a
+destructive_foreground  #f8f8f7
+border                  #737576
+input                   #737576
+ring                    #c68102
+selection               #ffdfb8
+
+foreground on background: the behaviour layer's text              #0b0b0c  on #f8f8f7  18.58  text >= 4.5   ok
+surface_foreground on surface: its text on a raised box           #0b0b0c  on #f8f8f7  18.58  text >= 4.5   ok
+muted_foreground on background: its quieter text                  #545656  on #f8f8f7   7.02  text >= 4.5   ok
+muted_foreground on muted: its quieter text on a quieter fill     #545656  on #ebece6   6.24  text >= 4.5   ok
+primary on background: a link                                     #885700  on #f8f8f7   5.79  text >= 4.5   ok
+primary_foreground on primary: text on its primary fill           #fef3e6  on #885700   5.61  text >= 4.5   ok
+secondary_foreground on secondary: text on its secondary fill     #0b0b0c  on #ebece6  16.52  text >= 4.5   ok
+accent_foreground on accent: text on a control under the pointer  #0b0b0c  on #ebece6  16.52  text >= 4.5   ok
+destructive_foreground on destructive: text on the danger fill    #f8f8f7  on #81223a   8.94  text >= 4.5   ok
+border on background: its lines                                   #737576  on #f8f8f7   4.39  graphic >= 3  ok
+input on background: the line of a field                          #737576  on #f8f8f7   4.39  graphic >= 3  ok
+ring on background: its focus ring                                #c68102  on #f8f8f7   3.02  graphic >= 3  ok
+foreground on selection: chosen text                              #0b0b0c  on #ffdfb8  15.43  text >= 4.5   ok
