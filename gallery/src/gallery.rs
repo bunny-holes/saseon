@@ -1162,6 +1162,7 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
         detail: Some("This only changes the example.".into()),
         yes: "Remove".into(),
     })
+    .danger()
     .on_answer(cx.listener(|this, answer: &bool, _, cx| {
         this.answer = Some(*answer);
         cx.notify();
