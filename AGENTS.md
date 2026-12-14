@@ -11,12 +11,23 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app.
 - The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
   side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
-- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`; never add `gpui-pre` or gpui-kit. An app
-  reaches GPUI only through saseon (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on
-  under the name `gpui` because GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI
-  crate of its own, so a bump here is the apps' bump. Until a release has zed-industries/gpui#427, `[patch.crates-io]`
-  takes every GPUI crate from v0.3.0 and that one fix (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), copied into
-  each app's workspace root, since Cargo reads patches only there; the bump that brings the fix drops it everywhere.
+- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
+  (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
+  GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here
+  is the apps' bump. GPUI Kit pins the same GPUI, so a bump waits for the Kit release that takes it. Until a release has
+  zed-industries/gpui#427, `[patch.crates-io]` takes every GPUI crate from v0.3.0 and that one fix (XIYO/gpui,
+  `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo reads
+  patches only there; the bump that brings the fix drops it everywhere.
+- saseon takes its structure from [GPUI Kit](https://github.com/longbridge/gpui-kit) and its design from itself (#56):
+  1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`, the parts'
+     names and the shape of their API, the traits they share.
+  2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; depend on a module of
+     `gpui-component` that has nothing to do with how things look; port Kit's code, keeping its Apache-2.0 notice;
+     write it here.
+  3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
+     icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
+  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI, and never re-exported: an app sees
+     saseon's names and GPUI's, never Kit's. Which Kit crates saseon depends on is the list in #56.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
