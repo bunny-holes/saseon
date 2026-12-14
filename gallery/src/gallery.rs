@@ -27,7 +27,7 @@ use saseon::ui::chip::Chip;
 use saseon::ui::dialog::Dialog;
 use saseon::ui::link::Link;
 use saseon::ui::linked_text::LinkedText;
-use saseon::ui::message_list::{ListChange, MessageList, MessageListState};
+use saseon::ui::message_list::{ListChange, MessageList, MessageListState, MessageRow};
 use saseon::ui::option_row::OptionRow;
 use saseon::ui::placeholder::Placeholder;
 use saseon::ui::progress::Progress;
@@ -911,13 +911,16 @@ fn message_list(
         .child(
             div().h(px(200.)).flex().flex_col().child(
                 MessageList::new("message-list", lines, |ix, _, _| {
+                    // Lines only come at the end, so a line's place is a key that stays with it.
                     let line = format!("Line {}", ix + 1);
-                    static_text(
-                        ("line", ix),
-                        line.clone(),
-                        div().step(Step::Body).child(line),
+                    MessageRow::new(
+                        ("row", ix),
+                        static_text(
+                            ("line", ix),
+                            line.clone(),
+                            div().step(Step::Body).child(line),
+                        ),
                     )
-                    .into_any_element()
                 })
                 .name("Lines")
                 .gap(px(4.))

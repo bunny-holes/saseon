@@ -3,7 +3,9 @@
 //!
 //! The app holds a [`MessageListState`] and tells it what changed with [`ListChange`]; the list never rebuilds its rows.
 //! It stands on GPUI's `list`, aligned to the bottom. Where the view is, at the top, between or at the bottom, is read
-//! each frame from the list, so a wheel, the scrollbar and the keys all reach the ends the same way.
+//! from the list after each frame's layout, so a wheel, the keys and the state's own moves reach the ends the same way.
+//! Each row goes by a key the app gives it, so what the row keeps (focus, its place for assistive technology) stays
+//! with it when rows come before it or go.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -11,14 +13,18 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ListAlignment, ListOffset,
     ListState, ParentElement as _, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, list, prelude::FluentBuilder as _,
-    px,
+    StatefulInteractiveElement as _, Styled as _, Window, canvas, div, list, point,
+    prelude::FluentBuilder as _, px,
 };
 
 use crate::ui::button::Button;
 
-/// How far above and below the view rows are laid out, so a scroll does not show them coming in.
-const OVERDRAW: f32 = 320.;
+/// How far above and below the view rows are measured, so a scroll does not show them coming in. A row is measured once
+/// and its size kept, so a wider margin costs only the first time. It is a tall view's height, so a page turned up goes a
+/// whole view however far the rows above were measured.
+const OVERDRAW: f32 = 1_000.;
+/// How much of the view a page turn moves: the rest stays in sight, so the reader sees where they were.
+const PAGE: f32 = 0.9;
 /// How far the key to the newest rows stands above the bottom of the list.
 const JUMP_INSET: f32 = 12.;
 /// How many rows from the first one the top of the view counts as at the top, so older rows are asked for a little
@@ -59,18 +65,13 @@ pub enum ListChange {
 
 type Hook = Rc<dyn Fn(&mut Window, &mut App)>;
 
-/// Which end of the list the view is at, as the last frame found it.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Edge {
-    First,
-    Between,
-    Last,
-}
-
 struct Shared {
     /// Rows that came at the end while the view was away from it.
     unseen: Cell<usize>,
-    edge: Cell<Edge>,
+    /// Whether the last frame found the view at the top: within a few rows of the first, or all rows in view.
+    at_first: Cell<bool>,
+    /// Whether the last frame found the view at the bottom.
+    at_last: Cell<bool>,
     /// Whether the list's first item is the head rather than a row.
     head: Cell<bool>,
     reach_first: RefCell<Option<Hook>>,
@@ -92,7 +93,8 @@ impl MessageListState {
             list: ListState::new(count, ListAlignment::Bottom, px(OVERDRAW)),
             shared: Rc::new(Shared {
                 unseen: Cell::new(0),
-                edge: Cell::new(Edge::Last),
+                at_first: Cell::new(false),
+                at_last: Cell::new(true),
                 head: Cell::new(false),
                 reach_first: RefCell::new(None),
                 reach_last: RefCell::new(None),
@@ -107,7 +109,7 @@ impl MessageListState {
         let place = |at: usize| (at + head).min(items);
         match change {
             ListChange::Appended(added) => {
-                if !self.at_bottom() {
+                if self.is_scrolled_up() {
                     self.shared.unseen.set(self.shared.unseen.get() + added);
                 }
                 self.list.splice(items..items, added);
@@ -115,9 +117,7 @@ impl MessageListState {
             ListChange::Prepended(added) => {
                 self.list.splice(head..head, added);
                 // A view still near the top after a short page asks again on the next frame.
-                if self.shared.edge.get() == Edge::First {
-                    self.shared.edge.set(Edge::Between);
-                }
+                self.shared.at_first.set(false);
             }
             ListChange::Inserted { at, count: added } => {
                 let at = place(at);
@@ -134,40 +134,86 @@ impl MessageListState {
             ListChange::Reset(rows) => {
                 self.list.reset(rows + head);
                 self.shared.unseen.set(0);
-                self.shared.edge.set(Edge::Last);
+                self.shared.at_first.set(false);
+                self.shared.at_last.set(true);
             }
         }
     }
 
     /// How many rows the list holds, not counting its head.
-    pub fn len(&self) -> usize {
-        self.list.item_count() - usize::from(self.shared.head.get())
+    pub fn item_count(&self) -> usize {
+        self.list.item_count() - self.head()
     }
 
-    /// Whether the list holds no rows.
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
+    /// Whether the reader has scrolled away from the bottom, where the list follows new rows. A list too short to scroll
+    /// is never scrolled up.
+    pub fn is_scrolled_up(&self) -> bool {
+        self.list.logical_scroll_top().item_ix < self.list.item_count()
+            && self.list.max_offset_for_scrollbar().y > px(0.)
     }
 
-    /// Whether the view is at the bottom, where it follows new rows. A list too short to scroll is at its bottom.
-    pub fn at_bottom(&self) -> bool {
-        self.list.logical_scroll_top().item_ix >= self.list.item_count()
-    }
-
-    /// How many rows came at the end while the view was away from the bottom. Back at the bottom, none.
+    /// How many rows came after the last one ([`ListChange::Appended`]) while the reader was scrolled up. Rows put in
+    /// between ([`ListChange::Inserted`]), changed or taken away are not counted. Back at the bottom, none.
     pub fn unseen(&self) -> usize {
-        if self.at_bottom() {
-            0
-        } else {
+        if self.is_scrolled_up() {
             self.shared.unseen.get()
+        } else {
+            0
         }
     }
 
-    /// Takes the view to the bottom, where it follows new rows again.
-    pub fn scroll_to_bottom(&self) {
+    /// Takes the view to the bottom, where it follows new rows again. It counts as coming back to the bottom: the hook
+    /// of [`MessageList::on_reach_last`] runs after the next frame.
+    pub fn scroll_to_end(&self) {
         self.list.scroll_to_end();
         self.shared.unseen.set(0);
-        self.shared.edge.set(Edge::Last);
+    }
+
+    /// Takes the view to the very top, the head if there is one. It counts as reaching the first row: the hook of
+    /// [`MessageList::on_reach_first`] runs after the next frame.
+    pub fn scroll_to_start(&self) {
+        self.list.scroll_to(ListOffset::default());
+    }
+
+    /// Puts the top of row `row` at the top of the view, if the list holds it.
+    pub fn scroll_to_item(&self, row: usize) -> bool {
+        if row >= self.item_count() {
+            return false;
+        }
+        self.list.scroll_to(ListOffset {
+            item_ix: row + self.head(),
+            offset_in_item: px(0.),
+        });
+        true
+    }
+
+    /// Turns a page up: the view moves up most of its height, and the rows at its top go to its bottom. Up to the top it
+    /// stops there.
+    pub fn scroll_page_up(&self) {
+        self.turn_page(-1.);
+    }
+
+    /// Turns a page down: the view moves down most of its height. At the bottom it follows new rows again.
+    pub fn scroll_page_down(&self) {
+        self.turn_page(1.);
+    }
+
+    /// Moves the view by a page in `direction` (-1 up, 1 down) from where it is drawn. The list measures rows above the
+    /// view a margin ahead, so a page up never goes past rows it does not know.
+    fn turn_page(&self, direction: f32) {
+        let height = self.list.viewport_bounds().size.height;
+        if height <= px(0.) {
+            return;
+        }
+        let top = -self.list.scroll_px_offset_for_scrollbar().y;
+        let goal = top + height * PAGE * direction;
+        self.list
+            .set_offset_from_scrollbar(point(px(0.), -goal.max(px(0.))));
+    }
+
+    /// Whether the list's first item is the head: 1 if it is, 0 if not.
+    fn head(&self) -> usize {
+        usize::from(self.shared.head.get())
     }
 
     /// Puts the head before the first row or takes it away. A head that comes while the view is at the very top shows.
@@ -186,31 +232,49 @@ impl MessageListState {
         }
     }
 
-    /// Notes which end the view is at and returns the hook for an end it has just reached.
-    fn reached(&self) -> Option<Hook> {
+    /// Notes which ends the view is at, after a frame's layout, and returns the hooks of the ends it has just reached.
+    /// Rows that all fit in the view are at the top as well as at the bottom, so a short list asks for older rows too.
+    fn reached(&self) -> Vec<Hook> {
+        let count = self.list.item_count();
         let top = self.list.logical_scroll_top().item_ix;
-        let edge = if top >= self.list.item_count() {
-            Edge::Last
-        } else if top < usize::from(self.shared.head.get()) + NEAR_FIRST {
-            Edge::First
-        } else {
-            Edge::Between
-        };
-        if edge == Edge::Last {
+        let fits = count > 0
+            && self.list.viewport_bounds().size.height > px(0.)
+            && self.list.max_offset_for_scrollbar().y <= px(0.);
+        let at_last = top >= count;
+        let at_first = fits || !at_last && top < self.head() + NEAR_FIRST;
+        if at_last {
             self.shared.unseen.set(0);
         }
-        if self.shared.edge.replace(edge) == edge {
-            return None;
+        let mut hooks = Vec::new();
+        if !self.shared.at_first.replace(at_first) && at_first {
+            hooks.extend(self.shared.reach_first.borrow().clone());
         }
-        match edge {
-            Edge::First => self.shared.reach_first.borrow().clone(),
-            Edge::Last => self.shared.reach_last.borrow().clone(),
-            Edge::Between => None,
+        if !self.shared.at_last.replace(at_last) && at_last {
+            hooks.extend(self.shared.reach_last.borrow().clone());
+        }
+        hooks
+    }
+}
+
+/// One row of a [`MessageList`]: the key it goes by and what it shows. The key stays with the row however rows come
+/// before it or go, such as the id of the message it shows; it is what the row's state, its focus and its place for
+/// assistive technology are kept under. Keys differ from one another and from `"head"`.
+pub struct MessageRow {
+    key: ElementId,
+    element: AnyElement,
+}
+
+impl MessageRow {
+    /// A row that goes by `key` and shows `element`.
+    pub fn new(key: impl Into<ElementId>, element: impl IntoElement) -> Self {
+        Self {
+            key: key.into(),
+            element: element.into_any_element(),
         }
     }
 }
 
-type RenderRow = Box<dyn FnMut(usize, &mut Window, &mut App) -> AnyElement>;
+type RenderRow = Box<dyn FnMut(usize, &mut Window, &mut App) -> MessageRow>;
 type RenderHead = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 /// What a press on the key to the bottom runs after the view has gone there.
 pub type Pressed = Box<dyn Fn(&mut Window, &mut App)>;
@@ -230,8 +294,10 @@ struct Jump {
 /// unseen, or when the app says it holds newer rows than the list ([`Self::newer`]).
 ///
 /// A head, if given, stands before the first row and scrolls with the rows, such as a mark that the conversation starts
-/// there. Assistive technology reads the list with its name and each row as an item, "k of n", the head not counted. It
-/// is told only of the rows drawn.
+/// there. Assistive technology reads the list with its name and each row as an item, "k of n": its place among the rows
+/// the state holds, the head not counted. It is told only of the rows drawn, so the keys move the view for it: the app
+/// binds them to [`MessageListState::scroll_page_up`], [`MessageListState::scroll_page_down`],
+/// [`MessageListState::scroll_to_start`] and [`MessageListState::scroll_to_end`].
 #[derive(IntoElement)]
 pub struct MessageList {
     id: ElementId,
@@ -243,14 +309,17 @@ pub struct MessageList {
     newer: bool,
     head: Option<RenderHead>,
     jump: Option<Jump>,
+    reach_first: Option<Hook>,
+    reach_last: Option<Hook>,
 }
 
 impl MessageList {
-    /// A list of the rows `state` holds, each made by `render_row` from its place, the oldest first.
+    /// A list of the rows `state` holds, each made by `render_row` from its place, the oldest first, with the key it goes
+    /// by ([`MessageRow`]).
     pub fn new(
         id: impl Into<ElementId>,
         state: &MessageListState,
-        render_row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static,
+        render_row: impl FnMut(usize, &mut Window, &mut App) -> MessageRow + 'static,
     ) -> Self {
         Self {
             id: id.into(),
@@ -262,6 +331,8 @@ impl MessageList {
             newer: false,
             head: None,
             jump: None,
+            reach_first: None,
+            reach_last: None,
         }
     }
 
@@ -319,23 +390,25 @@ impl MessageList {
     }
 
     /// Runs `hook`, after the frame, when the view comes within a few rows of the first one, such as to read older rows.
-    /// It runs again when rows have come before the first one and the view is still there.
+    /// It runs again when rows have come before the first one and the view is still there. Rows that all fit in the view
+    /// are at the top too. A list made without it in a later frame runs nothing.
     #[must_use]
-    pub fn on_reach_first(self, hook: impl Fn(&mut Window, &mut App) + 'static) -> Self {
-        *self.state.shared.reach_first.borrow_mut() = Some(Rc::new(hook));
+    pub fn on_reach_first(mut self, hook: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.reach_first = Some(Rc::new(hook));
         self
     }
 
     /// Runs `hook`, after the frame, when the view comes back to the bottom, such as to read the newest rows again.
+    /// A list made without it in a later frame runs nothing.
     #[must_use]
-    pub fn on_reach_last(self, hook: impl Fn(&mut Window, &mut App) + 'static) -> Self {
-        *self.state.shared.reach_last.borrow_mut() = Some(Rc::new(hook));
+    pub fn on_reach_last(mut self, hook: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.reach_last = Some(Rc::new(hook));
         self
     }
 }
 
 impl RenderOnce for MessageList {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let Self {
             id,
             state,
@@ -346,12 +419,13 @@ impl RenderOnce for MessageList {
             newer,
             head,
             jump,
+            reach_first,
+            reach_last,
         } = self;
+        *state.shared.reach_first.borrow_mut() = reach_first;
+        *state.shared.reach_last.borrow_mut() = reach_last;
         state.show_head(head.is_some());
-        if let Some(hook) = state.reached() {
-            window.defer(cx, move |window, cx| hook(window, cx));
-        }
-        let count = state.len();
+        let count = state.item_count();
         let half = gap / 2.;
         let rows = list(state.list.clone(), move |ix, window, cx| {
             if let Some(head) = &head
@@ -364,20 +438,33 @@ impl RenderOnce for MessageList {
                     .into_any_element();
             }
             let row = ix - usize::from(head.is_some());
+            let MessageRow { key, element } = render_row(row, window, cx);
             div()
-                .id(("row", row))
+                .id(key)
                 .role(Role::ListItem)
                 .aria_position_in_set(row + 1)
                 .aria_size_of_set(count)
                 .py(half)
-                .child(render_row(row, window, cx))
+                .child(element)
                 .into_any_element()
         })
         .size_full()
         .px(inset.0)
         .py((inset.1 - half).max(px(0.)));
+        // Where the view is, read after the list has laid out this frame's rows.
+        let watched = state.clone();
+        let ends = canvas(
+            move |_, window, cx| {
+                for hook in watched.reached() {
+                    window.defer(cx, move |window, cx| hook(window, cx));
+                }
+            },
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .size_0();
         let unseen = state.unseen();
-        let away = !state.at_bottom() && unseen > 0 || newer;
+        let away = state.is_scrolled_up() && unseen > 0 || newer;
         let selector = id.clone();
         div()
             .id(id.clone())
@@ -392,6 +479,7 @@ impl RenderOnce for MessageList {
             .min_h_0()
             .min_w_0()
             .child(rows)
+            .child(ends)
             .when_some(jump.filter(|_| away), |list, Jump { label, pressed }| {
                 let to_bottom = state.clone();
                 let key = SharedString::from(format!("{id}-jump"));
@@ -407,7 +495,7 @@ impl RenderOnce for MessageList {
                         .justify_center()
                         .child(Button::new(key, label(unseen)).small().on_click(
                             move |_, window, cx| {
-                                to_bottom.scroll_to_bottom();
+                                to_bottom.scroll_to_end();
                                 if let Some(pressed) = &pressed {
                                     pressed(window, cx);
                                 }
@@ -443,8 +531,24 @@ mod tests {
         state: MessageListState,
         keys: Rc<RefCell<Vec<u64>>>,
         made: Rc<Cell<usize>>,
+        /// How many times a row's kept state was made new.
+        kept: Rc<Cell<usize>>,
         heard: Rc<RefCell<Vec<&'static str>>>,
         head: bool,
+        /// Whether the list is made with its hooks at the ends.
+        listening: bool,
+    }
+
+    /// What a row keeps between frames under its key, as focus or a text field's state is kept.
+    #[derive(IntoElement)]
+    struct Kept(Rc<Cell<usize>>);
+
+    impl RenderOnce for Kept {
+        fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+            let made = self.0;
+            window.use_keyed_state("kept", cx, move |_, _| made.set(made.get() + 1));
+            div()
+        }
     }
 
     impl Probe {
@@ -454,8 +558,10 @@ mod tests {
                 state: MessageListState::new(keys.len()),
                 keys: Rc::new(RefCell::new(keys)),
                 made: Rc::new(Cell::new(0)),
+                kept: Rc::new(Cell::new(0)),
                 heard: Rc::new(RefCell::new(Vec::new())),
                 head: false,
+                listening: true,
             }
         }
 
@@ -477,6 +583,11 @@ mod tests {
             self.keys.borrow_mut().extend(keys);
             self.state.apply(ListChange::Appended(added));
         }
+
+        fn drop_first(&mut self, count: usize) {
+            self.keys.borrow_mut().drain(..count);
+            self.state.apply(ListChange::Removed { at: 0, count });
+        }
     }
 
     impl Render for Probe {
@@ -484,7 +595,9 @@ mod tests {
             let hair = cx.global::<Theme>().tone(Tone::Hair);
             let keys = Rc::clone(&self.keys);
             let made = Rc::clone(&self.made);
+            let kept = Rc::clone(&self.kept);
             let (first, last) = (Rc::clone(&self.heard), Rc::clone(&self.heard));
+            let listening = self.listening;
             let head = self.head.then_some(|_: &mut Window, _: &mut App| {
                 div()
                     .id("start")
@@ -498,15 +611,18 @@ mod tests {
                 MessageList::new("messages", &self.state, move |ix, _, _| {
                     made.set(made.get() + 1);
                     let key = keys.borrow()[ix];
-                    div()
-                        .id(("line", key))
-                        .debug_selector(move || format!("line-{key}"))
-                        .role(Role::Label)
-                        .aria_label(format!("Line {key}"))
-                        .h(px(ROW))
-                        .border_b_1()
-                        .border_color(hair)
-                        .into_any_element()
+                    MessageRow::new(
+                        ("row", key),
+                        div()
+                            .id(("line", key))
+                            .debug_selector(move || format!("line-{key}"))
+                            .role(Role::Label)
+                            .aria_label(format!("Line {key}"))
+                            .h(px(ROW))
+                            .border_b_1()
+                            .border_color(hair)
+                            .child(Kept(Rc::clone(&kept))),
+                    )
                 })
                 .name("Lines")
                 .head(head)
@@ -520,8 +636,10 @@ mod tests {
                     },
                     None,
                 )
-                .on_reach_first(move |_, _| first.borrow_mut().push("first"))
-                .on_reach_last(move |_, _| last.borrow_mut().push("last")),
+                .when(listening, |list| {
+                    list.on_reach_first(move |_, _| first.borrow_mut().push("first"))
+                        .on_reach_last(move |_, _| last.borrow_mut().push("last"))
+                }),
             )
         }
     }
@@ -586,6 +704,14 @@ mod tests {
         window.update(|_, cx| f(probe.read(cx)))
     }
 
+    fn scrolled_up(probe: &Entity<Probe>, window: &mut VisualTestContext) -> bool {
+        read(probe, window, |probe| probe.state.is_scrolled_up())
+    }
+
+    fn rows(probe: &Entity<Probe>, window: &mut VisualTestContext) -> usize {
+        read(probe, window, |probe| probe.state.item_count())
+    }
+
     fn made_in_a_frame(probe: &Entity<Probe>, window: &mut VisualTestContext) -> usize {
         let made = read(probe, window, |probe| probe.made.clone());
         let before = made.get();
@@ -615,7 +741,7 @@ mod tests {
     #[gpui::test]
     fn it_follows_new_rows_at_the_bottom_and_stays_put_above_it(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, || Probe::new(0..1_000));
-        assert!(read(&probe, &mut window, |probe| probe.state.at_bottom()));
+        assert!(!scrolled_up(&probe, &mut window));
         probe.update(&mut window, |probe, _| probe.append([1_000]));
         draw(&mut window);
         assert_eq!(top_of(&mut window, line(1_000)), Some(px(HEIGHT - ROW)));
@@ -646,7 +772,7 @@ mod tests {
         probe.update(&mut window, |probe, _| probe.prepend(950..1_000));
         draw(&mut window);
         assert_eq!(top_of(&mut window, line(1_985)), Some(where_read));
-        assert_eq!(read(&probe, &mut window, |probe| probe.state.len()), 1_050);
+        assert_eq!(rows(&probe, &mut window), 1_050);
 
         // At the bottom, older rows leave the bottom in view.
         wheel(&mut window, -10_000.);
@@ -667,14 +793,102 @@ mod tests {
         wheel(&mut window, -10_000.);
         assert_eq!(*heard.borrow(), ["first", "last"]);
 
-        // The scrollbar and the key to the bottom move the view as the wheel does.
-        probe.update(&mut window, |probe, _| {
-            probe.state.list.scroll_to(ListOffset::default());
-        });
+        // The state's own moves, as the keys make them, reach the ends as the wheel does.
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_start());
         draw(&mut window);
-        probe.update(&mut window, |probe, _| probe.state.scroll_to_bottom());
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_end());
         draw(&mut window);
-        assert_eq!(*heard.borrow(), ["first", "last", "first"]);
+        assert_eq!(*heard.borrow(), ["first", "last", "first", "last"]);
+    }
+
+    #[gpui::test]
+    fn a_row_keeps_what_it_holds_when_rows_come_before_it_or_go(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, || Probe::new(1_000..2_000));
+        wheel(&mut window, 300.);
+        draw(&mut window);
+        let kept = read(&probe, &mut window, |probe| Rc::clone(&probe.kept));
+        let where_read = top_of(&mut window, line(1_985)).expect("a row being read");
+
+        // Fifty older rows come before the first, and then the fifty oldest go: the rows in view are the same rows.
+        let before = kept.get();
+        probe.update(&mut window, |probe, _| probe.prepend(950..1_000));
+        draw(&mut window);
+        probe.update(&mut window, |probe, _| probe.drop_first(50));
+        draw(&mut window);
+        assert_eq!(
+            kept.get() - before,
+            0,
+            "rows in view made their state again"
+        );
+        assert_eq!(top_of(&mut window, line(1_985)), Some(where_read));
+    }
+
+    #[gpui::test]
+    fn pages_turn_a_view_at_a_time_and_the_ends_are_a_key_away(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, || Probe::new(0..1_000));
+        let heard = read(&probe, &mut window, |probe| Rc::clone(&probe.heard));
+        let page = (HEIGHT * PAGE / ROW) as u64;
+        // At the bottom the view starts at row 990. Each page up moves nine rows, the tenth stays in sight.
+        for turned in 1..=3 {
+            probe.update(&mut window, |probe, _| probe.state.scroll_page_up());
+            draw(&mut window);
+            assert_eq!(top_of(&mut window, line(990 - turned * page)), Some(px(0.)));
+        }
+        assert!(scrolled_up(&probe, &mut window));
+        for _ in 0..3 {
+            probe.update(&mut window, |probe, _| probe.state.scroll_page_down());
+            draw(&mut window);
+        }
+        assert!(!scrolled_up(&probe, &mut window));
+        assert_eq!(top_of(&mut window, line(999)), Some(px(HEIGHT - ROW)));
+
+        // The start and the end are one key away, and each is heard as reaching it.
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_start());
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(0)), Some(px(0.)));
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_end());
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(999)), Some(px(HEIGHT - ROW)));
+        // Paging back down to the bottom reached it too.
+        assert_eq!(*heard.borrow(), ["last", "first", "last"]);
+
+        assert!(read(&probe, &mut window, |probe| probe
+            .state
+            .scroll_to_item(500)));
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(500)), Some(px(0.)));
+        assert!(!read(&probe, &mut window, |probe| probe
+            .state
+            .scroll_to_item(1_000)));
+    }
+
+    #[gpui::test]
+    fn rows_that_all_fit_are_at_the_top_and_ask_for_older_ones(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, || Probe::new(100..103));
+        draw(&mut window);
+        let heard = read(&probe, &mut window, |probe| Rc::clone(&probe.heard));
+        assert_eq!(*heard.borrow(), ["first"]);
+        assert!(!scrolled_up(&probe, &mut window));
+
+        // Older rows come and still fit: it asks again. Once they fill the view and it is at the bottom, it waits.
+        probe.update(&mut window, |probe, _| probe.prepend([98, 99]));
+        draw(&mut window);
+        assert_eq!(*heard.borrow(), ["first", "first"]);
+        probe.update(&mut window, |probe, _| probe.prepend(40..98));
+        draw(&mut window);
+        draw(&mut window);
+        assert_eq!(*heard.borrow(), ["first", "first"]);
+    }
+
+    #[gpui::test]
+    fn a_hook_left_out_of_a_later_frame_runs_no_more(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, || Probe::new(0..30));
+        let heard = read(&probe, &mut window, |probe| Rc::clone(&probe.heard));
+        probe.update(&mut window, |probe, _| probe.listening = false);
+        draw(&mut window);
+        to_top(&mut window);
+        wheel(&mut window, -10_000.);
+        assert!(heard.borrow().is_empty(), "{:?}", heard.borrow());
     }
 
     #[gpui::test]
@@ -715,7 +929,7 @@ mod tests {
         draw(&mut window);
         assert_eq!(top_of(&mut window, "start".to_owned()), Some(px(0.)));
         assert_eq!(top_of(&mut window, line(1_000)), Some(px(ROW)));
-        assert_eq!(read(&probe, &mut window, |probe| probe.state.len()), 30);
+        assert_eq!(rows(&probe, &mut window), 30);
 
         // Older rows go after the head, which stays first.
         probe.update(&mut window, |probe, _| probe.prepend([999]));
@@ -727,7 +941,7 @@ mod tests {
         probe.update(&mut window, |probe, _| probe.head = false);
         to_top(&mut window);
         assert_eq!(top_of(&mut window, "start".to_owned()), None);
-        assert_eq!(read(&probe, &mut window, |probe| probe.state.len()), 31);
+        assert_eq!(rows(&probe, &mut window), 31);
     }
 
     #[gpui::test]
