@@ -29,7 +29,8 @@ says so here with how to move.
   state. `scroll_to_end`, `scroll_to_item`, `is_scrolled_up` and `item_count` take the names of GPUI Kit's
   `MessageScroller`: they go to the bottom, put a row at the top, and tell where the view is and how many rows there
   are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of the view and at
-  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and the start is the top.
+  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and pages turned before the
+  next frame go no farther together; the start is the top.
   Neither a move nor `apply` asks for a frame: the app calls `cx.notify()` after one, as after a change of its own. A
   `head` stands before the first row, such as a mark that the conversation starts there; a head that comes while the
   view is at the very top shows. Assistive technology reads a list with its name and each row as an item, "k of n" among

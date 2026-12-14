@@ -23,8 +23,8 @@ use crate::ui::button::Button;
 /// made and laid out, not painted. Its size is kept, so a later frame lays out only the rows in view and the margin's
 /// rows it has not measured, until the list's width changes: GPUI then drops every size it kept, and the frame lays out
 /// the whole margin again. So each frame of a window resize, or of a sidebar opening, measures the margin anew: in a
-/// 400px view of a long list it makes 60 rows at the bottom and 110 in the middle, where a 1,000px margin made 35 and
-/// 60, and a frame with no change makes 10.
+/// 400px view of a long list of rows 40px tall it makes 60 rows at the bottom and 110 in the middle, where a 1,000px
+/// margin made 35 and 60, and a frame with no change makes 10. Shorter rows make more.
 ///
 /// A page is no longer than the margin (`turn_page`), so a view up to 2,222px tall turns 0.9 of itself, and a taller
 /// one 2,000px.
@@ -83,6 +83,8 @@ struct Shared {
     /// The room the list leaves above and below its rows together, which scrolls with them: the bottom is that much
     /// lower than the rows' end.
     pad: Cell<Pixels>,
+    /// How far the pages turned since the last layout have moved the view, down positive.
+    turned: Cell<Pixels>,
 }
 
 /// What a [`MessageList`] keeps between frames: its rows' sizes, where it is scrolled to, and how many rows came at the
@@ -107,6 +109,7 @@ impl MessageListState {
                 at_last: Cell::new(true),
                 head: Cell::new(false),
                 pad: Cell::new(px(0.)),
+                turned: Cell::new(px(0.)),
             }),
         }
     }
@@ -200,14 +203,14 @@ impl MessageListState {
     }
 
     /// Turns a page up: the view moves up 0.9 of its height, and the rows at its top go to its bottom. A page is at most
-    /// 2,000px, the margin the list measures above the view, so a view taller than 2,222px moves 2,000px. Near the top
-    /// it stops there.
+    /// 2,000px, the margin the list measures above the view, so a view taller than 2,222px moves 2,000px, and the pages
+    /// turned before the next frame go no farther than that together. Near the top it stops there.
     pub fn scroll_page_up(&self) {
         self.turn_page(-1.);
     }
 
-    /// Turns a page down: the view moves down as far as a page up moves it up, so one up and one down come back. At the
-    /// bottom it follows new rows again.
+    /// Turns a page down: the view moves down as far as a page up moves it up, so away from the top one up and one down
+    /// come back. At the bottom it follows new rows again.
     pub fn scroll_page_down(&self) {
         self.turn_page(1.);
     }
@@ -216,7 +219,8 @@ impl MessageListState {
     ///
     /// GPUI counts a row it has not measured as 0px, so a goal above the rows measured around the view would land among
     /// rows measured earlier, far up the list: after the top and then the bottom were in view, the rows between count as
-    /// nothing. Each frame measures the margin above the view, so a page no longer than the margin stays in it.
+    /// nothing. Each layout measures the margin above and below the view, so the pages turned until the next one stay in
+    /// it: a page goes no farther than what is left of the margin on its side.
     fn turn_page(&self, direction: f32) {
         let height = self.list.viewport_bounds().size.height;
         if height <= px(0.) {
@@ -229,15 +233,20 @@ impl MessageListState {
         } else {
             -self.list.scroll_px_offset_for_scrollbar().y
         };
-        let goal = top + (height * PAGE).min(px(OVERDRAW)) * direction;
-        // A goal a fraction of a pixel short of the bottom, from rows or room that are not whole pixels, is the bottom:
-        // GPUI would hold the view there, above it, and not follow new rows.
-        if direction > 0. && goal >= bottom - px(0.5) {
+        let turned = self.shared.turned.get();
+        let step = (height * PAGE)
+            .min(px(OVERDRAW) - turned * direction)
+            .max(px(0.));
+        let goal = (top + step * direction).max(px(0.));
+        // A goal less than a pixel short of the bottom is the bottom, as GPUI's own checks for the end take it: a
+        // trackpad leaves the view at any fraction of a pixel, and GPUI would hold it there, above the bottom, and not
+        // follow new rows.
+        if direction > 0. && goal >= bottom - px(1.) {
             self.scroll_to_end();
         } else {
-            self.list
-                .set_offset_from_scrollbar(point(px(0.), -goal.max(px(0.))));
+            self.list.set_offset_from_scrollbar(point(px(0.), -goal));
         }
+        self.shared.turned.set(turned + goal.min(bottom) - top);
     }
 
     /// Whether the view is at the bottom, where the list follows new rows.
@@ -268,8 +277,10 @@ impl MessageListState {
 
     /// Notes which ends the view is at, after a frame's layout, and says which of them, the first and the last, it has
     /// just reached. Rows that all fit in the view are at the top as well as at the bottom, so a short list asks for
-    /// older rows too.
+    /// older rows too. The layout measured a margin around the view, so the pages turned until the next one start from
+    /// none.
     fn reached(&self) -> (bool, bool) {
+        self.shared.turned.set(px(0.));
         let count = self.list.item_count();
         let top = self.list.logical_scroll_top().item_ix;
         let fits = count > 0
@@ -1041,14 +1052,53 @@ mod tests {
         page(&probe, &mut window, false);
         assert!(!scrolled_up(&probe, &mut window));
         assert_eq!(top_of(&mut window, line(999)), Some(px(tall - ROW)));
+
+        // Above the bottom too: one page up and one down come back to the row they started from.
+        assert!(read(&probe, &mut window, |probe| probe
+            .state
+            .scroll_to_item(500)));
+        draw(&mut window);
+        page(&probe, &mut window, true);
+        assert_eq!(top_of(&mut window, line(500 - rows_a_page)), Some(px(0.)));
+        page(&probe, &mut window, false);
+        assert_eq!(top_of(&mut window, line(500)), Some(px(0.)));
+    }
+
+    #[gpui::test]
+    fn pages_turned_before_a_frame_stay_in_the_rows_measured_above_it(cx: &mut TestAppContext) {
+        let tall = 1_200.;
+        let (probe, mut window) = open_at(cx, tall, || Probe::new(0..1_000));
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_start());
+        draw(&mut window);
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_end());
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(970)), Some(px(0.)));
+
+        // A key repeats faster than frames come: two pages of 27 rows before one frame would leave the 50 rows measured
+        // above the view. The second turns what is left of them, 23 rows.
+        probe.update(&mut window, |probe, _| {
+            probe.state.scroll_page_up();
+            probe.state.scroll_page_up();
+        });
+        draw(&mut window);
+        let measured = (OVERDRAW / ROW) as u64;
+        assert_eq!(top_of(&mut window, line(970 - measured)), Some(px(0.)));
+
+        // The next frame measured the margin above the new place: a page turns 27 rows again.
+        page(&probe, &mut window, true);
+        let rows_a_page = (tall * PAGE / ROW) as u64;
+        assert_eq!(
+            top_of(&mut window, line(970 - measured - rows_a_page)),
+            Some(px(0.))
+        );
     }
 
     #[gpui::test]
     fn a_page_down_a_fraction_short_of_the_bottom_reaches_it(cx: &mut TestAppContext) {
-        // A trackpad leaves the view at any fraction of a pixel: here 360.25px above the bottom. A page is 360px, so
-        // one down ends a quarter of a pixel short of it.
+        // A trackpad leaves the view at any fraction of a pixel: here 360.75px above the bottom. A page is 360px, so
+        // one down ends three quarters of a pixel short of it.
         let (probe, mut window) = open(cx, || Probe::new(0..1_000));
-        wheel(&mut window, 360.25);
+        wheel(&mut window, 360.75);
         assert!(scrolled_up(&probe, &mut window));
 
         // That is the bottom: the view goes there and follows a new row.
