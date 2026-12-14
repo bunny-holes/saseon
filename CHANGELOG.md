@@ -37,45 +37,50 @@ says so here with how to move.
 - `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
 - A tooltip can stand left of its host: `Placement::Left` (#57).
 
-- `message_scroller::MessageScroller` and its `MessageScrollerState` entity (#54, #61): a long list that starts at
-  the bottom, as a conversation does, on GPUI's `list`, built as GPUI Kit's `MessageScroller` and drawn in saseon's
-  design. It makes, lays out and draws only the rows in view. Around them it lays out, but does not paint, a 2,000px
-  margin of rows, and keeps their sizes, so a later frame lays out only the rows in view and those it has not measured:
-  a frame makes as many rows for 100,000 as for 100. A change of the list's width, as in each frame of a window resize,
-  drops every size kept, and that frame lays out the whole margin again. The app makes the state with
+- `message_scroller::MessageScroller` and its `MessageScrollerState` entity (#54, #61): a long list that starts at the
+  bottom, as a conversation does, on GPUI's `list`, built as GPUI Kit's `MessageScroller` and drawn in saseon's design.
+  It makes, lays out and draws only the rows in view. Around them it lays out, but does not paint, a 2,000px margin of
+  rows, and keeps their sizes, so a later frame lays out only the rows in view and those it has not measured: a frame
+  makes as many rows for 100,000 as for 100. A change of the list's width, as in each frame of a window resize, drops
+  every size kept, and that frame lays out the whole margin again. The app makes the state with
   `cx.new(|cx| MessageScrollerState::new(count, cx))` and tells it each change with Kit's methods: `append`, `prepend`,
   `splice`, `remeasure_items` and `reset`, which notify the state as Kit's do; only the rows named, and the rows next to
-  them whose room changes, are measured again. How it keeps the list, following its tail and holding the rows in view
-  in place when rows come before them, is Kit's `MessageScrollerState`, in `saseon-kit`. Each row comes as a
-  `MessageRow` with a key the app gives it, such as its message's id, so what the row keeps (its state, its focus, its
-  place for assistive technology) stays with it when rows come before it or go. It follows new rows while at the
-  bottom and stays put above it (`is_following_tail`, `is_scrolled_up`), where a key to the bottom counts the rows that
-  came after the last one while the reader was scrolled up (`unseen`; rows put in between are not counted) or shows
-  when the app holds newer rows (`newer`): Kit's `jump_button`, in saseon's words and look, `with_jump_button_label`
-  making its words from that count, and `on_jump_to_latest` running after a press. Rows put before the first one leave
-  the rows in view where they were.
-  `on_reach_first` runs after a frame that brings the view within five rows of the first one, or shows every row, and
-  again when rows came before it and the view is still there, so a short page asks for the next and an empty one does
-  not; `on_reach_last` runs when the view comes back to the bottom. Both read where the view is from the list after
-  each frame's layout, so the wheel and the state's own moves reach the ends alike. `on_visible_range_change` runs after
-  a frame that shows other rows than the frame before, with the first and, past it, the last row any part of which is
-  in view, and `visible_range` gives them at any time: only the rows drawn are looked at, so it costs the same for
-  100,000 rows as for 100, and a frame that shows the same rows runs nothing; after a `reset` the next frame tells them
-  even at the same places, as they are other rows. A hook goes with the frame it was given
-  in: a list made without one runs none, and the state keeps none, so a hook may hold the view that holds the state.
-  `scroll_to_end`, `scroll_to_item` and `item_count` are Kit's: they go to the bottom, put a row at the top, and tell
-  how many rows there are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of
-  the view and at most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and the
-  pages and the wheel turned until the list's next layout go no farther together; the start is the top. A `head`
-  stands before the first row, such as a mark that the conversation starts there; a head that comes while the view is
-  at the very top shows. `inset` and `gap` give the room around the rows and between them; the first row and the last
-  carry the inset, as Kit's list padding rides on them, so it counts in how far the list scrolls. A scrollbar from the
-  behaviour layer stands at the right edge (`scrollbar`, Kit's): saseon's thumb, `muted` and square, `ink` under the
-  pointer or held, over the rows while the list scrolls and for two seconds after, and for two seconds when a long list
-  first shows at its bottom. Assistive technology reads a list with its `accessibility_label` and each row as an item,
-  "k of n" among the rows the state holds, the head not counted, and is told only of the rows drawn; the keys bound to
-  the state's moves bring others into view. A `LiveRegion` tells it of the rows that come while the reader is scrolled
-  up, in the words of the key. The gallery's Library shows ten thousand lines in MESSAGE LIST.
+  them whose room changes, are measured again. How it keeps the list, following its tail and holding the rows in view in
+  place when rows come before them, is Kit's `MessageScrollerState`, in `saseon-kit`. Each row comes as a `MessageRow`
+  with a key the app gives it, such as its message's id, so what the row keeps (its state, its focus, its place for
+  assistive technology) stays with it when rows come before it or go. It follows new rows while at the bottom and stays
+  put above it (`is_following_tail`, `is_scrolled_up`), where a key to the bottom counts the rows that came after the
+  last one while the reader was scrolled up and are still there (`unseen`; rows put in between are not counted, and rows
+  taken from those are counted no more) or shows when the app holds newer rows (`newer`): Kit's `jump_button`, in
+  saseon's words and look, `with_jump_button_label` making its words from that count, and `on_jump_to_latest` running
+  after a press. Rows put before the first one leave the rows in view where they were. `on_reach_first` runs after a
+  frame that brings the view within five rows of the first one, or shows every row, and again when rows came before it
+  and the view is still there, so a short page asks for the next and an empty one does not; `on_reach_last` runs when
+  the view comes back to the bottom. Both read where the view is from the list after each frame's layout, so the wheel,
+  the scrollbar and the state's own moves reach the ends alike. A scroll notifies the state only when it changes whether
+  the list is scrolled up or follows its tail: the wheel's at once, the scrollbar's or a row's asking to be shown after
+  the next layout. `on_visible_range_change` runs after a frame that shows other rows than the frame before, with the
+  first and, past it, the last row any part of which is in view, and `visible_range` gives them at any time: only the
+  rows drawn are looked at, so it costs the same for 100,000 rows as for 100, and a frame that shows the same rows runs
+  nothing; after a `reset`, or a `splice` among the rows in view or before them, the next frame tells them even at the
+  same places, as other rows stand there, and `visible_range` is `None` until it does. A row counts as shown as the list
+  paints it, so a row that asks to be scrolled into view, which lays the rows out again, is told where the frame left
+  it, and a row cut off by what holds the list is not shown. A hook goes with the frame it was given in: a list made
+  without one runs none, and the state keeps none, so a hook may hold the view that holds the state. `scroll_to_end`,
+  `scroll_to_item` and `item_count` are Kit's: they go to the bottom, put a row at the top, and tell how many rows there
+  are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of the view and at
+  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way; until the list's next
+  layout, a page goes no farther than what the pages and the wheel turned since left of that margin, and the wheel stops
+  at its edge. The start is the top. A `head` stands before the first row, such as a mark that the conversation starts
+  there; a head that comes while the view is at the very top shows. `inset` and `gap` give the room around the rows and
+  between them; the first row and the last carry the inset, as Kit's list padding rides on them, so it counts in how far
+  the list scrolls. A scrollbar from the behaviour layer stands at the right edge (`scrollbar`, Kit's): saseon's thumb,
+  `muted` and square, `ink` under the pointer or held, over the rows while the list scrolls and for two seconds after,
+  and for two seconds when a long list first shows at its bottom. Assistive technology reads a list with its
+  `accessibility_label` and each row as an item, "k of n" among the rows the state holds, the head not counted, and is
+  told only of the rows drawn; the keys bound to the state's moves bring others into view. A `LiveRegion` tells it of
+  the rows that come while the reader is scrolled up, in the words of the key. The gallery's Library shows ten thousand
+  lines in MESSAGE LIST.
 - `live_region::LiveRegion`, GPUI Kit's (#61): text assistive technology announces whenever it changes, politely or
   (`assertive`) at once, without moving the focus. It lives in `saseon-kit`.
 - The behaviour layer under the parts draws in saseon's theme, light and dark (#56). After `saseon::init`, each theme
@@ -238,11 +243,12 @@ says so here with how to move.
   | `.jump(label, Some(pressed))` | `.with_jump_button_label(label).on_jump_to_latest(pressed)` |
   | `.jump(label, None)` | `.with_jump_button_label(label)` |
   | no `.jump(…)` | `.jump_button(false)`: the key now comes unless told, as in Kit |
-  | a size-0 `canvas` on each row that notes the rows painted | `.on_visible_range_change(\|rows, window, cx\| …)`, or `state.read(cx).visible_range()` |
+  | a size-0 `canvas` on each row that notes the rows painted | `.on_visible_range_change(\|rows, window, cx\| …)`, or `state.read(cx).visible_range()`, `None` until a frame shows the rows |
 
   `splice` and `remeasure_items` take rows as the state counts them, the head not counted, and return `false`, changing
-  nothing, for a range outside the list, as Kit's do, where `apply` cut a range that ran past the last row there. The inset now rides on the first row and the last, so the room
-  above and below the rows is as it was, and the scrollbar and the list's bottom count it.
+  nothing, for a range outside the list, as Kit's do, where `apply` cut a range that ran past the last row there. The
+  inset now rides on the first row and the last, so the room above and below the rows is as it was, and the scrollbar
+  and the list's bottom count it.
 - **Breaking for every app: saseon takes GPUI Kit's structure, names and builders (#57).** Each part is a module of
   its own at the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits, and what else
   Kit's root holds, stand at the root. A part is built as Kit builds it where that changes nothing drawn. Nothing saseon
@@ -370,14 +376,18 @@ says so here with how to move.
 
 ### Fixed
 
-- A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`, `reset`) turns from the place
-  jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows counted as
-  nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed row 53. The
-  page now waits for the list's next layout, which measures the margin at the place jumped to, and the list asks for
-  one more frame. While the list is not laid out (hidden, or its view's last frame used again) the page waits with it.
-- The wheel turned before a page in one frame counts in how far the page may go (#66). A page went 0.9 of the view
-  from wherever the wheel had left it, past the margin the last layout measured; it now goes no farther than what is
-  left of that margin. Two wheel turns in one frame can still pass it, as in GPUI's own list.
+- A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`, `reset`) turns from the
+  place jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows
+  counted as nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed
+  row 53. The page now waits for the list's next layout, which measures the margin at the place jumped to, and the list
+  asks for one more frame. While the list is not laid out (hidden, or its view's last frame used again) the page waits
+  with it.
+- The wheel counts in how far a page may go, and stops at the margin the last layout measured (#66). A page went 0.9 of
+  the view from wherever the wheel had left it, and two turns of 1,500px in one frame took a 1,200px view from row 970
+  to row 55: GPUI's list turns the wheel from where its last frame drew the view, and past the margin counts the rows it
+  has not measured as nothing. Until the list's next layout, a page now goes no farther than what the pages and the
+  wheel turned since left of that margin, and the wheel stops at its edge; the next layout measures the margin anew
+  there.
 - Calling `saseon::init` a second time changes nothing (#57). It started the table of the windows `open_window` opened
   again, empty, so `window::view` lost every window open until then.
 - A window `open_window` opened leaves that table when it closes even in an app that never called `init` (#57). In a

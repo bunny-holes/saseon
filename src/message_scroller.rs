@@ -10,6 +10,15 @@
 //! bottom, and which rows it shows, are read from the list after each frame's layout, so the wheel, the scrollbar, the
 //! keys and the state's own moves reach the ends the same way. Each row goes by a key the app gives it, so what the row
 //! keeps (focus, its place for assistive technology) stays with it when rows come before it or go.
+//!
+//! Where it is not Kit's: the row renderer gives a [`MessageRow`], the row's key with what it shows, where Kit's gives
+//! the element alone, which GPUI's list keeps under its place; the key to the bottom comes when rows came unseen or the
+//! app holds newer ones ([`MessageScroller::newer`]), not whenever the list is scrolled up, and its words are made from
+//! the number of rows that came ([`MessageScroller::with_jump_button_label`]); the list is a `List` to assistive
+//! technology, not a `Log`; it tells the rows in view ([`MessageScroller::on_visible_range_change`]); pages and the ends
+//! are keys away ([`MessageScrollerState::scroll_page_up`], [`MessageScrollerState::scroll_to_start`]), and a head can
+//! stand before the rows ([`MessageScroller::head`]). It has none of Kit's rows of one height, bounce at the ends, fade
+//! at the bottom or moving key, which are Kit's design.
 
 use std::cell::{Cell, RefCell};
 use std::ops::Range;
@@ -37,7 +46,9 @@ use crate::theme::{ActiveTheme as _, Tone};
 /// margin made 35 and 60, and a frame with no change makes 10. Shorter rows make more.
 ///
 /// A page is no longer than the margin (`turn_page`), so a view up to 2,222px tall turns 0.9 of itself, and a taller
-/// one 2,000px. The pages turned and the wheel turned until the list's next layout go no farther than it together.
+/// one 2,000px. Until the list's next layout, a page goes no farther than what the pages and the wheel turned since
+/// left of the margin on its side, and the wheel turned past the margin stops at its edge (`hold_to_margin`): GPUI's
+/// list counts the rows beyond it, which it has not measured, as nothing, and would land far along the list.
 const OVERDRAW: f32 = 2_000.;
 /// How much of the view a page turn moves: the rest stays in sight, so the reader sees where they were.
 const PAGE: f32 = 0.9;
@@ -68,9 +79,10 @@ struct Reached {
 /// `cx.new(|cx| MessageScrollerState::new(count, cx))`, keeps it, and tells it every change.
 ///
 /// Each change and each move notifies the state, as GPUI Kit's does, so a view that drew the list draws again. A scroll
-/// by the wheel or the scrollbar notifies it only when it changes whether the list is scrolled up or follows its tail
-/// ([`Self::is_scrolled_up`], [`Self::is_following_tail`]): the list draws its view again on every scroll itself. The
-/// state keeps none of the list's hooks, so a hook may hold the view that holds the state.
+/// by the wheel, the scrollbar or a row asking to be shown notifies it only when it changes whether the list is
+/// scrolled up or follows its tail ([`Self::is_scrolled_up`], [`Self::is_following_tail`]): the wheel's at once, the
+/// others' after the list's next layout. The list draws its view again on every scroll itself. The state keeps none of
+/// the list's hooks, so a hook may hold the view that holds the state.
 pub struct MessageScrollerState {
     list: MessageScrollerList,
     /// Rows that came at the end while the view was away from it.
@@ -88,8 +100,9 @@ pub struct MessageScrollerState {
     jumped: Cell<bool>,
     /// The pages turned while the view had jumped, down positive, which the next layout turns.
     queued: Cell<i32>,
-    /// The rows the last frame showed.
-    visible: RefCell<Range<usize>>,
+    /// The rows the last frame showed and told; none before the first frame, and from a change that reaches them until
+    /// the next frame tells them again.
+    visible: RefCell<Option<Range<usize>>>,
 }
 
 impl MessageScrollerState {
@@ -100,17 +113,21 @@ impl MessageScrollerState {
             let Some(state) = entity.upgrade() else {
                 return;
             };
-            if state.read(cx).list.scrolled_changed() {
+            let changed = {
+                let state = state.read(cx);
+                state.hold_to_margin();
+                state.list.scrolled_changed()
+            };
+            if changed {
                 state.update(cx, |_, cx| cx.notify());
             }
         };
+        let list =
+            MessageScrollerList::new(item_count, ListAlignment::Bottom, px(OVERDRAW), on_scroll);
+        // What it starts as is not a change.
+        list.scrolled_changed();
         Self {
-            list: MessageScrollerList::new(
-                item_count,
-                ListAlignment::Bottom,
-                px(OVERDRAW),
-                on_scroll,
-            ),
+            list,
             unseen: Cell::new(0),
             at_first: Cell::new(false),
             at_last: Cell::new(true),
@@ -118,7 +135,7 @@ impl MessageScrollerState {
             laid: Cell::new(px(0.)),
             jumped: Cell::new(false),
             queued: Cell::new(0),
-            visible: RefCell::new(0..0),
+            visible: RefCell::new(None),
         }
     }
 
@@ -139,7 +156,8 @@ impl MessageScrollerState {
     }
 
     /// How many rows came after the last one ([`Self::append`], or a [`Self::splice`] at the end) while the reader was
-    /// scrolled up. Rows put in between, changed or taken away are not counted. Back at the bottom, none.
+    /// scrolled up, and are still there: a change that takes some of them away counts them no more. Rows put in
+    /// between, before the ones that came, or changed are not counted. Back at the bottom, none.
     pub fn unseen(&self) -> usize {
         if self.is_scrolled_up() {
             self.unseen.get()
@@ -149,40 +167,43 @@ impl MessageScrollerState {
     }
 
     /// The rows the last frame showed, any part of them: the first and, past it, the last, counted as the state counts
-    /// them, the head not among them. Empty before the first frame and while there are no rows. A row the list keeps
-    /// drawn out of view because it holds the focus is not among them.
-    pub fn visible_range(&self) -> Range<usize> {
+    /// them, the head not among them; empty while there are no rows. A row the list keeps drawn out of view because it
+    /// holds the focus is not among them. `None` before the first frame, and after a change that reaches them
+    /// ([`Self::reset`], [`Self::splice`]) until the next frame: their places are not known until it lays them out.
+    pub fn visible_range(&self) -> Option<Range<usize>> {
         self.visible.borrow().clone()
     }
 
     /// Puts `item_count` rows in place of every row, and takes the view to the bottom, where it follows new rows. The
     /// rows that came unseen are forgotten, and so are the rows in view: they are other rows now, so the next frame
-    /// tells them ([`MessageScroller::on_visible_range_change`]) even at the same places. It counts as a jump
-    /// ([`Self::scroll_page_up`]).
+    /// tells them ([`MessageScroller::on_visible_range_change`]) even at the same places, or that none show. It counts
+    /// as a jump ([`Self::scroll_page_up`]).
     pub fn reset(&mut self, item_count: usize, cx: &mut Context<Self>) {
         self.list.reset(item_count + self.head());
         self.jumped.set(true);
-        self.visible.replace(0..0);
+        self.visible.replace(None);
         self.unseen.set(0);
         self.at_first.set(false);
         self.at_last.set(true);
-        cx.notify();
+        self.notify(cx);
     }
 
     /// Puts `count` rows in place of the rows in `old_range`, counted from the first row, and returns `true`; unless the
     /// range is outside the list: then it changes nothing and returns `false`. Only the rows it names, and the rows next
     /// to them whose room changes, are measured again. The rows in view stay where they are.
     ///
-    /// Rows that come after the last one while the reader is scrolled up are counted as [`Self::unseen`]. Rows that come
-    /// before the first one let [`MessageScroller::on_reach_first`] run again if the view is still near the top, so a
-    /// short page of older rows asks for the next, and an empty one does not.
+    /// Rows that come after the last one while the reader is scrolled up are counted as [`Self::unseen`], and rows taken
+    /// from those are counted no more. Rows that come before the first one let [`MessageScroller::on_reach_first`] run
+    /// again if the view is still near the top, so a short page of older rows asks for the next, and an empty one does
+    /// not. A change among the rows in view or before them moves them or puts others in their places, so the next frame
+    /// tells the rows in view ([`MessageScroller::on_visible_range_change`]) even at the same places.
     pub fn splice(
         &mut self,
         old_range: Range<usize>,
         count: usize,
         cx: &mut Context<Self>,
     ) -> bool {
-        let at_end = old_range.start == self.item_count();
+        let rows = self.item_count();
         let before_first = old_range.start == 0 && count > old_range.len();
         let scrolled_up = self.is_scrolled_up();
         let head = self.head();
@@ -192,13 +213,36 @@ impl MessageScrollerState {
         {
             return false;
         }
-        if at_end && scrolled_up {
-            self.unseen.set(self.unseen.get() + count);
-        }
+        // The rows that came unseen are the last ones. Those the change takes away go from the count, and the rows it
+        // puts among them or after them, while the reader is above, join it.
+        let unseen = if scrolled_up {
+            let came = self.unseen.get().min(rows);
+            let first_unseen = rows - came;
+            let taken = old_range
+                .end
+                .saturating_sub(old_range.start.max(first_unseen));
+            let added = if old_range.start >= first_unseen {
+                count
+            } else {
+                0
+            };
+            came - taken + added
+        } else {
+            0
+        };
+        self.unseen.set(unseen);
         if before_first {
             self.at_first.set(false);
         }
-        cx.notify();
+        let reaches_view = self
+            .visible
+            .borrow()
+            .as_ref()
+            .is_some_and(|seen| old_range.start < seen.end);
+        if reaches_view {
+            self.visible.replace(None);
+        }
+        self.notify(cx);
         true
     }
 
@@ -224,7 +268,7 @@ impl MessageScrollerState {
         {
             return false;
         }
-        cx.notify();
+        self.notify(cx);
         true
     }
 
@@ -235,7 +279,7 @@ impl MessageScrollerState {
             return false;
         }
         self.jumped.set(true);
-        cx.notify();
+        self.notify(cx);
         true
     }
 
@@ -245,7 +289,7 @@ impl MessageScrollerState {
     pub fn scroll_to_end(&mut self, cx: &mut Context<Self>) {
         self.go_to_end();
         self.jumped.set(true);
-        cx.notify();
+        self.notify(cx);
     }
 
     /// Takes the view to the very top, the head if there is one. It counts as reaching the first row, so
@@ -253,12 +297,13 @@ impl MessageScrollerState {
     pub fn scroll_to_start(&mut self, cx: &mut Context<Self>) {
         self.list.list_state().scroll_to(ListOffset::default());
         self.jumped.set(true);
-        cx.notify();
+        self.notify(cx);
     }
 
     /// Turns a page up: the view moves up 0.9 of its height, and the rows at its top go to its bottom. A page is at most
-    /// 2,000px, the margin the list measures above the view, so a view taller than 2,222px moves 2,000px, and the pages
-    /// and the wheel turned until the list's next layout go no farther than that together. Near the top it stops there.
+    /// 2,000px, the margin the list measures above the view, so a view taller than 2,222px moves 2,000px. Until the
+    /// list's next layout a page goes no farther than what the pages and the wheel turned since left of that margin, and
+    /// the wheel stops at its edge. Near the top it stops there.
     ///
     /// After a jump ([`Self::scroll_to_end`], [`Self::scroll_to_start`], [`Self::scroll_to_item`], [`Self::reset`]) the
     /// page waits for the list's next layout, which measures the margin where the view jumped to, and turns from there;
@@ -266,14 +311,14 @@ impl MessageScrollerState {
     /// frame is used again, the page waits with it.
     pub fn scroll_page_up(&mut self, cx: &mut Context<Self>) {
         self.turn_page(-1);
-        cx.notify();
+        self.notify(cx);
     }
 
     /// Turns a page down: the view moves down as far as a page up moves it up, so away from the top one up and one down
     /// come back. At the bottom it follows new rows again.
     pub fn scroll_page_down(&mut self, cx: &mut Context<Self>) {
         self.turn_page(1);
-        cx.notify();
+        self.notify(cx);
     }
 
     /// Moves the view by a page in `direction` (-1 up, 1 down) from where it is.
@@ -308,6 +353,38 @@ impl MessageScrollerState {
                 .list_state()
                 .set_offset_from_scrollbar(point(px(0.), -goal));
         }
+    }
+
+    /// Brings the view back to the edge of the margin the last layout measured, after the wheel took it past.
+    ///
+    /// GPUI's list turns the wheel from where its last frame drew the view, by all the wheel turned since, over rows it
+    /// counts by the sizes it knows: past the margin, rows it has not measured count as nothing, so two turns of 1,500px
+    /// in a frame would take the view thousands of rows on. The wheel's move until the next layout stays within the
+    /// margin, as the pages do ([`Self::turn_page`]), and the next layout measures the margin anew where it stopped.
+    fn hold_to_margin(&self) {
+        let laid = self.laid.get();
+        let top = self.top();
+        let goal = top
+            .max(laid - px(OVERDRAW))
+            .min(laid + px(OVERDRAW))
+            .max(px(0.));
+        if goal == top {
+            return;
+        }
+        if goal >= self.bottom() - px(1.) {
+            self.go_to_end();
+        } else {
+            self.list
+                .list_state()
+                .set_offset_from_scrollbar(point(px(0.), -goal));
+        }
+    }
+
+    /// Notifies the state, and notes whether the list is scrolled up and follows its tail as they are now, so a frame
+    /// after it notifies again only if its layout finds them changed (`MessageScroller`'s `ends`).
+    fn notify(&self, cx: &mut Context<Self>) {
+        self.list.scrolled_changed();
+        cx.notify();
     }
 
     /// Takes the view to the bottom, where it follows new rows, and forgets the rows that came unseen.
@@ -396,13 +473,13 @@ impl MessageScrollerState {
     }
 
     /// Notes the rows a frame showed, the first and the last of them, and gives them if they are not the ones the last
-    /// frame showed.
+    /// frame told, or if a change reached those since.
     fn see(&self, shown: Option<(usize, usize)>) -> Option<Range<usize>> {
         let seen = shown.map_or(0..0, |(first, last)| first..last + 1);
-        if *self.visible.borrow() == seen {
+        if self.visible.borrow().as_ref() == Some(&seen) {
             return None;
         }
-        self.visible.replace(seen.clone());
+        self.visible.replace(Some(seen.clone()));
         Some(seen)
     }
 }
@@ -586,9 +663,11 @@ impl MessageScroller {
     }
 
     /// Runs `hook`, after the frame, with the rows in view ([`MessageScrollerState::visible_range`]) when they are not the
-    /// rows the frame before showed: the first frame, a scroll, rows that came into view or went. A frame that shows the
-    /// same rows runs nothing, and only the rows drawn are looked at, so it costs as much for a hundred thousand rows as
-    /// for a hundred. A list made without it in a later frame runs nothing.
+    /// rows the frame before showed: the first frame, a scroll, rows that came into view or went. A change among the
+    /// rows in view or before them ([`MessageScrollerState::splice`], [`MessageScrollerState::reset`]) runs it after the
+    /// next frame even when the places are the same, as other rows stand in them. A frame that shows the same rows runs
+    /// nothing, and only the rows drawn are looked at, so it costs as much for a hundred thousand rows as for a hundred.
+    /// A list made without it in a later frame runs nothing.
     #[must_use]
     pub fn on_visible_range_change(
         mut self,
@@ -599,12 +678,14 @@ impl MessageScroller {
     }
 }
 
-/// A row's mark of being drawn in view: once the list has placed the row, it notes the row among those `shown` if any
-/// of it is inside the list. The list places only the rows in view and a focused row out of it, so a frame marks no
-/// more rows than it shows, and one more.
+/// A row's mark of being drawn in view: as the list paints the row, it notes the row among those `shown` if any of it is
+/// inside what the list and what holds it let show. The list paints only the rows in view and a focused row out of it,
+/// so a frame marks no more rows than it shows, and one more. It marks when painted, not when placed: a row that asks to
+/// be scrolled into view makes the list place its rows again, and only the last placing is painted.
 fn mark(row: usize, shown: Shown) -> impl IntoElement {
     canvas(
-        move |bounds, window, _| {
+        |_, _, _| {},
+        move |bounds, (), window, _| {
             #[cfg(test)]
             tests::MARKED.with(|marked| marked.set(marked.get() + 1));
             if bounds.intersects(&window.content_mask().bounds) {
@@ -614,7 +695,6 @@ fn mark(row: usize, shown: Shown) -> impl IntoElement {
                 shown.set(Some((first, last)));
             }
         },
-        |_, (), _, _| {},
     )
     .absolute()
     .inset_0()
@@ -688,17 +768,27 @@ impl RenderOnce for MessageScroller {
                 .into_any_element()
         })
         .size_full();
-        // Where the view is and which rows it shows, read after the list has laid out and placed this frame's rows. The
-        // hooks go with this frame.
+        // Where the view is and which rows it shows, read after the list has laid out and painted this frame's rows. The
+        // hooks go with this frame. A scroll that changed whether the list is scrolled up, and that no one told the
+        // state of, as the scrollbar's or a row's asking to be shown, is told now.
         let watched = state.clone();
         let ends = canvas(
-            move |_, window, cx| {
-                let (reached, seen) = {
+            |_, _, _| {},
+            move |_, (), window, cx| {
+                let (reached, seen, scrolled) = {
                     let state = watched.read(cx);
-                    (state.reached(), state.see(shown.take()))
+                    let reached = state.reached();
+                    (
+                        reached,
+                        state.see(shown.take()),
+                        state.list.scrolled_changed(),
+                    )
                 };
                 if reached.again {
                     window.defer(cx, |window, _| window.refresh());
+                }
+                if scrolled {
+                    window.defer(cx, move |_, cx| watched.update(cx, |_, cx| cx.notify()));
                 }
                 let hooks = [(reached.first, reach_first), (reached.last, reach_last)];
                 for hook in hooks
@@ -711,7 +801,6 @@ impl RenderOnce for MessageScroller {
                     window.defer(cx, move |window, cx| hook(&seen, window, cx));
                 }
             },
-            |_, (), _, _| {},
         )
         .absolute()
         .size_0();
@@ -788,8 +877,8 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        AppContext as _, InputEvent as _, Modifiers, Render, ScrollDelta, ScrollEvent,
-        TestAppContext, TouchPhase, VisualTestContext, size,
+        AppContext as _, Bounds, InputEvent as _, Modifiers, MouseButton, Render, ScrollDelta,
+        ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, size,
     };
 
     use super::*;
@@ -823,6 +912,10 @@ mod tests {
         listening: bool,
         /// The room above and below the rows.
         inset: Pixels,
+        /// The row, by key, that asks in its next frame to be scrolled into view, as a text field does for its caret.
+        shows_itself: Rc<Cell<Option<u64>>>,
+        /// How tall a box that cuts the list off below is, the list keeping its own height.
+        clip: Option<f32>,
     }
 
     /// What a row keeps between frames under its key, as focus or a text field's state is kept, and the row's key.
@@ -852,7 +945,28 @@ mod tests {
                 head: false,
                 listening: true,
                 inset: px(0.),
+                shows_itself: Rc::new(Cell::new(None)),
+                clip: None,
             }
+        }
+
+        fn clipped(mut self, height: f32) -> Self {
+            self.clip = Some(height);
+            self
+        }
+
+        /// Puts the rows of `keys` in place of the rows in `range`, as the app tells the state of a change.
+        fn splice(
+            &mut self,
+            range: Range<usize>,
+            keys: impl IntoIterator<Item = u64>,
+            cx: &mut App,
+        ) {
+            let keys: Vec<u64> = keys.into_iter().collect();
+            let count = keys.len();
+            self.keys.borrow_mut().splice(range.clone(), keys);
+            self.state
+                .update(cx, |state, cx| state.splice(range, count, cx));
         }
 
         fn with_head(mut self) -> Self {
@@ -895,6 +1009,7 @@ mod tests {
             let (first, last) = (Rc::clone(&self.heard), Rc::clone(&self.heard));
             let seen = Rc::clone(&self.seen);
             let pressed = Rc::clone(&self.pressed);
+            let shows_itself = Rc::clone(&self.shows_itself);
             let listening = self.listening;
             let head = self.head.then_some(|_: &mut Window, _: &mut App| {
                 div()
@@ -905,40 +1020,71 @@ mod tests {
                     .h(px(ROW))
                     .into_any_element()
             });
-            div().size_full().child(
-                MessageScroller::new("messages", self.state.clone(), move |ix, _, _| {
-                    made.set(made.get() + 1);
-                    let key = keys.borrow()[ix];
-                    MessageRow::new(
-                        ("row", key),
+            let scroller = MessageScroller::new("messages", self.state.clone(), move |ix, _, _| {
+                made.set(made.get() + 1);
+                let key = keys.borrow()[ix];
+                let asks = Rc::clone(&shows_itself);
+                MessageRow::new(
+                    ("row", key),
+                    div()
+                        .id(("line", key))
+                        .debug_selector(move || format!("line-{key}"))
+                        .role(Role::Label)
+                        .aria_label(format!("Line {key}"))
+                        .h(px(ROW))
+                        .border_b_1()
+                        .border_color(hair)
+                        .child(Kept(Rc::clone(&kept), key))
+                        .when(shows_itself.get() == Some(key), |row| {
+                            row.child(
+                                canvas(
+                                    // The mark stands inside the row's border: the row is 40px from its top.
+                                    move |bounds, window, _| {
+                                        if asks.take().is_some() {
+                                            window.request_autoscroll(Bounds::new(
+                                                bounds.origin,
+                                                size(bounds.size.width, px(ROW)),
+                                            ));
+                                        }
+                                    },
+                                    |_, (), _, _| {},
+                                )
+                                .absolute()
+                                .inset_0(),
+                            )
+                        }),
+                )
+            })
+            .accessibility_label("Lines")
+            .inset(px(0.), self.inset)
+            .head(head)
+            .with_jump_button_label(|unseen| {
+                if unseen == 0 {
+                    "Newest".into()
+                } else {
+                    format!("{unseen} new").into()
+                }
+            })
+            .on_visible_range_change(move |rows, _, _| seen.borrow_mut().push(rows.clone()))
+            .on_jump_to_latest(move |_, _| pressed.set(pressed.get() + 1))
+            .when(listening, |list| {
+                list.on_reach_first(move |_, _| first.borrow_mut().push("first"))
+                    .on_reach_last(move |_, _| last.borrow_mut().push("last"))
+            });
+            div().size_full().map(|this| match self.clip {
+                Some(height) => this.child(
+                    div().h(px(height)).overflow_hidden().child(
                         div()
-                            .id(("line", key))
-                            .debug_selector(move || format!("line-{key}"))
-                            .role(Role::Label)
-                            .aria_label(format!("Line {key}"))
-                            .h(px(ROW))
-                            .border_b_1()
-                            .border_color(hair)
-                            .child(Kept(Rc::clone(&kept), key)),
-                    )
-                })
-                .accessibility_label("Lines")
-                .inset(px(0.), self.inset)
-                .head(head)
-                .with_jump_button_label(|unseen| {
-                    if unseen == 0 {
-                        "Newest".into()
-                    } else {
-                        format!("{unseen} new").into()
-                    }
-                })
-                .on_visible_range_change(move |rows, _, _| seen.borrow_mut().push(rows.clone()))
-                .on_jump_to_latest(move |_, _| pressed.set(pressed.get() + 1))
-                .when(listening, |list| {
-                    list.on_reach_first(move |_, _| first.borrow_mut().push("first"))
-                        .on_reach_last(move |_, _| last.borrow_mut().push("last"))
-                }),
-            )
+                            .h(px(HEIGHT))
+                            .w_full()
+                            .flex_none()
+                            .flex()
+                            .flex_col()
+                            .child(scroller),
+                    ),
+                ),
+                None => this.child(scroller),
+            })
         }
     }
 
@@ -1112,7 +1258,7 @@ mod tests {
         assert_eq!(seen.borrow().last(), Some(&(990..1_000)));
         assert_eq!(
             look(&probe, &mut window, MessageScrollerState::visible_range),
-            990..1_000
+            Some(990..1_000)
         );
         seen.borrow_mut().clear();
         // Frames that show the same rows tell nothing.
@@ -1158,6 +1304,95 @@ mod tests {
     }
 
     #[gpui::test]
+    fn a_change_among_the_rows_in_view_tells_them_again_at_the_same_places(
+        cx: &mut TestAppContext,
+    ) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let seen = read(&probe, &mut window, |probe| Rc::clone(&probe.seen));
+        act(&probe, &mut window, |state, cx| {
+            state.scroll_to_item(500, cx)
+        });
+        draw(&mut window);
+        assert_eq!(seen.borrow().last(), Some(&(500..510)));
+        let told = seen.borrow().len();
+
+        // Row 505 goes: row 510 comes into view at the bottom, in the same places.
+        probe.update(&mut window, |probe, cx| probe.splice(505..506, [], cx));
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(510)), Some(px(HEIGHT - ROW)));
+        assert_eq!(seen.borrow().len(), told + 1);
+        assert_eq!(seen.borrow().last(), Some(&(500..510)));
+
+        // A row comes among them: row 510 goes below the view, in the same places again.
+        probe.update(&mut window, |probe, cx| probe.splice(503..503, [2_000], cx));
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(510)), None);
+        assert_eq!(seen.borrow().len(), told + 2);
+
+        // A row comes at the end, below the view: the rows in view are the same, and nothing is told.
+        probe.update(&mut window, |probe, cx| probe.append([2_001], cx));
+        draw(&mut window);
+        assert_eq!(seen.borrow().len(), told + 2);
+    }
+
+    #[gpui::test]
+    fn a_reset_to_no_rows_tells_that_none_show(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let seen = read(&probe, &mut window, |probe| Rc::clone(&probe.seen));
+        seen.borrow_mut().clear();
+        probe.update(&mut window, |probe, cx| {
+            probe.keys.borrow_mut().clear();
+            probe.state.update(cx, |state, cx| state.reset(0, cx));
+        });
+        draw(&mut window);
+        assert_eq!(seen.borrow().len(), 1);
+        assert_eq!(seen.borrow()[0], 0..0);
+        assert_eq!(
+            look(&probe, &mut window, MessageScrollerState::visible_range),
+            Some(0..0)
+        );
+    }
+
+    #[gpui::test]
+    fn a_row_that_asks_to_be_shown_is_told_where_the_frame_left_it(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let seen = read(&probe, &mut window, |probe| Rc::clone(&probe.seen));
+        act(&probe, &mut window, |state, cx| {
+            state.scroll_to_item(500, cx)
+        });
+        draw(&mut window);
+        // Half a row down: rows 500 and 510 show in part.
+        wheel(&mut window, -ROW / 2.);
+        assert_eq!(seen.borrow().last(), Some(&(500..511)));
+
+        // Row 510 asks to be shown whole, as a text field in it does for its caret: the list lays its rows out again in
+        // the same frame, with row 510 at the bottom, and that frame tells the rows it showed. The view stays above the
+        // bottom, so nothing else asks for another frame.
+        read(&probe, &mut window, |probe| {
+            probe.shows_itself.set(Some(510));
+        });
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(510)), Some(px(HEIGHT - ROW)));
+        assert_eq!(
+            look(&probe, &mut window, MessageScrollerState::visible_range),
+            Some(501..511)
+        );
+        assert_eq!(seen.borrow().last(), Some(&(501..511)));
+    }
+
+    #[gpui::test]
+    fn rows_cut_off_by_what_holds_the_list_are_not_in_view(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx).clipped(HEIGHT / 2.));
+        draw(&mut window);
+        // The list is 400px tall in a box 200px tall: rows 990 to 994 show, and the five below are cut off.
+        assert_eq!(top_of(&mut window, line(999)), Some(px(HEIGHT - ROW)));
+        assert_eq!(
+            look(&probe, &mut window, MessageScrollerState::visible_range),
+            Some(990..995)
+        );
+    }
+
+    #[gpui::test]
     fn the_head_is_not_among_the_rows_in_view(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, |cx| Probe::new(0..30, cx).with_head());
         act(&probe, &mut window, MessageScrollerState::scroll_to_start);
@@ -1166,7 +1401,7 @@ mod tests {
         assert_eq!(top_of(&mut window, "start".to_owned()), Some(px(0.)));
         assert_eq!(
             look(&probe, &mut window, MessageScrollerState::visible_range),
-            0..9
+            Some(0..9)
         );
     }
 
@@ -1174,18 +1409,67 @@ mod tests {
     fn a_scroll_notifies_the_state_only_when_it_changes_whether_it_is_scrolled_up(
         cx: &mut TestAppContext,
     ) {
+        // What the state said each time it notified: whether it is scrolled up, and whether it follows its tail.
+        let told = Rc::new(RefCell::new(Vec::new()));
+        let heard = Rc::clone(&told);
+        let (probe, mut window) = open(cx, move |cx| {
+            let probe = Probe::new(0..1_000, cx);
+            cx.observe(&probe.state, move |state, cx| {
+                let state = state.read(cx);
+                heard
+                    .borrow_mut()
+                    .push((state.is_scrolled_up(), state.is_following_tail()));
+            })
+            .detach();
+            probe
+        });
+        // It opens at the bottom, following its tail, as it started: no one is told.
+        assert!(told.borrow().is_empty());
+
+        for _ in 0..3 {
+            wheel(&mut window, 100.);
+        }
+        assert_eq!(*told.borrow(), [(true, false)]);
+        // Back at the bottom the wheel tells it at once; the list follows its tail again from its next layout, which
+        // tells that.
+        wheel(&mut window, -10_000.);
+        assert_eq!(
+            *told.borrow(),
+            [(true, false), (false, false), (false, true)]
+        );
+        draw(&mut window);
+        assert_eq!(told.borrow().len(), 3);
+
+        // A move of the state's own notifies once: the frame after it finds what it told.
+        act(&probe, &mut window, |state, cx| {
+            state.scroll_to_item(500, cx)
+        });
+        draw(&mut window);
+        assert_eq!(told.borrow().len(), 4);
+        assert_eq!(told.borrow().last(), Some(&(true, false)));
+    }
+
+    #[gpui::test]
+    fn dragging_the_scrollbar_up_from_the_bottom_notifies_the_state(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
         let state = read(&probe, &mut window, |probe| probe.state.clone());
         let notified = Rc::new(Cell::new(0));
         let count = Rc::clone(&notified);
         let _observing =
             window.update(|_, cx| cx.observe(&state, move |_, _| count.set(count.get() + 1)));
-        for _ in 0..3 {
-            wheel(&mut window, 100.);
-        }
+        // The thumb stands at the bottom of the right edge, 4px in. GPUI's list does not run its scroll handler for the
+        // scrollbar, so the frame after the drag tells the state.
+        let x = px(WIDTH - 7.);
+        window.simulate_mouse_down(point(x, px(380.)), MouseButton::Left, Modifiers::default());
+        window.simulate_mouse_move(point(x, px(150.)), MouseButton::Left, Modifiers::default());
+        window.simulate_mouse_up(point(x, px(150.)), MouseButton::Left, Modifiers::default());
+        draw(&mut window);
+        assert!(scrolled_up(&probe, &mut window));
         assert_eq!(notified.get(), 1);
-        wheel(&mut window, -10_000.);
-        assert_eq!(notified.get(), 2);
+
+        // Frames that show the list where it is tell nothing more.
+        draw(&mut window);
+        assert_eq!(notified.get(), 1);
     }
 
     #[gpui::test]
@@ -1282,7 +1566,8 @@ mod tests {
         // Fifty older rows come before the first, and then the fifty oldest go: the rows in view are the same rows. (The
         // last row, below the view, is measured again at each change, as it carries the room below the rows; a row not
         // drawn keeps no state.)
-        let in_view = look(&probe, &mut window, MessageScrollerState::visible_range);
+        let in_view =
+            look(&probe, &mut window, MessageScrollerState::visible_range).expect("rows in view");
         let first = 1_000 + in_view.start as u64;
         let last = 1_000 + in_view.end as u64;
         kept.borrow_mut().clear();
@@ -1564,6 +1849,57 @@ mod tests {
         assert_eq!(top_of(&mut window, line(970 - measured)), Some(px(0.)));
     }
 
+    /// #66: GPUI's list turns the wheel from where its last frame drew the view, over rows it counts by the sizes it
+    /// knows, so the wheel turned past the margin in one frame would land far along the list. It stops at the margin.
+    #[gpui::test]
+    fn the_wheel_turned_past_the_measured_margin_in_one_frame_stops_at_its_edge(
+        cx: &mut TestAppContext,
+    ) {
+        let tall = 1_200.;
+        let (probe, mut window) = open_at(cx, tall, |cx| Probe::new(0..1_000, cx));
+        act(&probe, &mut window, MessageScrollerState::scroll_to_start);
+        draw(&mut window);
+        act(&probe, &mut window, MessageScrollerState::scroll_to_end);
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(970)), Some(px(0.)));
+
+        // Two turns of 1,500px before one frame: 3,000px, past the 2,000px measured above the view.
+        let wheeled = ScrollEvent {
+            position: point(px(WIDTH / 2.), px(tall / 2.)),
+            ..wheel_event(1_500.)
+        };
+        window.update(|window, cx| {
+            window.dispatch_event(wheeled.clone().to_platform_input(), cx);
+            window.dispatch_event(wheeled.to_platform_input(), cx);
+        });
+        draw(&mut window);
+        let measured = (OVERDRAW / ROW) as u64;
+        assert_eq!(top_of(&mut window, line(970 - measured)), Some(px(0.)));
+
+        // The next frame measured the margin there: the wheel goes on from it, forty rows.
+        wheel(&mut window, 1_600.);
+        assert_eq!(top_of(&mut window, line(970 - measured - 40)), Some(px(0.)));
+    }
+
+    /// #66: pages turned after a jump turn after the list's next layout, which asks for the frame that shows them.
+    #[gpui::test]
+    fn pages_turned_after_a_jump_show_without_the_app_asking_for_a_frame(cx: &mut TestAppContext) {
+        let tall = 1_200.;
+        let (probe, mut window) = open_at(cx, tall, |cx| Probe::new(0..1_000, cx));
+        act(&probe, &mut window, MessageScrollerState::scroll_to_start);
+        draw(&mut window);
+        act(&probe, &mut window, MessageScrollerState::scroll_to_end);
+        draw(&mut window);
+
+        act(&probe, &mut window, |state, cx| {
+            assert!(state.scroll_to_item(500, cx));
+            state.scroll_page_up(cx);
+        });
+        window.run_until_parked();
+        let rows_a_page = (tall * PAGE / ROW) as u64;
+        assert_eq!(top_of(&mut window, line(500 - rows_a_page)), Some(px(0.)));
+    }
+
     #[gpui::test]
     fn a_page_down_a_fraction_short_of_the_bottom_reaches_it(cx: &mut TestAppContext) {
         // A trackpad leaves the view at any fraction of a pixel: here 360.75px above the bottom. A page is 360px, so
@@ -1663,6 +1999,40 @@ mod tests {
             MessageScrollerState::is_following_tail
         ));
         assert_eq!(top_of(&mut window, line(5_039)), Some(px(HEIGHT - ROW)));
+    }
+
+    #[gpui::test]
+    fn rows_taken_from_those_that_came_unseen_are_counted_no_more(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        window.simulate_accessibility_activation();
+        wheel(&mut window, 200.);
+        probe.update(&mut window, |probe, cx| probe.append(1_000..1_005, cx));
+        draw(&mut window);
+        assert_eq!(unseen(&probe, &mut window), 5);
+
+        // The last three go: two are left to tell of, and assistive technology hears so.
+        probe.update(&mut window, |probe, cx| probe.splice(1_002..1_005, [], cx));
+        draw(&mut window);
+        assert_eq!(unseen(&probe, &mut window), 2);
+        assert!(
+            test::a11y_tree(&mut window).contains("Status \"2 new\""),
+            "{}",
+            test::a11y_tree(&mut window)
+        );
+
+        // One of them changes in place, and a row far above goes: still two.
+        probe.update(&mut window, |probe, cx| {
+            probe.splice(1_001..1_002, [3_000], cx);
+            probe.splice(10..11, [], cx);
+        });
+        draw(&mut window);
+        assert_eq!(unseen(&probe, &mut window), 2);
+
+        // The two go: none is left, and the key to the bottom goes.
+        probe.update(&mut window, |probe, cx| probe.splice(999..1_001, [], cx));
+        draw(&mut window);
+        assert_eq!(unseen(&probe, &mut window), 0);
+        assert!(window.debug_bounds("messages-jump").is_none());
     }
 
     #[gpui::test]
