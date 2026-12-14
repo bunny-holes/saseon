@@ -11,9 +11,12 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app.
 - The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
   side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
-- GPUI is pinned exactly (`=0.3.0`), the same release as Burrow. Bump both together; never add `gpui-pre` or gpui-kit.
-  Until a release has zed-industries/gpui#427, `[patch.crates-io]` takes every GPUI crate from v0.3.0 and that one fix
-  (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), in Burrow too; the bump that brings the fix drops it.
+- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`; never add `gpui-pre` or gpui-kit. An app
+  reaches GPUI only through saseon (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on
+  under the name `gpui` because GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI
+  crate of its own, so a bump here is the apps' bump. Until a release has zed-industries/gpui#427, `[patch.crates-io]`
+  takes every GPUI crate from v0.3.0 and that one fix (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), copied into
+  each app's workspace root, since Cargo reads patches only there; the bump that brings the fix drops it everywhere.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
@@ -34,7 +37,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   made in both, and a test there fails when they differ. A change here changes the draft, so it is in the draft's last
   comparison too.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
-  On a desktop it opens its window with `window::open` and draws saseon's frame, as an app does.
+  It takes GPUI only through saseon and, on a desktop, opens its window with `window::open` and draws saseon's frame,
+  as an app does.
   Its pictures on the homepage are retaken at a release, with the scripts `scripts/shots.sh` lists.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of

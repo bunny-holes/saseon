@@ -43,6 +43,16 @@ export function linesStarting(source: string, starts: string[], path: string): s
   });
 }
 
+/**
+ * A dependency line of the gallery's manifest as an app writes it: the path inside this repository becomes `source`, the
+ * repository and its tag. A line with no path stops the build.
+ */
+export function asApp(line: string, source: string, path: string): string {
+  const app = line.replace(/path = "[^"]+"/, source);
+  if (app === line) throw new Error(`${path}: ${line} has no path`);
+  return app;
+}
+
 /** One step of a role's palette: its number (50 to 950) and its OKLCH colour as written. */
 export interface Shade {
   shade: number;
