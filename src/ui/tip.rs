@@ -4,18 +4,20 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt as _, App, Div, ElementId, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement as _, RenderOnce, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled as _, Window, deferred, div,
-    prelude::FluentBuilder as _, px, relative,
+    IntoElement, ParentElement as _, RenderOnce, SharedString, Stateful, Styled as _, Window,
+    deferred, div, prelude::FluentBuilder as _, px, relative,
 };
 
+use super::hover::Hover;
 use crate::motion;
 use crate::text::spaced_line;
 use crate::theme::{MONO, Theme};
 
-/// Puts a tip on `host`, any element with an id: `text` shows `at` its side while the pointer is on it, and while
+/// Puts a tip on `host`, any element with an id: `text` shows `at` its side while the pointer rests on it, and while
 /// `keyboard` says the keyboard focus is on it ([`focus_visible`](crate::draw::focus_visible) of its handle). It takes no
-/// room, so nothing moves when it shows. `id` keeps the pointer's state apart from other tips': give each host its own.
+/// room, so nothing moves when it shows. It goes when the pointer leaves, when the host is pressed (until the pointer
+/// comes again) and when the window stops being the active one, as when it is minimised. `id` keeps the pointer's state
+/// apart from other tips': give each host its own.
 ///
 /// ```
 /// # use gpui::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
@@ -34,19 +36,22 @@ pub fn with_tip(
     window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
-    let hovered = window.use_keyed_state(id.into(), cx, |_, _| false);
-    let visible = keyboard || *hovered.read(cx);
+    let hover = Hover::of(id, window, cx);
+    let shown = hover.resting();
+    tip_on(hover.listen(host), text, at, keyboard || shown)
+}
+
+/// Puts the tip `text` on `host` when `shown`, which is the host's to say, as a part that already follows the pointer on
+/// the host with [`Hover`] says it.
+pub(crate) fn tip_on(
+    host: Stateful<Div>,
+    text: impl Into<SharedString>,
+    at: TipAt,
+    shown: bool,
+) -> Stateful<Div> {
     let text = text.into();
     host.relative()
-        .on_hover(move |inside, _, cx| {
-            hovered.update(cx, |value, cx| {
-                if *value != *inside {
-                    *value = *inside;
-                    cx.notify();
-                }
-            });
-        })
-        .when(visible, |host| host.child(Tip::new(text).at(at)))
+        .when(shown, |host| host.child(Tip::new(text).at(at)))
 }
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
@@ -205,7 +210,8 @@ impl RenderOnce for TipLabel {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Bounds, Context, Pixels, Render, TestAppContext, VisualTestContext, size,
+        AppContext as _, Bounds, Context, Modifiers, MouseButton, MouseExitEvent, Pixels, Render,
+        TestAppContext, VisualTestContext, point, size,
     };
 
     use super::*;
@@ -256,6 +262,105 @@ mod tests {
     fn with_reduced_motion_a_tip_shows_at_once(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_reduce_motion(true));
         assert_eq!(frames_asked_for(cx), 0);
+    }
+
+    /// A 40px host at (100, 100) with a tip, as an app puts one on an element of its own, with room around it.
+    struct Hosted;
+
+    impl Render for Hosted {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(
+                div()
+                    .absolute()
+                    .left(px(100.))
+                    .top(px(100.))
+                    .child(with_tip(
+                        div()
+                            .id("host")
+                            .debug_selector(|| "host".to_owned())
+                            .size(px(40.)),
+                        "host-tip",
+                        "Minimize",
+                        TipAt::Bottom,
+                        false,
+                        window,
+                        cx,
+                    )),
+            )
+        }
+    }
+
+    /// Whether the tip is drawn once the window has settled.
+    fn tip_shown(window: &mut VisualTestContext) -> bool {
+        window.run_until_parked();
+        window.debug_bounds("tip").is_some()
+    }
+
+    fn point_at(window: &mut VisualTestContext, at: gpui::Point<Pixels>) {
+        window.simulate_mouse_move(at, None, Modifiers::none());
+    }
+
+    /// A tip shows while the pointer rests on its host, and goes when the pointer leaves the host or the window, when
+    /// the host is pressed (until the pointer comes again), and when the window goes to the back, as a window minimised
+    /// by a press on its Minimize key does: it comes back with the pointer, not with the window.
+    #[gpui::test]
+    fn a_tip_goes_when_the_pointer_leaves_presses_or_the_window_goes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_hosted, window) = cx.add_window_view(|_, _| Hosted);
+        let mut window: VisualTestContext = window.clone();
+        // The test window opens in the back; a person's is in front.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let on = window
+            .debug_bounds("host")
+            .expect("the host is drawn")
+            .center();
+        let still_on = on + point(px(4.), px(4.));
+        let off = point(px(10.), px(10.));
+
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "under the pointer");
+        point_at(&mut window, off);
+        assert!(!tip_shown(&mut window), "the pointer left the host");
+
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "the pointer came again");
+        window.simulate_event(MouseExitEvent {
+            position: on,
+            pressed_button: None,
+            modifiers: Modifiers::none(),
+        });
+        assert!(!tip_shown(&mut window), "the pointer left the window");
+
+        point_at(&mut window, on);
+        assert!(
+            tip_shown(&mut window),
+            "the pointer came back into the window"
+        );
+        window.simulate_mouse_down(on, MouseButton::Left, Modifiers::none());
+        assert!(!tip_shown(&mut window), "the host is pressed");
+        window.simulate_mouse_up(on, MouseButton::Left, Modifiers::none());
+        point_at(&mut window, still_on);
+        assert!(
+            !tip_shown(&mut window),
+            "the pointer stays on, but has not come again since the press"
+        );
+        point_at(&mut window, off);
+        point_at(&mut window, on);
+        assert!(
+            tip_shown(&mut window),
+            "the pointer came again after the press"
+        );
+
+        window.deactivate_window();
+        assert!(!tip_shown(&mut window), "the window went to the back");
+        window.update(|window, _| window.activate_window());
+        assert!(
+            !tip_shown(&mut window),
+            "the window is back, and the pointer has not come"
+        );
+        point_at(&mut window, on);
+        assert!(tip_shown(&mut window), "the pointer came again");
     }
 
     /// A host at (100, 100), 61 by 19.5 as the draft's Latency fact is, or as wide as the test says.
