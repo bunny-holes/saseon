@@ -1644,9 +1644,11 @@ mod tests {
     const ON_DANGER: &str = "onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer";
     const ON_DANGER_LIT: &str = "onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer";
     const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button held down";
+    const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
+    const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 29] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 31] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1720,6 +1722,8 @@ mod tests {
                 theme.danger(Danger::Held),
                 Need::Text,
             ),
+            pair(THUMB, theme.muted, theme.panel, Need::Graphic),
+            pair(THUMB_HELD, theme.ink, theme.panel, Need::Graphic),
         ]
     }
 

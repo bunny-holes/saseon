@@ -1,5 +1,5 @@
 ---
-source: src/message_list.rs
+source: src/message_scroller.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
 ---
 Window
@@ -24,6 +24,7 @@ Window
       Label "Line 195"
     ListItem  position_in_set=197 size_of_set=202
       Label "Line 196"
+    Status "2 new"  value="2 new"
     Button "2 new"  on_action=Click,Focus
 
 messages       0,0 320x400

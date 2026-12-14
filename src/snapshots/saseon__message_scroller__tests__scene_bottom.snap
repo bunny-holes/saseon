@@ -1,5 +1,5 @@
 ---
-source: src/message_list.rs
+source: src/message_scroller.rs
 expression: drawn
 ---
 window 320x400
@@ -11,11 +11,6 @@ quad  #88888e  0,199 320x1
 quad  #88888e  0,239 320x1
 quad  #88888e  0,279 320x1
 quad  #88888e  0,319 320x1
+quad  #5a5a5f  310,337.5 6x58.5
 quad  #88888e  0,359 320x1
-quad  #f5f5f3  131,360 58x28
-quad  #0d0d0f  131,360 58x1
-quad  #0d0d0f  131,361 1x26
-quad  #0d0d0f  188,361 1x26
-quad  #0d0d0f  131,387 58x1
 quad  #88888e  0,399 320x1
-text  #0d0d0f  142,373.5 35.5x8.5  glyphs 5

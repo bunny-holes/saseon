@@ -45,7 +45,7 @@ pub mod label;
 pub mod link;
 pub mod linked_text;
 pub mod list;
-pub mod message_list;
+pub mod message_scroller;
 pub mod motion;
 pub mod notification;
 #[cfg(not(target_os = "android"))]
@@ -77,6 +77,8 @@ pub use gpui_base::Disableable;
 /// implement it.
 pub use gpui_base::Selectable;
 pub use icon::{Icon, IconName};
+/// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
+pub use saseon_kit::live_region;
 pub use saseon_kit::{Sizable, Size};
 pub use styled::StyledExt;
 pub use theme::{ActiveTheme, Theme, ThemeMode};

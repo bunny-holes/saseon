@@ -1,9 +1,9 @@
 ---
-source: src/message_list.rs
+source: src/message_scroller.rs
 expression: drawn
 ---
 window 320x400
-quad  #88888e  0,39 320x1
+quad  #5a5a5f  310,4 6x40
 quad  #88888e  0,79 320x1
 quad  #88888e  0,119 320x1
 quad  #88888e  0,159 320x1

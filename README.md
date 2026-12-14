@@ -47,7 +47,8 @@ where everything is. The look is saseon's own.
 | `card`, `list` | `Card` and `ListItem` (new, out of reach and chosen by `Selectable`) |
 | `progress`, `skeleton` | `Progress` (counted in cells, the rest hatched); `Skeleton` (the place of something still coming, held at its size) |
 | `badge`, `surface` | `Badge` (a short label over a picture's corner); `Surface` (a picture's area that reports the pointer) |
-| `message_list` | `MessageList` (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, and turns a page or goes to an end at a key) |
+| `message_scroller` | `MessageScroller` and its `MessageScrollerState` entity, as in GPUI Kit (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, tells the app the rows in view, and turns a page or goes to an end at a key) |
+| `live_region` | GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes |
 | `title_bar`, `window_border` | `TitleBar` (with the keys a window chooses) and `Strip`, the plain title strip; `WindowBorder` (with the cut a window asks for) |
 | `window` | `open_window` opens a window with the system's frame off, for `WindowBorder` and `TitleBar` to draw saseon's in its place, with the app's view under the behaviour layer's root, and gives the window and the view (`view` finds the view of such a window); on iOS and the web, which have no system frame, it opens the window as asked, under the same root; macOS without its rounded frame and lights, Windows without its rounded corners, border and shadow and with the cut corners cut away for the pointer too; pop-ups and floating windows (a notice, a picture in picture) that stay shown while the app is in the background |
 | `app` | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language, and `set_words` to write the menus again in another |
@@ -56,7 +57,8 @@ where everything is. The look is saseon's own.
 | `test` | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `marks`, what GPUI's dump of the tree leaves out (modal, hidden, disabled); `Still`, which fails a test when a box moves between the states it passes through; and GPUI Kit's UI test helpers, `TestWindowExt` (`window.press("enter", cx)`, clicks, hovers, drags) and the rest |
 
 `kit/` is `saseon-kit`, the code taken from GPUI Kit under its Apache-2.0 licence, each file with where it came from and
-what saseon changed: `Size` and `Sizable`, and the UI test helpers. saseon re-exports what an app uses of it.
+what saseon changed: `Size` and `Sizable`, the bookkeeping of Kit's `MessageScrollerState`, `LiveRegion`, and the UI
+test helpers. saseon re-exports what an app uses of it.
 
 `Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok`,
 `on_cancel` and `on_close` enable the controls. The caller owns the value and provides it again on the next render.
