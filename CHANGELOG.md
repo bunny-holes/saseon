@@ -9,6 +9,19 @@ says so here with how to move.
 
 ### Added
 
+- `ui::message_list::MessageList` and `MessageListState` (#54): a long list that starts at the bottom, as a
+  conversation does, on GPUI's `list`. It makes, lays out and draws only the rows in view and a margin, so a frame
+  makes as many rows for 100,000 as for 100. The app keeps a `MessageListState` and tells it each change with
+  `ListChange` (appended, prepended, inserted, changed, removed, reset); only the rows named are measured again. It
+  follows new rows while at the bottom and stays put above it, where a key to the bottom counts the rows that came
+  unseen (`jump`) or shows when the app holds newer rows (`newer`). Rows put before the first one leave the rows in
+  view where they were. `on_reach_first` runs after a frame that brings the view within five rows of the first one,
+  and again when rows came before it and the view is still there, so a short page asks for the next; `on_reach_last`
+  runs when the view comes back to the bottom. Both read where the view is from the list each frame, so a wheel, the
+  scrollbar and the keys reach the ends alike. A `head` stands before the first row, such as a mark that the
+  conversation starts there; a head that comes while the view is at the very top shows. Assistive technology reads a
+  list with its name and each row as an item, "k of n", the head not counted, and is told only of the rows drawn. The
+  gallery's Library shows ten thousand lines in MESSAGE LIST.
 - `Button::danger` marks a command that destroys (#49). At rest its words, icon and line are red (error 800 in light,
   400 in dark, which read on the panel, `panel2` and the ground); a filled one (primary, plate) takes the error fill.
   Under the pointer an outlined one fills, and a filled one takes a step toward the panel (error 700 and 400); held

@@ -168,6 +168,27 @@ Window
   Group "A chosen row"  selected=true
     Label  value="A chosen row"
     Label  value=Yesterday
+  Label  value="MESSAGE LIST"
+  List "Lines"
+    ListItem  position_in_set=9992 size_of_set=10000
+      Label  value="Line 9992"
+    ListItem  position_in_set=9993 size_of_set=10000
+      Label  value="Line 9993"
+    ListItem  position_in_set=9994 size_of_set=10000
+      Label  value="Line 9994"
+    ListItem  position_in_set=9995 size_of_set=10000
+      Label  value="Line 9995"
+    ListItem  position_in_set=9996 size_of_set=10000
+      Label  value="Line 9996"
+    ListItem  position_in_set=9997 size_of_set=10000
+      Label  value="Line 9997"
+    ListItem  position_in_set=9998 size_of_set=10000
+      Label  value="Line 9998"
+    ListItem  position_in_set=9999 size_of_set=10000
+      Label  value="Line 9999"
+    ListItem  position_in_set=10000 size_of_set=10000
+      Label  value="Line 10000"
+  Button "Add a line"  on_action=Click,Focus
   Label  value="DIALOG & DARK"
   Button "Open a dialog"  on_action=Click,Focus
   Button "Play"
