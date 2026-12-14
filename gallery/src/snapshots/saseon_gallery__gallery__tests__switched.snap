@@ -34,6 +34,8 @@ Window
   Button "Minimize"  on_action=Click
   Button "Full Screen"  on_action=Click
   Label  value=WINDOW
+  Button "Close"  on_action=Click
+  Label  value="CLOSE ONLY"
   Label  value=CONTROLS
   Button "Light"  on_action=Click,Focus
   Button "Dark"  on_action=Click,Focus
@@ -79,6 +81,21 @@ Window
   Label  value=Heading
   Label  value=Figure
   Label  value=Mono
+  Label  value=SPACE
+  Label  value="Hair 2"
+  Label  value="Tight 4"
+  Label  value="Near 8"
+  Label  value="Gap 12"
+  Label  value="Inset 16"
+  Label  value="Margin 20"
+  Label  value="Section 24"
+  Label  value="Wide 32"
+  Label  value="1:11"
+  Label  value="10:08"
+  Label  value="88:00"
+  Label  value="1:11"
+  Label  value="10:08"
+  Label  value="88:00"
   Label  value=CHOOSING
   RadioGroup "Look"
     RadioButton "System"  on_action=Click,Focus toggled=True
@@ -107,6 +124,8 @@ Window
   Label  value=Read
   Link "the guide"  on_action=Click,Focus
   Label  value="The turn at 0:42, the end at 1:05"
+  Link "0:42"  on_action=Click,Focus
+  Link "1:05"  on_action=Click,Focus
   Label  value=SLIDERS
   Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
   Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal
@@ -121,6 +140,8 @@ Window
   ProgressIndicator "Waiting"  max_numeric_value=1.0 min_numeric_value=0.0
   Label  value="CARDS & ROWS"
   Button "A new one"  on_action=Click,Focus
+    Label  value=Waiting
+    Label  value="12:04"
     Label  value="A new one"
     Label  value="12:04"
   Group "A chosen one"  selected=true
@@ -129,6 +150,11 @@ Window
   Group "Out of reach"
     Label  value="Out of reach"
     Label  value="Not here"
+  Image "Loading"
+    Label  value=Loading
+  Image "Loading"
+  Image "No picture"
+    Label  value=None
   Group "A new row"
     Label  value="A new row"
     Label  value=Today

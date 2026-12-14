@@ -30,6 +30,7 @@ pub struct Chip {
     icon_only: bool,
     dot: Option<Tone>,
     count: Option<usize>,
+    room: usize,
     tone: Option<Tone>,
     chosen: Option<bool>,
     size: ButtonSize,
@@ -50,6 +51,7 @@ impl Chip {
             icon_only: false,
             dot: None,
             count: None,
+            room: 0,
             tone: None,
             chosen: None,
             size: ButtonSize::Small,
@@ -94,6 +96,14 @@ impl Chip {
     #[must_use]
     pub fn count(mut self, count: usize) -> Self {
         self.count = Some(count);
+        self
+    }
+
+    /// Keep room in the count for `digits` digits, so the chip keeps its width as the count grows (9 to 10) and
+    /// shrinks: the count is set in mono figures, right-aligned in that room. A count with more digits takes more.
+    #[must_use]
+    pub fn count_room(mut self, digits: usize) -> Self {
+        self.room = digits;
         self
     }
 
@@ -242,7 +252,8 @@ impl RenderOnce for Chip {
                         .border_color(line)
                         .font_family(MONO)
                         .font_weight(FontWeight::NORMAL)
-                        .child(count.to_string()),
+                        // Every mono letter is as wide as a figure, so spaces keep the room.
+                        .child(format!("{count:>room$}", room = self.room)),
                 )
             });
         #[cfg(feature = "test-support")]
@@ -360,6 +371,38 @@ mod tests {
                 )
                 .child(Chip::new("off", "Off"))
         }
+    }
+
+    /// Two counts, one and three digits long, each with room for three.
+    struct Room;
+
+    impl Render for Room {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .child(Chip::new("one", "Queue").count(3).count_room(3))
+                .child(Chip::new("three", "Queue").count(120).count_room(3))
+                .child(Chip::new("bare", "Queue").count(3))
+        }
+    }
+
+    #[gpui::test]
+    fn a_count_with_room_keeps_the_chip_as_wide(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Room);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        let width = |window: &mut VisualTestContext, id| {
+            window
+                .debug_bounds(id)
+                .expect("the chip is drawn")
+                .size
+                .width
+        };
+        assert_eq!(width(&mut window, "one"), width(&mut window, "three"));
+        assert!(width(&mut window, "bare") < width(&mut window, "one"));
     }
 
     const BOXES: [&str; 7] = ["star", "folders", "retry", "live", "kept", "off", "tip"];

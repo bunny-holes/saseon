@@ -19,25 +19,27 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | Module     | What                                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark, the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `follow_look` and `hold_look`; `in_look`, a subtree drawn in a look of its own (a player dark in a light window); the three font families |
-| `style`    | `Styling`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)` |
+| `style`    | `Styling`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing) |
+| `space`    | `Space`: one scale on a 4px grid with a name for each use (hair, tight, near, gap, inset, margin, section, wide); `Spacing` (`gap_by`, `pad`, `pad_x`, `pad_y`); `bar`, the height of a bar of controls |
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
 | `text`     | `Step`: the named steps of text (small, label, body, strong, lead, title, heading, figure, mono); `title`, `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
-| `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
+| `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`; `follow_system`: the system's Reduce Motion, which every part's motion follows |
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
+| `image`    | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
-| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element), `Toast`, `AskDialog`, `Dialog` (any body and commands over a scrim, modal to the keyboard too), `Banner`, `Card` and `ListRow` (new, out of reach and chosen), `Progress` (counted in cells, the rest hatched), `Surface` (a picture's area that reports the pointer), `LinkedText` (text with parts that act), `WindowFrame` (with the cut a window asks for), `WindowBar` |
+| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element), `Toast`, `AskDialog`, `Dialog` (any body and commands over a scrim, modal to the keyboard too), `Banner`, `Card` and `ListRow` (new, out of reach and chosen), `Progress` (counted in cells, the rest hatched), `Placeholder` (the place of something still coming, held at its size), `Badge` (a short label over a picture's corner), `Surface` (a picture's area that reports the pointer), `LinkedText` (text with parts that act, each a link the keyboard reaches), `WindowFrame` (with the cut a window asks for), `WindowBar` (with the keys a window chooses) |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners; pop-ups and floating windows (a notice, a picture in picture) that stay shown while the app is in the background |
+| `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language, and `set_words` to write the menus again in another |
 | `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
-| `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language |
 | `keys`     | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
-| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `marks`, what GPUI's dump of the tree leaves out (modal, hidden, disabled); `press`, keys pressed and let go as a person does |
+| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `marks`, what GPUI's dump of the tree leaves out (modal, hidden, disabled); `press`, keys pressed and let go as a person does; `Still`, which fails a test when a box moves between the states it passes through |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
 The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.
 
 Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
-**Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, and the steps of text. The working code is in
+**Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, the steps of text and of space. The working code is in
 [examples.rs](gallery/src/gallery/examples.rs).
 
 - `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tip. Use `.tip(text)` to
@@ -58,7 +60,17 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   checked: the text on each fill reads 4.5:1 in every scheme and look, and each step stands as tall as its line.
 - `WindowBar::new(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a window: the keys
   call the app instead of acting on the window, and the strip never moves it. **Examples** draws its window preview
-  this way, in `WindowFrame`, as the gallery's own window is drawn.
+  this way, in `WindowFrame`, as the gallery's own window is drawn. `.keys([WindowKey::Close])` shows Close alone, for
+  a window that never minimises or fills the screen, such as a picture in picture.
+- Lay an app's boxes out on `saseon::space`: `div().pad_x(Space::Margin).gap_by(Space::Near)`, and a bar of regular
+  buttons `space::bar(ButtonSize::Regular.height())` tall, so its screens line up with each other and with saseon's
+  parts. Hold the place of what is still coming with a `Placeholder` of its size, and set numbers that run with
+  `.tabular()`, so nothing moves when it comes or changes. Check it with `testing::Still`: look at the boxes in each
+  state a test passes through, and the test fails when one moves.
+- Stand an `image::Recent` over a view that shows many pictures, with `image::within`, so it keeps only the pictures
+  drawn last, each at the size it is drawn at.
+- Call `motion::follow_system(cx)` once at start: every part's motion then stands still while the system asks for
+  less, and an app's own motion asks `cx.reduce_motion()`.
 
 ### Trace an interaction
 

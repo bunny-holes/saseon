@@ -19,12 +19,14 @@ pub mod app;
 pub mod assets;
 pub mod callback;
 pub mod draw;
+pub mod image;
 pub mod keys;
 pub mod motion;
 #[cfg(not(target_os = "android"))]
 pub mod platform;
 #[cfg(test)]
 mod site;
+pub mod space;
 pub mod style;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;

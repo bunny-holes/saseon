@@ -390,6 +390,51 @@ mod tests {
         assert_snapped_up_from(height, 13.8);
     }
 
+    /// With `tabular`, every digit is as wide as every other, so a number that runs keeps its width; without, a one is
+    /// narrower than a zero in the sans face.
+    #[test]
+    fn tabular_figures_are_one_width() {
+        use crate::style::Styling as _;
+
+        let (ones, _) = size_of_probe(|| {
+            div()
+                .flex()
+                .child(
+                    div()
+                        .debug_selector(|| "probe".to_owned())
+                        .step(Step::Body)
+                        .tabular()
+                        .child("1111"),
+                )
+                .into_any_element()
+        });
+        let (zeros, _) = size_of_probe(|| {
+            div()
+                .flex()
+                .child(
+                    div()
+                        .debug_selector(|| "probe".to_owned())
+                        .step(Step::Body)
+                        .tabular()
+                        .child("0000"),
+                )
+                .into_any_element()
+        });
+        let (proportional, _) = size_of_probe(|| {
+            div()
+                .flex()
+                .child(
+                    div()
+                        .debug_selector(|| "probe".to_owned())
+                        .step(Step::Body)
+                        .child("1111"),
+                )
+                .into_any_element()
+        });
+        assert_eq!(ones, zeros);
+        assert!(proportional < ones, "{proportional:?} < {ones:?}");
+    }
+
     #[test]
     fn a_truncated_micro_stays_inside_its_box() {
         let (width, _) = size_of_probe(|| {

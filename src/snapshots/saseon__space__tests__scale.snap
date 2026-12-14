@@ -1,0 +1,12 @@
+---
+source: src/space.rs
+expression: table
+---
+Hair  2
+Tight  4
+Near  8
+Gap  12
+Inset  16
+Margin  20
+Section  24
+Wide  32

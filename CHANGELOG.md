@@ -69,8 +69,10 @@ says so here with how to move.
     commands at the bottom, so the cards of a grid row stand as tall as each other.
   - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
     knowing how far.
-  - `ui::linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that the pointer
-    presses (the times in a comment), each reported by its place; read whole as static text.
+  - `ui::linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that act (the times in
+    a comment), each reported by its place; read whole as static text. Each part is a link in the Tab order, named by
+    its words, that the pointer, Enter and Space press (#42); the part the keyboard is on is set in ink on the
+    selection colour and lined, which moves nothing.
   - `ui::surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
     it (press, pull, let go, click) and its size; scrolls and pinches come through `InteractiveElement`. It draws
     nothing and is not a control: a group with a name, out of the tab order.
@@ -81,6 +83,40 @@ says so here with how to move.
   - `testing::marks` gives what GPUI's dump of the tree leaves out: the elements marked modal, hidden or disabled.
 - Four contrast pairs for what these draw under the pointer: the plate lightened, and the statuses on `panel2`. A link
   belongs on a panel: on the page's ground `signal` does not reach 4.5:1 in every scheme.
+- What an app needs to hold still, follow the system, change its language and keep its memory (#42), each with its
+  snapshots, and the parts in the gallery's Library:
+  - `app::set_words` writes the menu bar again in new `Words`, as an app does when its people choose another language
+    while it runs. The items, their keys and what each does stay as `app::install` set them, the app's own included.
+  - `motion::follow_system` follows the system's Reduce Motion: it sets `App::reduce_motion` from it at start and again
+    each time it changes on macOS and iOS, and reads "Animation effects" on Windows. Every part that moves (a tip fading
+    in, the new ring sweeping out) then stands still: a tip shows at once and asks for no frame. The gallery calls it.
+    `saseon-os` holds the two calls Rust cannot make safe: watching the setting on macOS and iOS, and reading it on
+    Windows.
+  - `WindowBar::keys` and `WindowKey` choose which of Close, Minimize and the third key a window's strip shows, in the
+    system's order: a picture in picture shows Close alone. The keys shown take the bank's cut corners.
+  - `space::Space`, one scale of space on a 4px grid with a name for each use (`Hair` 2, `Tight` 4, `Near` 8, `Gap` 12,
+    `Inset` 16, `Margin` 20, `Section` 24, `Wide` 32), `space::Spacing` to lay it on a box (`gap_by`, `pad`, `pad_x`,
+    `pad_y`), and `space::bar`, the height of a bar of controls. The Library's SPACE card shows them.
+  - `Styling::tabular` sets a box's numbers in figures of one width (`tnum`), so a count or a time that runs keeps its
+    width and moves nothing after it.
+  - `ui::placeholder::Placeholder`: the place of something still coming, a picture or a card, held at the size its
+    parent gives it: the panel crossed by faint hatch lines, cut as the thing is, with words in the middle if it has
+    any; `still` leaves the hatch out for a place that stays empty. Read as an image with its name.
+  - `ui::badge::Badge`: a short label over a corner of a picture (its length, its state, a mark that it was seen), on
+    the veil or on a fill of its own, all of one height, `Near` in from the `draw::Corner` given. It takes no room,
+    sets its figures at one width, and is read as its words or its name.
+  - `Chip::count_room` keeps room for a count of so many figures, so a chip whose count grows from 9 to 10 keeps its
+    width and moves nothing beside it.
+  - `testing::Still` fails a test when a box moves: it looks at the boxes it names in each state the test passes
+    through, tells which moved and from where to where, and makes a table of the states to snapshot. `Still::rows`
+    holds only a box's top and height, for one that may widen with its window, and `Still::corners` only its top left
+    corner, for one that grows downward as it fills.
+  - `image::Recent`, an image cache that keeps the pictures drawn last within a budget of decoded bytes and lets the
+    rest go from memory and from every window's atlas; `Recent::fitting` scales each picture down off the main thread
+    so its longer side is at most the size it is drawn at, `preload` starts a picture before a list scrolls to it, and
+    `held` says what it keeps. `image::within` stands it over a view: unlike `gpui::image_cache`, it holds the cache
+    while a list lays its rows out, so a picture in a list row is loaded once, through it, and not again into GPUI's
+    own cache, which keeps everything until the app quits.
 
 ### Changed
 

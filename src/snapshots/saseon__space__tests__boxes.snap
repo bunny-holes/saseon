@@ -1,0 +1,7 @@
+---
+source: src/space.rs
+expression: "testing::boxes(&mut window, &[\"row\", \"a\", \"b\"])"
+---
+row  0,0 1920x1080
+a    16,16 10x10
+b    34,16 34x1048

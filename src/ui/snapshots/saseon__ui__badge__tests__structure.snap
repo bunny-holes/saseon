@@ -1,0 +1,14 @@
+---
+source: src/ui/badge.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &[\"state\", \"seen\", \"length\", \"count\"]))"
+---
+Window
+  Label  value=Waiting
+  Label  value=Seen
+  Label  value="12:34"
+  Label  value="In three folders"
+
+state   16,16 59x20
+seen    220,16 20x20
+length  196,115 44x20
+count   16,115 32x20
