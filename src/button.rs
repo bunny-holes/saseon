@@ -60,7 +60,7 @@ struct Interaction {
     armed: Option<SharedString>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Kind {
     Line,
     Primary,
@@ -955,6 +955,43 @@ mod tests {
         assert_eq!(view.read_with(window, |v, _| v.count), 1);
     }
 
+    /// A button has one variant, the last it is given, as in GPUI Kit, and `outline()` is a modifier wherever it stands.
+    /// The CHANGELOG's silent changes rest on this: an old chain is the variant it ends in.
+    #[test]
+    fn the_last_variant_given_is_the_one_a_button_has() {
+        let button = || Button::new("delete", "Delete");
+        let danger = (Kind::Plate, true);
+
+        // `.danger()` alone is filled, where it was outlined; outlined is `.outline()`, before or after it.
+        assert_eq!(button().danger().kind(), danger);
+        assert_eq!(button().danger().outline().kind(), (Kind::Line, true));
+        assert_eq!(button().outline().danger().kind(), (Kind::Line, true));
+
+        // `.ghost().danger()` is the one danger variant, filled, where it was a red ghost: that is `.danger_ghost()`.
+        assert_eq!(button().ghost().danger().variant, ButtonVariant::Danger);
+        assert_eq!(button().ghost().danger().kind(), danger);
+        assert_eq!(button().danger_ghost().kind(), (Kind::Ghost, true));
+
+        // A variant given after `.danger()` takes the red away.
+        assert_eq!(button().danger().primary().kind(), (Kind::Primary, false));
+        assert_eq!(button().danger().plate().kind(), (Kind::Plate, false));
+        assert_eq!(button().danger().ghost().kind(), (Kind::Ghost, false));
+
+        // One given before it is gone: `.primary().danger()` and `.plate().danger()` are `.danger()`.
+        assert_eq!(button().primary().danger().kind(), danger);
+        assert_eq!(button().plate().danger().kind(), danger);
+
+        // `outline()` changes no other variant.
+        assert_eq!(button().outline().kind(), (Kind::Line, false));
+        assert_eq!(button().primary().outline().kind(), (Kind::Primary, false));
+        assert_eq!(button().plate().outline().kind(), (Kind::Plate, false));
+        assert_eq!(button().ghost().outline().kind(), (Kind::Ghost, false));
+        assert_eq!(
+            button().danger_ghost().outline().kind(),
+            (Kind::Ghost, true)
+        );
+    }
+
     #[test]
     fn armed_and_close_hover_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
@@ -1285,6 +1322,61 @@ mod tests {
         place * 40.
     }
 
+    /// Commands that destroy and cannot be used, a row each, 40px apart: filled, outlined and a ghost, each disabled,
+    /// and a filled one with nothing to do. They have no red: each is drawn as its kind is, the filled one on the
+    /// plate.
+    struct DangerOffProbe;
+
+    impl Render for DangerOffProbe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(4.))
+                .child(
+                    Button::new("off-filled", "Delete")
+                        .icon(IconName::Trash)
+                        .danger()
+                        .disabled(true)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("off-outlined", "Delete")
+                        .icon(IconName::Trash)
+                        .danger()
+                        .outline()
+                        .disabled(true)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::icon_only("off-ghost", IconName::Trash, "Delete")
+                        .danger_ghost()
+                        .disabled(true)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(Button::new("inert-filled", "Delete").danger())
+        }
+    }
+
+    const DANGER_OFF_IDS: [&str; 4] = ["off-filled", "off-outlined", "off-ghost", "inert-filled"];
+
+    #[gpui::test]
+    fn a_danger_button_that_cannot_be_used_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, cx) = cx.add_window_view(|_, _| DangerOffProbe);
+        let mut window: VisualTestContext = cx.clone();
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_danger_off",
+            format!(
+                "{}\n{}",
+                test::a11y_tree(&mut window),
+                test::boxes(&mut window, &DANGER_OFF_IDS)
+            )
+        );
+    }
+
     #[gpui::test]
     fn a_danger_button_acts_and_is_read_as_any_other(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
@@ -1451,7 +1543,11 @@ mod tests {
     }
 
     fn painted(frame: &str, id: &str) -> Painted {
-        let top = danger_row(id);
+        painted_row(frame, danger_row(id))
+    }
+
+    /// How the row that starts at `top` is painted.
+    fn painted_row(frame: &str, top: f32) -> Painted {
         // Each line of the scene: what, colour, x,y, wxh.
         let drawn: Vec<(&str, &str, f32, f32, f32)> = frame
             .lines()
@@ -1636,6 +1732,70 @@ mod tests {
                 frames.push_str(&frame);
             }
             insta::assert_snapshot!(format!("scene_danger_{name}"), frames);
+        }
+    }
+
+    /// The probe of danger buttons that cannot be used, drawn in `look`.
+    fn danger_off_frame(look: ThemeMode) -> String {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+        scene.draw(size(px(160.), px(160.)), |_, cx| cx.new(|_| DangerOffProbe))
+    }
+
+    #[test]
+    fn danger_buttons_that_cannot_be_used_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            insta::assert_snapshot!(format!("scene_danger_off_{name}"), danger_off_frame(look));
+        }
+    }
+
+    /// A filled danger button that cannot be used is the plate, whatever variant it had before: GPUI Kit's one variant
+    /// leaves no accent under it. An outlined one keeps its line and a ghost stays bare, none of them red.
+    #[test]
+    fn a_danger_button_that_cannot_be_used_is_drawn_as_its_kind_without_red() {
+        for look in [ThemeMode::Light, ThemeMode::Dark] {
+            let theme = Theme::new(&Scheme::SASEON, look);
+            let hex = |colour| test::hex(colour);
+            let frame = danger_off_frame(look);
+            let row = |at: usize| {
+                #[expect(clippy::cast_precision_loss, reason = "four rows")]
+                let top = at as f32 * 40.;
+                painted_row(&frame, top)
+            };
+            let starts = |colour: &Option<String>, with: Hsla| {
+                colour
+                    .as_ref()
+                    .is_some_and(|colour| colour.starts_with(&hex(with)))
+            };
+            for (at, id) in [(0, "off-filled"), (3, "inert-filled")] {
+                let filled = row(at);
+                assert!(
+                    starts(&filled.fill, theme.plate),
+                    "{look:?} {id}: {filled:?}"
+                );
+                assert!(!starts(&filled.fill, theme.accent), "{look:?} {id}");
+            }
+            let outlined = row(1);
+            assert!(starts(&outlined.line, theme.ink), "{look:?}: {outlined:?}");
+            assert_eq!(row(2).fill, None, "{look:?}: the ghost has no fill");
+            let reds = [Danger::Tone, Danger::Fill, Danger::Lit, Danger::Held]
+                .map(|red| hex(theme.danger(red)));
+            for at in 0..4 {
+                let drawn = row(at);
+                for colour in drawn
+                    .fill
+                    .iter()
+                    .chain(drawn.line.iter())
+                    .chain(drawn.words.iter())
+                {
+                    assert!(
+                        reds.iter().all(|red| !colour.starts_with(red.as_str())),
+                        "{look:?} row {at}: {drawn:?}"
+                    );
+                }
+            }
         }
     }
 

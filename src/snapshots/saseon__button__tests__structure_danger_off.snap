@@ -1,0 +1,14 @@
+---
+source: src/button.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &DANGER_OFF_IDS))"
+---
+Window
+  Button "Delete"
+  Button "Delete"
+  Button "Delete"
+  Button "Delete"
+
+off-filled    0,0 107x36
+off-outlined  0,40 107x36
+off-ghost     0,80 36x36
+inert-filled  0,120 85x36

@@ -73,8 +73,9 @@ says so here with how to move.
   one or a ghost fills, and a filled one takes a step toward the panel (error 700 and 400); held down, any takes a step
   toward the ink (error 950 and 50), with `onplate` on each fill. A choice (`selected`, `pressed`) fills only while it
   is on; off, it steps to `panel2` and the ground and stays red, so on and off differ at rest, under the pointer, held
-  down and under the keyboard. Disabled, it has no red. The keyboard's ring is as before; the line keeps the red where
-  the button is outlined and takes its words' colour on a fill. With `guarded` it is red at rest and armed as before.
+  down and under the keyboard. Disabled or with nothing to do, it has no red: a filled one is on the plate, an outlined
+  one keeps its line and a ghost stays bare. The keyboard's ring is as before; the line keeps the red where the button
+  is outlined and takes its words' colour on a fill. With `guarded` it is red at rest and armed as before.
   `danger_on_hover` and a window's Close key are as they were. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws
   the go-ahead of a question before something that destroys so, and its glyph's box in the error fill. The contrast
   tables have six new pairs (the danger tone on `panel`, `panel2` and `ground`, and `onplate` on the error fill at rest,
@@ -201,8 +202,18 @@ says so here with how to move.
   draws is different: every scene, box, accessibility tree and contrast table is as it was. To move, write the new
   path, name or builder for each old one below, and bring the traits a call uses into scope (`use
   saseon::{Disableable as _, Selectable as _, Sizable as _, ActiveTheme as _}; use saseon::button::ButtonVariants as
-  _;`), since their methods are no longer the parts' own. **One change is silent: a button's `.danger()` alone is now
-  filled red, as Kit's is; write `.danger().outline()` where it was outlined.**
+  _;`), since their methods are no longer the parts' own.
+
+  **Some changes are silent: a button's chain with `.danger()` in it can compile as it is and draw differently. A
+  button now has one variant, the last it is given, as in Kit, where `.danger()` was laid over whatever kind the button
+  had. Search the app for `.danger()` and write each chain as below:**
+  - **`.danger()` alone was outlined red; it is now filled red. Write `.danger().outline()`.**
+  - **`.ghost().danger()` was a red ghost; it is now filled red. Write `.danger_ghost()`.**
+  - **`.danger().primary()`, `.danger().plate()` and `.danger().ghost()` lose their red, the variant after `.danger()`
+    taking its place. Write `.danger()` for the first two and `.danger_ghost()` for the third.**
+  - **`.primary().danger()` written as `.danger()` looks the same while it can be used. Disabled, or with no
+    `on_click`, it is now drawn on the plate where it was on the accent, as `.plate().danger()` was: a danger button
+    that cannot be used is on the plate, whatever it was before.**
 
   | Was | Is |
   | --- | --- |
@@ -210,8 +221,10 @@ says so here with how to move.
   | `ButtonSize::{Regular, Small, Tiny}`, `.size(…)` | `Size::{Medium, Small, XSmall}`, `.with_size(…)`; `.small()` stays (`Sizable`) |
   | `Button`'s `.primary()`, `.plate()`, `.ghost()` | the same, from `button::ButtonVariants` (or `.with_variant(ButtonVariant::…)`); a button has one variant, the last given |
   | **`Button`'s `.danger()`, outlined red** | **`.danger().outline()`; `.danger()` alone is filled red** |
-  | `.primary().danger()`, `.plate().danger()` | `.danger()` |
-  | `.ghost().danger()` | `.danger_ghost()` |
+  | `.plate().danger()` | `.danger()` |
+  | **`.primary().danger()`** | **`.danger()`; disabled or with no `on_click`, on the plate where it was on the accent** |
+  | **`.ghost().danger()`** | **`.danger_ghost()`; as it is written, it is filled red** |
+  | **`.danger().primary()`, `.danger().plate()`, `.danger().ghost()`** | **`.danger()`, `.danger()`, `.danger_ghost()`; as they are written, they have no red** |
   | `.name(…)` on `Button`, `Chip`, `Badge`, `Link` | `.accessibility_label(…)` |
   | `.disabled(…)` on any part | the same, from `Disableable` |
   | `Button::selected(…)` | `Selectable::selected` |

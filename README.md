@@ -78,8 +78,9 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 - `.danger()` (`ButtonVariants`) marks a command that removes, deletes or ends something, as GPUI Kit's danger variant
   does: filled red at rest, a step toward the panel under the pointer and toward the ink held down. With `.outline()`
   its words, icon and line are red at rest on the panel, and it takes the error fill under the pointer;
-  `.danger_ghost()` is the same with no line at rest. A button has one variant, the last it is given. Disabled, it has
-  no red. A choice (`.selected`, `.pressed`) fills only while it is on, so on and off never look alike. With
+  `.danger_ghost()` is the same with no line at rest. A button has one variant, the last it is given, so a chain with
+  `.danger()` in it ends with the danger variant it means. Disabled or with nothing to do, it has no red, a filled one
+  on the plate. A choice (`.selected`, `.pressed`) fills only while it is on, so on and off never look alike. With
   `.guarded(…)` it is red at rest and asks as any guard does. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws the
   go-ahead of a question before something that destroys so, and its glyph's box in the same fill.
 - `title_bar::strip(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
