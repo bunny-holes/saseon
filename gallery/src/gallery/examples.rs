@@ -6,18 +6,16 @@ use gpui::{
     ParentElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use saseon::{
+    Disableable as _, Selectable as _,
     a11y::static_text,
-    assets::Icon,
+    button::{Button, ButtonRole, ButtonVariants as _},
     draw::{Cut, hatch},
+    icon::{Icon, IconName},
     keys,
-    text::title,
-    theme::{Look, Theme, hold_look},
-    ui::{
-        StatusMark,
-        button::{Button, ButtonRole},
-        window_bar::WindowBar,
-        window_frame::WindowFrame,
-    },
+    label::Label,
+    theme::{Theme, ThemeMode},
+    title_bar::TitleBar,
+    window_border::WindowBorder,
 };
 
 use super::{GAP, Gallery, card};
@@ -133,22 +131,26 @@ impl Examples {
             };
             row().h(px(DESK)).justify_center().child(
                 Button::new("reopen", label)
-                    .icon(Icon::Restore)
+                    .icon(IconName::Restore)
                     .on_click(show(Preview::Normal)),
             )
         } else {
             // saseon's frame and title strip, as the gallery's own window draws them, standing for a window: its keys
             // act on the preview, not on the gallery, and maximized it has no cut, as a window that fills its screen.
-            let bar = WindowBar::new(show(Preview::Closed))
+            let bar = TitleBar::new(show(Preview::Closed))
                 .preview(show(Preview::Minimized), show(next))
                 .maximized(large)
                 .labels("Close", "Minimize", zoom)
-                .child(StatusMark::new(
+                .child(Icon::new(
                     "preview-status",
-                    Icon::Pulse,
+                    IconName::Pulse,
                     "Preview active",
                 ))
-                .child(static_text("preview-name", "Sample", title("Sample")));
+                .child(static_text(
+                    "preview-name",
+                    "Sample",
+                    Label::title("Sample"),
+                ));
             let inset = px(if large { 0. } else { DESK_MARGIN });
             div()
                 .relative()
@@ -162,7 +164,7 @@ impl Examples {
                         .right(inset)
                         .bottom(inset)
                         .child(
-                            WindowFrame::new()
+                            WindowBorder::new()
                                 .maximized(large)
                                 .child(bar)
                                 .child(div().flex_1()),
@@ -178,10 +180,10 @@ impl Examples {
 
     fn tools(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let tools = [
-            ("select", Icon::Cursor, "Select"),
-            ("target", Icon::Crosshair, "Target"),
-            ("link", Icon::Link, "Link"),
-            ("layout", Icon::Layout, "Layout"),
+            ("select", IconName::Cursor, "Select"),
+            ("target", IconName::Crosshair, "Target"),
+            ("link", IconName::Link, "Link"),
+            ("layout", IconName::Layout, "Layout"),
         ];
         column()
             .child(
@@ -193,12 +195,14 @@ impl Examples {
                             .selected(self.tool == name)
                             .on_click(change(cx, move |s| s.tool = name))
                     }))
-                    .child(Button::icon_only("locked-tool", Icon::Lock, "Locked").disabled(true)),
+                    .child(
+                        Button::icon_only("locked-tool", IconName::Lock, "Locked").disabled(true),
+                    ),
             )
             .child(
                 row()
                     .child(note("tool-caption", "Active tool", theme))
-                    .child(static_text("tool-name", self.tool, title(self.tool))),
+                    .child(static_text("tool-name", self.tool, Label::title(self.tool))),
             )
             .child(note(
                 "tools-help",
@@ -295,9 +299,9 @@ impl Examples {
                             "Show details"
                         },
                     )
-                    .icon(Icon::Info)
+                    .icon(IconName::Info)
                     .expanded(expanded)
-                    .tip("Toggle details")
+                    .tooltip("Toggle details")
                     .on_click(cx.listener(|gallery, _, window, cx| {
                         let details = &mut gallery.examples.details;
                         *details = if details.is_some() {
@@ -346,7 +350,7 @@ impl Examples {
                 .child(
                     row().child(
                         Button::new("undo", "Undo")
-                            .icon(Icon::Undo)
+                            .icon(IconName::Undo)
                             .on_click(change(cx, |s| s.removed = false)),
                     ),
                 );
@@ -355,7 +359,7 @@ impl Examples {
             .child(
                 row().child(
                     Button::new("remove", "Remove sample")
-                        .icon(Icon::Trash)
+                        .icon(IconName::Trash)
                         .danger()
                         .guarded("Confirm removal")
                         .on_click(change(cx, |s| s.removed = true)),
@@ -376,20 +380,22 @@ fn appearance(theme: &Theme) -> Div {
                 .child(
                     Button::new("day", "Light")
                         .role(ButtonRole::Radio)
-                        .selected(theme.look == Look::Light)
-                        .on_click(|_, window, cx| hold_look(Some(Look::Light), window, cx)),
+                        .selected(theme.mode == ThemeMode::Light)
+                        .on_click(|_, window, cx| {
+                            Theme::change(Some(ThemeMode::Light), window, cx);
+                        }),
                 )
                 .child(
                     Button::new("night", "Dark")
                         .role(ButtonRole::Radio)
-                        .selected(theme.look == Look::Dark)
-                        .on_click(|_, window, cx| hold_look(Some(Look::Dark), window, cx)),
+                        .selected(theme.mode == ThemeMode::Dark)
+                        .on_click(|_, window, cx| Theme::change(Some(ThemeMode::Dark), window, cx)),
                 )
                 .child(
                     Button::new("follow", "System")
                         .ghost()
-                        .icon(Icon::Undo)
-                        .on_click(|_, window, cx| hold_look(None, window, cx)),
+                        .icon(IconName::Undo)
+                        .on_click(|_, window, cx| Theme::change(None, window, cx)),
                 ),
         )
         .child(note(
@@ -404,8 +410,9 @@ mod tests {
     use super::*;
     use crate::WINDOW;
     use gpui::{AppContext as _, Modifiers, TestAppContext, VisualTestContext, point, size};
+    use saseon::ActiveTheme as _;
     use saseon::assets::Assets;
-    use saseon::testing::{self, SceneTest};
+    use saseon::test::{self, SceneTest};
     use saseon::theme::Scheme;
 
     fn gallery() -> Gallery {
@@ -427,8 +434,8 @@ mod tests {
     fn structure(window: &mut VisualTestContext) -> String {
         format!(
             "{}\n{}",
-            testing::a11y_tree(window),
-            testing::boxes(
+            test::a11y_tree(window),
+            test::boxes(
                 window,
                 &[
                     "examples-tab",
@@ -450,7 +457,7 @@ mod tests {
 
     #[gpui::test]
     fn examples_respond_and_can_be_undone(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (view, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -491,7 +498,7 @@ mod tests {
         insta::assert_snapshot!("confirm", structure(window));
         window.simulate_keystrokes("escape");
         window.run_until_parked();
-        assert!(!testing::a11y_tree(window).contains("Confirm removal"));
+        assert!(!test::a11y_tree(window).contains("Confirm removal"));
         for id in ["remove", "pin", "remove"] {
             click(window, id);
         }
@@ -501,7 +508,7 @@ mod tests {
         click(window, "undo");
         assert!(!view.read_with(window, |g, _| g.examples.removed));
         click(window, "night");
-        assert_eq!(window.update(|_, cx| cx.global::<Theme>().look), Look::Dark);
+        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Dark);
         click(window, "library-tab");
         assert!(window.debug_bounds("look-light").is_some());
         click(window, "examples-tab");
@@ -512,7 +519,7 @@ mod tests {
     #[gpui::test]
     fn arrows_move_along_the_column_choices(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
         let (view, window) = cx.add_window_view(|_, _| gallery());
@@ -547,7 +554,7 @@ mod tests {
 
     #[gpui::test]
     fn tips_follow_pointer_and_keyboard_not_click_focus(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -571,7 +578,7 @@ mod tests {
 
     #[test]
     fn examples_in_both_looks() {
-        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let mut scene = SceneTest::new(Assets);
             scene.app().update(|cx| {
                 saseon::init(cx);

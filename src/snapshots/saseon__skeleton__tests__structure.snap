@@ -1,0 +1,14 @@
+---
+source: src/skeleton.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"coming\", \"card\", \"none\"]))"
+---
+Window
+  Image "Loading"
+    Label  value=Loading
+  Image "Loading"
+  Image "No picture"
+    Label  value=None
+
+coming  8,8 96x54
+card    112,8 60x54
+none    180,8 96x54

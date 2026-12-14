@@ -19,18 +19,24 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo reads
   patches only there; the bump that brings the fix drops it everywhere.
 - saseon takes its structure from [GPUI Kit](https://github.com/longbridge/gpui-kit) and its design from itself (#56):
-  1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`, the parts'
-     names and the shape of their API, the traits they share.
+  1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`,
+     `open_window`; a module for each part at the crate's root with Kit's name (`button::Button`, `switch::Switch`,
+     `tooltip::Tooltip`), the shape of their API (`with_size`, `disabled`, `selected`, `on_click`), and the traits they
+     share (`Sizable`, `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme`), which stand at the root. A new part
+     takes Kit's name and place when Kit has one.
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
-     `gpui-base` or `gpui-component`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`, Apache-2.0,
-     made at the first port); write it here. saseon depends on no Kit crate but `gpui-base`: `gpui-component` is read,
-     never depended on.
+     `gpui-base`, `gpui-component` or `gpui-kit`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`,
+     Apache-2.0): each file there says in its header the Kit version, commit and path it came from and what saseon
+     changed, and `REUSE.toml` records it. Code taken from Kit goes in `kit/` and nowhere else. Write it here last.
+     saseon depends on no Kit crate but `gpui-base`: `gpui-component` and `gpui-kit` are read, never depended on.
+     Zed's `ui` crate is GPL: never read into here.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
      icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
-  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI, and never re-exported: an app sees
-     saseon's names and GPUI's, never Kit's.
+  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
+     shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`) and test helpers, at the
+     names Kit gives them; an app depends on no Kit crate.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
-  snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
+  snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
   only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`. A call to the system that Rust cannot make safe
@@ -49,8 +55,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   made in both, and a test there fails when they differ. A change here changes the draft, so it is in the draft's last
   comparison too.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
-  It takes GPUI only through saseon and, on a desktop, opens its window with `window::open` and draws saseon's frame,
-  as an app does.
+  It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
+  draws saseon's frame, as an app does.
   Its pictures on the homepage are retaken at a release, with the scripts `scripts/shots.sh` lists.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
@@ -64,7 +70,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
   `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.
 - A change of look is checked with the text the tests leave, not with pictures of a window: the colour and contrast
-  tables, each View's accessibility tree and boxes, and the scene drawn with no GPU and no window (`saseon::testing`,
+  tables, each View's accessibility tree and boxes, and the scene drawn with no GPU and no window (`saseon::test`,
   kept with insta in `snapshots/` beside the tests; accept a change with `cargo insta review` or `INSTA_UPDATE=always`).
   Its pull request shows the diff of those snapshots and the contrast table, and says what stayed the same and how that
   was checked. A pair under its contrast is a test failure, unless the test lists it with its issue.

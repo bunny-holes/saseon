@@ -1,0 +1,19 @@
+---
+source: src/tag.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
+---
+Window
+  Button "Star"  on_action=Click,Focus toggled=True
+  Button "In three folders"  on_action=Click,Focus  focused
+  Button "Retry"  on_action=Click,Focus
+  Button "Live"  on_action=Click,Focus
+  Button "Kept"  on_action=Click,Focus toggled=True
+  Button "Off"
+
+star     8,8 28x28
+folders  44,8 51x28
+retry    103,8 56x28
+live     167,8 91x28
+kept     8,44 61x28
+off      77,44 42x28
+tip      35,41 69x21

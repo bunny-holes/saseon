@@ -1,5 +1,5 @@
-//! A window with saseon's frame instead of the system's. [`open`] opens it with the system's frame off, and
-//! [`WindowFrame`](crate::ui::window_frame::WindowFrame) and [`WindowBar`](crate::ui::window_bar::WindowBar) draw
+//! A window with saseon's frame instead of the system's. [`open_window`] opens it with the system's frame off, and
+//! [`WindowBorder`](crate::window_border::WindowBorder) and [`TitleBar`](crate::title_bar::TitleBar) draw
 //! saseon's in its place: the edge, the cut corners and the crosshairs, the title strip and its keys.
 //!
 //! What lies outside the cut corners shows what is behind the window, and the strip moves the window, so the window
@@ -11,11 +11,13 @@
 //!   drawn, so it follows the cut.
 //! - Windows: DWM rounds a window's corners, draws its border and its shadow round the window's rectangle, and Windows
 //!   hands the window the pointer wherever that rectangle is, drawn or not. So DWM is asked to draw none of them, and
-//!   the window takes as its region the shape [`WindowFrame`](crate::ui::window_frame::WindowFrame) draws, which cuts
+//!   the window takes as its region the shape [`WindowBorder`](crate::window_border::WindowBorder) draws, which cuts
 //!   the corners away for the eye and for the pointer alike. The region also cuts away the invisible border Windows
 //!   keeps round a resizable window, so the window resizes from bands along the inside of its edges instead (`shape`).
 //! - X11 and Wayland: the app draws the frame. The compositor draws no shadow; the cut corners are clear but still take
 //!   the pointer, and the edges do not resize the window.
+//! - iOS and the web: a window has no system frame to take off, and the app draws none. [`open_window`] opens it as the
+//!   app asks and puts its view under the behaviour layer's root, as on a desktop.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -33,15 +35,16 @@ use crate::draw::Cut;
 mod shape;
 
 /// Opens a window with no system frame, as `App::open_window` opens one with `options` and `build`, and gives the
-/// window and the view `build` made. The app draws the frame: `WindowFrame` round the window's rows, `WindowBar` the
-/// first of them.
+/// window and the view `build` made: GPUI Kit's `open_window`, for saseon's frame. The app draws the frame:
+/// `WindowBorder` round the window's rows, `TitleBar` the first of them. On iOS and the web, which have no system frame,
+/// the window opens as `options` asks.
 ///
 /// The view stands under the root of the behaviour layer beneath the parts, as GPUI Kit's own `open_window` puts it.
 /// The root is where that layer keeps what it needs of each window: it moves the focus on Tab and Shift-Tab and copies
 /// the text selected in its parts, behind the keys saseon binds, which come first, and what floats over the window will
 /// stand in it. The view is a child of the root, not the window's root: GPUI stretches only the window's root to the
 /// window, so a view that fills the window says so, with `.size_full()` on its outermost element, as Kit's views do
-/// (`WindowFrame` does). The app updates its view through the window as
+/// (`WindowBorder` does). The app updates its view through the window as
 /// `window.update(cx, |_, window, cx| view.update(cx, |view, cx| …))`, and finds the view of a window among
 /// `cx.windows()` with [`view`].
 ///
@@ -53,16 +56,18 @@ mod shape;
 /// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`] one that stands over the app's own
 /// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
 /// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
-pub fn open<V: 'static + Render>(
+pub fn open_window<V: 'static + Render>(
     cx: &mut App,
     options: WindowOptions,
     build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
 ) -> Task<gpui::Result<(AnyWindowHandle, Entity<V>)>> {
     debug_assert!(
-        cx.has_global::<Views>(),
-        "call saseon::init once at start, before saseon::window::open: without it the fonts are not loaded and the \
+        crate::started(cx),
+        "call saseon::init once at start, before saseon::open_window: without it the fonts are not loaded and the \
          behaviour layer under the parts draws in its own colours"
     );
+    // Without `init`, in a release build, the window still leaves the table when it closes.
+    keep_views(cx);
     let asked = Asked {
         bounds: options.window_bounds,
         shown: Shown::of(&options),
@@ -77,7 +82,12 @@ pub fn open<V: 'static + Render>(
         .as_ref()
         .and_then(|titlebar| titlebar.title.clone());
     let made = Rc::new(RefCell::new(None));
-    let opened = cx.open_window(frameless(options), {
+    let options = if SYSTEM_FRAME {
+        frameless(options)
+    } else {
+        options
+    };
+    let opened = cx.open_window(options, {
         let made = made.clone();
         move |window, cx| {
             if let Some(title) = &title {
@@ -107,7 +117,7 @@ pub fn open<V: 'static + Render>(
     })
 }
 
-/// `view` under the behaviour layer's root, as [`open`] puts the view of each window it opens.
+/// `view` under the behaviour layer's root, as [`open_window`] puts the view of each window it opens.
 pub(crate) fn rooted<V: 'static + Render>(
     view: Entity<V>,
     window: &mut Window,
@@ -116,10 +126,10 @@ pub(crate) fn rooted<V: 'static + Render>(
     cx.new(|cx| gpui_base::Root::new(view, window, cx))
 }
 
-/// The view [`open`] put in `window`, when it is a `V`: what `AnyWindowHandle::downcast` found when the app's view was
+/// The view [`open_window`] put in `window`, when it is a `V`: what `AnyWindowHandle::downcast` found when the app's view was
 /// the window's root, and finds no longer, the root being the behaviour layer's. It reads saseon's own table of the
-/// windows `open` opened, so it finds the view anywhere: inside that window's update and in an action a key runs there
-/// too, where GPUI holds the window out of the app's list. `None` for a window `open` did not open, one that has
+/// windows `open_window` opened, so it finds the view anywhere: inside that window's update and in an action a key runs there
+/// too, where GPUI holds the window out of the app's list. `None` for a window `open_window` did not open, one that has
 /// closed, or a view of another type.
 pub fn view<V: 'static>(window: AnyWindowHandle, cx: &App) -> Option<Entity<V>> {
     cx.try_global::<Views>()?
@@ -130,15 +140,19 @@ pub fn view<V: 'static>(window: AnyWindowHandle, cx: &App) -> Option<Entity<V>> 
         .ok()
 }
 
-/// The view of each window [`open`] opened, by the window: what [`view`] reads. [`crate::init`] makes it, and a
-/// window's view leaves it when the window closes.
+/// The view of each window [`open_window`] opened, by the window: what [`view`] reads. [`crate::init`] makes it, or the
+/// first `open_window` when the app has not called `init`, and a window's view leaves it when the window closes.
 #[derive(Default)]
 struct Views(HashMap<WindowId, AnyWeakEntity>);
 
 impl Global for Views {}
 
-/// Starts the table [`view`] reads, and takes a window out of it when the window closes. [`crate::init`] calls it.
+/// Starts the table [`view`] reads, and takes a window out of it when the window closes, once: a second call keeps the
+/// table and its windows. [`crate::init`] calls it, and [`open_window`] too.
 pub(crate) fn keep_views(cx: &mut App) {
+    if cx.has_global::<Views>() {
+        return;
+    }
     cx.set_global(Views::default());
     cx.on_window_closed(|cx, window| {
         cx.default_global::<Views>().0.remove(&window);
@@ -221,6 +235,13 @@ impl Shown {
         }
     }
 }
+
+/// Whether a window here has a frame of the system's for [`open_window`] to take off: not on a phone or in a browser.
+const SYSTEM_FRAME: bool = !cfg!(any(
+    target_os = "ios",
+    target_os = "android",
+    target_family = "wasm"
+));
 
 /// `options` for a window with no system frame.
 fn frameless(options: WindowOptions) -> WindowOptions {
@@ -425,7 +446,7 @@ mod windows {
         }
     }
 
-    /// Takes the window's frame from DWM. Until a `WindowFrame` says its cut, the window is its client area whole.
+    /// Takes the window's frame from DWM. Until a `WindowBorder` says its cut, the window is its client area whole.
     pub(super) fn own_frame(window: &Window) {
         let Some(hwnd) = hwnd(window) else {
             return;
@@ -467,19 +488,19 @@ mod tests {
     };
 
     use super::*;
-    use crate::style::Styling as _;
-    use crate::testing;
-    use crate::theme::{Fill, Look, Scheme, Theme};
-    use crate::ui::button::Button;
-    use crate::ui::chip::Chip;
-    use crate::ui::link::Link;
+    use crate::button::{Button, ButtonVariants as _};
+    use crate::link::Link;
+    use crate::styled::StyledExt as _;
+    use crate::tag::Tag;
+    use crate::test;
+    use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};
 
     /// A few parts with a name, a box and a place in the Tab order each.
     struct Parts;
 
     impl Render for Parts {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = *cx.global::<Theme>();
+            let theme = *cx.theme();
             div()
                 .size_full()
                 .flex()
@@ -489,7 +510,7 @@ mod tests {
                 .fill(Fill::Panel, &theme)
                 .child(Button::new("save", "Save").plate().on_click(|_, _, _| {}))
                 .child(Button::new("cancel", "Cancel").on_click(|_, _, _| {}))
-                .child(Chip::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
+                .child(Tag::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
                 .child(Link::new("guide", "Guide").on_click(|_, _, _| {}))
         }
     }
@@ -509,8 +530,8 @@ mod tests {
     fn read(window: &mut VisualTestContext) -> String {
         format!(
             "{}\n{}",
-            testing::a11y_tree(window),
-            testing::boxes(window, &PARTS)
+            test::a11y_tree(window),
+            test::boxes(window, &PARTS)
         )
     }
 
@@ -522,7 +543,7 @@ mod tests {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::maximized(None, cx))),
                 ..WindowOptions::default()
             };
-            let opening = open(cx, options, |_, cx| cx.new(|_| Parts));
+            let opening = open_window(cx, options, |_, cx| cx.new(|_| Parts));
             let opened = opened.clone();
             cx.spawn(async move |_| {
                 let window = opening.await.expect("the test platform opens a window");
@@ -541,7 +562,7 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         cx.update(crate::init);
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (window, parts) = opened(cx);
 
         assert_eq!(
@@ -583,9 +604,35 @@ mod tests {
     }
 
     #[gpui::test]
+    fn a_second_init_keeps_the_views_and_each_still_leaves_when_its_window_closes(
+        cx: &mut TestAppContext,
+    ) {
+        cx.update(crate::init);
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (first, parts) = opened(cx);
+        // `init` again, and the table's own start again, as `open_window` makes it: the window keeps its view.
+        cx.update(crate::init);
+        cx.update(keep_views);
+        assert_eq!(cx.update(|cx| view::<Parts>(first, cx)), Some(parts));
+        let (second, more) = opened(cx);
+
+        first
+            .update(cx, |_, window, _| window.remove_window())
+            .expect("the window is open");
+        cx.run_until_parked();
+        assert!(cx.update(|cx| view::<Parts>(first, cx)).is_none());
+        assert_eq!(cx.update(|cx| view::<Parts>(second, cx)), Some(more));
+        second
+            .update(cx, |_, window, _| window.remove_window())
+            .expect("the window is open");
+        cx.run_until_parked();
+        assert!(cx.update(|cx| view::<Parts>(second, cx)).is_none());
+    }
+
+    #[gpui::test]
     fn a_window_opened_here_reads_and_stands_as_its_view_alone(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, alone) = cx.add_window_view(|_, _| Parts);
         let mut alone = alone.clone();
         let expected = read(&mut alone);

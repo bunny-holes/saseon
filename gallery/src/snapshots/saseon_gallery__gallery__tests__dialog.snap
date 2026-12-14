@@ -1,6 +1,6 @@
 ---
 source: gallery/src/gallery.rs
-expression: "format!(\"{}\\n{}\", testing::marks(),\ntesting::boxes(window, &[\"dialog\", \"dialog-close\", \"dialog-save\"]))"
+expression: "format!(\"{}\\n{}\", test::marks(),\ntest::boxes(window, &[\"dialog\", \"dialog-close\", \"dialog-save\"]))"
 ---
 Dimmed         disabled
 Dimmed and on  disabled

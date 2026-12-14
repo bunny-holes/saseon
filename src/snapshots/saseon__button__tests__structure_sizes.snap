@@ -1,0 +1,13 @@
+---
+source: src/button.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &ids))"
+---
+Window
+  Button "Keep"  on_action=Click,Focus
+  Button "In three folders"  on_action=Click,Focus
+  Button "Play"  on_action=Click,Focus  focused
+
+plate       8,8 68x36
+small       8,52 52x28
+small-icon  8,88 28x28
+tip         -1.5,62 47x21

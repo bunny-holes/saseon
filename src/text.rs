@@ -3,25 +3,15 @@
 use std::sync::Arc;
 
 use gpui::{
-    App, AvailableSpace, Bounds, Div, Element, ElementId, FontId, FontWeight, GlobalElementId,
-    GlyphId, Hsla, InspectorElementId, IntoElement, LayoutId, ParentElement, Pixels, SharedString,
-    Size, Style, Styled, TextOverflow, Window, div, point, px, size,
+    App, AvailableSpace, Bounds, Element, ElementId, FontId, FontWeight, GlobalElementId, GlyphId,
+    Hsla, InspectorElementId, IntoElement, LayoutId, Pixels, SharedString, Size, Style,
+    TextOverflow, Window, point, size,
 };
 
 use crate::theme::{DISPLAY, MONO, SANS};
 
-/// A compact wordmark in the display face. The surrounding strip supplies its colour.
-pub fn title(text: impl Into<SharedString>) -> Div {
-    div()
-        .font_family(DISPLAY)
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_size(px(18.))
-        .line_height(px(24.))
-        .child(text.into())
-}
-
 /// A named step of text: its font, size, weight and line height, so an app names what a line is and never sets a size.
-/// [`Styling::step`](crate::style::Styling::step) sets one on any element; its colour is a
+/// [`StyledExt::step`](crate::styled::StyledExt::step) sets one on any element; its colour is a
 /// [`Tone`](crate::theme::Tone).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Step {
@@ -78,32 +68,10 @@ impl Step {
 /// What a line or a box shows for a value that is not known: the draft's dash.
 pub const NO_VALUE: &str = "\u{2014}";
 
-/// The size of `.micro` in the draft (`design/src/routes/layout.css` in bunny-holes/burrow).
-const MICRO_SIZE: f32 = 11.5;
-
-/// The draft's `.micro` letter spacing, in em.
-const MICRO_SPACING: f32 = 0.14;
-
-/// The draft's `.micro` line height, in em.
-const MICRO_LINE_HEIGHT: f32 = 1.2;
-
-/// A small line in the mono font, spaced and tall as the draft's `.micro`, drawn as it is given. The draft upper-cases
-/// `.micro` with CSS, which maps case by the page's language; GPUI maps case with no language, so the caller and its
-/// translations give the case the line is shown in (`PORT`). The colour is left to the caller, since it depends on what
-/// the line sits on.
-///
-/// GPUI text has no letter spacing, so the line is drawn by `SpacedLine`.
-pub fn micro(text: &str) -> Div {
-    div()
-        .font_family(MONO)
-        .text_size(px(MICRO_SIZE))
-        .font_weight(FontWeight::MEDIUM)
-        .line_height(px(MICRO_SIZE * MICRO_LINE_HEIGHT))
-        .child(spaced_line(text.to_owned(), MICRO_SPACING))
-}
-
-/// One line of text with `spacing_em` after every letter, in the text style around it and as it is given. GPUI text has no letter spacing, so the line is drawn by `SpacedLine`.
-pub fn spaced_line(text: impl Into<SharedString>, spacing_em: f32) -> impl IntoElement {
+/// One line of text with `spacing_em` after every letter, in the text style around it and as it is given. GPUI text
+/// has no letter spacing, so the line is drawn by `SpacedLine`. [`crate::label::Label::letter_spacing`] is the way in
+/// from outside.
+pub(crate) fn spaced_line(text: impl Into<SharedString>, spacing_em: f32) -> impl IntoElement {
     SpacedLine {
         text: text.into(),
         spacing_em,
@@ -330,11 +298,12 @@ mod tests {
     use std::sync::Arc;
 
     use gpui::{
-        AnyElement, Context, InteractiveElement as _, IntoElement, Pixels, Render, TestAppContext,
-        TestDispatcher, Window, div, px,
+        AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+        Render, Styled as _, TestAppContext, TestDispatcher, Window, div, px,
     };
 
     use super::*;
+    use crate::label::Label;
 
     /// Shows whatever `make` builds, so a test can draw one element and read the box of a `debug_selector` in it.
     struct Probe {
@@ -378,7 +347,7 @@ mod tests {
             div()
                 .flex()
                 .child(
-                    micro("BURROW")
+                    Label::micro("BURROW")
                         .debug_selector(|| "probe".to_owned())
                         .self_start(),
                 )
@@ -393,7 +362,7 @@ mod tests {
     /// narrower than a zero in the sans face.
     #[test]
     fn tabular_figures_are_one_width() {
-        use crate::style::Styling as _;
+        use crate::styled::StyledExt as _;
 
         let (ones, _) = size_of_probe(|| {
             div()
@@ -447,7 +416,7 @@ mod tests {
 
     impl Render for Clamped {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            use crate::style::Styling as _;
+            use crate::styled::StyledExt as _;
 
             let text = gpui::StyledText::new(self.text);
             self.laid_out = Some(text.layout().clone());
@@ -523,7 +492,7 @@ mod tests {
                 .w(px(30.))
                 .overflow_hidden()
                 .child(
-                    micro("FOUND NEARBY")
+                    Label::micro("FOUND NEARBY")
                         .truncate()
                         .debug_selector(|| "probe".to_owned()),
                 )
@@ -535,19 +504,22 @@ mod tests {
 
 #[cfg(test)]
 mod scene_tests {
-    use gpui::{AppContext as _, Context, Render, Window, px, size};
+    use gpui::{
+        AppContext as _, Context, ParentElement as _, Render, Styled as _, Window, div, px, size,
+    };
 
     use super::*;
     use crate::assets::Assets;
-    use crate::testing::SceneTest;
-    use crate::theme::{Look, Scheme, Theme};
+    use crate::label::Label;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
 
     /// A micro line and a line spaced as a tip's, each in the colour it is drawn in.
     struct Lines;
 
     impl Render for Lines {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let theme = Theme::new(&Scheme::SASEON, Look::Light);
+            let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
             div()
                 .absolute()
                 .left(px(10.))
@@ -556,7 +528,7 @@ mod scene_tests {
                 .flex_col()
                 .items_start()
                 .gap(px(8.))
-                .child(micro("PORT").text_color(theme.muted))
+                .child(Label::micro("PORT").text_color(theme.muted))
                 .child(
                     div()
                         .font_family(MONO)

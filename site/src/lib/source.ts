@@ -1,19 +1,19 @@
 // Reads what the page shows out of the repository's own files when the page is built, so the page cannot drift from
 // them: a name it looks for and does not find stops the build.
 
-/** One icon: its name in `Icon` and its drawing, in the colour of the text around it. */
+/** One icon: its name in `IconName` and its drawing, in the colour of the text around it. */
 export interface Glyph {
   name: string;
   svg: string;
 }
 
-/** Every icon in the order of `Icon::ALL` (src/assets.rs). `files` holds the SVGs of assets/icons by file name. */
-export function glyphs(assetsRs: string, files: Record<string, string>): Glyph[] {
-  const all = between(assetsRs, "pub const ALL", "];", "src/assets.rs");
-  return [...all.matchAll(/Icon::(\w+)/g)].map(([, name]) => {
-    const file = new RegExp(`Icon::${name} => "icons/([\\w-]+\\.svg)"`).exec(assetsRs)?.[1];
+/** Every icon in the order of `IconName::ALL` (src/icon.rs). `files` holds the SVGs of assets/icons by file name. */
+export function glyphs(iconRs: string, files: Record<string, string>): Glyph[] {
+  const all = between(iconRs, "pub const ALL", "];", "src/icon.rs");
+  return [...all.matchAll(/IconName::(\w+)/g)].map(([, name]) => {
+    const file = new RegExp(`IconName::${name} => "icons/([\\w-]+\\.svg)"`).exec(iconRs)?.[1];
     const svg = file && files[file];
-    if (!svg) throw new Error(`src/assets.rs: no SVG for Icon::${name}`);
+    if (!svg) throw new Error(`src/icon.rs: no SVG for IconName::${name}`);
     return { name, svg: svg.replaceAll('"#000"', '"currentColor"') };
   });
 }
@@ -23,14 +23,25 @@ export function glyphs(assetsRs: string, files: Record<string, string>): Glyph[]
  * comment and attributes, down to the closing brace in the first column.
  */
 export function rustItem(source: string, head: string, path: string): string {
+  return rustItemHolding(source, head, "", path);
+}
+
+/**
+ * Like {@link rustItem}, the first such item that holds a line starting with `inner` after its indent: the
+ * `impl Theme {` block with `pub fn change(` in it.
+ */
+export function rustItemHolding(source: string, head: string, inner: string, path: string): string {
   const lines = source.split("\n");
-  const start = lines.findIndex((line) => line.replace(/^pub(\(crate\))? /, "").startsWith(head));
-  if (start < 0) throw new Error(`${path}: no ${head}`);
-  let from = start;
-  while (from > 0 && /^(#\[|\/\/\/)/.test(lines[from - 1])) from -= 1;
-  const end = lines.findIndex((line, index) => index > start && line === "}");
-  if (end < 0) throw new Error(`${path}: ${head} does not end`);
-  return lines.slice(from, end + 1).join("\n");
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!lines[start].replace(/^pub(\(crate\))? /, "").startsWith(head)) continue;
+    const end = lines.findIndex((line, index) => index > start && line === "}");
+    if (end < 0) throw new Error(`${path}: ${head} does not end`);
+    if (!lines.slice(start, end).some((line) => line.trimStart().startsWith(inner))) continue;
+    let from = start;
+    while (from > 0 && /^(#\[|\/\/\/)/.test(lines[from - 1])) from -= 1;
+    return lines.slice(from, end + 1).join("\n");
+  }
+  throw new Error(`${path}: no ${head}${inner && ` holding ${inner}`}`);
 }
 
 /** The lines of a manifest or stylesheet that start with one of `starts`, in the order of `starts`. */
@@ -137,7 +148,7 @@ function ramps(css: string, path: string): Ramp[] {
 export function themePairs(themeRs: string): Pairing[] {
   const body = between(
     themeRs,
-    "pub fn new(scheme: &'static Scheme, look: Look) -> Self {",
+    "pub fn new(scheme: &'static Scheme, mode: ThemeMode) -> Self {",
     "\n    }\n",
     "src/theme.rs",
   );

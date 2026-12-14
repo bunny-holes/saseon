@@ -1,0 +1,832 @@
+//! The draft's ask dialog (`design/src/lib/components/AskDialog.svelte`): a question before a risky action.
+
+use gpui::{
+    App, BoxShadow, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    point, prelude::FluentBuilder as _, px, svg,
+};
+
+use crate::a11y::{disabled, static_text};
+use crate::button::{Button, ButtonVariants as _};
+use crate::callback::Callback;
+use crate::draw::{Cut, plate};
+use crate::icon::IconName;
+use crate::keys;
+use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
+
+/// What the ask dialog asks, as the draft's `Question`.
+pub struct Question {
+    /// The glyph beside the title.
+    pub icon: IconName,
+    /// The question itself, in the display font.
+    pub title: SharedString,
+    /// A line under the title that says what going ahead does, when it needs saying.
+    pub detail: Option<SharedString>,
+    /// The word on the button that goes ahead, such as "Remove".
+    pub yes: SharedString,
+}
+
+/// A question with two answers. Without a callback the dialog is a disabled specimen.
+///
+/// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return answers
+/// `true` and Escape `false` ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), and Space presses the focused
+/// button.
+#[derive(IntoElement)]
+pub struct AlertDialog {
+    question: Question,
+    danger: bool,
+    answer: Option<Callback<bool>>,
+}
+
+impl AlertDialog {
+    /// A dialog that asks `question`.
+    pub fn new(question: Question) -> Self {
+        Self {
+            question,
+            danger: false,
+            answer: None,
+        }
+    }
+
+    /// Ask before something that destroys: the go-ahead button is drawn as [`Button::danger`] draws it, and the glyph's
+    /// box takes its fill, the error fill instead of the accent.
+    #[must_use]
+    pub fn danger(mut self) -> Self {
+        self.danger = true;
+        self
+    }
+
+    /// Report `true` for the affirmative answer or `false` for Cancel.
+    #[must_use]
+    pub fn on_answer(mut self, answer: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.answer = Some(Box::new(answer));
+        self
+    }
+}
+
+const WIDTH: f32 = 400.;
+/// The corner the dialog has cut.
+const CUT: f32 = 18.;
+/// The draft's 1px border, which the plate draws without taking room, so the box keeps this much for it.
+const BORDER: f32 = 1.;
+/// The draft's `rgb(0 0 0 / .35)` shadow's drop and spread.
+const SHADOW_DROP: f32 = 24.;
+const SHADOW_BLUR: f32 = 48.;
+
+const BODY_PADDING: f32 = 20.;
+const BODY_GAP: f32 = 16.;
+const ICON_BOX: f32 = 48.;
+const ICON: f32 = 24.;
+/// The draft's `pt-0.5` under the icon box's top.
+const TEXT_TOP: f32 = 2.;
+const TITLE_SIZE: f32 = 20.;
+const TITLE_LINE_HEIGHT: f32 = 25.;
+const DETAIL_TOP: f32 = 6.;
+const DETAIL_SIZE: f32 = 14.;
+const DETAIL_LINE_HEIGHT: f32 = 21.;
+
+const FOOTER_PADDING: f32 = 12.;
+const FOOTER_GAP: f32 = 8.;
+
+/// The draft's `.cmd`: 36px high, 16px at the sides and a 1px border, 14px text, an icon of 16px.
+const COMMAND_HEIGHT: f32 = 36.;
+const COMMAND_PADDING: f32 = 16.;
+const COMMAND_BORDER: f32 = 1.;
+const COMMAND_GAP: f32 = 8.;
+const COMMAND_TEXT: f32 = 14.;
+const COMMAND_ICON: f32 = 16.;
+/// The go-ahead button sits in the dialog's cut corner, so it takes the draft's `cut-br-9`.
+const COMMAND_CUT: f32 = 9.;
+
+impl RenderOnce for AlertDialog {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let Question {
+            icon,
+            title,
+            detail,
+            yes,
+        } = self.question;
+        let answer = self.answer.map(std::rc::Rc::new);
+        div()
+            .id("ask")
+            .key_context(keys::DIALOG)
+            .when_some(answer.clone(), |dialog, answer| {
+                let cancel = answer.clone();
+                dialog
+                    .on_action(move |_: &keys::Confirm, window, cx| answer(&true, window, cx))
+                    .on_action(move |_: &keys::Cancel, window, cx| cancel(&false, window, cx))
+            })
+            .role(Role::Dialog)
+            .aria_label(title.clone())
+            .debug_selector(|| "ask".to_owned())
+            .relative()
+            .w(px(WIDTH))
+            .flex()
+            .flex_col()
+            .p(px(BORDER))
+            .text_color(theme.ink)
+            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
+            .shadow(vec![BoxShadow {
+                color: theme.deep_shadow,
+                offset: point(px(0.), px(SHADOW_DROP)),
+                blur_radius: px(SHADOW_BLUR),
+                spread_radius: px(0.),
+                inset: false,
+            }])
+            .child(plate(
+                Cut::bottom_right(CUT),
+                Some(theme.panel),
+                Some(theme.ink),
+            ))
+            .child(body(icon, title, detail, self.danger, &theme))
+            .child(footer(icon, yes, self.danger, &theme, answer))
+    }
+}
+
+fn body(
+    icon: IconName,
+    title: SharedString,
+    detail: Option<SharedString>,
+    danger: bool,
+    theme: &Theme,
+) -> impl IntoElement {
+    // The glyph's box takes the go-ahead's fill, so a question before something that destroys is red in both.
+    let (fill, glyph) = if danger {
+        (theme.danger(Danger::Fill), theme.onplate)
+    } else {
+        (theme.accent, theme.onaccent)
+    };
+    div()
+        .flex()
+        .items_start()
+        .gap(px(BODY_GAP))
+        .p(px(BODY_PADDING))
+        .child(
+            div()
+                .debug_selector(|| "ask-icon".to_owned())
+                .size(px(ICON_BOX))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(fill)
+                .child(
+                    svg()
+                        .path(icon.path())
+                        .size(px(ICON))
+                        .flex_none()
+                        .text_color(glyph),
+                ),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .pt(px(TEXT_TOP))
+                .child(heading(title))
+                .when_some(detail, |words, detail| words.child(sentence(detail, theme))),
+        )
+}
+
+fn heading(title: SharedString) -> impl IntoElement {
+    div()
+        .id("ask-title")
+        .role(Role::Heading)
+        .aria_level(2)
+        .aria_label(title.clone())
+        .debug_selector(|| "ask-title".to_owned())
+        .font_family(DISPLAY)
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_size(px(TITLE_SIZE))
+        .line_height(px(TITLE_LINE_HEIGHT))
+        .child(title)
+}
+
+/// The detail under the title, read as the static text it is, as the draft's paragraph is.
+fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
+    let text = div()
+        .debug_selector(|| "ask-detail".to_owned())
+        .mt(px(DETAIL_TOP))
+        .font_family(SANS)
+        .font_weight(FontWeight::NORMAL)
+        .text_size(px(DETAIL_SIZE))
+        .line_height(px(DETAIL_LINE_HEIGHT))
+        .text_color(theme.muted)
+        .child(detail.clone());
+    static_text("ask-detail", detail, text)
+}
+
+fn footer(
+    icon: IconName,
+    yes: SharedString,
+    danger: bool,
+    theme: &Theme,
+    answer: Option<std::rc::Rc<Callback<bool>>>,
+) -> impl IntoElement {
+    let row = div()
+        .flex()
+        .justify_end()
+        .gap(px(FOOTER_GAP))
+        .p(px(FOOTER_PADDING))
+        .border_t_1()
+        .border_color(theme.hair);
+    if let Some(confirm) = answer {
+        let cancel = confirm.clone();
+        return row
+            .child(
+                Button::new("ask-cancel", "Cancel")
+                    .ghost()
+                    .icon(IconName::Close)
+                    .on_click(move |_, window, cx| cancel(&false, window, cx)),
+            )
+            .child(
+                Button::new("ask-yes", yes)
+                    .primary()
+                    .when(danger, Button::danger)
+                    .icon(icon)
+                    .on_click(move |_, window, cx| confirm(&true, window, cx)),
+            );
+    }
+    row.child(command(
+        "ask-cancel",
+        IconName::Close,
+        "Cancel".into(),
+        theme.ink,
+        None,
+    ))
+    .child(if danger {
+        command(
+            "ask-yes",
+            icon,
+            yes,
+            theme.onplate,
+            Some(theme.danger(Danger::Fill)),
+        )
+    } else {
+        command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
+    })
+}
+
+/// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,
+/// it is the ghost one: only its text and icon. It does nothing yet: no press, no focus, no hover, and a screen
+/// reader is told it is disabled.
+fn command(
+    id: &'static str,
+    icon: IconName,
+    label: SharedString,
+    color: Hsla,
+    fill: Option<Hsla>,
+) -> impl IntoElement {
+    disabled(
+        div()
+            .id(id)
+            .role(Role::Button)
+            .aria_label(label.clone())
+            .debug_selector(|| id.to_owned())
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .gap(px(COMMAND_GAP))
+            .h(px(COMMAND_HEIGHT))
+            // The draft's 1px border is drawn by the plate, which fills its parent's padding box, so the box keeps the
+            // 1px as padding and the plate stands on the whole of it.
+            .px(px(COMMAND_BORDER + COMMAND_PADDING))
+            .whitespace_nowrap()
+            .font_family(SANS)
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(px(COMMAND_TEXT))
+            .line_height(px(COMMAND_TEXT))
+            .text_color(color)
+            .when_some(fill, |button, fill| {
+                button.child(plate(
+                    Cut::bottom_right(COMMAND_CUT),
+                    Some(fill),
+                    Some(fill),
+                ))
+            })
+            .child(
+                svg()
+                    .path(icon.path())
+                    .size(px(COMMAND_ICON))
+                    .flex_none()
+                    .text_color(color),
+            )
+            .child(label),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Bounds, Context, Element as _, Pixels, Render, TestAppContext,
+        VisualTestContext, size,
+    };
+    use serde_json::Value;
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::test::{self, SceneTest};
+    use crate::theme::{Scheme, ThemeMode};
+
+    /// Draws the dialog every time it is asked to, since a render consumes it.
+    struct Probe {
+        make: fn() -> Question,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(100.))
+                .top(px(100.))
+                .flex()
+                .items_start()
+                .child(AlertDialog::new((self.make)()))
+        }
+    }
+
+    fn drawn(cx: &mut TestAppContext, make: fn() -> Question) -> VisualTestContext {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| Probe { make });
+        let window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        window
+    }
+
+    fn change_the_port() -> Question {
+        Question {
+            icon: IconName::Port,
+            title: "Change the port?".into(),
+            detail: Some(
+                "Connected computers drop for a moment and come back on the new port.".into(),
+            ),
+            yes: "Change".into(),
+        }
+    }
+
+    fn without_detail() -> Question {
+        Question {
+            detail: None,
+            ..change_the_port()
+        }
+    }
+
+    /// Makes the question of one state.
+    type Make = fn() -> Question;
+
+    /// Each state by its name: with a line of detail under the title, or the title alone.
+    const STATES: [(&str, Make); 2] = [
+        ("with_detail", change_the_port),
+        ("without_detail", without_detail),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        for (name, make) in STATES {
+            let mut window = drawn(cx, make);
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    test::a11y_tree(&mut window),
+                    test::boxes(
+                        &mut window,
+                        &[
+                            "ask",
+                            "ask-icon",
+                            "ask-title",
+                            "ask-detail",
+                            "ask-cancel",
+                            "ask-yes"
+                        ]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for (name, make) in STATES {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(560.), px(400.)), |_, cx| cx.new(|_| Probe { make }))
+            );
+        }
+    }
+
+    fn remove_the_sample() -> Question {
+        Question {
+            icon: IconName::Trash,
+            title: "Remove the sample?".into(),
+            detail: Some("It goes from the list.".into()),
+            yes: "Remove".into(),
+        }
+    }
+
+    /// A question before something that destroys, or the same question asked plainly; as a specimen or with its answer.
+    struct DangerProbe {
+        danger: bool,
+        answers: bool,
+    }
+
+    impl Render for DangerProbe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            let dialog = AlertDialog::new(remove_the_sample());
+            let dialog = if self.danger { dialog.danger() } else { dialog };
+            div()
+                .absolute()
+                .left(px(100.))
+                .top(px(100.))
+                .flex()
+                .items_start()
+                .child(if self.answers {
+                    dialog.on_answer(|_, _, _| {})
+                } else {
+                    dialog
+                })
+        }
+    }
+
+    const PARTS: [&str; 6] = [
+        "ask",
+        "ask-icon",
+        "ask-title",
+        "ask-detail",
+        "ask-cancel",
+        "ask-yes",
+    ];
+
+    /// A danger question is read and laid out as the plain one: only its colours differ.
+    #[gpui::test]
+    fn a_danger_question_is_read_and_laid_out_as_any_other(cx: &mut TestAppContext) {
+        use std::fmt::Write as _;
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let mut snapshot = String::new();
+        for (name, answers) in [("disabled", false), ("answering", true)] {
+            let mut drawn = |danger| {
+                let (_probe, window) = cx.add_window_view(|_, _| DangerProbe { danger, answers });
+                let mut window: VisualTestContext = window.clone();
+                window.run_until_parked();
+                (
+                    test::a11y_tree(&mut window),
+                    test::boxes(&mut window, &PARTS),
+                )
+            };
+            let (tree, boxes) = drawn(true);
+            assert_eq!((tree.clone(), boxes.clone()), drawn(false), "{name}");
+            writeln!(snapshot, "{name}\n{tree}\n{boxes}").expect("writing to a string");
+        }
+        insta::assert_snapshot!("structure_danger", snapshot);
+    }
+
+    /// Where the go-ahead's middle is, from the scene: the dialog stands at 100,100.
+    const YES: gpui::Point<Pixels> = gpui::Point {
+        x: px(433.),
+        y: px(226.),
+    };
+
+    /// The danger question drawn disabled, at rest, with the pointer on its go-ahead and with that held down.
+    fn danger_frames(look: ThemeMode) -> Vec<(&'static str, String)> {
+        [
+            ("disabled", false, None),
+            ("rest", true, None),
+            ("yes hover", true, Some(false)),
+            ("yes held", true, Some(true)),
+        ]
+        .into_iter()
+        .map(|(state, answers, press)| {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw_after(
+                size(px(560.), px(400.)),
+                |_, cx| {
+                    cx.new(|_| DangerProbe {
+                        danger: true,
+                        answers,
+                    })
+                },
+                move |window, cx| {
+                    let Some(held) = press else { return };
+                    window.dispatch_event(
+                        gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
+                            position: YES,
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                    if held {
+                        window.dispatch_event(
+                            gpui::PlatformInput::MouseDown(gpui::MouseDownEvent {
+                                position: YES,
+                                button: gpui::MouseButton::Left,
+                                click_count: 1,
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                    }
+                },
+            );
+            (state, frame)
+        })
+        .collect()
+    }
+
+    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`).
+    fn colour_at<'a>(frame: &'a str, what: &str, at: &str, size: &str) -> Option<&'a str> {
+        frame.lines().find_map(|line| {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            (words.len() >= 4 && words[0] == what && words[2] == at && words[3] == size)
+                .then_some(words[1])
+        })
+    }
+
+    /// The glyph's box and the go-ahead take the danger fill, and the go-ahead steps under the pointer and held down
+    /// as a danger button does, in both looks; disabled, the go-ahead keeps the fill.
+    #[test]
+    fn a_danger_question_is_red_in_its_glyph_and_its_go_ahead() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let theme = Theme::new(&Scheme::SASEON, look);
+            let hex = |colour| test::hex(colour);
+            let frames = danger_frames(look);
+            let mut snapshot = String::new();
+            for (state, frame) in &frames {
+                assert_eq!(
+                    colour_at(frame, "quad", "121,121", "48x48"),
+                    Some(hex(theme.danger(Danger::Fill)).as_str()),
+                    "{name} {state}: the glyph's box"
+                );
+                assert_eq!(
+                    colour_at(frame, "icon", "133,133", "24x24"),
+                    Some(hex(theme.onplate).as_str()),
+                    "{name} {state}: the glyph"
+                );
+                let (yes, expected) = match *state {
+                    "disabled" => (colour_at(frame, "path", "378,208", "109x36"), Danger::Fill),
+                    "rest" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Fill),
+                    "yes hover" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Lit),
+                    _ => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Held),
+                };
+                assert_eq!(
+                    yes,
+                    Some(hex(theme.danger(expected)).as_str()),
+                    "{name} {state}: the go-ahead"
+                );
+                snapshot.push_str(state);
+                snapshot.push('\n');
+                snapshot.push_str(frame);
+            }
+            insta::assert_snapshot!(format!("scene_danger_{name}"), snapshot);
+        }
+    }
+
+    /// A dialog that keeps its answers, with the keys an app has.
+    #[derive(Default)]
+    struct Answering {
+        answers: Vec<bool>,
+    }
+
+    impl Render for Answering {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                AlertDialog::new(change_the_port())
+                    .on_answer(cx.listener(|this, answer: &bool, _, _| this.answers.push(*answer))),
+            )
+        }
+    }
+
+    /// With the focus inside the dialog, Return runs its default button and Escape its cancel button, whichever button
+    /// has the focus; Space presses the focused one. With the focus outside it, neither key answers.
+    #[gpui::test]
+    fn return_answers_yes_and_escape_cancels_inside_the_dialog(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("Example"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| Answering::default());
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let answers = |window: &mut VisualTestContext| {
+            probe.read_with(window, |probe, _| probe.answers.clone())
+        };
+        window.simulate_keystrokes("enter escape");
+        assert_eq!(answers(&mut window), Vec::<bool>::new());
+        // The first stop is Cancel.
+        window.simulate_keystrokes("tab");
+        window.simulate_keystrokes("enter");
+        assert_eq!(answers(&mut window), [true]);
+        window.simulate_keystrokes("escape");
+        assert_eq!(answers(&mut window), [true, false]);
+        // GPUI's keystroke helper simulates only key-down. A press happens on release.
+        window.simulate_keystrokes("space");
+        window.update(|window, cx| {
+            window.dispatch_event(
+                gpui::PlatformInput::KeyUp(gpui::KeyUpEvent {
+                    keystroke: gpui::Keystroke::parse("space").expect("Space is a key name"),
+                }),
+                cx,
+            );
+        });
+        assert_eq!(answers(&mut window), [true, false, false]);
+    }
+
+    fn the_dialog(window: &mut VisualTestContext) -> Bounds<Pixels> {
+        window.debug_bounds("ask").expect("the dialog is drawn")
+    }
+
+    /// Where a part stands, from the dialog's top left, as (x, y, width, height).
+    fn part_of(window: &mut VisualTestContext, selector: &'static str) -> [f32; 4] {
+        let dialog = the_dialog(window);
+        let part = window
+            .debug_bounds(selector)
+            .unwrap_or_else(|| panic!("{selector} is drawn"));
+        [
+            part.origin.x - dialog.origin.x,
+            part.origin.y - dialog.origin.y,
+            part.size.width,
+            part.size.height,
+        ]
+        .map(f32::from)
+    }
+
+    fn assert_near(actual: f32, expected: f32, what: &str) {
+        assert!(
+            (actual - expected).abs() <= 0.5,
+            "{what} is {actual}, the draft has {expected}"
+        );
+    }
+
+    /// The tree of the window, as GPUI dumps it for a screen reader's first look.
+    fn nodes_of(window: &mut VisualTestContext) -> Vec<Value> {
+        window.simulate_accessibility_activation();
+        window.run_until_parked();
+        let dump = window
+            .update(|window, _| window.debug_a11y_tree_json())
+            .expect("GPUI dumps the tree");
+        let tree: Value = serde_json::from_str(&dump).expect("the dump is JSON");
+        tree["nodes"]
+            .as_object()
+            .expect("the dump has nodes")
+            .values()
+            .cloned()
+            .collect()
+    }
+
+    fn named<'a>(nodes: &'a [Value], role: &str, label: &str) -> Option<&'a Value> {
+        nodes
+            .iter()
+            .find(|node| node["aria"]["role"] == role && node["aria"]["label"] == label)
+    }
+
+    #[gpui::test]
+    fn the_dialog_is_the_drafts_width_and_stands_on_its_parts(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, without_detail);
+
+        let dialog = the_dialog(&mut window);
+
+        // The test text system gives the title one line: 1 + 20 + 48 + 20 (the icon is taller than the title) + 1 +
+        // 12 + 36 + 12 + 1, with the line under the body.
+        assert_near(dialog.size.width.into(), 400., "the dialog's width");
+        assert_near(dialog.size.height.into(), 151., "the dialog's height");
+        let icon = part_of(&mut window, "ask-icon");
+        for (actual, expected) in icon.into_iter().zip([21., 21., 48., 48.]) {
+            assert_near(actual, expected, "the icon box");
+        }
+    }
+
+    #[gpui::test]
+    fn the_buttons_stand_at_the_right(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, without_detail);
+
+        let cancel = part_of(&mut window, "ask-cancel");
+        let yes = part_of(&mut window, "ask-yes");
+
+        // Under 1 + 88 of body and the 1px line, 12px of padding; 387 is 400 less the line and the padding.
+        assert_near(yes[0] + yes[2], 387., "the yes button's right edge");
+        assert_near(yes[1], 102., "the yes button's top");
+        assert_near(yes[3], 36., "the yes button's height");
+        assert_near(
+            cancel[0] + cancel[2] + 8.,
+            yes[0],
+            "the gap between the buttons",
+        );
+        assert_near(cancel[1], yes[1], "the cancel button's top");
+        assert_near(cancel[3], 36., "the cancel button's height");
+    }
+
+    #[gpui::test]
+    fn the_buttons_are_drawn_only(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, change_the_port);
+
+        let nodes = nodes_of(&mut window);
+
+        for name in ["Cancel", "Change"] {
+            let button = named(&nodes, "Button", name)
+                .unwrap_or_else(|| panic!("the tree has a button named {name}"));
+            assert_eq!(button["aria"]["role"], "Button");
+        }
+        assert!(named(&nodes, "Dialog", "Change the port?").is_some());
+        assert!(named(&nodes, "Heading", "Change the port?").is_some());
+    }
+
+    /// GPUI's dump leaves out the disabled flag, so it is read from the node each button writes.
+    #[test]
+    fn both_buttons_tell_assistive_technology_they_are_disabled() {
+        for (id, name, fill) in [
+            ("ask-cancel", "Cancel", None),
+            (
+                "ask-yes",
+                "Change",
+                Some(Theme::new(&Scheme::SASEON, ThemeMode::Light).accent),
+            ),
+        ] {
+            let mut node = accesskit::Node::new(Role::Button);
+
+            command(
+                id,
+                IconName::Port,
+                name.into(),
+                Theme::new(&Scheme::SASEON, ThemeMode::Light).ink,
+                fill,
+            )
+            .into_element()
+            .write_a11y_info(&mut node);
+
+            assert_eq!(node.label(), Some(name));
+            assert!(node.is_disabled(), "{name} does nothing yet");
+        }
+    }
+
+    /// The test text system measures every letter at 0.6em, which folds the detail onto three lines. The platform's
+    /// own text system and the bundled fonts give the draft's two.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn with_the_real_fonts_the_port_question_is_the_drafts_size() {
+        let mut app = gpui::TestAppContext::build_with_text_system(
+            gpui::TestDispatcher::new(0),
+            None,
+            std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
+        );
+        app.update(crate::init);
+        app.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, window) = app.add_window_view(|_, _| Probe {
+            make: change_the_port,
+        });
+        window.run_until_parked();
+
+        let dialog = the_dialog(window);
+        assert_near(dialog.size.width.into(), 400., "the dialog's width");
+        assert_near(dialog.size.height.into(), 178., "the dialog's height");
+        let [_, detail_top, _, detail_height] = part_of(window, "ask-detail");
+        assert_near(detail_top, 54., "the detail's top");
+        assert_near(detail_height, 42., "the detail's height");
+        let cancel = part_of(window, "ask-cancel");
+        let yes = part_of(window, "ask-yes");
+        // GPUI rounds a measured text width to a whole pixel, where the draft keeps its fraction.
+        for (actual, expected, what) in [
+            (cancel[0], 169.53, "Cancel's x"),
+            (cancel[2], 101.94, "Cancel's width"),
+            (yes[0], 279.47, "the yes button's x"),
+            (yes[2], 107.53, "the yes button's width"),
+        ] {
+            assert!(
+                (actual - expected).abs() <= 1.,
+                "{what} is {actual}, the draft has {expected}"
+            );
+        }
+        assert_near(yes[1], 129., "the yes button's top");
+    }
+
+    #[gpui::test]
+    fn with_no_detail_the_title_stands_alone(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, without_detail);
+
+        assert!(window.debug_bounds("ask-title").is_some());
+        assert!(window.debug_bounds("ask-detail").is_none());
+    }
+
+    #[gpui::test]
+    fn a_detail_is_drawn_under_the_title(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, change_the_port);
+
+        let title = part_of(&mut window, "ask-title");
+        let detail = part_of(&mut window, "ask-detail");
+
+        assert_near(title[0], 85., "the title's x");
+        assert_near(title[2], 294., "the title's width");
+        assert_near(detail[0], 85., "the detail's x");
+        // 25px of title and 6px of space under it.
+        assert_near(detail[1], title[1] + 25. + 6., "the detail's top");
+    }
+}

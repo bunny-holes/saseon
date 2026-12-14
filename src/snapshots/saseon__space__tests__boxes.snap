@@ -1,6 +1,6 @@
 ---
 source: src/space.rs
-expression: "testing::boxes(&mut window, &[\"row\", \"a\", \"b\"])"
+expression: "test::boxes(&mut window, &[\"row\", \"a\", \"b\"])"
 ---
 row  0,0 1920x1080
 a    16,16 10x10

@@ -3,7 +3,7 @@ import galleryToml from "../../../gallery/Cargo.toml?raw";
 import galleryLib from "../../../gallery/src/lib.rs?raw";
 import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
-import assetsRs from "../../../src/assets.rs?raw";
+import iconRs from "../../../src/icon.rs?raw";
 import themeRs from "../../../src/theme.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
@@ -14,6 +14,7 @@ import {
   linesStarting,
   pairings,
   rustItem,
+  rustItemHolding,
   schemes,
   themePairs,
 } from "#lib/source.ts";
@@ -40,7 +41,7 @@ export const load: PageServerLoad = () => {
     schemes: schemes(themeRs, byFileName(schemeFiles)),
     pairings: pairings(lineCss),
     tokens: themePairs(themeRs),
-    glyphs: glyphs(assetsRs, byFileName(icons)),
+    glyphs: glyphs(iconRs, byFileName(icons)),
     code: {
       dependencies: [
         "[dependencies]",
@@ -53,9 +54,8 @@ export const load: PageServerLoad = () => {
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
         rustItem(themeRs, "fn set_theme(", "src/theme.rs"),
-        rustItem(themeRs, "fn follow_look(", "src/theme.rs"),
-        rustItem(themeRs, "fn hold_look(", "src/theme.rs"),
-        lib("fn held_look("),
+        rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "src/theme.rs"),
+        lib("fn held_mode("),
         lib("fn scheme("),
         lib("fn scheme_named("),
         lib("fn follow_status_bar("),

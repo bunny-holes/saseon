@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::token_table(&Theme::new(scheme, look))"
+expression: "test::token_table(&Theme::new(scheme, look))"
 ---
 gwangseon light
 ground       #e0e2db

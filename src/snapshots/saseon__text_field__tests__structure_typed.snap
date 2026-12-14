@@ -1,0 +1,15 @@
+---
+source: src/text_field.rs
+expression: structure(&mut window)
+---
+Window
+  TextInput "Search"  on_action=Focus placeholder=Search value="ine lanuage"  focused
+    Button "Clear the search"  on_action=Click,Focus
+  TextInput "Token"  on_action=Focus placeholder=Token value=""
+  TextInput "Port"  on_action=Focus placeholder=8080 value=""
+
+search        8,8 224x36
+search-clear  200,12 28x28
+token         8,52 224x28
+port          8,88 224x36
+focus-ring    4.5,4.5 231x43

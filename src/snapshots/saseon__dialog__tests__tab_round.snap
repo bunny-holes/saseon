@@ -1,0 +1,9 @@
+---
+source: src/dialog.rs
+expression: "stops.join(\"\\n\")"
+---
+Button "Close"  on_action=Click,Focus  focused
+Switch "Keep downloads"  on_action=Click,Focus toggled=False  focused
+Button "Cancel"  on_action=Click,Focus  focused
+Button "Save"  on_action=Click,Focus  focused
+Button "Close"  on_action=Click,Focus  focused

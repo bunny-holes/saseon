@@ -1,6 +1,0 @@
----
-source: src/ui/window_bar.rs
-expression: "testing::boxes(&mut window, &[\"window-bar-close\", \"tip\"])"
----
-window-bar-close  392,10 30x22
-tip               379.5,38 54.5x21

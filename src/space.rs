@@ -12,9 +12,8 @@
 //! | `Section` | 24 | `6` | the sections of a page |
 //! | `Wide` | 32 | `8` | round what stands alone, such as an empty page's words |
 //!
-//! A bar of controls is as tall as the controls with [`Space::Near`] over and under them ([`bar`]).
-
-use gpui::{Styled, px};
+//! A bar of controls is as tall as the controls with [`Space::Near`] over and under them ([`bar`]). An element takes a
+//! step by [`StyledExt`](crate::styled::StyledExt)'s `gap_by`, `pad`, `pad_x` and `pad_y`.
 
 /// A step of space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,46 +70,18 @@ pub const fn bar(control: f32) -> f32 {
     control + 2. * Space::Near.px() + 1.
 }
 
-/// Space by its step on any element that has a style.
-pub trait Spacing: Styled + Sized {
-    /// The gap between the box's children.
-    #[must_use]
-    fn gap_by(self, space: Space) -> Self {
-        self.gap(px(space.px()))
-    }
-
-    /// Padding on every side.
-    #[must_use]
-    fn pad(self, space: Space) -> Self {
-        self.p(px(space.px()))
-    }
-
-    /// Padding on the left and the right.
-    #[must_use]
-    fn pad_x(self, space: Space) -> Self {
-        self.px(px(space.px()))
-    }
-
-    /// Padding at the top and the bottom.
-    #[must_use]
-    fn pad_y(self, space: Space) -> Self {
-        self.py(px(space.px()))
-    }
-}
-
-impl<E: Styled> Spacing for E {}
-
 #[cfg(test)]
 mod tests {
     use std::fmt::Write as _;
 
     use gpui::{
-        Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, TestAppContext,
-        VisualTestContext, Window, div,
+        Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _,
+        TestAppContext, VisualTestContext, Window, div, px,
     };
 
     use super::*;
-    use crate::testing;
+    use crate::styled::StyledExt as _;
+    use crate::test;
 
     /// The scale grows, each step is on the 4px grid but the hair, and the bars hold the controls.
     #[test]
@@ -153,6 +124,6 @@ mod tests {
         let (_probe, window) = cx.add_window_view(|_, _| Probe);
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
-        insta::assert_snapshot!("boxes", testing::boxes(&mut window, &["row", "a", "b"]));
+        insta::assert_snapshot!("boxes", test::boxes(&mut window, &["row", "a", "b"]));
     }
 }

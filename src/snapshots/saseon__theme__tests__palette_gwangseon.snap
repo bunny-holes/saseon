@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::palette_table(scheme)"
+expression: "test::palette_table(scheme)"
 ---
 gwangseon
 primary-50     #fef3e6  on #0b0b0c

@@ -9,6 +9,19 @@ says so here with how to move.
 
 ### Added
 
+- `saseon-kit` (`kit/`), a crate of the workspace under GPUI Kit's licence, Apache-2.0, for the code saseon takes from
+  Kit (#57). Each file says in its header the Kit version, commit and path it came from and what saseon changed, and
+  `REUSE.toml` records it. It holds `Size` and `Sizable`, and Kit's UI test helpers behind `test-support`.
+- GPUI Kit's shared traits stand at saseon's root (#57): `Sizable` and `Size` (`with_size`, `xsmall`, `small`,
+  `large`), `Disableable` and `Selectable` from the behaviour layer, `StyledExt`, and `ActiveTheme` (`cx.theme()`).
+  `Button`, `Tag`, `Toggle`, `ToggleGroup`, `Switch`, `Card` and `ListItem` take them.
+- `saseon::test` gives GPUI Kit's UI test helpers (#57): `TestWindowExt` (`window.press("enter", cx)`, `click`,
+  `hover`, `scroll`, `drag_to`, `input`), `TestQueryExt`, `TestEventExt`, `TestInput`, `TestAppContextExt` and the
+  rest.
+- `button::Toggle`, a tag turned on and off (#57): what a `Chip` with `chosen` was, reporting the state a press asks for.
+- `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
+- A tooltip can stand left of its host: `Placement::Left` (#57).
+
 - `ui::message_list::MessageList` and `MessageListState` (#54): a long list that starts at the bottom, as a
   conversation does, on GPUI's `list`. It makes, lays out and draws only the rows in view. Around them it lays out, but
   does not paint, a 2,000px margin of rows, and keeps their sizes, so a later frame lays out only the rows in view and
@@ -173,6 +186,64 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking for every app: saseon takes GPUI Kit's structure and names (#57).** Each part is a module of its own at
+  the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits stand at the root. Nothing is
+  drawn differently: every scene, box, accessibility tree and contrast table is as it was. To move, write the new path
+  or name for each old one below, and bring the traits a call uses into scope (`use saseon::{Disableable as _,
+  Selectable as _, Sizable as _, ActiveTheme as _}; use saseon::button::ButtonVariants as _;`), since their methods
+  are no longer the parts' own:
+
+  | Was | Is |
+  | --- | --- |
+  | `ui::button::{Button, ButtonRole}` | `button::{Button, ButtonRole}` |
+  | `ButtonSize::{Regular, Small, Tiny}`, `.size(…)` | `Size::{Medium, Small, XSmall}`, `.with_size(…)`; `.small()` stays (`Sizable`) |
+  | `Button`'s `.primary()`, `.plate()`, `.ghost()`, `.danger()` | the same, from `button::ButtonVariants` (or `.with_variant(ButtonVariant::…)`) |
+  | `.disabled(…)` on any part | the same, from `Disableable` |
+  | `Button::selected(…)` | `Selectable::selected` |
+  | `.tip(…)`, `.tip_at(…)` on a part | `.tooltip(…)`, `.tooltip_placement(…)` |
+  | `ui::tip::{Tip, TipAt, TipLabel, with_tip}` | `tooltip::{Tooltip, Placement, TooltipLabel, with_tooltip}`; `Tooltip::at` is `placement`; `Placement` is GPUI Kit's |
+  | `ui::toggle::Toggle`, `.on_change(…)` | `switch::Switch`, `.on_click(…)` |
+  | `ui::option_row::OptionRow::new(icon, title)` | `switch::Switch::new(title).label(title).icon(icon)` |
+  | `ui::segmented::{Segmented, Choice}` | `button::{ToggleGroup, Choice}`; `.selected(…)` is `.selected_index(…)`, `.on_select(…)` is `.on_click(…)`, `Choice::tip` is `Choice::tooltip` |
+  | `ui::chip::Chip` | `tag::Tag`; one with `.chosen(on)` is a `button::Toggle` with `.checked(on)`, whose `on_click` takes `&bool`, the state asked for |
+  | `ui::toast::Toast` | `notification::Notification` |
+  | `ui::ask_dialog::{AskDialog, Question}`, `ui::dialog::Dialog` | `dialog::{AlertDialog, Question}`, `dialog::Dialog` |
+  | `ui::banner::{Banner, Notice}` | `alert::{Alert, AlertVariant}`; `.notice(…)` is `.with_variant(…)`, `.on_dismiss(name, \|(): &(), …\|)` is `.on_close(name, \|_: &ClickEvent, …\|)` |
+  | `ui::card::{Card, ListRow}`, `.chosen(…)` | `card::Card`, `list::ListItem`, `Selectable::selected` |
+  | `ui::placeholder::Placeholder` | `skeleton::Skeleton` |
+  | `ui::window_frame::{WindowFrame, WINDOW_CUT}` | `window_border::{WindowBorder, WINDOW_CUT}` |
+  | `ui::window_bar::{WindowBar, WindowKey}` | `title_bar::{TitleBar, WindowKey}` |
+  | `ui::title_bar::{title_bar, TitleBar}` | `title_bar::{strip, Strip}` |
+  | `ui::StatusMark` | `icon::Icon` |
+  | `assets::Icon` | `icon::IconName` |
+  | `ui::{badge, link, linked_text, message_list, progress, slider, surface, text_field}::…` | `badge::…`, `link::…` and so on, the same names |
+  | `TextField::size(ButtonSize::…)` | `TextField::size(Size::…)`; `TextField` is otherwise as it was (#58) |
+  | `style::{Styling, Side}` | `styled::{StyledExt, Side}`, or `saseon::StyledExt` |
+  | `space::Spacing` (`gap_by`, `pad`, `pad_x`, `pad_y`) | the same methods, on `StyledExt` |
+  | `text::{title, micro}`, `text::spaced_line(text, em)` | `label::Label::{title, micro}`, `Label::new(text).letter_spacing(em)` |
+  | `theme::Look`, `Theme::look` | `theme::ThemeMode`, `Theme::mode` |
+  | `theme::{follow_look, hold_look}` | `Theme::sync_system_appearance`, `Theme::change` |
+  | `theme::{in_look, InLook}` | `theme::{in_mode, InMode}` |
+  | `cx.global::<Theme>()` | `cx.theme()`, with `ActiveTheme` in scope (the first still works) |
+  | `window::open` | `saseon::open_window` (and `window::open_window`) |
+  | `callback::Callback<E>` | private: write `Box<dyn Fn(&E, &mut Window, &mut App)>` |
+  | `motion::follow_system` | `motion::follow_system_reduce_motion` (below) |
+  | `testing::…` | `test::…` |
+  | `testing::press(&mut cx, "tab enter")` | `cx.update(\|window, cx\| window.press("tab", cx))` for each key, then `cx.run_until_parked()`, with `test::TestWindowExt` in scope |
+
+- **Breaking** for an app on iOS or the web that opens its window with `cx.open_window`: open it with
+  `saseon::open_window`, as on a desktop (#57). There it opens the window as asked, with no frame to take off, and puts
+  the view under the behaviour layer's root, as everywhere, so Tab, Shift-Tab and copying work the same. GPUI stretches
+  only a window's root to the window, so the view's outermost element says `.size_full()`, as on a desktop.
+- **Breaking** for an app that calls `motion::follow_system`: it is `follow_system_reduce_motion`, and reads less
+  (#57). `saseon::init` already sets Reduce Motion from the system through the behaviour layer
+  (`gpui_base::apply_system_reduce_motion`): once on macOS and Windows, and on Linux from the desktop portal, following
+  it as it changes. `follow_system_reduce_motion` adds what the layer does not: on macOS it reads the setting again each
+  time it changes, through the layer, and on iOS, which the layer does not read, it reads it now and each time it
+  changes. It no longer reads Windows' setting a second time, and no longer writes "off" on Linux and Android, so on
+  Linux the layer keeps following the portal whenever the call comes. To move, rename the call and keep it after
+  `init`.
+
 - **Breaking** for an app that keeps what `saseon::window::open` gives: it is now `(AnyWindowHandle, Entity<V>)`, the
   window and the view `build` made, as GPUI Kit's `open_window` gives them, where it was `WindowHandle<V>` (#56). The
   view stands under the root of the behaviour layer, where that layer keeps what it needs of each window (moving the
@@ -215,6 +286,11 @@ says so here with how to move.
   `&Theme`: write `title_bar(cx.global::<Theme>())` or `title_bar(&theme)`.
 
 ### Fixed
+
+- Calling `saseon::init` a second time changes nothing (#57). It started the table of the windows `open_window` opened
+  again, empty, so `window::view` lost every window open until then.
+- A window `open_window` opened leaves that table when it closes even in an app that never called `init` (#57). In a
+  release build, where nothing asserts `init`, a closed window's view stayed in the table.
 
 - `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
   the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The

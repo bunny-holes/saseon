@@ -7,50 +7,103 @@
 //!
 //! An app gives [`assets::Assets`] to `Application::with_assets`, calls [`init`] once, and sets a [`theme::Theme`] as a
 //! global before it draws, and [`app::install`] gives it the keys and menus of the system it runs on, as a `SwiftUI` app
-//! has them. Parts are used by their full path (`saseon::draw::plate`); there is no prelude.
+//! has them. It opens its windows with [`open_window`].
+//!
+//! The structure and the names are [GPUI Kit](https://github.com/longbridge/gpui-kit)'s, the design is saseon's own. A
+//! part is used by its full path, in the module Kit gives it (`saseon::button::Button`, `saseon::switch::Switch`), and
+//! the traits the parts share stand at the root, as Kit has them: [`Sizable`] and [`Size`], [`Disableable`],
+//! [`Selectable`], [`StyledExt`] and [`ActiveTheme`]. There is no prelude.
 //!
 //! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
 //! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
 //!
-//! Under the parts is the behaviour layer of [GPUI Kit](https://github.com/longbridge/gpui-kit), `gpui-base`, drawn in
-//! saseon's design. An app never sees it: [`init`] starts it.
+//! Under the parts is the behaviour layer of GPUI Kit, `gpui-base`, drawn in saseon's design: [`init`] starts it. What
+//! saseon takes from Kit's own code rather than writes again is the crate `saseon-kit`, under Kit's licence; saseon
+//! re-exports what it uses.
 
 #![forbid(unsafe_code)]
 
-use gpui::App;
+use gpui::{App, Global};
 
 pub mod a11y;
+pub mod alert;
 pub mod app;
 pub mod assets;
-pub mod callback;
+pub mod badge;
+pub mod button;
+mod callback;
+pub mod card;
+pub mod dialog;
 pub mod draw;
+mod hover;
+pub mod icon;
 pub mod image;
 pub mod keys;
+pub mod label;
+pub mod link;
+pub mod linked_text;
+pub mod list;
+pub mod message_list;
 pub mod motion;
+pub mod notification;
 #[cfg(not(target_os = "android"))]
 pub mod platform;
+pub mod progress;
 #[cfg(test)]
 mod site;
+pub mod skeleton;
+pub mod slider;
 pub mod space;
-pub mod style;
+pub mod styled;
+pub mod surface;
+pub mod switch;
+pub mod tag;
 #[cfg(any(test, feature = "test-support"))]
-pub mod testing;
+pub mod test;
 pub mod text;
+pub mod text_field;
 pub mod theme;
-pub mod ui;
+pub mod title_bar;
+pub mod tooltip;
 pub mod window;
+pub mod window_border;
+
+/// A part that can be disabled: dimmed, out of the Tab order, deaf to the pointer and the keys. The behaviour layer's
+/// own trait, as GPUI Kit's parts implement it.
+pub use gpui_base::Disableable;
+/// A part that can be selected: the choice that is current. The behaviour layer's own trait, as GPUI Kit's parts
+/// implement it.
+pub use gpui_base::Selectable;
+pub use saseon_kit::{Sizable, Size};
+pub use styled::StyledExt;
+pub use theme::ActiveTheme;
+pub use window::open_window;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
 /// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts
 /// the table [`window::view`] reads. Call it before [`app::install`], whose keys then come first where the two bind the
-/// same one, and before [`window::open`], which asserts it in a debug build.
+/// same one, and before [`open_window`]. A second call changes nothing.
 ///
 /// # Panics
 ///
 /// Never in practice: the font bytes are fixed at compile time, and a test checks that each one parses.
 pub fn init(app: &mut App) {
+    if started(app) {
+        return;
+    }
+    app.set_global(Started);
     assets::load_fonts(app);
     gpui_base::init(app);
     theme::keep_base_in_theme(app);
     window::keep_views(app);
+}
+
+/// Set once [`init`] has run in an app.
+struct Started;
+
+impl Global for Started {}
+
+/// Whether [`init`] has run in `app`.
+pub(crate) fn started(app: &App) -> bool {
+    app.has_global::<Started>()
 }

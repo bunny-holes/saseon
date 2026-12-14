@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::palette_table(scheme)"
+expression: "test::palette_table(scheme)"
 ---
 saseon
 primary-50     #fff2e9  on #1a0b06

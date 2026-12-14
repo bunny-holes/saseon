@@ -1,0 +1,116 @@
+---
+source: src/title_bar.rs
+expression: frames
+---
+idle
+window 480x200
+path  #f5f5f3  0,0 480x200     corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f  0,0 480x200     edges 25
+path  #f5f5f3  21,9 94x24      corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f  21,9 94x24      edges 25
+icon  #0d0d0f  29,13 16x16
+icon  #0d0d0f  60,13 16x16
+icon  #0d0d0f  91,13 16x16
+text  #0d0d0f  131,20 47.5x11  glyphs 5
+quad  #88888e  11,7 1x9
+quad  #0d0d0f  52,10 1x22
+quad  #0d0d0f  83,10 1x22
+quad  #88888e  7,11 9x1
+quad  #88888e  1,40 478x1
+quad  #88888e  468,184 1x9
+quad  #88888e  464,188 9x1
+strip
+window 480x200
+path  #f5f5f3  0,0 480x200     corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f  0,0 480x200     edges 25
+path  #ebebe9  1,1 478x39      corners 1,1 449.59,1 479,30.41 479,40 1,40
+path  #f5f5f3  21,9 94x24      corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f  21,9 94x24      edges 25
+icon  #0d0d0f  29,13 16x16
+icon  #0d0d0f  60,13 16x16
+icon  #0d0d0f  91,13 16x16
+text  #0d0d0f  131,20 47.5x11  glyphs 5
+quad  #88888e  11,7 1x9
+quad  #0d0d0f  52,10 1x22
+quad  #0d0d0f  83,10 1x22
+quad  #88888e  7,11 9x1
+quad  #88888e  1,40 478x1
+quad  #88888e  468,184 1x9
+quad  #88888e  464,188 9x1
+minimize
+window 480x200
+path  #f5f5f3    0,0 480x200     corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f    0,0 480x200     edges 25
+path  #ebebe9    1,1 478x39      corners 1,1 449.59,1 479,30.41 479,40 1,40
+path  #f5f5f3    21,9 94x24      corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f    21,9 94x24      edges 25
+icon  #0d0d0f    29,13 16x16
+icon  #0d0d0f    91,13 16x16
+text  #0d0d0f    131,20 47.5x11  glyphs 5
+text  #f5f5f300  38.5,48 57x7.5  glyphs 8
+quad  #88888e    11,7 1x9
+quad  #0d0d0f    52,10 1x22
+quad  #88888e    7,11 9x1
+quad  #88888e    1,40 478x1
+quad  #88888e    468,184 1x9
+quad  #88888e    464,188 9x1
+path  #0d0d0f    53,10 30x22     corners 53,10 83,10 83,32 53,32
+icon  #f5f5f3    60,13 16x16
+quad  #0d0d0f    83,10 1x22
+close
+window 480x200
+path  #f5f5f3    0,0 480x200       corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f    0,0 480x200       edges 25
+path  #ebebe9    1,1 478x39        corners 1,1 449.59,1 479,30.41 479,40 1,40
+path  #f5f5f3    21,9 94x24        corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f    21,9 94x24        edges 25
+path  #0d0d0f    22,10 30x22       corners 22,10 52,10 52,32 27.41,32 22,26.59
+icon  #f5f5f3    29,13 16x16
+icon  #0d0d0f    60,13 16x16
+icon  #0d0d0f    91,13 16x16
+text  #0d0d0f    131,20 47.5x11    glyphs 5
+text  #f5f5f300  18.5,48 35.5x7.5  glyphs 5
+quad  #88888e    11,7 1x9
+quad  #0d0d0f    52,10 1x22
+quad  #0d0d0f    83,10 1x22
+quad  #88888e    7,11 9x1
+quad  #88888e    1,40 478x1
+quad  #88888e    468,184 1x9
+quad  #88888e    464,188 9x1
+held
+window 480x200
+path  #f5f5f3  0,0 480x200     corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f  0,0 480x200     edges 25
+path  #ebebe9  1,1 478x39      corners 1,1 449.59,1 479,30.41 479,40 1,40
+path  #f5f5f3  21,9 94x24      corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f  21,9 94x24      edges 25
+icon  #0d0d0f  29,13 16x16
+icon  #0d0d0f  91,13 16x16
+text  #0d0d0f  131,20 47.5x11  glyphs 5
+quad  #88888e  11,7 1x9
+quad  #0d0d0f  52,10 1x22
+quad  #88888e  7,11 9x1
+quad  #88888e  1,40 478x1
+quad  #88888e  468,184 1x9
+quad  #88888e  464,188 9x1
+path  #0d0d0f  53,10 30x22     corners 53,10 83,10 83,32 53,32
+path  #ed5f1e  53,10 30x22     corners 53,10 83,10 83,32 53,32
+icon  #1a0b06  60,13 16x16
+quad  #0d0d0f  83,10 1x22
+leave
+window 480x200
+path  #f5f5f3  0,0 480x200     corners 0,0 450,0 480,30 480,200 30,200 0,170
+path  #0d0d0f  0,0 480x200     edges 25
+path  #f5f5f3  21,9 94x24      corners 21,9 109,9 115,15 115,33 27,33 21,27
+path  #0d0d0f  21,9 94x24      edges 25
+icon  #0d0d0f  29,13 16x16
+icon  #0d0d0f  60,13 16x16
+icon  #0d0d0f  91,13 16x16
+text  #0d0d0f  131,20 47.5x11  glyphs 5
+quad  #88888e  11,7 1x9
+quad  #0d0d0f  52,10 1x22
+quad  #0d0d0f  83,10 1x22
+quad  #88888e  7,11 9x1
+quad  #88888e  1,40 478x1
+quad  #88888e  468,184 1x9
+quad  #88888e  464,188 9x1

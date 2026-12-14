@@ -1,6 +1,6 @@
 ---
 source: src/theme.rs
-expression: "testing::token_table(&Theme::new(scheme, look))"
+expression: "test::token_table(&Theme::new(scheme, look))"
 ---
 silseon dark
 ground       #111213

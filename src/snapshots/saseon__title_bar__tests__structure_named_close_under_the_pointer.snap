@@ -1,0 +1,6 @@
+---
+source: src/title_bar.rs
+expression: "test::boxes(&mut window, &[\"window-bar-close\", \"tip\"])"
+---
+window-bar-close  22,10 30x22
+tip               6,38 62x21

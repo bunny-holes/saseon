@@ -5177,6 +5177,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-ui-kit",
  "raw-window-handle",
+ "saseon-kit",
  "saseon-os",
  "serde_json",
  "skrifa 0.44.0",

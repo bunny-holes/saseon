@@ -16,16 +16,19 @@
       <dd>{m.module_draw()}</dd>
       <dt><code>text</code></dt>
       <dd><ParaglideMessage message={m.module_text} {term} /></dd>
+      <dt><code>label</code></dt>
+      <dd><ParaglideMessage message={m.module_label} {term} /></dd>
       <dt><code>motion</code></dt>
       <dd><ParaglideMessage message={m.module_motion} {term} /></dd>
       <dt><code>a11y</code></dt>
       <dd><ParaglideMessage message={m.module_a11y} {term} /></dd>
       <dt><code>assets</code></dt>
       <dd><ParaglideMessage message={m.module_assets} {term} /></dd>
-      <dt><code>callback</code></dt>
-      <dd><ParaglideMessage message={m.module_callback} {term} /></dd>
-      <dt><code>ui</code></dt>
-      <dd><code>Toggle</code>, <code>OptionRow</code>, <code>Tip</code>, <code>Toast</code>, <code>AskDialog</code></dd>
+      <dt><code>switch</code>, <code>tooltip</code>, …</dt>
+      <dd>
+        <code>Switch</code>, <code>Tooltip</code>, <code>Notification</code>, <code>AlertDialog</code>.
+        <ParaglideMessage message={m.module_parts} {term} />
+      </dd>
       <dt><code>web/</code></dt>
       <dd><ParaglideMessage message={m.module_web} {term} /></dd>
     </dl>
