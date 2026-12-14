@@ -17,13 +17,15 @@ use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 
 /// A question with two answers, as the draft's ask dialog: a glyph in its box beside a title, a line under it when
-/// going ahead needs explaining, then Cancel and the go-ahead button. Without [`Self::on_ok`] or [`Self::on_cancel`]
-/// the dialog is a disabled specimen.
+/// going ahead needs explaining, then Cancel and the go-ahead button. Without [`Self::on_ok`], [`Self::on_cancel`] or
+/// [`Self::on_close`] the dialog is a disabled specimen.
 ///
 /// Built as GPUI Kit's `AlertDialog` is, from `new()`: [`Self::icon`], [`Self::title`], [`Self::description`],
 /// [`Self::ok_text`], [`Self::cancel_text`], [`Self::ok_variant`]. Kit's opens over the window and its `on_ok` and
-/// `on_cancel` say whether it closes; saseon's is drawn where the app puts it, and the app closes it, until it stands
-/// on the behaviour layer's dialog (#60). It always has its icon and its title.
+/// `on_cancel` say whether it closes; saseon's is drawn where the app puts it, and the app, which holds whether it is
+/// open, closes it, until it stands on the behaviour layer's dialog (#60). As in Kit, [`Self::on_close`] runs after
+/// either answer, and alone for an answer the app leaves out, so an app that gives one answer closes it there. It
+/// always has its icon and its title.
 ///
 /// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return runs
 /// [`Self::on_ok`] and Escape [`Self::on_cancel`] ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), with a
@@ -38,6 +40,7 @@ pub struct AlertDialog {
     danger: bool,
     ok: Option<Callback<ClickEvent>>,
     cancel: Option<Callback<ClickEvent>>,
+    close: Option<Callback<ClickEvent>>,
 }
 
 impl AlertDialog {
@@ -52,6 +55,7 @@ impl AlertDialog {
             danger: false,
             ok: None,
             cancel: None,
+            close: None,
         }
     }
 
@@ -99,20 +103,33 @@ impl AlertDialog {
         self
     }
 
-    /// Run `ok` for the affirmative answer: the go-ahead button, or Return.
+    /// Run `ok` for the affirmative answer: the go-ahead button, or Return. [`Self::on_close`] runs after it.
     #[must_use]
     pub fn on_ok(mut self, ok: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.ok = Some(Box::new(ok));
         self
     }
 
-    /// Run `cancel` for the other answer: Cancel, or Escape.
+    /// Run `cancel` for the other answer: Cancel, or Escape. [`Self::on_close`] runs after it.
     #[must_use]
     pub fn on_cancel(
         mut self,
         cancel: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.cancel = Some(Box::new(cancel));
+        self
+    }
+
+    /// Run `close` when the dialog is answered: after [`Self::on_ok`] or [`Self::on_cancel`], as GPUI Kit's
+    /// `on_close` is, and alone for an answer the app leaves out, as Kit closes its dialog then. The app takes the
+    /// dialog away here, with whatever it draws behind it. A dialog given one answer needs it: without it, a debug
+    /// build stops, since nothing would close the dialog on the other.
+    #[must_use]
+    pub fn on_close(
+        mut self,
+        close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.close = Some(Box::new(close));
         self
     }
 }
@@ -123,18 +140,23 @@ impl Default for AlertDialog {
     }
 }
 
-/// The dialog's two answers, run by its buttons and its keys.
+/// The dialog's two answers and its close, run by its buttons and its keys.
 #[derive(Clone)]
 struct Answers {
     ok: Option<Rc<Callback<ClickEvent>>>,
     cancel: Option<Rc<Callback<ClickEvent>>>,
+    close: Option<Rc<Callback<ClickEvent>>>,
 }
 
 impl Answers {
+    /// The answer the app gave, if it gave this one, then the close, as GPUI Kit's dialog runs them.
     fn answer(&self, yes: bool, event: &ClickEvent, window: &mut Window, cx: &mut App) {
         let answer = if yes { &self.ok } else { &self.cancel };
         if let Some(answer) = answer {
             answer(event, window, cx);
+        }
+        if let Some(close) = &self.close {
+            close(event, window, cx);
         }
     }
 }
@@ -180,12 +202,18 @@ impl RenderOnce for AlertDialog {
             self.icon.is_some() && !self.title.is_empty(),
             "an ask dialog is drawn with its icon and its title"
         );
+        debug_assert!(
+            self.ok.is_some() == self.cancel.is_some() || self.close.is_some(),
+            "an ask dialog given one answer is closed by its on_close"
+        );
         let icon = self.icon.unwrap_or(IconName::Info);
         let (title, detail, yes) = (self.title, self.description, self.ok_text);
-        let answer = (self.ok.is_some() || self.cancel.is_some()).then(|| Answers {
-            ok: self.ok.map(Rc::new),
-            cancel: self.cancel.map(Rc::new),
-        });
+        let answer =
+            (self.ok.is_some() || self.cancel.is_some() || self.close.is_some()).then(|| Answers {
+                ok: self.ok.map(Rc::new),
+                cancel: self.cancel.map(Rc::new),
+                close: self.close.map(Rc::new),
+            });
         div()
             .id("ask")
             .key_context(keys::DIALOG)
@@ -407,7 +435,7 @@ fn command(
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Bounds, Context, Element as _, Pixels, Render, TestAppContext,
+        AppContext as _, Bounds, Context, Element as _, Entity, Pixels, Render, TestAppContext,
         VisualTestContext, size,
     };
     use serde_json::Value;
@@ -723,6 +751,210 @@ mod tests {
             );
         });
         assert_eq!(answers(&mut window), [true, false, false]);
+    }
+
+    /// A question the app asks while it holds it `open`, as GPUI Kit's habit has an app write one: `gives` says which
+    /// answers it takes, `(on_ok, on_cancel)`, and its `on_close` takes it away. What ran is kept in order.
+    struct Asked {
+        open: bool,
+        gives: (bool, bool),
+        ran: Vec<&'static str>,
+    }
+
+    impl Render for Asked {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let (ok, cancel) = self.gives;
+            let dialog = change_the_port()
+                .when(ok, |dialog| {
+                    dialog.on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("ok")))
+                })
+                .when(cancel, |dialog| {
+                    dialog.on_cancel(
+                        cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("cancel")),
+                    )
+                })
+                .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.ran.push("close");
+                    this.open = false;
+                    cx.notify();
+                }));
+            div().id("host").when(self.open, |host| host.child(dialog))
+        }
+    }
+
+    /// The window an [`Asked`] probe stands in, with the keys an app has and the dialog open.
+    fn asked(cx: &mut TestAppContext, gives: (bool, bool)) -> (Entity<Asked>, VisualTestContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("Example"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| Asked {
+            open: true,
+            gives,
+            ran: Vec::new(),
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        (probe, window)
+    }
+
+    /// The app opens the probe's question again.
+    fn reopen(probe: &Entity<Asked>, window: &mut VisualTestContext) {
+        probe.update(window, |probe, cx| {
+            probe.open = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        assert!(window.debug_bounds("ask").is_some(), "the app opened it");
+    }
+
+    fn press(window: &mut VisualTestContext, selector: &'static str) {
+        let at = window
+            .debug_bounds(selector)
+            .expect("the button is drawn")
+            .center();
+        window.simulate_click(at, gpui::Modifiers::none());
+        window.run_until_parked();
+    }
+
+    fn ran(probe: &Entity<Asked>, window: &mut VisualTestContext) -> Vec<&'static str> {
+        probe.read_with(window, |probe, _| probe.ran.clone())
+    }
+
+    /// Given `on_ok` alone, Cancel and Escape run `on_close` alone, as GPUI Kit's default cancel closes its dialog, and
+    /// the app takes the dialog away there; the go-ahead runs `on_ok`, then `on_close`. Given `on_cancel` alone, the
+    /// go-ahead runs `on_close` alone.
+    #[gpui::test]
+    fn an_answer_the_app_leaves_out_runs_on_close_alone(cx: &mut TestAppContext) {
+        let (probe, mut window) = asked(cx, (true, false));
+
+        // Escape, with the focus on Cancel.
+        window.simulate_keystrokes("tab escape");
+        window.run_until_parked();
+        assert_eq!(ran(&probe, &mut window), ["close"]);
+        assert!(window.debug_bounds("ask").is_none(), "the app closed it");
+
+        reopen(&probe, &mut window);
+        press(&mut window, "ask-cancel");
+        assert_eq!(ran(&probe, &mut window), ["close", "close"]);
+
+        reopen(&probe, &mut window);
+        press(&mut window, "ask-yes");
+        assert_eq!(ran(&probe, &mut window), ["close", "close", "ok", "close"]);
+        assert!(window.debug_bounds("ask").is_none());
+
+        // Given Cancel's answer alone.
+        probe.update(&mut window, |probe, _| {
+            probe.gives = (false, true);
+            probe.ran.clear();
+        });
+        reopen(&probe, &mut window);
+        press(&mut window, "ask-yes");
+        assert_eq!(ran(&probe, &mut window), ["close"]);
+        reopen(&probe, &mut window);
+        window.simulate_keystrokes("tab escape");
+        window.run_until_parked();
+        assert_eq!(ran(&probe, &mut window), ["close", "cancel", "close"]);
+    }
+
+    /// Given both answers, `on_close` runs after each, in GPUI Kit's order: Return runs `on_ok` then `on_close`, and
+    /// Cancel runs `on_cancel` then `on_close`.
+    #[gpui::test]
+    fn on_close_runs_after_either_answer(cx: &mut TestAppContext) {
+        let (probe, mut window) = asked(cx, (true, true));
+
+        window.simulate_keystrokes("tab enter");
+        window.run_until_parked();
+        assert_eq!(ran(&probe, &mut window), ["ok", "close"]);
+
+        reopen(&probe, &mut window);
+        press(&mut window, "ask-cancel");
+        assert_eq!(ran(&probe, &mut window), ["ok", "close", "cancel", "close"]);
+    }
+
+    /// Two questions an app asks in turn in one place, as Burrow asks over its veil: the first given `on_ok` alone, the
+    /// second both answers. Each `on_close` moves to what comes next. What ran is kept in order.
+    struct InTurn {
+        asking: Option<u8>,
+        ran: Vec<&'static str>,
+    }
+
+    impl Render for InTurn {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let dialog = match self.asking {
+                Some(1) => Some(
+                    change_the_port()
+                        .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("first ok")))
+                        .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.ran.push("first close");
+                            this.asking = Some(2);
+                            cx.notify();
+                        })),
+                ),
+                Some(_) => Some(
+                    remove_the_sample()
+                        .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("second ok")))
+                        .on_cancel(cx.listener(|this, _: &ClickEvent, _, _| {
+                            this.ran.push("second cancel");
+                        }))
+                        .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.ran.push("second close");
+                            this.asking = None;
+                            cx.notify();
+                        })),
+                ),
+                None => None,
+            };
+            div().id("veil").children(dialog)
+        }
+    }
+
+    /// The dialog keeps nothing of its own: once the first question is closed by Escape, the next one drawn in the same
+    /// place is open from its first frame, read by its own title, and answers.
+    #[gpui::test]
+    fn the_next_question_in_the_same_place_is_drawn_as_asked(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("Example"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| InTurn {
+            asking: Some(1),
+            ran: Vec::new(),
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+
+        window.simulate_keystrokes("tab escape");
+        window.run_until_parked();
+        assert_eq!(
+            probe.read_with(&window, |probe, _| probe.ran.clone()),
+            ["first close"]
+        );
+        assert!(
+            window.debug_bounds("ask").is_some(),
+            "the second question is drawn"
+        );
+        let nodes = nodes_of(&mut window);
+        assert!(named(&nodes, "Dialog", "Remove the sample?").is_some());
+        assert!(named(&nodes, "Dialog", "Change the port?").is_none());
+
+        window.simulate_keystrokes("tab escape");
+        window.run_until_parked();
+        assert_eq!(
+            probe.read_with(&window, |probe, _| probe.ran.clone()),
+            ["first close", "second cancel", "second close"]
+        );
+        assert!(window.debug_bounds("ask").is_none());
+    }
+
+    /// A dialog given one answer and no `on_close` could not be closed on the other, so a debug build stops at it.
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "an ask dialog given one answer is closed by its on_close")]
+    fn one_answer_without_on_close_stops_a_debug_build(cx: &mut TestAppContext) {
+        drawn(cx, || change_the_port().on_ok(|_, _, _| {}));
     }
 
     fn the_dialog(window: &mut VisualTestContext) -> Bounds<Pixels> {

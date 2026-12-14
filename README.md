@@ -42,7 +42,7 @@ where everything is. The look is saseon's own.
 | `slider` | `Slider` (seek and volume, with a kept part hatched past it) |
 | `tooltip` | `Tooltip`, `with_tooltip` (a tooltip on any element, gone when the pointer leaves or presses and when the window goes to the back) and `Placement` |
 | `notification` | `Notification` |
-| `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` (a question with two answers, `ok_text` and `cancel_text`, its go-ahead red before something that destroys) |
+| `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` (a question with two answers, `ok_text` and `cancel_text`, its go-ahead red before something that destroys; `on_close` after either answer, and alone for one the app leaves out, as in GPUI Kit) |
 | `alert` | `Alert` and `AlertVariant`; `on_close`, its button named in the app's language by `close_label` |
 | `card`, `list` | `Card` and `ListItem` (new, out of reach and chosen by `Selectable`) |
 | `progress`, `skeleton` | `Progress` (counted in cells, the rest hatched); `Skeleton` (the place of something still coming, held at its size) |
@@ -58,9 +58,9 @@ where everything is. The look is saseon's own.
 `kit/` is `saseon-kit`, the code taken from GPUI Kit under its Apache-2.0 licence, each file with where it came from and
 what saseon changed: `Size` and `Sizable`, and the UI test helpers. saseon re-exports what an app uses of it.
 
-`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok` and
-`on_cancel` enable the controls. The caller owns the value and provides it again on the next render. Without a handler a
-control stays disabled.
+`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok`,
+`on_cancel` and `on_close` enable the controls. The caller owns the value and provides it again on the next render.
+Without a handler a control stays disabled.
 
 Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
 **Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, the steps of text and of space. The working code is in

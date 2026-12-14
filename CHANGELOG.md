@@ -26,6 +26,9 @@ says so here with how to move.
   command that destroys drawn outlined or as a ghost, where `ButtonVariant::Danger` is filled.
 - `Switch::on_change`, GPUI Kit's name for what a switch reports; `on_click` stays as its other name (#57).
 - `TitleBar::on_close_window`, what the Close key does; without it the key closes the window, as in GPUI Kit (#57).
+- `AlertDialog::on_close`, GPUI Kit's, where the app takes the dialog away (#57). It runs after `on_ok` or `on_cancel`,
+  and alone for an answer the app leaves out: Cancel and Escape without `on_cancel`, the go-ahead without `on_ok`. A
+  dialog given one answer needs it, so a debug build stops at one drawn without it.
 - `AlertDialog::cancel_text`, GPUI Kit's name, and `Alert::close_label`, saseon's own, name the Cancel button and the
   close button in the app's language; "Cancel" and "Dismiss" until they are given (#57).
 - `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
@@ -240,7 +243,7 @@ says so here with how to move.
   | `ui::toast::Toast::new(icon, say).part(…)` | `notification::Notification::new().icon(icon).accessibility_label(say).part(…)` |
   | `ui::ask_dialog::AskDialog::new(Question { icon, title, detail, yes })` | `dialog::AlertDialog::new().icon(icon).title(title).description(detail).ok_text(yes)`, and `.cancel_text(…)` for Cancel in the app's language; `Question` is gone |
   | `AskDialog::danger()` | `AlertDialog::ok_variant(ButtonVariant::Danger)` |
-  | `AskDialog::on_answer(\|yes: &bool, …\|)` | `AlertDialog::on_ok(\|_: &ClickEvent, …\|)` and `on_cancel(…)`; Return and Escape give a keyboard `ClickEvent` |
+  | `AskDialog::on_answer(\|yes: &bool, …\|)` | `AlertDialog::on_ok(\|_: &ClickEvent, …\|)` and `on_cancel(…)`; Return and Escape give a keyboard `ClickEvent`. Give both, as `on_answer` took both; one alone needs `on_close`, which runs after either answer and alone for the one left out |
   | `ui::dialog::Dialog` | `dialog::Dialog` |
   | `ui::banner::{Banner, Notice}` | `alert::{Alert, AlertVariant}`; `.notice(…)` is `.with_variant(…)`, `.on_dismiss(name, \|(): &(), …\|)` is `.on_close(\|_: &ClickEvent, …\|).close_label(name)`; without `close_label` its button is named "Dismiss" |
   | `ui::card::{Card, ListRow}`, `.chosen(…)` | `card::Card`, `list::ListItem`, `Selectable::selected` |
