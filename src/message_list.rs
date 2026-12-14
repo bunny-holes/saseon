@@ -28,7 +28,7 @@ use crate::button::Button;
 /// margin made 35 and 60, and a frame with no change makes 10. Shorter rows make more.
 ///
 /// A page is no longer than the margin (`turn_page`), so a view up to 2,222px tall turns 0.9 of itself, and a taller
-/// one 2,000px.
+/// one 2,000px. The pages turned and the wheel turned until the list's next layout go no farther than it together.
 const OVERDRAW: f32 = 2_000.;
 /// How much of the view a page turn moves: the rest stays in sight, so the reader sees where they were.
 const PAGE: f32 = 0.9;
@@ -84,8 +84,14 @@ struct Shared {
     /// The room the list leaves above and below its rows together, which scrolls with them: the bottom is that much
     /// lower than the rows' end.
     pad: Cell<Pixels>,
-    /// How far the pages turned since the last layout have moved the view, down positive.
-    turned: Cell<Pixels>,
+    /// How far from the top of the rows the last layout put the top of the view, which it measured the margin around.
+    laid: Cell<Pixels>,
+    /// Whether the view has jumped since the last layout ([`MessageListState::scroll_to_end`],
+    /// [`MessageListState::scroll_to_start`], [`MessageListState::scroll_to_item`], a reset): to where that layout
+    /// measured no margin.
+    jumped: Cell<bool>,
+    /// The pages turned while the view had jumped, down positive, which the next layout turns.
+    queued: Cell<i32>,
 }
 
 /// What a [`MessageList`] keeps between frames: its rows' sizes, where it is scrolled to, and how many rows came at the
@@ -110,7 +116,9 @@ impl MessageListState {
                 at_last: Cell::new(true),
                 head: Cell::new(false),
                 pad: Cell::new(px(0.)),
-                turned: Cell::new(px(0.)),
+                laid: Cell::new(px(0.)),
+                jumped: Cell::new(false),
+                queued: Cell::new(0),
             }),
         }
     }
@@ -149,6 +157,7 @@ impl MessageListState {
             }
             ListChange::Reset(rows) => {
                 self.list.reset(rows + head);
+                self.shared.jumped.set(true);
                 self.shared.unseen.set(0);
                 self.shared.at_first.set(false);
                 self.shared.at_last.set(true);
@@ -181,14 +190,15 @@ impl MessageListState {
     /// Takes the view to the bottom, where it follows new rows again. It counts as coming back to the bottom: the hook
     /// of [`MessageList::on_reach_last`] runs after the next frame.
     pub fn scroll_to_end(&self) {
-        self.list.scroll_to_end();
-        self.shared.unseen.set(0);
+        self.go_to_end();
+        self.shared.jumped.set(true);
     }
 
     /// Takes the view to the very top, the head if there is one. It counts as reaching the first row: the hook of
     /// [`MessageList::on_reach_first`] runs after the next frame.
     pub fn scroll_to_start(&self) {
         self.list.scroll_to(ListOffset::default());
+        self.shared.jumped.set(true);
     }
 
     /// Puts the top of row `row` at the top of the view, if the list holds it.
@@ -200,54 +210,81 @@ impl MessageListState {
             item_ix: row + self.head(),
             offset_in_item: px(0.),
         });
+        self.shared.jumped.set(true);
         true
     }
 
     /// Turns a page up: the view moves up 0.9 of its height, and the rows at its top go to its bottom. A page is at most
     /// 2,000px, the margin the list measures above the view, so a view taller than 2,222px moves 2,000px, and the pages
-    /// turned before the next frame go no farther than that together. Near the top it stops there.
+    /// and the wheel turned until the list's next layout go no farther than that together. Near the top it stops there.
+    ///
+    /// After a jump ([`Self::scroll_to_end`], [`Self::scroll_to_start`], [`Self::scroll_to_item`]) the page waits for
+    /// the list's next layout, which measures the margin where the view jumped to, and turns from there; the list then
+    /// asks for one more frame. While the list is not laid out, as when it is hidden or its view's last frame is used
+    /// again, the page waits with it.
     pub fn scroll_page_up(&self) {
-        self.turn_page(-1.);
+        self.turn_page(-1);
     }
 
     /// Turns a page down: the view moves down as far as a page up moves it up, so away from the top one up and one down
     /// come back. At the bottom it follows new rows again.
     pub fn scroll_page_down(&self) {
-        self.turn_page(1.);
+        self.turn_page(1);
     }
 
-    /// Moves the view by a page in `direction` (-1 up, 1 down) from where it is drawn.
+    /// Moves the view by a page in `direction` (-1 up, 1 down) from where it is.
     ///
     /// GPUI counts a row it has not measured as 0px, so a goal above the rows measured around the view would land among
     /// rows measured earlier, far up the list: after the top and then the bottom were in view, the rows between count as
-    /// nothing. Each layout measures the margin above and below the view, so the pages turned until the next one stay in
-    /// it: a page goes no farther than what is left of the margin on its side.
-    fn turn_page(&self, direction: f32) {
+    /// nothing. Each layout measures the margin above and below the view where it lays it out, so until the next one a
+    /// page goes no farther than what is left of that margin on its side, after the pages and the wheel turned since.
+    /// A jump leaves the margin behind, so after one the page waits for the next layout ([`Self::reached`]).
+    fn turn_page(&self, direction: i8) {
+        if self.shared.jumped.get() {
+            self.shared
+                .queued
+                .set(self.shared.queued.get() + i32::from(direction));
+            return;
+        }
         let height = self.list.viewport_bounds().size.height;
         if height <= px(0.) {
             return;
         }
-        // At the bottom the list tells where its rows end, which is above the bottom by the room below them.
-        let bottom = self.list.max_offset_for_scrollbar().y + self.shared.pad.get();
-        let top = if self.at_bottom() {
-            bottom
-        } else {
-            -self.list.scroll_px_offset_for_scrollbar().y
-        };
-        let turned = self.shared.turned.get();
-        let step = (height * PAGE)
-            .min(px(OVERDRAW) - turned * direction)
-            .max(px(0.));
+        let direction = f32::from(direction);
+        let bottom = self.bottom();
+        let top = self.top();
+        let moved = (top - self.shared.laid.get()) * direction;
+        let step = (height * PAGE).min(px(OVERDRAW) - moved).max(px(0.));
         let goal = (top + step * direction).max(px(0.));
         // A goal less than a pixel short of the bottom is the bottom, as GPUI's own checks for the end take it: a
         // trackpad leaves the view at any fraction of a pixel, and GPUI would hold it there, above the bottom, and not
         // follow new rows.
         if direction > 0. && goal >= bottom - px(1.) {
-            self.scroll_to_end();
+            self.go_to_end();
         } else {
             self.list.set_offset_from_scrollbar(point(px(0.), -goal));
         }
-        self.shared.turned.set(turned + goal.min(bottom) - top);
+    }
+
+    /// Takes the view to the bottom, where it follows new rows, and forgets the rows that came unseen.
+    fn go_to_end(&self) {
+        self.list.scroll_to_end();
+        self.shared.unseen.set(0);
+    }
+
+    /// How far the top of the view is from the top of the rows when it is at the bottom. The list tells where its rows
+    /// end, which is above the bottom by the room below them.
+    fn bottom(&self) -> Pixels {
+        self.list.max_offset_for_scrollbar().y + self.shared.pad.get()
+    }
+
+    /// How far the top of the view is from the top of the rows.
+    fn top(&self) -> Pixels {
+        if self.at_bottom() {
+            self.bottom()
+        } else {
+            -self.list.scroll_px_offset_for_scrollbar().y
+        }
     }
 
     /// Whether the view is at the bottom, where the list follows new rows.
@@ -278,10 +315,13 @@ impl MessageListState {
 
     /// Notes which ends the view is at, after a frame's layout, and says which of them, the first and the last, it has
     /// just reached. Rows that all fit in the view are at the top as well as at the bottom, so a short list asks for
-    /// older rows too. The layout measured a margin around the view, so the pages turned until the next one start from
-    /// none.
-    fn reached(&self) -> (bool, bool) {
-        self.shared.turned.set(px(0.));
+    /// older rows too.
+    ///
+    /// The layout measured a margin around the view, where the pages turned until the next one may go. Pages turned
+    /// after a jump waited for it, and turn now; it says whether they did, as the frame then drew the view where it
+    /// jumped to, and the view needs another.
+    fn reached(&self) -> (bool, bool, bool) {
+        self.shared.laid.set(self.top());
         let count = self.list.item_count();
         let top = self.list.logical_scroll_top().item_ix;
         let fits = count > 0
@@ -292,10 +332,20 @@ impl MessageListState {
         if at_last {
             self.shared.unseen.set(0);
         }
-        (
+        let ends = (
             !self.shared.at_first.replace(at_first) && at_first,
             !self.shared.at_last.replace(at_last) && at_last,
-        )
+        );
+        let queued = if self.shared.jumped.replace(false) {
+            self.shared.queued.replace(0)
+        } else {
+            0
+        };
+        let direction = if queued < 0 { -1 } else { 1 };
+        for _ in 0..queued.unsigned_abs() {
+            self.turn_page(direction);
+        }
+        (ends.0, ends.1, queued != 0)
     }
 }
 
@@ -498,7 +548,10 @@ impl RenderOnce for MessageList {
         let watched = state.clone();
         let ends = canvas(
             move |_, window, cx| {
-                let (first, last) = watched.reached();
+                let (first, last, again) = watched.reached();
+                if again {
+                    window.defer(cx, |window, _| window.refresh());
+                }
                 let hooks = [(first, reach_first), (last, reach_last)];
                 for hook in hooks
                     .into_iter()
@@ -1092,6 +1145,55 @@ mod tests {
             top_of(&mut window, line(970 - measured - rows_a_page)),
             Some(px(0.))
         );
+    }
+
+    /// #66: a jump moves the view where the last layout measured nothing around it, so a page turned in the same frame
+    /// waits for the layout that measures the margin there, and then turns from the place jumped to.
+    #[gpui::test]
+    fn a_page_turned_in_the_frame_of_a_jump_turns_from_where_it_jumped(cx: &mut TestAppContext) {
+        let tall = 1_200.;
+        let (probe, mut window) = open_at(cx, tall, || Probe::new(0..1_000));
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_start());
+        draw(&mut window);
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_end());
+        draw(&mut window);
+
+        probe.update(&mut window, |probe, _| {
+            assert!(probe.state.scroll_to_item(500));
+            probe.state.scroll_page_up();
+        });
+        draw(&mut window);
+        draw(&mut window);
+        let rows_a_page = (tall * PAGE / ROW) as u64;
+        assert_eq!(top_of(&mut window, line(500 - rows_a_page)), Some(px(0.)));
+    }
+
+    /// #66: the wheel moves the view between layouts too, so a page turned after it goes no farther than what is left of
+    /// the margin the last layout measured on that side.
+    #[gpui::test]
+    fn a_page_turned_after_the_wheel_in_one_frame_stays_in_the_measured_margin(
+        cx: &mut TestAppContext,
+    ) {
+        let tall = 1_200.;
+        let (probe, mut window) = open_at(cx, tall, || Probe::new(0..1_000));
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_start());
+        draw(&mut window);
+        probe.update(&mut window, |probe, _| probe.state.scroll_to_end());
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(970)), Some(px(0.)));
+
+        // 1,500px of wheel and then a page, before one frame: the page turns the 500px left of the 2,000px measured.
+        let wheeled = ScrollEvent {
+            position: point(px(WIDTH / 2.), px(tall / 2.)),
+            ..wheel_event(1_500.)
+        };
+        window.update(|window, cx| {
+            window.dispatch_event(wheeled.to_platform_input(), cx);
+            probe.update(cx, |probe, _| probe.state.scroll_page_up());
+        });
+        draw(&mut window);
+        let measured = (OVERDRAW / ROW) as u64;
+        assert_eq!(top_of(&mut window, line(970 - measured)), Some(px(0.)));
     }
 
     #[gpui::test]

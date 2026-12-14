@@ -57,8 +57,8 @@ says so here with how to move.
   state. `scroll_to_end`, `scroll_to_item`, `is_scrolled_up` and `item_count` take the names of GPUI Kit's
   `MessageScroller`: they go to the bottom, put a row at the top, and tell where the view is and how many rows there
   are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of the view and at
-  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and pages turned before the
-  next frame go no farther together; the start is the top.
+  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and the pages and the wheel
+  turned until the list's next layout go no farther together; the start is the top.
   Neither a move nor `apply` asks for a frame: the app calls `cx.notify()` after one, as after a change of its own. A
   `head` stands before the first row, such as a mark that the conversation starts there; a head that comes while the
   view is at the very top shows. Assistive technology reads a list with its name and each row as an item, "k of n" among
@@ -329,6 +329,14 @@ says so here with how to move.
 
 ### Fixed
 
+- A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`) turns from the place
+  jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows counted as
+  nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed row 53. The
+  page now waits for the list's next layout, which measures the margin at the place jumped to, and the list asks for
+  one more frame. While the list is not laid out (hidden, or its view's last frame used again) the page waits with it.
+- The wheel turned before a page in one frame counts in how far the page may go (#66). A page went 0.9 of the view
+  from wherever the wheel had left it, past the margin the last layout measured; it now goes no farther than what is
+  left of that margin. Two wheel turns in one frame can still pass it, as in GPUI's own list.
 - Calling `saseon::init` a second time changes nothing (#57). It started the table of the windows `open_window` opened
   again, empty, so `window::view` lost every window open until then.
 - A window `open_window` opened leaves that table when it closes even in an app that never called `init` (#57). In a
