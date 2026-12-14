@@ -34,7 +34,9 @@ says so here with how to move.
   `in_look` hands its look over for the subtree it draws. Each of the layer's eighteen colours takes the saseon token
   that does the same work: the panel and the ink, `panel2` for its quieter fills, `muted`, `signal` for a link, the
   danger fill, `hair` for its lines, the accent for its focus ring, and `selection`. A table for each scheme and look
-  lists them with the contrast of every pair the layer can draw, each over what it needs. Nothing saseon draws
+  lists them with the contrast of every pair the layer can draw, each over what it needs but one: its focus ring on a
+  quieter fill (`panel2`) is under 3:1 in some schemes. The layer 1.0.0 draws its ring only round a resize handle,
+  never on that fill, so a part on it that draws one there waits for the pair to be mended (#59). Nothing saseon draws
   changes.
 - `Button::danger` marks a command that destroys (#49). At rest its words, icon and line are red (error 800 in light,
   400 in dark, which read on the panel, `panel2` and the ground); a filled one (primary, plate) takes the error fill.
@@ -171,18 +173,25 @@ says so here with how to move.
   the window). To move, keep the two where the app kept the handle, and write
   `window.update(cx, |_, window, cx| view.update(cx, |view, cx| …))` where it wrote
   `handle.update(cx, |view, window, cx| …)`, `view.read(cx)` for `handle.read(cx)`, and
-  `window.update(cx, |_, window, _| window.remove_window())` to close it. Where it found its view among `cx.windows()`
-  with `window.downcast::<V>()`, it writes `saseon::window::view::<V>(window, cx)`.
+  `window.update(cx, |_, window, _| window.remove_window())` to close it.
+- **Breaking, and silent: `AnyWindowHandle::downcast::<V>()` on a window `saseon::window::open` opened still compiles,
+  and now gives `None`**, the window's root being the behaviour layer's (#56). To move, search the app for
+  `.downcast::<` on every window handle, whether it came from `cx.windows()`, `cx.active_window()` or
+  `window.window_handle()`, and write `saseon::window::view::<V>(window, cx)` in its place. `view` reads saseon's own
+  table of the windows `open` opened, so it finds the view anywhere: inside that window's update, and in an action a
+  key runs there, where GPUI holds the window out of `cx.windows()` and a read through the handle fails too.
 - **Breaking** for an app whose window's view fills the window without saying so: the view `saseon::window::open` opens
   is no longer the window's root but a child of the behaviour layer's, as in GPUI Kit, and GPUI stretches only a
-  window's root to the window (#56). A view that sets no size, or only its width, now takes the size of what it holds.
+  window's root to the window (#56). The root's box is a block as big as the window, so a view that sets no size is
+  still as wide as the window, but only as tall as what it holds; one placed absolutely is as small as what it holds.
   To move, give the outermost element of such a view `.size_full()`, or `.h_full()` where it sets its width, as Kit's
   views do; a view whose outermost element is a `WindowFrame` has it already. `testing::SceneTest` draws a view as
   `window::open` puts it, so a test's probe that should fill the window says so too.
 - **Breaking** for every app: `saseon::assets::load_fonts` is gone; call `saseon::init(cx)` once at start in its place,
-  before `saseon::app::install` (#56). It loads the same fonts and starts the behaviour layer under the parts. A test
-  that drew with the real fonts calls it too: `cx.update(saseon::init)` where it had
-  `cx.update(saseon::assets::load_fonts)`.
+  before `saseon::app::install` and the first `saseon::window::open` (#56). It loads the same fonts and starts the
+  behaviour layer under the parts. Without it nothing panics, but the text falls back to the system's fonts and the
+  layer draws in Kit's colours, so `window::open` asserts it in a debug build. A test that drew with the real fonts
+  calls it too: `cx.update(saseon::init)` where it had `cx.update(saseon::assets::load_fonts)`.
 - saseon stands on [GPUI Kit](https://github.com/longbridge/gpui-kit)'s behaviour layer, `gpui-base` 1.0.0 (Apache-2.0),
   pinned exactly beside GPUI and never handed to an app (#56). Kit pins the same GPUI, so the `[patch.crates-io]` table
   an app copies changes Kit's GPUI too and needs no change; `Cargo.lock` still has one `gpui`. A GPUI bump now comes
