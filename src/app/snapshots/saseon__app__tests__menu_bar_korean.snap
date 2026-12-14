@@ -19,13 +19,13 @@ expression: menu_bar_text(cx)
   ---
   닫기                      ⌘W          saseon::CloseWindow
 편집
-  실행 취소                   ⌘Z          saseon::Undo  undo:
-  실행 복귀                   ⌘⇧Z         saseon::Redo  redo:
+  실행 취소                   ⌘Z          input::Undo  undo:
+  실행 복귀                   ⌘⇧Z         input::Redo  redo:
   ---
-  오려두기                    ⌘X          saseon::Cut  cut:
-  복사하기                    ⌘C          saseon::Copy  copy:
-  붙여넣기                    ⌘V          saseon::Paste  paste:
-  전체 선택                   ⌘A          saseon::SelectAll  selectAll:
+  오려두기                    ⌘X          input::Cut  cut:
+  복사하기                    ⌘C          input::Copy  copy:
+  붙여넣기                    ⌘V          input::Paste  paste:
+  전체 선택                   ⌘A          input::SelectAll  selectAll:
   ---
   찾기…                     ⌘F          example::Search
 보기

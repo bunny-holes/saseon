@@ -1,0 +1,27 @@
+---
+source: src/input.rs
+expression: "drawn(look, Moment::Composing)"
+---
+window 240x140
+quad       #f5f5f3  8,8 224x36
+quad       #0d0d0f  8,8 224x1
+quad       #0d0d0f  8,9 1x34
+quad       #0d0d0f  231,9 1x34
+quad       #0d0d0f  62,17.5 1x17
+quad       #0d0d0f  8,43 224x1
+quad       #f5f5f3  8,52 224x28
+quad       #88888e  8,52 224x1
+quad       #88888e  8,53 1x26
+quad       #88888e  231,53 1x26
+quad       #88888e  8,79 224x1
+quad       #f5f5f3  8,88 224x36
+quad       #88888e  8,88 224x1
+quad       #88888e  8,89 1x34
+quad       #88888e  231,89 1x34
+quad       #88888e  8,123 224x1
+underline  #0d0d0f  53.5,32.5 8.5x1  thickness 1
+icon       #5a5a5f  21,18 16x16
+icon       #0d0d0f  206,18 16x16
+text       #0d0d0f  45,25 16.5x10    glyphs 2
+text       #0d0d0f  17,65.5 43x8.5   glyphs 6
+text       #5a5a5f  21,105 33.5x10   glyphs 4

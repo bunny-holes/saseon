@@ -22,6 +22,7 @@ use saseon::draw::{
     offline_ring, plate,
 };
 use saseon::icon::IconName;
+use saseon::input::{Input, InputState};
 use saseon::label::Label;
 use saseon::link::Link;
 use saseon::linked_text::LinkedText;
@@ -37,7 +38,6 @@ use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tag::Tag;
 use saseon::text::Step;
-use saseon::text_field::TextField;
 use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
@@ -87,8 +87,8 @@ pub(crate) struct Gallery {
     volume: f32,
     /// Where the picture's area was last pressed.
     pressed: Option<(f32, f32)>,
-    /// The two text fields, made the first time they are drawn.
-    fields: Option<[Entity<TextField>; 2]>,
+    /// The two inputs' text, made the first time they are drawn.
+    fields: Option<[Entity<InputState>; 2]>,
     /// Whether the example dialog is open.
     dialog: bool,
     /// The long list's lines, made the first time it is drawn.
@@ -130,16 +130,15 @@ impl Render for Gallery {
             .get_or_insert_with(|| {
                 [
                     cx.new(|cx| {
-                        TextField::new("field-search", cx)
+                        InputState::new(window, cx)
                             .placeholder("Search")
-                            .icon(IconName::Search)
-                            .clearable("Clear the search")
+                            .clean_on_escape()
                     }),
                     cx.new(|cx| {
-                        TextField::new("field-token", cx)
+                        InputState::new(window, cx)
                             .placeholder("Token")
-                            .masked()
-                            .clearable("Clear the token")
+                            .masked(true)
+                            .clean_on_escape()
                     }),
                 ]
             })
@@ -909,15 +908,26 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         )
 }
 
-/// Text fields, one searching and one masked, and a link.
-fn typing(fields: [Entity<TextField>; 2]) -> impl IntoElement {
+/// Inputs, one searching and one masked, and a link.
+fn typing(fields: [Entity<InputState>; 2]) -> impl IntoElement {
     let [search, token] = fields;
     div()
         .flex()
         .flex_col()
         .gap(px(12.))
-        .child(search)
-        .child(token)
+        .child(
+            Input::new(&search)
+                .id("field-search")
+                .prefix(IconName::Search)
+                .cleanable(true)
+                .clear_label("Clear the search"),
+        )
+        .child(
+            Input::new(&token)
+                .id("field-token")
+                .cleanable(true)
+                .clear_label("Clear the token"),
+        )
         .child(
             div()
                 .flex()

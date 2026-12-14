@@ -1,0 +1,787 @@
+//! One line a person types into: a search, a name, an address, a code, a password.
+//!
+//! GPUI Kit's `input`: the behaviour layer's [`InputState`] keeps the text and does all the typing (the caret, the
+//! selection, the keys, input methods, undo, the clipboard, masking, what assistive technology reads), and [`Input`]
+//! draws it in saseon's design. The app holds the state, as Kit's apps do:
+//!
+//! ```ignore
+//! let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search").clean_on_escape());
+//! cx.subscribe_in(&search, window, |this, search, event: &InputEvent, window, cx| match event {
+//!     InputEvent::Change => this.find(search.read(cx).value(), cx),
+//!     InputEvent::PressEnter { .. } => this.open_first(window, cx),
+//!     _ => {}
+//! })
+//! .detach();
+//! // In `render`:
+//! Input::new(&self.search).prefix(IconName::Search).cleanable(true).clear_label("Clear the search")
+//! ```
+
+use gpui::{
+    App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
+    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+};
+use gpui::{ElementId, FontWeight};
+use gpui_base::InputBase;
+use gpui_base::input::{InputAccessibility, InputEditorStyle};
+pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
+
+use crate::button::{Button, ButtonVariants as _, height};
+use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::icon::IconName;
+use crate::theme::{ActiveTheme as _, SANS};
+use crate::{Sizable, Size};
+
+/// One line to type into, 36px (or 28px) high, with a hair line round it that turns ink while it has the focus, drawn
+/// from an [`InputState`] the app holds. Make the state once, `cx.new(|cx| InputState::new(window, cx))`, and draw
+/// `Input::new(&state)` in each frame.
+///
+/// The state takes the keys of the behaviour layer's `Input` context, bound by [`crate::init`]: by character, word,
+/// line and the whole text, with Shift to select, the deletions, and the Edit menu's [`crate::keys::Undo`],
+/// [`crate::keys::Redo`], [`crate::keys::Cut`], [`crate::keys::Copy`], [`crate::keys::Paste`] and
+/// [`crate::keys::SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
+/// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too. Escape empties a state made with
+/// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. The return key of a software keyboard on iOS
+/// comes as a line break, which the state drops: it sends nothing.
+#[derive(IntoElement)]
+pub struct Input {
+    state: Entity<InputState>,
+    id: Option<ElementId>,
+    size: Size,
+    prefix: Option<IconName>,
+    cleanable: bool,
+    clear_label: SharedString,
+    aria_label: Option<SharedString>,
+}
+
+impl Input {
+    /// The input that draws `state`.
+    pub fn new(state: &Entity<InputState>) -> Self {
+        Self {
+            state: state.clone(),
+            id: None,
+            size: Size::Medium,
+            prefix: None,
+            cleanable: false,
+            clear_label: SharedString::new_static("Clear"),
+            aria_label: None,
+        }
+    }
+
+    /// A stable id for the frame, which tests find it by. Without one it is the state's.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    /// Name the input for assistive technology: the label beside it, or what to type when the placeholder is an example
+    /// value such as `8080`. Without one the placeholder names it.
+    #[must_use]
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
+    /// Draw `icon` before the text, in the quieter ink, such as [`IconName::Search`].
+    #[must_use]
+    pub fn prefix(mut self, icon: IconName) -> Self {
+        self.prefix = Some(icon);
+        self
+    }
+
+    /// Show a clear button at the end while the input has text. It is out of the tab order, as a Mac search field's
+    /// is: a state made with `clean_on_escape()` empties from the keyboard.
+    #[must_use]
+    pub fn cleanable(mut self, cleanable: bool) -> Self {
+        self.cleanable = cleanable;
+        self
+    }
+
+    /// The clear button's name for assistive technology, in the app's language: "Clear" until given.
+    #[must_use]
+    pub fn clear_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.clear_label = label.into();
+        self
+    }
+}
+
+impl Sizable for Input {
+    /// Draw the input at `size`, as a button of that size: `Small` and `XSmall` are 28px high.
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
+impl RenderOnce for Input {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let state = self.state;
+        let (focus, masked, placeholder, empty, mask_placeholder) = {
+            let read = state.read(cx);
+            let presentation = read.presentation();
+            (
+                presentation.focus_handle().clone(),
+                presentation.is_masked(),
+                presentation.placeholder().clone(),
+                read.text().len() == 0,
+                presentation.mask_placeholder().map(SharedString::from),
+            )
+        };
+        // A placeholder the mask pattern wrote, "(___) ___-____", is not a name.
+        let label = self.aria_label.or_else(|| {
+            Some(placeholder.clone()).filter(|placeholder| {
+                !placeholder.is_empty() && Some(placeholder) != mask_placeholder.as_ref()
+            })
+        });
+        state.update(cx, |state, _| {
+            state.set_editor_style(InputEditorStyle {
+                foreground: theme.ink,
+                muted_foreground: theme.muted,
+                background: theme.panel,
+                border: theme.hair,
+                selection: theme.selection,
+                caret: theme.ink,
+                ..InputEditorStyle::default()
+            });
+            // A masked input is a password to assistive technology, and the state tells it none of the text.
+            state.set_accessibility(
+                InputAccessibility::new(Some(if masked {
+                    Role::PasswordInput
+                } else {
+                    Role::TextInput
+                }))
+                .with_label(label)
+                .with_placeholder(Some(placeholder).filter(|placeholder| !placeholder.is_empty())),
+            );
+        });
+        let height = height(self.size);
+        let small = height < 36.;
+        let focused = focus.is_focused(window);
+        let keyboard = focus_visible(&focus, window);
+        let id = self
+            .id
+            .unwrap_or_else(|| ("input", state.entity_id()).into());
+        let selector = id.clone();
+        let clear = (self.cleanable && !empty).then(|| {
+            let clear_id = ElementId::Name(format!("{id}-clear").into());
+            let state = state.clone();
+            Button::icon_only(clear_id, IconName::Close, self.clear_label)
+                .ghost()
+                .tab_stop(false)
+                .with_size(if small { Size::XSmall } else { Size::Small })
+                // The press on it has put the focus in the input already, as a press on the frame does.
+                .on_click(move |_, window, cx| {
+                    state.update(cx, |state, cx| state.clean(window, cx));
+                })
+        });
+        let padding = |wide: f32, narrow: f32| px(if small { narrow } else { wide });
+        InputBase::new(id)
+            // The state's own element is the text input assistive technology reads; the frame round it is only drawn.
+            .semantic_owner(state.entity_id())
+            .debug_selector(move || selector.to_string())
+            .relative()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .w_full()
+            .h(px(height))
+            .pl(padding(12., 8.))
+            .pr(if clear.is_some() {
+                px(3.)
+            } else {
+                padding(12., 8.)
+            })
+            .bg(theme.panel)
+            .border_1()
+            .border_color(if focused { theme.ink } else { theme.hair })
+            .font_family(SANS)
+            .font_weight(FontWeight::NORMAL)
+            .text_size(padding(14., 12.))
+            .line_height(padding(20., 16.))
+            .text_color(theme.ink)
+            .cursor_text()
+            .when(keyboard, |input| {
+                input.child(focus_ring(Cut::default(), theme.ink))
+            })
+            // A press on the padding or the icon is a press in the text.
+            .on_mouse_down(MouseButton::Left, {
+                let state = state.clone();
+                move |_, window, cx| {
+                    if !focus_of(&state, cx).is_focused(window) {
+                        state.update(cx, |state, cx| state.focus(window, cx));
+                    }
+                }
+            })
+            .when_some(self.prefix, |input, icon| {
+                input.child(
+                    svg()
+                        .flex_none()
+                        .path(icon.path())
+                        .size(px(16.))
+                        .text_color(theme.muted),
+                )
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .flex()
+                    .items_center()
+                    .child(state),
+            )
+            .children(clear)
+    }
+}
+
+/// The focus of the input `state` draws.
+fn focus_of(state: &Entity<InputState>, cx: &App) -> gpui::FocusHandle {
+    state.read(cx).presentation().focus_handle().clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    use gpui::{
+        AppContext as _, ClipboardItem, Context, EntityInputHandler as _, Modifiers,
+        OperatingSystem, PlatformInfo, PlatformTarget, Render, TestAppContext, TextInputAction,
+        VisualTestContext, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::keys;
+    use crate::test::{self, SceneTest, TestWindowExt as _};
+    use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// What the search sent, with its value then: an `InputEvent` is neither `Debug` nor `PartialEq`.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    enum Sent {
+        Change(String),
+        Enter(String),
+        Focus,
+        Blur,
+    }
+
+    struct Probe {
+        search: Entity<InputState>,
+        token: Entity<InputState>,
+        port: Entity<InputState>,
+        sent: Rc<RefCell<Vec<Sent>>>,
+    }
+
+    impl Probe {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            let search = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Search")
+                    .clean_on_escape()
+                    .input_action(TextInputAction::Search)
+            });
+            let token = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Token")
+                    .masked(true)
+            });
+            let port = cx.new(|cx| InputState::new(window, cx).placeholder("8080"));
+            let sent = Rc::new(RefCell::new(Vec::new()));
+            let seen = sent.clone();
+            cx.subscribe(&search, move |_, search, event: &InputEvent, cx| {
+                let value = search.read(cx).value().to_string();
+                seen.borrow_mut().push(match event {
+                    InputEvent::Change => Sent::Change(value),
+                    InputEvent::PressEnter { .. } => Sent::Enter(value),
+                    InputEvent::Focus => Sent::Focus,
+                    InputEvent::Blur => Sent::Blur,
+                });
+            })
+            .detach();
+            Self {
+                search,
+                token,
+                port,
+                sent,
+            }
+        }
+
+        /// What the search sent but its focus coming and going.
+        fn sent(&self) -> Vec<Sent> {
+            self.sent
+                .borrow()
+                .iter()
+                .filter(|sent| !matches!(sent, Sent::Focus | Sent::Blur))
+                .cloned()
+                .collect()
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(240.))
+                .child(
+                    Input::new(&self.search)
+                        .id("search")
+                        .prefix(IconName::Search)
+                        .cleanable(true)
+                        .clear_label("Clear the search"),
+                )
+                .child(Input::new(&self.token).id("token").small())
+                .child(Input::new(&self.port).id("port").aria_label("Port"))
+        }
+    }
+
+    const BOXES: [&str; 5] = ["search", "search-clear", "token", "port", "focus-ring"];
+
+    /// saseon readied as an app readies it, with its keys for a Mac, in the light look.
+    fn ready(cx: &mut App) {
+        crate::init(cx);
+        cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+        crate::app::install(cx, crate::app::Commands::new("saseon"));
+    }
+
+    /// A window with the probe in it, on a Mac with saseon's keys, the window active as the one the keys go to.
+    fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+        cx.set_platform_info(PlatformInfo {
+            os: OperatingSystem::Mac,
+            target: PlatformTarget::Native,
+        });
+        cx.update(ready);
+        let (probe, window) = cx.add_window_view(Probe::new);
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        (probe, window)
+    }
+
+    fn structure(window: &mut VisualTestContext) -> String {
+        format!(
+            "{}\n{}",
+            test::a11y_tree(window),
+            test::boxes(window, &BOXES)
+        )
+    }
+
+    fn value(window: &mut VisualTestContext, state: &Entity<InputState>) -> String {
+        state.read_with(window, |state, _| state.value().to_string())
+    }
+
+    #[gpui::test]
+    fn typing_moving_and_clearing_with_the_keyboard(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        insta::assert_snapshot!("structure_empty", structure(&mut window));
+        let search = probe.read_with(&window, |p, _| p.search.clone());
+        let sent = |window: &mut VisualTestContext| probe.read_with(window, |p, _| p.sent());
+        // Tab takes the focus to the first input; typing fills it.
+        window.simulate_keystrokes("tab");
+        window.simulate_input("line lnaguage");
+        assert_eq!(value(&mut window, &search), "line lnaguage");
+        // Back over the typo with the arrows and Shift, and type over it.
+        window.simulate_keystrokes("left left left left left left left left");
+        window.simulate_keystrokes("shift-right shift-right shift-right shift-right");
+        window.simulate_input("lang");
+        assert_eq!(value(&mut window, &search), "line language");
+        window.simulate_keystrokes("backspace cmd-left delete");
+        assert_eq!(value(&mut window, &search), "ine lanuage");
+        // Return says so, and goes on: no binding round the input takes it, so the platform offers its line break as
+        // text too, which a one-line input drops.
+        window.simulate_keystrokes("enter");
+        assert!(sent(&mut window).contains(&Sent::Enter("ine lanuage".into())));
+        assert_eq!(value(&mut window, &search), "ine lanuage");
+        window.simulate_keystrokes("cmd-shift-right");
+        window.run_until_parked();
+        insta::assert_snapshot!("structure_typed", structure(&mut window));
+        // Escape empties a state made to, and says so.
+        window.simulate_keystrokes("escape");
+        assert_eq!(value(&mut window, &search), "");
+        assert_eq!(sent(&mut window).last(), Some(&Sent::Change(String::new())));
+        // The clear button too, and the focus stays in the input.
+        window.simulate_input("again");
+        let at = window
+            .debug_bounds("search-clear")
+            .expect("the clear button shows")
+            .center();
+        window.simulate_click(at, Modifiers::none());
+        assert_eq!(value(&mut window, &search), "");
+        assert_eq!(sent(&mut window).last(), Some(&Sent::Change(String::new())));
+        assert_eq!(
+            window.update(|window, _| window.find("search").focused()),
+            Some(true)
+        );
+        // The masked input shows a mark for each character, and assistive technology reads a password.
+        window.simulate_keystrokes("tab");
+        window.simulate_input("s3cr3t");
+        window.run_until_parked();
+        insta::assert_snapshot!("structure_masked", structure(&mut window));
+    }
+
+    /// The Edit menu's actions the focused input takes now: the menu greys out the rest.
+    fn offers(window: &mut VisualTestContext) -> Vec<&'static str> {
+        window.update(|window, cx| {
+            [
+                ("undo", window.is_action_available(&keys::Undo, cx)),
+                ("redo", window.is_action_available(&keys::Redo, cx)),
+                ("cut", window.is_action_available(&keys::Cut, cx)),
+                ("copy", window.is_action_available(&keys::Copy, cx)),
+                ("paste", window.is_action_available(&keys::Paste, cx)),
+                (
+                    "select all",
+                    window.is_action_available(&keys::SelectAll, cx),
+                ),
+            ]
+            .iter()
+            .filter(|(_, on)| *on)
+            .map(|(name, _)| *name)
+            .collect()
+        })
+    }
+
+    fn clipboard(window: &mut VisualTestContext) -> Option<String> {
+        window.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()))
+    }
+
+    const EVERY_EDIT: [&str; 6] = ["undo", "redo", "cut", "copy", "paste", "select all"];
+
+    #[gpui::test]
+    fn words_lines_undo_and_the_clipboard(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let (search, token, port) = probe.read_with(&window, |p, _| {
+            (p.search.clone(), p.token.clone(), p.port.clone())
+        });
+        // The behaviour layer takes every Edit menu action in an input that can be edited, and does nothing with one
+        // that has nothing to do: the menu stays whole.
+        window.simulate_keystrokes("tab");
+        assert_eq!(offers(&mut window), EVERY_EDIT);
+        // ⌥← stops at the start of each word; ⌥⇧→ chooses to the end of one.
+        window.simulate_input("one two three");
+        window.simulate_keystrokes("alt-left alt-left alt-shift-right cmd-x");
+        assert_eq!(value(&mut window, &search), "one  three");
+        assert_eq!(clipboard(&mut window).as_deref(), Some("two"));
+        // ⌘→ goes to the end of the line, where the cut word goes back in.
+        window.simulate_keystrokes("cmd-right space cmd-v");
+        assert_eq!(value(&mut window, &search), "one  three two");
+        // ⌥⌫ deletes the word before the caret, ⌃K the rest of the line from it.
+        window.simulate_keystrokes("alt-backspace");
+        assert_eq!(value(&mut window, &search), "one  three ");
+        window.simulate_keystrokes("cmd-left alt-right ctrl-k");
+        assert_eq!(value(&mut window, &search), "one");
+        // Undo goes back one edit at a time, Redo forward again.
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &search), "one  three ");
+        window.simulate_keystrokes("cmd-z cmd-z cmd-z");
+        assert_eq!(value(&mut window, &search), "one  three");
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(value(&mut window, &search), "one  three ");
+        // Undo puts back the selection too: the cut word is chosen again. A run of typing is one edit.
+        window.simulate_keystrokes("cmd-z cmd-z");
+        assert_eq!(value(&mut window, &search), "one two three");
+        assert_eq!(selected(&mut window, &search), 4..7);
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &search), "");
+        // Redo puts the typing back, to be copied.
+        window.simulate_keystrokes("cmd-shift-z");
+        // A masked input gives nothing to the clipboard, and keeps its text from Cut; the platform's text input reads a
+        // mark for each character, the app the text.
+        window.simulate_keystrokes("cmd-a cmd-c tab");
+        window.simulate_input("secret");
+        window.simulate_keystrokes("cmd-a cmd-c cmd-x");
+        assert_eq!(clipboard(&mut window).as_deref(), Some("one two three"));
+        assert_eq!(value(&mut window, &token), "secret");
+        let shown = token.update_in(&mut window, |state, window, cx| {
+            state.text_for_range(0..6, &mut None, window, cx)
+        });
+        assert_eq!(shown.as_deref(), Some("••••••"));
+        // Lines pasted into one line run on, a space for each break.
+        window.update(|_, cx| {
+            cx.write_to_clipboard(ClipboardItem::new_string("one\ntwo\r\nthree".into()));
+        });
+        window.simulate_keystrokes("tab cmd-v");
+        assert_eq!(value(&mut window, &port), "one two three");
+        // Escape in an input not made to empty leaves the text and goes on.
+        window.simulate_keystrokes("escape");
+        assert_eq!(value(&mut window, &port), "one two three");
+        // A read-only input offers only to copy and choose, and forgets what it could undo.
+        port.update(&mut window, |state, cx| state.set_readonly(true, cx));
+        assert_eq!(offers(&mut window), ["copy", "select all"]);
+        port.update(&mut window, |state, cx| state.set_readonly(false, cx));
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &port), "one two three");
+    }
+
+    fn selected(
+        window: &mut VisualTestContext,
+        state: &Entity<InputState>,
+    ) -> std::ops::Range<usize> {
+        state
+            .update_in(window, |state, window, cx| {
+                state.selected_text_range(false, window, cx)
+            })
+            .expect("the input has the focus")
+            .range
+    }
+
+    /// What the search is composing and where its caret is, in UTF-16 as the platform counts.
+    fn composing(
+        window: &mut VisualTestContext,
+        search: &Entity<InputState>,
+    ) -> (
+        String,
+        Option<std::ops::Range<usize>>,
+        std::ops::Range<usize>,
+    ) {
+        let marked = search.update_in(window, |state, window, cx| {
+            state.marked_text_range(window, cx)
+        });
+        (value(window, search), marked, selected(window, search))
+    }
+
+    #[gpui::test]
+    fn an_input_method_composes_then_commits(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let search = probe.read_with(&window, |p, _| p.search.clone());
+        let sent = |window: &mut VisualTestContext| probe.read_with(window, |p, _| p.sent());
+        let mark = |window: &mut VisualTestContext, text: &str| {
+            search.update_in(window, |state, window, cx| {
+                state.replace_and_mark_text_in_range(None, text, None, window, cx);
+            });
+        };
+        let commit = |window: &mut VisualTestContext, text: &str| {
+            search.update_in(window, |state, window, cx| {
+                state.replace_text_in_range(None, text, window, cx);
+            });
+        };
+        window.simulate_keystrokes("tab");
+        // A syllable being composed is in the text, marked, the caret after it; the app hears of it once it is
+        // committed.
+        mark(&mut window, "ㅅ");
+        mark(&mut window, "사");
+        assert_eq!(
+            composing(&mut window, &search),
+            ("사".into(), Some(0..1), 1..1)
+        );
+        assert_eq!(sent(&mut window), []);
+        // The next consonant can end this syllable or start the next: the input method decides, and commits.
+        mark(&mut window, "삿");
+        commit(&mut window, "사");
+        mark(&mut window, "서");
+        assert_eq!(
+            composing(&mut window, &search),
+            ("사서".into(), Some(1..2), 2..2)
+        );
+        assert_eq!(sent(&mut window), [Sent::Change("사".into())]);
+        commit(&mut window, "선");
+        assert_eq!(composing(&mut window, &search), ("사선".into(), None, 2..2));
+        assert_eq!(sent(&mut window).last(), Some(&Sent::Change("사선".into())));
+        // Return while composing: a Mac gives the key to the input method first, which commits the syllable and hands
+        // the key back. The input then says Return once, with the whole text.
+        mark(&mut window, "다");
+        commit(&mut window, "다");
+        let before = sent(&mut window).len();
+        window.simulate_keystrokes("enter");
+        assert_eq!(value(&mut window, &search), "사선다");
+        let enters = sent(&mut window)[before..]
+            .iter()
+            .filter(|sent| matches!(sent, Sent::Enter(_)))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(enters, [Sent::Enter("사선다".into())]);
+        // Assistive technology reads the input by its role, name and text, and where the focus is.
+        let found = window.update(|window, _| window.find("search"));
+        assert_eq!(found.role(), Some(Role::TextInput));
+        assert_eq!(found.label(), Some("Search"));
+        assert_eq!(found.value(), Some("사선다"));
+        assert_eq!(found.focused(), Some(true));
+        let token = window.update(|window, _| window.find("token"));
+        assert_eq!(token.role(), Some(Role::PasswordInput));
+        assert_eq!(token.value(), None);
+        assert_eq!(token.focused(), Some(false));
+    }
+
+    /// A press on the frame round the text, its padding or its icon, is a press in the text.
+    #[gpui::test]
+    fn a_press_beside_the_text_puts_the_focus_in_it(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        let frame = window.debug_bounds("search").expect("the search is drawn");
+        window.simulate_click(
+            frame.origin + gpui::point(px(4.), px(18.)),
+            Modifiers::none(),
+        );
+        assert_eq!(
+            window.update(|window, _| window.find("search").focused()),
+            Some(true)
+        );
+    }
+
+    #[gpui::test]
+    fn a_mask_pattern_formats_and_does_not_name(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let (search, port) = probe.read_with(&window, |p, _| (p.search.clone(), p.port.clone()));
+        search.update_in(&mut window, |state, window, cx| {
+            state.set_mask_pattern("999-9999", window, cx);
+        });
+        port.update_in(&mut window, |state, window, cx| {
+            state.set_mask_pattern("999-9999", window, cx);
+        });
+        window.simulate_keystrokes("tab");
+        window.simulate_input("5551234");
+        assert_eq!(value(&mut window, &search), "555-1234");
+        let unmasked = search.read_with(&window, |state, _| state.unmask_value().to_string());
+        assert_eq!(unmasked, "5551234");
+        // The pattern's blanks are what to type, not what the input is: a label names it, or nothing does.
+        let search = window.update(|window, _| window.find("search"));
+        assert_eq!(search.label(), None);
+        let port = window.update(|window, _| window.find("port"));
+        assert_eq!(port.label(), Some("Port"));
+    }
+
+    /// An input in a dialog, which takes Return as its default button and Escape as its cancel button.
+    struct Asking {
+        answer: Entity<InputState>,
+        confirmed: usize,
+        cancelled: usize,
+        entered: usize,
+    }
+
+    impl Asking {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            let answer = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder("Answer")
+                    .clean_on_escape()
+            });
+            cx.subscribe(&answer, |this, _, event: &InputEvent, _| {
+                if matches!(event, InputEvent::PressEnter { .. }) {
+                    this.entered += 1;
+                }
+            })
+            .detach();
+            Self {
+                answer,
+                confirmed: 0,
+                cancelled: 0,
+                entered: 0,
+            }
+        }
+    }
+
+    impl Render for Asking {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .key_context(keys::DIALOG)
+                .on_action(cx.listener(|this, _: &keys::Confirm, _, _| this.confirmed += 1))
+                .on_action(cx.listener(|this, _: &keys::Cancel, _, _| this.cancelled += 1))
+                .w(px(240.))
+                .child(Input::new(&self.answer).id("answer"))
+        }
+    }
+
+    #[gpui::test]
+    fn return_and_escape_in_a_dialog(cx: &mut TestAppContext) {
+        cx.update(ready);
+        let (asking, window) = cx.add_window_view(Asking::new);
+        let mut window: VisualTestContext = window.clone();
+        let answer = asking.read_with(&window, |a, _| a.answer.clone());
+        let counts = |window: &mut VisualTestContext| {
+            asking.read_with(window, |a, _| (a.entered, a.confirmed, a.cancelled))
+        };
+        answer.update_in(&mut window, |state, window, cx| state.focus(window, cx));
+        // Return says so to the app and goes on to the dialog's default button.
+        window.simulate_input("yes");
+        window.simulate_keystrokes("enter");
+        assert_eq!(value(&mut window, &answer), "yes");
+        assert_eq!(counts(&mut window), (1, 1, 0));
+        // Escape empties the input first, and cancels the dialog once there is nothing to empty.
+        window.simulate_keystrokes("escape");
+        assert_eq!(value(&mut window, &answer), "");
+        assert_eq!(counts(&mut window), (1, 1, 0));
+        window.simulate_keystrokes("escape");
+        assert_eq!(counts(&mut window), (1, 1, 1));
+    }
+
+    /// What the search is in the middle of as a scene draws it.
+    #[derive(Clone, Copy)]
+    enum Moment {
+        /// It holds "saseon", its last three letters chosen.
+        Choosing,
+        /// It holds "사" and an input method is composing "선" after it.
+        Composing,
+    }
+
+    /// The probe as the scenes draw it: the search has the focus, at `moment`, and the token holds "secret".
+    fn drawn(look: ThemeMode, moment: Moment) -> String {
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| {
+            ready(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, look));
+        });
+        let held = Rc::new(RefCell::new(None));
+        let search = held.clone();
+        scene.draw_after(
+            size(px(240.), px(140.)),
+            move |window, cx| {
+                // The window the keys go to, as on a desktop: the behaviour layer draws a selection and a caret only
+                // there. It becomes so once the window settles, before the frame is drawn.
+                window.activate_window();
+                cx.new(|cx| {
+                    let probe = Probe::new(window, cx);
+                    let text = match moment {
+                        Moment::Choosing => "saseon",
+                        Moment::Composing => "사",
+                    };
+                    probe
+                        .search
+                        .update(cx, |state, cx| state.set_value(text, window, cx));
+                    probe
+                        .token
+                        .update(cx, |state, cx| state.set_value("secret", window, cx));
+                    *held.borrow_mut() = Some(probe.search.clone());
+                    probe
+                })
+            },
+            move |window, cx| {
+                window.focus_next(cx);
+                match moment {
+                    Moment::Choosing => {
+                        for _ in 0..3 {
+                            window.dispatch_keystroke(
+                                gpui::Keystroke::parse("shift-left").expect("a key"),
+                                cx,
+                            );
+                        }
+                    }
+                    Moment::Composing => {
+                        let search = search.borrow().clone().expect("the probe was made");
+                        search.update(cx, |state, cx| {
+                            state.replace_and_mark_text_in_range(None, "선", None, window, cx);
+                        });
+                    }
+                }
+            },
+        )
+    }
+
+    #[test]
+    fn the_inputs_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            insta::assert_snapshot!(format!("scene_{name}"), drawn(look, Moment::Choosing));
+        }
+    }
+
+    /// What an input method is composing is drawn underlined, the caret after it.
+    #[test]
+    fn composing_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            insta::assert_snapshot!(
+                format!("scene_composing_{name}"),
+                drawn(look, Moment::Composing)
+            );
+        }
+    }
+}

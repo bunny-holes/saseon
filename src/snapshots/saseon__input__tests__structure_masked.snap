@@ -1,0 +1,16 @@
+---
+source: src/input.rs
+expression: structure(&mut window)
+---
+Window
+  TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+    TextRun  value=""
+  PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token  focused
+  TextInput "Port"  on_action=Focus,SetValue placeholder=8080 value=""
+    TextRun  value=""
+
+search        8,8 224x36
+search-clear  -
+token         8,52 224x28
+port          8,88 224x36
+focus-ring    4.5,48.5 231x35

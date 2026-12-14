@@ -32,8 +32,6 @@ gpui-base.workspace = true
 saseon-kit = { path = "kit", version = "0.4.0" }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
-# For `text_field`: moves the caret by what a reader sees as one character. The version GPUI uses.
-unicode-segmentation = "1.14"
 # For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
 serde_json = { version = "1", optional = true }
 # For `image`: scales a decoded picture down to the size it is drawn at. For `testing`: the picture GPUI's headless

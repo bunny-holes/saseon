@@ -15,13 +15,13 @@ Example
 File
   Close                   ⌘W          saseon::CloseWindow
 Edit
-  Undo                    ⌘Z          saseon::Undo  undo:
-  Redo                    ⌘⇧Z         saseon::Redo  redo:
+  Undo                    ⌘Z          input::Undo  undo:
+  Redo                    ⌘⇧Z         input::Redo  redo:
   ---
-  Cut                     ⌘X          saseon::Cut  cut:
-  Copy                    ⌘C          saseon::Copy  copy:
-  Paste                   ⌘V          saseon::Paste  paste:
-  Select All              ⌘A          saseon::SelectAll  selectAll:
+  Cut                     ⌘X          input::Cut  cut:
+  Copy                    ⌘C          input::Copy  copy:
+  Paste                   ⌘V          input::Paste  paste:
+  Select All              ⌘A          input::SelectAll  selectAll:
 View
   Enter Full Screen       ^⌘F         saseon::ToggleFullScreen
 Window

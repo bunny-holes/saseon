@@ -1,6 +1,6 @@
 ---
-source: src/text_field.rs
-expression: frame
+source: src/input.rs
+expression: "drawn(look, Moment::Choosing)"
 ---
 window 240x140
 quad  #1a1a1e  8,8 224x36
@@ -14,14 +14,15 @@ quad  #88888e  8,88 224x1
 quad  #88888e  8,89 1x34
 quad  #88888e  231,89 1x34
 quad  #88888e  8,123 224x1
-path  #f5f5f3  4.5,4.5 231x43  edges 17
+path  #f5f5f3  4.5,4.5 231x43   edges 17
+path  #8c3016  70.2,16 25.2x20  corners 70.2,16 95.4,16 95.4,36 70.2,36
 icon  #a1a1a1  21,18 16x16
 icon  #f5f5f3  206,18 16x16
-text  #f5f5f3  17,65.5 43x8.5  glyphs 6
-text  #a1a1a1  21,105 33.5x10  glyphs 4
+text  #f5f5f3  45,25 50.5x10    glyphs 6
+text  #f5f5f3  17,65.5 43x8.5   glyphs 6
+text  #a1a1a1  21,105 33.5x10   glyphs 4
 quad  #f5f5f3  8,8 224x1
 quad  #f5f5f3  8,9 1x34
 quad  #f5f5f3  231,9 1x34
-quad  #8c3016  70,16 25.5x20
+quad  #f5f5f3  70,17.5 1x17
 quad  #f5f5f3  8,43 224x1
-text  #f5f5f3  45,25 50.5x10   glyphs 6
