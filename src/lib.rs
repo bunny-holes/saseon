@@ -8,6 +8,9 @@
 //! An app gives [`assets::Assets`] to `Application::with_assets`, calls [`assets::load_fonts`] once, and sets a
 //! [`theme::Theme`] as a global before it draws. On macOS, [`app::install_quit`] gives it Command-Q. Parts are used by
 //! their full path (`saseon::draw::plate`); there is no prelude.
+//!
+//! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
+//! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
 
 #![forbid(unsafe_code)]
 
@@ -17,6 +20,8 @@ pub mod assets;
 pub mod callback;
 pub mod draw;
 pub mod motion;
+#[cfg(not(target_os = "android"))]
+pub mod platform;
 #[cfg(test)]
 mod site;
 #[cfg(any(test, feature = "test-support"))]

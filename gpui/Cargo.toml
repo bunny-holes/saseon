@@ -1,0 +1,17 @@
+[package]
+name = "saseon-gpui"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.100"
+description = "GPUI as saseon pins it, for an app to depend on under the name gpui, so the app writes no GPUI version of its own."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+keywords = ["gpui", "ui"]
+categories = ["gui"]
+
+[dependencies]
+# The release saseon pins, from the workspace's table.
+gpui.workspace = true
+
+[lints]
+workspace = true

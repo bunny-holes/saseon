@@ -83,8 +83,8 @@ pub fn run(app: Application) {
 #[cfg(target_family = "wasm")]
 #[wasm_bindgen::prelude::wasm_bindgen(start)]
 pub fn start() {
-    gpui_platform::web_init();
-    run(gpui_platform::single_threaded_web());
+    saseon::platform::web_init();
+    run(saseon::platform::single_threaded_web());
 }
 
 fn window_options(cx: &App) -> WindowOptions {
@@ -108,12 +108,10 @@ fn window_options(cx: &App) -> WindowOptions {
 #[cfg(target_os = "ios")]
 fn follow_status_bar(cx: &mut App) {
     fn take(cx: &mut App) {
-        gpui_platform_ios::ios::set_status_bar_style(
-            match cx.global::<saseon::theme::Theme>().look {
-                Look::Dark => gpui_platform_ios::StatusBarContentStyle::Light,
-                Look::Light => gpui_platform_ios::StatusBarContentStyle::Dark,
-            },
-        );
+        saseon::platform::set_status_bar_style(match cx.global::<saseon::theme::Theme>().look {
+            Look::Dark => saseon::platform::StatusBarContentStyle::Light,
+            Look::Light => saseon::platform::StatusBarContentStyle::Dark,
+        });
     }
     take(cx);
     cx.observe_global::<saseon::theme::Theme>(take).detach();
