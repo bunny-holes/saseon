@@ -53,8 +53,9 @@ use crate::{Sizable, Size};
 /// [`Copy`](struct@Copy), [`Paste`] and [`SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
 /// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too, which runs first: the event comes once the
 /// key has been dispatched. Escape empties a state made with
-/// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. The return key of a software keyboard on iOS
-/// comes as a line break, which the state drops: it sends nothing.
+/// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. On iOS GPUI gives the return key, the
+/// software keyboard's and a hardware keyboard's, as an Enter key press, so it sends [`InputEvent::PressEnter`] there
+/// too and leaves the text and the selection as they are. It does not lower the keyboard.
 #[derive(IntoElement)]
 pub struct Input {
     state: Entity<InputState>,
@@ -761,6 +762,8 @@ mod tests {
     /// The return key as GPUI's iOS platform gives it (XIYO/gpui#3). The system reports it, the software keyboard's and
     /// a hardware keyboard's, as a line break to insert, and GPUI inserts none: it commits what an input method is
     /// composing, through the input handler, then presses Enter from the window, with no character and no modifier.
+    /// This copies the platform's order and does not run the platform, so it passes with any GPUI rev: the tests of
+    /// `gpui_platform_ios`'s `return_key` module (XIYO/gpui#2, #3) pin the platform's side.
     fn return_as_ios_gives_it(window: &mut VisualTestContext, state: &Entity<InputState>) {
         state.update_in(window, |state, window, cx| {
             if state.marked_text_range(window, cx).is_some() {

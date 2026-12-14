@@ -281,9 +281,9 @@ says so here with how to move.
   What else changes, each as GPUI Kit's input does it:
   - On iOS the return key, the software keyboard's and a hardware keyboard's, sends `PressEnter` as on the other
     systems: GPUI commits what an input method is composing, then presses Enter, and inserts no line break, so the
-    text and the selection stay. GPUI there cannot tell Shift with Return, and takes a line break alone that dictation
-    or a paste brings as Return too. **It no longer lowers the keyboard: an app that wants it down calls
-    `window.blur(cx)` on `PressEnter`.**
+    text and the selection stay. GPUI there takes a line break alone that dictation or a paste brings as Return too,
+    so it sends `PressEnter` instead of going into the text. **It no longer lowers the keyboard: an app that wants it
+    down calls `window.blur(cx)` on `PressEnter`.**
   - `Change` comes when an input method commits, not at each step of a syllable, so a list filtered as Korean is
     typed catches up as each syllable is committed.
   - The Edit menu's six items stay on while an input has the focus: it takes them all, and does nothing where there
@@ -486,7 +486,8 @@ says so here with how to move.
   table from saseon's `Cargo.toml` into the app's own, and again when its `rev` changes, as it did for the second fix.
   Without it, the title strip keeps its hover after the pointer leaves the window, and on iOS Return in an input sends
   no `PressEnter`. An app's own text input on iOS now gets Return as an `enter` key press, not as a line break
-  inserted: it binds `enter` to what Return does there, as it already does on macOS. (#27, #58)
+  inserted: it binds `enter` to what Return does there, as it already does on macOS. GPUI there cannot tell Shift with
+  Return, so an input that breaks a line on `shift-enter` cannot break one from an iOS keyboard. (#27, #58)
 - `TitleBar` sets its own fill and `hover` again, as before #25. GPUI now repaints the hover on empty space and
   clears it on window exit, so the group surface and the synthetic pointer move after exit are gone. The fill runs
   under the bottom rule again. (#27)
