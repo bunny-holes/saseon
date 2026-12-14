@@ -11,8 +11,8 @@ use crate::assets::Icon;
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
 use crate::keys;
-use crate::theme::{DISPLAY, SANS, Theme};
-use crate::ui::button::{Button, danger_fill};
+use crate::theme::{DISPLAY, Danger, SANS, Theme};
+use crate::ui::button::Button;
 
 /// What the ask dialog asks, as the draft's `Question`.
 pub struct Question {
@@ -48,8 +48,8 @@ impl AskDialog {
         }
     }
 
-    /// Ask before something that destroys: the go-ahead button is drawn as [`Button::danger`] draws it, in the error
-    /// fill instead of the accent.
+    /// Ask before something that destroys: the go-ahead button is drawn as [`Button::danger`] draws it, and the glyph's
+    /// box takes its fill, the error fill instead of the accent.
     #[must_use]
     pub fn danger(mut self) -> Self {
         self.danger = true;
@@ -139,7 +139,7 @@ impl RenderOnce for AskDialog {
                 Some(theme.panel),
                 Some(theme.ink),
             ))
-            .child(body(icon, title, detail, &theme))
+            .child(body(icon, title, detail, self.danger, &theme))
             .child(footer(icon, yes, self.danger, &theme, answer))
     }
 }
@@ -148,8 +148,15 @@ fn body(
     icon: Icon,
     title: SharedString,
     detail: Option<SharedString>,
+    danger: bool,
     theme: &Theme,
 ) -> impl IntoElement {
+    // The glyph's box takes the go-ahead's fill, so a question before something that destroys is red in both.
+    let (fill, glyph) = if danger {
+        (theme.danger(Danger::Fill), theme.onplate)
+    } else {
+        (theme.accent, theme.onaccent)
+    };
     div()
         .flex()
         .items_start()
@@ -163,13 +170,13 @@ fn body(
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(theme.accent)
+                .bg(fill)
                 .child(
                     svg()
                         .path(icon.path())
                         .size(px(ICON))
                         .flex_none()
-                        .text_color(theme.onaccent),
+                        .text_color(glyph),
                 ),
         )
         .child(
@@ -254,7 +261,7 @@ fn footer(
             icon,
             yes,
             theme.onplate,
-            Some(danger_fill(theme)),
+            Some(theme.danger(Danger::Fill)),
         )
     } else {
         command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
@@ -424,14 +431,16 @@ mod tests {
         }
     }
 
-    /// A question before something that destroys, as a specimen or with its answer.
+    /// A question before something that destroys, or the same question asked plainly; as a specimen or with its answer.
     struct DangerProbe {
+        danger: bool,
         answers: bool,
     }
 
     impl Render for DangerProbe {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let dialog = AskDialog::new(remove_the_sample()).danger();
+            let dialog = AskDialog::new(remove_the_sample());
+            let dialog = if self.danger { dialog.danger() } else { dialog };
             div()
                 .absolute()
                 .left(px(100.))
@@ -446,32 +455,138 @@ mod tests {
         }
     }
 
-    /// The go-ahead button of a question before something that destroys takes the error fill, as a specimen and with
-    /// its answer, in both looks; the rest of the dialog is as any other's.
+    const PARTS: [&str; 6] = [
+        "ask",
+        "ask-icon",
+        "ask-title",
+        "ask-detail",
+        "ask-cancel",
+        "ask-yes",
+    ];
+
+    /// A danger question is read and laid out as the plain one: only its colours differ.
+    #[gpui::test]
+    fn a_danger_question_is_read_and_laid_out_as_any_other(cx: &mut TestAppContext) {
+        use std::fmt::Write as _;
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let mut snapshot = String::new();
+        for (name, answers) in [("disabled", false), ("answering", true)] {
+            let mut drawn = |danger| {
+                let (_probe, window) = cx.add_window_view(|_, _| DangerProbe { danger, answers });
+                let mut window: VisualTestContext = window.clone();
+                window.run_until_parked();
+                (
+                    testing::a11y_tree(&mut window),
+                    testing::boxes(&mut window, &PARTS),
+                )
+            };
+            let (tree, boxes) = drawn(true);
+            assert_eq!((tree.clone(), boxes.clone()), drawn(false), "{name}");
+            writeln!(snapshot, "{name}\n{tree}\n{boxes}").expect("writing to a string");
+        }
+        insta::assert_snapshot!("structure_danger", snapshot);
+    }
+
+    /// Where the go-ahead's middle is, from the scene: the dialog stands at 100,100.
+    const YES: gpui::Point<Pixels> = gpui::Point {
+        x: px(433.),
+        y: px(226.),
+    };
+
+    /// The danger question drawn disabled, at rest, with the pointer on its go-ahead and with that held down.
+    fn danger_frames(look: Look) -> Vec<(&'static str, String)> {
+        [
+            ("disabled", false, None),
+            ("rest", true, None),
+            ("yes hover", true, Some(false)),
+            ("yes held", true, Some(true)),
+        ]
+        .into_iter()
+        .map(|(state, answers, press)| {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw_after(
+                size(px(560.), px(400.)),
+                |_, cx| {
+                    cx.new(|_| DangerProbe {
+                        danger: true,
+                        answers,
+                    })
+                },
+                move |window, cx| {
+                    let Some(held) = press else { return };
+                    window.dispatch_event(
+                        gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
+                            position: YES,
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                    if held {
+                        window.dispatch_event(
+                            gpui::PlatformInput::MouseDown(gpui::MouseDownEvent {
+                                position: YES,
+                                button: gpui::MouseButton::Left,
+                                click_count: 1,
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                    }
+                },
+            );
+            (state, frame)
+        })
+        .collect()
+    }
+
+    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`).
+    fn colour_at<'a>(frame: &'a str, what: &str, at: &str, size: &str) -> Option<&'a str> {
+        frame.lines().find_map(|line| {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            (words.len() >= 4 && words[0] == what && words[2] == at && words[3] == size)
+                .then_some(words[1])
+        })
+    }
+
+    /// The glyph's box and the go-ahead take the danger fill, and the go-ahead steps under the pointer and held down
+    /// as a danger button does, in both looks; disabled, the go-ahead keeps the fill.
     #[test]
-    fn a_danger_question_goes_ahead_in_the_error_fill() {
+    fn a_danger_question_is_red_in_its_glyph_and_its_go_ahead() {
         for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
             let theme = Theme::new(&Scheme::SASEON, look);
-            let mut scene = SceneTest::new(Assets);
-            scene.app().update(|cx| cx.set_global(theme));
-            let mut frames = String::new();
-            for (state, answers) in [("specimen", false), ("answering", true)] {
-                let frame = scene.draw(size(px(560.), px(400.)), |_, cx| {
-                    cx.new(|_| DangerProbe { answers })
-                });
-                let fill = testing::hex(danger_fill(&theme));
-                assert!(
-                    frame.lines().any(|line| {
-                        (line.starts_with("quad") || line.starts_with("path"))
-                            && line.contains(&fill)
-                    }),
-                    "{name} {state}: the go-ahead in the error fill\n{frame}"
+            let hex = |colour| testing::hex(colour);
+            let frames = danger_frames(look);
+            let mut snapshot = String::new();
+            for (state, frame) in &frames {
+                assert_eq!(
+                    colour_at(frame, "quad", "121,121", "48x48"),
+                    Some(hex(theme.danger(Danger::Fill)).as_str()),
+                    "{name} {state}: the glyph's box"
                 );
-                frames.push_str(state);
-                frames.push('\n');
-                frames.push_str(&frame);
+                assert_eq!(
+                    colour_at(frame, "icon", "133,133", "24x24"),
+                    Some(hex(theme.onplate).as_str()),
+                    "{name} {state}: the glyph"
+                );
+                let (yes, expected) = match *state {
+                    "disabled" => (colour_at(frame, "path", "378,208", "109x36"), Danger::Fill),
+                    "rest" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Fill),
+                    "yes hover" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Lit),
+                    _ => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Held),
+                };
+                assert_eq!(
+                    yes,
+                    Some(hex(theme.danger(expected)).as_str()),
+                    "{name} {state}: the go-ahead"
+                );
+                snapshot.push_str(state);
+                snapshot.push('\n');
+                snapshot.push_str(frame);
             }
-            insta::assert_snapshot!(format!("scene_danger_{name}"), frames);
+            insta::assert_snapshot!(format!("scene_danger_{name}"), snapshot);
         }
     }
 

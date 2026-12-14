@@ -4,7 +4,7 @@
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
     IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, WindowControlArea, div,
+    StatefulInteractiveElement as _, Styled, Window, WindowControlArea, div,
     prelude::FluentBuilder as _, px, svg,
 };
 
@@ -13,7 +13,7 @@ use crate::a11y::disabled;
 use crate::assets::Icon;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::theme::{Role as ColorRole, SANS, Shade, Theme};
+use crate::theme::{Danger, SANS, Theme};
 
 /// How a button participates in a choice or command.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -266,9 +266,12 @@ impl Button {
     }
 
     /// Mark a command that destroys: one that removes, deletes or ends something. At rest its words, its icon and its
-    /// line take the error tone (`Theme::error`), and a filled button (primary, plate) the error fill; under the pointer
-    /// and held down it fills with the error colour. Disabled, it is its kind's own disabled look, with no red. With
-    /// [`Self::guarded`] it is red at rest and armed as any guard is.
+    /// line are red (error 800 in light, 400 in dark, which read on the panel, `panel2` and the ground), and a filled
+    /// button (primary, plate) takes the error fill. Under the pointer an outlined one fills, and a filled one takes a
+    /// step toward the panel; held down, either takes a step toward the ink. A choice ([`Self::selected`] or
+    /// [`Self::pressed`]) fills only while it is on: off, it steps to `panel2` under the pointer and to the ground held
+    /// down, and stays red. Disabled, it is its kind's own disabled look, with no red. With [`Self::guarded`] it is red
+    /// at rest and armed as any guard is.
     #[must_use]
     pub fn danger(mut self) -> Self {
         self.danger = true;
@@ -337,10 +340,85 @@ impl Button {
     }
 }
 
-/// The error fill, with `onplate` on it: a danger button held down, a danger button, a close key and `danger_on_hover`
-/// under the pointer, a guard while armed, and a filled danger button at rest.
-pub(crate) fn danger_fill(theme: &Theme) -> Hsla {
-    theme.pair(ColorRole::Error, Shade::S800, Shade::S200)
+/// What a danger button is painted with in one state: its fill (none for a ghost at rest), its line, and its words and
+/// icon.
+#[derive(Clone, Copy)]
+struct Paint {
+    fill: Option<Hsla>,
+    line: Hsla,
+    words: Hsla,
+}
+
+impl Paint {
+    fn on<S: Styled>(self, style: S) -> S {
+        let style = style.border_color(self.line).text_color(self.words);
+        match self.fill {
+            Some(fill) => style.bg(fill),
+            None => style,
+        }
+    }
+}
+
+/// How a danger button is painted at rest, under the pointer and held down.
+#[derive(Clone, Copy)]
+struct Steps {
+    rest: Paint,
+    hover: Paint,
+    held: Paint,
+}
+
+impl Steps {
+    /// A filled danger button (primary, plate, a choice that is on) and an armed guard stay filled: a step toward the
+    /// panel under the pointer, toward the ink held down, as the plate steps. An outlined one fills under the pointer,
+    /// unless it is a choice that is off: a fill would say it is on, so it steps off the panel instead (`panel2`, then
+    /// the ground) and keeps its words and line red.
+    fn danger(theme: &Theme, kind: Kind, armed: bool, off: bool) -> Self {
+        let tone = theme.danger(Danger::Tone);
+        let fill = theme.danger(Danger::Fill);
+        let held = theme.danger(Danger::Held);
+        let filled = |fill, line| Paint {
+            fill: Some(fill),
+            line,
+            words: theme.onplate,
+        };
+        let outlined = |fill, line| Paint {
+            fill,
+            line,
+            words: tone,
+        };
+        if armed {
+            return Self {
+                rest: filled(fill, fill),
+                hover: filled(fill, theme.ink),
+                held: filled(held, held),
+            };
+        }
+        if matches!(kind, Kind::Primary | Kind::Plate) && !off {
+            return Self {
+                rest: filled(fill, fill),
+                hover: filled(theme.danger(Danger::Lit), theme.ink),
+                held: filled(held, held),
+            };
+        }
+        let rest = if matches!(kind, Kind::Ghost) {
+            outlined(None, theme.panel.opacity(0.))
+        } else {
+            outlined(Some(theme.panel), tone)
+        };
+        if off {
+            Self {
+                rest,
+                hover: outlined(Some(theme.panel2), tone),
+                held: outlined(Some(theme.ground), tone),
+            }
+        } else {
+            Self {
+                rest,
+                hover: filled(fill, theme.ink),
+                held: filled(held, held),
+            }
+        }
+    }
 }
 
 impl RenderOnce for Button {
@@ -386,16 +464,23 @@ impl RenderOnce for Button {
         } else {
             self.kind
         };
-        let danger = danger_fill(&theme);
-        // A danger button says so at rest too, unless it is disabled.
-        let warns = self.danger && action.is_some();
-        let close = warns || self.danger_on_hover || self.area == Some(WindowControlArea::Close);
-        let filled = matches!(kind, Kind::Primary | Kind::Plate);
-        // The line a danger button keeps while the keyboard is on it, as it has at rest.
-        let edge = match (warns, filled) {
-            (false, _) => theme.ink,
-            (true, false) => theme.error,
-            (true, true) => danger,
+        let danger = theme.danger(Danger::Fill);
+        let close = self.danger_on_hover || self.area == Some(WindowControlArea::Close);
+        // A danger button says so at rest too, unless it is disabled. A choice that is off keeps from filling.
+        let steps = (self.danger && action.is_some()).then(|| {
+            Steps::danger(
+                &theme,
+                kind,
+                armed,
+                pressed.or(self.selected) == Some(false),
+            )
+        });
+        // While the keyboard is on it, a button's line is its words' colour where it is filled with danger, so it shows
+        // on the fill, and the danger tone where it is not; the ink on any other.
+        let edge = match steps {
+            Some(steps) => steps.rest.words,
+            None if armed => theme.onplate,
+            None => theme.ink,
         };
         let label = self
             .confirm
@@ -406,19 +491,22 @@ impl RenderOnce for Button {
         // GPUI draws an icon only in the colour set on the icon itself, so the icon takes the colour the label has in each
         // state: at rest, under the pointer and while pressed.
         let group = SharedString::from(format!("button-{id}"));
-        let icon_color = if armed || matches!(kind, Kind::Plate) || (warns && filled) {
-            theme.onplate
-        } else if warns {
-            theme.error
-        } else if matches!(kind, Kind::Primary) {
-            theme.onaccent
+        let (icon_color, icon_hover, icon_held) = if let Some(steps) = steps {
+            (steps.rest.words, steps.hover.words, steps.held.words)
         } else {
-            theme.ink
-        };
-        let icon_hover = if close || armed || matches!(kind, Kind::Primary | Kind::Plate) {
-            theme.onplate
-        } else {
-            icon_color
+            let rest = if armed || matches!(kind, Kind::Plate) {
+                theme.onplate
+            } else if matches!(kind, Kind::Primary) {
+                theme.onaccent
+            } else {
+                theme.ink
+            };
+            let hover = if close || armed || matches!(kind, Kind::Primary | Kind::Plate) {
+                theme.onplate
+            } else {
+                rest
+            };
+            (rest, hover, theme.onplate)
         };
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
@@ -479,33 +567,26 @@ impl RenderOnce for Button {
                             .group_hover(icon_group.clone(), move |style| {
                                 style.text_color(icon_hover)
                             })
-                            .group_active(icon_group, move |style| style.text_color(theme.onplate)),
+                            .group_active(icon_group, move |style| style.text_color(icon_held)),
                     )
                 },
             )
             .when(self.display == Label::Visible || armed, |b| b.child(label));
-        let button = match kind {
-            Kind::Primary | Kind::Plate if warns => button
-                .border_color(danger)
-                .bg(danger)
-                .text_color(theme.onplate),
-            Kind::Line if warns => button
-                .border_color(theme.error)
-                .bg(theme.panel)
-                .text_color(theme.error),
-            Kind::Ghost if warns => button
-                .border_color(theme.panel.opacity(0.))
-                .text_color(theme.error),
-            Kind::Line => button.border_color(theme.ink).bg(theme.panel),
-            Kind::Primary => button
-                .border_color(theme.accent)
-                .bg(theme.accent)
-                .text_color(theme.onaccent),
-            Kind::Plate => button
-                .border_color(theme.plate)
-                .bg(theme.plate)
-                .text_color(theme.onplate),
-            Kind::Ghost => button.border_color(theme.panel.opacity(0.)),
+        let button = if let Some(steps) = steps {
+            steps.rest.on(button)
+        } else {
+            match kind {
+                Kind::Line => button.border_color(theme.ink).bg(theme.panel),
+                Kind::Primary => button
+                    .border_color(theme.accent)
+                    .bg(theme.accent)
+                    .text_color(theme.onaccent),
+                Kind::Plate => button
+                    .border_color(theme.plate)
+                    .bg(theme.plate)
+                    .text_color(theme.onplate),
+                Kind::Ghost => button.border_color(theme.panel.opacity(0.)),
+            }
         };
         #[cfg(feature = "test-support")]
         let trace_id = id.clone();
@@ -554,7 +635,9 @@ impl RenderOnce for Button {
             .tab_stop(tab_stop)
             .cursor_pointer()
             .hover(move |style| {
-                if close || armed {
+                if let Some(steps) = steps {
+                    steps.hover.on(style)
+                } else if close || armed {
                     style
                         .bg(danger)
                         .text_color(theme.onplate)
@@ -574,9 +657,12 @@ impl RenderOnce for Button {
                 }
             })
             .focus_visible(move |style| style.underline().border_color(edge))
-            .active(move |style| {
-                let held = if warns { danger } else { theme.plate };
-                style.bg(held).border_color(held).text_color(theme.onplate)
+            .active(move |style| match steps {
+                Some(steps) => steps.held.on(style),
+                None => style
+                    .bg(theme.plate)
+                    .border_color(theme.plate)
+                    .text_color(theme.onplate),
             })
             .on_click(move |event, window, cx| {
                 if self.confirm.is_some() {
@@ -615,6 +701,7 @@ mod tests {
         AppContext as _, Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
+    use std::collections::BTreeSet;
 
     #[derive(Default)]
     struct Probe(usize);
@@ -987,13 +1074,21 @@ mod tests {
         assert_eq!(probe.read_with(&window, |probe, _| probe.0), 4);
     }
 
-    /// Commands that destroy: labelled, icon only, ghost, filled, guarded, and one disabled.
+    /// Commands that destroy, a row each, 40px apart: labelled, icon only, ghost, primary, plate, guarded, a choice off
+    /// and one on, and one disabled.
     #[derive(Default)]
     struct DangerProbe(usize);
 
     impl Render for DangerProbe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let count = || cx.listener(|this, _: &ClickEvent, _, _| this.0 += 1);
+            let choice = |id, on| {
+                Button::new(id, "Replace")
+                    .icon(Icon::Trash)
+                    .role(ButtonRole::Check)
+                    .selected(on)
+                    .danger()
+            };
             div()
                 .flex()
                 .flex_col()
@@ -1023,11 +1118,19 @@ mod tests {
                         .on_click(count()),
                 )
                 .child(
+                    Button::new("clear", "Clear")
+                        .plate()
+                        .danger()
+                        .on_click(count()),
+                )
+                .child(
                     Button::new("guarded", "Forget")
                         .danger()
                         .guarded("Confirm")
                         .on_click(count()),
                 )
+                .child(choice("replace-off", false).on_click(count()))
+                .child(choice("replace-on", true).on_click(count()))
                 .child(
                     Button::new("dimmed", "Remove")
                         .icon(Icon::Trash)
@@ -1038,15 +1141,25 @@ mod tests {
         }
     }
 
-    const DANGER_IDS: [&str; 6] = ["remove", "trash", "ghost-trash", "end", "guarded", "dimmed"];
+    const DANGER_IDS: [&str; 9] = [
+        "remove",
+        "trash",
+        "ghost-trash",
+        "end",
+        "clear",
+        "guarded",
+        "replace-off",
+        "replace-on",
+        "dimmed",
+    ];
 
-    /// Where each button of the danger probe stands: 36px high, 4px apart.
+    /// Where the row of `id` starts in the danger probe.
     fn danger_row(id: &str) -> f32 {
         let place = DANGER_IDS
             .iter()
             .position(|each| *each == id)
             .expect("a button of the probe");
-        #[expect(clippy::cast_precision_loss, reason = "six rows")]
+        #[expect(clippy::cast_precision_loss, reason = "nine rows")]
         let place = place as f32;
         place * 40.
     }
@@ -1065,7 +1178,7 @@ mod tests {
                 testing::boxes(&mut window, &DANGER_IDS)
             )
         );
-        for id in ["remove", "trash", "ghost-trash", "end", "dimmed"] {
+        for id in DANGER_IDS.into_iter().filter(|id| *id != "guarded") {
             let at = window
                 .debug_bounds(id)
                 .expect("each button is drawn")
@@ -1074,7 +1187,7 @@ mod tests {
         }
         assert_eq!(
             probe.read_with(&window, |probe, _| probe.0),
-            4,
+            7,
             "all but the disabled one"
         );
         // Guarded, it asks first.
@@ -1085,120 +1198,310 @@ mod tests {
         window.simulate_click(at, Modifiers::none());
         window.run_until_parked();
         assert!(testing::a11y_tree(&mut window).contains("Confirm"));
-        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 4);
+        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 7);
         window.simulate_click(at, Modifiers::none());
-        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 5);
+        assert_eq!(probe.read_with(&window, |probe, _| probe.0), 8);
     }
 
-    /// What a scene test does before it draws.
-    type Input = Box<dyn FnOnce(&mut Window, &mut App)>;
-
-    /// The scene of the danger probe after `input`.
-    fn danger_scene(look: Look, input: impl FnOnce(&mut Window, &mut App)) -> String {
-        let mut scene = SceneTest::new(Assets);
-        scene
-            .app()
-            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
-        scene.draw_after(
-            size(px(160.), px(240.)),
-            |_, cx| cx.new(|_| DangerProbe::default()),
-            input,
-        )
+    /// What a scene test does to the danger probe before it draws.
+    #[derive(Clone, Copy)]
+    enum Input {
+        /// The pointer off every button.
+        Idle,
+        /// The pointer on a button.
+        Hover(&'static str),
+        /// A button pressed and held.
+        Hold(&'static str),
+        /// A button pressed and let go, and the pointer off it again: a guard armed by the pointer.
+        Arm(&'static str),
+        /// Tab so many times; with `true`, Space then, which arms a guard.
+        Keys(usize, bool),
     }
 
-    fn pointer_at(y: f32) -> impl FnOnce(&mut Window, &mut App) {
-        move |window, cx| {
-            window.dispatch_event(
-                PlatformInput::MouseMove(MouseMoveEvent {
-                    position: point(px(10.), px(y)),
-                    ..Default::default()
-                }),
-                cx,
-            );
-        }
+    /// The point in the middle of the row of `id`'s left part, which every button of its row covers.
+    fn danger_point(id: &str) -> gpui::Point<gpui::Pixels> {
+        point(px(10.), px(danger_row(id) + 18.))
     }
 
-    fn press_at(y: f32) -> impl FnOnce(&mut Window, &mut App) {
-        move |window, cx| {
-            pointer_at(y)(window, cx);
-            window.dispatch_event(
+    fn mouse(window: &mut Window, cx: &mut App, at: gpui::Point<gpui::Pixels>, down: Option<bool>) {
+        window.dispatch_event(
+            PlatformInput::MouseMove(MouseMoveEvent {
+                position: at,
+                ..Default::default()
+            }),
+            cx,
+        );
+        if let Some(down) = down {
+            let event = if down {
                 PlatformInput::MouseDown(MouseDownEvent {
-                    position: point(px(10.), px(y)),
+                    position: at,
                     button: MouseButton::Left,
                     click_count: 1,
                     ..Default::default()
-                }),
-                cx,
-            );
+                })
+            } else {
+                PlatformInput::MouseUp(gpui::MouseUpEvent {
+                    position: at,
+                    button: MouseButton::Left,
+                    click_count: 1,
+                    ..Default::default()
+                })
+            };
+            window.dispatch_event(event, cx);
         }
     }
 
-    /// The colours drawn in the row of `id` of the danger probe's scene: the quads, icons and text that start in it.
-    fn colours_of(frame: &str, id: &str) -> Vec<String> {
-        let top = danger_row(id);
-        frame
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.split_whitespace();
-                let (kind, colour, at) = (words.next()?, words.next()?, words.next()?);
-                let y: f32 = at.split(',').nth(1)?.parse().ok()?;
-                (matches!(kind, "quad" | "icon" | "text") && (top..top + 36.).contains(&y))
-                    .then(|| colour.to_owned())
+    impl Input {
+        fn apply(self, window: &mut Window, cx: &mut App) {
+            let away = point(px(155.), px(358.));
+            match self {
+                Self::Idle => mouse(window, cx, away, None),
+                Self::Hover(id) => mouse(window, cx, danger_point(id), None),
+                Self::Hold(id) => mouse(window, cx, danger_point(id), Some(true)),
+                Self::Arm(id) => {
+                    mouse(window, cx, danger_point(id), Some(true));
+                    mouse(window, cx, danger_point(id), Some(false));
+                    mouse(window, cx, away, None);
+                }
+                Self::Keys(tabs, space) => {
+                    for _ in 0..tabs {
+                        window.focus_next(cx);
+                    }
+                    let key = if space { "space" } else { "shift" };
+                    let keystroke = gpui::Keystroke::parse(key).expect("a key GPUI knows");
+                    // A key, so the focus shows as the keyboard's; Space presses on its way up.
+                    window.dispatch_keystroke(keystroke.clone(), cx);
+                    window.dispatch_event(PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }), cx);
+                }
+            }
+        }
+    }
+
+    /// Each state the danger probe is drawn in. The keyboard's stops are the rows in order, the disabled one left out.
+    const DANGER_STATES: [(&str, Input); 20] = [
+        ("idle", Input::Idle),
+        ("remove hover", Input::Hover("remove")),
+        ("trash hover", Input::Hover("trash")),
+        ("ghost hover", Input::Hover("ghost-trash")),
+        ("end hover", Input::Hover("end")),
+        ("clear hover", Input::Hover("clear")),
+        ("replace-off hover", Input::Hover("replace-off")),
+        ("replace-on hover", Input::Hover("replace-on")),
+        ("dimmed hover", Input::Hover("dimmed")),
+        ("remove held", Input::Hold("remove")),
+        ("end held", Input::Hold("end")),
+        ("clear held", Input::Hold("clear")),
+        ("replace-off held", Input::Hold("replace-off")),
+        ("replace-on held", Input::Hold("replace-on")),
+        ("remove keyboard", Input::Keys(1, false)),
+        ("end keyboard", Input::Keys(4, false)),
+        ("replace-off keyboard", Input::Keys(7, false)),
+        ("replace-on keyboard", Input::Keys(8, false)),
+        ("guarded armed by the keyboard", Input::Keys(6, true)),
+        ("guarded armed", Input::Arm("guarded")),
+    ];
+
+    /// The danger probe drawn in each state, in `look`.
+    fn danger_frames(look: Look) -> Vec<(&'static str, String)> {
+        DANGER_STATES
+            .into_iter()
+            .map(|(state, input)| {
+                let mut scene = SceneTest::new(Assets);
+                scene
+                    .app()
+                    .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+                let frame = scene.draw_after(
+                    size(px(160.), px(360.)),
+                    |_, cx| cx.new(|_| DangerProbe::default()),
+                    move |window, cx| input.apply(window, cx),
+                );
+                (state, frame)
             })
             .collect()
     }
 
+    /// How a row of the danger probe is painted in a scene: the button's fill and its top line, where it has them, and
+    /// the colours of its words and icon.
+    #[derive(Debug, PartialEq)]
+    struct Painted {
+        fill: Option<String>,
+        line: Option<String>,
+        words: BTreeSet<String>,
+    }
+
+    fn painted(frame: &str, id: &str) -> Painted {
+        let top = danger_row(id);
+        // Each line of the scene: what, colour, x,y, wxh.
+        let drawn: Vec<(&str, &str, f32, f32, f32)> = frame
+            .lines()
+            .filter_map(|line| {
+                let mut words = line.split_whitespace();
+                let (what, colour) = (words.next()?, words.next()?);
+                let (x, y) = words.next()?.split_once(',')?;
+                let (_, h) = words.next()?.split_once('x')?;
+                Some((
+                    what,
+                    colour,
+                    x.parse().ok()?,
+                    y.parse().ok()?,
+                    h.parse().ok()?,
+                ))
+            })
+            .collect();
+        let quad = |height: f32| {
+            drawn
+                .iter()
+                .find(|(what, _, x, y, h)| {
+                    *what == "quad"
+                        && x.abs() < 0.5
+                        && (y - top).abs() < 0.5
+                        && (h - height).abs() < 0.5
+                })
+                .map(|(_, colour, ..)| (*colour).to_owned())
+        };
+        Painted {
+            fill: quad(36.),
+            line: quad(1.),
+            words: drawn
+                .iter()
+                .filter(|(what, _, _, y, _)| {
+                    matches!(*what, "icon" | "text") && (top..top + 36.).contains(y)
+                })
+                .map(|(_, colour, ..)| (*colour).to_owned())
+                .collect(),
+        }
+    }
+
+    fn paint(fill: Option<&str>, line: Option<&str>, words: &str) -> Painted {
+        Painted {
+            fill: fill.map(str::to_owned),
+            line: line.map(str::to_owned),
+            words: BTreeSet::from([words.to_owned()]),
+        }
+    }
+
     #[test]
-    fn a_danger_button_is_red_at_rest_filled_under_the_pointer_and_plain_when_disabled() {
+    fn a_danger_button_is_red_at_rest_steps_when_used_and_plain_when_disabled() {
         for look in [Look::Light, Look::Dark] {
             let theme = Theme::new(&Scheme::SASEON, look);
-            let (error, fill, ink, onplate) = (
-                testing::hex(theme.error),
-                testing::hex(danger_fill(&theme)),
-                testing::hex(theme.ink),
-                testing::hex(theme.onplate),
+            let hex = |colour| testing::hex(colour);
+            let (tone, fill, lit, held) = (
+                hex(theme.danger(Danger::Tone)),
+                hex(theme.danger(Danger::Fill)),
+                hex(theme.danger(Danger::Lit)),
+                hex(theme.danger(Danger::Held)),
             );
-            let rest = danger_scene(look, pointer_at(235.));
-            for id in ["remove", "trash", "ghost-trash", "guarded"] {
-                let colours = colours_of(&rest, id);
-                assert!(colours.contains(&error), "{id} at rest: {colours:?}");
-                assert!(!colours.contains(&ink), "{id} at rest: {colours:?}");
+            let (panel, panel2, ground, ink, onplate) = (
+                hex(theme.panel),
+                hex(theme.panel2),
+                hex(theme.ground),
+                hex(theme.ink),
+                hex(theme.onplate),
+            );
+            let frames: std::collections::BTreeMap<_, _> =
+                danger_frames(look).into_iter().collect();
+            let at = |state: &str, id: &str| painted(&frames[state], id);
+            let outlined = paint(Some(&panel), Some(&tone), &tone);
+            let filled = paint(Some(&fill), Some(&fill), &onplate);
+            for id in ["remove", "trash", "guarded", "replace-off"] {
+                assert_eq!(at("idle", id), outlined, "{look:?} {id} at rest");
             }
-            let filled = colours_of(&rest, "end");
-            assert!(
-                filled.contains(&fill) && filled.contains(&onplate),
-                "a filled one at rest: {filled:?}"
+            assert_eq!(
+                at("idle", "ghost-trash"),
+                paint(None, None, &tone),
+                "{look:?} ghost at rest"
             );
-            let dimmed = colours_of(&rest, "dimmed");
-            assert!(
-                dimmed
+            for id in ["end", "clear", "replace-on"] {
+                assert_eq!(at("idle", id), filled, "{look:?} {id} at rest");
+            }
+            // Outlined, it fills under the pointer and darkens toward the ink held down.
+            for (state, id) in [
+                ("remove hover", "remove"),
+                ("trash hover", "trash"),
+                ("ghost hover", "ghost-trash"),
+            ] {
+                assert_eq!(
+                    at(state, id),
+                    paint(Some(&fill), Some(&ink), &onplate),
+                    "{look:?} {state}"
+                );
+            }
+            assert_eq!(
+                at("remove held", "remove"),
+                paint(Some(&held), Some(&held), &onplate)
+            );
+            // Filled, it takes a step under the pointer and another held down: three fills.
+            for id in ["end", "clear", "replace-on"] {
+                assert_eq!(
+                    at(&format!("{id} hover"), id),
+                    paint(Some(&lit), Some(&ink), &onplate),
+                    "{look:?} {id} under the pointer"
+                );
+                assert_eq!(
+                    at(&format!("{id} held"), id),
+                    paint(Some(&held), Some(&held), &onplate),
+                    "{look:?} {id} held"
+                );
+            }
+            assert_eq!(
+                BTreeSet::from([&fill, &lit, &held]).len(),
+                3,
+                "{look:?}: three steps"
+            );
+            // A choice that is off never fills: it steps off the panel instead, red.
+            assert_eq!(
+                at("replace-off hover", "replace-off"),
+                paint(Some(&panel2), Some(&tone), &tone)
+            );
+            assert_eq!(
+                at("replace-off held", "replace-off"),
+                paint(Some(&ground), Some(&tone), &tone)
+            );
+            // Off and on differ in every state.
+            for (off_state, on_state) in [
+                ("idle", "idle"),
+                ("replace-off hover", "replace-on hover"),
+                ("replace-off held", "replace-on held"),
+                ("replace-off keyboard", "replace-on keyboard"),
+            ] {
+                let (off, on) = (at(off_state, "replace-off"), at(on_state, "replace-on"));
+                assert!(
+                    off.fill != on.fill && off.words != on.words,
+                    "{look:?} {off_state}: {off:?} against {on_state}: {on:?}"
+                );
+            }
+            // With the keyboard on it: red where it is outlined, its words' colour on a fill, so the line shows.
+            assert_eq!(at("remove keyboard", "remove"), outlined);
+            assert_eq!(at("replace-off keyboard", "replace-off"), outlined);
+            let keyboard_filled = paint(Some(&fill), Some(&onplate), &onplate);
+            assert_eq!(at("end keyboard", "end"), keyboard_filled);
+            assert_eq!(at("replace-on keyboard", "replace-on"), keyboard_filled);
+            let armed = at("guarded armed by the keyboard", "guarded");
+            assert_eq!(armed.fill.as_ref(), Some(&fill));
+            assert_eq!(
+                armed.line.as_ref(),
+                Some(&onplate),
+                "{look:?}: the armed line shows"
+            );
+            assert!(testing::contrast(theme.onplate, theme.danger(Danger::Fill)) >= 3.);
+            assert_eq!(at("guarded armed", "guarded").fill.as_ref(), Some(&fill));
+            // Disabled, no red at rest or under the pointer.
+            for state in ["idle", "dimmed hover"] {
+                let dimmed = at(state, "dimmed");
+                let colours = dimmed
+                    .fill
                     .iter()
-                    .all(|c| !c.starts_with(&error) && !c.starts_with(&fill)),
-                "disabled, no red: {dimmed:?}"
-            );
-            for id in ["remove", "trash", "ghost-trash"] {
-                let y = danger_row(id) + 18.;
-                for (state, frame) in [
-                    ("under the pointer", danger_scene(look, pointer_at(y))),
-                    ("held", danger_scene(look, press_at(y))),
-                ] {
-                    let colours = colours_of(&frame, id);
-                    assert!(
-                        colours.contains(&fill) && colours.contains(&onplate),
-                        "{id} {state}: {colours:?}"
-                    );
+                    .chain(dimmed.line.iter())
+                    .chain(dimmed.words.iter());
+                for colour in colours {
+                    for red in [&tone, &fill, &lit, &held] {
+                        assert!(
+                            !colour.starts_with(red.as_str()),
+                            "{look:?} {state}: {dimmed:?}"
+                        );
+                    }
                 }
             }
-            let dimmed = colours_of(
-                &danger_scene(look, pointer_at(danger_row("dimmed") + 18.)),
-                "dimmed",
-            );
-            assert!(
-                dimmed
-                    .iter()
-                    .all(|c| !c.starts_with(&error) && !c.starts_with(&fill)),
-                "disabled under the pointer, no red: {dimmed:?}"
-            );
         }
     }
 
@@ -1206,48 +1509,10 @@ mod tests {
     fn danger_buttons_in_both_looks() {
         for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
             let mut frames = String::new();
-            let row = |id| danger_row(id) + 18.;
-            let states: [(&str, Input); 9] = [
-                ("idle", Box::new(pointer_at(235.))),
-                ("remove hover", Box::new(pointer_at(row("remove")))),
-                ("remove pressed", Box::new(press_at(row("remove")))),
-                ("trash hover", Box::new(pointer_at(row("trash")))),
-                ("ghost hover", Box::new(pointer_at(row("ghost-trash")))),
-                ("filled hover", Box::new(pointer_at(row("end")))),
-                ("dimmed hover", Box::new(pointer_at(row("dimmed")))),
-                (
-                    "remove keyboard",
-                    Box::new(|window: &mut Window, cx: &mut App| {
-                        window.focus_next(cx);
-                        // A key, so the focus shows as the keyboard's.
-                        window.dispatch_keystroke(
-                            gpui::Keystroke::parse("shift").expect("a key GPUI knows"),
-                            cx,
-                        );
-                    }),
-                ),
-                (
-                    "guarded armed",
-                    Box::new(|window: &mut Window, cx: &mut App| {
-                        let y = danger_row("guarded") + 18.;
-                        press_at(y)(window, cx);
-                        window.dispatch_event(
-                            PlatformInput::MouseUp(gpui::MouseUpEvent {
-                                position: point(px(10.), px(y)),
-                                button: MouseButton::Left,
-                                click_count: 1,
-                                ..Default::default()
-                            }),
-                            cx,
-                        );
-                        pointer_at(235.)(window, cx);
-                    }),
-                ),
-            ];
-            for (state, input) in states {
+            for (state, frame) in danger_frames(look) {
                 frames.push_str(state);
                 frames.push('\n');
-                frames.push_str(&danger_scene(look, input));
+                frames.push_str(&frame);
             }
             insta::assert_snapshot!(format!("scene_danger_{name}"), frames);
         }

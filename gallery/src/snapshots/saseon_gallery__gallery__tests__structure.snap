@@ -51,6 +51,8 @@ Window
   Button "Remove"  on_action=Click,Focus
   Button "Remove"  on_action=Click,Focus
   Button "End"  on_action=Click,Focus
+  Button "End"  on_action=Click,Focus
+  CheckBox "Replace"  on_action=Click,Focus toggled=False
   Button "Remove"
   Label  value=ICONS
   Label  value=ASK

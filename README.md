@@ -51,10 +51,12 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
-- `.danger()` marks a command that removes, deletes or ends something: its words, icon and line in the error tone at
-  rest, the error fill under the pointer and held down, and its kind's own look while disabled. A filled one (primary,
-  plate) takes the error fill at rest. With `.guarded(…)` it is red at rest and asks as any guard does.
-  `AskDialog::danger()` draws the go-ahead of a question before something that destroys so.
+- `.danger()` marks a command that removes, deletes or ends something: its words, icon and line red at rest, the
+  error fill under the pointer, a darker step held down, and its kind's own look while disabled. A filled one (primary,
+  plate) takes the error fill at rest and steps under the pointer and held down. A choice (`.selected`, `.pressed`)
+  fills only while it is on, so on and off never look alike. With `.guarded(…)` it is red at rest and asks as any
+  guard does. `AskDialog::danger()` draws the go-ahead of a question before something that destroys so, and its
+  glyph's box in the same fill.
 - `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons.

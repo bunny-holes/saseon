@@ -25,6 +25,9 @@ onplate on the plate lightened: a plate button or chosen chip under the pointer 
 success on panel2: a chip in that tone under the pointer                                                                                #3d5e08    on #ebece6   6.29  text >= 4.5   ok
 warning on panel2: a chip in that tone under the pointer                                                                                #6b480a    on #ebece6   6.91  text >= 4.5   ok
 error on panel2: a chip in that tone under the pointer                                                                                  #a32f4c    on #ebece6   5.72  text >= 4.5   ok
-error on panel: a danger button's words, icon and line at rest                                                                          #a32f4c    on #f8f8f7   6.43  text >= 4.5   ok
-error on panel2: a danger ghost button's words and icon on a raised box                                                                 #a32f4c    on #ebece6   5.72  text >= 4.5   ok
-onplate on the error fill: a danger button held, under the pointer or filled, an armed guard, a close key under the pointer             #f8f8f7    on #81223a   8.94  text >= 4.5   ok
+danger tone on panel: a danger button's words, icon and line at rest                                                                    #81223a    on #f8f8f7   8.94  text >= 4.5   ok
+danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer                                            #81223a    on #ebece6   7.96  text >= 4.5   ok
+danger tone on ground: a danger ghost on the page, a danger choice off held down                                                        #81223a    on #e0e2db   7.27  text >= 4.5   ok
+onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer              #f8f8f7    on #81223a   8.94  text >= 4.5   ok
+onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer                                         #f8f8f7    on #a32f4c   6.43  text >= 4.5   ok
+onplate on the danger fill held: a danger button held down                                                                              #f8f8f7    on #44121e  14.67  text >= 4.5   ok
