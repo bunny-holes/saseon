@@ -183,9 +183,15 @@ says so here with how to move.
   window is shown and focused, and whether it resizes and minimises. On macOS, where GPUI gives every window the titled
   frame with the rounded corners and the lights, the frame comes off once the window is open, before it is shown, with
   its content's size and place kept, its shadow, and full screen for a window that resizes; then it is zoomed or made
-  full screen as asked. Windows 11 is asked to leave the corners square. An app that took the frame off itself can drop
-  that code. saseon still forbids `unsafe`; the one call Rust cannot make safe, Windows' corner preference, is in the new
-  `saseon-os` crate of the workspace.
+  full screen as asked. On Windows the window has saseon's shape and nothing of the system's round it (#46): DWM draws
+  no rounded corners, no border and no shadow, which all went round the window's rectangle, past the cut, and the
+  window takes the shape `WindowFrame` draws as its region, a pixel wider at each cut for the slanted line's smoothing,
+  so the cut corners are cut for the eye and for the pointer alike and a press there reaches what is behind. The region
+  follows the window as it moves, resizes, changes scale or fills its screen. It also cuts away the invisible border
+  Windows keeps round a resizable window, so the window resizes from bands along the inside of its edges and its cuts,
+  as wide as that border at the window's scale. An app that took the frame off itself can drop that code. saseon still
+  forbids `unsafe`; the calls Rust cannot make safe, for the Windows frame, are in the new `saseon-os` crate of the
+  workspace.
 - The gallery opens its desktop window with `window::open` and draws saseon's frame: the title strip with the keys, the
   cut corners, and a strip at the foot that holds the bottom left cut. The system's lights and the room the header kept
   for them are gone. The window preview in Examples is drawn with the same `WindowFrame` and `WindowBar`, in place of
@@ -193,8 +199,9 @@ says so here with how to move.
   with the old strip, and so did the trace's PREVIEW fill.
 - `ui::window_frame::WindowFrame` draws the edge of a window that has no system frame: the draft's window plate, cut
   by `WINDOW_CUT` at the top right and bottom left, its line in ink, crosshairs in the square corners, and the rows
-  stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does. It is Burrow's window edge,
-  moved here so every app draws the same one.
+  stacked inside the line, the crosshairs over them. `over` covers the whole window, as the veil under a dialog does.
+  A window that fills its screen, maximised or full screen, has no cut on every system, and `maximized` draws a
+  picture of a window as one (#46). It is Burrow's window edge, moved here so every app draws the same one.
 - `ui::window_bar::WindowBar` is the title strip of such a window: the strip that changes fill as one under the
   pointer, edge to edge inside the frame's line and along its cut corner, the window's Close, Minimize and Full Screen (Maximize off macOS) where
   the system puts its own (at the left on macOS, at the right elsewhere), and the handle that moves the window, with the
@@ -208,7 +215,8 @@ says so here with how to move.
   full screen, and the key brings it back. On Windows the system clicks Minimize and Maximize, so Maximize restores a
   maximized window and offers the snap layouts. The third key shows the sign that restores while the window is full
   screen (macOS) or maximized, read from the window. `labels` names the controls in the app's language, and
-  `maximized` shows the sign that restores in a picture of the strip. `preview` draws the strip in a picture of a
+  `maximized` shows the sign that restores in a picture of the strip. The fill under the pointer is square in a window
+  that fills its screen, as the frame is (#46). `preview` draws the strip in a picture of a
   window: Minimize and the third key call the app instead of acting on the window, and the strip moves nothing. It is
   Burrow's title bar, moved here so every app draws the same one, with the hover it lacked.
 - The homepage is in English at `/` and Korean at `/ko/`, with a link at the top to switch languages. (#29)
