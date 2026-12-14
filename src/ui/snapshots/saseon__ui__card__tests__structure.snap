@@ -1,0 +1,28 @@
+---
+source: src/ui/card.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &BOXES))"
+---
+Window
+  Button "A fresh one with a long name that takes two lines"  on_action=Click,Focus
+    Label  value="A fresh one with a long name that takes two lines"
+    Label  value="12:04 · HD"
+    Button "Star"  on_action=Click,Focus
+  Group "One out of reach"  selected=true
+    Label  value="One out of reach"
+    Label  value="Not kept"
+  Button "A new row"  on_action=Click,Focus  focused
+    Label  value="A new row"
+    Label  value=Today
+  Group "A chosen row"  selected=true
+    Label  value="A chosen row"
+    Label  value=Yesterday
+    Button "Play"  on_action=Click,Focus
+  Group "A row out of reach"
+    Label  value="A row out of reach"
+
+fresh       12,12 190x178
+far         214,12 190x178
+row-new     12,202 396x55
+row-chosen  12,257 396x55
+row-far     12,312 396x52
+focus-ring  7.5,197.5 405x63

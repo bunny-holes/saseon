@@ -53,6 +53,32 @@ says so here with how to move.
 - `ui::tip::with_tip` is public: a tip under the pointer and the keyboard focus on any element, at the side `TipAt` says.
 - `testing::press` presses keys and lets them go, as a person does: GPUI's own helper sends only the key down, and a
   control activates on the key up.
+- Boxes and windows apps drew themselves (#36), in the gallery's Library (NOTICES, CARDS & ROWS, DIALOG & DARK), each
+  with its tree, boxes, keyboard use and scene in both looks as snapshots:
+  - `ui::dialog::Dialog`: the ask dialog's frame with any body (its children) and any commands, a title, a note, a
+    line under it and a close button, over the scrim. It is modal to assistive technology and to the keyboard: it sets
+    `keys::DIALOG`, Tab and Shift-Tab (`FocusNext`, `FocusPrevious`) go round its own controls, Escape (`Cancel`) and a
+    press on the scrim close it, and Return (`Confirm`) runs `on_confirm`, its default command, from anywhere inside it.
+    It takes the focus as it opens. `track_scroll` hands the body's scrolling to the app.
+  - `ui::banner::Banner`: a notice strip across a view, edged in the colour of its `Notice` (information, success,
+    warning, error), with commands and a close button; a status or an alert to assistive technology.
+  - `ui::card::Card` and `ui::card::ListRow`: a thing in a grid or a list, with a picture or something at its start,
+    its name, a line about it and commands; new (an accent square), out of reach (a dashed line, a muted name) and
+    chosen (an ink line and crosshairs, or a bar); the whole of it a button with `on_click`. A card's cut is the app's
+    to choose, and `draw::cut_away` cuts the picture under it. A card fills the height its cell gives it with its
+    commands at the bottom, so the cards of a grid row stand as tall as each other.
+  - `ui::progress::Progress`: done in ink or a tone, the rest hatched, counted in cells, hatched whole when there is no
+    knowing how far.
+  - `ui::linked_text::LinkedText`: text that wraps as text does, with parts in the signal colour that the pointer
+    presses (the times in a comment), each reported by its place; read whole as static text.
+  - `ui::surface::Surface`: an area that shows what the app draws, a picture or a video, and reports the pointer on
+    it (press, pull, let go, click) and its size; scrolls and pinches come through `InteractiveElement`. It draws
+    nothing and is not a control: a group with a name, out of the tab order.
+  - `theme::in_look`: a subtree drawn in a look of its own, a player dark in a light window, the scheme kept.
+  - `window::open` opens pop-ups (`WindowKind::PopUp`) and floating windows (`WindowKind::Floating`) with their frame
+    off: on macOS a pop-up stays a panel that does not take the app forward, and both stay shown while the app is in
+    the background. `WindowFrame::cut` gives a window another cut, such as a picture in picture's at its top right.
+  - `testing::marks` gives what GPUI's dump of the tree leaves out: the elements marked modal, hidden or disabled.
 - Four contrast pairs for what these draw under the pointer: the plate lightened, and the statuses on `panel2`. A link
   belongs on a panel: on the page's ground `signal` does not reach 4.5:1 in every scheme.
 
@@ -70,6 +96,9 @@ says so here with how to move.
 - `Button` and `StatusMark` draw their icons. GPUI draws an `svg()` only in the colour set on the icon itself, not in
   the one its parent's text has, so every icon of these two was blank in a window and in the gallery's pictures. The
   icon now takes the colour the label has at rest, under the pointer and while pressed.
+- A `Button` given the host's focus handle with `track_focus` stays in the Tab order. GPUI takes a shared handle's own
+  flag for that, and a handle made with `cx.focus_handle()` is not a stop, so Tab passed the button by. The button now
+  says itself: `Button::tab_stop(false)` leaves it out, as a text field's clear button is.
 
 - Entering or leaving empty title strip space now updates the whole background, including when the pointer starts
   over the strip or leaves through the top window edge. The previous fill could persist until a child control

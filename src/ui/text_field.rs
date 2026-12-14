@@ -673,6 +673,7 @@ impl Render for TextField {
                         Button::icon_only(id, Icon::Close, name)
                             .ghost()
                             .track_focus(&self.clear_focus)
+                            .tab_stop(false)
                             .size(if small {
                                 ButtonSize::Tiny
                             } else {

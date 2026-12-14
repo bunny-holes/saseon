@@ -1,12 +1,18 @@
 //! Small controls drawn the same wherever they are used.
 
 pub mod ask_dialog;
+pub mod banner;
 pub mod button;
+pub mod card;
 pub mod chip;
+pub mod dialog;
 pub mod link;
+pub mod linked_text;
 pub mod option_row;
+pub mod progress;
 pub mod segmented;
 pub mod slider;
+pub mod surface;
 pub mod text_field;
 pub mod tip;
 pub mod title_bar;

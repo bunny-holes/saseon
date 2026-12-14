@@ -1,0 +1,9 @@
+---
+source: src/ui/surface.rs
+expression: "testing::a11y_tree(&mut window)"
+---
+Window
+  Button "Before"  on_action=Click,Focus
+  Group "Picture"  on_action=Click
+    Button "On top"  on_action=Click,Focus
+  Button "After"  on_action=Click,Focus  focused

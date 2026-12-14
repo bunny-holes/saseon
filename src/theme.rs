@@ -4,7 +4,10 @@
 //! the parts draw with: tokens paired out of one scheme for light or for dark, the way `web/line.css` pairs them, so
 //! light and dark are two looks of one scheme, not two schemes. The only file that makes colours.
 
-use gpui::{App, Global, Hsla, Rgba, Window, WindowAppearance};
+use gpui::{
+    App, Bounds, Element, ElementId, Global, GlobalElementId, Hsla, InspectorElementId,
+    IntoElement, LayoutId, Pixels, Rgba, Window, WindowAppearance,
+};
 
 /// Light or dark: which shade of each pair a token takes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -829,6 +832,214 @@ pub fn hold_look(look: Option<Look>, window: &mut Window, cx: &mut App) {
     cx.set_global(Held(look));
     set_theme(scheme, window, cx);
     cx.refresh_windows();
+}
+
+/// Draws `element` and everything in it in `look`, whatever the app's: a player or a picture-in-picture that stays dark
+/// in a light window. The scheme stays the app's.
+///
+/// Every part reads the theme from the app's global while it is laid out and drawn; the wrapper puts the theme of
+/// `look` there for that time, and the app's back after. So a part inside takes the colours of `look` at rest, under
+/// the pointer and in the commands it runs; one that reads the global later, outside a frame, finds the app's. An
+/// app that observes the theme global hears each change of a frame; it can watch its look instead.
+///
+/// ```
+/// # use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::theme::{Look, in_look};
+/// use saseon::ui::button::Button;
+///
+/// # fn view() -> impl IntoElement {
+/// div().child(in_look(Look::Dark, Button::new("play", "Play").plate()))
+/// # }
+/// ```
+pub fn in_look<E: IntoElement>(look: Look, element: E) -> InLook<E::Element> {
+    InLook {
+        look,
+        element: element.into_element(),
+    }
+}
+
+/// An element drawn in a look of its own: see [`in_look`].
+pub struct InLook<E> {
+    look: Look,
+    element: E,
+}
+
+impl<E> InLook<E> {
+    /// Runs `draw` with the theme of this look in the app's global, and puts the app's back after.
+    fn within<R>(
+        &mut self,
+        window: &mut Window,
+        cx: &mut App,
+        draw: impl FnOnce(&mut E, &mut Window, &mut App) -> R,
+    ) -> R {
+        let outer = *cx.global::<Theme>();
+        if outer.look == self.look {
+            return draw(&mut self.element, window, cx);
+        }
+        cx.set_global(Theme::new(outer.scheme, self.look));
+        let drawn = draw(&mut self.element, window, cx);
+        cx.set_global(outer);
+        drawn
+    }
+}
+
+impl<E: Element> Element for InLook<E> {
+    type RequestLayoutState = E::RequestLayoutState;
+    type PrepaintState = E::PrepaintState;
+
+    fn id(&self) -> Option<ElementId> {
+        self.element.id()
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        self.element.source_location()
+    }
+
+    fn request_layout(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        self.within(window, cx, |element, window, cx| {
+            element.request_layout(id, inspector_id, window, cx)
+        })
+    }
+
+    fn prepaint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        request_layout: &mut Self::RequestLayoutState,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self::PrepaintState {
+        self.within(window, cx, |element, window, cx| {
+            element.prepaint(id, inspector_id, bounds, request_layout, window, cx)
+        })
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector_id: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        request_layout: &mut Self::RequestLayoutState,
+        prepaint: &mut Self::PrepaintState,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.within(window, cx, |element, window, cx| {
+            element.paint(
+                id,
+                inspector_id,
+                bounds,
+                request_layout,
+                prepaint,
+                window,
+                cx,
+            );
+        });
+    }
+
+    fn a11y_role(&self) -> Option<accesskit::Role> {
+        self.element.a11y_role()
+    }
+
+    fn write_a11y_info(&self, node: &mut accesskit::Node) {
+        self.element.write_a11y_info(node);
+    }
+
+    fn a11y_synthetic_children(
+        &mut self,
+        prepaint: &mut Self::PrepaintState,
+        builder: &mut gpui::A11ySubtreeBuilder,
+    ) {
+        self.element.a11y_synthetic_children(prepaint, builder);
+    }
+}
+
+#[cfg(test)]
+mod in_look_tests {
+    use gpui::{
+        AppContext as _, Context, InteractiveElement as _, ParentElement as _, Render, Styled as _,
+        TestAppContext, VisualTestContext, div, px, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::style::Styling as _;
+    use crate::testing::{self, SceneTest};
+    use crate::ui::button::Button;
+
+    /// A light window with a dark player in it, and a button after it that is light again.
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = *cx.global::<Theme>();
+            div()
+                .flex()
+                .gap(px(8.))
+                .p(px(8.))
+                .fill(Fill::Ground, &theme)
+                .child(Button::new("before", "Before").on_click(|_, _, _| {}))
+                .child(in_look(
+                    Look::Dark,
+                    div()
+                        .id("player")
+                        .relative()
+                        .p(px(8.))
+                        .child(Player)
+                        .child(Button::new("play", "Play").plate().on_click(|_, _, _| {})),
+                ))
+                .child(Button::new("after", "After").on_click(|_, _, _| {}))
+        }
+    }
+
+    /// Reads the theme when it renders, as every part does: the player's ground.
+    #[derive(gpui::IntoElement)]
+    struct Player;
+
+    impl gpui::RenderOnce for Player {
+        fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+            let theme = *cx.global::<Theme>();
+            div().absolute().inset_0().fill(Fill::Ground, &theme)
+        }
+    }
+
+    #[test]
+    fn a_subtree_draws_dark_in_a_light_window_and_the_rest_stays_light() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let frame = scene.draw(size(px(300.), px(68.)), |_, cx| cx.new(|_| Probe));
+        insta::assert_snapshot!("scene_dark_in_light", frame);
+        assert_eq!(
+            scene.app().update(|cx| cx.global::<Theme>().look),
+            Look::Light,
+            "the app's theme is back after the frame"
+        );
+    }
+
+    #[gpui::test]
+    fn a_subtree_in_its_own_look_reads_as_before(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let (_probe, window) = cx.add_window_view(|_, _| Probe);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_dark_in_light",
+            format!(
+                "{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::boxes(&mut window, &["before", "play", "after"])
+            )
+        );
+    }
 }
 
 /// The font of names and titles.

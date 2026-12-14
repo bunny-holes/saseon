@@ -223,6 +223,42 @@ pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl
     .size_full()
 }
 
+/// What lies past a box's cut corners, painted in `behind`: the colour the box stands on. A picture that fills a box
+/// to its edge would show in the corners the plate cuts; this, over the picture and under the line, cuts it as well.
+/// Use it as a child of a relative box.
+pub fn cut_away(cut: Cut, behind: Hsla) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |bounds, (), window: &mut Window, _: &mut App| {
+            let (left, top) = (bounds.origin.x, bounds.origin.y);
+            let (right, bottom) = (left + bounds.size.width, top + bounds.size.height);
+            let corners = [
+                (cut.top_left, point(left, top), (1., 1.)),
+                (cut.top_right, point(right, top), (-1., 1.)),
+                (cut.bottom_right, point(right, bottom), (-1., -1.)),
+                (cut.bottom_left, point(left, bottom), (1., -1.)),
+            ];
+            for (size, corner, (x, y)) in corners {
+                if size <= 0. {
+                    continue;
+                }
+                let triangle = [
+                    corner,
+                    point(corner.x + px(size * x), corner.y),
+                    point(corner.x, corner.y + px(size * y)),
+                ];
+                if let Some(path) = polygon(&triangle, PathBuilder::fill()) {
+                    window.paint_path(path, behind);
+                }
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
 /// Which square corner a mark stands in.
 #[derive(Clone, Copy)]
 pub enum Corner {

@@ -18,6 +18,7 @@ pub const WINDOW_CUT: f32 = 30.;
 /// in as they are; what goes [`over`](Self::over) covers the line too.
 #[derive(IntoElement)]
 pub struct WindowFrame {
+    cut: Cut,
     marks: bool,
     rows: Vec<AnyElement>,
     over: Option<AnyElement>,
@@ -27,10 +28,19 @@ impl WindowFrame {
     /// The draft's window, with its crosshairs.
     pub fn new() -> Self {
         Self {
+            cut: Cut::top_right_and_bottom_left(WINDOW_CUT),
             marks: true,
             rows: Vec::new(),
             over: None,
         }
+    }
+
+    /// Which corners are cut: the top right and bottom left, 30px, by default. A small window takes a smaller cut, such
+    /// as a picture in picture's `Cut::top_right(16.)`.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
+        self
     }
 
     /// Whether the crosshairs stand in the top left and bottom right corners.
@@ -69,11 +79,7 @@ impl RenderOnce for WindowFrame {
             .relative()
             .size_full()
             .p(px(1.))
-            .child(plate(
-                Cut::top_right_and_bottom_left(WINDOW_CUT),
-                Some(theme.panel),
-                Some(theme.ink),
-            ))
+            .child(plate(self.cut, Some(theme.panel), Some(theme.ink)))
             .child(
                 div()
                     .debug_selector(|| "window-frame-rows".to_owned())
@@ -107,6 +113,7 @@ mod tests {
         Plain,
         NoMarks,
         Over,
+        Small,
     }
 
     struct Probe(State);
@@ -126,6 +133,7 @@ mod tests {
             match self.0 {
                 State::Plain => rows(WindowFrame::new()),
                 State::NoMarks => rows(WindowFrame::new().marks(false)),
+                State::Small => rows(WindowFrame::new().cut(Cut::top_right(16.)).marks(false)),
                 State::Over => rows(
                     WindowFrame::new().over(
                         div()
@@ -139,10 +147,11 @@ mod tests {
         }
     }
 
-    const STATES: [(State, &str); 3] = [
+    const STATES: [(State, &str); 4] = [
         (State::Plain, "plain"),
         (State::NoMarks, "no_marks"),
         (State::Over, "over"),
+        (State::Small, "small"),
     ];
 
     #[gpui::test]

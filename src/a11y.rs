@@ -74,6 +74,8 @@ macro_rules! wraps_element {
                 self.$field.write_a11y_info($node);
                 let mark = |$this: &Self, $node: &mut accesskit::Node| $mark;
                 mark(self, $node);
+                #[cfg(any(test, feature = "test-support"))]
+                crate::testing::note_marks(self.$field.id(), $node);
             }
 
             fn a11y_synthetic_children(
