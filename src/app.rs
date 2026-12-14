@@ -35,7 +35,7 @@ use gpui::{
     PlatformTarget, SharedString, SystemMenuType, Window,
 };
 
-use crate::keys;
+use crate::{input, keys};
 
 gpui::actions!(
     saseon,
@@ -763,13 +763,13 @@ fn menu_bar(
     file.push(MenuItem::action(words.close, CloseWindow));
 
     let mut edit = vec![
-        MenuItem::os_action(words.undo, keys::Undo, OsAction::Undo),
-        MenuItem::os_action(words.redo, keys::Redo, OsAction::Redo),
+        MenuItem::os_action(words.undo, input::Undo, OsAction::Undo),
+        MenuItem::os_action(words.redo, input::Redo, OsAction::Redo),
         separator(),
-        MenuItem::os_action(words.cut, keys::Cut, OsAction::Cut),
-        MenuItem::os_action(words.copy, keys::Copy, OsAction::Copy),
-        MenuItem::os_action(words.paste, keys::Paste, OsAction::Paste),
-        MenuItem::os_action(words.select_all, keys::SelectAll, OsAction::SelectAll),
+        MenuItem::os_action(words.cut, input::Cut, OsAction::Cut),
+        MenuItem::os_action(words.copy, input::Copy, OsAction::Copy),
+        MenuItem::os_action(words.paste, input::Paste, OsAction::Paste),
+        MenuItem::os_action(words.select_all, input::SelectAll, OsAction::SelectAll),
     ];
     if let Some(action) = given.find {
         edit.extend([separator(), item(words.find, action)]);

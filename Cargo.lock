@@ -5181,7 +5181,6 @@ dependencies = [
  "saseon-os",
  "serde_json",
  "skrifa 0.44.0",
- "unicode-segmentation",
 ]
 
 [[package]]

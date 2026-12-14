@@ -1,0 +1,17 @@
+---
+source: src/input.rs
+expression: structure(&mut window)
+---
+Window
+  TextInput "Search"  on_action=Focus,SetValue placeholder=Search value="ine lanuage"  focused
+    TextRun  value="ine lanuage"
+  Button "Clear the search"  on_action=Click,Focus
+  PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
+  TextInput "Port"  on_action=Focus,SetValue placeholder=8080 value=""
+    TextRun  value=""
+
+search        8,8 224x36
+search-clear  200,12 28x28
+token         8,52 224x28
+port          8,88 224x36
+focus-ring    4.5,4.5 231x43

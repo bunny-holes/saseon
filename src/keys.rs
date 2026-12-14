@@ -1,5 +1,5 @@
 //! The keys of the controls, as a `SwiftUI` app has them from the system: Tab and Shift-Tab between controls, Return and
-//! Escape in a dialog, the arrows in a choice group or a list, the editing keys, and a text field's keys. Each is a GPUI
+//! Escape in a dialog, the arrows in a choice group or a list, the editing keys, and an input's keys. Each is a GPUI
 //! action; [`crate::app::install`] binds it to the keys of the system the app runs on, and a view takes it with
 //! `on_action`.
 //!
@@ -7,12 +7,17 @@
 //!   app. A view that keeps the focus inside itself, a modal dialog for one, takes them first.
 //! - [`Confirm`] and [`Cancel`] are a dialog's default and cancel buttons. Return is [`Confirm`] only inside
 //!   [`DIALOG`], so elsewhere Return and Space press the focused button, as GPUI's click does. Escape is [`Cancel`]
-//!   anywhere, for the nearest view that takes it.
+//!   anywhere, for the nearest view that takes it, after an input: it empties an input made to (`clean_on_escape`) and
+//!   goes on to [`Cancel`] otherwise. An app takes [`Cancel`] rather than binding Escape itself: an Escape bound with
+//!   no context would come before an input's again.
 //! - [`SelectNext`] and [`SelectPrevious`] move inside [`CHOICES`].
-//! - [`Undo`], [`Redo`], [`Cut`], [`Copy`], [`Paste`] and [`SelectAll`] go to the focused view, as the Edit menu's
-//!   items do. A view that does not take them leaves the menu's items greyed out.
-//! - [`text`] holds a text field's keys, inside [`TEXT_FIELD`]. The marked text of an input method is the field's own
-//!   `EntityInputHandler`, not a key.
+//! - The Edit menu's actions, [`input::Undo`](crate::input::Undo), `Redo`, `Cut`, `Copy`, `Paste` and `SelectAll`, are
+//!   the behaviour layer's own, in [`crate::input`] where Kit puts them; the keys here bind them for every view. They
+//!   go to the focused view, as the Edit menu's items do, an [`crate::input::Input`] among them. A view that does not
+//!   take them leaves the menu's items greyed out.
+//! - An input's own keys (by character, word and line, Shift to select, the deletions) are the behaviour layer's, bound
+//!   by [`crate::init`] inside [`INPUT`] to the keys of the system saseon was built for. The marked text of an input
+//!   method is the input's `EntityInputHandler`, not a key.
 //!
 //! A key that no view takes goes on to the view as a plain key press.
 
@@ -22,8 +27,10 @@ use gpui::{KeyBinding, OperatingSystem};
 pub const DIALOG: &str = "Dialog";
 /// The key context of a choice group or a list: the arrows there are [`SelectNext`] and [`SelectPrevious`].
 pub const CHOICES: &str = "Choices";
-/// The key context of a text field: the keys of [`text`].
-pub const TEXT_FIELD: &str = "TextField";
+/// The key context of an [`crate::input::Input`]: the behaviour layer's own, where it binds an input's keys.
+pub const INPUT: &str = "Input";
+
+use crate::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 
 gpui::actions!(
     saseon,
@@ -40,74 +47,8 @@ gpui::actions!(
         SelectNext,
         /// Moves to the previous choice or row: ← and ↑ inside [`CHOICES`].
         SelectPrevious,
-        /// Undoes the last change: ⌘Z, Control-Z elsewhere.
-        Undo,
-        /// Does again what Undo undid: ⇧⌘Z, Control-Y or Control-Shift-Z elsewhere.
-        Redo,
-        /// Cuts the selection: ⌘X, Control-X elsewhere.
-        Cut,
-        /// Copies the selection: ⌘C, Control-C elsewhere.
-        Copy,
-        /// Pastes: ⌘V, Control-V elsewhere.
-        Paste,
-        /// Selects everything: ⌘A, Control-A elsewhere.
-        SelectAll,
     ]
 );
-
-/// A text field's keys, inside [`TEXT_FIELD`]: by character, word, line and the whole text, Shift to select, and the
-/// deletions. On macOS the Control keys of Emacs that every Mac text field has (⌃A, ⌃E, ⌃K, ⌃D, ⌃H) too.
-pub mod text {
-    gpui::actions!(
-        saseon_text,
-        [
-            /// Moves the cursor one character back: ←.
-            Left,
-            /// Moves the cursor one character on: →.
-            Right,
-            /// Extends the selection one character back: ⇧←.
-            SelectLeft,
-            /// Extends the selection one character on: ⇧→.
-            SelectRight,
-            /// Moves the cursor to the start of the word: ⌥←, Control-← elsewhere.
-            WordLeft,
-            /// Moves the cursor to the end of the word: ⌥→, Control-→ elsewhere.
-            WordRight,
-            /// Extends the selection to the start of the word: ⌥⇧←, Control-Shift-← elsewhere.
-            SelectWordLeft,
-            /// Extends the selection to the end of the word: ⌥⇧→, Control-Shift-→ elsewhere.
-            SelectWordRight,
-            /// Moves the cursor to the start of the line: ⌘← and ⌃A, Home elsewhere.
-            LineStart,
-            /// Moves the cursor to the end of the line: ⌘→ and ⌃E, End elsewhere.
-            LineEnd,
-            /// Extends the selection to the start of the line: ⌘⇧←, Shift-Home elsewhere.
-            SelectToLineStart,
-            /// Extends the selection to the end of the line: ⌘⇧→, Shift-End elsewhere.
-            SelectToLineEnd,
-            /// Moves the cursor to the start of the text: ⌘↑, Control-Home elsewhere.
-            Start,
-            /// Moves the cursor to the end of the text: ⌘↓, Control-End elsewhere.
-            End,
-            /// Extends the selection to the start of the text: ⌘⇧↑, Control-Shift-Home elsewhere.
-            SelectToStart,
-            /// Extends the selection to the end of the text: ⌘⇧↓, Control-Shift-End elsewhere.
-            SelectToEnd,
-            /// Deletes the character before the cursor, or the selection: ⌫ and ⌃H.
-            DeleteBackward,
-            /// Deletes the character after the cursor, or the selection: ⌦ and ⌃D, Delete elsewhere.
-            DeleteForward,
-            /// Deletes to the start of the word: ⌥⌫, Control-Backspace elsewhere.
-            DeleteWordBackward,
-            /// Deletes to the end of the word: ⌥⌦, Control-Delete elsewhere.
-            DeleteWordForward,
-            /// Deletes to the start of the line: ⌘⌫.
-            DeleteToLineStart,
-            /// Deletes to the end of the line: ⌃K.
-            DeleteToLineEnd,
-        ]
-    );
-}
 
 /// Whether `os` takes Command for its shortcuts, as macOS and iOS do, or Control, as the others do.
 pub(crate) fn takes_command(os: OperatingSystem) -> bool {
@@ -121,17 +62,14 @@ pub(crate) fn bindings(os: OperatingSystem) -> Vec<KeyBinding> {
         KeyBinding::new("tab", FocusNext, None),
         KeyBinding::new("shift-tab", FocusPrevious, None),
         KeyBinding::new("escape", Cancel, None),
+        // A binding without a context matches as deep as an input's own, and the later of two as deep wins: so the
+        // input's Escape comes first again, and it goes on to Cancel when it has nothing to empty.
+        KeyBinding::new("escape", gpui_base::input::Escape, Some(INPUT)),
         KeyBinding::new("enter", Confirm, Some(DIALOG)),
         KeyBinding::new("right", SelectNext, Some(CHOICES)),
         KeyBinding::new("down", SelectNext, Some(CHOICES)),
         KeyBinding::new("left", SelectPrevious, Some(CHOICES)),
         KeyBinding::new("up", SelectPrevious, Some(CHOICES)),
-        KeyBinding::new("left", text::Left, Some(TEXT_FIELD)),
-        KeyBinding::new("right", text::Right, Some(TEXT_FIELD)),
-        KeyBinding::new("shift-left", text::SelectLeft, Some(TEXT_FIELD)),
-        KeyBinding::new("shift-right", text::SelectRight, Some(TEXT_FIELD)),
-        KeyBinding::new("backspace", text::DeleteBackward, Some(TEXT_FIELD)),
-        KeyBinding::new("delete", text::DeleteForward, Some(TEXT_FIELD)),
     ];
     if takes_command(os) {
         keys.extend([
@@ -141,26 +79,6 @@ pub(crate) fn bindings(os: OperatingSystem) -> Vec<KeyBinding> {
             KeyBinding::new("cmd-c", Copy, None),
             KeyBinding::new("cmd-v", Paste, None),
             KeyBinding::new("cmd-a", SelectAll, None),
-            KeyBinding::new("alt-left", text::WordLeft, Some(TEXT_FIELD)),
-            KeyBinding::new("alt-right", text::WordRight, Some(TEXT_FIELD)),
-            KeyBinding::new("alt-shift-left", text::SelectWordLeft, Some(TEXT_FIELD)),
-            KeyBinding::new("alt-shift-right", text::SelectWordRight, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-left", text::LineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-a", text::LineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-right", text::LineEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-e", text::LineEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-shift-left", text::SelectToLineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-shift-right", text::SelectToLineEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-up", text::Start, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-down", text::End, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-shift-up", text::SelectToStart, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-shift-down", text::SelectToEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-h", text::DeleteBackward, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-d", text::DeleteForward, Some(TEXT_FIELD)),
-            KeyBinding::new("alt-backspace", text::DeleteWordBackward, Some(TEXT_FIELD)),
-            KeyBinding::new("alt-delete", text::DeleteWordForward, Some(TEXT_FIELD)),
-            KeyBinding::new("cmd-backspace", text::DeleteToLineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-k", text::DeleteToLineEnd, Some(TEXT_FIELD)),
         ]);
     } else {
         keys.extend([
@@ -171,20 +89,6 @@ pub(crate) fn bindings(os: OperatingSystem) -> Vec<KeyBinding> {
             KeyBinding::new("ctrl-c", Copy, None),
             KeyBinding::new("ctrl-v", Paste, None),
             KeyBinding::new("ctrl-a", SelectAll, None),
-            KeyBinding::new("ctrl-left", text::WordLeft, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-right", text::WordRight, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-shift-left", text::SelectWordLeft, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-shift-right", text::SelectWordRight, Some(TEXT_FIELD)),
-            KeyBinding::new("home", text::LineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("end", text::LineEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("shift-home", text::SelectToLineStart, Some(TEXT_FIELD)),
-            KeyBinding::new("shift-end", text::SelectToLineEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-home", text::Start, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-end", text::End, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-shift-home", text::SelectToStart, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-shift-end", text::SelectToEnd, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-backspace", text::DeleteWordBackward, Some(TEXT_FIELD)),
-            KeyBinding::new("ctrl-delete", text::DeleteWordForward, Some(TEXT_FIELD)),
         ]);
     }
     keys
@@ -201,6 +105,8 @@ mod tests {
         VisualTestContext, Window, div, px,
     };
 
+    use gpui_base::input;
+
     use super::*;
     use crate::app::{Commands, install};
 
@@ -213,7 +119,7 @@ mod tests {
         Dialog,
         /// A choice of a choice group.
         Choices,
-        /// A text field.
+        /// An input.
         Field,
     }
 
@@ -239,8 +145,9 @@ mod tests {
     }
 
     /// A listener for every action here but Tab's and Shift-Tab's, which are left to the global listeners `install`
-    /// adds, which move the focus.
-    const EVERY_ACTION: [fn(Div) -> Div; 32] = [
+    /// adds, which move the focus, and for the behaviour layer's input actions [`FIELD`] names, which an input takes.
+    /// Not its `IndentInline`, `MoveUp` or `MoveDown`: a one-line input takes none of them, so Tab, Up and Down go on.
+    const EVERY_ACTION: [fn(Div) -> Div; 34] = [
         takes::<Confirm>,
         takes::<Cancel>,
         takes::<SelectNext>,
@@ -251,28 +158,30 @@ mod tests {
         takes::<Copy>,
         takes::<Paste>,
         takes::<SelectAll>,
-        takes::<text::Left>,
-        takes::<text::Right>,
-        takes::<text::SelectLeft>,
-        takes::<text::SelectRight>,
-        takes::<text::WordLeft>,
-        takes::<text::WordRight>,
-        takes::<text::SelectWordLeft>,
-        takes::<text::SelectWordRight>,
-        takes::<text::LineStart>,
-        takes::<text::LineEnd>,
-        takes::<text::SelectToLineStart>,
-        takes::<text::SelectToLineEnd>,
-        takes::<text::Start>,
-        takes::<text::End>,
-        takes::<text::SelectToStart>,
-        takes::<text::SelectToEnd>,
-        takes::<text::DeleteBackward>,
-        takes::<text::DeleteForward>,
-        takes::<text::DeleteWordBackward>,
-        takes::<text::DeleteWordForward>,
-        takes::<text::DeleteToLineStart>,
-        takes::<text::DeleteToLineEnd>,
+        takes::<input::MoveLeft>,
+        takes::<input::MoveRight>,
+        takes::<gpui_base::actions::SelectLeft>,
+        takes::<gpui_base::actions::SelectRight>,
+        takes::<input::MoveToPreviousWord>,
+        takes::<input::MoveToNextWord>,
+        takes::<input::SelectToPreviousWordStart>,
+        takes::<input::SelectToNextWordEnd>,
+        takes::<input::MoveHome>,
+        takes::<input::MoveEnd>,
+        takes::<input::SelectToStartOfLine>,
+        takes::<input::SelectToEndOfLine>,
+        takes::<input::MoveToStart>,
+        takes::<input::MoveToEnd>,
+        takes::<input::SelectToStart>,
+        takes::<input::SelectToEnd>,
+        takes::<input::Backspace>,
+        takes::<input::Delete>,
+        takes::<input::DeleteToPreviousWordStart>,
+        takes::<input::DeleteToNextWordEnd>,
+        takes::<input::DeleteToBeginningOfLine>,
+        takes::<input::DeleteToEndOfLine>,
+        takes::<input::Enter>,
+        takes::<input::Escape>,
     ];
 
     impl Render for Probe {
@@ -285,7 +194,7 @@ mod tests {
                 .child(control(&plain))
                 .child(div().key_context(DIALOG).child(control(&dialog)))
                 .child(div().key_context(CHOICES).child(control(&choices)))
-                .child(control(&field).key_context(TEXT_FIELD))
+                .child(control(&field).key_context(INPUT))
         }
     }
 
@@ -366,6 +275,10 @@ mod tests {
         let wrong: Vec<String> = table
             .iter()
             .filter_map(|&(place, keys, expected)| {
+                let expected = match opened {
+                    Opened::Rooted if keys == ROOT_COPY => Some("input::Copy"),
+                    _ => expected,
+                };
                 let actual = reached(&probe, &mut window, place, keys);
                 (actual != expected)
                     .then(|| format!("{place:?} {keys}: {actual:?}, not {expected:?}"))
@@ -381,6 +294,8 @@ mod tests {
         (Field, "tab", Some("saseon::FocusNext")),
         (Plain, "escape", Some("saseon::Cancel")),
         (Dialog, "escape", Some("saseon::Cancel")),
+        // An input takes Escape before any view round it.
+        (Field, "escape", Some("input::Escape")),
         (Dialog, "enter", Some("saseon::Confirm")),
         // Outside a dialog Return and Space are the focused button's own press.
         (Plain, "enter", None),
@@ -392,114 +307,138 @@ mod tests {
         (Choices, "up", Some("saseon::SelectPrevious")),
         (Plain, "right", None),
         (Plain, "down", None),
-        (Field, "left", Some("saseon_text::Left")),
-        (Field, "right", Some("saseon_text::Right")),
-        (Field, "shift-left", Some("saseon_text::SelectLeft")),
-        (Field, "shift-right", Some("saseon_text::SelectRight")),
-        (Field, "backspace", Some("saseon_text::DeleteBackward")),
-        (Field, "delete", Some("saseon_text::DeleteForward")),
         // Up and Down go on to a list round the field.
         (Field, "up", None),
         (Field, "down", None),
     ];
 
-    /// macOS: Command for editing, and the text keys of every Mac text field.
+    /// macOS: Command for editing.
     const MAC: &[(Place, &str, Option<&str>)] = &[
-        (Plain, "cmd-z", Some("saseon::Undo")),
-        (Plain, "cmd-shift-z", Some("saseon::Redo")),
-        (Plain, "cmd-x", Some("saseon::Cut")),
-        (Plain, "cmd-c", Some("saseon::Copy")),
-        (Plain, "cmd-v", Some("saseon::Paste")),
-        (Plain, "cmd-a", Some("saseon::SelectAll")),
-        (Field, "cmd-a", Some("saseon::SelectAll")),
+        (Plain, "cmd-z", Some("input::Undo")),
+        (Plain, "cmd-shift-z", Some("input::Redo")),
+        (Plain, "cmd-x", Some("input::Cut")),
+        (Plain, "cmd-c", Some("input::Copy")),
+        (Plain, "cmd-v", Some("input::Paste")),
+        (Plain, "cmd-a", Some("input::SelectAll")),
         (Plain, "ctrl-z", None),
         (Plain, "ctrl-c", None),
-        (Field, "alt-left", Some("saseon_text::WordLeft")),
-        (Field, "alt-right", Some("saseon_text::WordRight")),
-        (Field, "alt-shift-left", Some("saseon_text::SelectWordLeft")),
+    ];
+
+    /// Windows and Linux: Control for editing.
+    const CONTROL: &[(Place, &str, Option<&str>)] = &[
+        (Plain, "ctrl-z", Some("input::Undo")),
+        (Plain, "ctrl-y", Some("input::Redo")),
+        (Plain, "ctrl-shift-z", Some("input::Redo")),
+        (Plain, "ctrl-x", Some("input::Cut")),
+        (Plain, "ctrl-c", Some("input::Copy")),
+        (Plain, "ctrl-v", Some("input::Paste")),
+        (Plain, "ctrl-a", Some("input::SelectAll")),
+        (Plain, "cmd-z", None),
+        (Plain, "cmd-c", None),
+    ];
+
+    /// An input's own keys, which [`crate::init`] binds inside [`INPUT`] for the system saseon was built for: the text
+    /// keys of every Mac text field.
+    #[cfg(target_os = "macos")]
+    const FIELD: &[(Place, &str, Option<&str>)] = &[
+        (Field, "left", Some("input::MoveLeft")),
+        (Field, "right", Some("input::MoveRight")),
+        (Field, "shift-left", Some("ui::SelectLeft")),
+        (Field, "shift-right", Some("ui::SelectRight")),
+        (Field, "backspace", Some("input::Backspace")),
+        (Field, "delete", Some("input::Delete")),
+        (Field, "alt-left", Some("input::MoveToPreviousWord")),
+        (Field, "alt-right", Some("input::MoveToNextWord")),
         (
             Field,
-            "alt-shift-right",
-            Some("saseon_text::SelectWordRight"),
+            "alt-shift-left",
+            Some("input::SelectToPreviousWordStart"),
         ),
-        (Field, "cmd-left", Some("saseon_text::LineStart")),
-        (Field, "cmd-right", Some("saseon_text::LineEnd")),
-        (Field, "ctrl-a", Some("saseon_text::LineStart")),
-        (Field, "ctrl-e", Some("saseon_text::LineEnd")),
-        (
-            Field,
-            "cmd-shift-left",
-            Some("saseon_text::SelectToLineStart"),
-        ),
-        (
-            Field,
-            "cmd-shift-right",
-            Some("saseon_text::SelectToLineEnd"),
-        ),
-        (Field, "cmd-up", Some("saseon_text::Start")),
-        (Field, "cmd-down", Some("saseon_text::End")),
-        (Field, "cmd-shift-up", Some("saseon_text::SelectToStart")),
-        (Field, "cmd-shift-down", Some("saseon_text::SelectToEnd")),
-        (Field, "ctrl-h", Some("saseon_text::DeleteBackward")),
-        (Field, "ctrl-d", Some("saseon_text::DeleteForward")),
+        (Field, "alt-shift-right", Some("input::SelectToNextWordEnd")),
+        (Field, "cmd-left", Some("input::MoveHome")),
+        (Field, "cmd-right", Some("input::MoveEnd")),
+        (Field, "ctrl-a", Some("input::MoveHome")),
+        (Field, "ctrl-e", Some("input::MoveEnd")),
+        (Field, "cmd-shift-left", Some("input::SelectToStartOfLine")),
+        (Field, "cmd-shift-right", Some("input::SelectToEndOfLine")),
+        (Field, "cmd-up", Some("input::MoveToStart")),
+        (Field, "cmd-down", Some("input::MoveToEnd")),
+        (Field, "cmd-shift-up", Some("input::SelectToStart")),
+        (Field, "cmd-shift-down", Some("input::SelectToEnd")),
+        (Field, "ctrl-h", Some("input::Backspace")),
         (
             Field,
             "alt-backspace",
-            Some("saseon_text::DeleteWordBackward"),
+            Some("input::DeleteToPreviousWordStart"),
         ),
-        (Field, "alt-delete", Some("saseon_text::DeleteWordForward")),
+        (Field, "alt-delete", Some("input::DeleteToNextWordEnd")),
         (
             Field,
             "cmd-backspace",
-            Some("saseon_text::DeleteToLineStart"),
+            Some("input::DeleteToBeginningOfLine"),
         ),
-        (Field, "ctrl-k", Some("saseon_text::DeleteToLineEnd")),
-        (Field, "home", None),
-        (Field, "ctrl-left", None),
+        (Field, "ctrl-k", Some("input::DeleteToEndOfLine")),
+        (Field, "cmd-a", Some("input::SelectAll")),
+        (Field, "cmd-z", Some("input::Undo")),
+        (Field, "enter", Some("input::Enter")),
     ];
 
-    /// Windows and Linux: Control for editing, Home and End.
-    const CONTROL: &[(Place, &str, Option<&str>)] = &[
-        (Plain, "ctrl-z", Some("saseon::Undo")),
-        (Plain, "ctrl-y", Some("saseon::Redo")),
-        (Plain, "ctrl-shift-z", Some("saseon::Redo")),
-        (Plain, "ctrl-x", Some("saseon::Cut")),
-        (Plain, "ctrl-c", Some("saseon::Copy")),
-        (Plain, "ctrl-v", Some("saseon::Paste")),
-        (Plain, "ctrl-a", Some("saseon::SelectAll")),
-        (Field, "ctrl-a", Some("saseon::SelectAll")),
-        (Plain, "cmd-z", None),
-        (Plain, "cmd-c", None),
-        (Field, "ctrl-left", Some("saseon_text::WordLeft")),
-        (Field, "ctrl-right", Some("saseon_text::WordRight")),
+    /// An input's own keys elsewhere: Control, Home and End.
+    #[cfg(not(target_os = "macos"))]
+    const FIELD: &[(Place, &str, Option<&str>)] = &[
+        (Field, "left", Some("input::MoveLeft")),
+        (Field, "right", Some("input::MoveRight")),
+        (Field, "shift-left", Some("ui::SelectLeft")),
+        (Field, "shift-right", Some("ui::SelectRight")),
+        (Field, "backspace", Some("input::Backspace")),
+        (Field, "delete", Some("input::Delete")),
+        (Field, "ctrl-left", Some("input::MoveToPreviousWord")),
+        (Field, "ctrl-right", Some("input::MoveToNextWord")),
         (
             Field,
             "ctrl-shift-left",
-            Some("saseon_text::SelectWordLeft"),
+            Some("input::SelectToPreviousWordStart"),
         ),
         (
             Field,
             "ctrl-shift-right",
-            Some("saseon_text::SelectWordRight"),
+            Some("input::SelectToNextWordEnd"),
         ),
-        (Field, "home", Some("saseon_text::LineStart")),
-        (Field, "end", Some("saseon_text::LineEnd")),
-        (Field, "shift-home", Some("saseon_text::SelectToLineStart")),
-        (Field, "shift-end", Some("saseon_text::SelectToLineEnd")),
-        (Field, "ctrl-home", Some("saseon_text::Start")),
-        (Field, "ctrl-end", Some("saseon_text::End")),
-        (Field, "ctrl-shift-home", Some("saseon_text::SelectToStart")),
-        (Field, "ctrl-shift-end", Some("saseon_text::SelectToEnd")),
+        (Field, "home", Some("input::MoveHome")),
+        (Field, "end", Some("input::MoveEnd")),
+        (Field, "shift-home", Some("input::SelectToStartOfLine")),
+        (Field, "shift-end", Some("input::SelectToEndOfLine")),
+        (Field, "ctrl-home", Some("input::MoveToStart")),
+        (Field, "ctrl-end", Some("input::MoveToEnd")),
+        (Field, "ctrl-shift-home", Some("input::SelectToStart")),
+        (Field, "ctrl-shift-end", Some("input::SelectToEnd")),
         (
             Field,
             "ctrl-backspace",
-            Some("saseon_text::DeleteWordBackward"),
+            Some("input::DeleteToPreviousWordStart"),
         ),
-        (Field, "ctrl-delete", Some("saseon_text::DeleteWordForward")),
-        (Field, "alt-left", None),
-        (Field, "cmd-left", None),
-        (Field, "ctrl-k", None),
+        (Field, "ctrl-delete", Some("input::DeleteToNextWordEnd")),
+        (Field, "ctrl-a", Some("input::SelectAll")),
+        (Field, "ctrl-z", Some("input::Undo")),
+        (Field, "enter", Some("input::Enter")),
     ];
+
+    /// The key the behaviour layer's root binds to Copy: the one of the system saseon was built for, whatever the
+    /// window's.
+    const ROOT_COPY: &str = if cfg!(target_os = "macos") {
+        "cmd-c"
+    } else {
+        "ctrl-c"
+    };
+
+    /// The system saseon was built for, whose input keys [`FIELD`] lists.
+    const BUILT_FOR: OperatingSystem = if cfg!(target_os = "macos") {
+        OperatingSystem::Mac
+    } else if cfg!(windows) {
+        OperatingSystem::Windows
+    } else {
+        OperatingSystem::Linux
+    };
 
     #[gpui::test]
     fn every_key_reaches_its_action_on_macos(cx: &mut TestAppContext) {
@@ -543,7 +482,8 @@ mod tests {
     }
 
     /// The behaviour layer's root and its keys (Tab, Shift-Tab and Copy at the root, Return and Escape in its dialogs,
-    /// which share saseon's "Dialog") change nothing a key reaches in a window `open_window` opened.
+    /// which share saseon's "Dialog") change nothing a key reaches in a window `open_window` opened, but that the
+    /// root's Copy key, bound for the system saseon was built for, reaches Copy whatever the window's system.
     #[gpui::test]
     fn every_key_reaches_its_action_under_the_root_on_macos(cx: &mut TestAppContext) {
         check(
@@ -570,6 +510,23 @@ mod tests {
             cx,
             OperatingSystem::Linux,
             &[EVERYWHERE, CONTROL].concat(),
+            Opened::Rooted,
+        );
+    }
+
+    /// An input's keys are the behaviour layer's, which [`crate::init`] binds for the system saseon was built for: each
+    /// reaches its action inside [`INPUT`], and saseon's keys reach theirs round it.
+    #[gpui::test]
+    fn an_inputs_keys_reach_the_behaviour_layers_actions(cx: &mut TestAppContext) {
+        let saseon = if takes_command(BUILT_FOR) {
+            MAC
+        } else {
+            CONTROL
+        };
+        check(
+            cx,
+            BUILT_FOR,
+            &[EVERYWHERE, saseon, FIELD].concat(),
             Opened::Rooted,
         );
     }
