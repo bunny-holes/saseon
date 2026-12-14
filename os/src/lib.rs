@@ -9,33 +9,6 @@ mod frame;
 #[cfg(windows)]
 pub use frame::{Edge, OwnFrame, Place, own_frame, reshape};
 
-/// Whether Windows animates its windows' controls and elements: "Animation effects" in its settings, off for people who
-/// ask for less motion. `None` when Windows does not say.
-#[cfg(windows)]
-#[expect(
-    unsafe_code,
-    reason = "Windows reads its settings only through SystemParametersInfo"
-)]
-pub fn animates() -> Option<bool> {
-    use windows_sys::Win32::Foundation::FALSE;
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
-    };
-
-    let mut on = FALSE;
-    // SAFETY: SPI_GETCLIENTAREAANIMATION writes one BOOL to the pointer it is given, which points to `on`, live and of
-    // that type for the length of the call; it reads no other argument and writes no setting.
-    let read = unsafe {
-        SystemParametersInfoW(
-            SPI_GETCLIENTAREAANIMATION,
-            0,
-            std::ptr::from_mut(&mut on).cast(),
-            0,
-        )
-    };
-    (read != FALSE).then_some(on != FALSE)
-}
-
 /// Calls `changed` on the main thread each time the system's Reduce Motion is turned on or off, for as long as the
 /// [`Watch`] it gives back is kept.
 #[cfg(any(target_os = "macos", target_os = "ios"))]
