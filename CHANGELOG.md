@@ -164,6 +164,18 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking** for an app that keeps what `saseon::window::open` gives: it is now `(AnyWindowHandle, Entity<V>)`, the
+  window and the view `build` made, as GPUI Kit's `open_window` gives them, where it was `WindowHandle<V>` (#56). The
+  view stands under the root of the behaviour layer, where that layer keeps what it needs of each window (moving the
+  focus on Tab and Shift-Tab and copying the text selected in its parts, behind saseon's own keys, and what floats over
+  the window). It fills the root as GPUI fills a window's root, stretching where its size is `auto`, so nothing drawn,
+  read or reached by a key changes. To move, keep the two where the app kept the handle, and write
+  `window.update(cx, |_, window, cx| view.update(cx, |view, cx| …))` where it wrote
+  `handle.update(cx, |view, window, cx| …)`, `view.read(cx)` for `handle.read(cx)`, and
+  `window.update(cx, |_, window, _| window.remove_window())` to close it. Where it found its view among `cx.windows()`
+  with `window.downcast::<V>()`, it writes `saseon::window::view::<V>(window, cx)`.
+- `testing::SceneTest` draws a view under the behaviour layer's root, as `window::open` puts it; every scene stays as it
+  was.
 - **Breaking** for every app: `saseon::assets::load_fonts` is gone; call `saseon::init(cx)` once at start in its place,
   before `saseon::app::install` (#56). It loads the same fonts and starts the behaviour layer under the parts. A test
   that drew with the real fonts calls it too: `cx.update(saseon::init)` where it had

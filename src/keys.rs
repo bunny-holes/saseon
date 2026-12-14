@@ -196,7 +196,7 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        Action, Context, Div, FocusHandle, InteractiveElement as _, IntoElement,
+        Action, AppContext as _, Context, Div, FocusHandle, InteractiveElement as _, IntoElement,
         ParentElement as _, PlatformInfo, PlatformTarget, Render, Styled as _, TestAppContext,
         VisualTestContext, Window, div, px,
     };
@@ -289,18 +289,46 @@ mod tests {
         }
     }
 
+    /// How the probe's window opens.
+    #[derive(Clone, Copy)]
+    enum Opened {
+        /// The probe is the window's root.
+        Alone,
+        /// Under the behaviour layer's root, with the layer started first, as `window::open` and `crate::init` give an
+        /// app: its keys are bound too, before saseon's.
+        Rooted,
+    }
+
     /// The probe's window, with the keys of `os` installed as an app installs them.
     fn probe(
         cx: &mut TestAppContext,
         os: OperatingSystem,
+        opened: Opened,
     ) -> (gpui::Entity<Probe>, VisualTestContext) {
         cx.set_platform_info(PlatformInfo {
             os,
             target: PlatformTarget::Native,
         });
+        if let Opened::Rooted = opened {
+            cx.update(crate::init);
+        }
         cx.update(|cx| install(cx, Commands::new("Example")));
-        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
-        let mut window = window.clone();
+        let (probe, mut window) = match opened {
+            Opened::Alone => {
+                let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
+                (probe, window.clone())
+            }
+            Opened::Rooted => {
+                let root = cx.add_window(|window, cx| {
+                    let probe = cx.new(Probe::new);
+                    crate::window::root(probe.into(), window, cx)
+                });
+                let probe = cx
+                    .update(|cx| crate::window::view::<Probe>(root.into(), cx))
+                    .expect("the root holds the probe");
+                (probe, VisualTestContext::from_window(root.into(), cx))
+            }
+        };
         // As the window the keys go to is on a desktop. The test platform opens a window inactive.
         window.update(|window, _| window.activate_window());
         window.run_until_parked();
@@ -330,8 +358,13 @@ mod tests {
     }
 
     /// Presses each key of `table` in its place and lists those that reach another action than the table says.
-    fn check(cx: &mut TestAppContext, os: OperatingSystem, table: &[(Place, &str, Option<&str>)]) {
-        let (probe, mut window) = probe(cx, os);
+    fn check(
+        cx: &mut TestAppContext,
+        os: OperatingSystem,
+        table: &[(Place, &str, Option<&str>)],
+        opened: Opened,
+    ) {
+        let (probe, mut window) = probe(cx, os, opened);
         let wrong: Vec<String> = table
             .iter()
             .filter_map(|&(place, keys, expected)| {
@@ -472,7 +505,12 @@ mod tests {
 
     #[gpui::test]
     fn every_key_reaches_its_action_on_macos(cx: &mut TestAppContext) {
-        check(cx, OperatingSystem::Mac, &[EVERYWHERE, MAC].concat());
+        check(
+            cx,
+            OperatingSystem::Mac,
+            &[EVERYWHERE, MAC].concat(),
+            Opened::Alone,
+        );
     }
 
     #[gpui::test]
@@ -481,24 +519,78 @@ mod tests {
             cx,
             OperatingSystem::Windows,
             &[EVERYWHERE, CONTROL].concat(),
+            Opened::Alone,
         );
     }
 
     #[gpui::test]
     fn every_key_reaches_its_action_on_linux(cx: &mut TestAppContext) {
-        check(cx, OperatingSystem::Linux, &[EVERYWHERE, CONTROL].concat());
+        check(
+            cx,
+            OperatingSystem::Linux,
+            &[EVERYWHERE, CONTROL].concat(),
+            Opened::Alone,
+        );
     }
 
     /// An iPad's keyboard has Command, as a Mac's does.
     #[gpui::test]
     fn an_ipad_keyboard_has_the_keys_of_macos(cx: &mut TestAppContext) {
-        check(cx, OperatingSystem::Ios, &[EVERYWHERE, MAC].concat());
+        check(
+            cx,
+            OperatingSystem::Ios,
+            &[EVERYWHERE, MAC].concat(),
+            Opened::Alone,
+        );
+    }
+
+    /// The behaviour layer's root and its keys (Tab, Shift-Tab and Copy at the root, Return and Escape in its dialogs,
+    /// which share saseon's "Dialog") change nothing a key reaches in a window `window::open` opened.
+    #[gpui::test]
+    fn every_key_reaches_its_action_under_the_root_on_macos(cx: &mut TestAppContext) {
+        check(
+            cx,
+            OperatingSystem::Mac,
+            &[EVERYWHERE, MAC].concat(),
+            Opened::Rooted,
+        );
+    }
+
+    #[gpui::test]
+    fn every_key_reaches_its_action_under_the_root_on_windows(cx: &mut TestAppContext) {
+        check(
+            cx,
+            OperatingSystem::Windows,
+            &[EVERYWHERE, CONTROL].concat(),
+            Opened::Rooted,
+        );
+    }
+
+    #[gpui::test]
+    fn every_key_reaches_its_action_under_the_root_on_linux(cx: &mut TestAppContext) {
+        check(
+            cx,
+            OperatingSystem::Linux,
+            &[EVERYWHERE, CONTROL].concat(),
+            Opened::Rooted,
+        );
     }
 
     /// Tab moves the focus to the next stop and Shift-Tab back, in the window the keys went to.
     #[gpui::test]
     fn tab_and_shift_tab_move_the_focus(cx: &mut TestAppContext) {
-        let (probe, mut window) = probe(cx, cx.update(|cx| cx.platform_info().os));
+        tab_round(cx, Opened::Alone);
+    }
+
+    /// And so under the behaviour layer's root.
+    #[gpui::test]
+    fn tab_and_shift_tab_move_the_focus_under_the_root(cx: &mut TestAppContext) {
+        tab_round(cx, Opened::Rooted);
+    }
+
+    /// Tabs forward through the probe's stops and back.
+    fn tab_round(cx: &mut TestAppContext, opened: Opened) {
+        let (probe, mut window) = probe(cx, cx.update(|cx| cx.platform_info().os), opened);
         let focus = probe.read_with(&window, |probe, _| probe.focus.clone());
         let focused = |window: &mut VisualTestContext| {
             window.update(|window, _| focus.iter().position(|focus| focus.is_focused(window)))
