@@ -17,10 +17,12 @@
 //! - X11 and Wayland: the app draws the frame. The compositor draws no shadow; the cut corners are clear but still take
 //!   the pointer, and the edges do not resize the window.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use gpui::{
-    AnyView, AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, IntoElement,
-    ParentElement as _, Pixels, Render, Styled as _, Task, Window, WindowBackgroundAppearance,
-    WindowBounds, WindowDecorations, WindowKind, WindowOptions, div,
+    AnyWindowHandle, App, AppContext as _, Bounds, Entity, Pixels, Render, Task, Window,
+    WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowKind, WindowOptions,
 };
 
 use crate::draw::Cut;
@@ -35,8 +37,9 @@ mod shape;
 /// The view stands under the root of the behaviour layer beneath the parts, as GPUI Kit's own `open_window` puts it.
 /// The root is where that layer keeps what it needs of each window: it moves the focus on Tab and Shift-Tab and copies
 /// the text selected in its parts, behind the keys saseon binds, which come first, and what floats over the window will
-/// stand in it. The view fills the root as GPUI fills a window's root, stretching where its size is `auto`, so it is
-/// laid out as it was. But the window's root view is not the app's: the app updates its view through the window as
+/// stand in it. The view is a child of the root, not the window's root: GPUI stretches only the window's root to the
+/// window, so a view that fills the window says so, with `.size_full()` on its outermost element, as Kit's views do
+/// (`WindowFrame` does). The app updates its view through the window as
 /// `window.update(cx, |_, window, cx| view.update(cx, |view, cx| …))`, and finds the view of a window among
 /// `cx.windows()` with [`view`].
 ///
@@ -66,24 +69,25 @@ pub fn open<V: 'static + Render>(
         .titlebar
         .as_ref()
         .and_then(|titlebar| titlebar.title.clone());
-    let opened = cx.open_window(frameless(options), move |window, cx| {
-        if let Some(title) = &title {
-            window.set_window_title(title);
+    let made = Rc::new(RefCell::new(None));
+    let opened = cx.open_window(frameless(options), {
+        let made = made.clone();
+        move |window, cx| {
+            if let Some(title) = &title {
+                window.set_window_title(title);
+            }
+            #[cfg(windows)]
+            windows::own_frame(window);
+            let view = build(window, cx);
+            *made.borrow_mut() = Some(view.clone());
+            rooted(view, window, cx)
         }
-        #[cfg(windows)]
-        windows::own_frame(window);
-        let view = build(window, cx);
-        rooted(view, window, cx)
     });
     cx.spawn(async move |cx| {
-        let handle = opened.await?;
-        let Some(Ok(view)) = handle
-            .update(cx, |root, _, cx| held(root, cx))?
-            .map(AnyView::downcast::<V>)
-        else {
-            unreachable!("the root holds the view `build` made");
+        let window = AnyWindowHandle::from(opened.await?);
+        let Some(view) = made.borrow_mut().take() else {
+            unreachable!("the window ran `build` as it opened");
         };
-        let window = AnyWindowHandle::from(handle);
         #[cfg(target_os = "macos")]
         macos::take_frame_off(window, asked, cx);
         #[cfg(not(target_os = "macos"))]
@@ -98,47 +102,20 @@ pub(crate) fn rooted<V: 'static + Render>(
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<gpui_base::Root> {
-    cx.new(|cx| root(view.into(), window, cx))
-}
-
-/// The behaviour layer's root for a window whose view is `view`, which it holds in a [`Filling`].
-pub(crate) fn root(
-    view: AnyView,
-    window: &mut Window,
-    cx: &mut Context<gpui_base::Root>,
-) -> gpui_base::Root {
-    let filling = cx.new(|_| Filling(view));
-    gpui_base::Root::new(filling, window, cx)
-}
-
-/// The app's view in the root, laid out as GPUI lays out a window's root: a length the view leaves `auto` stretches to
-/// the whole window, and the others stay as the view sets them. The root's own box is the window's root now, and
-/// without this a view that sets no size would shrink to what it holds.
-struct Filling(AnyView);
-
-impl Render for Filling {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        // A box alone in a grid cell stretches where its length is `auto`, as far as its minimum and maximum let it.
-        div()
-            .size_full()
-            .grid()
-            .grid_cols(1)
-            .grid_rows(1)
-            .child(self.0.clone())
-    }
-}
-
-/// The app's view `root` holds.
-fn held(root: &gpui_base::Root, cx: &App) -> Option<AnyView> {
-    let filling = root.view().clone().downcast::<Filling>().ok()?;
-    Some(filling.read(cx).0.clone())
+    cx.new(|cx| gpui_base::Root::new(view, window, cx))
 }
 
 /// The view [`open`] put in `window`, when it is a `V`: what `AnyWindowHandle::downcast` found when the app's view was
 /// the window's root. `None` for a window `open` did not open, one that has closed, or a view of another type.
 pub fn view<V: 'static>(window: AnyWindowHandle, cx: &App) -> Option<Entity<V>> {
-    let root = window.downcast::<gpui_base::Root>()?;
-    held(root.read(cx).ok()?, cx)?.downcast::<V>().ok()
+    window
+        .downcast::<gpui_base::Root>()?
+        .read(cx)
+        .ok()?
+        .view()
+        .clone()
+        .downcast::<V>()
+        .ok()
 }
 
 /// Whether `window` fills its screen, maximised or full screen: its frame then has no cut.
@@ -457,8 +434,8 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        Bounds, Context, IntoElement, TestAppContext, TitlebarOptions, VisualTestContext, div,
-        point, px, size,
+        Bounds, Context, IntoElement, ParentElement as _, Styled as _, TestAppContext,
+        TitlebarOptions, VisualTestContext, div, point, px, size,
     };
 
     use super::*;

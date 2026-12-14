@@ -173,6 +173,7 @@ mod tests {
             div()
                 .p(px(10.))
                 .w(px(220.))
+                .h_full()
                 .fill(Fill::Panel, &theme)
                 .step(Step::Body)
                 .child(

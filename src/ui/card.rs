@@ -478,6 +478,7 @@ mod tests {
                 .gap(px(12.))
                 .p(px(12.))
                 .w(px(420.))
+                .h_full()
                 .fill(Fill::Ground, &theme)
                 .child(
                     div()

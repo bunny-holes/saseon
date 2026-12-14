@@ -321,7 +321,7 @@ mod tests {
             Opened::Rooted => {
                 let root = cx.add_window(|window, cx| {
                     let probe = cx.new(Probe::new);
-                    crate::window::root(probe.into(), window, cx)
+                    gpui_base::Root::new(probe, window, cx)
                 });
                 let probe = cx
                     .update(|cx| crate::window::view::<Probe>(root.into(), cx))

@@ -184,6 +184,7 @@ mod tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .w(px(360.))
+                .h_full()
                 .child(Banner::new("saved", "Saved to the library").notice(Notice::Success))
                 .child(Banner::new("update", "A new version is ready"))
                 .child(Banner::new("space", "Little room left on the disk").notice(Notice::Warning))
