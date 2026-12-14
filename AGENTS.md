@@ -21,13 +21,14 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - saseon takes its structure from [GPUI Kit](https://github.com/longbridge/gpui-kit) and its design from itself (#56):
   1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`, the parts'
      names and the shape of their API, the traits they share.
-  2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; depend on a module of
-     `gpui-component` that has nothing to do with how things look; port Kit's code, keeping its Apache-2.0 notice;
-     write it here.
+  2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
+     `gpui-base` or `gpui-component`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`, Apache-2.0,
+     made at the first port); write it here. saseon depends on no Kit crate but `gpui-base`: `gpui-component` is read,
+     never depended on.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
      icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
   4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI, and never re-exported: an app sees
-     saseon's names and GPUI's, never Kit's. Which Kit crates saseon depends on is the list in #56.
+     saseon's names and GPUI's, never Kit's.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
