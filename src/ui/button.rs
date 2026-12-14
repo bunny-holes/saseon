@@ -925,6 +925,54 @@ mod tests {
         }
     }
 
+    /// A guard armed from the keyboard, Tab then Space: its line takes the colour of its words, so it shows on the fill
+    /// as the ink does not in dark.
+    #[test]
+    fn a_guard_armed_by_the_keyboard_keeps_its_line_in_both_looks() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let theme = Theme::new(&Scheme::SASEON, look);
+            let mut scene = SceneTest::new(Assets);
+            scene.app().update(|cx| cx.set_global(theme));
+            let frame = scene.draw_after(
+                size(px(160.), px(100.)),
+                |_, cx| cx.new(|_| GuardProbe::default()),
+                |window, cx| {
+                    window.focus_next(cx);
+                    let space = gpui::Keystroke::parse("space").expect("a key GPUI knows");
+                    window.dispatch_keystroke(space.clone(), cx);
+                    window.dispatch_event(
+                        PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke: space }),
+                        cx,
+                    );
+                },
+            );
+            // The armed button's fill and its top line: the quads at its corner, as tall as it and one pixel tall.
+            let at_corner = |height: &str| {
+                frame.lines().find_map(|line| {
+                    let words: Vec<&str> = line.split_whitespace().collect();
+                    (words.len() >= 4
+                        && words[0] == "quad"
+                        && words[2] == "0,0"
+                        && words[3].ends_with(height))
+                    .then(|| words[1].to_owned())
+                })
+            };
+            let fill = theme.danger(Danger::Fill);
+            assert_eq!(
+                at_corner("x36"),
+                Some(testing::hex(fill)),
+                "{name}: armed\n{frame}"
+            );
+            assert_eq!(
+                at_corner("x1"),
+                Some(testing::hex(theme.onplate)),
+                "{name}: the line takes the words' colour\n{frame}"
+            );
+            assert!(testing::contrast(theme.onplate, fill) >= 3., "{name}");
+            insta::assert_snapshot!(format!("guard_keyboard_{name}"), frame);
+        }
+    }
+
     #[test]
     fn button_states_in_both_looks() {
         for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {

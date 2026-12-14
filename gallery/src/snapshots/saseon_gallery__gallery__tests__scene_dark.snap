@@ -265,11 +265,11 @@ quad    #f87171    510,631 107x1
 quad    #f87171    627,631 36x1
 quad    #fcc9c9    719,631 60x1
 quad    #f87171    789,631 115x1
-quad    #1a1a1e73  510,642 107x36
-quad    #f5f5f373  510,642 107x1
+quad    #1a1a1e73  510,642 98x36
+quad    #f5f5f373  510,642 98x1
 quad    #f5f5f373  510,643 1x34
-quad    #f5f5f373  616,643 1x34
-quad    #f5f5f373  510,677 107x1
+quad    #f5f5f373  607,643 1x34
+quad    #f5f5f373  510,677 98x1
 path    #f5f5f3    600.5,530 218x50           corners 600.5,530 818.5,530 818.5,571 809.5,580 600.5,580
 text    #0d0d0f    653.5,554 50.5x10          glyphs 6
 text    #0d0d0f    729.5,554 67x10            glyphs 8
@@ -281,7 +281,7 @@ text    #f87171    549,613 50.5x10            glyphs 6
 text    #0d0d0f    736,613 25x10              glyphs 3
 text    #f87171    828,613 58.5x10            glyphs 7
 icon    #f5f5f373  527,652 16x16
-text    #f5f5f373  549,659 50.5x10            glyphs 6
+text    #f5f5f373  549,659 42x10              glyphs 5
 quad    #fd7f44    609.5,539 32x32
 quad    #0d0d0f4d  716.5,547 1x16
 icon    #1a0b06    616.5,546 18x18

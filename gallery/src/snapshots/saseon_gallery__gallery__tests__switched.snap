@@ -49,11 +49,11 @@ Window
   Switch "Ask first"  on_action=Click,Focus toggled=True  focused
   Status "Copied twelve lines"
   Button "Remove"  on_action=Click,Focus
-  Button "Remove"  on_action=Click,Focus
-  Button "End"  on_action=Click,Focus
+  Button "Delete"  on_action=Click,Focus
+  Button "Stop"  on_action=Click,Focus
   Button "End"  on_action=Click,Focus
   CheckBox "Replace"  on_action=Click,Focus toggled=False
-  Button "Remove"
+  Button "Erase"
   Label  value=ICONS
   Label  value=ASK
   Dialog "Remove this one?"

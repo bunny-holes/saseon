@@ -615,12 +615,12 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::icon_only("danger-trash", Icon::Trash, "Remove")
+                    Button::icon_only("danger-trash", Icon::Trash, "Delete")
                         .danger()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::icon_only("danger-ghost", Icon::Close, "End")
+                    Button::icon_only("danger-ghost", Icon::Close, "Stop")
                         .ghost()
                         .danger()
                         .on_click(|_, _, _| {}),
@@ -643,7 +643,7 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                         })),
                 )
                 .child(
-                    Button::new("danger-locked", "Remove")
+                    Button::new("danger-locked", "Erase")
                         .icon(Icon::Trash)
                         .danger()
                         .disabled(true),

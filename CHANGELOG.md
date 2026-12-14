@@ -22,7 +22,6 @@ says so here with how to move.
   `onplate` on the error fill at rest, under the pointer and held down), each over 4.5:1 in every scheme and look. In
   the gallery, the Library shows danger buttons under CONTROLS (a choice among them) and asks its ASK question so, and
   the Examples' guarded removal is one.
-
 - Tokens for what apps drew in colours of their own (#36): `success`, `warning` and `error`, each readable as text on the
   panel and a fill of its own, with `onsuccess`, `onwarning` and `onerror` for the text on it; `signal`, the accent dark
   enough to be read as text and to stand 3:1 on `panel2`, where the accent is too light; and `selection`, what is chosen
