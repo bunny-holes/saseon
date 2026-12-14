@@ -883,15 +883,25 @@ mod tests {
         let mut window: VisualTestContext = cx.clone();
         window.run_until_parked();
         let ids = ["plate", "small", "small-icon", "tip"];
+        let mut last = None;
         for id in ["plate", "small", "small-icon"] {
             let at = window
                 .debug_bounds(id)
                 .expect("each button is drawn")
                 .center();
             window.simulate_click(at, Modifiers::none());
+            last = Some(at);
         }
         assert_eq!(probe.read_with(&window, |probe, _| probe.0), 3);
-        // The pointer rests on the small icon button, so its tip shows over it.
+        // The press put the small icon button's tip away; it comes again with the pointer, over the button.
+        window.run_until_parked();
+        assert!(window.debug_bounds("tip").is_none(), "pressed, no tip");
+        window.simulate_mouse_move(point(px(1.), px(1.)), None, Modifiers::none());
+        window.simulate_mouse_move(
+            last.expect("the small icon button was clicked"),
+            None,
+            Modifiers::none(),
+        );
         window.run_until_parked();
         insta::assert_snapshot!(
             "structure_sizes",

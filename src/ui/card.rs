@@ -72,7 +72,7 @@ impl Parts {
                 div()
                     .step(Step::Strong)
                     .tone(tone, theme)
-                    .line_clamp(lines)
+                    .clamp(lines)
                     .child(self.title.clone()),
             ))
             .when_some(self.meta.take(), |words, meta| {

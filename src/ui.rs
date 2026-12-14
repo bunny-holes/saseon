@@ -7,6 +7,7 @@ pub mod button;
 pub mod card;
 pub mod chip;
 pub mod dialog;
+mod hover;
 pub mod link;
 pub mod linked_text;
 pub mod option_row;

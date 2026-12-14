@@ -22,7 +22,7 @@ path  #f5f5f3    214,12 190x178      corners 214,12 404,12 404,178 392,190 214,1
 path  #d4d4d2    392,178 12x12       corners 404,178 404,190 392,190
 text  #0d0d0f    24,93 159.5x10      glyphs 19
 text  #5a5a5f    226,93 134.5x10     glyphs 16
-text  #0d0d0f    24,113 166x10       glyphs 20
+text  #0d0d0f    24,113 159.5x10     glyphs 19
 text  #5a5a5f    226,113.5 57x8.5    glyphs 8
 text  #5a5a5f    24,133.5 71.5x8.5   glyphs 10
 text  #0d0d0f    44,219 75.5x10      glyphs 9

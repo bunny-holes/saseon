@@ -49,6 +49,14 @@ pub trait Styling: Styled + Sized {
             .font_weight(weight)
     }
 
+    /// Keeps the box's text to `lines` lines, the last ending in an ellipsis (`…`) where the text is cut: the draft's
+    /// `line-clamp-2`. Text that fits is drawn whole. The text is cut only where it is drawn: give its whole as the
+    /// element's name ([`static_text`](crate::a11y::static_text), `aria_label`), so a reader has all of it.
+    #[must_use]
+    fn clamp(self, lines: usize) -> Self {
+        self.line_clamp(lines).text_ellipsis()
+    }
+
     /// Sets the box's numbers in figures of one width (OpenType `tnum`), so a count, a time or a size that changes as
     /// it runs keeps its width digit for digit and moves nothing after it.
     #[must_use]
