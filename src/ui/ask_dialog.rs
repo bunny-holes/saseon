@@ -778,7 +778,7 @@ mod tests {
             None,
             std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
         );
-        app.update(crate::assets::load_fonts);
+        app.update(crate::init);
         app.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
         let (_probe, window) = app.add_window_view(|_, _| Probe {
             make: change_the_port,

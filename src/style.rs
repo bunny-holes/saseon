@@ -133,6 +133,7 @@ mod tests {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let theme = *cx.global::<Theme>();
             div()
+                .size_full()
                 .flex()
                 .flex_col()
                 .gap(px(4.))

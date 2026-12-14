@@ -1268,7 +1268,7 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use gpui::{TestAppContext, VisualTestContext, size};
-    use saseon::assets::{self, Assets};
+    use saseon::assets::Assets;
     use saseon::testing::{self, Need, Pair, SceneTest};
     use saseon::theme::{Look, Scheme};
 
@@ -1292,7 +1292,7 @@ mod tests {
         for (look, name) in LOOKS {
             let mut scene = SceneTest::new(Assets);
             scene.app().update(|cx| {
-                assets::load_fonts(cx);
+                saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));
                 // The new ring then stands whole instead of at some point of its sweep.
                 cx.set_reduce_motion(true);

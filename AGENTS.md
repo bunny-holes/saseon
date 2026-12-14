@@ -11,12 +11,24 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app.
 - The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
   side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
-- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`; never add `gpui-pre` or gpui-kit. An app
-  reaches GPUI only through saseon (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on
-  under the name `gpui` because GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI
-  crate of its own, so a bump here is the apps' bump. Until a release has zed-industries/gpui#427, `[patch.crates-io]`
-  takes every GPUI crate from v0.3.0 and that one fix (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), copied into
-  each app's workspace root, since Cargo reads patches only there; the bump that brings the fix drops it everywhere.
+- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
+  (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
+  GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here
+  is the apps' bump. GPUI Kit pins the same GPUI, so a bump waits for the Kit release that takes it. Until a release has
+  zed-industries/gpui#427, `[patch.crates-io]` takes every GPUI crate from v0.3.0 and that one fix (XIYO/gpui,
+  `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo reads
+  patches only there; the bump that brings the fix drops it everywhere.
+- saseon takes its structure from [GPUI Kit](https://github.com/longbridge/gpui-kit) and its design from itself (#56):
+  1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`, the parts'
+     names and the shape of their API, the traits they share.
+  2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
+     `gpui-base` or `gpui-component`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`, Apache-2.0,
+     made at the first port); write it here. saseon depends on no Kit crate but `gpui-base`: `gpui-component` is read,
+     never depended on.
+  3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
+     icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
+  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI, and never re-exported: an app sees
+     saseon's names and GPUI's, never Kit's.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::testing`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
@@ -44,10 +56,10 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
-  the page's address and Korean adds `/ko/`. The address alone picks the language. Keep translations of prose the
-  site reads beside the original (`README.ko.md` beside `README.md`) and change both in the same pull request.
-  Code and names stay as written. `scripts/site.sh deploy` builds and sends it, with Burrow's draft at `/draft/` and
-  the gallery at `/gallery/`.
+  the page's address and Korean adds `/ko/`. The address alone picks the language. The site's words are in those two
+  files alone: it reads no README, and the READMEs (`README.md`, `web/README.md`) are written in English only. Change
+  both message files in the same pull request; code and names stay as written in both. `scripts/site.sh deploy`
+  builds and sends it, with Burrow's draft at `/draft/` and the gallery at `/gallery/`.
 - A change is done when `scripts/check.sh` passes (the crate, the gallery and the site). It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
   `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.

@@ -8,8 +8,10 @@
 use gpui::App;
 
 /// Follows the system's Reduce Motion: sets `App::reduce_motion` from it now, and again each time it changes on macOS
-/// and iOS, drawing every window again. On Windows it reads "Animation effects" at the call; Linux and Android do not
-/// say, and leave it off. An app calls it once, at start; a test sets `App::set_reduce_motion` itself.
+/// and iOS, drawing every window again. On Windows it reads "Animation effects" at the call. On Linux and Android it
+/// reads nothing and leaves it off; on Linux the behaviour layer [`crate::init`] starts follows the desktop portal's
+/// `reduced-motion` instead, from its first answer, which comes a moment after the call, and as it changes. An app
+/// calls it once, at start, after `init`; a test sets `App::set_reduce_motion` itself.
 pub fn follow_system(cx: &mut App) {
     cx.set_reduce_motion(system::reduces_motion());
     #[cfg(any(target_os = "macos", target_os = "ios"))]

@@ -686,8 +686,9 @@ impl SceneTest {
         &mut self.cx
     }
 
-    /// Opens a window `size` big with the view `build` makes, lets it settle, draws one frame, closes the window, and
-    /// gives the frame as text: `window wxh`, then a line for each thing drawn, in the order GPUI draws them. A line is the
+    /// Opens a window `size` big with the view `build` makes, under the behaviour layer's root as
+    /// [`window::open`](crate::window::open) puts it, lets it settle, draws one frame, closes the window, and gives the
+    /// frame as text: `window wxh`, then a line for each thing drawn, in the order GPUI draws them. A line is the
     /// kind, the colour, `x,y wxh` from the window's top left as far as it is seen, then what else it has:
     ///
     /// ```text
@@ -738,7 +739,10 @@ impl SceneTest {
     ) -> String {
         let window = self
             .cx
-            .open_window(size, build)
+            .open_window(size, |window, cx| {
+                let view = build(window, cx);
+                crate::window::rooted(view, window, cx)
+            })
             .expect("the headless platform opens a window");
         self.cx.run_until_parked();
         let scale = self

@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use gpui::{AppContext as _, HeadlessAppContext, px, size};
 use image::{Rgba, RgbaImage, imageops};
-use saseon::assets::{self, Assets};
+use saseon::assets::Assets;
 use saseon::theme::{Look, Theme};
 
 use crate::gallery::Gallery;
@@ -21,7 +21,7 @@ fn picture(look: Look, path: &Path) {
         saseon::platform::current_headless_renderer,
     );
     cx.update(|cx| {
-        assets::load_fonts(cx);
+        saseon::init(cx);
         cx.set_global(Theme::new(scheme(), look));
         // The new ring then stands whole instead of at some point of its sweep.
         cx.set_reduce_motion(true);

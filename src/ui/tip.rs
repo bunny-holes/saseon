@@ -442,10 +442,12 @@ mod tests {
 
     impl Render for LabelProbe {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            // As big as the window, as the probe was drawn when it was the window's root: the label is as wide.
             div()
                 .absolute()
                 .left(px(20.))
                 .top(px(20.))
+                .size_full()
                 .child(TipLabel::new("Latency"))
         }
     }

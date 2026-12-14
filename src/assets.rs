@@ -323,12 +323,8 @@ impl AssetSource for Assets {
     }
 }
 
-/// Registers the compiled-in fonts with GPUI's text system. Call it once, before the first window draws text.
-///
-/// # Panics
-///
-/// Never in practice: the font bytes are fixed at compile time, and a test checks that each one parses.
-pub fn load_fonts(cx: &mut App) {
+/// Registers the compiled-in fonts with GPUI's text system: [`crate::init`] does, before the first window draws text.
+pub(crate) fn load_fonts(cx: &mut App) {
     cx.text_system()
         .add_fonts(
             FONTS

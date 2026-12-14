@@ -19,7 +19,7 @@ use gpui::{
     px, size,
 };
 use saseon::app::Commands;
-use saseon::assets::{self, Assets};
+use saseon::assets::Assets;
 use saseon::theme::{self, Look, Scheme};
 
 use crate::gallery::Gallery;
@@ -40,7 +40,7 @@ gpui::actions!(
 /// Opens the gallery's window in `app` and runs it; closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     app.with_assets(Assets).run(|cx| {
-        assets::load_fonts(cx);
+        saseon::init(cx);
         // The keys and menus of the system it runs on. Quit quits at once, Event trace included, and Close closes the
         // window the keys went to; the main window's closing quits, below. Help opens the homepage.
         cx.on_action(|_: &OpenHomepage, cx| cx.open_url(HOMEPAGE));

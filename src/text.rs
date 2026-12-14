@@ -335,7 +335,6 @@ mod tests {
     };
 
     use super::*;
-    use crate::assets;
 
     /// Shows whatever `make` builds, so a test can draw one element and read the box of a `debug_selector` in it.
     struct Probe {
@@ -356,7 +355,7 @@ mod tests {
             None,
             Arc::new(gpui_platform_apple::AppleTextSystem::new()),
         );
-        app.update(assets::load_fonts);
+        app.update(crate::init);
         let (_probe, window) = app.add_window_view(|_, _| Probe { make });
         window.run_until_parked();
         let bounds = window.debug_bounds("probe").expect("the probe is drawn");
@@ -468,7 +467,7 @@ mod tests {
             None,
             Arc::new(gpui_platform_apple::AppleTextSystem::new()),
         );
-        app.update(assets::load_fonts);
+        app.update(crate::init);
         let (clamped, window) = app.add_window_view(|_, _| Clamped {
             text,
             lines,

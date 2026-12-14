@@ -404,7 +404,7 @@ mod tests {
     use super::*;
     use crate::WINDOW;
     use gpui::{AppContext as _, Modifiers, TestAppContext, VisualTestContext, point, size};
-    use saseon::assets::{self, Assets};
+    use saseon::assets::Assets;
     use saseon::testing::{self, SceneTest};
     use saseon::theme::Scheme;
 
@@ -574,7 +574,7 @@ mod tests {
         for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
             let mut scene = SceneTest::new(Assets);
             scene.app().update(|cx| {
-                assets::load_fonts(cx);
+                saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));
                 cx.set_reduce_motion(true);
             });

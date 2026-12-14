@@ -22,6 +22,9 @@ test-support = [
 
 [dependencies]
 gpui.workspace = true
+# GPUI Kit's behaviour layer: focus, keys, accessibility, the window's root. saseon draws it in its own design and never
+# hands it to an app (AGENTS.md).
+gpui-base.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `ui::text_field`: moves the caret by what a reader sees as one character. The version GPUI uses.
@@ -119,6 +122,9 @@ gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
 gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
 gpui_platform_ios = "=0.3.0"
+# GPUI Kit's behaviour layer, which pins the GPUI above exactly: a GPUI bump waits for the release of it that takes the
+# new GPUI. Pinned exactly too (#56).
+gpui-base = "=1.0.0"
 
 [workspace.lints.rust]
 unreachable_pub = "warn"

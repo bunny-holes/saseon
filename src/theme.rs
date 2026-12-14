@@ -3,6 +3,9 @@
 //! `web/themes/` writes the same numbers for the web, and a test here fails when the two differ. A [`Theme`] is what
 //! the parts draw with: tokens paired out of one scheme for light or for dark, the way `web/line.css` pairs them, so
 //! light and dark are two looks of one scheme, not two schemes. The only file that makes colours.
+//!
+//! After [`crate::init`] the behaviour layer under the parts (GPUI Kit's `gpui-base`) draws in the theme too: each time
+//! a theme is set it takes its look and its colours, so what that layer draws itself is saseon's, never Kit's.
 
 use gpui::{
     App, Bounds, Element, ElementId, Global, GlobalElementId, Hsla, InspectorElementId,
@@ -728,6 +731,80 @@ impl Theme {
     }
 }
 
+/// The theme as the behaviour layer under the parts (GPUI Kit's `gpui-base`) takes it: its look, and its eighteen
+/// colours, each given the token of saseon's that does the same work. The layer names them as shadcn does; it draws a
+/// few itself (text, a link, a line, the focus ring, a selection) and leaves the rest to the parts drawn on it.
+impl Theme {
+    /// Light or dark, for the behaviour layer.
+    fn base_appearance(&self) -> gpui_base::ThemeAppearance {
+        match self.look {
+            Look::Light => gpui_base::ThemeAppearance::Light,
+            Look::Dark => gpui_base::ThemeAppearance::Dark,
+        }
+    }
+
+    /// The behaviour layer's colours. The panel is its ground and its raised surface, with the ink on it; a step off the
+    /// panel, `panel2`, is its quieter fills (secondary, muted, accent: a control under the pointer); `muted` its quieter
+    /// text; `signal` its primary, which it draws a link in, with the colour of text on those shades; the danger fill its
+    /// destructive, with `onplate`; `hair` its lines; the accent its focus ring, as saseon draws one; and `selection`.
+    fn base_colors(&self) -> gpui_base::ColorTokens {
+        // Kit's own colours for the look under saseon's, so a colour a later Kit adds is the look's.
+        let mut colors = match self.look {
+            Look::Light => gpui_base::ColorTokens::light(),
+            Look::Dark => gpui_base::ColorTokens::dark(),
+        };
+        colors.background = self.panel;
+        colors.foreground = self.ink;
+        colors.surface = self.panel;
+        colors.surface_foreground = self.ink;
+        colors.primary = self.signal;
+        // The shades `signal` takes.
+        colors.primary_foreground = self.on_pair(Role::Primary, Shade::S700, Shade::S400);
+        colors.secondary = self.panel2;
+        colors.secondary_foreground = self.ink;
+        colors.muted = self.panel2;
+        colors.muted_foreground = self.muted;
+        colors.accent = self.panel2;
+        colors.accent_foreground = self.ink;
+        colors.destructive = self.danger(Danger::Fill);
+        colors.destructive_foreground = self.onplate;
+        colors.border = self.hair;
+        colors.input = self.hair;
+        colors.ring = self.accent;
+        colors.selection = self.selection;
+        colors
+    }
+}
+
+/// Hands `theme` to the behaviour layer, which then draws in its look and colours. It changes nothing where the layer
+/// has them already, or where [`crate::init`] has not started it.
+fn hand_to_base(theme: &Theme, cx: &mut App) {
+    let (appearance, colors) = (theme.base_appearance(), theme.base_colors());
+    let Some(base) = cx.try_global::<gpui_base::Theme>() else {
+        return;
+    };
+    if base.appearance == appearance && base.tokens.colors == colors {
+        return;
+    }
+    let base = cx.global_mut::<gpui_base::Theme>();
+    base.appearance = appearance;
+    base.tokens.colors = colors;
+}
+
+/// Keeps the behaviour layer in the app's theme from now on: in the one set now, if any, and in each one set after,
+/// however it is set (`follow_look`, `hold_look`, or the app's own `set_global`). [`crate::init`] calls it once.
+pub(crate) fn keep_base_in_theme(cx: &mut App) {
+    if let Some(theme) = cx.try_global::<Theme>().copied() {
+        hand_to_base(&theme, cx);
+    }
+    cx.observe_global::<Theme>(|cx| {
+        if let Some(theme) = cx.try_global::<Theme>().copied() {
+            hand_to_base(&theme, cx);
+        }
+    })
+    .detach();
+}
+
 /// The colour of text or of a thin line, by what it says rather than by its value: a part takes it from the theme with
 /// [`Theme::tone`], so an app names what a line is and never writes a colour.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -867,8 +944,9 @@ pub fn hold_look(look: Option<Look>, window: &mut Window, cx: &mut App) {
 ///
 /// Every part reads the theme from the app's global while it is laid out and drawn; the wrapper puts the theme of
 /// `look` there for that time, and the app's back after. So a part inside takes the colours of `look` at rest, under
-/// the pointer and in the commands it runs; one that reads the global later, outside a frame, finds the app's. An
-/// app that observes the theme global hears each change of a frame; it can watch its look instead.
+/// the pointer and in the commands it runs; one that reads the global later, outside a frame, finds the app's. The
+/// behaviour layer under the parts takes `look` for that time too. An app that observes the theme global hears each
+/// change of a frame; it can watch its look instead.
 ///
 /// ```
 /// # use gpui::{IntoElement, ParentElement as _, div};
@@ -904,9 +982,12 @@ impl<E> InLook<E> {
         if outer.look == self.look {
             return draw(&mut self.element, window, cx);
         }
-        cx.set_global(Theme::new(outer.scheme, self.look));
+        let inner = Theme::new(outer.scheme, self.look);
+        cx.set_global(inner);
+        hand_to_base(&inner, cx);
         let drawn = draw(&mut self.element, window, cx);
         cx.set_global(outer);
+        hand_to_base(&outer, cx);
         drawn
     }
 }
@@ -1050,6 +1131,82 @@ mod in_look_tests {
             scene.app().update(|cx| cx.global::<Theme>().look),
             Look::Light,
             "the app's theme is back after the frame"
+        );
+    }
+
+    /// What the behaviour layer drew in, as each canvas found it while laid out and while drawn.
+    type Seen = std::rc::Rc<std::cell::RefCell<Vec<(&'static str, gpui_base::ThemeAppearance)>>>;
+
+    /// A canvas outside a dark subtree and one inside, each writing down the behaviour layer's look as it draws.
+    struct BaseProbe {
+        seen: Seen,
+    }
+
+    impl BaseProbe {
+        fn canvas(&self, prepaint: &'static str, paint: &'static str) -> impl IntoElement {
+            let (laid, drawn) = (self.seen.clone(), self.seen.clone());
+            gpui::canvas(
+                move |_, _, cx| {
+                    laid.borrow_mut()
+                        .push((prepaint, gpui_base::Theme::global(cx).appearance));
+                },
+                move |_, (), _, cx| {
+                    drawn
+                        .borrow_mut()
+                        .push((paint, gpui_base::Theme::global(cx).appearance));
+                },
+            )
+            .size(px(10.))
+        }
+    }
+
+    impl Render for BaseProbe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .child(self.canvas("before laid out", "before drawn"))
+                .child(in_look(
+                    Look::Dark,
+                    div().child(self.canvas("inside laid out", "inside drawn")),
+                ))
+                .child(self.canvas("after laid out", "after drawn"))
+        }
+    }
+
+    #[gpui::test]
+    fn the_behaviour_layer_takes_the_subtrees_look_and_the_apps_after(cx: &mut TestAppContext) {
+        use gpui_base::ThemeAppearance::{Dark, Light};
+
+        cx.update(crate::init);
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let seen = Seen::default();
+        let (_probe, window) = cx.add_window_view({
+            let seen = seen.clone();
+            move |_, _| BaseProbe { seen }
+        });
+        window.run_until_parked();
+        let mut seen = seen.take();
+        seen.sort_unstable_by_key(|(what, _)| *what);
+        seen.dedup();
+        assert_eq!(
+            seen,
+            [
+                ("after drawn", Light),
+                ("after laid out", Light),
+                ("before drawn", Light),
+                ("before laid out", Light),
+                ("inside drawn", Dark),
+                ("inside laid out", Dark),
+            ]
+        );
+        let light = Theme::new(&Scheme::SASEON, Look::Light);
+        assert_eq!(
+            window.update(|_, cx| {
+                let base = gpui_base::Theme::global(cx);
+                (base.appearance, base.tokens.colors)
+            }),
+            (light.base_appearance(), light.base_colors()),
+            "the app's look is back after the frame"
         );
     }
 
@@ -1631,6 +1788,195 @@ mod tests {
         window.update(|window, cx| hold_look(None, window, cx));
         window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
         assert_eq!(theme(window), Theme::new(&Scheme::SASEON, Look::Light));
+    }
+
+    const BASE_TEXT: &str = "foreground on background: the behaviour layer's text";
+    const BASE_SURFACE: &str = "surface_foreground on surface: its text on a raised box";
+    const BASE_QUIET: &str = "muted_foreground on background: its quieter text";
+    const BASE_QUIET_FILL: &str = "muted_foreground on muted: its quieter text on a quieter fill";
+    const BASE_LINK: &str = "primary on background: a link";
+    const BASE_ON_PRIMARY: &str = "primary_foreground on primary: text on its primary fill";
+    const BASE_ON_SECONDARY: &str = "secondary_foreground on secondary: text on its secondary fill";
+    const BASE_ON_ACCENT: &str = "accent_foreground on accent: text on a control under the pointer";
+    const BASE_ON_DESTRUCTIVE: &str =
+        "destructive_foreground on destructive: text on the danger fill";
+    const BASE_BORDER: &str = "border on background: its lines";
+    const BASE_INPUT: &str = "input on background: the line of a field";
+    const BASE_RING: &str = "ring on background: its focus ring";
+    const BASE_RING_ON_FILL: &str =
+        "ring on accent, secondary and muted (panel2): its focus ring round a quieter fill";
+    const BASE_SELECTION: &str = "foreground on selection: chosen text";
+
+    /// The pairs the behaviour layer can draw with the colours it is handed, and what each needs.
+    fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 14] {
+        let pair = |what, fore, back, need| Pair {
+            what,
+            fore,
+            back,
+            need,
+        };
+        [
+            pair(BASE_TEXT, colors.foreground, colors.background, Need::Text),
+            pair(
+                BASE_SURFACE,
+                colors.surface_foreground,
+                colors.surface,
+                Need::Text,
+            ),
+            pair(
+                BASE_QUIET,
+                colors.muted_foreground,
+                colors.background,
+                Need::Text,
+            ),
+            pair(
+                BASE_QUIET_FILL,
+                colors.muted_foreground,
+                colors.muted,
+                Need::Text,
+            ),
+            pair(BASE_LINK, colors.primary, colors.background, Need::Text),
+            pair(
+                BASE_ON_PRIMARY,
+                colors.primary_foreground,
+                colors.primary,
+                Need::Text,
+            ),
+            pair(
+                BASE_ON_SECONDARY,
+                colors.secondary_foreground,
+                colors.secondary,
+                Need::Text,
+            ),
+            pair(
+                BASE_ON_ACCENT,
+                colors.accent_foreground,
+                colors.accent,
+                Need::Text,
+            ),
+            pair(
+                BASE_ON_DESTRUCTIVE,
+                colors.destructive_foreground,
+                colors.destructive,
+                Need::Text,
+            ),
+            pair(BASE_BORDER, colors.border, colors.background, Need::Graphic),
+            pair(BASE_INPUT, colors.input, colors.background, Need::Graphic),
+            pair(BASE_RING, colors.ring, colors.background, Need::Graphic),
+            pair(BASE_RING_ON_FILL, colors.ring, colors.accent, Need::Graphic),
+            pair(
+                BASE_SELECTION,
+                colors.foreground,
+                colors.selection,
+                Need::Text,
+            ),
+        ]
+    }
+
+    /// The behaviour layer's colours by the names it gives them, then the contrast of each pair it can draw.
+    fn base_table(theme: &Theme) -> String {
+        let colors = theme.base_colors();
+        let named = [
+            ("background", colors.background),
+            ("foreground", colors.foreground),
+            ("surface", colors.surface),
+            ("surface_foreground", colors.surface_foreground),
+            ("primary", colors.primary),
+            ("primary_foreground", colors.primary_foreground),
+            ("secondary", colors.secondary),
+            ("secondary_foreground", colors.secondary_foreground),
+            ("muted", colors.muted),
+            ("muted_foreground", colors.muted_foreground),
+            ("accent", colors.accent),
+            ("accent_foreground", colors.accent_foreground),
+            ("destructive", colors.destructive),
+            ("destructive_foreground", colors.destructive_foreground),
+            ("border", colors.border),
+            ("input", colors.input),
+            ("ring", colors.ring),
+            ("selection", colors.selection),
+        ];
+        let appearance = match theme.base_appearance() {
+            gpui_base::ThemeAppearance::Light => "light",
+            gpui_base::ThemeAppearance::Dark => "dark",
+        };
+        let lines: Vec<String> = named
+            .iter()
+            .map(|(name, color)| format!("{name:<24}{}", testing::hex(*color)))
+            .collect();
+        format!(
+            "{} {appearance}\n{}\n\n{}",
+            theme.scheme.name(),
+            lines.join("\n"),
+            testing::contrast_table(&base_pairs(&colors))
+        )
+    }
+
+    /// The pairs some schemes leave under what they need, kept in the tables until they are mended (#59). The behaviour
+    /// layer 1.0.0 draws its ring only round a resize handle, never on these fills, so nothing draws them yet; a part on
+    /// the layer that draws a focus ring on a quieter fill waits for this.
+    const BASE_SHORT: [&str; 1] = [BASE_RING_ON_FILL];
+
+    #[test]
+    fn the_behaviour_layer_takes_every_scheme_and_look_with_the_contrast_it_needs() {
+        for scheme in Scheme::ALL {
+            for (look, look_name) in LOOKS {
+                let theme = Theme::new(scheme, look);
+                insta::assert_snapshot!(
+                    format!("base_{}_{look_name}", scheme.name),
+                    base_table(&theme)
+                );
+                let under: Vec<&str> = base_pairs(&theme.base_colors())
+                    .iter()
+                    .filter(|pair| !pair.passes() && !BASE_SHORT.contains(&pair.what))
+                    .map(|pair| pair.what)
+                    .collect();
+                assert!(
+                    under.is_empty(),
+                    "{} {look_name}: the behaviour layer's pairs under what they need: {under:?}",
+                    scheme.name
+                );
+            }
+        }
+    }
+
+    /// What the behaviour layer draws in now: its look and its colours.
+    fn base_now(cx: &App) -> (gpui_base::ThemeAppearance, gpui_base::ColorTokens) {
+        let base = gpui_base::Theme::global(cx);
+        (base.appearance, base.tokens.colors)
+    }
+
+    /// What it draws in when it has `scheme` in `look`.
+    fn base_in(
+        scheme: &'static Scheme,
+        look: Look,
+    ) -> (gpui_base::ThemeAppearance, gpui_base::ColorTokens) {
+        let theme = Theme::new(scheme, look);
+        (theme.base_appearance(), theme.base_colors())
+    }
+
+    #[gpui::test]
+    fn the_behaviour_layer_draws_in_each_theme_the_app_sets(cx: &mut gpui::TestAppContext) {
+        // A theme set before `init` is handed over as it starts.
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Dark)));
+        cx.update(crate::init);
+        assert_eq!(
+            cx.update(|cx| base_now(cx)),
+            base_in(&Scheme::SASEON, Look::Dark)
+        );
+        let window = cx.add_empty_window();
+        let now = |window: &mut gpui::VisualTestContext| {
+            window.run_until_parked();
+            window.update(|_, cx| base_now(cx))
+        };
+        // The test window's look is light.
+        window.update(|window, cx| follow_look(&Scheme::SILSEON, None, window, cx));
+        assert_eq!(now(window), base_in(&Scheme::SILSEON, Look::Light));
+        window.update(|window, cx| hold_look(Some(Look::Dark), window, cx));
+        assert_eq!(now(window), base_in(&Scheme::SILSEON, Look::Dark));
+        // An app, or its test, that sets a theme itself.
+        window.update(|_, cx| cx.set_global(Theme::new(&Scheme::GWANGSEON, Look::Light)));
+        assert_eq!(now(window), base_in(&Scheme::GWANGSEON, Look::Light));
     }
 
     #[test]
