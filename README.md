@@ -26,7 +26,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`; `follow_system`: the system's Reduce Motion, which every part's motion follows |
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
 | `image`    | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
-| `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
+| `assets`   | The icons and fonts, compiled in: `Assets`; `saseon::init` loads the fonts                                   |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
 | `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words; red for a command that destroys), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element, gone when the pointer leaves or presses and when the window goes to the back), `Toast`, `AskDialog` (its go-ahead red before something that destroys), `Dialog` (any body and commands over a scrim, modal to the keyboard too), `Banner`, `Card` and `ListRow` (new, out of reach and chosen), `Progress` (counted in cells, the rest hatched), `Placeholder` (the place of something still coming, held at its size), `Badge` (a short label over a picture's corner), `Surface` (a picture's area that reports the pointer), `LinkedText` (text with parts that act, each a link the keyboard reaches), `MessageList` (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, and turns a page or goes to an end at a key), `WindowFrame` (with the cut a window asks for), `WindowBar` (with the keys a window chooses) |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows without its rounded corners, border and shadow and with the cut corners cut away for the pointer too; pop-ups and floating windows (a notice, a picture in picture) that stay shown while the app is in the background |
@@ -145,7 +145,8 @@ use saseon::theme::{Scheme, Theme, follow_look};
 
 let app = saseon::platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
-    saseon::assets::load_fonts(cx);
+    // The fonts, and the behaviour layer under the parts.
+    saseon::init(cx);
     // The keys and menus of the system it runs on. The app adds only what is its own.
     saseon::app::install(cx, saseon::app::Commands::new("My App"));
     cx.open_window(WindowOptions::default(), |window, cx| {

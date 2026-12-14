@@ -157,6 +157,10 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking** for every app: `saseon::assets::load_fonts` is gone; call `saseon::init(cx)` once at start in its place,
+  before `saseon::app::install` (#56). It loads the same fonts and starts the behaviour layer under the parts. A test
+  that drew with the real fonts calls it too: `cx.update(saseon::init)` where it had
+  `cx.update(saseon::assets::load_fonts)`.
 - saseon stands on [GPUI Kit](https://github.com/longbridge/gpui-kit)'s behaviour layer, `gpui-base` 1.0.0 (Apache-2.0),
   pinned exactly beside GPUI and never handed to an app (#56). Kit pins the same GPUI, so the `[patch.crates-io]` table
   an app copies changes Kit's GPUI too and needs no change; `Cargo.lock` still has one `gpui`. A GPUI bump now comes
