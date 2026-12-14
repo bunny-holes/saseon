@@ -114,7 +114,7 @@
   "step_dependencies_note": "GPUI의 판은 사선이 정하니, 앱에는 판을 적지 않습니다. {#term}gpui{/term}는 사선이 다시 내보내는 GPUI를 GPUI의 매크로가 쓰는 이름으로 받는 것입니다. {#term}saseon::platform{/term}이 빌드 대상에 맞춰 macOS, Windows, Linux, iOS, 웹 가운데 하나를 고릅니다. 창 이탈 수정이 든 GPUI 판이 나올 때까지는 사선의 {#term}Cargo.toml{/term}에 있는 {#term}[patch.crates-io]{/term} 표를 앱 워크스페이스 루트의 {#term}Cargo.toml{/term}에 옮겨 적습니다. Cargo는 패치를 거기서만 읽습니다.",
   "step_start": "앱 열기",
   "step_start_title": "어디서나 같은 run",
-  "step_start_note": "{#term}Assets{/term}는 아이콘을, {#term}load_fonts{/term}는 글꼴 셋을 바이너리에서 올립니다. 데스크톱과 iOS는 {#term}main{/term}에서, 웹은 브라우저가 모듈을 읽을 때 같은 {#term}run{/term}을 부릅니다. macOS에서는 {#term}install_quit{/term}가 Command-Q와 앱 메뉴의 종료 항목을 더하고, 종료할 때 할 일은 넘긴 클로저가 정합니다.",
+  "step_start_note": "{#term}Assets{/term}는 아이콘을, {#term}load_fonts{/term}는 글꼴 셋을 바이너리에서 올립니다. 데스크톱과 iOS는 {#term}main{/term}에서, 웹은 브라우저가 모듈을 읽을 때 같은 {#term}run{/term}을 부릅니다. {#term}install{/term}은 앱이 도는 시스템의 키와 메뉴를 SwiftUI 앱이 받는 만큼 깔아 주고, 앱은 제 것만 더합니다.",
   "step_look": "밝음·어둠",
   "step_look_title": "시스템을 따라",
   "step_look_note": "테마는 전역 하나입니다. {#term}follow_look{/term}이 창의 모양을 따라 전역을 바꾸고 다시 그리니, 부품마다 할 일이 없습니다. 설정에서 밝음·어둠을 고르게 하는 앱은 {#term}hold_look{/term}으로 고른 모양을 붙들고, {#term}None{/term}을 넘겨 다시 시스템을 따르게 합니다. iOS에서는 상태 막대의 글자색도 테마를 따라 바꿉니다. {#term}SASEON_APPEARANCE{/term}는 시스템을 건드리지 않고 두 모양을 찍으려고, {#term}SASEON_SCHEME{/term}은 다른 색 구성으로 그려 보려고 둔 것입니다.",

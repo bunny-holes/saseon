@@ -18,6 +18,7 @@ use gpui::{
     App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions,
     px, size,
 };
+use saseon::app::Commands;
 use saseon::assets::{self, Assets};
 use saseon::theme::{self, Look, Scheme};
 
@@ -25,30 +26,25 @@ use crate::gallery::Gallery;
 
 /// The window on a desktop: two columns of cards.
 const WINDOW: (f32, f32) = (960., 870.);
+/// saseon's homepage, which Help opens.
+const HOMEPAGE: &str = "https://saseon.xiyo.dev";
 
-/// Opens the gallery's window in `app` and runs it; closing the window quits, and so does Command-Q on macOS.
+gpui::actions!(
+    gallery,
+    [
+        /// Opens saseon's homepage: the gallery's Help.
+        OpenHomepage
+    ]
+);
+
+/// Opens the gallery's window in `app` and runs it; closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     app.with_assets(Assets).run(|cx| {
         assets::load_fonts(cx);
-        // Command-Q and the Quit item quit at once, Event trace included. Nothing off macOS.
-        saseon::app::install_quit(cx, "saseon", |cx| cx.quit());
-        cx.intercept_keystrokes(|event, window, cx| {
-            let key = &event.keystroke;
-            if key.key == "tab"
-                && !key.modifiers.alt
-                && !key.modifiers.control
-                && !key.modifiers.platform
-                && !key.modifiers.function
-            {
-                if key.modifiers.shift {
-                    window.focus_prev(cx);
-                } else {
-                    window.focus_next(cx);
-                }
-                cx.stop_propagation();
-            }
-        })
-        .detach();
+        // The keys and menus of the system it runs on. Quit quits at once, Event trace included, and Close closes the
+        // window the keys went to; the main window's closing quits, below. Help opens the homepage.
+        cx.on_action(|_: &OpenHomepage, cx| cx.open_url(HOMEPAGE));
+        saseon::app::install(cx, Commands::new("saseon").help(OpenHomepage));
 
         let build = |window: &mut gpui::Window, cx: &mut App| {
             let main = window.window_handle().window_id();

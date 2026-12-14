@@ -1,0 +1,32 @@
+---
+source: src/app/tests.rs
+expression: menu_bar_text(cx)
+---
+Example
+  About Example                       saseon::About
+  ---
+  Services > (the system's)
+  ---
+  Hide Example            ⌘H          saseon::Hide
+  Hide Others             ⌥⌘H         saseon::HideOthers
+  Show All                            saseon::ShowAll
+  ---
+  Quit Example            ⌘Q          saseon::Quit
+File
+  Close                   ⌘W          saseon::CloseWindow
+Edit
+  Undo                    ⌘Z          saseon::Undo  undo:
+  Redo                    ⌘⇧Z         saseon::Redo  redo:
+  ---
+  Cut                     ⌘X          saseon::Cut  cut:
+  Copy                    ⌘C          saseon::Copy  copy:
+  Paste                   ⌘V          saseon::Paste  paste:
+  Select All              ⌘A          saseon::SelectAll  selectAll:
+View
+  Enter Full Screen       ^⌘F         saseon::ToggleFullScreen
+Window
+  Minimize                ⌘M          saseon::Minimize
+  Zoom                                saseon::Zoom
+  Cycle Through Windows   ⌘`          saseon::NextWindow
+  ---
+  Bring All to Front                  saseon::BringAllToFront

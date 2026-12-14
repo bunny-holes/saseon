@@ -1,175 +1,740 @@
-//! What an app sets up once, at start, beside its windows: on macOS, Command-Q and the Quit item of the application
-//! menu ([`install_quit`]).
+//! What an app sets up once, at start: the keys and menus every app built on saseon has, as a `SwiftUI` app has them from
+//! the system. One call, [`install`] with [`Commands`], sets them up; an app adds its own menus, items and keys to them
+//! and builds none of these again.
+//!
+//! On macOS, the menu bar:
+//!
+//! | Menu | Items |
+//! | --- | --- |
+//! | *name* | About *name*; Settings… ⌘, (when the app gives it); Services; Hide *name* ⌘H; Hide Others ⌥⌘H; Show All; Quit *name* ⌘Q |
+//! | File | New Window ⌘N (when the app gives it); Close ⌘W |
+//! | Edit | Undo ⌘Z; Redo ⇧⌘Z; Cut ⌘X; Copy ⌘C; Paste ⌘V; Select All ⌘A; Find… ⌘F (when the app gives it) |
+//! | View | Enter Full Screen ⌃⌘F |
+//! | *the app's own menus* | |
+//! | Window | Minimize ⌘M; Zoom; Cycle Through Windows ⌘\`; Bring All to Front |
+//! | Help | *name* Help ⌘? (when the app gives it) |
+//!
+//! ⇧⌘\` cycles back. Cut, Copy, Paste, Select All, Undo and Redo are GPUI's OS actions, so a system panel's text field
+//! takes them too, and Services is the system's. `AppKit` adds its own items to the end of Edit (filling in, dictation
+//! and Emoji & Symbols), so saseon adds no Emoji & Symbols item of its own, only its key, ⌃⌘Space. The system lists the
+//! windows in Window and puts its search in Help. An item whose action nothing takes is greyed out: the Edit items until
+//! a view that edits has the focus.
+//!
+//! Windows and Linux have no menu bar. There Alt-F4 closes a window, F11 makes it fill the screen, F1 is help, and
+//! Control-N and Control-F are New Window and Find when the app gives them; Linux adds Control-W to close and Control-Q
+//! to quit. iOS and the browser get only the keys of [`crate::keys`], which every system gets: focus, dialogs, choices,
+//! editing and text.
 //!
 //! The Dock's Quit and the system's, when it logs out or shuts down, stay GPUI's and `AppKit`'s: they end the app as
-//! [`App::quit`] does, through `App::on_app_quit`. Windows and Linux close a window with its close button and Alt-F4,
-//! iOS and the browser have no quit, and none of them gets a key or a menu here.
+//! [`App::quit`] does, through `App::on_app_quit`.
 
-use gpui::{App, SharedString};
+use std::rc::Rc;
+
+use gpui::{
+    Action, AnyWindowHandle, App, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction,
+    PlatformTarget, SharedString, SystemMenuType, Window,
+};
+
+use crate::keys;
 
 gpui::actions!(
     saseon,
     [
-        /// Quits the app, every window included: what Command-Q and the Quit item of the application menu do once
-        /// [`install_quit`] has set them up.
-        Quit
+        /// Quits the app, every window included: Quit *name* ⌘Q, and Control-Q on Linux. What it does is the app's
+        /// ([`Commands::on_quit`]).
+        Quit,
+        /// Shows the system's About panel for the app: About *name*, on macOS.
+        About,
+        /// Hides the app: Hide *name* ⌘H.
+        Hide,
+        /// Hides every other app: Hide Others ⌥⌘H.
+        HideOthers,
+        /// Shows every app again: Show All.
+        ShowAll,
+        /// Closes the window the keys went to: Close ⌘W, Alt-F4 on Windows and Linux, and Control-W on Linux. What it
+        /// does is the app's ([`Commands::on_close`]).
+        CloseWindow,
+        /// Minimizes the window: Minimize ⌘M.
+        Minimize,
+        /// Zooms the window to fill the room it has, or back: Zoom.
+        Zoom,
+        /// Makes the window fill the screen, or back: Enter Full Screen ⌃⌘F, F11 on Windows and Linux.
+        ToggleFullScreen,
+        /// Brings the app's next window forward: Cycle Through Windows ⌘\`.
+        NextWindow,
+        /// Brings the app's previous window forward: ⇧⌘\`.
+        PreviousWindow,
+        /// Brings every window of the app in front of the other apps': Bring All to Front.
+        BringAllToFront,
+        /// Opens the system's emoji and symbols: ⌃⌘Space, the key of the Emoji & Symbols item `AppKit` adds to Edit.
+        ShowCharacterPalette,
     ]
 );
 
-/// On macOS, sets up [`Quit`]: Command-Q, and the item "Quit `name`" in the application menu, which shows Command-Q.
-/// Both call `quit`, and the app chooses there what happens before it quits: `|cx| cx.quit()` quits at once, every
-/// window included, as the Dock's Quit does; an app that asks first or saves something does that, then calls
-/// [`App::quit`], or does not call it to stay open.
-///
-/// An app calls it once, at start. It sets the menu bar, which `App::set_menus` replaces. On other platforms it does
-/// nothing.
-pub fn install_quit(
-    cx: &mut App,
-    name: impl Into<SharedString>,
-    quit: impl Fn(&mut App) + 'static,
-) {
-    #[cfg(target_os = "macos")]
-    bind_quit(cx, name.into(), quit);
-    #[cfg(not(target_os = "macos"))]
-    let _ = (cx, name, quit);
+/// A standard menu an app's own items go into ([`Commands::items`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StandardMenu {
+    /// The application menu, named after the app: after Settings.
+    App,
+    /// File: after New Window, before Close.
+    File,
+    /// Edit: after Find.
+    Edit,
+    /// View: before Enter Full Screen.
+    View,
+    /// Window: after Cycle Through Windows, before Bring All to Front.
+    Window,
+    /// Help: after *name* Help.
+    Help,
 }
 
-/// What [`install_quit`] does on macOS; on every system for the tests.
-#[cfg(any(target_os = "macos", test))]
-fn bind_quit(cx: &mut App, name: SharedString, quit: impl Fn(&mut App) + 'static) {
-    use gpui::{KeyBinding, Menu, MenuItem};
+/// The words of the standard menus and their items, in the app's language. [`Words::english`] and [`Words::korean`]
+/// have them all; an app writes others over either.
+#[derive(Clone, Debug)]
+pub struct Words {
+    /// The title of the application menu: the app's name.
+    pub name: SharedString,
+    /// About *name*.
+    pub about: SharedString,
+    /// Settings…
+    pub settings: SharedString,
+    /// Services, the system's submenu.
+    pub services: SharedString,
+    /// Hide *name*.
+    pub hide: SharedString,
+    /// Hide Others.
+    pub hide_others: SharedString,
+    /// Show All.
+    pub show_all: SharedString,
+    /// Quit *name*.
+    pub quit: SharedString,
+    /// The File menu.
+    pub file: SharedString,
+    /// New Window.
+    pub new_window: SharedString,
+    /// Close.
+    pub close: SharedString,
+    /// The Edit menu.
+    pub edit: SharedString,
+    /// Undo.
+    pub undo: SharedString,
+    /// Redo.
+    pub redo: SharedString,
+    /// Cut.
+    pub cut: SharedString,
+    /// Copy.
+    pub copy: SharedString,
+    /// Paste.
+    pub paste: SharedString,
+    /// Select All.
+    pub select_all: SharedString,
+    /// Find…
+    pub find: SharedString,
+    /// The View menu.
+    pub view: SharedString,
+    /// Enter Full Screen.
+    pub full_screen: SharedString,
+    /// The Window menu.
+    pub window: SharedString,
+    /// Minimize.
+    pub minimize: SharedString,
+    /// Zoom.
+    pub zoom: SharedString,
+    /// Cycle Through Windows.
+    pub cycle: SharedString,
+    /// Bring All to Front.
+    pub bring_all_to_front: SharedString,
+    /// The Help menu.
+    pub help: SharedString,
+    /// *name* Help.
+    pub app_help: SharedString,
+}
 
-    cx.on_action(move |_: &Quit, cx| quit(cx));
-    // Before the menu: the item shows the keys the keymap has for its action when the menu is set.
-    cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
-    let item = MenuItem::action(format!("Quit {name}"), Quit);
-    cx.set_menus([Menu::new(name).items([item])]);
+impl Words {
+    /// The words of macOS in English, for the app called `name`.
+    pub fn english(name: impl Into<SharedString>) -> Self {
+        let name = name.into();
+        Self {
+            about: format!("About {name}").into(),
+            settings: "Settings…".into(),
+            services: "Services".into(),
+            hide: format!("Hide {name}").into(),
+            hide_others: "Hide Others".into(),
+            show_all: "Show All".into(),
+            quit: format!("Quit {name}").into(),
+            file: "File".into(),
+            new_window: "New Window".into(),
+            close: "Close".into(),
+            edit: "Edit".into(),
+            undo: "Undo".into(),
+            redo: "Redo".into(),
+            cut: "Cut".into(),
+            copy: "Copy".into(),
+            paste: "Paste".into(),
+            select_all: "Select All".into(),
+            find: "Find…".into(),
+            view: "View".into(),
+            full_screen: "Enter Full Screen".into(),
+            window: "Window".into(),
+            minimize: "Minimize".into(),
+            zoom: "Zoom".into(),
+            cycle: "Cycle Through Windows".into(),
+            bring_all_to_front: "Bring All to Front".into(),
+            help: "Help".into(),
+            app_help: format!("{name} Help").into(),
+            name,
+        }
+    }
+
+    /// The words of macOS in Korean, for the app called `name`.
+    pub fn korean(name: impl Into<SharedString>) -> Self {
+        let name = name.into();
+        Self {
+            about: format!("{name}에 관하여").into(),
+            settings: "설정…".into(),
+            services: "서비스".into(),
+            hide: format!("{name} 가리기").into(),
+            hide_others: "기타 가리기".into(),
+            show_all: "모두 보기".into(),
+            quit: format!("{name} 종료").into(),
+            file: "파일".into(),
+            new_window: "새로운 윈도우".into(),
+            close: "닫기".into(),
+            edit: "편집".into(),
+            undo: "실행 취소".into(),
+            redo: "실행 복귀".into(),
+            cut: "오려두기".into(),
+            copy: "복사하기".into(),
+            paste: "붙여넣기".into(),
+            select_all: "전체 선택".into(),
+            find: "찾기…".into(),
+            view: "보기".into(),
+            full_screen: "전체 화면 시작".into(),
+            window: "윈도우".into(),
+            minimize: "최소화".into(),
+            zoom: "확대/축소".into(),
+            cycle: "윈도우 순환".into(),
+            bring_all_to_front: "모두 앞으로 가져오기".into(),
+            help: "도움말".into(),
+            app_help: format!("{name} 도움말").into(),
+            name,
+        }
+    }
+}
+
+/// What Quit does.
+type OnQuit = Rc<dyn Fn(&mut App)>;
+/// What Close does to a window.
+type OnClose = Rc<dyn Fn(&mut Window, &mut App)>;
+
+/// What [`install`] sets up: the words, what Quit and Close do, the items only an app that uses them has, and the app's
+/// own menus, items and keys.
+pub struct Commands {
+    words: Words,
+    quit: OnQuit,
+    close: OnClose,
+    settings: Option<Box<dyn Action>>,
+    new_window: Option<Box<dyn Action>>,
+    find: Option<Box<dyn Action>>,
+    help: Option<Box<dyn Action>>,
+    keys: Vec<KeyBinding>,
+    menus: Vec<Menu>,
+    items: Vec<(StandardMenu, MenuItem)>,
+}
+
+impl Commands {
+    /// The commands of the app called `name`, in English. Quit quits at once and Close closes the window, until the app
+    /// says otherwise.
+    pub fn new(name: impl Into<SharedString>) -> Self {
+        Self {
+            words: Words::english(name),
+            quit: Rc::new(|cx: &mut App| cx.quit()),
+            close: Rc::new(|window, _| window.remove_window()),
+            settings: None,
+            new_window: None,
+            find: None,
+            help: None,
+            keys: Vec::new(),
+            menus: Vec::new(),
+            items: Vec::new(),
+        }
+    }
+
+    /// The words of the menus, in the app's language.
+    #[must_use]
+    pub fn words(mut self, words: Words) -> Self {
+        self.words = words;
+        self
+    }
+
+    /// What Quit does. An app that asks first, or saves something, does that, then calls [`App::quit`], or does not
+    /// call it and stays open. `App::quit` ends the app as the Dock's Quit does, through `App::on_app_quit`.
+    #[must_use]
+    pub fn on_quit(mut self, quit: impl Fn(&mut App) + 'static) -> Self {
+        self.quit = Rc::new(quit);
+        self
+    }
+
+    /// What Close does to the window the keys went to: what the window's own Close key does (`WindowBar::new`), since
+    /// closing a window is the app's to decide (hide it, ask, quit).
+    #[must_use]
+    pub fn on_close(mut self, close: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.close = Rc::new(close);
+        self
+    }
+
+    /// Settings… ⌘, in the application menu, which dispatches `action`. Without it there is no such item.
+    #[must_use]
+    pub fn settings(mut self, action: impl Action) -> Self {
+        self.settings = Some(Box::new(action));
+        self
+    }
+
+    /// New Window ⌘N in File, Control-N elsewhere, which dispatches `action`. Without it there is no such item.
+    #[must_use]
+    pub fn new_window(mut self, action: impl Action) -> Self {
+        self.new_window = Some(Box::new(action));
+        self
+    }
+
+    /// Find… ⌘F in Edit, Control-F elsewhere, which dispatches `action`. Without it there is no such item.
+    #[must_use]
+    pub fn find(mut self, action: impl Action) -> Self {
+        self.find = Some(Box::new(action));
+        self
+    }
+
+    /// *name* Help ⌘? in Help, F1 elsewhere, which dispatches `action`. Without it, and without items of the app's in
+    /// Help, there is no Help menu.
+    #[must_use]
+    pub fn help(mut self, action: impl Action) -> Self {
+        self.help = Some(Box::new(action));
+        self
+    }
+
+    /// The app's own keys, bound after saseon's: a key the app binds again is the app's, and a menu item shows the
+    /// first key bound to its action, so a standard item keeps its standard key.
+    #[must_use]
+    pub fn keys(mut self, keys: impl IntoIterator<Item = KeyBinding>) -> Self {
+        self.keys.extend(keys);
+        self
+    }
+
+    /// One of the app's own menus, after View and before Window. Each one comes after the one added before it.
+    #[must_use]
+    pub fn menu(mut self, menu: Menu) -> Self {
+        self.menus.push(menu);
+        self
+    }
+
+    /// The app's own items in one of the standard menus, where [`StandardMenu`] says.
+    #[must_use]
+    pub fn items(mut self, menu: StandardMenu, items: impl IntoIterator<Item = MenuItem>) -> Self {
+        self.items
+            .extend(items.into_iter().map(|item| (menu, item)));
+        self
+    }
+}
+
+/// Sets up the keys and menus of every app built on saseon, as [`Commands`] says. An app calls it once, at start,
+/// before it opens a window.
+///
+/// Every system gets the keys of [`crate::keys`], and Tab and Shift-Tab move the focus in the window the keys went to.
+/// A desktop gets the window commands and their keys, and macOS the menu bar, which this sets: a later
+/// `App::set_menus` replaces it.
+pub fn install(cx: &mut App, commands: Commands) {
+    install_with(cx, commands, &(Rc::new(system) as Perform));
+}
+
+/// What a command does to the app or a window that GPUI's test platform cannot do: [`system`] does it, a test records
+/// it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Effect {
+    About,
+    Hide,
+    HideOthers,
+    ShowAll,
+    Minimize,
+    Zoom,
+    FullScreen,
+    CharacterPalette,
+    BringAllToFront,
+}
+
+type Perform = Rc<dyn Fn(Effect, &mut App)>;
+
+/// What [`install`] does, with `perform` for the effects.
+fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
+    let Commands {
+        words,
+        quit,
+        close,
+        settings,
+        new_window,
+        find,
+        help,
+        keys: app_keys,
+        menus,
+        items,
+    } = commands;
+    let info = cx.platform_info();
+    let os = info.os;
+    let given = Given {
+        settings,
+        new_window,
+        find,
+        help,
+    };
+
+    cx.on_action(|_: &keys::FocusNext, cx| {
+        later_in_active_window(cx, Window::focus_next);
+    });
+    cx.on_action(|_: &keys::FocusPrevious, cx| {
+        later_in_active_window(cx, Window::focus_prev);
+    });
+    cx.bind_keys(keys::bindings(os));
+
+    let desktop = info.target == PlatformTarget::Native
+        && matches!(
+            os,
+            OperatingSystem::Mac
+                | OperatingSystem::Windows
+                | OperatingSystem::Linux
+                | OperatingSystem::FreeBsd
+        );
+    if desktop {
+        cx.on_action(move |_: &Quit, cx| quit(cx));
+        cx.on_action(move |_: &CloseWindow, cx| {
+            let close = close.clone();
+            later_in_active_window(cx, move |window, cx| close(window, cx));
+        });
+        cx.on_action(|_: &NextWindow, cx| cycle(cx, true));
+        cx.on_action(|_: &PreviousWindow, cx| cycle(cx, false));
+        effect::<About>(cx, perform, Effect::About);
+        effect::<Hide>(cx, perform, Effect::Hide);
+        effect::<HideOthers>(cx, perform, Effect::HideOthers);
+        effect::<ShowAll>(cx, perform, Effect::ShowAll);
+        effect::<Minimize>(cx, perform, Effect::Minimize);
+        effect::<Zoom>(cx, perform, Effect::Zoom);
+        effect::<ToggleFullScreen>(cx, perform, Effect::FullScreen);
+        effect::<ShowCharacterPalette>(cx, perform, Effect::CharacterPalette);
+        effect::<BringAllToFront>(cx, perform, Effect::BringAllToFront);
+        let bindings = bindings(os, &given, cx);
+        cx.bind_keys(bindings);
+    }
+    // After saseon's: a key the app binds again is the app's.
+    cx.bind_keys(app_keys);
+    // After the keys: GPUI shows on each item the keys bound to its action when the menus are set.
+    if desktop && os == OperatingSystem::Mac {
+        let (window_menu, help_menu) = (words.window.clone(), words.help.clone());
+        cx.set_menus(menu_bar(words, given, menus, items));
+        macos::hand_over(&window_menu, &help_menu);
+    }
+}
+
+/// Runs `effect` with `perform` when `A` is dispatched, once the window the keys went to is free again.
+fn effect<A: Action>(cx: &mut App, perform: &Perform, effect: Effect) {
+    let perform = perform.clone();
+    cx.on_action(move |_: &A, cx| {
+        let perform = perform.clone();
+        cx.defer(move |cx| perform(effect, cx));
+    });
+}
+
+/// Runs `then` in the window the keys went to, a moment later: an action runs while its window is in use.
+fn later_in_active_window(cx: &mut App, then: impl FnOnce(&mut Window, &mut App) + 'static) {
+    let Some(window) = cx.active_window() else {
+        return;
+    };
+    cx.defer(move |cx| {
+        // The window may have closed in the meantime.
+        let _ = window.update(cx, |_, window, cx| then(window, cx));
+    });
+}
+
+/// Runs `then` in the active window, now.
+fn in_active_window(cx: &mut App, then: impl FnOnce(&mut Window, &mut App)) {
+    if let Some(window) = cx.active_window() {
+        let _ = window.update(cx, |_, window, cx| then(window, cx));
+    }
+}
+
+/// Brings forward the window after the active one, or before it, among the app's windows on screen, in the order they
+/// were opened, round to the first or the last.
+fn cycle(cx: &mut App, forward: bool) {
+    let Some(active) = cx.active_window() else {
+        return;
+    };
+    // The system's front-to-back order of the windows on screen, where it has one, leaves out the hidden and the
+    // minimized.
+    let shown = cx.window_stack();
+    let windows: Vec<AnyWindowHandle> = cx
+        .windows()
+        .into_iter()
+        .filter(|window| shown.as_ref().is_none_or(|shown| shown.contains(window)))
+        .collect();
+    let Some(at) = windows.iter().position(|window| *window == active) else {
+        return;
+    };
+    let count = windows.len();
+    let next = windows[if forward {
+        (at + 1) % count
+    } else {
+        (at + count - 1) % count
+    }];
+    if next != active {
+        cx.defer(move |cx| {
+            let _ = next.update(cx, |_, window, _| window.activate_window());
+        });
+    }
+}
+
+/// What the system does for each [`Effect`]: GPUI's calls where GPUI has them, `AppKit`'s where it has none.
+fn system(effect: Effect, cx: &mut App) {
+    match effect {
+        Effect::About => macos::about(),
+        Effect::BringAllToFront => macos::bring_all_to_front(),
+        Effect::Hide => cx.hide(),
+        Effect::HideOthers => cx.hide_other_apps(),
+        Effect::ShowAll => cx.unhide_other_apps(),
+        Effect::Minimize => in_active_window(cx, |window, _| window.minimize_window()),
+        Effect::Zoom => in_active_window(cx, |window, _| window.zoom_window()),
+        Effect::FullScreen => in_active_window(cx, |window, _| window.toggle_fullscreen()),
+        Effect::CharacterPalette => {
+            in_active_window(cx, |window, _| window.show_character_palette());
+        }
+    }
+}
+
+/// What GPUI has no call for: two commands, bound only on macOS, and the menus the system fills.
+#[cfg(target_os = "macos")]
+mod macos {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSApplication;
+
+    /// Hands the menus titled `window` and `help` to the system, which lists the app's windows in the one and puts its
+    /// search in the other. GPUI hands over a menu only when it is titled "Window" in English, and never a Help menu.
+    pub(super) fn hand_over(window: &str, help: &str) {
+        let Some(main_thread) = MainThreadMarker::new() else {
+            return;
+        };
+        let app = NSApplication::sharedApplication(main_thread);
+        let Some(bar) = app.mainMenu() else {
+            return;
+        };
+        for item in &bar.itemArray() {
+            let Some(menu) = item.submenu() else {
+                continue;
+            };
+            let title = menu.title().to_string();
+            if title == window {
+                app.setWindowsMenu(Some(&menu));
+            } else if title == help {
+                app.setHelpMenu(Some(&menu));
+            }
+        }
+    }
+
+    /// The system's About panel, with the name, the icon and the version of the app's bundle.
+    pub(super) fn about() {
+        if let Some(main_thread) = MainThreadMarker::new() {
+            NSApplication::sharedApplication(main_thread).orderFrontStandardAboutPanel(None);
+        }
+    }
+
+    /// Every window of the app in front of the other apps', in the order they stand in.
+    pub(super) fn bring_all_to_front() {
+        if let Some(main_thread) = MainThreadMarker::new() {
+            NSApplication::sharedApplication(main_thread).arrangeInFront(None);
+        }
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+mod macos {
+    pub(super) fn hand_over(_window: &str, _help: &str) {}
+    pub(super) fn about() {}
+    pub(super) fn bring_all_to_front() {}
+}
+
+/// The actions the app gives for the items only an app that uses them has.
+struct Given {
+    settings: Option<Box<dyn Action>>,
+    new_window: Option<Box<dyn Action>>,
+    find: Option<Box<dyn Action>>,
+    help: Option<Box<dyn Action>>,
+}
+
+/// The keys of the commands on a desktop running `os`, and of the actions the app gave.
+fn bindings(os: OperatingSystem, given: &Given, cx: &App) -> Vec<KeyBinding> {
+    let mac = os == OperatingSystem::Mac;
+    let mut keys = if mac {
+        vec![
+            KeyBinding::new("cmd-q", Quit, None),
+            KeyBinding::new("cmd-h", Hide, None),
+            KeyBinding::new("alt-cmd-h", HideOthers, None),
+            KeyBinding::new("cmd-w", CloseWindow, None),
+            KeyBinding::new("cmd-m", Minimize, None),
+            KeyBinding::new("ctrl-cmd-f", ToggleFullScreen, None),
+            KeyBinding::new("cmd-`", NextWindow, None),
+            KeyBinding::new("shift-cmd-`", PreviousWindow, None),
+            KeyBinding::new("ctrl-cmd-space", ShowCharacterPalette, None),
+        ]
+    } else {
+        vec![
+            KeyBinding::new("alt-f4", CloseWindow, None),
+            KeyBinding::new("f11", ToggleFullScreen, None),
+        ]
+    };
+    if matches!(os, OperatingSystem::Linux | OperatingSystem::FreeBsd) {
+        keys.extend([
+            KeyBinding::new("ctrl-w", CloseWindow, None),
+            KeyBinding::new("ctrl-q", Quit, None),
+        ]);
+    }
+    let given_keys = [
+        (given.settings.as_deref(), mac.then_some("cmd-,")),
+        (
+            given.new_window.as_deref(),
+            Some(if mac { "cmd-n" } else { "ctrl-n" }),
+        ),
+        (
+            given.find.as_deref(),
+            Some(if mac { "cmd-f" } else { "ctrl-f" }),
+        ),
+        (
+            given.help.as_deref(),
+            Some(if mac { "cmd-?" } else { "f1" }),
+        ),
+    ];
+    for (action, key) in given_keys {
+        if let (Some(action), Some(key)) = (action, key) {
+            keys.push(
+                KeyBinding::load(key, action.boxed_clone(), None, false, None, cx)
+                    .expect("the keys are written here and parse"),
+            );
+        }
+    }
+    keys
+}
+
+/// An item that dispatches `action`.
+fn item(name: SharedString, action: Box<dyn Action>) -> MenuItem {
+    MenuItem::Action {
+        name,
+        action,
+        os_action: None,
+        checked: false,
+        disabled: false,
+    }
+}
+
+/// The menu bar of macOS: the standard menus with the app's items in them, and the app's own menus before Window.
+fn menu_bar(
+    words: Words,
+    given: Given,
+    menus: Vec<Menu>,
+    items: Vec<(StandardMenu, MenuItem)>,
+) -> Vec<Menu> {
+    let mut extra: [Vec<MenuItem>; 6] = Default::default();
+    for (menu, item) in items {
+        extra[menu as usize].push(item);
+    }
+    let [
+        app_items,
+        file_items,
+        edit_items,
+        view_items,
+        window_items,
+        help_items,
+    ] = extra;
+    let separator = MenuItem::separator;
+
+    let mut app = vec![MenuItem::action(words.about, About)];
+    if given.settings.is_some() || !app_items.is_empty() {
+        app.push(separator());
+        app.extend(given.settings.map(|action| item(words.settings, action)));
+        app.extend(app_items);
+    }
+    app.extend([
+        separator(),
+        MenuItem::os_submenu(words.services, SystemMenuType::Services),
+        separator(),
+        MenuItem::action(words.hide, Hide),
+        MenuItem::action(words.hide_others, HideOthers),
+        MenuItem::action(words.show_all, ShowAll),
+        separator(),
+        MenuItem::action(words.quit, Quit),
+    ]);
+
+    let mut file: Vec<MenuItem> = given
+        .new_window
+        .map(|action| item(words.new_window, action))
+        .into_iter()
+        .chain(file_items)
+        .collect();
+    if !file.is_empty() {
+        file.push(separator());
+    }
+    file.push(MenuItem::action(words.close, CloseWindow));
+
+    let mut edit = vec![
+        MenuItem::os_action(words.undo, keys::Undo, OsAction::Undo),
+        MenuItem::os_action(words.redo, keys::Redo, OsAction::Redo),
+        separator(),
+        MenuItem::os_action(words.cut, keys::Cut, OsAction::Cut),
+        MenuItem::os_action(words.copy, keys::Copy, OsAction::Copy),
+        MenuItem::os_action(words.paste, keys::Paste, OsAction::Paste),
+        MenuItem::os_action(words.select_all, keys::SelectAll, OsAction::SelectAll),
+    ];
+    if let Some(action) = given.find {
+        edit.extend([separator(), item(words.find, action)]);
+    }
+    if !edit_items.is_empty() {
+        edit.push(separator());
+        edit.extend(edit_items);
+    }
+
+    let mut view = view_items;
+    if !view.is_empty() {
+        view.push(separator());
+    }
+    view.push(MenuItem::action(words.full_screen, ToggleFullScreen));
+
+    let mut window = vec![
+        MenuItem::action(words.minimize, Minimize),
+        MenuItem::action(words.zoom, Zoom),
+        MenuItem::action(words.cycle, NextWindow),
+    ];
+    if !window_items.is_empty() {
+        window.push(separator());
+        window.extend(window_items);
+    }
+    window.extend([
+        separator(),
+        MenuItem::action(words.bring_all_to_front, BringAllToFront),
+    ]);
+
+    let help: Vec<MenuItem> = given
+        .help
+        .map(|action| item(words.app_help, action))
+        .into_iter()
+        .chain(help_items)
+        .collect();
+
+    let mut bar = vec![
+        Menu::new(words.name.clone()).items(app),
+        Menu::new(words.file).items(file),
+        Menu::new(words.edit).items(edit),
+        Menu::new(words.view).items(view),
+    ];
+    bar.extend(menus);
+    bar.push(Menu::new(words.window).items(window));
+    if !help.is_empty() {
+        bar.push(Menu::new(words.help).items(help));
+    }
+    bar
 }
 
 #[cfg(test)]
-mod tests {
-    use std::cell::Cell;
-    use std::fmt::Write as _;
-    use std::rc::Rc;
-
-    use gpui::{Action, OperatingSystem, OwnedMenuItem, TestAppContext};
-
-    use super::*;
-
-    /// Sets up Quit as macOS gets it, for an app named Example, and counts the times it is asked to quit.
-    fn set_up(cx: &mut TestAppContext) -> Rc<Cell<usize>> {
-        let asked = Rc::new(Cell::new(0));
-        let count = asked.clone();
-        cx.update(|cx| {
-            bind_quit(cx, "Example".into(), move |_| count.set(count.get() + 1));
-        });
-        asked
-    }
-
-    /// The menu bar as macOS shows it: each menu's title, and under it each item with the keys it shows.
-    fn menu_bar(cx: &mut TestAppContext) -> String {
-        cx.update(|cx| {
-            let keymap = cx.key_bindings();
-            let keymap = keymap.borrow();
-            let mut text = String::new();
-            for menu in cx.get_menus().unwrap_or_default() {
-                writeln!(text, "{}", menu.name).expect("a String takes any text");
-                for item in &menu.items {
-                    let line = match item {
-                        OwnedMenuItem::Action { name, action, .. } => {
-                            let keys = keymap
-                                .bindings_for_action(action.as_ref())
-                                .next()
-                                .map_or_default(|binding| {
-                                    binding
-                                        .keystrokes()
-                                        .iter()
-                                        .map(|keys| keys.display(OperatingSystem::Mac).to_string())
-                                        .collect::<Vec<_>>()
-                                        .join(" ")
-                                });
-                            format!("{name:<16}{keys}")
-                        }
-                        OwnedMenuItem::Separator => "---".to_owned(),
-                        OwnedMenuItem::Submenu(menu) => format!("{} >", menu.name),
-                        OwnedMenuItem::SystemMenu(menu) => format!("{} (system)", menu.name),
-                    };
-                    writeln!(text, "  {}", line.trim_end()).expect("a String takes any text");
-                }
-            }
-            text
-        })
-    }
-
-    /// The action of the menu item named `name`, as GPUI dispatches it when the item is chosen.
-    fn item_action(cx: &mut TestAppContext, name: &str) -> Box<dyn Action> {
-        cx.update(|cx| {
-            cx.get_menus()
-                .unwrap_or_default()
-                .iter()
-                .flat_map(|menu| &menu.items)
-                .find_map(|item| match item {
-                    OwnedMenuItem::Action {
-                        name: named,
-                        action,
-                        ..
-                    } if named == name => Some(action.boxed_clone()),
-                    _ => None,
-                })
-                .expect("the menu bar has the item")
-        })
-    }
-
-    #[gpui::test]
-    fn command_q_reaches_quit(cx: &mut TestAppContext) {
-        let asked = set_up(cx);
-        let window = cx.add_empty_window();
-        window.simulate_keystrokes("cmd-q");
-        assert_eq!(asked.get(), 1);
-        // Q alone or with another modifier is not Quit.
-        window.simulate_keystrokes("q shift-q ctrl-q alt-q cmd-shift-q cmd-alt-q");
-        assert_eq!(asked.get(), 1);
-        window.simulate_keystrokes("cmd-q");
-        assert_eq!(asked.get(), 2);
-    }
-
-    #[gpui::test]
-    fn the_application_menu_has_quit_with_command_q(cx: &mut TestAppContext) {
-        set_up(cx);
-        insta::assert_snapshot!("menu_bar", menu_bar(cx));
-    }
-
-    #[gpui::test]
-    fn the_quit_item_reaches_quit_with_a_window_open_or_none(cx: &mut TestAppContext) {
-        let asked = set_up(cx);
-        let action = item_action(cx, "Quit Example");
-        assert!(action.partial_eq(&Quit));
-        // With no window, GPUI gives the action to the app.
-        cx.update(|cx| cx.dispatch_action(action.as_ref()));
-        assert_eq!(asked.get(), 1);
-        // With one, to the window, which hands it on to the app. AppKit greys out an item whose action nothing takes.
-        let window = cx.add_empty_window();
-        window.update(|window, cx| {
-            assert!(window.is_action_available(&Quit, cx));
-            window.dispatch_action(action.boxed_clone(), cx);
-        });
-        assert_eq!(asked.get(), 2);
-    }
-
-    /// macOS gets Quit. Windows and Linux keep their close button and Alt-F4, iOS and the browser have no quit: none of
-    /// them gets a key or a menu.
-    #[gpui::test]
-    fn only_macos_gets_the_key_and_the_menu(cx: &mut TestAppContext) {
-        cx.update(|cx| install_quit(cx, "Example", |_| {}));
-        let mac = cfg!(target_os = "macos");
-        let menus = cx.update(|cx| cx.get_menus().unwrap_or_default().len());
-        assert_eq!(menus > 0, mac);
-        let keys = cx.update(|cx| {
-            cx.key_bindings()
-                .borrow()
-                .bindings_for_action(&Quit)
-                .count()
-        });
-        assert_eq!(keys > 0, mac);
-    }
-}
+mod tests;
