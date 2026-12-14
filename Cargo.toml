@@ -88,30 +88,31 @@ gpui_platform_apple.workspace = true
 [lints]
 workspace = true
 
-# GPUI 0.3.0 with the window exit fix of zed-industries/gpui#427 until a release has it: v0.3.0 and that one commit
-# (XIYO/gpui, branch `backport/v0.3.0-window-pointer-exit`). Every GPUI crate comes from it, so they share one source.
-# Cargo reads this table only in the workspace that is built, so an app that uses saseon copies it into its own
-# workspace root's Cargo.toml; drop it, here and there, with the GPUI bump that brings the fix.
+# GPUI 0.3.0 with two fixes until a release has them: the window exit fix of zed-industries/gpui#427, and iOS's return
+# key as an Enter key press (XIYO/gpui#3). It is v0.3.0 and those commits (XIYO/gpui, branch
+# `backport/v0.3.0-window-pointer-exit`). Every GPUI crate comes from it, so they share one source. Cargo reads this
+# table only in the workspace that is built, so an app that uses saseon copies it into its own workspace root's
+# Cargo.toml; drop it, here and there, with the GPUI bump that brings both fixes.
 [patch.crates-io]
-gpui = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui-macros = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_bench_metrics = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_derive_refineable = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_http_client = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_apple = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_ios = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_linux = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_macos = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_web = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_platform_windows = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_refineable = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_renderer_d3d11 = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_renderer_wgpu = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_scheduler = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
-gpui_util = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
+gpui = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui-macros = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_bench_metrics = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_derive_refineable = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_http_client = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_apple = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_ios = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_linux = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_macos = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_web = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_platform_windows = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_refineable = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_renderer_d3d11 = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_renderer_wgpu = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_scheduler = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
+gpui_util = { git = "https://github.com/XIYO/gpui", rev = "aad5fd7b4c806488f2ce999d95bf7017582034b0" }
 
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.

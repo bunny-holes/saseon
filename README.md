@@ -159,10 +159,12 @@ macros (`#[gpui::test]`, `#[derive(IntoElement)]`, `actions!`) write `::gpui::â€
 a name with `::` in front only among the crates the app depends on itself, so `saseon::gpui` would not do.
 
 The `[patch.crates-io]` table still has to be copied. Until a GPUI release has the window exit fix of
-[zed-industries/gpui#427](https://github.com/zed-industries/gpui/pull/427), saseon takes every GPUI crate from 0.3.0 with
-that fix. Cargo reads patches only from the root `Cargo.toml` of the workspace it builds, never from a dependency's, so
-saseon's table does nothing for an app: the app copies it into its own workspace root. Without it, the title strip keeps
-its hover after the pointer leaves the window. The GPUI bump that brings the fix drops the table, here and in each app.
+[zed-industries/gpui#427](https://github.com/zed-industries/gpui/pull/427) and iOS's return key as an Enter key press
+([XIYO/gpui#3](https://github.com/XIYO/gpui/pull/3)), saseon takes every GPUI crate from 0.3.0 with those two fixes.
+Cargo reads patches only from the root `Cargo.toml` of the workspace it builds, never from a dependency's, so saseon's
+table does nothing for an app: the app copies it into its own workspace root. Without it, the title strip keeps its
+hover after the pointer leaves the window, and on iOS Return in an input sends no `PressEnter`. The GPUI bump that
+brings both fixes drops the table, here and in each app.
 
 Under its parts saseon has the behaviour layer of [GPUI Kit](https://github.com/longbridge/gpui-kit), `gpui-base`
 (Apache-2.0), pinned exactly in the same table and drawn in saseon's design. An app never sees it. Kit pins the same

@@ -53,8 +53,9 @@ use crate::{Sizable, Size};
 /// [`Copy`](struct@Copy), [`Paste`] and [`SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
 /// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too, which runs first: the event comes once the
 /// key has been dispatched. Escape empties a state made with
-/// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. The return key of a software keyboard on iOS
-/// comes as a line break, which the state drops: it sends nothing.
+/// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. On iOS GPUI gives the return key, the
+/// software keyboard's and a hardware keyboard's, as an Enter key press, so it sends [`InputEvent::PressEnter`] there
+/// too and leaves the text and the selection as they are. It does not lower the keyboard.
 #[derive(IntoElement)]
 pub struct Input {
     state: Entity<InputState>,
@@ -264,9 +265,9 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        AppContext as _, ClipboardItem, Context, EntityInputHandler as _, Modifiers,
-        OperatingSystem, PlatformInfo, PlatformTarget, Render, TestAppContext, TextInputAction,
-        VisualTestContext, size,
+        AppContext as _, ClipboardItem, Context, EntityInputHandler as _, KeyDownEvent, KeyUpEvent,
+        Keystroke, Modifiers, OperatingSystem, PlatformInfo, PlatformTarget, Render,
+        TestAppContext, TextInputAction, VisualTestContext, size,
     };
 
     use super::*;
@@ -367,8 +368,16 @@ mod tests {
 
     /// A window with the probe in it, on a Mac with saseon's keys, the window active as the one the keys go to.
     fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+        opened_on(cx, OperatingSystem::Mac)
+    }
+
+    /// A window with the probe in it, on `os` with saseon's keys, the window active as the one the keys go to.
+    fn opened_on(
+        cx: &mut TestAppContext,
+        os: OperatingSystem,
+    ) -> (Entity<Probe>, VisualTestContext) {
         cx.set_platform_info(PlatformInfo {
-            os: OperatingSystem::Mac,
+            os,
             target: PlatformTarget::Native,
         });
         cx.update(ready);
@@ -748,6 +757,80 @@ mod tests {
         assert_eq!(heard(&mut window), ["Confirm", "PressEnter"]);
         window.simulate_keystrokes("escape");
         assert_eq!(heard(&mut window), ["Confirm", "PressEnter", "Cancel"]);
+    }
+
+    /// The return key as GPUI's iOS platform gives it (XIYO/gpui#3). The system reports it, the software keyboard's and
+    /// a hardware keyboard's, as a line break to insert, and GPUI inserts none: it commits what an input method is
+    /// composing, through the input handler, then presses Enter from the window, with no character and no modifier.
+    /// This copies the platform's order and does not run the platform, so it passes with any GPUI rev: the tests of
+    /// `gpui_platform_ios`'s `return_key` module (XIYO/gpui#2, #3) pin the platform's side.
+    fn return_as_ios_gives_it(window: &mut VisualTestContext, state: &Entity<InputState>) {
+        state.update_in(window, |state, window, cx| {
+            if state.marked_text_range(window, cx).is_some() {
+                state.unmark_text(window, cx);
+            }
+        });
+        let keystroke = Keystroke {
+            modifiers: Modifiers::default(),
+            key: "enter".into(),
+            key_char: None,
+        };
+        window.simulate_event(KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: false,
+            prefer_character_input: false,
+        });
+        window.simulate_event(KeyUpEvent { keystroke });
+    }
+
+    #[gpui::test]
+    fn the_return_key_on_ios_says_press_enter(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened_on(cx, OperatingSystem::Ios);
+        let search = probe.read_with(&window, |p, _| p.search.clone());
+        let enters = |window: &mut VisualTestContext| {
+            probe.read_with(window, |p, _| {
+                p.sent()
+                    .into_iter()
+                    .filter(|sent| matches!(sent, Sent::Enter(_)))
+                    .collect::<Vec<_>>()
+            })
+        };
+        window.simulate_keystrokes("tab");
+        window.simulate_input("abc");
+        // With "b" chosen, Return says so once, and the text and the choice stay. GPUI used to insert its line break
+        // over "b", which one line drops: the input was left with "ac" and said nothing.
+        window.simulate_keystrokes("left shift-left");
+        assert_eq!(selected(&mut window, &search), 1..2);
+        return_as_ios_gives_it(&mut window, &search);
+        assert_eq!(enters(&mut window), [Sent::Enter("abc".into())]);
+        assert_eq!(value(&mut window, &search), "abc");
+        assert_eq!(selected(&mut window, &search), 1..2);
+        // While a syllable is composed, Return commits it first, so the app hears the whole text, once.
+        window.simulate_keystrokes("end");
+        search.update_in(&mut window, |state, window, cx| {
+            state.replace_and_mark_text_in_range(None, "사", None, window, cx);
+        });
+        return_as_ios_gives_it(&mut window, &search);
+        assert_eq!(
+            composing(&mut window, &search),
+            ("abc사".into(), None, 4..4)
+        );
+        assert_eq!(
+            enters(&mut window),
+            [Sent::Enter("abc".into()), Sent::Enter("abc사".into())]
+        );
+        // In a dialog it is the dialog's Confirm too, then the input's PressEnter, as Return is on the other systems.
+        let (asking, asking_window) = cx.add_window_view(Asking::new);
+        let mut window: VisualTestContext = asking_window.clone();
+        let answer = asking.read_with(&window, |a, _| a.answer.clone());
+        answer.update_in(&mut window, |state, window, cx| state.focus(window, cx));
+        window.simulate_input("yes");
+        return_as_ios_gives_it(&mut window, &answer);
+        assert_eq!(value(&mut window, &answer), "yes");
+        assert_eq!(
+            asking.read_with(&window, |a, _| a.heard.clone()),
+            ["Confirm", "PressEnter"]
+        );
     }
 
     /// What the search is in the middle of as a scene draws it.

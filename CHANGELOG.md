@@ -279,8 +279,11 @@ says so here with how to move.
   | `keys::{Undo, Redo, Cut, Copy, Paste, SelectAll}` | `input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`, the behaviour layer's own, where Kit puts them: `input::Undo` and so on in a keymap too, where it was `saseon::Undo` |
 
   What else changes, each as GPUI Kit's input does it:
-  - **On iOS the software keyboard's return key no longer submits or lowers the keyboard: the behaviour layer takes
-    its line break as text, which one line drops. Until that changes, a form on iOS needs a button to submit.**
+  - On iOS the return key, the software keyboard's and a hardware keyboard's, sends `PressEnter` as on the other
+    systems: GPUI commits what an input method is composing, then presses Enter, and inserts no line break, so the
+    text and the selection stay. GPUI there takes a line break alone that dictation or a paste brings as Return too,
+    so it sends `PressEnter` instead of going into the text. **It no longer lowers the keyboard: an app that wants it
+    down calls `window.blur(cx)` on `PressEnter`.**
   - `Change` comes when an input method commits, not at each step of a syllable, so a list filtered as Korean is
     typed catches up as each syllable is committed.
   - The Edit menu's six items stay on while an input has the focus: it takes them all, and does nothing where there
@@ -478,9 +481,13 @@ says so here with how to move.
   patches only there. (#34)
 - The gallery takes GPUI only through saseon, as an app does, and the homepage's Dependencies step shows the two lines an
   app writes and says why the patch table is copied. (#34)
-- **Breaking** for apps: until a GPUI release has the window exit fix of zed-industries/gpui#427, saseon takes
-  GPUI 0.3.0 with that fix. Copy the `[patch.crates-io]` table from saseon's `Cargo.toml` into the app's own.
-  Without it, the title strip keeps its hover after the pointer leaves the window. (#27)
+- **Breaking** for apps: until a GPUI release has the window exit fix of zed-industries/gpui#427 and iOS's return key
+  as an Enter key press (XIYO/gpui#3), saseon takes GPUI 0.3.0 with those two fixes. Copy the `[patch.crates-io]`
+  table from saseon's `Cargo.toml` into the app's own, and again when its `rev` changes, as it did for the second fix.
+  Without it, the title strip keeps its hover after the pointer leaves the window, and on iOS Return in an input sends
+  no `PressEnter`. An app's own text input on iOS now gets Return as an `enter` key press, not as a line break
+  inserted: it binds `enter` to what Return does there, as it already does on macOS. GPUI there cannot tell Shift with
+  Return, so an input that breaks a line on `shift-enter` cannot break one from an iOS keyboard. (#27, #58)
 - `TitleBar` sets its own fill and `hover` again, as before #25. GPUI now repaints the hover on empty space and
   clears it on window exit, so the group surface and the synthetic pointer move after exit are gone. The fill runs
   under the bottom rule again. (#27)
