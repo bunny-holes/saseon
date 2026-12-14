@@ -135,6 +135,10 @@ that fix. Cargo reads patches only from the root `Cargo.toml` of the workspace i
 saseon's table does nothing for an app: the app copies it into its own workspace root. Without it, the title strip keeps
 its hover after the pointer leaves the window. The GPUI bump that brings the fix drops the table, here and in each app.
 
+Under its parts saseon has the behaviour layer of [GPUI Kit](https://github.com/longbridge/gpui-kit), `gpui-base`
+(Apache-2.0), pinned exactly in the same table and drawn in saseon's design. An app never sees it. Kit pins the same
+GPUI, so the copied table changes Kit's GPUI too, and a GPUI bump comes with the Kit release that takes it.
+
 ```rust
 use gpui::{AppContext as _, WindowOptions};
 use saseon::theme::{Scheme, Theme, follow_look};

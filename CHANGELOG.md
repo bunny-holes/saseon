@@ -157,6 +157,12 @@ says so here with how to move.
 
 ### Changed
 
+- saseon stands on [GPUI Kit](https://github.com/longbridge/gpui-kit)'s behaviour layer, `gpui-base` 1.0.0 (Apache-2.0),
+  pinned exactly beside GPUI and never handed to an app (#56). Kit pins the same GPUI, so the `[patch.crates-io]` table
+  an app copies changes Kit's GPUI too and needs no change; `Cargo.lock` still has one `gpui`. A GPUI bump now comes
+  with the Kit release that takes it. saseon builds 33 to 61 more crates, by platform (61 on macOS and iOS, 56 on
+  Windows, 47 on the web, 33 on Linux). GPUI is now built with its default features everywhere, as it already was on
+  Windows: they change nothing elsewhere, and its Windows manifest is still put in once.
 - An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
   hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
