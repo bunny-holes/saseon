@@ -103,6 +103,13 @@ pub struct MessageScrollerState {
     /// The rows the last frame showed and told; none before the first frame, and from a change that reaches them until
     /// the next frame tells them again.
     visible: RefCell<Option<Range<usize>>>,
+    /// The item, counted as the list counts them (the head first), that carries the room above the rows
+    /// ([`MessageScroller::inset`]): the first, but after a change at the front the one that carried it before, or none
+    /// if the change took that away, until the next layout has measured the rows around the view
+    /// ([`Self::settle_top`]).
+    top_item: Cell<Option<usize>>,
+    /// How much more room the first item carries above it than the others, as the last frame drew the list.
+    top_room: Cell<Pixels>,
 }
 
 impl MessageScrollerState {
@@ -136,6 +143,8 @@ impl MessageScrollerState {
             jumped: Cell::new(false),
             queued: Cell::new(0),
             visible: RefCell::new(None),
+            top_item: Cell::new(Some(0)),
+            top_room: Cell::new(px(0.)),
         }
     }
 
@@ -180,6 +189,7 @@ impl MessageScrollerState {
     /// as a jump ([`Self::scroll_page_up`]).
     pub fn reset(&mut self, item_count: usize, cx: &mut Context<Self>) {
         self.list.reset(item_count + self.head());
+        self.top_item.set(Some(0));
         self.jumped.set(true);
         self.visible.replace(None);
         self.unseen.set(0);
@@ -207,12 +217,12 @@ impl MessageScrollerState {
         let before_first = old_range.start == 0 && count > old_range.len();
         let scrolled_up = self.is_scrolled_up();
         let head = self.head();
-        if !self
-            .list
-            .splice(old_range.start + head..old_range.end + head, count)
-        {
+        let items = old_range.start + head..old_range.end + head;
+        let had = self.list.item_count();
+        if !self.list.splice(items.clone(), count) {
             return false;
         }
+        self.move_top(items, count, had);
         // The rows that came unseen are the last ones. Those the change takes away go from the count, and the rows it
         // puts among them or after them, while the reader is above, join it.
         let unseen = if scrolled_up {
@@ -278,6 +288,7 @@ impl MessageScrollerState {
         if !self.list.scroll_to_item(index + self.head()) {
             return false;
         }
+        self.top_to_first();
         self.jumped.set(true);
         self.notify(cx);
         true
@@ -288,6 +299,7 @@ impl MessageScrollerState {
     /// ([`Self::scroll_page_up`]).
     pub fn scroll_to_end(&mut self, cx: &mut Context<Self>) {
         self.go_to_end();
+        self.top_to_first();
         self.jumped.set(true);
         self.notify(cx);
     }
@@ -296,6 +308,7 @@ impl MessageScrollerState {
     /// [`MessageScroller::on_reach_first`] runs after the next frame, and as a jump ([`Self::scroll_page_up`]).
     pub fn scroll_to_start(&mut self, cx: &mut Context<Self>) {
         self.list.list_state().scroll_to(ListOffset::default());
+        self.top_to_first();
         self.jumped.set(true);
         self.notify(cx);
     }
@@ -423,15 +436,104 @@ impl MessageScrollerState {
             return;
         }
         let list = self.list.list_state();
+        let had = self.list.item_count();
         if shown {
             let at_top = list.logical_scroll_top() == ListOffset::default();
             self.list.splice(0..0, 1);
+            self.move_top(0..0, 1, had);
             if at_top {
                 list.scroll_to(ListOffset::default());
+                self.top_to_first();
             }
         } else {
             self.list.splice(0..1, 0);
+            self.move_top(0..1, 0, had);
         }
+    }
+
+    /// Follows the item that carries the room above the rows through a change of the list's items in `items` to `count`
+    /// new ones, the list having held `had` items. A change after it moves it, and a change of it takes it away; a list
+    /// that held none gives the room to its first new item at once, as no rows were in view.
+    fn move_top(&self, items: Range<usize>, count: usize, had: usize) {
+        let top = match self.top_item.get() {
+            _ if had == 0 => Some(0),
+            Some(item) if item >= items.end => Some(item - items.len() + count),
+            Some(item) if item >= items.start => None,
+            top => top,
+        };
+        self.top_item.set(top);
+    }
+
+    /// Gives the room above the rows to the first item now, where a change at the front left it elsewhere, as a jump
+    /// keeps no rows in view to hold still.
+    fn top_to_first(&self) {
+        let top = self.top_item.replace(Some(0));
+        if top != Some(0) {
+            self.remeasure_top(top);
+        }
+    }
+
+    /// Measures again the first item and `top`, the one that carried the room above the rows.
+    fn remeasure_top(&self, top: Option<usize>) {
+        let count = self.list.item_count();
+        for item in [Some(0), top].into_iter().flatten() {
+            if item < count {
+                self.list.remeasure_items(item..item + 1);
+            }
+        }
+    }
+
+    /// Gives the room above the rows to the first item, where a change at the front left it on another item or took it
+    /// away, and keeps the rows in view where they are; says whether it did, as the next frame draws it.
+    ///
+    /// The change could not do it itself: the item the view's top is in may be the one that gains or loses the room,
+    /// and the view would have to move onto rows the change brought, which no layout has measured. So the item that
+    /// carried the room keeps it until the next layout, which measures the rows around the view, and this runs after it.
+    /// The view then moves as far as the room moved under its top: down with the first item when it is in that item
+    /// (unless it is at the very top, where it stays), and up onto the rows before when it is in the item that lost the
+    /// room. At the bottom, following new rows, the list keeps its end in view itself. Without room above the rows
+    /// there is nothing to move.
+    fn settle_top(&self) -> bool {
+        let top = self.top_item.replace(Some(0));
+        let room = self.top_room.get();
+        if top == Some(0) || room <= px(0.) {
+            return false;
+        }
+        let list = self.list.list_state();
+        if !self.at_bottom() && !list.is_following_tail() {
+            let ListOffset {
+                item_ix,
+                offset_in_item,
+            } = list.logical_scroll_top();
+            if item_ix == 0 {
+                if offset_in_item > px(0.) {
+                    list.scroll_to(ListOffset {
+                        item_ix: 0,
+                        offset_in_item: offset_in_item + room,
+                    });
+                }
+            } else if top == Some(item_ix) {
+                // Above the room the item lost, the rows before it, and the first of them gained that room.
+                let y = self.top();
+                if y < room {
+                    list.scroll_to(ListOffset {
+                        item_ix: 0,
+                        offset_in_item: y,
+                    });
+                } else {
+                    list.scroll_by(-room);
+                    let moved = list.logical_scroll_top();
+                    if moved.item_ix == 0 {
+                        list.scroll_to(ListOffset {
+                            item_ix: 0,
+                            offset_in_item: moved.offset_in_item + room,
+                        });
+                    }
+                }
+            }
+        }
+        self.remeasure_top(top);
+        true
     }
 
     /// Notes which ends the view is at, after a frame's layout, and says which of them, the first and the last, it has
@@ -587,7 +689,10 @@ impl MessageScroller {
 
     /// The room between the rows and the list's sides (`x`) and its top and bottom (`y`). The first row and the last
     /// carry it, as GPUI Kit's list padding rides on them, so it scrolls with the rows and counts in how far the list
-    /// scrolls: the scrollbar reaches the last row, and the list finds its bottom.
+    /// scrolls: the scrollbar reaches the last row, and the list finds its bottom. Rows that come before the first one,
+    /// or a change of the first rows, leave the rows in view where they are all the same: the row that carried the
+    /// room above keeps it until the list's next layout, and the room then goes to the first row as the view moves with
+    /// it.
     #[must_use]
     pub fn inset(mut self, x: Pixels, y: Pixels) -> Self {
         self.inset = (x, y);
@@ -719,14 +824,18 @@ impl RenderOnce for MessageScroller {
             reach_last,
             visible_range_change,
         } = self;
-        let (list_state, count, unseen, scrolled_up) = {
+        let half = gap / 2.;
+        let end = inset.1.max(half);
+        let (list_state, count, unseen, scrolled_up, top_item) = {
             let state = state.read(cx);
             state.show_head(head.is_some());
+            state.top_room.set(end - half);
             (
                 state.list.list_state().clone(),
                 state.item_count(),
                 state.unseen(),
                 state.is_scrolled_up(),
+                state.top_item.get(),
             )
         };
         let items = list_state.item_count();
@@ -739,13 +848,12 @@ impl RenderOnce for MessageScroller {
         };
         let theme = cx.theme();
         let (thumb, thumb_held) = (theme.tone(Tone::Muted), theme.tone(Tone::Ink));
-        let half = gap / 2.;
-        let end = inset.1.max(half);
         let has_head = head.is_some();
         let shown: Shown = Rc::new(Cell::new(None));
         let marks = Rc::clone(&shown);
         // The inset rides on the first item and the last, the gap on every one, so both scroll with the rows and count
-        // in how far the list scrolls.
+        // in how far the list scrolls. Right after a change at the front the room above rides on the item that had it
+        // ([`MessageScrollerState::settle_top`]).
         let rows = list(list_state.clone(), move |ix, window, cx| {
             let item = match &head {
                 Some(head) if ix == 0 => div().id("head").child(head(window, cx)),
@@ -763,28 +871,31 @@ impl RenderOnce for MessageScroller {
                 }
             };
             item.px(inset.0)
-                .pt(if ix == 0 { end } else { half })
+                .pt(if Some(ix) == top_item { end } else { half })
                 .pb(if ix + 1 == items { end } else { half })
                 .into_any_element()
         })
         .size_full();
         // Where the view is and which rows it shows, read after the list has laid out and painted this frame's rows. The
-        // hooks go with this frame. A scroll that changed whether the list is scrolled up, and that no one told the
-        // state of, as the scrollbar's or a row's asking to be shown, is told now.
+        // room above the rows goes to the first item first, where a change at the front left it elsewhere. The hooks go
+        // with this frame. A scroll that changed whether the list is scrolled up, and that no one told the state of, as
+        // the scrollbar's or a row's asking to be shown, is told now.
         let watched = state.clone();
         let ends = canvas(
             |_, _, _| {},
             move |_, (), window, cx| {
-                let (reached, seen, scrolled) = {
+                let (settled, reached, seen, scrolled) = {
                     let state = watched.read(cx);
+                    let settled = state.settle_top();
                     let reached = state.reached();
                     (
+                        settled,
                         reached,
                         state.see(shown.take()),
                         state.list.scrolled_changed(),
                     )
                 };
-                if reached.again {
+                if settled || reached.again {
                     window.defer(cx, |window, _| window.refresh());
                 }
                 if scrolled {
@@ -914,6 +1025,8 @@ mod tests {
         inset: Pixels,
         /// The row, by key, that asks in its next frame to be scrolled into view, as a text field does for its caret.
         shows_itself: Rc<Cell<Option<u64>>>,
+        /// Where each frame painted the rows it drew, by key: the top of the row's line.
+        painted: Rc<RefCell<Vec<(u64, Pixels)>>>,
         /// How tall a box that cuts the list off below is, the list keeping its own height.
         clip: Option<f32>,
     }
@@ -946,6 +1059,7 @@ mod tests {
                 listening: true,
                 inset: px(0.),
                 shows_itself: Rc::new(Cell::new(None)),
+                painted: Rc::new(RefCell::new(Vec::new())),
                 clip: None,
             }
         }
@@ -1010,6 +1124,7 @@ mod tests {
             let seen = Rc::clone(&self.seen);
             let pressed = Rc::clone(&self.pressed);
             let shows_itself = Rc::clone(&self.shows_itself);
+            let painted = Rc::clone(&self.painted);
             let listening = self.listening;
             let head = self.head.then_some(|_: &mut Window, _: &mut App| {
                 div()
@@ -1024,6 +1139,7 @@ mod tests {
                 made.set(made.get() + 1);
                 let key = keys.borrow()[ix];
                 let asks = Rc::clone(&shows_itself);
+                let painted = Rc::clone(&painted);
                 MessageRow::new(
                     ("row", key),
                     div()
@@ -1035,6 +1151,16 @@ mod tests {
                         .border_b_1()
                         .border_color(hair)
                         .child(Kept(Rc::clone(&kept), key))
+                        .child(
+                            canvas(
+                                |_, _, _| {},
+                                move |bounds, (), _, _| {
+                                    painted.borrow_mut().push((key, bounds.origin.y));
+                                },
+                            )
+                            .absolute()
+                            .inset_0(),
+                        )
                         .when(shows_itself.get() == Some(key), |row| {
                             row.child(
                                 canvas(
@@ -1190,6 +1316,27 @@ mod tests {
         f: impl FnOnce(&Probe) -> T,
     ) -> T {
         window.update(|_, cx| f(probe.read(cx)))
+    }
+
+    /// Makes `change` and draws, and says where each frame from then on painted the row named `key`.
+    fn painted_through(
+        probe: &Entity<Probe>,
+        window: &mut VisualTestContext,
+        key: u64,
+        change: impl FnOnce(&mut Probe, &mut Context<Probe>),
+    ) -> Vec<Pixels> {
+        read(probe, window, |probe| probe.painted.borrow_mut().clear());
+        probe.update(window, change);
+        draw(window);
+        read(probe, window, |probe| {
+            probe
+                .painted
+                .borrow()
+                .iter()
+                .filter(|(painted, _)| *painted == key)
+                .map(|(_, y)| *y)
+                .collect()
+        })
     }
 
     fn scrolled_up(probe: &Entity<Probe>, window: &mut VisualTestContext) -> bool {
@@ -1954,6 +2101,82 @@ mod tests {
         );
     }
 
+    /// Older rows that come while the top of an inset list is in view leave the rows in view where they were, wherever
+    /// the view's top is: in the room above the rows, at their top, or past it; and however many come, even one shorter
+    /// than the room. The room goes to the new first row.
+    #[gpui::test]
+    fn older_rows_at_the_top_of_an_inset_list_leave_the_rows_in_view_where_they_were(
+        cx: &mut TestAppContext,
+    ) {
+        for inset in [20., 50.] {
+            for added in [1, 50] {
+                for down in [0., 5., 30.] {
+                    let (probe, mut window) =
+                        open(cx, |cx| Probe::new(1_000..1_030, cx).with_inset(inset));
+                    to_top(&mut window);
+                    if down > 0. {
+                        wheel(&mut window, -down);
+                    }
+                    let before = [1_000, 1_001].map(|key| top_of(&mut window, line(key)));
+                    assert_eq!(before[1], Some(px(inset + ROW - down)));
+
+                    // Every frame from the change on, the one before the room moves and the one after, draws the
+                    // rows in view where they were.
+                    let first = 1_000 - added;
+                    let painted = painted_through(&probe, &mut window, 1_000, |probe, cx| {
+                        probe.prepend(first..1_000, cx);
+                    });
+                    let case = format!("{added} rows, {inset}px room, {down}px down");
+                    assert!(painted.len() >= 2, "{case}: {painted:?}");
+                    assert!(
+                        painted.iter().all(|y| Some(*y) == before[0]),
+                        "{case}: {painted:?}"
+                    );
+                    let after = [1_000, 1_001].map(|key| top_of(&mut window, line(key)));
+                    assert_eq!(after, before, "{case}");
+
+                    to_top(&mut window);
+                    assert_eq!(top_of(&mut window, line(first)), Some(px(inset)));
+                    assert_eq!(top_of(&mut window, line(first + 1)), Some(px(inset + ROW)));
+                }
+            }
+        }
+    }
+
+    /// Rows taken from the front of an inset list, or put in place of its first rows, leave the rows in view where they
+    /// were: the room above the rows goes to the row that is first now, even the one the view's top is in.
+    #[gpui::test]
+    fn a_change_at_the_front_of_an_inset_list_leaves_the_rows_in_view_where_they_were(
+        cx: &mut TestAppContext,
+    ) {
+        let inset = 20.;
+        let (probe, mut window) = open(cx, |cx| Probe::new(1_000..1_030, cx).with_inset(inset));
+        to_top(&mut window);
+        // The view's top is 10px into row 1002, which is first once the two before it go.
+        wheel(&mut window, -(2. * ROW + inset + 10.));
+        assert_eq!(top_of(&mut window, line(1_002)), Some(px(-10.)));
+        let painted = painted_through(&probe, &mut window, 1_002, |probe, cx| {
+            probe.drop_first(2, cx);
+        });
+        assert!(painted.len() >= 2, "{painted:?}");
+        assert!(painted.iter().all(|y| *y == px(-10.)), "{painted:?}");
+        assert_eq!(top_of(&mut window, line(1_002)), Some(px(-10.)));
+        assert_eq!(top_of(&mut window, line(1_003)), Some(px(ROW - 10.)));
+
+        // Three rows in place of the first two, which are above the view: its top is 10px into row 1004.
+        wheel(&mut window, -2. * ROW);
+        assert_eq!(top_of(&mut window, line(1_005)), Some(px(ROW - 10.)));
+        probe.update(&mut window, |probe, cx| {
+            probe.splice(0..2, [900, 901, 902], cx);
+        });
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(1_004)), Some(px(-10.)));
+        assert_eq!(top_of(&mut window, line(1_005)), Some(px(ROW - 10.)));
+
+        to_top(&mut window);
+        assert_eq!(top_of(&mut window, line(900)), Some(px(inset)));
+    }
+
     #[gpui::test]
     fn the_head_stands_before_the_first_row_and_is_not_counted(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, |cx| Probe::new(1_000..1_030, cx));
@@ -1978,6 +2201,33 @@ mod tests {
         to_top(&mut window);
         assert_eq!(top_of(&mut window, "start".to_owned()), None);
         assert_eq!(rows(&probe, &mut window), 31);
+    }
+
+    /// The head of an inset list carries the room above the rows: it comes at the very top with the room above it, and
+    /// going while the view is past it, it leaves the rows in view where they were.
+    #[gpui::test]
+    fn the_head_of_an_inset_list_carries_the_room_above_the_rows(cx: &mut TestAppContext) {
+        let inset = 20.;
+        let (probe, mut window) = open(cx, |cx| Probe::new(1_000..1_030, cx).with_inset(inset));
+        to_top(&mut window);
+        probe.update(&mut window, |probe, _| probe.head = true);
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, "start".to_owned()), Some(px(inset)));
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(inset + ROW)));
+
+        // The view's top is 10px into row 1000, which is first once the head goes.
+        wheel(&mut window, -(inset + ROW + 10.));
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(-10.)));
+        let painted = painted_through(&probe, &mut window, 1_000, |probe, cx| {
+            probe.head = false;
+            cx.notify();
+        });
+        assert!(painted.len() >= 2, "{painted:?}");
+        assert!(painted.iter().all(|y| *y == px(-10.)), "{painted:?}");
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(-10.)));
+        assert_eq!(top_of(&mut window, line(1_001)), Some(px(ROW - 10.)));
+        to_top(&mut window);
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(inset)));
     }
 
     #[gpui::test]

@@ -431,6 +431,13 @@ says so here with how to move.
 
 ### Fixed
 
+- Rows put before the first one, or in place of the first ones, leave the rows in view where they are in a list with
+  room above its rows (`MessageScroller::inset`), as they did in one without (#72). The first row carries that room, so
+  a change at the front moved it from one row to another, and GPUI's list, which holds the row the view's top is in,
+  drew the rows in view as much higher (rows put before) or lower (rows taken from the front, or the head taken away)
+  as the room is taller than half the gap: 10px with a 10px inset and no gap. The row that carried the room now keeps
+  it until the list's next layout has measured the rows around the view; the room then goes to the first row, and the
+  view moves as far as the room moved under its top, so no frame draws the rows in view elsewhere.
 - A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`, `reset`) turns from the
   place jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows
   counted as nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed
