@@ -1,0 +1,14 @@
+---
+source: src/ui/link.rs
+expression: frame
+---
+window 200x90
+underline  #b13c16    46,24.5 75.5x1    thickness 1
+underline  #0d0d0f    8,50 79x1         thickness 1
+underline  #5a5a5f    8,76.5 59x1       thickness 1
+text       #0d0d0f    8,17 33.5x10      glyphs 4
+text       #b13c16    46,17 75.5x10     glyphs 9
+text       #0d0d0f    126,17 50.5x10    glyphs 6
+text       #0d0d0f    8,43.5 79x8.5     glyphs 11
+text       #5a5a5f    8,69 58.5x10      glyphs 7
+text       #f5f5f300  0.5,68 115.5x7.5  glyphs 16

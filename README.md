@@ -26,12 +26,12 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
 | `callback` | `Callback<Event>`, the shape a View reports its input through                                               |
-| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button`, `ButtonRole`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
+| `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button` (outlined, primary, plate or ghost; regular, small or tiny; with or without its words), `ButtonRole`, `Toggle`, `OptionRow`, `Segmented` (one of a few, as one box, or set apart and wrapping), `Chip` (chosen, counted, toned, with a status dot), `Link`, `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking), `Slider` (seek and volume, with a kept part hatched past it), `Tip` and `with_tip` (a tip on any element), `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
 | `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners |
 | `app`      | `install` and `Commands`, called once at start: the keys and menus of the system the app runs on, as a SwiftUI app has them (below); `Words` for their language |
 | `keys`     | The keys of the controls as GPUI actions: focus, a dialog's Return and Escape, the arrows in choices, the editing keys and a text field's keys, and the key contexts a view sets for them |
-| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
+| `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot; `press`, keys pressed and let go as a person does |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
 The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.

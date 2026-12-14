@@ -79,3 +79,33 @@ Window
   Label  value=Heading
   Label  value=Figure
   Label  value=Mono
+  Label  value=CHOOSING
+  RadioGroup "Look"
+    RadioButton "System"  on_action=Click,Focus toggled=True
+    RadioButton "Light"  on_action=Click,Focus toggled=False
+    RadioButton "Dark"  on_action=Click,Focus toggled=False
+  RadioGroup "View"
+    RadioButton "Grid"  on_action=Click,Focus toggled=True
+    RadioButton "Large"  on_action=Click,Focus toggled=False
+    RadioButton "List"  on_action=Click,Focus toggled=False
+  RadioGroup "Speed"
+    RadioButton "0.5×"  on_action=Click,Focus toggled=False
+    RadioButton "0.75×"  on_action=Click,Focus toggled=False
+    RadioButton "1×"  on_action=Click,Focus toggled=True
+    RadioButton "1.25×"  on_action=Click,Focus toggled=False
+    RadioButton "1.5×"  on_action=Click,Focus toggled=False
+    RadioButton "2×"  on_action=Click,Focus toggled=False
+    RadioButton "3×"  on_action=Click,Focus toggled=False
+  Button "Star"  on_action=Click,Focus toggled=True
+  Button "In three folders"  on_action=Click,Focus
+  Button "Live"  on_action=Click,Focus
+  Button "Retry"  on_action=Click,Focus
+  Button "Off"
+  Label  value=TYPING
+  TextInput "Search"  on_action=Focus placeholder=Search value=""
+  TextInput "Token"  on_action=Focus placeholder=Token value=""
+  Label  value=Read
+  Link "the guide"  on_action=Click,Focus
+  Label  value=SLIDERS
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
+  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal

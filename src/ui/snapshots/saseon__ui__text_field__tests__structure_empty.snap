@@ -1,0 +1,14 @@
+---
+source: src/ui/text_field.rs
+expression: structure(&mut window)
+---
+Window
+  TextInput "Search"  on_action=Focus placeholder=Search value=""
+  TextInput "Token"  on_action=Focus placeholder=Token value=""
+  TextInput "Port"  on_action=Focus placeholder=8080 value=""
+
+search        8,8 224x36
+search-clear  -
+token         8,52 224x28
+port          8,88 224x36
+focus-ring    -

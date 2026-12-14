@@ -4,8 +4,8 @@ mod examples;
 
 use examples::Examples;
 use gpui::{
-    Context, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
-    Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    AppContext as _, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::assets::Icon;
@@ -18,7 +18,12 @@ use saseon::text::{Step, micro};
 use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, Tone};
 use saseon::ui::ask_dialog::{AskDialog, Question};
 use saseon::ui::button::{Button, ButtonRole};
+use saseon::ui::chip::Chip;
+use saseon::ui::link::Link;
 use saseon::ui::option_row::OptionRow;
+use saseon::ui::segmented::{Choice, Segmented};
+use saseon::ui::slider::{Slide, Slider};
+use saseon::ui::text_field::TextField;
 use saseon::ui::tip::TipLabel;
 use saseon::ui::title_bar::title_bar;
 use saseon::ui::toast::Toast;
@@ -58,6 +63,15 @@ pub(crate) struct Gallery {
     library: bool,
     switches: [bool; 4],
     answer: Option<bool>,
+    /// The segmented choices' cells, the starred chip and the two sliders.
+    look: usize,
+    view: usize,
+    speed: usize,
+    starred: bool,
+    seek: f32,
+    volume: f32,
+    /// The two text fields, made the first time they are drawn.
+    fields: Option<[Entity<TextField>; 2]>,
 }
 
 impl Gallery {
@@ -69,6 +83,13 @@ impl Gallery {
             library: false,
             switches: [false, true, true, false],
             answer: None,
+            look: 0,
+            view: 0,
+            speed: 2,
+            starred: true,
+            seek: 0.25,
+            volume: 0.7,
+            fields: None,
         }
     }
 }
@@ -80,6 +101,25 @@ impl Render for Gallery {
         crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
         let safe = window.insets().safe_area;
+        let fields = self
+            .fields
+            .get_or_insert_with(|| {
+                [
+                    cx.new(|cx| {
+                        TextField::new("field-search", cx)
+                            .placeholder("Search")
+                            .icon(Icon::Search)
+                            .clearable("Clear the search")
+                    }),
+                    cx.new(|cx| {
+                        TextField::new("field-token", cx)
+                            .placeholder("Token")
+                            .masked()
+                            .clearable("Clear the token")
+                    }),
+                ]
+            })
+            .clone();
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -122,6 +162,9 @@ impl Render for Gallery {
                             .child(card("ASK", ask(self.answer, cx), theme))
                             .child(card("FILLS & TONES", fills(theme), theme))
                             .child(card("TEXT STEPS", steps(theme), theme))
+                            .child(card("CHOOSING", choosing(self, cx), theme))
+                            .child(card("TYPING", typing(fields), theme))
+                            .child(card("SLIDERS", sliders(self, cx), theme))
                     } else {
                         self.examples.cards(theme, cx)
                     }),
@@ -561,6 +604,147 @@ fn steps(theme: &Theme) -> impl IntoElement {
         }))
 }
 
+/// One of a few, as a segmented choice, and chips: chosen, counted, toned and with a status dot.
+fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(16.))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(px(10.))
+                .child(
+                    Segmented::new("choice-look", "Look")
+                        .choices(["System", "Light", "Dark"].map(Choice::text))
+                        .selected(Some(gallery.look))
+                        .on_select(cx.listener(|this, at: &usize, _, cx| {
+                            this.look = *at;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    Segmented::new("choice-view", "View")
+                        .size(saseon::ui::button::ButtonSize::Small)
+                        .choice(Choice::icon(Icon::Grid, "Grid"))
+                        .choice(Choice::icon(Icon::Large, "Large"))
+                        .choice(Choice::icon(Icon::List, "List"))
+                        .selected(Some(gallery.view))
+                        .on_select(cx.listener(|this, at: &usize, _, cx| {
+                            this.view = *at;
+                            cx.notify();
+                        })),
+                ),
+        )
+        .child(
+            // A long choice set apart, so that it runs onto more lines in a narrow column.
+            div().max_w(px(240.)).child(
+                Segmented::new("choice-speed", "Speed")
+                    .size(saseon::ui::button::ButtonSize::Small)
+                    .wrap()
+                    .choices(["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"].map(Choice::text))
+                    .selected(Some(gallery.speed))
+                    .on_select(cx.listener(|this, at: &usize, _, cx| {
+                        this.speed = *at;
+                        cx.notify();
+                    })),
+            ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(px(8.))
+                .child(
+                    Chip::icon_only(
+                        "chip-star",
+                        if gallery.starred {
+                            Icon::StarFilled
+                        } else {
+                            Icon::Star
+                        },
+                        "Star",
+                    )
+                    .chosen(gallery.starred)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.starred = !this.starred;
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    Chip::icon_only("chip-folders", Icon::Folder, "Folders")
+                        .name("In three folders")
+                        .count(3)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Chip::new("chip-live", "Live")
+                        .dot(Tone::Success)
+                        .count(12)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Chip::new("chip-retry", "Retry")
+                        .icon(Icon::Refresh)
+                        .tone(Tone::Error)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(Chip::new("chip-off", "Off")),
+        )
+}
+
+/// Text fields, one searching and one masked, and a link.
+fn typing(fields: [Entity<TextField>; 2]) -> impl IntoElement {
+    let [search, token] = fields;
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child(search)
+        .child(token)
+        .child(
+            div()
+                .flex()
+                .gap(px(4.))
+                .step(Step::Body)
+                .child(static_text("typing-read", "Read", div().child("Read")))
+                .child(
+                    Link::new("link-guide", "the guide")
+                        .href("https://github.com/bunny-holes/saseon"),
+                ),
+        )
+}
+
+/// A seek bar that has kept part of what follows, and a volume.
+fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(16.))
+        .child(
+            Slider::new("slider-seek", "Position")
+                .value(gallery.seek)
+                .reach(0.6)
+                .on_change(cx.listener(|this, slide: &Slide, _, cx| {
+                    this.seek = slide.value;
+                    cx.notify();
+                })),
+        )
+        .child(
+            div().w(px(120.)).child(
+                Slider::new("slider-volume", "Volume")
+                    .value(gallery.volume)
+                    .step(0.1)
+                    .on_change(cx.listener(|this, slide: &Slide, _, cx| {
+                        this.volume = slide.value;
+                        cx.notify();
+                    })),
+            ),
+        )
+}
+
 fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
     if let Some(confirmed) = answer {
         let message = if confirmed {
@@ -600,7 +784,7 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, TestAppContext, VisualTestContext, size};
+    use gpui::{TestAppContext, VisualTestContext, size};
     use saseon::assets::{self, Assets};
     use saseon::testing::{self, Need, Pair, SceneTest};
     use saseon::theme::{Look, Scheme};

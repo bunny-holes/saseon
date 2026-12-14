@@ -1,0 +1,549 @@
+//! A choice of one among a few, drawn as one box: the chosen cell filled with the plate, a hair between the cells.
+
+use std::rc::Rc;
+
+use gpui::{
+    App, ElementId, FocusHandle, FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+};
+
+use super::button::ButtonSize;
+use super::tip::{TipAt, with_tip};
+use crate::a11y::disabled;
+use crate::assets::Icon;
+use crate::callback::Callback;
+use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::keys;
+use crate::theme::{SANS, Theme};
+
+/// One cell of a [`Segmented`]: a word, or an icon with a name that its tip and assistive technology say.
+pub struct Choice {
+    label: SharedString,
+    icon: Option<Icon>,
+    tip: Option<SharedString>,
+    id: Option<ElementId>,
+}
+
+impl Choice {
+    /// A cell that says `label`.
+    pub fn text(label: impl Into<SharedString>) -> Self {
+        Self {
+            label: label.into(),
+            icon: None,
+            tip: None,
+            id: None,
+        }
+    }
+
+    /// A cell that shows only `icon`. `name` is what assistive technology reads and what its tip says.
+    pub fn icon(icon: Icon, name: impl Into<SharedString>) -> Self {
+        let name = name.into();
+        Self {
+            tip: Some(name.clone()),
+            label: name,
+            icon: Some(icon),
+            id: None,
+        }
+    }
+
+    /// A tip under the cell, or another than the name of an icon cell.
+    #[must_use]
+    pub fn tip(mut self, tip: impl Into<SharedString>) -> Self {
+        self.tip = Some(tip.into());
+        self
+    }
+
+    /// Give the cell an id of its own, for the app's tests and debug selectors to find it by what it stands for. A
+    /// cell without one is `{group}-{place}`, counted from 0.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+}
+
+/// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
+/// filled with the plate. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so
+/// with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
+/// previous cell, wrapping, and take the focus to it; Home and End choose the first and the last. The host owns the
+/// choice and gives it again on the next render. Without [`Self::on_select`] it is a disabled specimen. With
+/// [`Self::wrap`] the cells stand apart, each in its own hair box, and run onto more lines when the row is narrow.
+#[derive(IntoElement)]
+pub struct Segmented {
+    id: ElementId,
+    name: SharedString,
+    choices: Vec<Choice>,
+    selected: Option<usize>,
+    size: ButtonSize,
+    tabs: bool,
+    wrap: bool,
+    disabled: bool,
+    select: Option<Callback<usize>>,
+}
+
+impl Segmented {
+    /// A group with a stable id, named `name` for assistive technology.
+    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            name: name.into(),
+            choices: Vec::new(),
+            selected: None,
+            size: ButtonSize::Regular,
+            tabs: false,
+            wrap: false,
+            disabled: false,
+            select: None,
+        }
+    }
+
+    /// Add a cell.
+    #[must_use]
+    pub fn choice(mut self, choice: Choice) -> Self {
+        self.choices.push(choice);
+        self
+    }
+
+    /// Add cells.
+    #[must_use]
+    pub fn choices(mut self, choices: impl IntoIterator<Item = Choice>) -> Self {
+        self.choices.extend(choices);
+        self
+    }
+
+    /// Which cell is chosen, by its place; `None` chooses none.
+    #[must_use]
+    pub fn selected(mut self, selected: Option<usize>) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    /// Draw the group at `size`: 36px or 28px high, as a button of that size.
+    #[must_use]
+    pub fn size(mut self, size: ButtonSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Read the group as tabs that show pages, not as a choice of a value.
+    #[must_use]
+    pub fn tabs(mut self) -> Self {
+        self.tabs = true;
+        self
+    }
+
+    /// Set the cells apart, each in its own hair box, 4px between them, so that a long choice runs onto more lines
+    /// in a narrow row instead of overflowing it.
+    #[must_use]
+    pub fn wrap(mut self) -> Self {
+        self.wrap = true;
+        self
+    }
+
+    /// Dim the group and take it out of the tab order, even with a callback.
+    #[must_use]
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Report the place of the cell chosen with the pointer or the keyboard.
+    #[must_use]
+    pub fn on_select(mut self, select: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.select = Some(Box::new(select));
+        self
+    }
+}
+
+/// Where the keyboard moves from a cell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Move {
+    /// [`keys::SelectNext`]: → and ↓, wrapping past the last cell.
+    Next,
+    /// [`keys::SelectPrevious`]: ← and ↑, wrapping past the first.
+    Previous,
+    /// Home: the first cell.
+    First,
+    /// End: the last cell.
+    Last,
+}
+
+impl Move {
+    /// The move of a plain key the bindings leave to the view: Home and End.
+    fn of_key(key: &str) -> Option<Self> {
+        match key {
+            "home" => Some(Self::First),
+            "end" => Some(Self::Last),
+            _ => None,
+        }
+    }
+
+    /// The cell this moves to from `at` among `count`, or `None` when there are none.
+    fn from(self, at: usize, count: usize) -> Option<usize> {
+        let last = count.checked_sub(1)?;
+        Some(match self {
+            Self::Next => {
+                if at >= last {
+                    0
+                } else {
+                    at + 1
+                }
+            }
+            Self::Previous => {
+                if at == 0 {
+                    last
+                } else {
+                    at - 1
+                }
+            }
+            Self::First => 0,
+            Self::Last => last,
+        })
+    }
+}
+
+impl RenderOnce for Segmented {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.global::<Theme>();
+        let count = self.choices.len();
+        let handles = window.use_keyed_state(
+            ElementId::Name(format!("{}-focus", self.id).into()),
+            cx,
+            |_, _| Vec::<FocusHandle>::new(),
+        );
+        let focus: Vec<FocusHandle> = handles.update(cx, |handles, cx| {
+            while handles.len() < count {
+                handles.push(cx.focus_handle());
+            }
+            handles[..count].to_vec()
+        });
+        let select = self.select.filter(|_| !self.disabled).map(Rc::new);
+        // The one stop in the tab order: the chosen cell, or the first when none is.
+        let stop = self.selected.filter(|&at| at < count).unwrap_or(0);
+        let height = self.size.height();
+        let (group_role, cell_role) = if self.tabs {
+            (Role::TabList, Role::Tab)
+        } else {
+            (Role::RadioGroup, Role::RadioButton)
+        };
+        let group_id = self.id.clone();
+        let group = div()
+            .id(self.id.clone())
+            .debug_selector(move || group_id.to_string())
+            .role(group_role)
+            .aria_label(self.name)
+            .key_context(keys::CHOICES)
+            .flex()
+            .map(|group| {
+                if self.wrap {
+                    group.flex_wrap().gap(px(4.))
+                } else {
+                    group
+                        .flex_none()
+                        .h(px(height))
+                        .border_1()
+                        .border_color(theme.hair)
+                        .bg(theme.panel)
+                }
+            })
+            .font_family(SANS)
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(px(if height < 36. { 12. } else { 14. }))
+            .line_height(px(14.))
+            .text_color(theme.ink);
+        let cells = self
+            .choices
+            .into_iter()
+            .enumerate()
+            .map(|(at, choice)| {
+                let chosen = self.selected == Some(at);
+                // GPUI takes a tracked handle's own tab stop, not the element's.
+                let handle = focus[at].clone().tab_stop(at == stop && select.is_some());
+                let id = choice
+                    .id
+                    .clone()
+                    .unwrap_or_else(|| ElementId::Name(format!("{}-{at}", self.id).into()));
+                let selector = id.to_string();
+                let fore = if chosen { theme.onplate } else { theme.ink };
+                let cell = div()
+                    .id(id.clone())
+                    .debug_selector(move || selector)
+                    .role(cell_role)
+                    .aria_label(choice.label.clone())
+                    .when(self.tabs, |cell| cell.aria_selected(chosen))
+                    .when(!self.tabs, |cell| {
+                        cell.aria_toggled(if chosen {
+                            accesskit::Toggled::True
+                        } else {
+                            accesskit::Toggled::False
+                        })
+                    })
+                    .relative()
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .gap(px(6.))
+                    .map(|cell| {
+                        if self.wrap {
+                            cell.h(px(height))
+                                .border_1()
+                                .border_color(theme.hair)
+                                .bg(theme.panel)
+                        } else {
+                            cell.h_full()
+                        }
+                    })
+                    .map(|cell| {
+                        if choice.icon.is_some() {
+                            cell.w(px(height + 2.))
+                        } else {
+                            cell.px(px(if height < 36. { 10. } else { 14. }))
+                        }
+                    })
+                    .when(at > 0 && !self.wrap, |cell| {
+                        cell.border_l_1().border_color(theme.hair)
+                    })
+                    .when(chosen, |cell| cell.bg(theme.plate))
+                    .text_color(fore)
+                    .when_some(choice.icon, |cell, icon| {
+                        cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore))
+                    })
+                    .when(choice.icon.is_none(), |cell| {
+                        cell.child(choice.label.clone())
+                    });
+                let Some(select) = select.clone() else {
+                    return disabled(cell.opacity(0.45)).into_any_element();
+                };
+                let keyboard = focus_visible(&handle, window);
+                // Moves the choice and the focus together, as a radio group and a tab list do.
+                let go = {
+                    let focus = focus.clone();
+                    let select = select.clone();
+                    Rc::new(
+                        move |to: Move, at: usize, window: &mut Window, cx: &mut App| {
+                            let Some(to) = to.from(at, count) else {
+                                return;
+                            };
+                            focus[to].focus(window, cx);
+                            select(&to, window, cx);
+                        },
+                    )
+                };
+                let cell = cell
+                    .track_focus(&handle)
+                    .cursor_pointer()
+                    .when(!chosen, |cell| {
+                        cell.hover(move |style| style.bg(theme.panel2))
+                    })
+                    .when(keyboard, |cell| {
+                        cell.child(focus_ring(Cut::default(), theme.ink))
+                    })
+                    .on_click({
+                        let select = select.clone();
+                        move |_, window, cx| select(&at, window, cx)
+                    })
+                    .on_action({
+                        let go = go.clone();
+                        move |_: &keys::SelectNext, window, cx| go(Move::Next, at, window, cx)
+                    })
+                    .on_action({
+                        let go = go.clone();
+                        move |_: &keys::SelectPrevious, window, cx| {
+                            go(Move::Previous, at, window, cx);
+                        }
+                    })
+                    .on_key_down({
+                        let go = go.clone();
+                        move |event: &KeyDownEvent, window, cx| {
+                            if let Some(to) = Move::of_key(&event.keystroke.key) {
+                                cx.stop_propagation();
+                                go(to, at, window, cx);
+                            }
+                        }
+                    });
+                match choice.tip {
+                    Some(tip) => with_tip(cell, id, tip, TipAt::Bottom, keyboard, window, cx)
+                        .into_any_element(),
+                    None => cell.into_any_element(),
+                }
+            })
+            .collect::<Vec<_>>();
+        group.children(cells)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
+        VisualTestContext, point, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::testing::{self, SceneTest};
+    use crate::theme::{Look, Scheme};
+
+    struct Probe {
+        look: usize,
+        view: usize,
+        speed: usize,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(10.))
+                .p(px(10.))
+                .child(
+                    Segmented::new("look", "Look")
+                        .choices(["System", "Light", "Dark"].map(Choice::text))
+                        .selected(Some(self.look))
+                        .on_select(cx.listener(|this, at: &usize, _, cx| {
+                            this.look = *at;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    Segmented::new("view", "View")
+                        .size(ButtonSize::Small)
+                        .choice(Choice::icon(Icon::Grid, "Grid"))
+                        .choice(Choice::icon(Icon::Large, "Large"))
+                        .choice(Choice::icon(Icon::List, "List"))
+                        .selected(Some(self.view))
+                        .on_select(cx.listener(|this, at: &usize, _, cx| {
+                            this.view = *at;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    Segmented::new("tabs", "Pages")
+                        .tabs()
+                        .choice(Choice::text("One").id("page-one"))
+                        .choice(Choice::text("Two").id("page-two"))
+                        .selected(Some(1)),
+                )
+                .child(
+                    div().w(px(150.)).child(
+                        Segmented::new("speed", "Speed")
+                            .size(ButtonSize::Small)
+                            .wrap()
+                            .choices(["0.5×", "1×", "1.5×", "2×", "3×"].map(Choice::text))
+                            .selected(Some(self.speed))
+                            .on_select(cx.listener(|this, at: &usize, _, cx| {
+                                this.speed = *at;
+                                cx.notify();
+                            })),
+                    ),
+                )
+        }
+    }
+
+    const BOXES: [&str; 12] = [
+        "look", "look-0", "look-1", "look-2", "view", "view-0", "page-two", "speed", "speed-0",
+        "speed-3", "speed-4", "tip",
+    ];
+
+    #[gpui::test]
+    fn the_pointer_and_the_arrow_keys_choose_a_cell(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, Look::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| Probe {
+            look: 0,
+            view: 0,
+            speed: 1,
+        });
+        let mut window: VisualTestContext = window.clone();
+        // Tab goes to the active window; the test platform opens one inactive.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_idle",
+            format!(
+                "{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::boxes(&mut window, &BOXES)
+            )
+        );
+        let at = window.debug_bounds("look-2").expect("drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
+        // The keyboard: the chosen cell is the group's one stop; the arrows move the choice and the focus, and wrap.
+        window.simulate_keystrokes("right");
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 0);
+        window.simulate_keystrokes("left");
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
+        window.simulate_keystrokes("home");
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 0);
+        window.simulate_keystrokes("end");
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
+        // Tab leaves the group for the next one, landing on its chosen cell.
+        window.simulate_keystrokes("tab");
+        window.simulate_keystrokes("down");
+        assert_eq!(probe.read_with(&window, |p, _| p.view), 1);
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_keyboard",
+            format!(
+                "{}\n{}",
+                testing::a11y_tree(&mut window),
+                testing::boxes(&mut window, &BOXES)
+            )
+        );
+        // A wrapped group is one stop too, and its arrows run past the line's end onto the next line.
+        window.simulate_keystrokes("tab");
+        window.simulate_keystrokes("right right right");
+        assert_eq!(probe.read_with(&window, |p, _| p.speed), 4);
+        window.simulate_keystrokes("right");
+        assert_eq!(probe.read_with(&window, |p, _| p.speed), 0);
+    }
+
+    #[test]
+    fn the_moves_wrap_and_reach_the_ends() {
+        assert_eq!(Move::Next.from(2, 3), Some(0));
+        assert_eq!(Move::Previous.from(0, 3), Some(2));
+        assert_eq!(Move::Next.from(0, 3), Some(1));
+        assert_eq!(Move::Last.from(0, 3), Some(2));
+        assert_eq!(Move::First.from(2, 3), Some(0));
+        assert_eq!(Move::of_key("a"), None);
+        assert_eq!(Move::Next.from(0, 0), None);
+    }
+
+    #[test]
+    fn the_cells_in_both_looks() {
+        for (look, name) in [(Look::Light, "light"), (Look::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw_after(
+                size(px(260.), px(220.)),
+                |_, cx| {
+                    cx.new(|_| Probe {
+                        look: 1,
+                        view: 2,
+                        speed: 3,
+                    })
+                },
+                |window, cx| {
+                    // Under the pointer: "System", a cell not chosen.
+                    window.dispatch_event(
+                        PlatformInput::MouseMove(MouseMoveEvent {
+                            position: point(px(40.), px(28.)),
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                },
+            );
+            insta::assert_snapshot!(format!("scene_{name}"), frame);
+        }
+    }
+}

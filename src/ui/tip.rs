@@ -13,17 +13,30 @@ use crate::motion;
 use crate::text::spaced_line;
 use crate::theme::{MONO, Theme};
 
-/// Show the same label on pointer entry and keyboard focus, without occupying layout space.
-pub(super) fn with_tip(
+/// Puts a tip on `host`, any element with an id: `text` shows `at` its side while the pointer is on it, and while
+/// `keyboard` says the keyboard focus is on it ([`focus_visible`](crate::draw::focus_visible) of its handle). It takes no
+/// room, so nothing moves when it shows. `id` keeps the pointer's state apart from other tips': give each host its own.
+///
+/// ```
+/// # use gpui::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
+/// use saseon::ui::tip::{TipAt, with_tip};
+///
+/// # fn view(window: &mut Window, cx: &mut App) -> impl IntoElement {
+/// with_tip(div().id("latency").child("12 ms"), "latency-tip", "Latency", TipAt::Bottom, false, window, cx)
+/// # }
+/// ```
+pub fn with_tip(
     host: Stateful<Div>,
-    id: ElementId,
-    text: SharedString,
+    id: impl Into<ElementId>,
+    text: impl Into<SharedString>,
+    at: TipAt,
     keyboard: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
-    let hovered = window.use_keyed_state(id, cx, |_, _| false);
+    let hovered = window.use_keyed_state(id.into(), cx, |_, _| false);
     let visible = keyboard || *hovered.read(cx);
+    let text = text.into();
     host.relative()
         .on_hover(move |inside, _, cx| {
             hovered.update(cx, |value, cx| {
@@ -33,7 +46,7 @@ pub(super) fn with_tip(
                 }
             });
         })
-        .when(visible, |host| host.child(Tip::new(text)))
+        .when(visible, |host| host.child(Tip::new(text).at(at)))
 }
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
@@ -54,7 +67,7 @@ const GAP: f32 = 6.;
 const SIDE_GAP: f32 = 8.;
 
 /// Where a tip floats beside its host, as the draft's `at`.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub enum TipAt {
     /// Under the host, centred on it.
     #[default]

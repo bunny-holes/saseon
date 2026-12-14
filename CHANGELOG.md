@@ -25,6 +25,36 @@ says so here with how to move.
 - 26 icons in the same 24-unit line: `Search`, `Star`, `StarFilled`, `Folder`, `Play`, `Pause`, `Pip`, `Fullscreen`,
   `ExitFullscreen`, `Volume`, `Mute`, `Speed`, `Grid`, `List`, `Large`, `Sort`, `Refresh`, `Download`, `Check`, `Eye`,
   `Asterisk`, `Similar`, `Spark`, `Heart`, `Forward` and `Rewind`.
+- Controls apps drew themselves (#36), each in the gallery's Library (CHOOSING, TYPING, SLIDERS), with its tree, boxes,
+  keyboard use and scene in both looks as snapshots:
+  - `ui::segmented::Segmented`: one of a few drawn as one box, the chosen cell filled with the plate and a hair line
+    between the cells, as a radio group or a tab list. Words or icons with a name and a tip; one stop in the tab order.
+    It sets `keys::CHOICES`, so the arrows (`SelectNext`, `SelectPrevious`) choose and take the focus along, wrapping,
+    and Home and End go to the ends. `Choice::id` names a cell for the app's tests; without it a cell is
+    `{group}-{place}`. `Segmented::wrap` sets the cells apart, each in its own hair box, so that a long choice runs
+    onto more lines in a narrow row.
+  - `ui::chip::Chip`: a small labelled toggle or command among others: chosen (the plate), a count past a hair line, a
+    square status dot, a tone for the line and the label, an icon, or only an icon with a name.
+  - `ui::link::Link`: words in the signal colour, underlined, that open an address or run an action, with a tip.
+  - `ui::text_field::TextField`: one line to type into, an entity that sends `FieldEvent::Changed`, `Submitted` and
+    `Cleared`. It takes input methods with the composed text underlined and sets `keys::TEXT_FIELD`: every
+    `keys::text` key (by character as a reader sees one, word, line and the whole text, Shift to select, the
+    deletions), Undo and Redo with a run of typing undone at once, and Cut, Copy, Paste and Select All, each taken only
+    while it has something to do so the Edit menu greys out the rest. It masks a password (to assistive technology too,
+    and never to the clipboard) and shows a search icon and a clear button when asked; Escape (`keys::Cancel`) empties
+    a field with a clear button. Return submits, except inside a `keys::DIALOG`, where it is the dialog's `Confirm`. The
+    return key of a software keyboard submits and its label is the app's to choose.
+  - `ui::slider::Slider`: a value from 0 to 1, played in ink, kept in the hair colour, the rest hatched, marked by an
+    accent bar. The pointer presses and pulls past the edges; the arrows step, Page Up and Page Down step by ten, Home
+    and End go to the ends. Each move says whether it is done, so a player seeks only on letting go.
+- `Button::plate` fills a button with the plate: the one command that goes ahead, as the line language draws it.
+  `ButtonSize` (`Regular` 36px, `Small` 28px, `Tiny` 24px) with `Button::size` and `Button::small`; `Button::name` gives
+  assistive technology another name than the label; `Button::tip_at` floats the tip at another side.
+- `ui::tip::with_tip` is public: a tip under the pointer and the keyboard focus on any element, at the side `TipAt` says.
+- `testing::press` presses keys and lets them go, as a person does: GPUI's own helper sends only the key down, and a
+  control activates on the key up.
+- Four contrast pairs for what these draw under the pointer: the plate lightened, and the statuses on `panel2`. A link
+  belongs on a panel: on the page's ground `signal` does not reach 4.5:1 in every scheme.
 
 ### Changed
 

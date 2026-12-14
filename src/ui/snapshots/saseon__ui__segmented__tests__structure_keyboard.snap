@@ -1,0 +1,35 @@
+---
+source: src/ui/segmented.rs
+expression: "format!(\"{}\\n{}\", testing::a11y_tree(&mut window),\ntesting::boxes(&mut window, &BOXES))"
+---
+Window
+  RadioGroup "Look"
+    RadioButton "System"  on_action=Click,Focus toggled=False
+    RadioButton "Light"  on_action=Click,Focus toggled=False
+    RadioButton "Dark"  on_action=Click,Focus toggled=True
+  RadioGroup "View"
+    RadioButton "Grid"  on_action=Click,Focus toggled=False
+    RadioButton "Large"  on_action=Click,Focus toggled=True  focused
+    RadioButton "List"  on_action=Click,Focus toggled=False
+  TabList "Pages"
+    Tab "One"  selected=false
+    Tab "Two"  selected=true
+  RadioGroup "Speed"
+    RadioButton "0.5×"  on_action=Click,Focus toggled=False
+    RadioButton "1×"  on_action=Click,Focus toggled=True
+    RadioButton "1.5×"  on_action=Click,Focus toggled=False
+    RadioButton "2×"  on_action=Click,Focus toggled=False
+    RadioButton "3×"  on_action=Click,Focus toggled=False
+
+look      10,10 215x36
+look-0    11,11 79x34
+look-1    90,11 71x34
+look-2    161,11 63x34
+view      10,56 92x28
+view-0    11,57 30x26
+page-two  65,95 55x34
+speed     10,140 150x60
+speed-0   10,140 51x28
+speed-3   10,172 37x28
+speed-4   51,172 37x28
+tip       29,89 54.5x21
