@@ -156,10 +156,13 @@ impl MessageScrollerState {
     }
 
     /// Puts `item_count` rows in place of every row, and takes the view to the bottom, where it follows new rows. The
-    /// rows that came unseen are forgotten. It counts as a jump ([`Self::scroll_page_up`]).
+    /// rows that came unseen are forgotten, and so are the rows in view: they are other rows now, so the next frame
+    /// tells them ([`MessageScroller::on_visible_range_change`]) even at the same places. It counts as a jump
+    /// ([`Self::scroll_page_up`]).
     pub fn reset(&mut self, item_count: usize, cx: &mut Context<Self>) {
         self.list.reset(item_count + self.head());
         self.jumped.set(true);
+        self.visible.replace(0..0);
         self.unseen.set(0);
         self.at_first.set(false);
         self.at_last.set(true);
@@ -1136,6 +1139,22 @@ mod tests {
         });
         draw(&mut window);
         assert_eq!(seen.borrow().last(), Some(&(500..510)));
+    }
+
+    #[gpui::test]
+    fn after_a_reset_the_rows_in_view_are_told_again_at_the_same_places(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let seen = read(&probe, &mut window, |probe| Rc::clone(&probe.seen));
+        seen.borrow_mut().clear();
+        // As many new rows as before: the view at the bottom shows the same places, of other rows.
+        probe.update(&mut window, |probe, cx| {
+            *probe.keys.borrow_mut() = (5_000..6_000).collect();
+            probe.state.update(cx, |state, cx| state.reset(1_000, cx));
+        });
+        draw(&mut window);
+        assert_eq!(seen.borrow().len(), 1);
+        assert_eq!(seen.borrow()[0], 990..1_000);
+        assert_eq!(top_of(&mut window, line(5_999)), Some(px(HEIGHT - ROW)));
     }
 
     #[gpui::test]

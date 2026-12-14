@@ -60,7 +60,8 @@ says so here with how to move.
   each frame's layout, so the wheel and the state's own moves reach the ends alike. `on_visible_range_change` runs after
   a frame that shows other rows than the frame before, with the first and, past it, the last row any part of which is
   in view, and `visible_range` gives them at any time: only the rows drawn are looked at, so it costs the same for
-  100,000 rows as for 100, and a frame that shows the same rows runs nothing. A hook goes with the frame it was given
+  100,000 rows as for 100, and a frame that shows the same rows runs nothing; after a `reset` the next frame tells them
+  even at the same places, as they are other rows. A hook goes with the frame it was given
   in: a list made without one runs none, and the state keeps none, so a hook may hold the view that holds the state.
   `scroll_to_end`, `scroll_to_item` and `item_count` are Kit's: they go to the bottom, put a row at the top, and tell
   how many rows there are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of
@@ -240,7 +241,7 @@ says so here with how to move.
   | a size-0 `canvas` on each row that notes the rows painted | `.on_visible_range_change(\|rows, window, cx\| …)`, or `state.read(cx).visible_range()` |
 
   `splice` and `remeasure_items` take rows as the state counts them, the head not counted, and return `false`, changing
-  nothing, for a range outside the list, as Kit's do. The inset now rides on the first row and the last, so the room
+  nothing, for a range outside the list, as Kit's do, where `apply` cut a range that ran past the last row there. The inset now rides on the first row and the last, so the room
   above and below the rows is as it was, and the scrollbar and the list's bottom count it.
 - **Breaking for every app: saseon takes GPUI Kit's structure, names and builders (#57).** Each part is a module of
   its own at the crate's root, named as Kit names it, and `saseon::ui` is gone; Kit's shared traits, and what else
