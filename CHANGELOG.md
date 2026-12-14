@@ -142,6 +142,18 @@ says so here with how to move.
 
 ### Changed
 
+- **Apps take GPUI through saseon now, and the GPUI release is written in saseon only** (gpui -> saseon -> the apps).
+  Nothing an app wrote breaks today, but an app that keeps its own GPUI pin must change it by hand with saseon's at
+  every GPUI bump. To move: drop the app's `gpui`, `gpui_platform`, `gpui_platform_apple` and `gpui_platform_ios`
+  dependencies and add `gpui = { package = "saseon-gpui", git = "https://github.com/bunny-holes/saseon", branch = "main" }`
+  beside `saseon`, on the same branch or tag. Write `saseon::platform::` where the app wrote `gpui_platform::`
+  (`application`, `current_platform`, `current_headless_renderer`, `web_init`, `single_threaded_web`),
+  `gpui_platform_apple::` (`AppleTextSystem`) or `gpui_platform_ios::` (`ios::set_status_bar_style`,
+  `StatusBarContentStyle`), and let saseon's `test-support` in the dev-dependencies stand for GPUI's own. `use gpui::…`
+  and GPUI's macros stay as they are. Keep the copied `[patch.crates-io]` table in the workspace root: Cargo reads
+  patches only there. (#34)
+- The gallery takes GPUI only through saseon, as an app does, and the homepage's Dependencies step shows the two lines an
+  app writes and says why the patch table is copied. (#34)
 - **Breaking** for apps: until a GPUI release has the window exit fix of zed-industries/gpui#427, saseon takes
   GPUI 0.3.0 with that fix. Copy the `[patch.crates-io]` table from saseon's `Cargo.toml` into the app's own.
   Without it, the title strip keeps its hover after the pointer leaves the window. (#27)
@@ -178,6 +190,13 @@ says so here with how to move.
 - The gallery calls `app::install`: Quit and Close on the keys of each system, Event trace included, Help opens the
   homepage, Tab moves the focus without the gallery's own key handler, and the arrows move along the column choices
   of Examples. (#32, #37)
+- `saseon-gpui` (`gpui/`), a crate of the workspace that re-exports GPUI whole, for an app to depend on under the name
+  `gpui`. GPUI's macros write `::gpui::…` into the code they make, and only a crate the app depends on itself under that
+  name answers it, so a re-export inside saseon would not do. (#34)
+- `platform`: GPUI's `gpui_platform` with the features saseon picks (CoreText on macOS, Wayland and X11 on Linux, one
+  thread in the browser) and the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS,
+  `AppleTextSystem`. It is not on Android, whose platform is an app's own. An app that still has its own `gpui_platform`
+  gets these features with it. `test-support` now turns on GPUI's own test support and the platform's too. (#34)
 - `window::open` opens a window with no system frame, for `WindowFrame` and `WindowBar` to draw saseon's in its
   place, with the options and the build an app gives `App::open_window`. It keeps the title, the bounds, whether the
   window is shown and focused, and whether it resizes and minimises. On macOS, where GPUI gives every window the titled

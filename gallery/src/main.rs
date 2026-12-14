@@ -3,5 +3,5 @@
 #![forbid(unsafe_code)]
 
 fn main() {
-    saseon_gallery::run(gpui_platform::application());
+    saseon_gallery::run(saseon::platform::application());
 }
