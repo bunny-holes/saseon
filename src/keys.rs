@@ -10,9 +10,10 @@
 //!   anywhere, for the nearest view that takes it, after an input: it empties an input made to (`clean_on_escape`) and
 //!   goes on to [`Cancel`] otherwise.
 //! - [`SelectNext`] and [`SelectPrevious`] move inside [`CHOICES`].
-//! - [`Undo`], [`Redo`], [`Cut`], [`Copy`](struct@Copy), [`Paste`] and [`SelectAll`] go to the focused view, as the
-//!   Edit menu's items do. A view that does not take them leaves the menu's items greyed out. They are the behaviour
-//!   layer's own `input` actions, so the Edit menu reaches an [`crate::input::Input`] too.
+//! - The Edit menu's actions, [`input::Undo`](crate::input::Undo), `Redo`, `Cut`, `Copy`, `Paste` and `SelectAll`, are
+//!   the behaviour layer's own, in [`crate::input`] where Kit puts them; the keys here bind them for every view. They
+//!   go to the focused view, as the Edit menu's items do, an [`crate::input::Input`] among them. A view that does not
+//!   take them leaves the menu's items greyed out.
 //! - An input's own keys (by character, word and line, Shift to select, the deletions) are the behaviour layer's, bound
 //!   by [`crate::init`] inside [`INPUT`] to the keys of the system saseon was built for. The marked text of an input
 //!   method is the input's `EntityInputHandler`, not a key.
@@ -28,18 +29,7 @@ pub const CHOICES: &str = "Choices";
 /// The key context of an [`crate::input::Input`]: the behaviour layer's own, where it binds an input's keys.
 pub const INPUT: &str = "Input";
 
-/// Copies the selection: ⌘C, Control-C elsewhere.
-pub use gpui_base::input::Copy;
-/// Cuts the selection: ⌘X, Control-X elsewhere.
-pub use gpui_base::input::Cut;
-/// Pastes: ⌘V, Control-V elsewhere.
-pub use gpui_base::input::Paste;
-/// Does again what Undo undid: ⇧⌘Z, Control-Y or Control-Shift-Z elsewhere.
-pub use gpui_base::input::Redo;
-/// Selects everything: ⌘A, Control-A elsewhere.
-pub use gpui_base::input::SelectAll;
-/// Undoes the last change: ⌘Z, Control-Z elsewhere. The behaviour layer's own, which an input takes.
-pub use gpui_base::input::Undo;
+use crate::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 
 gpui::actions!(
     saseon,

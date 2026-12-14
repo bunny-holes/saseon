@@ -38,7 +38,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
      shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`), the state and events an
      app holds for a part Kit draws from one (`input::{InputState, InputEvent, MaskPattern}`), the behaviour layer's
-     actions the Edit menu sends (`keys::{Undo, Redo, Cut, Copy, Paste, SelectAll}`), and test helpers, at the names
+     actions the Edit menu sends (`input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`), and test helpers, at the names
      and places Kit gives them, the root among them; an app depends on no Kit crate.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).

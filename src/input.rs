@@ -25,8 +25,21 @@ use gpui_base::InputBase;
 use gpui_base::input::{InputAccessibility, InputEditorStyle};
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
 
+/// Copies the selection: ⌘C, Control-C elsewhere.
+pub use gpui_base::input::Copy;
+/// Cuts the selection: ⌘X, Control-X elsewhere.
+pub use gpui_base::input::Cut;
+/// Pastes: ⌘V, Control-V elsewhere.
+pub use gpui_base::input::Paste;
+/// Does again what Undo undid: ⇧⌘Z, Control-Y or Control-Shift-Z elsewhere.
+pub use gpui_base::input::Redo;
+/// Selects everything: ⌘A, Control-A elsewhere.
+pub use gpui_base::input::SelectAll;
+/// Undoes the last change: ⌘Z, Control-Z elsewhere.
+pub use gpui_base::input::Undo;
+
 use crate::button::{Button, ButtonVariants as _, height};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{self, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Sizable, Size};
@@ -36,9 +49,8 @@ use crate::{Sizable, Size};
 /// `Input::new(&state)` in each frame.
 ///
 /// The state takes the keys of the behaviour layer's `Input` context, bound by [`crate::init`]: by character, word,
-/// line and the whole text, with Shift to select, the deletions, and the Edit menu's [`crate::keys::Undo`],
-/// [`crate::keys::Redo`], [`crate::keys::Cut`], [`crate::keys::Copy`], [`crate::keys::Paste`] and
-/// [`crate::keys::SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
+/// line and the whole text, with Shift to select, the deletions, and the Edit menu's [`Undo`], [`Redo`], [`Cut`],
+/// [`Copy`](struct@Copy), [`Paste`] and [`SelectAll`]. Return sends [`InputEvent::PressEnter`] and goes on, so inside a
 /// [`crate::keys::DIALOG`] it is the dialog's [`crate::keys::Confirm`] too. Escape empties a state made with
 /// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. The return key of a software keyboard on iOS
 /// comes as a line break, which the state drops: it sends nothing.
@@ -206,7 +218,7 @@ impl RenderOnce for Input {
             .text_color(theme.ink)
             .cursor_text()
             .when(keyboard, |input| {
-                input.child(focus_ring(Cut::default(), theme.ink))
+                input.child(focus_ring(draw::Cut::default(), theme.ink))
             })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
             // `focus` doesn't ask.
@@ -431,15 +443,12 @@ mod tests {
     fn offers(window: &mut VisualTestContext) -> Vec<&'static str> {
         window.update(|window, cx| {
             [
-                ("undo", window.is_action_available(&keys::Undo, cx)),
-                ("redo", window.is_action_available(&keys::Redo, cx)),
-                ("cut", window.is_action_available(&keys::Cut, cx)),
-                ("copy", window.is_action_available(&keys::Copy, cx)),
-                ("paste", window.is_action_available(&keys::Paste, cx)),
-                (
-                    "select all",
-                    window.is_action_available(&keys::SelectAll, cx),
-                ),
+                ("undo", window.is_action_available(&Undo, cx)),
+                ("redo", window.is_action_available(&Redo, cx)),
+                ("cut", window.is_action_available(&Cut, cx)),
+                ("copy", window.is_action_available(&Copy, cx)),
+                ("paste", window.is_action_available(&Paste, cx)),
+                ("select all", window.is_action_available(&SelectAll, cx)),
             ]
             .iter()
             .filter(|(_, on)| *on)

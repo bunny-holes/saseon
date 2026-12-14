@@ -276,7 +276,7 @@ says so here with how to move.
   | `FieldEvent::Cleared` | `InputEvent::Change`, with an empty `value()` |
   | `keys::TEXT_FIELD` | `keys::INPUT`, the behaviour layer's `"Input"` |
   | `keys::text::*` | gone: the behaviour layer's `input` actions, which `saseon::init` binds |
-  | `keys::{Undo, Redo, Cut, Copy, Paste, SelectAll}` | the same names, now the behaviour layer's: `input::Undo` and so on in a keymap, where it was `saseon::Undo` |
+  | `keys::{Undo, Redo, Cut, Copy, Paste, SelectAll}` | `input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`, the behaviour layer's own, where Kit puts them: `input::Undo` and so on in a keymap too, where it was `saseon::Undo` |
 
   What else changes, each as GPUI Kit's input does it:
   - **On iOS the software keyboard's return key no longer submits or lowers the keyboard: the behaviour layer takes
@@ -497,9 +497,9 @@ says so here with how to move.
     and Control-F New Window and Find when given; Linux adds Control-W and Control-Q.
   - On every system, the keys of the new `keys` module: Tab and Shift-Tab move the focus, Escape is `keys::Cancel`,
     Return in a dialog (`keys::DIALOG`) is `keys::Confirm`, the arrows in a choice group or list (`keys::CHOICES`)
-    are `keys::SelectNext` and `SelectPrevious`, the editing keys are `keys::Undo` … `keys::SelectAll` (Command on
-    macOS and iOS, Control elsewhere), and a text field (`keys::TEXT_FIELD`) has `keys::text`: by character, word,
-    line and the whole text, Shift to select, the deletions, and on macOS ⌃A ⌃E ⌃K ⌃D ⌃H.
+    are `keys::SelectNext` and `SelectPrevious`, the editing keys are `input::Undo` … `input::SelectAll` (Command on
+    macOS and iOS, Control elsewhere), and an input (`keys::INPUT`) has the behaviour layer's keys, which
+    `saseon::init` binds: by character, word, line and the whole text, Shift to select, and the deletions.
   - Quit runs what `Commands::on_quit` gives (`App::quit` until then) and Close what `on_close` gives (closing the
     window until then). An app adds its own menus with `menu`, items in the standard ones with `items`, and keys with
     `keys`, which come after saseon's. `Words::english` and `Words::korean` hold the menus' words; an app writes
