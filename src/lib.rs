@@ -41,8 +41,9 @@ pub mod ui;
 pub mod window;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
-/// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after. Call it
-/// before [`app::install`], whose keys then come first where the two bind the same one.
+/// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts
+/// the table [`window::view`] reads. Call it before [`app::install`], whose keys then come first where the two bind the
+/// same one, and before [`window::open`], which asserts it in a debug build.
 ///
 /// # Panics
 ///
@@ -51,4 +52,5 @@ pub fn init(app: &mut App) {
     assets::load_fonts(app);
     gpui_base::init(app);
     theme::keep_base_in_theme(app);
+    window::keep_views(app);
 }

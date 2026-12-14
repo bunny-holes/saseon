@@ -319,13 +319,11 @@ mod tests {
                 (probe, window.clone())
             }
             Opened::Rooted => {
-                let root = cx.add_window(|window, cx| {
-                    let probe = cx.new(Probe::new);
-                    gpui_base::Root::new(probe, window, cx)
+                let probe = cx.new(Probe::new);
+                let root = cx.add_window({
+                    let probe = probe.clone();
+                    |window, cx| gpui_base::Root::new(probe, window, cx)
                 });
-                let probe = cx
-                    .update(|cx| crate::window::view::<Probe>(root.into(), cx))
-                    .expect("the root holds the probe");
                 (probe, VisualTestContext::from_window(root.into(), cx))
             }
         };
