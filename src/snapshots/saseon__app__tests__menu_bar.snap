@@ -1,0 +1,6 @@
+---
+source: src/app.rs
+expression: menu_bar(cx)
+---
+Example
+  Quit Example    ⌘Q

@@ -31,6 +31,13 @@ says so here with how to move.
 
 ### Added
 
+- `app::install_quit` sets up Quit on macOS, called once at start: the `app::Quit` action, Command-Q, and the item
+  "Quit *name*" in the application menu, which shows Command-Q. Both call the closure the app gives, where it chooses
+  what happens before it quits: `|cx| cx.quit()` quits at once, every window included; an app that asks first calls
+  `App::quit` once it has its answer. It sets the menu bar. The Dock's Quit and the system's, when it logs out or shuts
+  down, stay GPUI's and AppKit's. Windows, Linux, iOS and the browser get no key or menu. (#32)
+- The gallery quits on Command-Q and from Quit in its application menu on macOS, Event trace included, with
+  `app::install_quit`. (#32)
 - `window::open` opens a window with no system frame, for `WindowFrame` and `WindowBar` to draw saseon's in its
   place, with the options and the build an app gives `App::open_window`. It keeps the title, the bounds, whether the
   window is shown and focused, and whether it resizes and minimises. On macOS, where GPUI gives every window the titled
