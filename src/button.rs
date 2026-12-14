@@ -6,7 +6,7 @@ mod toggle;
 mod toggle_group;
 
 pub use toggle::Toggle;
-pub use toggle_group::{Choice, ToggleGroup};
+pub use toggle_group::ToggleGroup;
 
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
@@ -96,33 +96,32 @@ const fn text(size: Size) -> f32 {
     }
 }
 
-/// How a button is drawn, as GPUI Kit's `ButtonVariant` names it: outlined, filled with the accent or the plate, or a
-/// ghost; and whether it is a command that destroys, which goes with any of them.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// How a button is drawn, as GPUI Kit's `ButtonVariant` names it. A button is one of them, the last it was given, and
+/// [`Button::outline`] draws it with its line in place of its fill.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
 pub enum ButtonVariant {
-    /// The line round it, the default.
-    Outline,
+    /// The line round it, as the line language draws a command: outlined with or without [`Button::outline`].
+    #[default]
+    Default,
     /// Filled with the accent.
     Primary,
-    /// Filled with the plate: the one command of a view that goes ahead.
+    /// Filled with the plate: the one command of a view that goes ahead. saseon's own.
     Plate,
     /// The line only under the pointer or the keyboard focus.
     Ghost,
-    /// A command that destroys, drawn red in whichever of the others it is.
+    /// A command that destroys: one that removes, deletes or ends something. Filled red, or outlined red with
+    /// [`Button::outline`].
     Danger,
+    /// A command that destroys, drawn as a ghost: red words and no line until the pointer or the keyboard is on it.
+    /// saseon's own: GPUI Kit's ghost takes no colour, and its danger is filled or outlined.
+    DangerGhost,
 }
 
-/// A control drawn in one of the [`ButtonVariant`]s, by GPUI Kit's names, and saseon's plate.
+/// A control drawn in one of the [`ButtonVariant`]s, by GPUI Kit's names, and saseon's plate and ghost that destroys.
 pub trait ButtonVariants: Sized {
-    /// Draws it as `variant`.
+    /// Draws it as `variant`, in place of the one it had.
     #[must_use]
     fn with_variant(self, variant: ButtonVariant) -> Self;
-
-    /// Draws it with the line round it, as it is unless told.
-    #[must_use]
-    fn outline(self) -> Self {
-        self.with_variant(ButtonVariant::Outline)
-    }
 
     /// Fills it with the accent.
     #[must_use]
@@ -143,10 +142,17 @@ pub trait ButtonVariants: Sized {
         self.with_variant(ButtonVariant::Ghost)
     }
 
-    /// Marks a command that destroys: one that removes, deletes or ends something.
+    /// Marks a command that destroys: one that removes, deletes or ends something. Filled red; with
+    /// [`Button::outline`], outlined red.
     #[must_use]
     fn danger(self) -> Self {
         self.with_variant(ButtonVariant::Danger)
+    }
+
+    /// Marks a command that destroys, drawn as a ghost: red words, and the line only on hover or keyboard focus.
+    #[must_use]
+    fn danger_ghost(self) -> Self {
+        self.with_variant(ButtonVariant::DangerGhost)
     }
 }
 
@@ -164,7 +170,8 @@ pub struct Button {
     id: ElementId,
     label: SharedString,
     name: Option<SharedString>,
-    kind: Kind,
+    variant: ButtonVariant,
+    outline: bool,
     size: Size,
     icon: Option<IconName>,
     display: Label,
@@ -176,7 +183,6 @@ pub struct Button {
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
-    danger: bool,
     danger_on_hover: bool,
     area: Option<WindowControlArea>,
     disabled: bool,
@@ -190,7 +196,8 @@ impl Button {
             id: id.into(),
             label: label.into(),
             name: None,
-            kind: Kind::Line,
+            variant: ButtonVariant::Default,
+            outline: false,
             size: Size::Medium,
             icon: None,
             display: Label::Visible,
@@ -206,7 +213,6 @@ impl Button {
                 autofocus: false,
             },
             confirm: None,
-            danger: false,
             danger_on_hover: false,
             area: None,
             disabled: false,
@@ -244,7 +250,7 @@ impl Button {
     /// Give assistive technology `name` instead of the visible label, when the label alone does not say what the
     /// button does: a count, a sign, or the same word on every row ("Remove" on each, named "Remove Ann").
     #[must_use]
-    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
     }
@@ -309,6 +315,15 @@ impl Button {
         self
     }
 
+    /// Draw its line in place of its fill, as GPUI Kit's `outline` does: a [`ButtonVariant::Danger`] is outlined red, at
+    /// rest on the panel. The default is outlined already; the line language has no outlined accent, plate or ghost,
+    /// so it leaves them as they are.
+    #[must_use]
+    pub fn outline(mut self) -> Self {
+        self.outline = true;
+        self
+    }
+
     /// Register a platform hit area. The host supplies the action.
     #[must_use]
     pub fn window_control(mut self, area: WindowControlArea) -> Self {
@@ -362,24 +377,34 @@ impl Disableable for Button {
     }
 }
 
-/// Outlined unless told: filled with the accent or the plate, or a ghost. [`ButtonVariant::Danger`] goes with any of
-/// them, a command that destroys: one that removes, deletes or ends something. At rest its words, its icon and its line
-/// are red (error 800 in light, 400 in dark, which read on the panel, `panel2` and the ground), and a filled button
-/// (primary, plate) takes the error fill. Under the pointer an outlined one fills, and a filled one takes a step toward
-/// the panel; held down, either takes a step toward the ink. A choice ([`Selectable::selected`] or
-/// [`Button::pressed`]) fills only while it is on: off, it steps to `panel2` under the pointer and to the ground held
-/// down, and stays red. Disabled, it is its kind's own disabled look, with no red. With [`Button::guarded`] it is red at
-/// rest and armed as any guard is.
+/// Outlined unless told: filled with the accent or the plate, or a ghost. A command that destroys, one that removes,
+/// deletes or ends something, is [`ButtonVariant::Danger`], filled, outlined ([`Button::outline`]) or a ghost
+/// ([`ButtonVariant::DangerGhost`]). At rest its words, its icon and its line are red (error 800 in light, 400 in dark,
+/// which read on the panel, `panel2` and the ground), and a filled one takes the error fill. Under the pointer an
+/// outlined one or a ghost fills, and a filled one takes a step toward the panel; held down, any takes a step toward the
+/// ink. A choice ([`Selectable::selected`] or [`Button::pressed`]) fills only while it is on: off, it steps to `panel2`
+/// under the pointer and to the ground held down, and stays red. Disabled, it has no red: an outlined one is the
+/// default's disabled look, a filled one the plate's, a ghost a ghost's. With [`Button::guarded`] it is red at rest
+/// and armed as any guard is.
 impl ButtonVariants for Button {
     fn with_variant(mut self, variant: ButtonVariant) -> Self {
-        match variant {
-            ButtonVariant::Outline => self.kind = Kind::Line,
-            ButtonVariant::Primary => self.kind = Kind::Primary,
-            ButtonVariant::Plate => self.kind = Kind::Plate,
-            ButtonVariant::Ghost => self.kind = Kind::Ghost,
-            ButtonVariant::Danger => self.danger = true,
-        }
+        self.variant = variant;
         self
+    }
+}
+
+impl Button {
+    /// How the button is drawn when it is not a choice that is on, and whether it is drawn as a command that destroys.
+    fn kind(&self) -> (Kind, bool) {
+        match self.variant {
+            ButtonVariant::Default => (Kind::Line, false),
+            ButtonVariant::Primary => (Kind::Primary, false),
+            ButtonVariant::Plate => (Kind::Plate, false),
+            ButtonVariant::Ghost => (Kind::Ghost, false),
+            ButtonVariant::Danger if self.outline => (Kind::Line, true),
+            ButtonVariant::Danger => (Kind::Plate, true),
+            ButtonVariant::DangerGhost => (Kind::Ghost, true),
+        }
     }
 }
 
@@ -467,6 +492,7 @@ impl Steps {
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        let (kind, is_danger) = self.kind();
         let id = self.id;
         let action = self.action.filter(|_| !self.disabled);
         let tab_stop = self.focus.tab_stop;
@@ -505,12 +531,12 @@ impl RenderOnce for Button {
         let kind = if pressed.or(self.selected) == Some(true) {
             Kind::Primary
         } else {
-            self.kind
+            kind
         };
         let danger = theme.danger(Danger::Fill);
         let close = self.danger_on_hover || self.area == Some(WindowControlArea::Close);
         // A danger button says so at rest too, unless it is disabled. A choice that is off keeps from filling.
-        let steps = (self.danger && action.is_some()).then(|| {
+        let steps = (is_danger && action.is_some()).then(|| {
             Steps::danger(
                 &theme,
                 kind,
@@ -1086,7 +1112,7 @@ mod tests {
                     Button::new("small", "3")
                         .small()
                         .icon(IconName::Folder)
-                        .name("In three folders")
+                        .accessibility_label("In three folders")
                         .on_click(count()),
                 )
                 .child(
@@ -1183,6 +1209,7 @@ mod tests {
                     .role(ButtonRole::Check)
                     .selected(on)
                     .danger()
+                    .outline()
             };
             div()
                 .flex()
@@ -1193,26 +1220,23 @@ mod tests {
                     Button::new("remove", "Remove")
                         .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .on_click(count()),
                 )
                 .child(
                     Button::icon_only("trash", IconName::Trash, "Remove")
                         .danger()
+                        .outline()
                         .on_click(count()),
                 )
                 .child(
                     Button::icon_only("ghost-trash", IconName::Trash, "Delete")
-                        .ghost()
-                        .danger()
+                        .danger_ghost()
                         .on_click(count()),
                 )
+                .child(Button::new("end", "End").danger().on_click(count()))
                 .child(
-                    Button::new("end", "End")
-                        .primary()
-                        .danger()
-                        .on_click(count()),
-                )
-                .child(
+                    // The variant given last is the one, as in GPUI Kit.
                     Button::new("clear", "Clear")
                         .plate()
                         .danger()
@@ -1221,6 +1245,7 @@ mod tests {
                 .child(
                     Button::new("guarded", "Forget")
                         .danger()
+                        .outline()
                         .guarded("Confirm")
                         .on_click(count()),
                 )
@@ -1230,6 +1255,7 @@ mod tests {
                     Button::new("dimmed", "Remove")
                         .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .disabled(true)
                         .on_click(count()),
                 )

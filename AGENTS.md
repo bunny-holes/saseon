@@ -22,8 +22,11 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`,
      `open_window`; a module for each part at the crate's root with Kit's name (`button::Button`, `switch::Switch`,
      `tooltip::Tooltip`), the shape of their API (`with_size`, `disabled`, `selected`, `on_click`), and the traits they
-     share (`Sizable`, `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme`), which stand at the root. A new part
-     takes Kit's name and place when Kit has one.
+     share (`Sizable`, `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme`). What saseon has of what Kit's
+     `gpui_component` puts at its root stands at saseon's root too, its module kept: those traits, `Theme`,
+     `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement`. A new part takes Kit's name and place
+     when Kit has one, and Kit's builder shape (its constructor, its builders and its callbacks' names) unless that
+     would change what is drawn.
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
      `gpui-base`, `gpui-component` or `gpui-kit`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`,
      Apache-2.0): each file there says in its header the Kit version, commit and path it came from and what saseon
@@ -34,7 +37,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
      icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
   4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
      shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`) and test helpers, at the
-     names Kit gives them; an app depends on no Kit crate.
+     names and places Kit gives them, the root among them; an app depends on no Kit crate.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.

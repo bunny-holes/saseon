@@ -15,8 +15,11 @@ use crate::theme::{ActiveTheme as _, Tone};
 /// The place of something still coming, such as a picture being fetched or a card of a page being read: a box on the
 /// panel crossed by faint hatch lines, cut as what it stands for, with its words in the middle if it has any. It fills
 /// the box its parent gives it, so the app sizes it as the thing it stands for and the thing takes its place without a
-/// move. Assistive technology reads it as an image with its name. [`Self::still`] leaves the hatch out, for a place
-/// that stays empty, such as a picture that will not come.
+/// move. Assistive technology reads it as an image named by [`Self::accessibility_label`]. [`Self::still`] leaves the
+/// hatch out, for a place that stays empty, such as a picture that will not come.
+///
+/// GPUI Kit's `Skeleton::new()` takes nothing: Kit's is not in the accessibility tree. saseon's is, and GPUI puts only an
+/// element with an id there, so it takes its id in `new`, as Kit's parts with state do (`Button::new(id)`).
 #[derive(IntoElement)]
 pub struct Skeleton {
     id: ElementId,
@@ -27,15 +30,22 @@ pub struct Skeleton {
 }
 
 impl Skeleton {
-    /// A place called `name`, with a stable id.
-    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+    /// A place with a stable id. Name it with [`Self::accessibility_label`].
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            name: name.into(),
+            name: SharedString::default(),
             words: None,
             cut: Cut::default(),
             still: false,
         }
+    }
+
+    /// The name assistive technology says for the place: what is coming ("Loading", "No picture").
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
     }
 
     /// Shows `words` in the middle, in the muted small step.
@@ -118,22 +128,26 @@ mod tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .child(
-                    div()
-                        .w(px(96.))
-                        .h(px(54.))
-                        .child(Skeleton::new("coming", "Loading").words("Loading")),
+                    div().w(px(96.)).h(px(54.)).child(
+                        Skeleton::new("coming")
+                            .accessibility_label("Loading")
+                            .words("Loading"),
+                    ),
                 )
                 .child(
-                    div()
-                        .w(px(60.))
-                        .h(px(54.))
-                        .child(Skeleton::new("card", "Loading").cut(Cut::bottom_right(10.))),
+                    div().w(px(60.)).h(px(54.)).child(
+                        Skeleton::new("card")
+                            .accessibility_label("Loading")
+                            .cut(Cut::bottom_right(10.)),
+                    ),
                 )
                 .child(
-                    div()
-                        .w(px(96.))
-                        .h(px(54.))
-                        .child(Skeleton::new("none", "No picture").words("None").still()),
+                    div().w(px(96.)).h(px(54.)).child(
+                        Skeleton::new("none")
+                            .accessibility_label("No picture")
+                            .words("None")
+                            .still(),
+                    ),
                 )
         }
     }

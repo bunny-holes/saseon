@@ -86,7 +86,7 @@ impl Tag {
 
     /// Give assistive technology `name` instead of the label, when the label alone does not say what the tag is for.
     #[must_use]
-    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
     }
@@ -336,24 +336,22 @@ mod tests {
                 .p(px(8.))
                 .w(px(300.))
                 .child(
-                    Toggle::icon_only(
-                        "star",
-                        if self.starred {
+                    Toggle::new("star")
+                        .icon(if self.starred {
                             IconName::StarFilled
                         } else {
                             IconName::Star
-                        },
-                        "Star",
-                    )
-                    .checked(self.starred)
-                    .on_click(cx.listener(|this, on: &bool, _, cx| {
-                        this.starred = *on;
-                        cx.notify();
-                    })),
+                        })
+                        .tooltip("Star")
+                        .checked(self.starred)
+                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            this.starred = *on;
+                            cx.notify();
+                        })),
                 )
                 .child(
                     Tag::icon_only("folders", IconName::Folder, "Folders")
-                        .name("In three folders")
+                        .accessibility_label("In three folders")
                         .count(3)
                         .on_click(|_, _, _| {}),
                 )
@@ -372,7 +370,8 @@ mod tests {
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Toggle::new("kept", "Kept")
+                    Toggle::new("kept")
+                        .label("Kept")
                         .checked(true)
                         .dot(Tone::Warning)
                         .on_click(|_, _, _| {}),

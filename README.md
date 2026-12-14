@@ -22,7 +22,7 @@ where everything is. The look is saseon's own.
 
 | Module | What |
 | --- | --- |
-| crate root | `init`, `open_window`; GPUI Kit's traits: `Sizable` and `Size` (extra small, small, medium, large), `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme` (`cx.theme()`) |
+| crate root | `init`, `open_window`; GPUI Kit's traits: `Sizable` and `Size` (extra small, small, medium, large), `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme` (`cx.theme()`); and what Kit's root holds too, each also in its module: `Theme`, `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement` |
 | `theme` | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark (`ThemeMode`), the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `Theme::sync_system_appearance` and `Theme::change`; `in_mode`, a subtree drawn in a mode of its own (a player dark in a light window); the three font families |
 | `styled` | `StyledExt`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing), `clamp(lines)` (so many lines, the last ending in an ellipsis), and the steps of space: `gap_by`, `pad`, `pad_x`, `pad_y` |
 | `space` | `Space`: one scale on a 4px grid with a name for each use (hair, tight, near, gap, inset, margin, section, wide); `bar`, the height of a bar of controls |
@@ -34,16 +34,16 @@ where everything is. The look is saseon's own.
 | `image` | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
 | `assets` | The icons and fonts, compiled in: `Assets`; `saseon::init` loads the fonts |
 | `icon` | `IconName`, every icon; `Icon`, a glyph that stands alone as a status, read by its name |
-| `button` | `Button` (outline, primary, plate or ghost by `ButtonVariants`; medium, small or extra small by `Sizable`; with or without its words; red for a command that destroys), `ButtonRole`; `Toggle`, a tag turned on and off; `ToggleGroup` and `Choice` (one of a few, as one box, or set apart and wrapping) |
-| `switch` | `Switch`, and with `.label` and `.icon` a row with an icon and a title |
+| `button` | `Button` (one `ButtonVariant`: the default line, primary, plate, ghost, or danger for a command that destroys, filled, `.outline()` or a ghost; medium, small or extra small by `Sizable`; with or without its words), `ButtonRole`; `Toggle`, a tag turned on and off; `ToggleGroup` (one of a few `Toggle`s, as one box, or set apart and wrapping) |
+| `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
 | `tag` | `Tag` (counted, toned, with a status dot) |
 | `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
 | `text_field` | `TextField` (one line, with input methods, the text keys of `keys`, undo, a clear button, masking) |
 | `slider` | `Slider` (seek and volume, with a kept part hatched past it) |
 | `tooltip` | `Tooltip`, `with_tooltip` (a tooltip on any element, gone when the pointer leaves or presses and when the window goes to the back) and `Placement` |
 | `notification` | `Notification` |
-| `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` and `Question` (its go-ahead red before something that destroys) |
-| `alert` | `Alert` and `AlertVariant` |
+| `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` (a question with two answers, `ok_text` and `cancel_text`, its go-ahead red before something that destroys) |
+| `alert` | `Alert` and `AlertVariant`; `on_close`, its button named in the app's language by `close_label` |
 | `card`, `list` | `Card` and `ListItem` (new, out of reach and chosen by `Selectable`) |
 | `progress`, `skeleton` | `Progress` (counted in cells, the rest hatched); `Skeleton` (the place of something still coming, held at its size) |
 | `badge`, `surface` | `Badge` (a short label over a picture's corner); `Surface` (a picture's area that reports the pointer) |
@@ -58,9 +58,9 @@ where everything is. The look is saseon's own.
 `kit/` is `saseon-kit`, the code taken from GPUI Kit under its Apache-2.0 licence, each file with where it came from and
 what saseon changed: `Size` and `Sizable`, and the UI test helpers. saseon re-exports what an app uses of it.
 
-`Button::on_click`, `Switch::on_click`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_answer`
-enable the controls. The caller owns the value and provides it again on the next render. Without a handler a control
-stays disabled.
+`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok` and
+`on_cancel` enable the controls. The caller owns the value and provides it again on the next render. Without a handler a
+control stays disabled.
 
 Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
 **Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, the steps of text and of space. The working code is in
@@ -75,12 +75,13 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
-- `.danger()` (`ButtonVariants`) marks a command that removes, deletes or ends something: its words, icon and line red at rest, the error
-  fill under the pointer, a step toward the ink held down, and its kind's own look while disabled. A filled one
-  (primary, plate) takes the error fill at rest and steps under the pointer and held down. A choice (`.selected`,
-  `.pressed`) fills only while it is on, so on and off never look alike. With `.guarded(…)` it is red at rest and asks
-  as any guard does. `AlertDialog::danger()` draws the go-ahead of a question before something that destroys so, and its
-  glyph's box in the same fill.
+- `.danger()` (`ButtonVariants`) marks a command that removes, deletes or ends something, as GPUI Kit's danger variant
+  does: filled red at rest, a step toward the panel under the pointer and toward the ink held down. With `.outline()`
+  its words, icon and line are red at rest on the panel, and it takes the error fill under the pointer;
+  `.danger_ghost()` is the same with no line at rest. A button has one variant, the last it is given. Disabled, it has
+  no red. A choice (`.selected`, `.pressed`) fills only while it is on, so on and off never look alike. With
+  `.guarded(…)` it is red at rest and asks as any guard does. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws the
+  go-ahead of a question before something that destroys so, and its glyph's box in the same fill.
 - `title_bar::strip(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons.
@@ -89,10 +90,10 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   `.step(Step::Small).tone(Tone::Muted, &theme)`. A fill carries the colour of its text, and every fill and step is
   checked: the text on each fill reads 4.5:1 in every scheme and look, and each step stands as tall as its line. Cut a
   long text with `.clamp(2)`, never with GPUI's `line_clamp`, which leaves no ellipsis, and give its whole as its name.
-- `TitleBar::new(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a window: the keys
-  call the app instead of acting on the window, and the strip never moves it. **Examples** draws its window preview
-  this way, in `WindowBorder`, as the gallery's own window is drawn. `.keys([WindowKey::Close])` shows Close alone, for
-  a window that never minimises or fills the screen, such as a picture in picture.
+- `TitleBar::new().on_close_window(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a
+  window: the keys call the app instead of acting on the window, and the strip never moves it. **Examples** draws its
+  window preview this way, in `WindowBorder`, as the gallery's own window is drawn. `.keys([WindowKey::Close])` shows
+  Close alone, for a window that never minimises or fills the screen, such as a picture in picture.
 - Lay an app's boxes out on `saseon::space`: `div().pad_x(Space::Margin).gap_by(Space::Near)`, and a bar of medium
   buttons `space::bar(button::height(Size::Medium))` tall, so its screens line up with each other and with saseon's
   parts. Hold the place of what is still coming with a `Skeleton` of its size, and set numbers that run with
@@ -184,7 +185,8 @@ app.run(|cx| {
 ```
 
 Parts are used by their module's path, as in GPUI Kit: `saseon::draw::plate`, `saseon::switch::Switch`. GPUI Kit's
-shared traits stand at the root (`saseon::Sizable`), to be brought in scope with `use … as _`. There is no prelude. How the gallery
+shared traits stand at the root (`saseon::Sizable`), to be brought in scope with `use … as _`, and so does what Kit's
+root holds besides (`saseon::IconName`, `saseon::TitleBar`, `saseon::Placement`). There is no prelude. How the gallery
 starts on each platform, and what each needs, is on the homepage.
 
 ### Keys and menus
@@ -217,9 +219,9 @@ saseon::app::install(
 ```
 
 A view takes the keys it answers with `on_action`, where the focus is: a dialog sets `key_context(keys::DIALOG)` and
-takes `keys::Confirm` and `keys::Cancel` (`AlertDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with the
-editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in the
-window the keys went to.
+takes `keys::Confirm` and `keys::Cancel` (`AlertDialog` does), a text field `keys::TEXT_FIELD` and `keys::text::*` with
+the editing actions; a view that does not take Cut, Copy or Paste leaves their items greyed out. Global actions run in
+the window the keys went to.
 
 ## Check
 

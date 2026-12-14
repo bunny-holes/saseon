@@ -50,7 +50,7 @@ impl Link {
 
     /// Give assistive technology `name` instead of the words, when they alone do not say where the link goes.
     #[must_use]
-    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
     }

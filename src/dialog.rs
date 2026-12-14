@@ -21,7 +21,7 @@ use crate::{Sizable as _, Size};
 
 mod alert_dialog;
 
-pub use alert_dialog::{AlertDialog, Question};
+pub use alert_dialog::AlertDialog;
 
 /// The host's way to close the dialog, shared by the button, Escape and the scrim; or to run its default command.
 type Command = Rc<dyn Fn(&(), &mut Window, &mut App)>;
@@ -394,7 +394,7 @@ mod tests {
                                 this.open = false;
                                 cx.notify();
                             }))
-                            .child(Switch::new("Keep downloads").checked(self.kept).on_click(
+                            .child(Switch::new("Keep downloads").checked(self.kept).on_change(
                                 cx.listener(|this, on: &bool, _, cx| {
                                     this.kept = *on;
                                     cx.notify();

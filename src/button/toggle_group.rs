@@ -9,64 +9,19 @@ use gpui::{
 };
 
 use crate::a11y::disabled;
-use crate::button::height;
+use crate::button::{Toggle, height};
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, Size};
 
-/// One cell of a [`ToggleGroup`]: a word, or an icon with a name that its tooltip and assistive technology say.
-pub struct Choice {
-    label: SharedString,
-    icon: Option<IconName>,
-    tip: Option<SharedString>,
-    id: Option<ElementId>,
-}
-
-impl Choice {
-    /// A cell that says `label`.
-    pub fn text(label: impl Into<SharedString>) -> Self {
-        Self {
-            label: label.into(),
-            icon: None,
-            tip: None,
-            id: None,
-        }
-    }
-
-    /// A cell that shows only `icon`. `name` is what assistive technology reads and what its tooltip says.
-    pub fn icon(icon: IconName, name: impl Into<SharedString>) -> Self {
-        let name = name.into();
-        Self {
-            tip: Some(name.clone()),
-            label: name,
-            icon: Some(icon),
-            id: None,
-        }
-    }
-
-    /// A tooltip under the cell, or another than the name of an icon cell.
-    #[must_use]
-    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
-        self.tip = Some(tip.into());
-        self
-    }
-
-    /// Give the cell an id of its own, for the app's tests and debug selectors to find it by what it stands for. A
-    /// cell without one is `{group}-{place}`, counted from 0.
-    #[must_use]
-    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
-        self.id = Some(id.into());
-        self
-    }
-}
-
 /// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
-/// filled with the plate. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so
-/// with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
+/// filled with the plate: GPUI Kit's `ToggleGroup` made `segmented` and `single`, which saseon's always is. Each cell is
+/// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
+/// tooltip. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so with
+/// [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
 /// previous cell, wrapping, and take the focus to it; Home and End choose the first and the last. The host owns the
 /// choice and gives it again on the next render. Without [`Self::on_click`] it is a disabled specimen. With
 /// [`Self::wrap`] the cells stand apart, each in its own hair box, and run onto more lines when the row is narrow.
@@ -74,23 +29,21 @@ impl Choice {
 pub struct ToggleGroup {
     id: ElementId,
     name: SharedString,
-    choices: Vec<Choice>,
-    selected: Option<usize>,
+    items: Vec<Toggle>,
     size: Size,
     tabs: bool,
     wrap: bool,
     disabled: bool,
-    select: Option<Callback<usize>>,
+    select: Option<Callback<Vec<bool>>>,
 }
 
 impl ToggleGroup {
-    /// A group with a stable id, named `name` for assistive technology.
-    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+    /// A group with a stable id. Name it with [`Self::accessibility_label`].
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            name: name.into(),
-            choices: Vec::new(),
-            selected: None,
+            name: SharedString::default(),
+            items: Vec::new(),
             size: Size::Medium,
             tabs: false,
             wrap: false,
@@ -99,24 +52,24 @@ impl ToggleGroup {
         }
     }
 
-    /// Add a cell.
+    /// The name assistive technology says for the group: what its cells choose ("Look", "View").
     #[must_use]
-    pub fn choice(mut self, choice: Choice) -> Self {
-        self.choices.push(choice);
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
+    }
+
+    /// Add a cell. The first that is [`Toggle::checked`] is the choice.
+    #[must_use]
+    pub fn child(mut self, toggle: Toggle) -> Self {
+        self.items.push(toggle);
         self
     }
 
     /// Add cells.
     #[must_use]
-    pub fn choices(mut self, choices: impl IntoIterator<Item = Choice>) -> Self {
-        self.choices.extend(choices);
-        self
-    }
-
-    /// Which cell is chosen, by its place; `None` chooses none.
-    #[must_use]
-    pub fn selected_index(mut self, selected: Option<usize>) -> Self {
-        self.selected = selected;
+    pub fn children(mut self, toggles: impl IntoIterator<Item = Toggle>) -> Self {
+        self.items.extend(toggles);
         self
     }
 
@@ -135,9 +88,14 @@ impl ToggleGroup {
         self
     }
 
-    /// Report the place of the cell chosen with the pointer or the keyboard.
+    /// Report the cells' state once one is chosen with the pointer or the keyboard, as GPUI Kit's group does: one
+    /// `bool` a cell, `true` for the cell chosen and `false` for the rest. A cell chosen again is reported again, still
+    /// chosen: the group always holds a choice.
     #[must_use]
-    pub fn on_click(mut self, select: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_click(
+        mut self,
+        select: impl Fn(&Vec<bool>, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.select = Some(Box::new(select));
         self
     }
@@ -209,7 +167,7 @@ impl Move {
 impl RenderOnce for ToggleGroup {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let count = self.choices.len();
+        let count = self.items.len();
         let handles = window.use_keyed_state(
             ElementId::Name(format!("{}-focus", self.id).into()),
             cx,
@@ -221,9 +179,15 @@ impl RenderOnce for ToggleGroup {
             }
             handles[..count].to_vec()
         });
-        let select = self.select.filter(|_| !self.disabled).map(Rc::new);
+        let select = self.select.filter(|_| !self.disabled).map(|select| {
+            Rc::new(move |at: &usize, window: &mut Window, cx: &mut App| {
+                let cells: Vec<bool> = (0..count).map(|each| each == *at).collect();
+                select(&cells, window, cx);
+            })
+        });
+        let selected = self.items.iter().position(|item| item.checked);
         // The one stop in the tab order: the chosen cell, or the first when none is.
-        let stop = self.selected.filter(|&at| at < count).unwrap_or(0);
+        let stop = selected.unwrap_or(0);
         let height = height(self.size);
         let (group_role, cell_role) = if self.tabs {
             (Role::TabList, Role::Tab)
@@ -256,24 +220,22 @@ impl RenderOnce for ToggleGroup {
             .line_height(px(14.))
             .text_color(theme.ink);
         let cells = self
-            .choices
+            .items
             .into_iter()
             .enumerate()
             .map(|(at, choice)| {
-                let chosen = self.selected == Some(at);
+                let chosen = selected == Some(at);
                 // GPUI takes a tracked handle's own tab stop, not the element's.
                 let handle = focus[at].clone().tab_stop(at == stop && select.is_some());
-                let id = choice
-                    .id
-                    .clone()
-                    .unwrap_or_else(|| ElementId::Name(format!("{}-{at}", self.id).into()));
+                let id = choice.id.clone();
+                let spoken = choice.spoken();
                 let selector = id.to_string();
                 let fore = if chosen { theme.onplate } else { theme.ink };
                 let cell = div()
                     .id(id.clone())
                     .debug_selector(move || selector)
                     .role(cell_role)
-                    .aria_label(choice.label.clone())
+                    .aria_label(spoken.clone())
                     .when(self.tabs, |cell| cell.aria_selected(chosen))
                     .when(!self.tabs, |cell| {
                         cell.aria_toggled(if chosen {
@@ -314,7 +276,7 @@ impl RenderOnce for ToggleGroup {
                         cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore))
                     })
                     .when(choice.icon.is_none(), |cell| {
-                        cell.child(choice.label.clone())
+                        cell.child(choice.label.clone().unwrap_or_else(|| spoken.clone()))
                     });
                 let Some(select) = select.clone() else {
                     return disabled(cell.opacity(0.45)).into_any_element();
@@ -388,6 +350,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
@@ -406,47 +369,84 @@ mod tests {
                 .gap(px(10.))
                 .p(px(10.))
                 .child(
-                    ToggleGroup::new("look", "Look")
-                        .choices(["System", "Light", "Dark"].map(Choice::text))
-                        .selected_index(Some(self.look))
-                        .on_click(cx.listener(|this, at: &usize, _, cx| {
-                            this.look = *at;
+                    ToggleGroup::new("look")
+                        .accessibility_label("Look")
+                        .children(["System", "Light", "Dark"].into_iter().enumerate().map(
+                            |(at, label)| {
+                                Toggle::new(("look", at))
+                                    .label(label)
+                                    .checked(at == self.look)
+                            },
+                        ))
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.look = chosen(cells);
                             cx.notify();
                         })),
                 )
                 .child(
-                    ToggleGroup::new("view", "View")
+                    ToggleGroup::new("view")
+                        .accessibility_label("View")
                         .with_size(Size::Small)
-                        .choice(Choice::icon(IconName::Grid, "Grid"))
-                        .choice(Choice::icon(IconName::Large, "Large"))
-                        .choice(Choice::icon(IconName::List, "List"))
-                        .selected_index(Some(self.view))
-                        .on_click(cx.listener(|this, at: &usize, _, cx| {
-                            this.view = *at;
+                        .children(
+                            [
+                                (IconName::Grid, "Grid"),
+                                (IconName::Large, "Large"),
+                                (IconName::List, "List"),
+                            ]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, (icon, name))| {
+                                Toggle::new(("view", at))
+                                    .icon(icon)
+                                    .tooltip(name)
+                                    .checked(at == self.view)
+                            }),
+                        )
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.view = chosen(cells);
                             cx.notify();
                         })),
                 )
                 .child(
-                    ToggleGroup::new("tabs", "Pages")
+                    ToggleGroup::new("tabs")
+                        .accessibility_label("Pages")
                         .tabs()
-                        .choice(Choice::text("One").id("page-one"))
-                        .choice(Choice::text("Two").id("page-two"))
-                        .selected_index(Some(1)),
+                        .child(Toggle::new("page-one").label("One"))
+                        .child(Toggle::new("page-two").label("Two").checked(true)),
                 )
                 .child(
                     div().w(px(150.)).child(
-                        ToggleGroup::new("speed", "Speed")
+                        ToggleGroup::new("speed")
+                            .accessibility_label("Speed")
                             .with_size(Size::Small)
                             .wrap()
-                            .choices(["0.5×", "1×", "1.5×", "2×", "3×"].map(Choice::text))
-                            .selected_index(Some(self.speed))
-                            .on_click(cx.listener(|this, at: &usize, _, cx| {
-                                this.speed = *at;
+                            .children(
+                                ["0.5×", "1×", "1.5×", "2×", "3×"]
+                                    .into_iter()
+                                    .enumerate()
+                                    .map(|(at, label)| {
+                                        Toggle::new(("speed", at))
+                                            .label(label)
+                                            .checked(at == self.speed)
+                                    }),
+                            )
+                            .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                                this.speed = chosen(cells);
                                 cx.notify();
                             })),
                     ),
                 )
         }
+    }
+
+    /// The place of the cell a group reports chosen.
+    fn chosen(cells: &[bool]) -> usize {
+        assert_eq!(
+            cells.iter().filter(|on| **on).count(),
+            1,
+            "one cell is chosen"
+        );
+        cells.iter().position(|on| *on).expect("one cell is chosen")
     }
 
     const BOXES: [&str; 12] = [

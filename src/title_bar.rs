@@ -68,7 +68,7 @@ impl Side {
 /// A key of the strip's bank.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum WindowKey {
-    /// Close: what `TitleBar::new` is given.
+    /// Close: what [`TitleBar::on_close_window`] is given, or closing the window.
     Close,
     /// Minimize.
     Minimize,
@@ -79,7 +79,7 @@ pub enum WindowKey {
 /// The title strip of a frameless window. Its children are the title, laid out on the handle that moves the window.
 #[derive(IntoElement)]
 pub struct TitleBar {
-    on_close: Callback<ClickEvent>,
+    on_close: Option<Callback<ClickEvent>>,
     labels: [SharedString; 3],
     keys: [bool; 3],
     maximized: bool,
@@ -89,15 +89,15 @@ pub struct TitleBar {
 }
 
 impl TitleBar {
-    /// A strip whose Close control calls `on_close`: closing a window is the app's to decide (hide it, ask, quit).
-    pub fn new(on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    /// A strip whose Close control closes the window, unless [`Self::on_close_window`] says what it does.
+    pub fn new() -> Self {
         let zoom = if cfg!(target_os = "macos") {
             "Full Screen"
         } else {
             "Maximize"
         };
         Self {
-            on_close: Box::new(on_close),
+            on_close: None,
             labels: ["Close".into(), "Minimize".into(), zoom.into()],
             keys: [true; 3],
             maximized: false,
@@ -105,6 +105,18 @@ impl TitleBar {
             side: Side::OF_THIS_SYSTEM,
             title: Vec::new(),
         }
+    }
+
+    /// Run `close` on the Close control in place of closing the window, as GPUI Kit's `on_close_window` does:
+    /// closing a window is the app's to decide (hide it, ask, quit). saseon draws the control on every system, so it
+    /// runs on every system.
+    #[must_use]
+    pub fn on_close_window(
+        mut self,
+        close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_close = Some(Box::new(close));
+        self
     }
 
     /// The names the controls are read by, in the app's language: Close, Minimize, then Full Screen on macOS, and
@@ -160,6 +172,12 @@ impl TitleBar {
     fn side(mut self, side: Side) -> Self {
         self.side = side;
         self
+    }
+}
+
+impl Default for TitleBar {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -245,7 +263,10 @@ impl RenderOnce for TitleBar {
                         window,
                         cx,
                     )
-                    .on_click(move |event, window, cx| on_close(event, window, cx))
+                    .on_click(move |event, window, cx| match &on_close {
+                        Some(on_close) => on_close(event, window, cx),
+                        None => window.remove_window(),
+                    })
                 }
                 WindowKey::Minimize => {
                     let on_minimize = on_minimize.take().expect("each key is shown once");
@@ -601,7 +622,8 @@ mod tests {
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let closed = self.closed.clone();
-            let bar = TitleBar::new(move |_, _, _| closed.set(closed.get() + 1))
+            let bar = TitleBar::new()
+                .on_close_window(move |_, _, _| closed.set(closed.get() + 1))
                 .child(static_text("title", "Title", div().child("Title")));
             let bar = match self.state {
                 State::Start => bar.side(Side::Start),
@@ -761,7 +783,8 @@ mod tests {
                 };
                 WindowBorder::new()
                     .child(
-                        TitleBar::new(call("close"))
+                        TitleBar::new()
+                            .on_close_window(call("close"))
                             .preview(call("minimize"), call("zoom"))
                             .child(static_text("title", "Title", div().child("Title"))),
                     )
@@ -814,7 +837,8 @@ mod tests {
                 let minimised = self.minimised.clone();
                 WindowBorder::new()
                     .child(
-                        TitleBar::new(|_, _, _| {})
+                        TitleBar::new()
+                            .on_close_window(|_, _, _| {})
                             .side(Side::Start)
                             .preview(
                                 move |_, _, _| minimised.set(minimised.get() + 1),
@@ -964,7 +988,8 @@ mod tests {
                 WindowBorder::new()
                     .maximized(true)
                     .child(
-                        TitleBar::new(|_, _, _| {})
+                        TitleBar::new()
+                            .on_close_window(|_, _, _| {})
                             .preview(|_, _, _| {}, |_, _, _| {})
                             .maximized(true)
                             .side(Side::End)

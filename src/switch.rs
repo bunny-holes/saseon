@@ -33,7 +33,7 @@ const ROW_TITLE_LINE_HEIGHT: f32 = ROW_TITLE_SIZE * 1.375;
 /// this.
 const ROW_DISABLED_OPACITY: f32 = 0.55;
 
-/// A controlled switch. Without [`Self::on_click`] it stays a read-only specimen.
+/// A controlled switch. Without [`Self::on_change`] it stays a read-only specimen.
 ///
 /// Alone it shows no text: a screen reader says its [`accessibility_label`](Self::accessibility_label), or its id when
 /// it has none, as `Switch::new("Share the clipboard")` is named. With a [`label`](Self::label) it is a line: an
@@ -92,9 +92,15 @@ impl Switch {
         self
     }
 
+    /// Another name for [`Self::on_change`], as GPUI Kit has it. The last callback given by either name is the one.
+    #[must_use]
+    pub fn on_click(self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.on_change(change)
+    }
+
     /// Reports the state asked for, the opposite of [`Self::checked`]. The host supplies it on the next render.
     #[must_use]
-    pub fn on_click(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_change(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.change = Some(Box::new(change));
         self
     }

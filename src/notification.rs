@@ -12,21 +12,38 @@ use crate::theme::{ActiveTheme as _, MONO, Theme};
 
 /// The draft's toast: a short answer to what the user just did, floating over the window for a moment. An icon, then
 /// a few short parts such as a cell and a name, split by lines. It cannot be pressed.
+///
+/// Built as GPUI Kit's `Notification` is, from `new()` and its `icon`; what it shows are its parts in a row, not Kit's
+/// title over a message, and a screen reader says its [`Self::accessibility_label`]. It always has an icon.
 #[derive(IntoElement)]
 pub struct Notification {
-    icon: IconName,
+    icon: Option<IconName>,
     parts: Vec<SharedString>,
     say: SharedString,
 }
 
 impl Notification {
-    /// `say` is the same thing as a sentence, for a screen reader: the parts and the icon are not read.
-    pub fn new(icon: IconName, say: impl Into<SharedString>) -> Self {
+    /// A toast with nothing in it yet: give it an [`Self::icon`], its parts and its name.
+    pub fn new() -> Self {
         Self {
-            icon,
+            icon: None,
             parts: Vec::new(),
-            say: say.into(),
+            say: SharedString::default(),
         }
+    }
+
+    /// The icon at its start, in the accent's box.
+    #[must_use]
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// What the toast says as a sentence, for a screen reader: the parts and the icon are not read.
+    #[must_use]
+    pub fn accessibility_label(mut self, say: impl Into<SharedString>) -> Self {
+        self.say = say.into();
+        self
     }
 
     /// Adds a part after the ones before it, split from them by a line.
@@ -54,9 +71,16 @@ const RULE_HEIGHT: f32 = 16.;
 /// The draft's `bg-onplate/30`.
 const RULE_OPACITY: f32 = 0.3;
 
+impl Default for Notification {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RenderOnce for Notification {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        debug_assert!(self.icon.is_some(), "a toast is drawn with its icon");
         let mut row = div()
             .id("toast")
             .role(Role::Status)
@@ -79,7 +103,7 @@ impl RenderOnce for Notification {
                 inset: false,
             }])
             .child(plate(Cut::bottom_right(CUT), Some(theme.plate), None))
-            .child(icon_box(self.icon, &theme));
+            .children(self.icon.map(|icon| icon_box(icon, &theme)));
         for (index, part) in self.parts.into_iter().enumerate() {
             if index > 0 {
                 row = row.child(rule(&theme));
@@ -168,7 +192,10 @@ mod tests {
     }
 
     fn port_is_automatic() -> Notification {
-        Notification::new(IconName::Port, "Port is now automatic.").part("24800")
+        Notification::new()
+            .icon(IconName::Port)
+            .accessibility_label("Port is now automatic.")
+            .part("24800")
     }
 
     fn port_is_automatic_on_auto() -> Notification {

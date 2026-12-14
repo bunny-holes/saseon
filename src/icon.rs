@@ -287,8 +287,11 @@ impl IconName {
     }
 }
 
-/// A glyph that stands alone as a status, 20px in the muted ink: not interactive, read by its name, which a tooltip
-/// shows under the pointer.
+/// A glyph that stands alone as a status, 20px in the muted ink: not interactive, read by the name
+/// [`Self::accessibility_label`] gives it, which a tooltip shows under the pointer.
+///
+/// GPUI Kit's `Icon::new(icon)` takes no id: Kit's is a glyph alone. saseon's is in the accessibility tree and keeps a
+/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do.
 #[derive(IntoElement)]
 pub struct Icon {
     id: ElementId,
@@ -297,13 +300,20 @@ pub struct Icon {
 }
 
 impl Icon {
-    /// `icon` read as `name`, which says the state it stands for. `id` keeps its tooltip apart from others'.
-    pub fn new(id: impl Into<ElementId>, icon: IconName, name: impl Into<SharedString>) -> Self {
+    /// `icon`, with a stable id that keeps its tooltip apart from others'.
+    pub fn new(id: impl Into<ElementId>, icon: IconName) -> Self {
         Self {
             id: id.into(),
             glyph: icon,
-            name: name.into(),
+            name: SharedString::default(),
         }
+    }
+
+    /// The name assistive technology says and the tooltip shows: the state the glyph stands for.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
     }
 }
 

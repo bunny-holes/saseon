@@ -5,17 +5,18 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AppContext as _, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    AppContext as _, ClickEvent, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
+    div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
 use saseon::badge::Badge;
-use saseon::button::{Button, ButtonRole, ButtonVariants as _};
-use saseon::button::{Choice, Toggle, ToggleGroup};
+use saseon::button::{Button, ButtonRole, ButtonVariant, ButtonVariants as _};
+use saseon::button::{Toggle, ToggleGroup};
 use saseon::card::Card;
+use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
-use saseon::dialog::{AlertDialog, Question};
 use saseon::draw::{
     Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
     offline_ring, plate,
@@ -438,7 +439,8 @@ fn small_window_sample(theme: &Theme) -> impl IntoElement {
             .cut(Cut::top_right(16.))
             .marks(false)
             .child(
-                TitleBar::new(|_, _, _| {})
+                TitleBar::new()
+                    .on_close_window(|_, _, _| {})
                     .keys([WindowKey::Close])
                     .child(Label::micro("PICTURE").text_color(theme.ink)),
             ),
@@ -469,8 +471,11 @@ fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
 /// A window's own edge and title strip, drawn small: what an app draws in place of the system's frame. Minimize and Zoom
 /// act on the gallery's window, as they would on the app's; Close does nothing, since closing is the app's to decide.
 fn window_sample(theme: &Theme) -> impl IntoElement {
-    WindowBorder::new()
-        .child(TitleBar::new(|_, _, _| {}).child(Label::micro("TITLE").text_color(theme.ink)))
+    WindowBorder::new().child(
+        TitleBar::new()
+            .on_close_window(|_, _, _| {})
+            .child(Label::micro("TITLE").text_color(theme.ink)),
+    )
 }
 
 /// The steps of space, each as a bar of its length, and numbers in figures of one width beside proportional ones.
@@ -580,12 +585,12 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .child(
                     Switch::new("First switch")
                         .checked(switches[0])
-                        .on_click(change(0)),
+                        .on_change(change(0)),
                 )
                 .child(
                     Switch::new("Second switch")
                         .checked(switches[1])
-                        .on_click(change(1)),
+                        .on_change(change(1)),
                 )
                 .child(Switch::new("Dimmed").disabled(true))
                 .child(Switch::new("Dimmed and on").checked(true).disabled(true)),
@@ -595,14 +600,14 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .label("Keep in sync")
                 .icon(IconName::Link)
                 .checked(switches[2])
-                .on_click(change(2)),
+                .on_change(change(2)),
         )
         .child(
             Switch::new("Ask first")
                 .label("Ask first")
                 .icon(IconName::Lock)
                 .checked(switches[3])
-                .on_click(change(3)),
+                .on_change(change(3)),
         )
         .child(
             div()
@@ -612,7 +617,9 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .gap(px(14.))
                 .child(TooltipLabel::new("Settings"))
                 .child(
-                    Notification::new(IconName::Copy, "Copied twelve lines")
+                    Notification::new()
+                        .icon(IconName::Copy)
+                        .accessibility_label("Copied twelve lines")
                         .part("Copied")
                         .part("12 lines"),
                 ),
@@ -629,22 +636,22 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                     Button::new("danger-remove", "Remove")
                         .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
                     Button::icon_only("danger-trash", IconName::Trash, "Delete")
                         .danger()
+                        .outline()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
                     Button::icon_only("danger-ghost", IconName::Close, "Stop")
-                        .ghost()
-                        .danger()
+                        .danger_ghost()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
                     Button::new("danger-end", "End")
-                        .primary()
                         .danger()
                         .on_click(|_, _, _| {}),
                 )
@@ -654,6 +661,7 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                         .role(ButtonRole::Check)
                         .selected(switches[4])
                         .danger()
+                        .outline()
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.switches[4] = !this.switches[4];
                             cx.notify();
@@ -663,6 +671,7 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                     Button::new("danger-locked", "Erase")
                         .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .disabled(true),
                 ),
         )
@@ -779,6 +788,11 @@ fn steps(theme: &Theme) -> impl IntoElement {
         }))
 }
 
+/// The place of the cell a choice reports chosen: the one that is on.
+fn chosen(cells: &[bool]) -> usize {
+    cells.iter().position(|on| *on).unwrap_or_default()
+}
+
 /// One of a few, as a segmented choice, and chips: chosen, counted, toned and with a status dot.
 fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
     div()
@@ -792,23 +806,41 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .flex_wrap()
                 .gap(px(10.))
                 .child(
-                    ToggleGroup::new("choice-look", "Look")
-                        .choices(["System", "Light", "Dark"].map(Choice::text))
-                        .selected_index(Some(gallery.look))
-                        .on_click(cx.listener(|this, at: &usize, _, cx| {
-                            this.look = *at;
+                    ToggleGroup::new("choice-look")
+                        .accessibility_label("Look")
+                        .children(["System", "Light", "Dark"].into_iter().enumerate().map(
+                            |(at, label)| {
+                                Toggle::new(("choice-look", at))
+                                    .label(label)
+                                    .checked(at == gallery.look)
+                            },
+                        ))
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.look = chosen(cells);
                             cx.notify();
                         })),
                 )
                 .child(
-                    ToggleGroup::new("choice-view", "View")
+                    ToggleGroup::new("choice-view")
+                        .accessibility_label("View")
                         .with_size(saseon::Size::Small)
-                        .choice(Choice::icon(IconName::Grid, "Grid"))
-                        .choice(Choice::icon(IconName::Large, "Large"))
-                        .choice(Choice::icon(IconName::List, "List"))
-                        .selected_index(Some(gallery.view))
-                        .on_click(cx.listener(|this, at: &usize, _, cx| {
-                            this.view = *at;
+                        .children(
+                            [
+                                (IconName::Grid, "Grid"),
+                                (IconName::Large, "Large"),
+                                (IconName::List, "List"),
+                            ]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, (icon, name))| {
+                                Toggle::new(("choice-view", at))
+                                    .icon(icon)
+                                    .tooltip(name)
+                                    .checked(at == gallery.view)
+                            }),
+                        )
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.view = chosen(cells);
                             cx.notify();
                         })),
                 ),
@@ -816,13 +848,22 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         .child(
             // A long choice set apart, so that it runs onto more lines in a narrow column.
             div().max_w(px(240.)).child(
-                ToggleGroup::new("choice-speed", "Speed")
+                ToggleGroup::new("choice-speed")
+                    .accessibility_label("Speed")
                     .with_size(saseon::Size::Small)
                     .wrap()
-                    .choices(["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"].map(Choice::text))
-                    .selected_index(Some(gallery.speed))
-                    .on_click(cx.listener(|this, at: &usize, _, cx| {
-                        this.speed = *at;
+                    .children(
+                        ["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, label)| {
+                                Toggle::new(("choice-speed", at))
+                                    .label(label)
+                                    .checked(at == gallery.speed)
+                            }),
+                    )
+                    .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                        this.speed = chosen(cells);
                         cx.notify();
                     })),
             ),
@@ -833,24 +874,22 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .flex_wrap()
                 .gap(px(8.))
                 .child(
-                    Toggle::icon_only(
-                        "chip-star",
-                        if gallery.starred {
+                    Toggle::new("chip-star")
+                        .icon(if gallery.starred {
                             IconName::StarFilled
                         } else {
                             IconName::Star
-                        },
-                        "Star",
-                    )
-                    .checked(gallery.starred)
-                    .on_click(cx.listener(|this, on: &bool, _, cx| {
-                        this.starred = *on;
-                        cx.notify();
-                    })),
+                        })
+                        .tooltip("Star")
+                        .checked(gallery.starred)
+                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            this.starred = *on;
+                            cx.notify();
+                        })),
                 )
                 .child(
                     Tag::icon_only("chip-folders", IconName::Folder, "Folders")
-                        .name("In three folders")
+                        .accessibility_label("In three folders")
                         .count(3)
                         .on_click(|_, _, _| {}),
                 )
@@ -1112,16 +1151,23 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .gap(px(10.))
                 .h(px(54.))
                 .child(
-                    div()
-                        .flex_1()
-                        .child(Skeleton::new("place-coming", "Loading").words("Loading")),
+                    div().flex_1().child(
+                        Skeleton::new("place-coming")
+                            .accessibility_label("Loading")
+                            .words("Loading"),
+                    ),
                 )
-                .child(div().flex_1().child(
-                    Skeleton::new("place-card", "Loading").cut(saseon::draw::Cut::top_right(12.)),
-                ))
                 .child(
                     div().flex_1().child(
-                        Skeleton::new("place-none", "No picture")
+                        Skeleton::new("place-card")
+                            .accessibility_label("Loading")
+                            .cut(saseon::draw::Cut::top_right(12.)),
+                    ),
+                )
+                .child(
+                    div().flex_1().child(
+                        Skeleton::new("place-none")
+                            .accessibility_label("No picture")
                             .words("None")
                             .still(),
                     ),
@@ -1247,7 +1293,12 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
             .flex_col()
             .items_start()
             .gap(px(16.))
-            .child(Notification::new(IconName::Info, message).part(message))
+            .child(
+                Notification::new()
+                    .icon(IconName::Info)
+                    .accessibility_label(message)
+                    .part(message),
+            )
             .child(
                 Button::new("reset-example", "Reset example")
                     .icon(IconName::Undo)
@@ -1258,18 +1309,21 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
             )
             .into_any_element();
     }
-    AlertDialog::new(Question {
-        icon: IconName::Trash,
-        title: "Remove this one?".into(),
-        detail: Some("This only changes the example.".into()),
-        yes: "Remove".into(),
-    })
-    .danger()
-    .on_answer(cx.listener(|this, answer: &bool, _, cx| {
-        this.answer = Some(*answer);
-        cx.notify();
-    }))
-    .into_any_element()
+    AlertDialog::new()
+        .icon(IconName::Trash)
+        .title("Remove this one?")
+        .description("This only changes the example.")
+        .ok_text("Remove")
+        .ok_variant(ButtonVariant::Danger)
+        .on_ok(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(true);
+            cx.notify();
+        }))
+        .on_cancel(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(false);
+            cx.notify();
+        }))
+        .into_any_element()
 }
 
 #[cfg(test)]

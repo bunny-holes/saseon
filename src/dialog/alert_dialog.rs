@@ -1,66 +1,141 @@
 //! The draft's ask dialog (`design/src/lib/components/AskDialog.svelte`): a question before a risky action.
 
+use std::rc::Rc;
+
 use gpui::{
-    App, BoxShadow, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    point, prelude::FluentBuilder as _, px, svg,
+    App, BoxShadow, ClickEvent, FontWeight, Hsla, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, point, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::a11y::{disabled, static_text};
-use crate::button::{Button, ButtonVariants as _};
+use crate::button::{Button, ButtonVariant, ButtonVariants as _};
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 
-/// What the ask dialog asks, as the draft's `Question`.
-pub struct Question {
-    /// The glyph beside the title.
-    pub icon: IconName,
-    /// The question itself, in the display font.
-    pub title: SharedString,
-    /// A line under the title that says what going ahead does, when it needs saying.
-    pub detail: Option<SharedString>,
-    /// The word on the button that goes ahead, such as "Remove".
-    pub yes: SharedString,
-}
-
-/// A question with two answers. Without a callback the dialog is a disabled specimen.
+/// A question with two answers, as the draft's ask dialog: a glyph in its box beside a title, a line under it when
+/// going ahead needs explaining, then Cancel and the go-ahead button. Without [`Self::on_ok`] or [`Self::on_cancel`]
+/// the dialog is a disabled specimen.
 ///
-/// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return answers
-/// `true` and Escape `false` ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), and Space presses the focused
-/// button.
+/// Built as GPUI Kit's `AlertDialog` is, from `new()`: [`Self::icon`], [`Self::title`], [`Self::description`],
+/// [`Self::ok_text`], [`Self::cancel_text`], [`Self::ok_variant`]. Kit's opens over the window and its `on_ok` and
+/// `on_cancel` say whether it closes; saseon's is drawn where the app puts it, and the app closes it, until it stands
+/// on the behaviour layer's dialog (#60). It always has its icon and its title.
+///
+/// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return runs
+/// [`Self::on_ok`] and Escape [`Self::on_cancel`] ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), with a
+/// keyboard `ClickEvent`, and Space presses the focused button.
 #[derive(IntoElement)]
 pub struct AlertDialog {
-    question: Question,
+    icon: Option<IconName>,
+    title: SharedString,
+    description: Option<SharedString>,
+    ok_text: SharedString,
+    cancel_text: SharedString,
     danger: bool,
-    answer: Option<Callback<bool>>,
+    ok: Option<Callback<ClickEvent>>,
+    cancel: Option<Callback<ClickEvent>>,
 }
 
 impl AlertDialog {
-    /// A dialog that asks `question`.
-    pub fn new(question: Question) -> Self {
+    /// A dialog that asks nothing yet: give it its icon, its title and its words.
+    pub fn new() -> Self {
         Self {
-            question,
+            icon: None,
+            title: SharedString::default(),
+            description: None,
+            ok_text: "OK".into(),
+            cancel_text: "Cancel".into(),
             danger: false,
-            answer: None,
+            ok: None,
+            cancel: None,
         }
     }
 
-    /// Ask before something that destroys: the go-ahead button is drawn as [`Button::danger`] draws it, and the glyph's
-    /// box takes its fill, the error fill instead of the accent.
+    /// The glyph beside the title.
     #[must_use]
-    pub fn danger(mut self) -> Self {
-        self.danger = true;
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
         self
     }
 
-    /// Report `true` for the affirmative answer or `false` for Cancel.
+    /// The question itself, in the display font. It names the dialog for assistive technology too.
     #[must_use]
-    pub fn on_answer(mut self, answer: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
-        self.answer = Some(Box::new(answer));
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+        self.title = title.into();
         self
+    }
+
+    /// A line under the title that says what going ahead does, when it needs saying.
+    #[must_use]
+    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    /// The word on the button that goes ahead, such as "Remove": "OK" unless told.
+    #[must_use]
+    pub fn ok_text(mut self, text: impl Into<SharedString>) -> Self {
+        self.ok_text = text.into();
+        self
+    }
+
+    /// The word on the button that cancels: "Cancel" unless told, as in GPUI Kit.
+    #[must_use]
+    pub fn cancel_text(mut self, text: impl Into<SharedString>) -> Self {
+        self.cancel_text = text.into();
+        self
+    }
+
+    /// How the go-ahead button is drawn. [`ButtonVariant::Danger`] asks before something that destroys: the button is
+    /// filled red as a danger button is, and the glyph's box takes the error fill instead of the accent. Any other is
+    /// drawn as the line language draws a dialog's go-ahead, filled with the accent.
+    #[must_use]
+    pub fn ok_variant(mut self, variant: ButtonVariant) -> Self {
+        self.danger = variant == ButtonVariant::Danger;
+        self
+    }
+
+    /// Run `ok` for the affirmative answer: the go-ahead button, or Return.
+    #[must_use]
+    pub fn on_ok(mut self, ok: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.ok = Some(Box::new(ok));
+        self
+    }
+
+    /// Run `cancel` for the other answer: Cancel, or Escape.
+    #[must_use]
+    pub fn on_cancel(
+        mut self,
+        cancel: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.cancel = Some(Box::new(cancel));
+        self
+    }
+}
+
+impl Default for AlertDialog {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// The dialog's two answers, run by its buttons and its keys.
+#[derive(Clone)]
+struct Answers {
+    ok: Option<Rc<Callback<ClickEvent>>>,
+    cancel: Option<Rc<Callback<ClickEvent>>>,
+}
+
+impl Answers {
+    fn answer(&self, yes: bool, event: &ClickEvent, window: &mut Window, cx: &mut App) {
+        let answer = if yes { &self.ok } else { &self.cancel };
+        if let Some(answer) = answer {
+            answer(event, window, cx);
+        }
     }
 }
 
@@ -101,21 +176,28 @@ const COMMAND_CUT: f32 = 9.;
 impl RenderOnce for AlertDialog {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let Question {
-            icon,
-            title,
-            detail,
-            yes,
-        } = self.question;
-        let answer = self.answer.map(std::rc::Rc::new);
+        debug_assert!(
+            self.icon.is_some() && !self.title.is_empty(),
+            "an ask dialog is drawn with its icon and its title"
+        );
+        let icon = self.icon.unwrap_or(IconName::Info);
+        let (title, detail, yes) = (self.title, self.description, self.ok_text);
+        let answer = (self.ok.is_some() || self.cancel.is_some()).then(|| Answers {
+            ok: self.ok.map(Rc::new),
+            cancel: self.cancel.map(Rc::new),
+        });
         div()
             .id("ask")
             .key_context(keys::DIALOG)
             .when_some(answer.clone(), |dialog, answer| {
                 let cancel = answer.clone();
                 dialog
-                    .on_action(move |_: &keys::Confirm, window, cx| answer(&true, window, cx))
-                    .on_action(move |_: &keys::Cancel, window, cx| cancel(&false, window, cx))
+                    .on_action(move |_: &keys::Confirm, window, cx| {
+                        answer.answer(true, &ClickEvent::default(), window, cx);
+                    })
+                    .on_action(move |_: &keys::Cancel, window, cx| {
+                        cancel.answer(false, &ClickEvent::default(), window, cx);
+                    })
             })
             .role(Role::Dialog)
             .aria_label(title.clone())
@@ -140,7 +222,13 @@ impl RenderOnce for AlertDialog {
                 Some(theme.ink),
             ))
             .child(body(icon, title, detail, self.danger, &theme))
-            .child(footer(icon, yes, self.danger, &theme, answer))
+            .child(footer(
+                icon,
+                (yes, self.cancel_text),
+                self.danger,
+                &theme,
+                answer,
+            ))
     }
 }
 
@@ -217,12 +305,13 @@ fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
     static_text("ask-detail", detail, text)
 }
 
+/// The two buttons, Cancel and the go-ahead, each with its words: `(yes, no)`.
 fn footer(
     icon: IconName,
-    yes: SharedString,
+    (yes, no): (SharedString, SharedString),
     danger: bool,
     theme: &Theme,
-    answer: Option<std::rc::Rc<Callback<bool>>>,
+    answer: Option<Answers>,
 ) -> impl IntoElement {
     let row = div()
         .flex()
@@ -235,37 +324,34 @@ fn footer(
         let cancel = confirm.clone();
         return row
             .child(
-                Button::new("ask-cancel", "Cancel")
+                Button::new("ask-cancel", no)
                     .ghost()
                     .icon(IconName::Close)
-                    .on_click(move |_, window, cx| cancel(&false, window, cx)),
+                    .on_click(move |event, window, cx| cancel.answer(false, event, window, cx)),
             )
             .child(
                 Button::new("ask-yes", yes)
-                    .primary()
-                    .when(danger, Button::danger)
+                    .with_variant(if danger {
+                        ButtonVariant::Danger
+                    } else {
+                        ButtonVariant::Primary
+                    })
                     .icon(icon)
-                    .on_click(move |_, window, cx| confirm(&true, window, cx)),
+                    .on_click(move |event, window, cx| confirm.answer(true, event, window, cx)),
             );
     }
-    row.child(command(
-        "ask-cancel",
-        IconName::Close,
-        "Cancel".into(),
-        theme.ink,
-        None,
-    ))
-    .child(if danger {
-        command(
-            "ask-yes",
-            icon,
-            yes,
-            theme.onplate,
-            Some(theme.danger(Danger::Fill)),
-        )
-    } else {
-        command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
-    })
+    row.child(command("ask-cancel", IconName::Close, no, theme.ink, None))
+        .child(if danger {
+            command(
+                "ask-yes",
+                icon,
+                yes,
+                theme.onplate,
+                Some(theme.danger(Danger::Fill)),
+            )
+        } else {
+            command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
+        })
 }
 
 /// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,
@@ -333,7 +419,7 @@ mod tests {
 
     /// Draws the dialog every time it is asked to, since a render consumes it.
     struct Probe {
-        make: fn() -> Question,
+        make: fn() -> AlertDialog,
     }
 
     impl Render for Probe {
@@ -344,11 +430,11 @@ mod tests {
                 .top(px(100.))
                 .flex()
                 .items_start()
-                .child(AlertDialog::new((self.make)()))
+                .child((self.make)())
         }
     }
 
-    fn drawn(cx: &mut TestAppContext, make: fn() -> Question) -> VisualTestContext {
+    fn drawn(cx: &mut TestAppContext, make: fn() -> AlertDialog) -> VisualTestContext {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { make });
         let window: VisualTestContext = window.clone();
@@ -356,26 +442,20 @@ mod tests {
         window
     }
 
-    fn change_the_port() -> Question {
-        Question {
-            icon: IconName::Port,
-            title: "Change the port?".into(),
-            detail: Some(
-                "Connected computers drop for a moment and come back on the new port.".into(),
-            ),
-            yes: "Change".into(),
-        }
+    fn change_the_port() -> AlertDialog {
+        without_detail()
+            .description("Connected computers drop for a moment and come back on the new port.")
     }
 
-    fn without_detail() -> Question {
-        Question {
-            detail: None,
-            ..change_the_port()
-        }
+    fn without_detail() -> AlertDialog {
+        AlertDialog::new()
+            .icon(IconName::Port)
+            .title("Change the port?")
+            .ok_text("Change")
     }
 
-    /// Makes the question of one state.
-    type Make = fn() -> Question;
+    /// Makes the dialog of one state.
+    type Make = fn() -> AlertDialog;
 
     /// Each state by its name: with a line of detail under the title, or the title alone.
     const STATES: [(&str, Make); 2] = [
@@ -422,13 +502,12 @@ mod tests {
         }
     }
 
-    fn remove_the_sample() -> Question {
-        Question {
-            icon: IconName::Trash,
-            title: "Remove the sample?".into(),
-            detail: Some("It goes from the list.".into()),
-            yes: "Remove".into(),
-        }
+    fn remove_the_sample() -> AlertDialog {
+        AlertDialog::new()
+            .icon(IconName::Trash)
+            .title("Remove the sample?")
+            .description("It goes from the list.")
+            .ok_text("Remove")
     }
 
     /// A question before something that destroys, or the same question asked plainly; as a specimen or with its answer.
@@ -439,8 +518,12 @@ mod tests {
 
     impl Render for DangerProbe {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let dialog = AlertDialog::new(remove_the_sample());
-            let dialog = if self.danger { dialog.danger() } else { dialog };
+            let dialog = remove_the_sample();
+            let dialog = if self.danger {
+                dialog.ok_variant(ButtonVariant::Danger)
+            } else {
+                dialog
+            };
             div()
                 .absolute()
                 .left(px(100.))
@@ -448,7 +531,7 @@ mod tests {
                 .flex()
                 .items_start()
                 .child(if self.answers {
-                    dialog.on_answer(|_, _, _| {})
+                    dialog.on_ok(|_, _, _| {}).on_cancel(|_, _, _| {})
                 } else {
                     dialog
                 })
@@ -599,8 +682,9 @@ mod tests {
     impl Render for Answering {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             div().child(
-                AlertDialog::new(change_the_port())
-                    .on_answer(cx.listener(|this, answer: &bool, _, _| this.answers.push(*answer))),
+                change_the_port()
+                    .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.answers.push(true)))
+                    .on_cancel(cx.listener(|this, _: &ClickEvent, _, _| this.answers.push(false))),
             )
         }
     }
@@ -738,6 +822,25 @@ mod tests {
         }
         assert!(named(&nodes, "Dialog", "Change the port?").is_some());
         assert!(named(&nodes, "Heading", "Change the port?").is_some());
+    }
+
+    fn in_korean() -> AlertDialog {
+        without_detail().ok_text("바꾸기").cancel_text("취소")
+    }
+
+    #[gpui::test]
+    fn the_buttons_take_the_words_the_app_gives(cx: &mut TestAppContext) {
+        let mut window = drawn(cx, in_korean);
+
+        let nodes = nodes_of(&mut window);
+
+        for name in ["취소", "바꾸기"] {
+            assert!(
+                named(&nodes, "Button", name).is_some(),
+                "the tree has a button named {name}"
+            );
+        }
+        assert!(named(&nodes, "Button", "Cancel").is_none());
     }
 
     /// GPUI's dump leaves out the disabled flag, so it is read from the node each button writes.

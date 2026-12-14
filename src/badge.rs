@@ -72,7 +72,7 @@ impl Badge {
 
     /// Reads the badge as `name` in place of its words.
     #[must_use]
-    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = name.into();
         self
     }
@@ -153,7 +153,7 @@ mod tests {
                     .child(
                         Badge::new("count", "3")
                             .icon(IconName::Folder)
-                            .name("In three folders")
+                            .accessibility_label("In three folders")
                             .corner(Corner::BottomLeft),
                     ),
             )

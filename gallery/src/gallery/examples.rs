@@ -137,15 +137,15 @@ impl Examples {
         } else {
             // saseon's frame and title strip, as the gallery's own window draws them, standing for a window: its keys
             // act on the preview, not on the gallery, and maximized it has no cut, as a window that fills its screen.
-            let bar = TitleBar::new(show(Preview::Closed))
+            let bar = TitleBar::new()
+                .on_close_window(show(Preview::Closed))
                 .preview(show(Preview::Minimized), show(next))
                 .maximized(large)
                 .labels("Close", "Minimize", zoom)
-                .child(Icon::new(
-                    "preview-status",
-                    IconName::Pulse,
-                    "Preview active",
-                ))
+                .child(
+                    Icon::new("preview-status", IconName::Pulse)
+                        .accessibility_label("Preview active"),
+                )
                 .child(static_text(
                     "preview-name",
                     "Sample",
@@ -361,6 +361,7 @@ impl Examples {
                     Button::new("remove", "Remove sample")
                         .icon(IconName::Trash)
                         .danger()
+                        .outline()
                         .guarded("Confirm removal")
                         .on_click(change(cx, |s| s.removed = true)),
                 ),

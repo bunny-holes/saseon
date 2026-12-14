@@ -64,7 +64,8 @@ pub struct Alert {
     variant: AlertVariant,
     icon: Option<IconName>,
     actions: Vec<AnyElement>,
-    close: Option<(SharedString, Callback<ClickEvent>)>,
+    close: Option<Callback<ClickEvent>>,
+    close_label: SharedString,
 }
 
 impl Alert {
@@ -77,6 +78,7 @@ impl Alert {
             icon: None,
             actions: Vec::new(),
             close: None,
+            close_label: SharedString::new_static("Dismiss"),
         }
     }
 
@@ -101,14 +103,21 @@ impl Alert {
         self
     }
 
-    /// Show a close button named `name` that runs `close`.
+    /// Show a close button that runs `close`, named by [`Self::close_label`] for assistive technology and in its
+    /// tooltip.
     #[must_use]
     pub fn on_close(
         mut self,
-        name: impl Into<SharedString>,
         close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.close = Some((name.into(), Box::new(close)));
+        self.close = Some(Box::new(close));
+        self
+    }
+
+    /// The close button's name in the app's language: "Dismiss" until it is given.
+    #[must_use]
+    pub fn close_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.close_label = label.into();
         self
     }
 }
@@ -146,12 +155,12 @@ impl RenderOnce for Alert {
             )
             .child(div().flex_1().min_w_0().child(self.text))
             .children(self.actions)
-            .when_some(self.close, |banner, (name, close)| {
+            .when_some(self.close, |banner, close| {
                 banner.child(
                     Button::icon_only(
                         ElementId::Name(format!("{id}-dismiss").into()),
                         IconName::Close,
-                        name,
+                        self.close_label,
                     )
                     .ghost()
                     .with_size(Size::Small)
@@ -204,13 +213,10 @@ mod tests {
                                     cx.notify();
                                 },
                             )))
-                            .on_close(
-                                "Dismiss",
-                                cx.listener(|this, _: &ClickEvent, _, cx| {
-                                    this.shown = false;
-                                    cx.notify();
-                                }),
-                            ),
+                            .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                this.shown = false;
+                                cx.notify();
+                            })),
                     )
                 })
         }
@@ -253,6 +259,30 @@ mod tests {
         assert!(!probe.read_with(&window, |p, _| p.shown));
         let at = window.debug_bounds("space").expect("drawn").center();
         window.simulate_click(at, Modifiers::none());
+    }
+
+    /// An alert whose close button the app names in its own language.
+    struct Named;
+
+    impl Render for Named {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(360.)).child(
+                Alert::new("failed", "내려받지 못했습니다")
+                    .close_label("닫기")
+                    .on_close(|_, _, _| {}),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn the_close_button_takes_the_name_the_app_gives(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Named);
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(tree.contains("닫기"), "{tree}");
+        assert!(!tree.contains("Dismiss"), "{tree}");
     }
 
     #[test]

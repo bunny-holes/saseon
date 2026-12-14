@@ -28,10 +28,7 @@ impl Render for Framed {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         WindowBorder::new()
-            .child(
-                TitleBar::new(|_, window, _| window.remove_window())
-                    .child(Label::micro("SASEON").text_color(theme.ink)),
-            )
+            .child(TitleBar::new().child(Label::micro("SASEON").text_color(theme.ink)))
             .child(div().flex_1().min_h_0().child(self.gallery.clone()))
             // The gallery paints its ground to its edges; this strip, the cut's height, holds the cut corner.
             .child(

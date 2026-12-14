@@ -11,8 +11,10 @@
 //!
 //! The structure and the names are [GPUI Kit](https://github.com/longbridge/gpui-kit)'s, the design is saseon's own. A
 //! part is used by its full path, in the module Kit gives it (`saseon::button::Button`, `saseon::switch::Switch`), and
-//! the traits the parts share stand at the root, as Kit has them: [`Sizable`] and [`Size`], [`Disableable`],
-//! [`Selectable`], [`StyledExt`] and [`ActiveTheme`]. There is no prelude.
+//! what saseon has of what Kit's `gpui_component` puts at its root stands at saseon's too, its module kept: the traits
+//! the parts share, [`Sizable`] and [`Size`], [`Disableable`], [`Selectable`], [`StyledExt`] and [`ActiveTheme`], and
+//! [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`], [`TitleBar`], [`WindowBorder`] and [`Placement`]. There is no
+//! prelude.
 //!
 //! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
 //! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
@@ -74,10 +76,14 @@ pub use gpui_base::Disableable;
 /// A part that can be selected: the choice that is current. The behaviour layer's own trait, as GPUI Kit's parts
 /// implement it.
 pub use gpui_base::Selectable;
+pub use icon::{Icon, IconName};
 pub use saseon_kit::{Sizable, Size};
 pub use styled::StyledExt;
-pub use theme::ActiveTheme;
+pub use theme::{ActiveTheme, Theme, ThemeMode};
+pub use title_bar::TitleBar;
+pub use tooltip::Placement;
 pub use window::open_window;
+pub use window_border::WindowBorder;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
 /// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts
