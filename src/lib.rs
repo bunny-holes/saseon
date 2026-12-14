@@ -25,6 +25,7 @@ pub mod motion;
 pub mod platform;
 #[cfg(test)]
 mod site;
+pub mod style;
 #[cfg(any(test, feature = "test-support"))]
 pub mod testing;
 pub mod text;

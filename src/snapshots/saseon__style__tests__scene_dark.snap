@@ -1,0 +1,49 @@
+---
+source: src/style.rs
+expression: "scene.draw(size(px(320.), px(360.)), |_, cx| cx.new(|_| Probe))"
+---
+window 320x360
+quad  #1a1a1e    0,0 320x360
+quad  #0d0d0f    0,0 19x20
+quad  #1a1a1e    21,0 19x20
+quad  #26262a    42,0 19x20
+quad  #f5f5f3    63,0 19x20
+quad  #fd7f44    84,0 19x20
+quad  #48de81    105,0 19x20
+quad  #facc15    126,0 19x20
+quad  #f87171    147,0 19x20
+quad  #8c3016    168,0 19x20
+quad  #00000099  189,0 19x20
+quad  #88888e    0,48 12x1
+quad  #88888e    27,48 1x12
+quad  #88888e    48,48 1x12
+quad  #88888e    64,48 12x1
+quad  #88888e    64,49 1x10
+quad  #88888e    75,49 1x10
+quad  #88888e    32,59 12x1
+quad  #88888e    64,59 12x1
+text  #f5f5f3    2,9.5 14x8.5      glyphs 2
+text  #f5f5f3    23,9.5 14x8.5     glyphs 2
+text  #f5f5f3    44,9.5 14x8.5     glyphs 2
+text  #0d0d0f    65,9.5 14x8.5     glyphs 2
+text  #1a0b06    86,9.5 14x8.5     glyphs 2
+text  #062f17    107,9.5 14x8.5    glyphs 2
+text  #432107    128,9.5 14x8.5    glyphs 2
+text  #460b0b    149,9.5 14x8.5    glyphs 2
+text  #f5f5f3    170,9.5 14x8.5    glyphs 2
+text  #ffffff    191,9.5 14x8.5    glyphs 2
+text  #f5f5f3    0,33 16.5x10      glyphs 2
+text  #a1a1a1    21,33 16.5x10     glyphs 2
+text  #fd7f44    42,33 16.5x10     glyphs 2
+text  #48de81    63,33 16.5x10     glyphs 2
+text  #facc15    84,33 16.5x10     glyphs 2
+text  #f87171    105,33 16.5x10    glyphs 2
+text  #f5f5f3    0,71.5 35.5x8.5   glyphs 5
+text  #f5f5f3    0,91.5 35.5x8.5   glyphs 5
+text  #f5f5f3    0,113 33.5x10     glyphs 4
+text  #f5f5f3    0,137 50.5x10     glyphs 6
+text  #f5f5f3    0,163.5 38x11     glyphs 4
+text  #f5f5f3    0,191 54x12.5     glyphs 5
+text  #f5f5f3    0,224 109x18      glyphs 7
+text  #f5f5f3    0,264 122.5x24    glyphs 6
+text  #f5f5f3    0,297.5 28.5x8.5  glyphs 4

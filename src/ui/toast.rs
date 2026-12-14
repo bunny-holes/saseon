@@ -79,10 +79,10 @@ impl RenderOnce for Toast {
                 inset: false,
             }])
             .child(plate(Cut::bottom_right(CUT), Some(theme.plate), None))
-            .child(icon_box(self.icon, theme));
+            .child(icon_box(self.icon, &theme));
         for (index, part) in self.parts.into_iter().enumerate() {
             if index > 0 {
-                row = row.child(rule(theme));
+                row = row.child(rule(&theme));
             }
             row = row.child(text(index, part));
         }
@@ -90,7 +90,7 @@ impl RenderOnce for Toast {
     }
 }
 
-fn icon_box(icon: Icon, theme: Theme) -> impl IntoElement {
+fn icon_box(icon: Icon, theme: &Theme) -> impl IntoElement {
     div()
         .debug_selector(|| "toast-icon".to_owned())
         .size(px(ICON_BOX))
@@ -121,7 +121,7 @@ fn text(index: usize, part: SharedString) -> impl IntoElement {
 }
 
 /// The line between two parts.
-fn rule(theme: Theme) -> impl IntoElement {
+fn rule(theme: &Theme) -> impl IntoElement {
     div()
         .debug_selector(|| "toast-rule".to_owned())
         .w(px(1.))

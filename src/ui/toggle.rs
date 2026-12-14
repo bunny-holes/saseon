@@ -68,7 +68,7 @@ impl RenderOnce for Toggle {
         let checked = self.checked;
         #[cfg(feature = "test-support")]
         let name = self.label.clone();
-        let control = switch(self.label, checked, self.disabled, theme);
+        let control = switch(self.label, checked, self.disabled, &theme);
         #[cfg(feature = "test-support")]
         let control = crate::testing::ControlTrace::watch(control, name.to_string(), None, cx);
         let Some(change) = self.change.filter(|_| !self.disabled) else {
@@ -100,7 +100,7 @@ fn switch(
     label: SharedString,
     checked: bool,
     dimmed: bool,
-    theme: Theme,
+    theme: &Theme,
 ) -> gpui::Stateful<gpui::Div> {
     let knob = div()
         .debug_selector(|| "toggle-knob".to_owned())
@@ -164,7 +164,7 @@ mod tests {
                 "Share the clipboard".into(),
                 checked,
                 false,
-                Theme::new(&Scheme::SASEON, Look::Light),
+                &Theme::new(&Scheme::SASEON, Look::Light),
             ))
             .into_element()
             .write_a11y_info(&mut node);

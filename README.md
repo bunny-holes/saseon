@@ -18,9 +18,10 @@ play its states. The draft's source is the `design/` folder of Burrow.
 
 | Module     | What                                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark; `follow_look` and `hold_look`; the three font families |
+| `theme`    | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark, the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `follow_look` and `hold_look`; the three font families |
+| `style`    | `Styling`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)` |
 | `draw`     | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings        |
-| `text`     | `title`, `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
+| `text`     | `Step`: the named steps of text (small, label, body, strong, lead, title, heading, figure, mono); `title`, `micro` (a small spaced mono line, drawn in the case it is given), `spaced_line` (GPUI has no letter spacing), the dash for an unknown value |
 | `motion`   | CSS `ease`, `ease-out`, `ease-in-out`, Tailwind's curve, and any `cubic-bezier`                              |
 | `a11y`     | `disabled`: tells assistive technology an element is disabled, which GPUI's div cannot; `static_text`: reads a line as static text, which GPUI's plain text and `micro` are not; `modal`: tells it a dialog is modal, and `hidden_when`: takes what is behind it out of the tree while it is open |
 | `assets`   | The icons and fonts, compiled in: `Assets` and `load_fonts`                                                  |
@@ -36,7 +37,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 The caller owns the value and provides it again on the next render. Without a handler a control stays disabled.
 
 Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** opens six interactive cards.
-**Library** shows the palette, type, drawing, controls, icons and dialog. The working code is in
+**Library** shows the palette, type, drawing, controls, icons, dialog, fills and tones, and the steps of text. The working code is in
 [examples.rs](gallery/src/gallery/examples.rs).
 
 - `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tip. Use `.tip(text)` to
@@ -50,6 +51,10 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 - `TitleBar::new(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons.
+- An app's own boxes take saseon's look with `saseon::style::Styling`, never with a colour, a size or a weight:
+  `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Faint, &theme)`, and text with
+  `.step(Step::Small).tone(Tone::Muted, &theme)`. A fill carries the colour of its text, and every fill and step is
+  checked: the text on each fill reads 4.5:1 in every scheme and look, and each step stands as tall as its line.
 - `WindowBar::new(on_close).preview(on_minimize, on_zoom)` draws the title strip in a picture of a window: the keys
   call the app instead of acting on the window, and the strip never moves it. **Examples** draws its window preview
   this way, in `WindowFrame`, as the gallery's own window is drawn.

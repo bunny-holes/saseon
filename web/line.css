@@ -34,6 +34,17 @@
   --accent-hover: color-mix(in oklab, var(--accent) 82%, var(--ink));
   --plate-hover: color-mix(in oklab, var(--plate) 78%, var(--panel));
   --onaccent: light-dark(var(--color-primary-contrast-500), var(--color-primary-contrast-400));
+  /* The accent as text on the panel, and as a line on panel2, where the accent itself is too light. */
+  --signal: light-dark(var(--color-primary-700), var(--color-primary-400));
+  /* The statuses, as text or a line on the panel and as the fill of a notice, each with the text it takes. */
+  --success: light-dark(var(--color-success-800), var(--color-success-400));
+  --onsuccess: light-dark(var(--color-success-contrast-800), var(--color-success-contrast-400));
+  --warning: light-dark(var(--color-warning-800), var(--color-warning-400));
+  --onwarning: light-dark(var(--color-warning-contrast-800), var(--color-warning-contrast-400));
+  --error: light-dark(var(--color-error-700), var(--color-error-400));
+  --onerror: light-dark(var(--color-error-contrast-700), var(--color-error-contrast-400));
+  /* What is chosen in a field, behind the ink. */
+  --selection: var(--color-primary-200-800);
 }
 
 @theme {
@@ -75,6 +86,14 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-onaccent: var(--onaccent);
+  --color-signal: var(--signal);
+  --color-success: var(--success);
+  --color-onsuccess: var(--onsuccess);
+  --color-warning: var(--warning);
+  --color-onwarning: var(--onwarning);
+  --color-error: var(--error);
+  --color-onerror: var(--onerror);
+  --color-selection: var(--selection);
   --font-sans: "Inter Tight", "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-display: "Chakra Petch", "Pretendard Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

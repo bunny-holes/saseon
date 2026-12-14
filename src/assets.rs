@@ -59,11 +59,63 @@ pub enum Icon {
     Maximize,
     /// Restore a window.
     Restore,
+    /// A magnifier: search.
+    Search,
+    /// A star, hollow: not starred.
+    Star,
+    /// A star, filled: starred.
+    StarFilled,
+    /// A folder.
+    Folder,
+    /// Play.
+    Play,
+    /// Pause.
+    Pause,
+    /// A small picture in a larger one: picture in picture.
+    Pip,
+    /// Fill the screen.
+    Fullscreen,
+    /// Leave the full screen.
+    ExitFullscreen,
+    /// A speaker with its sound.
+    Volume,
+    /// A speaker, silenced.
+    Mute,
+    /// A gauge: how fast.
+    Speed,
+    /// A grid of small tiles.
+    Grid,
+    /// Rows of a list.
+    List,
+    /// One large tile.
+    Large,
+    /// Lines in order: sort.
+    Sort,
+    /// Fetch again.
+    Refresh,
+    /// An arrow into a tray: receive and keep.
+    Download,
+    /// A check mark: done, or chosen.
+    Check,
+    /// An eye: seen.
+    Eye,
+    /// An asterisk: every one.
+    Asterisk,
+    /// Two waves: alike.
+    Similar,
+    /// A spark: suggested.
+    Spark,
+    /// A heart: liked.
+    Heart,
+    /// Two arrows forward: skip ahead.
+    Forward,
+    /// Two arrows back: skip back.
+    Rewind,
 }
 
 impl Icon {
     /// Every icon, in the order they are declared.
-    pub const ALL: [Icon; 25] = [
+    pub const ALL: [Icon; 51] = [
         Icon::Mac,
         Icon::Windows,
         Icon::ArrowUp,
@@ -89,6 +141,32 @@ impl Icon {
         Icon::Minimize,
         Icon::Maximize,
         Icon::Restore,
+        Icon::Search,
+        Icon::Star,
+        Icon::StarFilled,
+        Icon::Folder,
+        Icon::Play,
+        Icon::Pause,
+        Icon::Pip,
+        Icon::Fullscreen,
+        Icon::ExitFullscreen,
+        Icon::Volume,
+        Icon::Mute,
+        Icon::Speed,
+        Icon::Grid,
+        Icon::List,
+        Icon::Large,
+        Icon::Sort,
+        Icon::Refresh,
+        Icon::Download,
+        Icon::Check,
+        Icon::Eye,
+        Icon::Asterisk,
+        Icon::Similar,
+        Icon::Spark,
+        Icon::Heart,
+        Icon::Forward,
+        Icon::Rewind,
     ];
 
     /// The path a `svg()` element asks the asset source for.
@@ -119,6 +197,32 @@ impl Icon {
             Icon::Minimize => "icons/minimize.svg",
             Icon::Maximize => "icons/maximize.svg",
             Icon::Restore => "icons/restore.svg",
+            Icon::Search => "icons/search.svg",
+            Icon::Star => "icons/star.svg",
+            Icon::StarFilled => "icons/star-filled.svg",
+            Icon::Folder => "icons/folder.svg",
+            Icon::Play => "icons/play.svg",
+            Icon::Pause => "icons/pause.svg",
+            Icon::Pip => "icons/pip.svg",
+            Icon::Fullscreen => "icons/fullscreen.svg",
+            Icon::ExitFullscreen => "icons/exit-fullscreen.svg",
+            Icon::Volume => "icons/volume.svg",
+            Icon::Mute => "icons/mute.svg",
+            Icon::Speed => "icons/speed.svg",
+            Icon::Grid => "icons/grid.svg",
+            Icon::List => "icons/list.svg",
+            Icon::Large => "icons/large.svg",
+            Icon::Sort => "icons/sort.svg",
+            Icon::Refresh => "icons/refresh.svg",
+            Icon::Download => "icons/download.svg",
+            Icon::Check => "icons/check.svg",
+            Icon::Eye => "icons/eye.svg",
+            Icon::Asterisk => "icons/asterisk.svg",
+            Icon::Similar => "icons/similar.svg",
+            Icon::Spark => "icons/spark.svg",
+            Icon::Heart => "icons/heart.svg",
+            Icon::Forward => "icons/forward.svg",
+            Icon::Rewind => "icons/rewind.svg",
         }
     }
 
@@ -149,6 +253,32 @@ impl Icon {
             Icon::Minimize => include_bytes!("../assets/icons/minimize.svg"),
             Icon::Maximize => include_bytes!("../assets/icons/maximize.svg"),
             Icon::Restore => include_bytes!("../assets/icons/restore.svg"),
+            Icon::Search => include_bytes!("../assets/icons/search.svg"),
+            Icon::Star => include_bytes!("../assets/icons/star.svg"),
+            Icon::StarFilled => include_bytes!("../assets/icons/star-filled.svg"),
+            Icon::Folder => include_bytes!("../assets/icons/folder.svg"),
+            Icon::Play => include_bytes!("../assets/icons/play.svg"),
+            Icon::Pause => include_bytes!("../assets/icons/pause.svg"),
+            Icon::Pip => include_bytes!("../assets/icons/pip.svg"),
+            Icon::Fullscreen => include_bytes!("../assets/icons/fullscreen.svg"),
+            Icon::ExitFullscreen => include_bytes!("../assets/icons/exit-fullscreen.svg"),
+            Icon::Volume => include_bytes!("../assets/icons/volume.svg"),
+            Icon::Mute => include_bytes!("../assets/icons/mute.svg"),
+            Icon::Speed => include_bytes!("../assets/icons/speed.svg"),
+            Icon::Grid => include_bytes!("../assets/icons/grid.svg"),
+            Icon::List => include_bytes!("../assets/icons/list.svg"),
+            Icon::Large => include_bytes!("../assets/icons/large.svg"),
+            Icon::Sort => include_bytes!("../assets/icons/sort.svg"),
+            Icon::Refresh => include_bytes!("../assets/icons/refresh.svg"),
+            Icon::Download => include_bytes!("../assets/icons/download.svg"),
+            Icon::Check => include_bytes!("../assets/icons/check.svg"),
+            Icon::Eye => include_bytes!("../assets/icons/eye.svg"),
+            Icon::Asterisk => include_bytes!("../assets/icons/asterisk.svg"),
+            Icon::Similar => include_bytes!("../assets/icons/similar.svg"),
+            Icon::Spark => include_bytes!("../assets/icons/spark.svg"),
+            Icon::Heart => include_bytes!("../assets/icons/heart.svg"),
+            Icon::Forward => include_bytes!("../assets/icons/forward.svg"),
+            Icon::Rewind => include_bytes!("../assets/icons/rewind.svg"),
         }
     }
 }

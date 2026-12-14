@@ -145,6 +145,12 @@ export function themePairs(themeRs: string): Pairing[] {
     surface: "surface",
     primary: "primary",
     on_primary: "primary-contrast",
+    success: "success",
+    on_success: "success-contrast",
+    warning: "warning",
+    on_warning: "warning-contrast",
+    error: "error",
+    on_error: "error-contrast",
   };
   const pairs = [...body.matchAll(/(\w+): (\w+)\(Shade::S(\d+), Shade::S(\d+)\)/g)].map(
     ([, name, pick, light, dark]) => {

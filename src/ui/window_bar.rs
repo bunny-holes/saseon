@@ -184,7 +184,7 @@ impl RenderOnce for WindowBar {
             Icon::Close,
             close_label,
             close_at,
-            theme,
+            &theme,
             window,
             cx,
         )
@@ -194,12 +194,12 @@ impl RenderOnce for WindowBar {
             Icon::Minimize,
             minimize_label,
             minimize_at,
-            theme,
+            &theme,
             window,
             cx,
         )
         .on_click(move |event, window, cx| on_minimize(event, window, cx));
-        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, theme, window, cx)
+        let zoom = key("zoom", zoom_sign, zoom_label, zoom_at, &theme, window, cx)
             .on_click(move |event, window, cx| on_zoom(event, window, cx));
         // Windows clicks these itself, as its own buttons: Maximize restores a maximized window and offers the snap
         // layouts.
@@ -350,7 +350,7 @@ fn key(
     sign: Icon,
     label: SharedString,
     place: Place,
-    theme: Theme,
+    theme: &Theme,
     window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
