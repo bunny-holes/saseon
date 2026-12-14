@@ -1,5 +1,5 @@
 ---
-source: src/message_list.rs
+source: src/message_scroller.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
 ---
 Window
@@ -24,6 +24,7 @@ Window
       Label "Line 198"
     ListItem  position_in_set=200 size_of_set=200
       Label "Line 199"
+    Status
 
 messages       0,0 320x400
 start          -

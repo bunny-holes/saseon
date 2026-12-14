@@ -31,3 +31,5 @@ danger tone on ground: a danger ghost on the page, a danger choice off held down
 onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer              #0b0b0c    on #ffc6ce  13.36  text >= 4.5   ok
 onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer                                         #0b0b0c    on #f6758e   7.36  text >= 4.5   ok
 onplate on the danger fill held: a danger button held down                                                                              #0b0b0c    on #fff1f3  17.94  text >= 4.5   ok
+muted on panel: a message list's scrollbar thumb                                                                                        #919294    on #161618   5.82  graphic >= 3  ok
+ink on panel: the thumb under the pointer or held                                                                                       #f8f8f7    on #161618  17.10  graphic >= 3  ok

@@ -1,5 +1,5 @@
 ---
-source: src/message_list.rs
+source: src/message_scroller.rs
 expression: drawn
 ---
 window 320x400

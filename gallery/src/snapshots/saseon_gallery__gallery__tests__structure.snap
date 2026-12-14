@@ -188,6 +188,7 @@ Window
       Label  value="Line 9999"
     ListItem  position_in_set=10000 size_of_set=10000
       Label  value="Line 10000"
+    Status
   Button "Add a line"  on_action=Click,Focus
   Label  value="DIALOG & DARK"
   Button "Open a dialog"  on_action=Click,Focus

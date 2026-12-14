@@ -26,7 +26,7 @@ use saseon::label::Label;
 use saseon::link::Link;
 use saseon::linked_text::LinkedText;
 use saseon::list::ListItem;
-use saseon::message_list::{ListChange, MessageList, MessageListState, MessageRow};
+use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
 use saseon::notification::Notification;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
@@ -92,7 +92,7 @@ pub(crate) struct Gallery {
     /// Whether the example dialog is open.
     dialog: bool,
     /// The long list's lines, made the first time it is drawn.
-    lines: Option<MessageListState>,
+    lines: Option<Entity<MessageScrollerState>>,
 }
 
 impl Gallery {
@@ -146,7 +146,7 @@ impl Render for Gallery {
             .clone();
         let lines = self
             .lines
-            .get_or_insert_with(|| MessageListState::new(LINES))
+            .get_or_insert_with(|| cx.new(|cx| MessageScrollerState::new(LINES, cx)))
             .clone();
         let root = div();
         #[cfg(any(test, feature = "trace"))]
@@ -945,7 +945,7 @@ const LINES: usize = 10_000;
 /// Ten thousand lines in a list that makes only the ones in view, from the bottom, with a mark before the first; a line
 /// added at the bottom is followed there, and counted under a key to the bottom when the list is read above it.
 fn message_list(
-    lines: &MessageListState,
+    lines: &Entity<MessageScrollerState>,
     theme: &Theme,
     cx: &Context<Gallery>,
 ) -> impl IntoElement {
@@ -957,7 +957,7 @@ fn message_list(
         .gap(px(12.))
         .child(
             div().h(px(200.)).flex().flex_col().child(
-                MessageList::new("message-list", lines, |ix, _, _| {
+                MessageScroller::new("message-list", lines.clone(), |ix, _, _| {
                     // Lines only come at the end, so a line's place is a key that stays with it.
                     let line = format!("Line {}", ix + 1);
                     MessageRow::new(
@@ -969,7 +969,7 @@ fn message_list(
                         ),
                     )
                 })
-                .name("Lines")
+                .accessibility_label("Lines")
                 .gap(px(4.))
                 .head(Some(move |_: &mut Window, _: &mut gpui::App| {
                     static_text(
@@ -982,16 +982,13 @@ fn message_list(
                     )
                     .into_any_element()
                 }))
-                .jump(
-                    |unseen| {
-                        if unseen == 0 {
-                            "Newest".into()
-                        } else {
-                            format!("{unseen} new").into()
-                        }
-                    },
-                    None,
-                ),
+                .with_jump_button_label(|unseen| {
+                    if unseen == 0 {
+                        "Newest".into()
+                    } else {
+                        format!("{unseen} new").into()
+                    }
+                }),
             ),
         )
         .child(
@@ -999,8 +996,7 @@ fn message_list(
                 Button::new("message-list-add", "Add a line")
                     .small()
                     .on_click(cx.listener(move |_, _, _, cx| {
-                        add.apply(ListChange::Appended(1));
-                        cx.notify();
+                        add.update(cx, |lines, cx| lines.append(1, cx));
                     })),
             ),
         )
