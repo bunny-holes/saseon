@@ -120,7 +120,7 @@
   "use_note": "The build reads the Rust below straight from the gallery app. Each run of {#term}scripts/check.sh{/term} compiles it and checks it with Clippy.",
   "step_dependencies": "Dependencies",
   "step_dependencies_title": "Take GPUI from saseon",
-  "step_dependencies_note": "Saseon decides the GPUI version, so your app writes none. {#term}gpui{/term} is GPUI as saseon re-exports it, under the name GPUI’s macros write. {#term}saseon::platform{/term} picks macOS, Windows, Linux, iOS or the web from the build target. Until a GPUI release has the window exit fix, copy the {#term}[patch.crates-io]{/term} table from saseon’s {#term}Cargo.toml{/term} into the one at your workspace root. Cargo reads patches only there.",
+  "step_dependencies_note": "Saseon decides the GPUI version, so your app writes none. {#term}gpui{/term} is GPUI as saseon re-exports it, under the name GPUI’s macros write. {#term}saseon::platform{/term} picks macOS, Windows, Linux, iOS or the web from the build target. Until a GPUI release has the window exit fix and the iOS return key fix, copy the {#term}[patch.crates-io]{/term} table from saseon’s {#term}Cargo.toml{/term} into the one at your workspace root. Cargo reads patches only there.",
   "step_start": "Startup",
   "step_start_title": "One run function everywhere",
   "step_start_note": "{#term}Assets{/term} loads the icons, and {#term}init{/term} loads all three fonts from the binary and starts the behaviour layer under the parts. On desktop and iOS, {#term}main{/term} calls {#term}run{/term}. On the web the same function runs when the browser loads the module. {#term}install{/term} gives the app the keys and menus of the system it runs on, as a SwiftUI app has them, and the app adds only its own.",
