@@ -435,6 +435,87 @@ mod tests {
         assert!(proportional < ones, "{proportional:?} < {ones:?}");
     }
 
+    /// A name as long as the ones a video site gives.
+    const LONG: &str = "Fenerbahçe vs. Trabzonspor - Highlights | Trendyol Süper Lig - Week 14, the whole match \
+                        in ten minutes";
+
+    /// `text` in the body step, 180px wide, clamped to `lines` lines or not at all: the lines GPUI lays it out in.
+    struct Clamped {
+        text: &'static str,
+        lines: Option<usize>,
+        laid_out: Option<gpui::TextLayout>,
+    }
+
+    impl Render for Clamped {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            use crate::style::Styling as _;
+
+            let text = gpui::StyledText::new(self.text);
+            self.laid_out = Some(text.layout().clone());
+            let line = div().w(px(180.)).step(Step::Body);
+            match self.lines {
+                Some(lines) => line.clamp(lines),
+                None => line,
+            }
+            .child(text)
+        }
+    }
+
+    /// The lines `text` is drawn in, clamped to `lines` or not.
+    fn lines_of(text: &'static str, lines: Option<usize>) -> Vec<String> {
+        let mut app = TestAppContext::build_with_text_system(
+            TestDispatcher::new(0),
+            None,
+            Arc::new(gpui_platform_apple::AppleTextSystem::new()),
+        );
+        app.update(assets::load_fonts);
+        let (clamped, window) = app.add_window_view(|_, _| Clamped {
+            text,
+            lines,
+            laid_out: None,
+        });
+        window.run_until_parked();
+        let wrapped = clamped.read_with(&app, |clamped, _| {
+            clamped
+                .laid_out
+                .as_ref()
+                .expect("the text is drawn")
+                .wrapped_text()
+        });
+        wrapped.lines().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn a_clamped_text_ends_its_last_line_in_an_ellipsis() {
+        let whole = lines_of(LONG, None);
+        assert!(
+            whole.len() > 2,
+            "the name takes more than two lines: {whole:?}"
+        );
+        assert!(whole.iter().all(|line| !line.contains('…')), "{whole:?}");
+
+        let clamped = lines_of(LONG, Some(2));
+        assert_eq!(clamped.len(), 2, "{clamped:?}");
+        let last = clamped.last().expect("two lines");
+        assert!(
+            last.ends_with('…'),
+            "the last line ends in an ellipsis: {clamped:?}"
+        );
+        assert!(
+            LONG.starts_with(clamped[0].trim_end()),
+            "the first line is the name's start: {clamped:?}"
+        );
+
+        let one = lines_of(LONG, Some(1));
+        assert_eq!(one.len(), 1, "{one:?}");
+        assert!(one[0].ends_with('…'), "{one:?}");
+    }
+
+    #[test]
+    fn a_clamped_text_that_fits_is_drawn_whole() {
+        assert_eq!(lines_of("Short name", Some(2)), ["Short name"]);
+    }
+
     #[test]
     fn a_truncated_micro_stays_inside_its_box() {
         let (width, _) = size_of_probe(|| {

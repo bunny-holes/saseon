@@ -11,12 +11,17 @@ categories = ["gui"]
 
 [features]
 # `saseon::testing`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes,
-# and the scene drawn with no GPU and no window, as text a test can snapshot.
-test-support = ["gpui/test-support", "dep:serde_json"]
+# and the scene drawn with no GPU and no window, as text a test can snapshot. It turns on GPUI's own test support too,
+# for `#[gpui::test]`, and the headless renderer and CoreText of `platform`, for pictures drawn with no window.
+test-support = [
+  "gpui/test-support",
+  "gpui_platform/test-support",
+  "dep:gpui_platform_apple",
+  "dep:serde_json",
+]
 
 [dependencies]
-# GPUI from crates.io, pinned exactly: an app that uses saseon pins the same release.
-gpui = { version = "=0.3.0", default-features = false }
+gpui.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `ui::text_field`: moves the caret by what a reader sees as one character. The version GPUI uses.
@@ -27,6 +32,11 @@ serde_json = { version = "1", optional = true }
 # renderer hands back, which the scene recorder leaves empty. The version GPUI uses.
 image = { version = "0.25", default-features = false }
 
+# For `platform`: the crate behind `gpui::Application` on each system. Android has none here; its platform is an app's
+# own.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+gpui_platform.workspace = true
+
 # For `window`: reaches the system's window behind a GPUI window. The versions GPUI uses.
 [target.'cfg(any(target_os = "macos", windows))'.dependencies]
 raw-window-handle = "0.6"
@@ -35,9 +45,13 @@ raw-window-handle = "0.6"
 objc2 = "0.6"
 objc2-app-kit = "0.3"
 objc2-foundation = "0.3"
+# For `platform` with `test-support`: CoreText, the text system a window on macOS uses, for pictures drawn headless.
+gpui_platform_apple = { workspace = true, optional = true }
 
 # For `motion`: reads Reduce Motion on iOS. The version GPUI uses.
+# For `platform`: the status bar's colour.
 [target.'cfg(target_os = "ios")'.dependencies]
+gpui_platform_ios.workspace = true
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }
 
 # The calls to the system Rust cannot make safe: the window's frame on Windows and Reduce Motion.
@@ -49,7 +63,7 @@ saseon-os = { path = "os", version = "0.4.0" }
 futures = "0.3"
 
 [dev-dependencies]
-gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
+gpui = { workspace = true, features = ["test-support"] }
 # What `testing` needs, for the crate's own tests.
 serde_json = "1"
 # Writes the pictures the `image` tests load.
@@ -61,14 +75,15 @@ skrifa = { version = "0.44", default-features = false, features = ["std"] }
 
 # The macOS text system, for the tests that measure real glyphs (the test text system measures every letter as zero).
 [target.'cfg(target_os = "macos")'.dev-dependencies]
-gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
+gpui_platform_apple.workspace = true
 
 [lints]
 workspace = true
 
 # GPUI 0.3.0 with the window exit fix of zed-industries/gpui#427 until a release has it: v0.3.0 and that one commit
 # (XIYO/gpui, branch `backport/v0.3.0-window-pointer-exit`). Every GPUI crate comes from it, so they share one source.
-# An app that uses saseon copies this table into its own Cargo.toml; drop it with the GPUI bump that brings the fix.
+# Cargo reads this table only in the workspace that is built, so an app that uses saseon copies it into its own
+# workspace root's Cargo.toml; drop it, here and there, with the GPUI bump that brings the fix.
 [patch.crates-io]
 gpui = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
 gpui-macros = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
@@ -90,9 +105,20 @@ gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa
 gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
 gpui_util = { git = "https://github.com/XIYO/gpui", rev = "cfb3992782aa209624a00bc7fc5c2e2960cf6425" }
 
-# The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev.
+# The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
+# GPUI as an app takes it from saseon.
 [workspace]
-members = ["gallery", "os"]
+members = ["gallery", "gpui", "os"]
+
+# The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
+# from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.
+[workspace.dependencies]
+gpui = { version = "=0.3.0", default-features = false }
+# Without its default `multithreaded`, the web build needs neither a nightly toolchain nor a cross-origin-isolated page.
+# `font-kit` draws text with CoreText on macOS; Wayland and X11 are the two ways a window opens on Linux.
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
+gpui_platform_ios = "=0.3.0"
 
 [workspace.lints.rust]
 unreachable_pub = "warn"

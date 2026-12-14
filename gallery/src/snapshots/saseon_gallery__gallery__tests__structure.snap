@@ -71,6 +71,7 @@ Window
   Label  value=Warning
   Label  value=Error
   Label  value="A box ruled below in hair"
+  Label  value="A long text kept to two lines with clamp(2): what does not fit is cut at the end of the second line, and that line ends in an ellipsis. Its whole is its name."
   Label  value="TEXT STEPS"
   Label  value=Small
   Label  value=Label
@@ -144,8 +145,8 @@ Window
     Label  value="12:04"
     Label  value="A new one"
     Label  value="12:04"
-  Group "A chosen one"  selected=true
-    Label  value="A chosen one"
+  Group "A chosen one, with a name too long for its two lines"  selected=true
+    Label  value="A chosen one, with a name too long for its two lines"
     Label  value=Kept
   Group "Out of reach"
     Label  value="Out of reach"

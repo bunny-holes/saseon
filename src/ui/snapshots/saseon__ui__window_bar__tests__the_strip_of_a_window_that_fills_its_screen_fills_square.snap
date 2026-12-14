@@ -3,22 +3,19 @@ source: src/ui/window_bar.rs
 expression: frame
 ---
 window 480x200
-path  #f5f5f3    0,0 480x200    corners 0,0 480,0 480,200 0,200
-path  #0d0d0f    0,0 480x200    edges 17
-path  #ebebe9    1,1 478x39     corners 1,1 479,1 479,40 1,40
-path  #f5f5f3    329,9 94x24    corners 329,9 417,9 423,15 423,33 335,33 329,27
-path  #0d0d0f    329,9 94x24    edges 25
-path  #0d0d0f00  330,10 30x22   corners 330,10 360,10 360,32 335.41,32 330,26.59
-icon  #0d0d0f    337,13 16x16
-text  #0d0d0f    21,20 47.5x11  glyphs 5
-quad  #88888e    11,7 1x9
-quad  #0d0d0f    360,10 1x22
-quad  #88888e    7,11 9x1
-quad  #88888e    1,40 478x1
-quad  #88888e    468,184 1x9
-quad  #88888e    464,188 9x1
-path  #0d0d0f00  361,10 30x22   corners 361,10 391,10 391,32 361,32
-icon  #0d0d0f    368,13 16x16
-quad  #0d0d0f    391,10 1x22
-path  #0d0d0f00  392,10 30x22   corners 392,10 416.59,10 422,15.41 422,32 392,32
-icon  #0d0d0f    399,13 16x16
+path  #f5f5f3  0,0 480x200    corners 0,0 480,0 480,200 0,200
+path  #0d0d0f  0,0 480x200    edges 17
+path  #ebebe9  1,1 478x39     corners 1,1 479,1 479,40 1,40
+path  #f5f5f3  329,9 94x24    corners 329,9 417,9 423,15 423,33 335,33 329,27
+path  #0d0d0f  329,9 94x24    edges 25
+icon  #0d0d0f  337,13 16x16
+icon  #0d0d0f  368,13 16x16
+icon  #0d0d0f  399,13 16x16
+text  #0d0d0f  21,20 47.5x11  glyphs 5
+quad  #88888e  11,7 1x9
+quad  #0d0d0f  360,10 1x22
+quad  #0d0d0f  391,10 1x22
+quad  #88888e  7,11 9x1
+quad  #88888e  1,40 478x1
+quad  #88888e  468,184 1x9
+quad  #88888e  464,188 9x1

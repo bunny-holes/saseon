@@ -14,6 +14,8 @@ use gpui::{
     Styled as _, Window, div, px, svg,
 };
 
+use super::hover::Hover;
+use super::tip::{TipAt, tip_on};
 use crate::assets::Icon;
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
@@ -332,10 +334,10 @@ impl RenderOnce for WindowBar {
             Side::End => strip.child(handle).children(controls),
         };
         // The whole strip changes fill as one under the pointer, edge to edge inside the frame's line and along its cut
-        // corner; the frame draws its crosshair over it.
-        let hovered = window.use_keyed_state("window-bar-hover", cx, |_, _| false);
-        let lit = *hovered.read(cx);
-        div()
+        // corner; the frame draws its crosshair over it. It goes when the window stops being the active one.
+        let hover = Hover::of("window-bar-hover", window, cx);
+        let lit = hover.on();
+        let bar = div()
             .id("window-bar")
             .debug_selector(|| "window-bar".to_owned())
             .relative()
@@ -344,22 +346,22 @@ impl RenderOnce for WindowBar {
             .w_full()
             .h(px(HEIGHT))
             .border_b_1()
-            .border_color(theme.hair)
-            .on_hover(move |inside, _, cx| {
-                hovered.update(cx, |value, cx| {
-                    if *value != *inside {
-                        *value = *inside;
-                        cx.notify();
-                    }
-                });
-            })
+            .border_color(theme.hair);
+        hover
+            .listen(bar)
             .when(lit, |bar| {
                 let cut = if square {
                     Cut::default()
                 } else {
                     Cut::top_right(HOVER_CUT)
                 };
-                bar.child(plate(cut, Some(theme.panel2), None))
+                bar.child(
+                    div()
+                        .debug_selector(|| "window-bar-lit".to_owned())
+                        .absolute()
+                        .inset_0()
+                        .child(plate(cut, Some(theme.panel2), None)),
+                )
             })
             // Off Windows the whole strip but the controls is the handle, its ends too. Pressed, it moves the window;
             // pressed twice, it does what the system does on its own title bars: on macOS, what "Double-click a
@@ -411,7 +413,8 @@ impl Place {
 }
 
 /// One control: a key of the bank, its sign engraved in ink at all times. Under the pointer the key lights in ink and
-/// its sign turns the panel's colour; held down, it takes the accent; its name shows under it.
+/// its sign turns the panel's colour, and its name shows under it until the key is pressed; held down, it takes the
+/// accent. Both go when the window stops being the active one, as when this key has minimised it.
 fn key_of(
     name: &'static str,
     sign: Icon,
@@ -421,15 +424,19 @@ fn key_of(
     window: &mut Window,
     cx: &mut App,
 ) -> Stateful<Div> {
-    let group = SharedString::from(format!("window-bar-{name}"));
-    // GPUI paints nothing of a layer at no opacity, so it would never hear the press that should show it: the key keeps
-    // whether it is held itself.
+    // The key keeps whether it is held and whether the pointer is on it itself, and draws each as a plate of its own.
     let held = window.use_keyed_state(
         ElementId::Name(format!("window-bar-{name}-held").into()),
         cx,
         |_, _| false,
     );
     let is_held = *held.read(cx);
+    let hover = Hover::of(
+        ElementId::Name(format!("window-bar-{name}-hover").into()),
+        window,
+        cx,
+    );
+    let (lit, resting) = (hover.on(), hover.resting());
     let press = {
         let held = held.clone();
         move |_: &gpui::MouseDownEvent, _: &mut Window, cx: &mut App| {
@@ -445,7 +452,6 @@ fn key_of(
     let key = div()
         .id(name)
         .debug_selector(move || format!("window-bar-{name}"))
-        .group(group.clone())
         .role(Role::Button)
         .aria_label(label.clone())
         .relative()
@@ -459,14 +465,15 @@ fn key_of(
         .on_mouse_down(gpui::MouseButton::Left, press)
         .on_mouse_up(gpui::MouseButton::Left, release.clone())
         .on_mouse_up_out(gpui::MouseButton::Left, release)
-        .child(
-            div()
-                .absolute()
-                .inset_0()
-                .opacity(0.)
-                .group_hover(group.clone(), |lit| lit.opacity(1.))
-                .child(plate(place.cut(), Some(theme.plate), None)),
-        )
+        .when(lit, |key| {
+            key.child(
+                div()
+                    .debug_selector(move || format!("window-bar-{name}-lit"))
+                    .absolute()
+                    .inset_0()
+                    .child(plate(place.cut(), Some(theme.plate), None)),
+            )
+        })
         .when(is_held, |key| {
             key.child(plate(place.cut(), Some(theme.accent), None))
         })
@@ -474,20 +481,15 @@ fn key_of(
             svg()
                 .path(sign.path())
                 .size(px(SIGN))
-                .text_color(if is_held { theme.onaccent } else { theme.ink })
-                .when(!is_held, |sign| {
-                    sign.group_hover(group, move |sign| sign.text_color(theme.onplate))
+                .text_color(if is_held {
+                    theme.onaccent
+                } else if lit {
+                    theme.onplate
+                } else {
+                    theme.ink
                 }),
         );
-    super::tip::with_tip(
-        key,
-        ElementId::Name(format!("window-bar-{name}-tip").into()),
-        label,
-        super::tip::TipAt::Bottom,
-        false,
-        window,
-        cx,
-    )
+    tip_on(hover.listen(key), label, TipAt::Bottom, resting)
 }
 
 /// Holds a key down or lets it go, and draws it again when that changes.
@@ -732,6 +734,83 @@ mod tests {
                 ..Default::default()
             });
         }
+    }
+
+    /// A press on Minimize puts its name away at once, and when the window is minimised, which makes it no longer the
+    /// active one and sends no pointer move, the strip and the key let go of the pointer too: the window comes back with
+    /// nothing lit and no name. The test window cannot minimise, so the strip is a preview and the test takes the window
+    /// out of the front as the system does.
+    #[gpui::test]
+    fn minimising_leaves_no_name_and_nothing_lit(cx: &mut TestAppContext) {
+        struct Picture {
+            minimised: Rc<Cell<usize>>,
+        }
+
+        impl Render for Picture {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let minimised = self.minimised.clone();
+                WindowFrame::new()
+                    .child(
+                        WindowBar::new(|_, _, _| {})
+                            .side(Side::Start)
+                            .preview(
+                                move |_, _, _| minimised.set(minimised.get() + 1),
+                                |_, _, _| {},
+                            )
+                            .child(static_text("title", "Title", div().child("Title"))),
+                    )
+                    .child(div().flex_1())
+            }
+        }
+
+        const SEEN: [&str; 4] = [
+            "window-bar-lit",
+            "window-bar-minimize",
+            "window-bar-minimize-lit",
+            "tip",
+        ];
+
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, Look::Light)));
+        let minimised = Rc::new(Cell::new(0));
+        let picture_minimised = minimised.clone();
+        let (_, window) = cx.add_window_view(move |_, _| Picture {
+            minimised: picture_minimised,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        // The test window opens in the back; a person's is in front.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let at = window
+            .debug_bounds("window-bar-minimize")
+            .expect("the key is drawn")
+            .center();
+        let mut steps = String::new();
+        let mut step = |name: &str, window: &mut VisualTestContext| {
+            window.run_until_parked();
+            for line in [name, &testing::boxes(window, &SEEN)] {
+                steps.push_str(line);
+                steps.push('\n');
+            }
+            (
+                window.debug_bounds("window-bar-lit").is_some(),
+                window.debug_bounds("window-bar-minimize-lit").is_some(),
+                window.debug_bounds("tip").is_some(),
+            )
+        };
+
+        window.simulate_mouse_move(at, None, Modifiers::none());
+        assert_eq!(step("under the pointer", &mut window), (true, true, true));
+        window.simulate_mouse_down(at, MouseButton::Left, Modifiers::none());
+        assert_eq!(step("pressed", &mut window), (true, true, false));
+        window.simulate_mouse_up(at, MouseButton::Left, Modifiers::none());
+        assert_eq!(minimised.get(), 1, "the key was clicked");
+        assert_eq!(step("clicked", &mut window), (true, true, false));
+        window.deactivate_window();
+        assert_eq!(step("minimised", &mut window), (false, false, false));
+        window.update(|window, _| window.activate_window());
+        assert_eq!(step("back", &mut window), (false, false, false));
+        insta::assert_snapshot!("minimised", steps);
     }
 
     #[test]
