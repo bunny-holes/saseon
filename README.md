@@ -28,6 +28,7 @@ play its states. The draft's source is the `design/` folder of Burrow.
 | `ui`       | `title_bar`, `TitleBar`, `StatusMark`, `Button`, `ButtonRole`, `Toggle`, `OptionRow`, `Tip`, `Toast`, `AskDialog`, `WindowFrame`, `WindowBar` |
 | `platform` | GPUI's `gpui_platform`, the crate behind `Application` on each system, with the features saseon picks: `application()`, and `web_init` and `single_threaded_web` in the browser; the status bar's colour on iOS; with `test-support`, the headless renderer and, on macOS, CoreText |
 | `window`   | `open`: opens a window with the system's frame off, for `WindowFrame` and `WindowBar` to draw saseon's in its place; macOS without its rounded frame and lights, Windows 11 with square corners |
+| `app`      | `install_quit`, called once at start: on macOS, the `Quit` action, Command-Q and the item "Quit *name*" in the application menu, which call what the app gives (`App::quit`, or a question first); the Dock's Quit stays the system's, and other platforms get nothing |
 | `testing`  | Behind the `test-support` feature, for an app's tests: the colour and contrast tables, the accessibility tree and boxes, and `SceneTest`, a frame drawn with no GPU and no window, all as text to snapshot |
 
 `Button::on_click`, `Toggle::on_change`, `OptionRow::on_change` and `AskDialog::on_answer` enable the controls.
@@ -114,6 +115,8 @@ use saseon::theme::{Scheme, Theme, follow_look};
 let app = saseon::platform::application().with_assets(saseon::assets::Assets);
 app.run(|cx| {
     saseon::assets::load_fonts(cx);
+    // On macOS, Command-Q and Quit in the application menu. The closure says what Quit does.
+    saseon::app::install_quit(cx, "My App", |cx| cx.quit());
     cx.open_window(WindowOptions::default(), |window, cx| {
         // saseon's scheme in the window's look, and again each time the system's look changes.
         follow_look(&Scheme::SASEON, None, window, cx);
