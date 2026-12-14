@@ -89,8 +89,9 @@ impl Input {
         self
     }
 
-    /// Show a clear button at the end while the input has text. It is out of the tab order, as a Mac search field's
-    /// is: a state made with `clean_on_escape()` empties from the keyboard.
+    /// Show a clear button at the end while the input has text and can be edited, neither read-only nor disabled. It is
+    /// out of the tab order, as a Mac search field's is: a state made with `clean_on_escape()` empties from the
+    /// keyboard.
     #[must_use]
     pub fn cleanable(mut self, cleanable: bool) -> Self {
         self.cleanable = cleanable;
@@ -117,7 +118,7 @@ impl RenderOnce for Input {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
-        let (focus, masked, placeholder, empty, mask_placeholder) = {
+        let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {
             let read = state.read(cx);
             let presentation = read.presentation();
             (
@@ -126,6 +127,8 @@ impl RenderOnce for Input {
                 presentation.placeholder().clone(),
                 read.text().len() == 0,
                 presentation.mask_placeholder().map(SharedString::from),
+                presentation.is_editable(),
+                presentation.is_disabled(),
             )
         };
         // A placeholder the mask pattern wrote, "(___) ___-____", is not a name.
@@ -163,7 +166,8 @@ impl RenderOnce for Input {
             .id
             .unwrap_or_else(|| ("input", state.entity_id()).into());
         let selector = id.clone();
-        let clear = (self.cleanable && !empty).then(|| {
+        // Cleaning writes over a read-only state too, so an input that can't be edited shows no clear button.
+        let clear = (self.cleanable && editable && !empty).then(|| {
             let clear_id = ElementId::Name(format!("{id}-clear").into());
             let state = state.clone();
             Button::icon_only(clear_id, IconName::Close, self.clear_label)
@@ -204,14 +208,15 @@ impl RenderOnce for Input {
             .when(keyboard, |input| {
                 input.child(focus_ring(Cut::default(), theme.ink))
             })
-            // A press on the padding or the icon is a press in the text.
-            .on_mouse_down(MouseButton::Left, {
+            // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
+            // `focus` doesn't ask.
+            .when(!disabled, |input| {
                 let state = state.clone();
-                move |_, window, cx| {
+                input.on_mouse_down(MouseButton::Left, move |_, window, cx| {
                     if !focus_of(&state, cx).is_focused(window) {
                         state.update(cx, |state, cx| state.focus(window, cx));
                     }
-                }
+                })
             })
             .when_some(self.prefix, |input, icon| {
                 input.child(
@@ -617,6 +622,39 @@ mod tests {
             window.update(|window, _| window.find("search").focused()),
             Some(true)
         );
+    }
+
+    /// An input that can't be edited keeps its text: no clear button while it is read-only or disabled, and no focus
+    /// from a press beside the text while it is disabled.
+    #[gpui::test]
+    fn an_input_that_cannot_be_edited_keeps_its_text(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let search = probe.read_with(&window, |p, _| p.search.clone());
+        let clear = |window: &mut VisualTestContext| window.debug_bounds("search-clear");
+        search.update_in(&mut window, |state, window, cx| {
+            state.set_value("keep me", window, cx);
+        });
+        window.run_until_parked();
+        assert!(clear(&mut window).is_some());
+        search.update(&mut window, |state, cx| state.set_readonly(true, cx));
+        window.run_until_parked();
+        assert_eq!(clear(&mut window), None);
+        search.update(&mut window, |state, cx| {
+            state.set_readonly(false, cx);
+            state.set_disabled(true, cx);
+        });
+        window.run_until_parked();
+        assert_eq!(clear(&mut window), None);
+        let frame = window.debug_bounds("search").expect("the search is drawn");
+        window.simulate_click(
+            frame.origin + gpui::point(px(4.), px(18.)),
+            Modifiers::none(),
+        );
+        assert_eq!(
+            window.update(|window, _| window.find("search").focused()),
+            Some(false)
+        );
+        assert_eq!(value(&mut window, &search), "keep me");
     }
 
     #[gpui::test]
