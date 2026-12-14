@@ -10,14 +10,17 @@ says so here with how to move.
 ### Added
 
 - `ui::message_list::MessageList` and `MessageListState` (#54): a long list that starts at the bottom, as a
-  conversation does, on GPUI's `list`. It makes, lays out and draws only the rows in view, and measures a margin
-  around them once, so a frame makes as many rows for 100,000 as for 100. The app keeps a `MessageListState` and tells
-  it each change with `ListChange` (appended, prepended, inserted, changed, removed, reset); only the rows named are
-  measured again. Each row comes as a `MessageRow` with a key the app gives it, such as its message's id, so what the
-  row keeps (its state, its focus, its place for assistive technology) stays with it when rows come before it or go.
-  It follows new rows while at the bottom and stays put above it, where a key to the bottom counts the rows that came
-  after the last one while the reader was scrolled up (`unseen`; rows put in between are not counted) or shows when the
-  app holds newer rows (`newer`). Rows put before the first one leave the rows in view where they were.
+  conversation does, on GPUI's `list`. It makes, lays out and draws only the rows in view. Around them it lays out, but
+  does not paint, a 2,000px margin of rows, and keeps their sizes, so a later frame lays out only the rows in view and
+  those it has not measured: a frame makes as many rows for 100,000 as for 100. A change of the list's width, as in each
+  frame of a window resize, drops every size kept, and that frame lays out the whole margin again. The app keeps a
+  `MessageListState` and tells it each change with `ListChange` (appended, prepended, inserted, changed, removed,
+  reset); only the rows named are measured again. Each row comes as a `MessageRow` with a key the app gives it, such as
+  its message's id, so what the row keeps (its state, its focus, its place for assistive technology) stays with it when
+  rows come before it or go. It follows new rows while at the bottom and stays put above it, where a key to the bottom
+  counts the rows that came after the last one while the reader was scrolled up (`unseen`; rows put in between are not
+  counted) or shows when the app holds newer rows (`newer`). Rows put before the first one leave the rows in view where
+  they were.
   `on_reach_first` runs after a frame that brings the view within five rows of the first one, or shows every row, and
   again when rows came before it and the view is still there, so a short page asks for the next and an empty one does
   not; `on_reach_last` runs when the view comes back to the bottom. Both read where the view is from the list after
@@ -25,8 +28,8 @@ says so here with how to move.
   given in: a list made without one runs none, and the state keeps none, so a hook may hold the view that holds the
   state. `scroll_to_end`, `scroll_to_item`, `is_scrolled_up` and `item_count` take the names of GPUI Kit's
   `MessageScroller`: they go to the bottom, put a row at the top, and tell where the view is and how many rows there
-  are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of the view (up, a
-  view taller than 2,222px goes at least 2,000px, as far as the rows above were measured), and the start is the top.
+  are. `scroll_page_up`, `scroll_page_down` and `scroll_to_start` are saseon's own: a page is 0.9 of the view and at
+  most the 2,000px measured above it, so a view taller than 2,222px turns 2,000px each way, and the start is the top.
   Neither a move nor `apply` asks for a frame: the app calls `cx.notify()` after one, as after a change of its own. A
   `head` stands before the first row, such as a mark that the conversation starts there; a head that comes while the
   view is at the very top shows. Assistive technology reads a list with its name and each row as an item, "k of n" among
