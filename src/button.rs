@@ -3,7 +3,7 @@
 //! row of choices of which one is on, as GPUI Kit's `button` module has them.
 
 mod toggle;
-mod toggle_group;
+pub(crate) mod toggle_group;
 
 pub use toggle::Toggle;
 pub use toggle_group::ToggleGroup;
@@ -188,7 +188,6 @@ pub struct Button {
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
-    danger_on_hover: bool,
     area: Option<WindowControlArea>,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
@@ -218,7 +217,6 @@ impl Button {
                 autofocus: false,
             },
             confirm: None,
-            danger_on_hover: false,
             area: None,
             disabled: false,
             action: None,
@@ -309,14 +307,6 @@ impl Button {
     #[must_use]
     pub fn guarded(mut self, confirm: impl Into<SharedString>) -> Self {
         self.confirm = Some(confirm.into());
-        self
-    }
-
-    /// Use the error treatment on hover, without assigning a native window hit area. At rest the button stays as its
-    /// kind draws it; [`ButtonVariants::danger`] says so at rest too.
-    #[must_use]
-    pub fn danger_on_hover(mut self) -> Self {
-        self.danger_on_hover = true;
         self
     }
 
@@ -539,7 +529,7 @@ impl RenderOnce for Button {
             kind
         };
         let danger = theme.danger(Danger::Fill);
-        let close = self.danger_on_hover || self.area == Some(WindowControlArea::Close);
+        let close = self.area == Some(WindowControlArea::Close);
         // A danger button says so at rest too, unless it is disabled. A choice that is off keeps from filling.
         let steps = (is_danger && action.is_some()).then(|| {
             Steps::danger(

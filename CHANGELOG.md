@@ -232,6 +232,17 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking for a user of `ToggleGroup::tabs()`: tabs that show pages are `tab::TabBar` of `tab::Tab`s, GPUI Kit's
+  structure (#91).** `ToggleGroup` is a choice of a value only. The bar is drawn as the group drawn as tabs was, box for
+  box and colour for colour, and its keys are the same (the arrows, Home and End take the focus, Space or Return
+  chooses). To move, write `TabBar::new(id).accessibility_label(name).selected_index(at)` with
+  `.child(Tab::new().label(words))`, or `Tab::new().icon(icon).tooltip(name)`, for each `Toggle`, and `on_click` takes
+  the chosen tab's place, `&usize`, in place of the cells' `&Vec<bool>`. A `Tab` takes no id: the bar gives each one
+  `"{id}-tab-{place}"`. `Tab::selected(true)` chooses a tab where the bar is given no `selected_index`.
+- **Breaking for a caller of `Button::danger_on_hover`: it is gone (#53).** It drew the error fill only under the
+  pointer, half of what `Button::danger()` does. To move, call `.danger()`, which is red at rest too and steps under
+  the pointer and held down. A window's Close key keeps its hover, which comes from
+  `window_control(WindowControlArea::Close)`.
 - **Breaking for an app that draws its window's edge: the behaviour layer's root draws `WindowBorder` round every
   window `open_window` opened with the system's frame off (#60)**, in the plugin's `decorate`, as GPUI Kit's root
   draws Kit's window border. To move, drop the `WindowBorder::new()` round the view's rows and lay the rows out in a

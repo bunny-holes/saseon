@@ -36,6 +36,7 @@ where everything is. The look is saseon's own.
 | `icon` | `IconName`, every icon; `Icon`, a glyph that stands alone as a status, read by its name |
 | `button` | `Button` (one `ButtonVariant`: the default line, primary, plate, ghost, or danger for a command that destroys, filled, `.outline()` or a ghost; medium, small or extra small by `Sizable`; with or without its words), `ButtonRole`; `Toggle`, a tag turned on and off; `ToggleGroup` (one of a few `Toggle`s, as one box, or set apart and wrapping) |
 | `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
+| `tab` | `TabBar` of `Tab`s, GPUI Kit's tabs that show pages (`selected_index`, `on_click` with the tab's place; medium or small by `Sizable`), drawn as a `ToggleGroup` is |
 | `tag` | `Tag` (counted, toned, with a status dot) |
 | `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
 | `input` | `Input`, GPUI Kit's one line to type into, drawn from the behaviour layer's `InputState` the app holds (input methods, the text keys, undo, the clipboard, masking, a clear button, a prefix icon); `InputEvent`, `MaskPattern` |
@@ -60,7 +61,7 @@ where everything is. The look is saseon's own.
 what saseon changed: `Size` and `Sizable`, the bookkeeping of Kit's `MessageScrollerState`, `LiveRegion`, and the UI
 test helpers. saseon re-exports what an app uses of it.
 
-`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click` and `AlertDialog::on_ok`,
+`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click`, `TabBar::on_click` and `AlertDialog::on_ok`,
 `on_cancel` and `on_close` enable the controls. The caller owns the value and provides it again on the next render.
 Without a handler a control stays disabled.
 
