@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput  on_action=Focus value="Read only here"
+    TextRun  value="Read only here"

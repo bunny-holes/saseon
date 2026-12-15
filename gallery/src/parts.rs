@@ -7,35 +7,74 @@
 
 mod button;
 mod checkbox;
+mod input;
+mod link;
+mod linked_text;
 mod radio;
+mod slider;
 mod switch;
+mod tabs;
+mod tag;
+mod toggle;
+mod toggle_group;
 
 use gpui::{
-    AnyElement, Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+    AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
+    px,
 };
 use saseon::ActiveTheme as _;
+use saseon::input::InputState;
 use saseon::theme::SANS;
 
 /// A part of saseon with a page of its own, by the name its page and the gallery's `part` take.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Part {
     Button,
+    Toggle,
+    ToggleGroup,
     Checkbox,
     Radio,
     Switch,
+    Tabs,
+    Tag,
+    Link,
+    LinkedText,
+    Input,
+    Slider,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 4] = [Self::Button, Self::Checkbox, Self::Radio, Self::Switch];
+    pub(crate) const ALL: [Self; 12] = [
+        Self::Button,
+        Self::Toggle,
+        Self::ToggleGroup,
+        Self::Checkbox,
+        Self::Radio,
+        Self::Switch,
+        Self::Tabs,
+        Self::Tag,
+        Self::Link,
+        Self::LinkedText,
+        Self::Input,
+        Self::Slider,
+    ];
 
     /// Its name in a page's address and in `?part=`.
     pub(crate) const fn name(self) -> &'static str {
         match self {
             Self::Button => "button",
+            Self::Toggle => "toggle",
+            Self::ToggleGroup => "toggle-group",
             Self::Checkbox => "checkbox",
             Self::Radio => "radio",
             Self::Switch => "switch",
+            Self::Tabs => "tabs",
+            Self::Tag => "tag",
+            Self::Link => "link",
+            Self::LinkedText => "linked-text",
+            Self::Input => "input",
+            Self::Slider => "slider",
         }
     }
 
@@ -48,9 +87,17 @@ impl Part {
     pub(crate) const fn examples(self) -> &'static [&'static str] {
         match self {
             Self::Button => &button::EXAMPLES,
+            Self::Toggle => &toggle::EXAMPLES,
+            Self::ToggleGroup => &toggle_group::EXAMPLES,
             Self::Checkbox => &checkbox::EXAMPLES,
             Self::Radio => &radio::EXAMPLES,
             Self::Switch => &switch::EXAMPLES,
+            Self::Tabs => &tabs::EXAMPLES,
+            Self::Tag => &tag::EXAMPLES,
+            Self::Link => &link::EXAMPLES,
+            Self::LinkedText => &linked_text::EXAMPLES,
+            Self::Input => &input::EXAMPLES,
+            Self::Slider => &slider::EXAMPLES,
         }
     }
 
@@ -70,8 +117,12 @@ pub(crate) struct Demo {
     on: bool,
     /// The place of the radio chosen.
     chosen: usize,
-    /// How many times the button was pressed.
+    /// How many times the button, the tag or the link was pressed.
     presses: usize,
+    /// Where the slider stands, from 0 to 1.
+    value: f32,
+    /// The input's text, made the first time it is drawn.
+    field: Option<Entity<InputState>>,
 }
 
 impl Demo {
@@ -83,25 +134,40 @@ impl Demo {
             on: false,
             chosen: 0,
             presses: 0,
+            value: 0.,
+            field: None,
         };
         match part {
-            Part::Button => {}
             Part::Checkbox => checkbox::start(example, &mut demo),
             Part::Radio => radio::start(example, &mut demo),
             Part::Switch => switch::start(example, &mut demo),
+            Part::ToggleGroup => toggle_group::start(example, &mut demo),
+            Part::Slider => slider::start(example, &mut demo),
+            _ => {}
         }
         demo
     }
 }
 
 impl Render for Demo {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.part == Part::Input {
+            input::prepare(self.example, self, window, cx);
+        }
         let theme = *cx.theme();
         let example: AnyElement = match self.part {
             Part::Button => button::draw(self.example, self, cx),
+            Part::Toggle => toggle::draw(self.example, self, cx),
+            Part::ToggleGroup => toggle_group::draw(self.example, self, cx),
             Part::Checkbox => checkbox::draw(self.example, self, cx),
             Part::Radio => radio::draw(self.example, self, cx),
             Part::Switch => switch::draw(self.example, self, cx),
+            Part::Tabs => tabs::draw(self.example, self, cx),
+            Part::Tag => tag::draw(self.example, self, cx),
+            Part::Link => link::draw(self.example, self, cx),
+            Part::LinkedText => linked_text::draw(self.example, self, cx),
+            Part::Input => input::draw(self.example, self, cx),
+            Part::Slider => slider::draw(self.example, self, cx),
         };
         div()
             .size_full()
@@ -149,13 +215,30 @@ mod tests {
         (demo, window)
     }
 
+    /// The line of the accessibility tree that names `name`, for a part the window does not find by its id.
+    pub(super) fn line(window: &mut VisualTestContext, name: &str) -> String {
+        let tree = test::a11y_tree(window);
+        tree.lines()
+            .find(|line| line.contains(&format!("\"{name}\"")))
+            .unwrap_or_else(|| panic!("nothing named {name} in\n{tree}"))
+            .to_owned()
+    }
+
     #[test]
     fn each_part_lists_keys_its_tests_press() {
         for keys in [
-            &super::button::KEYS,
-            &super::checkbox::KEYS,
-            &super::radio::KEYS,
-            &super::switch::KEYS,
+            &super::button::KEYS[..],
+            &super::toggle::KEYS[..],
+            &super::toggle_group::KEYS[..],
+            &super::checkbox::KEYS[..],
+            &super::radio::KEYS[..],
+            &super::switch::KEYS[..],
+            &super::tabs::KEYS[..],
+            &super::tag::KEYS[..],
+            &super::link::KEYS[..],
+            &super::linked_text::KEYS[..],
+            &super::input::KEYS[..],
+            &super::slider::KEYS[..],
         ] {
             assert_eq!(
                 keys[0].0, "Tab",

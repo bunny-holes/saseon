@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Off"
+  Button "Open"  on_action=Click,Focus
+  Label  value="Not pressed yet"

@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+    TextRun  value=""
