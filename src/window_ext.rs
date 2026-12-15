@@ -1,0 +1,713 @@
+//! The window's layers: the dialogs and notifications over a window, which [`WindowExt`] opens and the behaviour
+//! layer's root draws over the app's view, as GPUI Kit's window state does. They are a plugin of that root
+//! ([`gpui_base::RootPlugin`]), registered by [`init`](crate::init), so every window [`open_window`](crate::open_window)
+//! opens has them. The bookkeeping (which dialogs are open, where each takes the focus from and gives it back to, which
+//! notifications are shown) is Kit's, from `saseon-kit`; what they draw is saseon's.
+
+use std::any::TypeId;
+use std::rc::Rc;
+use std::time::Duration;
+
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
+    App, AppContext as _, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, Styled as _, Subscription, Window, div, px,
+};
+use saseon_kit::window_layers::{DialogId, WindowLayers, WindowStates};
+
+use crate::dialog::{AlertDialog, Close, Dialog, scrim};
+use crate::notification::Notification;
+
+/// How long a notification that hides by itself stays, as GPUI Kit's.
+const AUTOHIDE: Duration = Duration::from_secs(5);
+/// How far the notifications stand from the window's top right corner, and from each other.
+const NOTIFICATION_MARGIN: f32 = 16.;
+const NOTIFICATION_GAP: f32 = 8.;
+
+/// What builds a dialog of type `D` from the new one it is handed.
+type Build<D> = Rc<dyn Fn(D, &mut Window, &mut App) -> D>;
+
+/// What builds one open dialog each time the layers are drawn.
+#[derive(Clone)]
+enum Layer {
+    Dialog(Build<Dialog>),
+    Alert(Build<AlertDialog>),
+}
+
+/// Registers the layers with the behaviour layer's root, for the windows opened after it.
+pub(crate) fn init(cx: &mut App) {
+    gpui_base::Root::register_plugin::<LayersHost>(cx, LayersHost::new);
+}
+
+/// What the root updates as it draws: it holds the layers and only reads them, so a view that reads whether a dialog
+/// is open is not drawn again each time the root is, as in GPUI Kit.
+struct LayersHost {
+    layers: Entity<Layers>,
+    _observe: Subscription,
+    _release: Subscription,
+}
+
+impl LayersHost {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let layers = cx.new(|cx| Layers::new(window, cx));
+        let observe = cx.observe(&layers, |_, _, cx| cx.notify());
+        let window_id = window.window_handle().window_id();
+        WindowStates::insert(window_id, layers.downgrade(), cx);
+        let release = cx.on_release(move |_, cx| WindowStates::<Layers>::remove(window_id, cx));
+        Self {
+            layers,
+            _observe: observe,
+            _release: release,
+        }
+    }
+}
+
+impl Render for LayersHost {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.layers.clone()
+    }
+}
+
+impl gpui_base::RootPlugin for LayersHost {
+    fn has_open_layers(&self, cx: &App) -> bool {
+        self.layers.read(cx).layers.has_open_layers()
+    }
+}
+
+/// The dialogs and notifications over one window.
+struct Layers {
+    layers: WindowLayers<Layer, Notification>,
+    _focus_lost: Subscription,
+}
+
+const ROOT_MISSING: &str = "the window has no layers: call saseon::init before saseon::open_window";
+
+impl Layers {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            layers: WindowLayers::new(),
+            _focus_lost: cx.on_focus_lost(window, |this, window, cx| {
+                this.layers.restore_modal_focus(window, cx);
+            }),
+        }
+    }
+
+    fn update<R>(
+        window: &mut Window,
+        cx: &mut App,
+        f: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) -> R,
+    ) -> R {
+        let layers = WindowStates::<Self>::get(window, cx).expect(ROOT_MISSING);
+        layers.update(cx, |layers, cx| f(layers, window, cx))
+    }
+
+    fn read<'a>(window: &Window, cx: &'a App) -> &'a WindowLayers<Layer, Notification> {
+        &WindowStates::<Self>::get(window, cx)
+            .expect(ROOT_MISSING)
+            .read(cx)
+            .layers
+    }
+
+    fn open(&mut self, layer: Layer, window: &mut Window, cx: &mut Context<Self>) -> DialogId {
+        let id = self.layers.open_dialog(layer, window, cx);
+        cx.notify();
+        id
+    }
+
+    fn push(&mut self, note: Notification, window: &mut Window, cx: &mut Context<Self>) {
+        let hides = note.hides_by_itself();
+        let (id, stamp) = self.layers.push_notification(note.notification_id(), note);
+        if hides {
+            cx.spawn_in(window, async move |this, cx| {
+                cx.background_executor().timer(AUTOHIDE).await;
+                let _ = this.update(cx, |this, cx| {
+                    if this.layers.expire_notification(&id, stamp) {
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+}
+
+impl Render for Layers {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity();
+        let dialogs = self.layers.dialogs().to_vec();
+        let notes: Vec<Notification> = self.layers.notifications().rev().cloned().collect();
+        div()
+            .absolute()
+            .inset_0()
+            .children(dialogs.into_iter().map(|active| {
+                let id = active.id();
+                let focus = active.focus_handle().clone();
+                let first = active.take_first_frame();
+                let layers = this.clone();
+                let close: Close = Rc::new(move |window, cx| {
+                    layers.update(cx, |layers, cx| {
+                        if layers.layers.close_dialog_by_id(id, window, cx) {
+                            cx.notify();
+                        }
+                    });
+                });
+                let drawn = match active.builder() {
+                    Layer::Dialog(build) => {
+                        let dialog = Dialog::new("dialog", "").on_close("Close", |(), _, _| {});
+                        build(dialog, window, cx)
+                            .hosted(focus, first, close)
+                            .into_any_element()
+                    }
+                    // An alert is not closed by a press beside it, as GPUI Kit's is not.
+                    Layer::Alert(build) => scrim(ElementId::Name("ask-scrim".into()), None, cx)
+                        .child(build(AlertDialog::new(), window, cx).hosted(focus, close))
+                        .into_any_element(),
+                };
+                div()
+                    .id(("dialog-instance", id.0))
+                    .absolute()
+                    .inset_0()
+                    .child(drawn)
+            }))
+            .when(!notes.is_empty(), |layer| {
+                layer.child(
+                    div()
+                        .absolute()
+                        .top(px(NOTIFICATION_MARGIN))
+                        .right(px(NOTIFICATION_MARGIN))
+                        .flex()
+                        .flex_col()
+                        .items_end()
+                        .gap(px(NOTIFICATION_GAP))
+                        // Each in a box of its own, so toasts with the same parts stay apart.
+                        .children(
+                            notes
+                                .into_iter()
+                                .enumerate()
+                                .map(|(ix, note)| div().id(("notification", ix)).child(note)),
+                        ),
+                )
+            })
+    }
+}
+
+/// Whether a dialog is open over `window`; false for a window with no layers.
+pub(crate) fn has_active_dialog(window: &Window, cx: &App) -> bool {
+    WindowStates::<Layers>::get(window, cx)
+        .is_some_and(|layers| layers.read(cx).layers.has_active_dialog())
+}
+
+/// Opens dialogs and notifications over a window, as GPUI Kit's `WindowExt` does. The window must have been opened by
+/// [`open_window`](crate::open_window) after [`init`](crate::init); each call stops otherwise.
+pub trait WindowExt: Sized {
+    /// Opens a [`Dialog`] over the window and the dialogs already open, and gives its frame the focus. `build` is
+    /// handed one with nothing in it yet and gives it back as it should look: its [`Dialog::title`], its body and its
+    /// commands. It runs each time the layer is drawn while the dialog is open, so it creates nothing that should last:
+    /// make an input's state before and capture it.
+    ///
+    /// The dialog has a close button named "Close" until `build` gives [`Dialog::on_close`] another; the close button,
+    /// Escape and a press on the scrim run that callback, then close the dialog. A command closes it with
+    /// [`Self::close_dialog`]. When it closes, the focus goes back to what had it.
+    fn open_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
+    where
+        F: Fn(Dialog, &mut Window, &mut App) -> Dialog + 'static;
+
+    /// Opens an [`AlertDialog`] over the window, on the scrim, and gives it the focus. `build` is handed a new one, as
+    /// for [`Self::open_dialog`]. Either answer runs its callbacks, then closes the dialog; a press on the scrim does
+    /// not.
+    fn open_alert_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
+    where
+        F: Fn(AlertDialog, &mut Window, &mut App) -> AlertDialog + 'static;
+
+    /// Whether a dialog is open over the window.
+    fn has_active_dialog(&mut self, cx: &mut App) -> bool;
+
+    /// Closes the newest dialog, and gives the focus back to what had it when it opened.
+    fn close_dialog(&mut self, cx: &mut App);
+
+    /// Closes the dialog `id`, even with others over it; the focus stays where it is unless it is the newest.
+    fn close_dialog_by_id(&mut self, id: DialogId, cx: &mut App);
+
+    /// Closes every dialog, and gives the focus back to what had it when the first opened.
+    fn close_all_dialogs(&mut self, cx: &mut App);
+
+    /// Shows `note` at the window's top right, over the ones shown before, in place of one filed under the same
+    /// [`Notification::id`]. It goes away after five seconds unless it was told not to ([`Notification::autohide`]).
+    fn push_notification(&mut self, note: impl Into<Notification>, cx: &mut App);
+
+    /// Takes away every notification filed under `T`, with [`Notification::id`] or [`Notification::id1`].
+    fn remove_notification<T: Sized + 'static>(&mut self, cx: &mut App);
+
+    /// Takes away the notification filed under `T` and `key` with [`Notification::id1`].
+    fn remove_notification1<T: Sized + 'static>(&mut self, key: impl Into<ElementId>, cx: &mut App);
+
+    /// Takes away every notification.
+    fn clear_notifications(&mut self, cx: &mut App);
+}
+
+impl WindowExt for Window {
+    fn open_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
+    where
+        F: Fn(Dialog, &mut Window, &mut App) -> Dialog + 'static,
+    {
+        Layers::update(self, cx, |layers, window, cx| {
+            layers.open(Layer::Dialog(Rc::new(build)), window, cx)
+        })
+    }
+
+    fn open_alert_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
+    where
+        F: Fn(AlertDialog, &mut Window, &mut App) -> AlertDialog + 'static,
+    {
+        Layers::update(self, cx, |layers, window, cx| {
+            layers.open(Layer::Alert(Rc::new(build)), window, cx)
+        })
+    }
+
+    fn has_active_dialog(&mut self, cx: &mut App) -> bool {
+        Layers::read(self, cx).has_active_dialog()
+    }
+
+    fn close_dialog(&mut self, cx: &mut App) {
+        Layers::update(self, cx, |layers, window, cx| {
+            if layers.layers.close_dialog(window, cx) {
+                cx.notify();
+            }
+        });
+    }
+
+    fn close_dialog_by_id(&mut self, id: DialogId, cx: &mut App) {
+        Layers::update(self, cx, |layers, window, cx| {
+            if layers.layers.close_dialog_by_id(id, window, cx) {
+                cx.notify();
+            }
+        });
+    }
+
+    fn close_all_dialogs(&mut self, cx: &mut App) {
+        Layers::update(self, cx, |layers, window, cx| {
+            if layers.layers.close_all_dialogs(window, cx) {
+                cx.notify();
+            }
+        });
+    }
+
+    fn push_notification(&mut self, note: impl Into<Notification>, cx: &mut App) {
+        let note = note.into();
+        Layers::update(self, cx, |layers, window, cx| layers.push(note, window, cx));
+    }
+
+    fn remove_notification<T: Sized + 'static>(&mut self, cx: &mut App) {
+        Layers::update(self, cx, |layers, _, cx| {
+            if layers.layers.remove_notifications_of(TypeId::of::<T>()) {
+                cx.notify();
+            }
+        });
+    }
+
+    fn remove_notification1<T: Sized + 'static>(
+        &mut self,
+        key: impl Into<ElementId>,
+        cx: &mut App,
+    ) {
+        let id = (TypeId::of::<T>(), key.into());
+        Layers::update(self, cx, |layers, _, cx| {
+            if layers.layers.remove_notification(&id) {
+                cx.notify();
+            }
+        });
+    }
+
+    fn clear_notifications(&mut self, cx: &mut App) {
+        Layers::update(self, cx, |layers, _, cx| {
+            if layers.layers.clear_notifications() {
+                cx.notify();
+            }
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+
+    use gpui::{
+        ClickEvent, Context, FocusHandle, Render, Role, StatefulInteractiveElement as _,
+        TestAppContext, VisualTestContext, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::button::{Button, ButtonVariant, ButtonVariants as _};
+    use crate::icon::IconName;
+    use crate::styled::StyledExt as _;
+    use crate::switch::Switch;
+    use crate::test::{self, SceneTest, TestWindowExt as _};
+    use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};
+
+    /// The window behind the layers: the ground and a button that opens what the test asks, which it keeps the
+    /// focus handle of.
+    struct Behind {
+        inline: Option<fn(Dialog) -> Dialog>,
+        opener: FocusHandle,
+        ran: Rc<RefCell<Vec<&'static str>>>,
+    }
+
+    impl Behind {
+        fn new(cx: &mut Context<Self>) -> Self {
+            Self {
+                inline: None,
+                opener: cx.focus_handle(),
+                ran: Rc::default(),
+            }
+        }
+    }
+
+    impl Render for Behind {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = *cx.theme();
+            let ran = self.ran.clone();
+            div()
+                .relative()
+                .size_full()
+                .fill(Fill::Ground, &theme)
+                .child(
+                    div().id("behind").role(Role::Group).p(px(10.)).child(
+                        Button::new("open", "Settings")
+                            .track_focus(&self.opener)
+                            .on_click(move |_, window, cx| {
+                                ran.borrow_mut().push("open");
+                                let ran = ran.clone();
+                                window.open_dialog(cx, move |dialog, _, _| settings(dialog, &ran));
+                            }),
+                    ),
+                )
+                .when_some(self.inline, |root, inline| {
+                    root.child(inline(Dialog::new("dialog", "")))
+                })
+        }
+    }
+
+    /// The settings dialog of `dialog.rs`'s test, as an app builds it to open it over the window.
+    fn settings(dialog: Dialog, ran: &Rc<RefCell<Vec<&'static str>>>) -> Dialog {
+        let (save, confirm) = (ran.clone(), ran.clone());
+        dialog
+            .title("Settings")
+            .note("1.2.0")
+            .detail("For this computer")
+            .width(320.)
+            .on_confirm(move |(), window, cx| {
+                confirm.borrow_mut().push("confirm");
+                window.close_dialog(cx);
+            })
+            .child(Switch::new("Keep downloads").on_change(|_, _, _| {}))
+            .action(
+                Button::new("cancel", "Cancel")
+                    .ghost()
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
+            )
+            .action(
+                Button::new("save", "Save")
+                    .plate()
+                    .on_click(move |_, window, cx| {
+                        save.borrow_mut().push("save");
+                        window.close_dialog(cx);
+                    }),
+            )
+    }
+
+    fn opened(cx: &mut TestAppContext) -> (Entity<Behind>, VisualTestContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("Example"));
+        });
+        let (behind, window) = test::open(cx, |_, cx| Behind::new(cx));
+        window.simulate_resize(size(px(480.), px(360.)));
+        window.run_until_parked();
+        (behind, window)
+    }
+
+    fn focused(window: &mut VisualTestContext) -> Option<String> {
+        test::a11y_tree(window)
+            .lines()
+            .find(|line| line.ends_with("focused"))
+            .map(|line| line.trim().to_owned())
+    }
+
+    fn press(window: &mut VisualTestContext, keys: &str) {
+        window.update(|window, cx| window.press(keys, cx));
+        window.run_until_parked();
+    }
+
+    /// A dialog opened over the window takes the focus, keeps Tab and Shift-Tab inside, and gives the focus back to
+    /// the button that opened it when Escape closes it; its commands close it with `close_dialog`.
+    #[gpui::test]
+    fn a_dialog_over_the_window_keeps_the_keys_and_gives_the_focus_back(cx: &mut TestAppContext) {
+        let (behind, mut window) = opened(cx);
+        // The keyboard reaches the button and opens the dialog.
+        press(&mut window, "tab");
+        assert_eq!(
+            focused(&mut window).as_deref(),
+            Some("Button \"Settings\"  on_action=Click,Focus  focused")
+        );
+        test::marks();
+        press(&mut window, "space");
+        assert!(window.update(WindowExt::has_active_dialog));
+        let mut stops = Vec::new();
+        for _ in 0..5 {
+            press(&mut window, "tab");
+            stops.extend(focused(&mut window));
+        }
+        press(&mut window, "shift-tab");
+        stops.extend(focused(&mut window));
+        insta::assert_snapshot!("tab_round", stops.join("\n"));
+        insta::assert_snapshot!(
+            "structure_open",
+            format!(
+                "{}\n{}\n{}",
+                test::a11y_tree(&mut window),
+                test::marks(),
+                test::boxes(&mut window, &["dialog", "dialog-close", "cancel", "save"])
+            )
+        );
+        // Escape closes it, and the button that opened it has the focus again.
+        press(&mut window, "escape");
+        assert!(!window.update(WindowExt::has_active_dialog));
+        let opener = behind.read_with(&window, |behind, _| behind.opener.clone());
+        assert!(window.update(|window, _| opener.is_focused(window)));
+        // Return runs the default command wherever the focus is in it, here on Cancel, and the command closes it.
+        press(&mut window, "space");
+        press(&mut window, "tab");
+        press(&mut window, "tab");
+        press(&mut window, "tab");
+        press(&mut window, "enter");
+        assert!(!window.update(WindowExt::has_active_dialog));
+        // A press on the scrim closes it; the close button too.
+        press(&mut window, "space");
+        window.simulate_click(gpui::point(px(5.), px(5.)), gpui::Modifiers::none());
+        window.run_until_parked();
+        assert!(!window.update(WindowExt::has_active_dialog));
+        press(&mut window, "space");
+        let close = window.debug_bounds("dialog-close").expect("drawn").center();
+        window.simulate_click(close, gpui::Modifiers::none());
+        window.run_until_parked();
+        assert!(!window.update(WindowExt::has_active_dialog));
+        let ran = behind.read_with(&window, |behind, _| behind.ran.borrow().clone());
+        assert_eq!(ran, ["open", "open", "confirm", "open", "open"]);
+    }
+
+    /// Opened over the window, a dialog draws the same frame as the same dialog an app draws over its view.
+    #[test]
+    fn a_dialog_over_the_window_draws_as_one_in_the_view() {
+        let draw = |hosted: bool| {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            let ran: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+            let opening = ran.clone();
+            scene.draw_after(
+                size(px(400.), px(300.)),
+                move |_, cx| {
+                    cx.new(|cx| {
+                        let mut behind = Behind::new(cx);
+                        if !hosted {
+                            behind.inline = Some(|dialog| {
+                                settings(dialog, &Rc::default()).on_close("Close", |(), _, _| {})
+                            });
+                        }
+                        behind
+                    })
+                },
+                move |window, cx| {
+                    if hosted {
+                        window.open_dialog(cx, move |dialog, _, _| settings(dialog, &opening));
+                    }
+                },
+            )
+        };
+        assert_eq!(draw(true), draw(false));
+    }
+
+    /// An alert over the window: on the scrim, with the focus inside, Return answers it and it closes.
+    #[gpui::test]
+    fn an_alert_over_the_window_answers_and_closes(cx: &mut TestAppContext) {
+        let (behind, mut window) = opened(cx);
+        let ran = behind.read_with(&window, |behind, _| behind.ran.clone());
+        let ask = |window: &mut VisualTestContext, ran: &Rc<RefCell<Vec<&'static str>>>| {
+            let (ok, cancel) = (ran.clone(), ran.clone());
+            window.update(|window, cx| {
+                window.open_alert_dialog(cx, move |alert, _, _| {
+                    let (ok, cancel) = (ok.clone(), cancel.clone());
+                    alert
+                        .icon(IconName::Trash)
+                        .title("Remove this one?")
+                        .description("This only changes the example.")
+                        .ok_text("Remove")
+                        .ok_variant(ButtonVariant::Danger)
+                        .on_ok(move |_: &ClickEvent, _, _| ok.borrow_mut().push("ok"))
+                        .on_cancel(move |_: &ClickEvent, _, _| cancel.borrow_mut().push("cancel"))
+                });
+            });
+            window.run_until_parked();
+        };
+        test::marks();
+        ask(&mut window, &ran);
+        insta::assert_snapshot!(
+            "alert_open",
+            format!(
+                "{}\n{}\n{}",
+                test::a11y_tree(&mut window),
+                test::marks(),
+                test::boxes(&mut window, &["ask", "ask-cancel", "ask-yes"])
+            )
+        );
+        // A press beside it does nothing.
+        window.simulate_click(gpui::point(px(5.), px(5.)), gpui::Modifiers::none());
+        window.run_until_parked();
+        assert!(window.update(WindowExt::has_active_dialog));
+        press(&mut window, "enter");
+        assert!(!window.update(WindowExt::has_active_dialog));
+        ask(&mut window, &ran);
+        press(&mut window, "tab");
+        press(&mut window, "escape");
+        assert!(!window.update(WindowExt::has_active_dialog));
+        assert_eq!(*ran.borrow(), ["ok", "cancel"]);
+    }
+
+    /// The danger alert over the window, in both looks.
+    #[test]
+    fn the_alert_over_the_window_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let frame = scene.draw_after(
+                size(px(480.), px(300.)),
+                |_, cx| cx.new(Behind::new),
+                |window, cx| {
+                    window.open_alert_dialog(cx, |alert, _, _| {
+                        alert
+                            .icon(IconName::Trash)
+                            .title("Remove this one?")
+                            .description("This only changes the example.")
+                            .ok_text("Remove")
+                            .ok_variant(ButtonVariant::Danger)
+                            .on_ok(|_: &ClickEvent, _, _| {})
+                    });
+                },
+            );
+            insta::assert_snapshot!(format!("alert_scene_{name}"), frame);
+        }
+    }
+
+    struct Copied;
+
+    fn copied(lines: &'static str) -> Notification {
+        Notification::new()
+            .icon(IconName::Copy)
+            .accessibility_label(format!("Copied {lines} lines"))
+            .part("Copied")
+            .part(format!("{lines} lines"))
+    }
+
+    /// Notifications stand at the top right, the newest first; one under the same id takes the other's place, and they
+    /// go away after five seconds unless told not to.
+    #[gpui::test]
+    fn notifications_stack_at_the_top_right_and_go_away(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        window.update(|window, cx| {
+            window.push_notification(copied("12").id::<Copied>(), cx);
+            window.push_notification(
+                Notification::new()
+                    .icon(IconName::Info)
+                    .accessibility_label("Saved")
+                    .part("Saved")
+                    .autohide(false),
+                cx,
+            );
+            window.push_notification(copied("3").id::<Copied>(), cx);
+        });
+        window.run_until_parked();
+        insta::assert_snapshot!("notifications", test::a11y_tree(&mut window));
+        window.executor().advance_clock(AUTOHIDE);
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(!tree.contains("Copied"), "{tree}");
+        assert!(tree.contains("Saved"), "{tree}");
+        window.update(|window, cx| {
+            window.push_notification(copied("1").id1::<Copied>("one"), cx);
+            window.push_notification(copied("2").id1::<Copied>("two"), cx);
+            window.remove_notification1::<Copied>("one", cx);
+        });
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            !tree.contains("Copied 1 lines") && tree.contains("Copied 2 lines"),
+            "{tree}"
+        );
+        window.update(WindowExt::remove_notification::<Copied>);
+        window.run_until_parked();
+        assert!(!test::a11y_tree(&mut window).contains("Copied"));
+        window.update(WindowExt::clear_notifications);
+        window.run_until_parked();
+        assert!(!test::a11y_tree(&mut window).contains("Saved"));
+    }
+
+    /// Notifications over the window, in the light look.
+    #[test]
+    fn notifications_over_the_window() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let frame = scene.draw_after(
+            size(px(480.), px(300.)),
+            |_, cx| cx.new(Behind::new),
+            |window, cx| {
+                window.push_notification(copied("12"), cx);
+                window.push_notification(
+                    Notification::new()
+                        .icon(IconName::Info)
+                        .accessibility_label("Saved")
+                        .part("Saved"),
+                    cx,
+                );
+            },
+        );
+        insta::assert_snapshot!(frame);
+    }
+
+    /// Two dialogs: closing the one under the other leaves the focus in the top one, which gives it back where the
+    /// first took it from; `close_all_dialogs` closes both.
+    #[gpui::test]
+    fn dialogs_over_dialogs_give_the_focus_back_in_turn(cx: &mut TestAppContext) {
+        let (behind, mut window) = opened(cx);
+        let opener = behind.read_with(&window, |behind, _| behind.opener.clone());
+        window.update(|window, cx| opener.focus(window, cx));
+        let first = window
+            .update(|window, cx| window.open_dialog(cx, |dialog, _, _| dialog.title("First")));
+        window.run_until_parked();
+        window.update(|window, cx| {
+            window.open_dialog(cx, |dialog, _, _| dialog.title("Second"));
+        });
+        window.run_until_parked();
+        window.update(|window, cx| window.close_dialog_by_id(first, cx));
+        window.run_until_parked();
+        assert!(window.update(WindowExt::has_active_dialog));
+        assert!(!window.update(|window, _| opener.is_focused(window)));
+        window.update(WindowExt::close_dialog);
+        window.run_until_parked();
+        assert!(window.update(|window, _| opener.is_focused(window)));
+        window.update(|window, cx| {
+            window.open_dialog(cx, |dialog, _, _| dialog.title("First"));
+            window.open_dialog(cx, |dialog, _, _| dialog.title("Second"));
+            window.close_all_dialogs(cx);
+        });
+        window.run_until_parked();
+        assert!(!window.update(WindowExt::has_active_dialog));
+        assert!(window.update(|window, _| opener.is_focused(window)));
+    }
+}

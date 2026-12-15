@@ -1,0 +1,24 @@
+---
+source: src/window_ext.rs
+expression: frame
+---
+window 480x300
+quad    #d4d4d2    0,0 480x300
+quad    #f5f5f3    10,10 460x36
+quad    #0d0d0f    10,10 460x1
+quad    #0d0d0f    10,11 1x34
+quad    #0d0d0f    469,11 1x34
+quad    #0d0d0f    10,45 460x1
+text    #0d0d0f    206,27 67x10    glyphs 8
+shadow  #00000040  348,26 116x50   blur 24
+path    #0d0d0f    348,16 116x50   corners 348,16 464,16 464,57 455,66 348,66
+text    #f5f5f3    401,40 42x10    glyphs 5
+quad    #ed5f1e    357,25 32x32
+icon    #1a0b06    364,32 18x18
+shadow  #00000040  246,84 218x50   blur 24
+path    #0d0d0f    246,74 218x50   corners 246,74 464,74 464,115 455,124 246,124
+text    #f5f5f3    299,98 50.5x10  glyphs 6
+text    #f5f5f3    375,98 67x10    glyphs 8
+quad    #ed5f1e    255,83 32x32
+quad    #f5f5f34d  362,91 1x16
+icon    #1a0b06    262,90 18x18

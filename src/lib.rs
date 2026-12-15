@@ -13,8 +13,8 @@
 //! part is used by its full path, in the module Kit gives it (`saseon::button::Button`, `saseon::switch::Switch`), and
 //! what saseon has of what Kit's `gpui_component` puts at its root stands at saseon's too, its module kept: the traits
 //! the parts share, [`Sizable`] and [`Size`], [`Disableable`], [`Selectable`], [`StyledExt`] and [`ActiveTheme`], and
-//! [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`], [`TitleBar`], [`WindowBorder`] and [`Placement`]. There is no
-//! prelude.
+//! [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`], [`TitleBar`], [`WindowBorder`] and [`Placement`], and
+//! [`WindowExt`], which opens dialogs and notifications over a window. There is no prelude.
 //!
 //! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
 //! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
@@ -69,6 +69,7 @@ pub mod title_bar;
 pub mod tooltip;
 pub mod window;
 pub mod window_border;
+mod window_ext;
 
 /// A part that can be disabled: dimmed, out of the Tab order, deaf to the pointer and the keys. The behaviour layer's
 /// own trait, as GPUI Kit's parts implement it.
@@ -86,6 +87,7 @@ pub use title_bar::TitleBar;
 pub use tooltip::Placement;
 pub use window::open_window;
 pub use window_border::WindowBorder;
+pub use window_ext::WindowExt;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
 /// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts
@@ -104,6 +106,7 @@ pub fn init(app: &mut App) {
     gpui_base::init(app);
     theme::keep_base_in_theme(app);
     window::keep_views(app);
+    window_ext::init(app);
 }
 
 /// Set once [`init`] has run in an app.

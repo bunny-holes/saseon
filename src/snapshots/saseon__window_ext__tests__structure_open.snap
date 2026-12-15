@@ -1,0 +1,24 @@
+---
+source: src/window_ext.rs
+expression: "format!(\"{}\\n{}\\n{}\", test::a11y_tree(&mut window), test::marks(),\ntest::boxes(&mut window, &[\"dialog\", \"dialog-close\", \"cancel\", \"save\"]))"
+---
+Window
+  Group
+    Group
+      Button "Settings"  on_action=Click,Focus
+  Dialog "Settings"  on_action=Focus
+    Heading "Settings"  level=2
+    Label  value="1.2.0"
+    Label  value="For this computer"
+    Button "Close"  on_action=Click,Focus
+    Switch "Keep downloads"  on_action=Click,Focus toggled=False
+    Button "Cancel"  on_action=Click,Focus
+    Button "Save"  on_action=Click,Focus  focused
+
+dialog       modal
+window-view  hidden
+
+dialog        80,82 320x196
+dialog-close  359,97 28x28
+cancel        226,229 85x36
+save          319,229 68x36

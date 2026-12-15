@@ -6,6 +6,11 @@ use gpui::{
     point, px, svg,
 };
 
+use std::any::TypeId;
+
+use gpui::ElementId;
+use saseon_kit::window_layers::NotificationId;
+
 use crate::draw::{Cut, plate};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, MONO, Theme};
@@ -14,12 +19,16 @@ use crate::theme::{ActiveTheme as _, MONO, Theme};
 /// a few short parts such as a cell and a name, split by lines. It cannot be pressed.
 ///
 /// Built as GPUI Kit's `Notification` is, from `new()` and its `icon`; what it shows are its parts in a row, not Kit's
-/// title over a message, and a screen reader says its [`Self::accessibility_label`]. It always has an icon.
-#[derive(IntoElement)]
+/// title over a message, and a screen reader says its [`Self::accessibility_label`]. It always has an icon. An app shows
+/// it over the window with [`WindowExt::push_notification`](crate::WindowExt::push_notification), at the top right,
+/// where it goes away by itself unless told not to.
+#[derive(IntoElement, Clone)]
 pub struct Notification {
     icon: Option<IconName>,
     parts: Vec<SharedString>,
     say: SharedString,
+    id: Option<NotificationId>,
+    autohide: bool,
 }
 
 impl Notification {
@@ -29,7 +38,41 @@ impl Notification {
             icon: None,
             parts: Vec::new(),
             say: SharedString::default(),
+            id: None,
+            autohide: true,
         }
+    }
+
+    /// Files the toast under the type `T`, as GPUI Kit's: a push of another under it takes this one's place, and
+    /// [`WindowExt::remove_notification`](crate::WindowExt::remove_notification) takes it away.
+    #[must_use]
+    pub fn id<T: Sized + 'static>(mut self) -> Self {
+        self.id = Some((TypeId::of::<T>(), std::any::type_name::<T>().into()));
+        self
+    }
+
+    /// Files the toast under the type `T` and `key`, one of several of that type, as GPUI Kit's.
+    #[must_use]
+    pub fn id1<T: Sized + 'static>(mut self, key: impl Into<ElementId>) -> Self {
+        self.id = Some((TypeId::of::<T>(), key.into()));
+        self
+    }
+
+    /// Whether the toast goes away by itself, five seconds after it is pushed, as GPUI Kit's does; it does unless told.
+    #[must_use]
+    pub fn autohide(mut self, autohide: bool) -> Self {
+        self.autohide = autohide;
+        self
+    }
+
+    /// What it is filed under, if it was given one.
+    pub(crate) fn notification_id(&self) -> Option<NotificationId> {
+        self.id.clone()
+    }
+
+    /// Whether it goes away by itself.
+    pub(crate) fn hides_by_itself(&self) -> bool {
+        self.autohide
     }
 
     /// The icon at its start, in the accent's box.

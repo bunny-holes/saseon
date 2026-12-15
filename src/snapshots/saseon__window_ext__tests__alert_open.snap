@@ -1,0 +1,20 @@
+---
+source: src/window_ext.rs
+expression: "format!(\"{}\\n{}\\n{}\", test::a11y_tree(&mut window), test::marks(),\ntest::boxes(&mut window, &[\"ask\", \"ask-cancel\", \"ask-yes\"]))"
+---
+Window
+  Group
+    Group
+      Button "Settings"  on_action=Click,Focus
+  Dialog "Remove this one?"  on_action=Focus  focused
+    Heading "Remove this one?"  level=2
+    Label  value="This only changes the example."
+    Button "Cancel"  on_action=Click,Focus
+    Button "Remove"  on_action=Click,Focus
+
+ask          modal
+window-view  hidden
+
+ask         40,101.5 400x157
+ask-cancel  205,209.5 107x36
+ask-yes     320,209.5 107x36

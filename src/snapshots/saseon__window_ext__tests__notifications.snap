@@ -1,0 +1,9 @@
+---
+source: src/window_ext.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group
+    Button "Settings"  on_action=Click,Focus
+  Status "Copied 3 lines"
+  Status "Saved"
