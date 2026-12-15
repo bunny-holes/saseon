@@ -72,7 +72,7 @@ pub enum WindowKey {
     Close,
     /// Minimize.
     Minimize,
-    /// Full Screen on macOS, Maximize or Restore elsewhere.
+    /// Full Screen or Exit Full Screen on macOS, Maximize or Restore elsewhere.
     Zoom,
 }
 
@@ -80,7 +80,7 @@ pub enum WindowKey {
 #[derive(IntoElement)]
 pub struct TitleBar {
     on_close: Option<Callback<ClickEvent>>,
-    labels: [SharedString; 3],
+    labels: [SharedString; 4],
     keys: [bool; 3],
     maximized: bool,
     preview: Option<Preview>,
@@ -91,14 +91,19 @@ pub struct TitleBar {
 impl TitleBar {
     /// A strip whose Close control closes the window, unless [`Self::on_close_window`] says what it does.
     pub fn new() -> Self {
-        let zoom = if cfg!(target_os = "macos") {
-            "Full Screen"
+        let (zoom, restore) = if cfg!(target_os = "macos") {
+            ("Full Screen", "Exit Full Screen")
         } else {
-            "Maximize"
+            ("Maximize", "Restore")
         };
         Self {
             on_close: None,
-            labels: ["Close".into(), "Minimize".into(), zoom.into()],
+            labels: [
+                "Close".into(),
+                "Minimize".into(),
+                zoom.into(),
+                restore.into(),
+            ],
             keys: [true; 3],
             maximized: false,
             preview: None,
@@ -119,16 +124,19 @@ impl TitleBar {
         self
     }
 
-    /// The names the controls are read by, in the app's language: Close, Minimize, then Full Screen on macOS, and
-    /// elsewhere Maximize, or Restore while the window is maximized.
+    /// The names the controls are read by and their tips show, in the app's language: Close, Minimize, then the third
+    /// key's two, `zoom` while the window does not fill the screen and `restore` while it does. The strip picks one
+    /// from the window as it picks the key's sign ([`Self::maximized`]): on macOS Full Screen and Exit Full Screen, the
+    /// system's names, and elsewhere Maximize and Restore, which are the names until given.
     #[must_use]
     pub fn labels(
         mut self,
         close: impl Into<SharedString>,
         minimize: impl Into<SharedString>,
         zoom: impl Into<SharedString>,
+        restore: impl Into<SharedString>,
     ) -> Self {
-        self.labels = [close.into(), minimize.into(), zoom.into()];
+        self.labels = [close.into(), minimize.into(), zoom.into(), restore.into()];
         self
     }
 
@@ -190,7 +198,7 @@ impl ParentElement for TitleBar {
 impl RenderOnce for TitleBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let [close_label, minimize_label, zoom_label] = self.labels;
+        let [close_label, minimize_label, zoom_label, restore_label] = self.labels;
         let on_close = self.on_close;
         let previewing = self.preview.is_some();
         // On macOS the third key does what the system's green button does: the window fills a space of its own, full
@@ -217,10 +225,10 @@ impl RenderOnce for TitleBar {
             };
         // A window that fills its screen has no cut, so neither has the fill under the pointer.
         let square = self.maximized || (!previewing && crate::window::fills_screen(window));
-        let zoom_sign = if self.maximized || filled {
-            IconName::Restore
+        let (zoom_sign, zoom_label) = if self.maximized || filled {
+            (IconName::Restore, restore_label)
         } else {
-            IconName::Maximize
+            (IconName::Maximize, zoom_label)
         };
         // The keys stand in the order of the system's own buttons, and those shown take the bank's corners: the first
         // the bottom left, the last the top right.
@@ -628,9 +636,10 @@ mod tests {
             let bar = match self.state {
                 State::Start => bar.side(Side::Start),
                 State::End => bar.side(Side::End),
-                State::Named => bar
-                    .side(Side::Start)
-                    .labels("Fermer", "Réduire", "Agrandir"),
+                State::Named => {
+                    bar.side(Side::Start)
+                        .labels("Fermer", "Réduire", "Agrandir", "Restaurer")
+                }
                 State::CloseOnly => bar.side(Side::Start).keys([WindowKey::Close]),
                 State::NoZoom => bar
                     .side(Side::End)
@@ -757,6 +766,7 @@ mod tests {
             .debug_bounds("window-bar-zoom")
             .expect("the third key is drawn")
             .center();
+        window.simulate_accessibility_activation();
         for full_screen in [true, false] {
             window.simulate_click(at, Modifiers::none());
             window.run_until_parked();
@@ -764,7 +774,38 @@ mod tests {
                 window.update(|window, _| window.is_fullscreen()),
                 full_screen
             );
+            // The key is read by what it does now: the system's names.
+            window.refresh().expect("the test window is open");
+            window.run_until_parked();
+            let tree = test::a11y_tree(&mut window);
+            assert_eq!(tree.contains("Exit Full Screen"), full_screen, "{tree}");
+            assert_eq!(tree.contains("\"Full Screen\""), !full_screen, "{tree}");
         }
+    }
+
+    /// A picture of a window that fills the screen reads the third key by the name that brings it back.
+    #[gpui::test]
+    fn the_third_key_of_a_window_that_fills_the_screen_is_read_by_its_way_back(
+        cx: &mut TestAppContext,
+    ) {
+        struct Picture;
+        impl Render for Picture {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                TitleBar::new()
+                    .preview(|_, _, _| {}, |_, _, _| {})
+                    .labels("Fermer", "Réduire", "Agrandir", "Restaurer")
+                    .maximized(true)
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Picture);
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.simulate_accessibility_activation();
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(tree.contains("Restaurer"), "{tree}");
+        assert!(!tree.contains("Agrandir"), "{tree}");
     }
 
     /// In a picture of a window the keys call the app, not the window, and a press on the strip moves nothing: the test
