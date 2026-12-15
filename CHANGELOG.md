@@ -456,6 +456,9 @@ says so here with how to move.
 - An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
   hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
+- `progress::Progress` is the behaviour layer's `Progress` drawn in saseon's look (#59): its role, its name and its
+  value come from `gpui-base`, which reads the value as a percentage, from 0 to 100, where saseon's read from 0 to 1. A
+  screen reader says the same; `value_text` is read as before. `Progress::value` still takes 0 to 1.
 - **Breaking** for code that writes a `Theme` out field by field or takes one apart: it has eight more fields (`signal`,
   `success`, `onsuccess`, `warning`, `onwarning`, `error`, `onerror`, `selection`). Build one with `Theme::new`, and end
   a pattern that takes one apart with `..`. A `Theme` is now past clippy's size for passing by value

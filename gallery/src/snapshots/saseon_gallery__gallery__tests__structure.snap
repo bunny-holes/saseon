@@ -143,9 +143,9 @@ Window
   Status "Saved to the library"
   Alert "The copy failed"
     Button "Retry"  on_action=Click,Focus
-  ProgressIndicator "Copy"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.42 value="42%"
-  ProgressIndicator "Files"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.375 value="3 of 8 files"
-  ProgressIndicator "Waiting"  max_numeric_value=1.0 min_numeric_value=0.0
+  ProgressIndicator "Copy"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=42.0 value="42%"
+  ProgressIndicator "Files"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=37.5 value="3 of 8 files"
+  ProgressIndicator "Waiting"  max_numeric_value=100.0 min_numeric_value=0.0
   Label  value="CARDS & ROWS"
   Button "A new one"  on_action=Click,Focus
     Label  value=Waiting
