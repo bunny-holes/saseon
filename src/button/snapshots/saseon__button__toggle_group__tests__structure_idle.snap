@@ -11,9 +11,9 @@ Window
     RadioButton "Grid"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
     RadioButton "Large"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
     RadioButton "List"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
-  TabList "Pages"
-    Tab "One"  selected=false
-    Tab "Two"  selected=true
+  TabList "Pages"  orientation=Horizontal size_of_set=2
+    Tab "One"  on_action=Focus position_in_set=0 selected=false
+    Tab "Two"  on_action=Focus position_in_set=1 selected=true
   RadioGroup "Speed"  orientation=Horizontal size_of_set=5
     RadioButton "0.5×"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
     RadioButton "1×"  on_action=Click,Focus position_in_set=1 selected=true toggled=True
