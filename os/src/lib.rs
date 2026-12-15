@@ -9,6 +9,10 @@ mod frame;
 #[cfg(windows)]
 pub use frame::{Edge, OwnFrame, Place, own_frame, reshape};
 
+/// A picture of a window from its own pixels, for the gallery's Windows pictures.
+#[cfg(windows)]
+pub mod picture;
+
 /// Calls `changed` on the main thread each time the system's Reduce Motion is turned on or off, for as long as the
 /// [`Watch`] it gives back is kept.
 #[cfg(any(target_os = "macos", target_os = "ios"))]

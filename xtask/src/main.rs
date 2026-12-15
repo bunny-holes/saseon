@@ -12,6 +12,7 @@
 //! cargo xtask webp                  the pictures in target/shots onto the site, as WebP
 //! ```
 
+#![forbid(unsafe_code)]
 #![expect(
     clippy::print_stdout,
     reason = "a command line tool says what it found on standard output"

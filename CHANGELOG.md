@@ -594,6 +594,10 @@ says so here with how to move.
 
 ### Fixed
 
+- `cargo xtask shots windows` takes its pictures through `saseon_os::picture` (#107): the calls to the system that
+  Rust cannot make safe stay in `os/`, as AGENTS.md has it, and xtask forbids `unsafe`.
+- Every text file is checked out with LF, on Windows too (`.gitattributes`, #107). With Git for Windows' `core.autocrlf`
+  the sources came out with CRLF and the test that reads `web/line.css` failed.
 - Tab and Shift-Tab go past a disabled `Input` (#98), as `Input::disabled` says. The behaviour layer's state stays a
   tab stop whatever it is drawn as, so the focus landed on the input and stayed there. Now the key goes on from it the
   way it came, and if every stop is disabled, the focus is let go (in a dialog it stays on the dialog).
