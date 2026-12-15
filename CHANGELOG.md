@@ -441,6 +441,9 @@ says so here with how to move.
 - `switch::Switch` is the behaviour layer's `Switch` drawn in saseon's look (#59): the focus, the Tab order, Space and
   Enter, the pointer and what assistive technology reads of it (its role, name, state and disabled) come from
   `gpui-base`. What it draws, its builders and its callback are as they were.
+- `button::Toggle` is the behaviour layer's `Toggle` drawn as saseon's tag (#59): the focus, the Tab order, Space and
+  Enter, the pointer and what assistive technology reads of it (pressed, its name and disabled) come from `gpui-base`.
+  What it draws, its builders and `on_click` are as they were.
 - An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
   hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.

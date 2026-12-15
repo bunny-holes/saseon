@@ -15,6 +15,9 @@ use crate::{Disableable, Sizable, Size};
 /// host owns the state: [`Self::on_click`] reports the state a press asks for, and the host gives it again on the next
 /// render. Without [`Self::on_click`] it is a disabled specimen. In a [`ToggleGroup`](super::ToggleGroup) it is one of
 /// the group's cells.
+///
+/// Under it is the behaviour layer's `Toggle`: Tab reaches it, Space, Enter and the pointer turn it, and assistive
+/// technology reads it as a button that is pressed or not.
 #[derive(IntoElement)]
 pub struct Toggle {
     pub(super) id: ElementId,
@@ -193,6 +196,107 @@ impl RenderOnce for Toggle {
         match self.change {
             Some(change) => tag.on_click(move |_, window, cx| change(&!checked, window, cx)),
             None => tag,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        Context, Entity, ParentElement as _, Render, Role, Styled as _, TestAppContext,
+        VisualTestContext, div, px,
+    };
+
+    use super::*;
+    use crate::test::{ElementSnapshot, TestWindowExt as _};
+    use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// A host that holds the toggles' state and gives it back, as an app does.
+    struct Host {
+        starred: bool,
+        changes: usize,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let host = cx.entity();
+            div()
+                .flex()
+                .gap(px(8.))
+                .child(
+                    Toggle::new("star")
+                        .icon(IconName::Star)
+                        .tooltip("Star")
+                        .checked(self.starred)
+                        .on_click(move |checked, _, cx| {
+                            host.update(cx, |host, cx| {
+                                host.starred = *checked;
+                                host.changes += 1;
+                                cx.notify();
+                            });
+                        }),
+                )
+                .child(Toggle::new("locked").label("Locked").checked(true))
+        }
+    }
+
+    fn opened(cx: &mut TestAppContext) -> (Entity<Host>, VisualTestContext) {
+        cx.update(|cx| {
+            crate::init(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (host, window) = cx.add_window_view(|_, _| Host {
+            starred: false,
+            changes: 0,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        (host, window)
+    }
+
+    fn found(window: &mut VisualTestContext, id: &'static str) -> ElementSnapshot {
+        window.update(|window, _| window.find(id))
+    }
+
+    #[gpui::test]
+    fn a_toggle_is_a_pressed_button_the_keyboard_turns(cx: &mut TestAppContext) {
+        let (host, mut window) = opened(cx);
+        let star = found(&mut window, "star");
+        assert_eq!(star.role(), Some(Role::Button));
+        assert_eq!(
+            star.label(),
+            Some("Star"),
+            "an icon-only toggle is named by its tip"
+        );
+        assert_eq!(star.checked(), Some(false));
+        assert_eq!(star.disabled(), None);
+        // Tab reaches it, Space and Enter each turn it, and so does the pointer.
+        window.simulate_keystrokes("tab");
+        assert_eq!(found(&mut window, "star").focused(), Some(true));
+        for (key, on) in [("space", true), ("enter", false)] {
+            window.update(|window, cx| window.press(key, cx));
+            window.run_until_parked();
+            assert_eq!(found(&mut window, "star").checked(), Some(on), "{key}");
+        }
+        window.update(|window, cx| window.click("star", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window, "star").checked(), Some(true));
+        assert_eq!(host.read_with(&window, |host, _| host.changes), 3);
+    }
+
+    #[gpui::test]
+    fn a_toggle_without_a_callback_is_a_disabled_specimen(cx: &mut TestAppContext) {
+        let (_host, mut window) = opened(cx);
+        let locked = found(&mut window, "locked");
+        assert_eq!(locked.label(), Some("Locked"));
+        assert_eq!(locked.checked(), Some(true));
+        assert_eq!(locked.disabled(), Some(true));
+        // Tab goes round the window and never lands on it.
+        for _ in 0..3 {
+            window.simulate_keystrokes("tab");
+            assert_ne!(found(&mut window, "locked").focused(), Some(true));
         }
     }
 }

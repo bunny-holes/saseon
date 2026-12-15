@@ -2,10 +2,11 @@
 //! person turns on and off is a [`crate::button::Toggle`], drawn the same.
 
 use gpui::{
-    App, ClickEvent, ElementId, FontWeight, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ClickEvent, Div, ElementId, FocusHandle, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement, RenderOnce, Role, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder as _, px, svg,
 };
+use gpui_base as base;
 
 use crate::a11y::disabled;
 use crate::button::height;
@@ -168,8 +169,65 @@ impl Disableable for Tag {
     }
 }
 
+/// What a tag is drawn on: GPUI's element for a command, the behaviour layer's `Toggle` for a tag that is on or off. Each
+/// takes the focus, the action and being disabled its own way.
+trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 'static {
+    /// Takes the keyboard focus with `focus`, in the Tab order.
+    fn focused_by(self, focus: &FocusHandle) -> Self;
+    /// Runs `action` on the pointer, Enter and Space.
+    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self;
+    /// Says to assistive technology that it does nothing.
+    fn off(self) -> AnyElement;
+}
+
+impl Host for Stateful<Div> {
+    fn focused_by(self, focus: &FocusHandle) -> Self {
+        self.track_focus(focus)
+    }
+
+    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.on_click(action)
+    }
+
+    fn off(self) -> AnyElement {
+        disabled(self).into_any_element()
+    }
+}
+
+/// A tag that is on or off: the behaviour layer's `Toggle`, which takes the focus, the Tab order, Enter, Space and the
+/// pointer, and tells assistive technology whether it is pressed and whether it is disabled.
+impl Host for base::Toggle {
+    fn focused_by(self, focus: &FocusHandle) -> Self {
+        self.track_focus(focus)
+    }
+
+    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.on_change(move |_, event, window, cx| action(event, window, cx))
+    }
+
+    fn off(self) -> AnyElement {
+        self.disabled(true).into_any_element()
+    }
+}
+
 impl RenderOnce for Tag {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let name = self.name.clone().unwrap_or_else(|| self.label.clone());
+        let id = self.id.clone();
+        match self.chosen {
+            Some(on) => self.draw(
+                base::Toggle::new(id).pressed(on).accessibility_label(name),
+                window,
+                cx,
+            ),
+            None => self.draw(div().id(id).role(Role::Button).aria_label(name), window, cx),
+        }
+    }
+}
+
+impl Tag {
+    /// Draws the tag on `chip`, which already has its id, role and name.
+    fn draw(self, chip: impl Host, window: &mut Window, cx: &mut App) -> AnyElement {
         let theme = *cx.theme();
         let id = self.id;
         let action = self.action.filter(|_| !self.disabled);
@@ -197,18 +255,8 @@ impl RenderOnce for Tag {
         let height = height(self.size);
         let small = height < 36.;
         let selector = id.clone();
-        let chip = div()
-            .id(id.clone())
+        let chip = chip
             .debug_selector(move || selector.to_string())
-            .role(Role::Button)
-            .aria_label(self.name.clone().unwrap_or_else(|| self.label.clone()))
-            .when_some(self.chosen, |chip, on| {
-                chip.aria_toggled(if on {
-                    accesskit::Toggled::True
-                } else {
-                    accesskit::Toggled::False
-                })
-            })
             .relative()
             .flex_none()
             .flex()
@@ -267,11 +315,11 @@ impl RenderOnce for Tag {
         #[cfg(feature = "test-support")]
         let chip = crate::test::ControlTrace::watch(chip, id.to_string(), Some(focus.clone()), cx);
         let Some(action) = action else {
-            return disabled(chip.opacity(0.45)).into_any_element();
+            return chip.opacity(0.45).off();
         };
         let keyboard = focus_visible(&focus, window);
         let chip = chip
-            .track_focus(&focus)
+            .focused_by(&focus)
             .cursor_pointer()
             .hover(move |style| {
                 if chosen {
@@ -288,7 +336,7 @@ impl RenderOnce for Tag {
             .when(keyboard, |chip| {
                 chip.child(focus_ring(Cut::default(), theme.ring))
             })
-            .on_click({
+            .acting({
                 #[cfg(feature = "test-support")]
                 let trace = id.clone();
                 move |event, window, cx| {
