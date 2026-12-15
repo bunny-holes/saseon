@@ -13,7 +13,7 @@
 //! | `Wide` | 32 | `8` | round what stands alone, such as an empty page's words |
 //!
 //! A bar of controls is as tall as the controls with [`Space::Near`] over and under them ([`bar`]). An element takes a
-//! step by [`StyledExt`](crate::styled::StyledExt)'s `gap_by`, `pad`, `pad_x` and `pad_y`.
+//! step by [`ThemeStyled`](crate::styled::ThemeStyled)'s `gap_by`, `pad`, `pad_x` and `pad_y`.
 
 /// A step of space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,7 +80,7 @@ mod tests {
     };
 
     use super::*;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::test;
 
     /// The scale grows, each step is on the 4px grid but the hair, and the bars hold the controls.

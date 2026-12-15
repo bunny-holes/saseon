@@ -34,7 +34,7 @@ use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
 use saseon::slider::{Slide, Slider};
 use saseon::space::Space;
-use saseon::styled::{Side, StyledExt as _};
+use saseon::styled::{Side, ThemeStyled as _};
 use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
@@ -477,7 +477,7 @@ fn spacing(theme: &Theme) -> impl IntoElement {
             .flex_col()
             .step(Step::Body)
             .tone(Tone::Ink, theme)
-            .when(tabular, saseon::styled::StyledExt::tabular)
+            .when(tabular, saseon::styled::ThemeStyled::tabular)
             .children(["1:11", "10:08", "88:00"].map(|time| {
                 static_text(format!("{id}-{time}"), time.to_owned(), div().child(time))
             }))
@@ -680,7 +680,7 @@ const CLAMPED: &str = "A long text kept to two lines with clamp(2): what does no
                        second line, and that line ends in an ellipsis. Its whole is its name.";
 
 /// Each fill with the text it carries, each tone a line takes, a box ruled on one side and a text clamped to two lines:
-/// the look an app lays on its own boxes with `StyledExt`.
+/// the look an app lays on its own boxes with `ThemeStyled`.
 fn fills(theme: &Theme) -> impl IntoElement {
     let fills = [
         ("PANEL2", Fill::Panel2),

@@ -173,7 +173,7 @@ mod tests {
     use crate::Sizable as _;
     use crate::assets::Assets;
     use crate::button::Button;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::test::{self, SceneTest};
     use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};
 

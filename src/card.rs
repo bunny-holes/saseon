@@ -15,7 +15,7 @@ use crate::callback::Callback;
 use crate::draw::{
     Border, Corner, Cut, cut_away, edged_plate, focus_ring, focus_visible, marks_inside_plate,
 };
-use crate::styled::StyledExt as _;
+use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Disableable, Selectable};

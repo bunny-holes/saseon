@@ -1,9 +1,14 @@
-//! saseon's look on any element that has a style, by name: [`StyledExt`] fills a box ([`Fill`]), draws its thin lines
+//! saseon's look on any element that has a style, by name: [`ThemeStyled`] fills a box ([`Fill`]), draws its thin lines
 //! and colours its text ([`Tone`]), sets its text in a [`Step`] and spaces it by a [`Space`]. It is the GPUI side of what `web/line.css` gives
 //! a page as utilities (`bg-panel`, `text-muted`, `border-hair`), so an app lays saseon's look on its own boxes without
-//! writing a colour, a size or a weight.
+//! writing a colour, a size or a weight. It is GPUI Kit's `ThemeStyled`, the look that follows the theme, with saseon's
+//! tokens.
+//!
+//! Beside it stand the behaviour layer's layout helpers, as Kit's `styled` gives them: [`StyledExt`] (`h_flex`, `v_flex`,
+//! `paddings`, `margins`, `corner_radii`) and the free [`h_flex`] and [`v_flex`], which start a row or a column.
 
 use gpui::{Styled, px};
+pub use gpui_base::{StyledExt, h_flex, v_flex};
 
 use crate::space::Space;
 use crate::text::Step;
@@ -26,7 +31,7 @@ pub enum Side {
 
 /// saseon's look on an element, by name. Every method is a token or a step of the line language, so the look an
 /// element takes this way follows the theme and the scheme as saseon's own parts do.
-pub trait StyledExt: Styled + Sized {
+pub trait ThemeStyled: Styled + Sized {
     /// Fills the box with `fill` and colours its text as the fill wants it.
     #[must_use]
     fn fill(self, fill: Fill, theme: &Theme) -> Self {
@@ -106,7 +111,7 @@ pub trait StyledExt: Styled + Sized {
     }
 }
 
-impl<E: Styled> StyledExt for E {}
+impl<E: Styled> ThemeStyled for E {}
 
 #[cfg(test)]
 mod tests {

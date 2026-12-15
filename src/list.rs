@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::card::{NEW, Parts, dimmed};
 use crate::draw::{Cut, focus_ring};
-use crate::styled::{Side, StyledExt as _};
+use crate::styled::{Side, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Disableable, Selectable};
 

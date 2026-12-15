@@ -9,7 +9,7 @@ use crate::a11y::static_text;
 use crate::draw::Corner;
 use crate::icon::IconName;
 use crate::space::Space;
-use crate::styled::StyledExt as _;
+use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill};
 

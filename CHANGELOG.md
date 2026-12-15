@@ -267,6 +267,11 @@ says so here with how to move.
   frame. To move, give it to the input: `Input::new(&state).disabled(true)`.
 - `Switch`, `Badge`, `Alert`, `Icon` and `Progress` say in their docs that they have one size, so they are not
   `Sizable` as GPUI Kit's are; each takes the trait when it has a second size (#91).
+- **Breaking: saseon's look by name is `ThemeStyled`, GPUI Kit's name for the look that follows the theme (#91).**
+  `StyledExt` is now the behaviour layer's, as in Kit: `h_flex`, `v_flex`, `paddings`, `margins`, `corner_radii`,
+  beside the free `h_flex()` and `v_flex()`; all three stand in `saseon::styled` and at the root. To move, write
+  `use saseon::ThemeStyled as _;` (or `saseon::styled::ThemeStyled`) where `StyledExt` was imported for `fill`,
+  `tone`, `step`, `rule`, `tabular`, `clamp`, `gap_by` or `pad*`; the methods are the same.
 - **Breaking for an app that draws its window's edge: the behaviour layer's root draws `WindowBorder` round every
   window `open_window` opened with the system's frame off (#60)**, in the plugin's `decorate`, as GPUI Kit's root
   draws Kit's window border. To move, drop the `WindowBorder::new()` round the view's rows and lay the rows out in a

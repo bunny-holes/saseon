@@ -9,7 +9,7 @@ use gpui::{
 use crate::button::{Button, ButtonVariants as _};
 use crate::callback::Callback;
 use crate::icon::IconName;
-use crate::styled::StyledExt as _;
+use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable as _, Size};

@@ -170,7 +170,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::text::Step;
     use crate::theme::{Scheme, Theme, ThemeMode, Tone};

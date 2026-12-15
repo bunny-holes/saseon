@@ -1119,7 +1119,7 @@ mod in_mode_tests {
     use crate::assets::Assets;
     use crate::button::Button;
     use crate::button::ButtonVariants as _;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::test::{self, SceneTest};
 
     /// A light window with a dark player in it, and a button after it that is light again.
