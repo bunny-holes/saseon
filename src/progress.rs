@@ -1,10 +1,11 @@
 //! How far something under way has come: a download, an update, a copy.
 
 use gpui::{
-    App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, relative,
+    App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, relative,
 };
+
+use gpui_base as base;
 
 use crate::draw::{Cut, hatch};
 use crate::theme::{ActiveTheme as _, Tone};
@@ -14,8 +15,8 @@ const HEIGHT: f32 = 6.;
 
 /// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet hatched, as the line language
 /// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. Without a value it is
-/// under way with no knowing how far: hatched whole. It is a progress indicator to assistive technology, with its
-/// value from 0 to 1 or the words the app gives.
+/// under way with no knowing how far: hatched whole. It is the behaviour layer's `Progress`, a progress indicator to
+/// assistive technology, with its value as a percentage from 0 to 100 or the words the app gives.
 #[derive(IntoElement)]
 pub struct Progress {
     id: ElementId,
@@ -79,16 +80,13 @@ impl RenderOnce for Progress {
             reason = "a bar is never cut into more cells than an f32 counts exactly"
         )]
         let cells = self.segments as f32;
-        div()
-            .id(id)
+        // The behaviour layer's progress: what assistive technology reads of it, the role, the name and the value from
+        // 0 to 100, none while there is no knowing.
+        base::Progress::new(id)
+            .accessibility_label(self.name)
+            .value((done * 10_000.).round() / 100.)
+            .indeterminate(self.value.is_none())
             .debug_selector(move || selector.to_string())
-            .role(Role::ProgressIndicator)
-            .aria_label(self.name)
-            .aria_min_numeric_value(0.)
-            .aria_max_numeric_value(1.)
-            .when_some(self.value, |bar, value| {
-                bar.aria_numeric_value((f64::from(value) * 10_000.).round() / 10_000.)
-            })
             .when_some(
                 self.value_text,
                 gpui::StatefulInteractiveElement::aria_value,
