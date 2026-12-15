@@ -43,6 +43,7 @@ says so here with how to move.
   saseon's design; the bookkeeping is Kit's, in `saseon-kit`. A dialog's close button, Escape and the scrim close it,
   and closing gives the focus back to what had it. `Dialog::title`, `dialog::DialogId`, and on `Notification` Kit's
   `id`, `id1` and `autohide`: a notification goes away after five seconds unless told not to.
+- GPUI Kit's `TitleBar::window_controls(visible)` and `title_bar::TITLE_BAR_HEIGHT` (40px, saseon's strip) (#60).
 - `saseon::test::open` opens a test window as `open_window` does, under the behaviour layer's root with saseon
   started, and makes it the one the keys go to (#60).
 
@@ -231,6 +232,13 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking for an app that draws its window's edge: the behaviour layer's root draws `WindowBorder` round every
+  window `open_window` opened with the system's frame off (#60)**, in the plugin's `decorate`, as GPUI Kit's root
+  draws Kit's window border. To move, drop the `WindowBorder::new()` round the view's rows and lay the rows out in a
+  `div().size_full().flex().flex_col()`: `TitleBar`, the content, the foot. A window that drew another edge says so
+  once it is open, with `window_border::set_window_border(window, cx, |border| border.cut(…).marks(false))`.
+  `WindowBorder` in a view still draws, as a picture of a window. On X11 and Wayland, a press on a band 4px along the
+  edge now resizes the window, with Kit's code in `saseon-kit`.
 - **Breaking for an app that names the window's keys: `TitleBar::labels` takes the third key's two names (#52).** The
   key goes into full screen and out of it on macOS, and maximizes and restores elsewhere, and is now read by what it
   does at the time: the strip picks the name from the window as it picks the key's sign. Until given, the names are

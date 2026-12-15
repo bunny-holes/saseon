@@ -26,6 +26,9 @@ use crate::window_border::WINDOW_CUT;
 
 /// How tall the strip is, as the draft's title bar.
 const HEIGHT: f32 = 40.;
+
+/// How tall the strip is, under GPUI Kit's name: the draft's 40px, where Kit's is 34px.
+pub const TITLE_BAR_HEIGHT: gpui::Pixels = px(HEIGHT);
 /// The first control stands 20px from the window's left, the draft's `pl-5`.
 const START: f32 = 20.;
 /// The content ends 56px from the window's right, the draft's `pr-14`, short of the cut corner.
@@ -138,6 +141,17 @@ impl TitleBar {
     ) -> Self {
         self.labels = [close.into(), minimize.into(), zoom.into(), restore.into()];
         self
+    }
+
+    /// Whether the strip shows the window's keys, as GPUI Kit's: without them it has no bank, as with an empty
+    /// [`Self::keys`]; with them it shows all three.
+    #[must_use]
+    pub fn window_controls(self, visible: bool) -> Self {
+        if visible {
+            self.keys([WindowKey::Close, WindowKey::Minimize, WindowKey::Zoom])
+        } else {
+            self.keys([])
+        }
     }
 
     /// Shows only `keys`, in the system's order whatever order they are given in: a window that never minimises or fills
@@ -1016,6 +1030,37 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{look_name}"), frames);
         }
+    }
+
+    /// GPUI Kit's `window_controls` shows the three keys or none, as `keys` does, and the strip is Kit's height.
+    #[test]
+    fn window_controls_shows_all_the_keys_or_none() {
+        struct Strip(fn(TitleBar) -> TitleBar);
+
+        impl Render for Strip {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                (self.0)(TitleBar::new().on_close_window(|_, _, _| {})).child(static_text(
+                    "title",
+                    "Title",
+                    div().child("Title"),
+                ))
+            }
+        }
+
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let mut draw = |keys: fn(TitleBar) -> TitleBar| {
+            scene.draw(size(px(480.), TITLE_BAR_HEIGHT), move |_, cx| {
+                cx.new(|_| Strip(keys))
+            })
+        };
+        let shown = draw(|bar| bar.window_controls(true));
+        assert_eq!(shown, draw(|bar| bar));
+        let hidden = draw(|bar| bar.window_controls(false));
+        assert_eq!(hidden, draw(|bar| bar.keys([])));
+        assert_ne!(hidden, shown);
     }
 
     /// A window that fills its screen has no cut, and neither has the strip's fill under the pointer: in a picture of

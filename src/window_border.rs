@@ -1,19 +1,83 @@
 //! The edge of a window that has no system frame: the draft's window plate, cut at the top right and bottom left, its
-//! line in ink, and a crosshair in the two square corners. The app takes the system frame off and lays its rows out
-//! inside; this draws what stands in the frame's place. A window that fills its screen, maximised or full screen, has
-//! no cut. Where the system cuts a window by a region (Windows), the window takes the shape this draws.
+//! line in ink, and a crosshair in the two square corners. [`open_window`](crate::open_window) takes the system frame
+//! off, and the behaviour layer's root draws this round the window's view in its place, as GPUI Kit's root draws Kit's
+//! window border: the app lays its rows out in its view and wraps nothing. [`set_window_border`] changes how a window's
+//! edge is drawn. A window that fills its screen, maximised or full screen, has no cut. Where the system cuts a window
+//! by a region (Windows), the window takes the shape this draws; where the app draws the frame (X11 and Wayland), a
+//! press on a band along its edge resizes the window, as in Kit. Drawn in a view, it is a picture of a window.
+
+use std::collections::HashMap;
+use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, Styled as _,
-    Window, canvas, div, px,
+    AnyElement, App, Global, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
+    Styled as _, Window, WindowId, canvas, div, px,
 };
+
+use saseon_kit::window_border::{resize_hit_zones, resize_on_press};
 
 use crate::draw::{Corner, Cut, mark, plate};
 use crate::theme::ActiveTheme as _;
 
 /// How much the window's top right and bottom left corners are cut, as in the draft's window.
 pub const WINDOW_CUT: f32 = 30.;
+
+/// How far either side of the edge a press resizes a window whose frame the app draws, as in GPUI Kit.
+const RESIZE_HIT_SIZE: f32 = 4.;
+
+/// How each window [`open_window`](crate::open_window) took the system frame off has its edge drawn.
+#[derive(Default)]
+struct Frames(HashMap<WindowId, Style>);
+
+impl Global for Frames {}
+
+/// What makes a window's edge from [`WindowBorder::new`].
+type Style = Rc<dyn Fn(WindowBorder) -> WindowBorder>;
+
+/// Has the behaviour layer's root draw the draft's window edge round `window`'s view, until
+/// [`set_window_border`] changes it.
+pub(crate) fn frame(window: &Window, cx: &mut App) {
+    cx.default_global::<Frames>()
+        .0
+        .insert(window.window_handle().window_id(), Rc::new(|border| border));
+}
+
+/// Forgets the edge of `window`, which has closed.
+pub(crate) fn forget(window: WindowId, cx: &mut App) {
+    if cx.has_global::<Frames>() {
+        cx.global_mut::<Frames>().0.remove(&window);
+    }
+}
+
+/// Changes how the edge of `window` is drawn: `style` is given the draft's [`WindowBorder`] and gives it back as the
+/// window should have it, such as a picture in picture's `|border| border.cut(Cut::top_right(16.)).marks(false)`. Only
+/// for a window [`open_window`](crate::open_window) took the system frame off; it does nothing to another.
+pub fn set_window_border(
+    window: &mut Window,
+    cx: &mut App,
+    style: impl Fn(WindowBorder) -> WindowBorder + 'static,
+) {
+    let id = window.window_handle().window_id();
+    if let Some(frame) = cx.default_global::<Frames>().0.get_mut(&id) {
+        *frame = Rc::new(style);
+        window.refresh();
+    }
+}
+
+/// `surface`, the window's content under the behaviour layer's root, inside the window's edge when it has one.
+pub(crate) fn decorate(surface: AnyElement, window: &Window, cx: &App) -> AnyElement {
+    let Some(style) = cx
+        .try_global::<Frames>()
+        .and_then(|frames| frames.0.get(&window.window_handle().window_id()))
+        .cloned()
+    else {
+        return surface;
+    };
+    let mut border = style(WindowBorder::new());
+    border.edge = true;
+    border.child(surface).into_any_element()
+}
 
 /// The whole window's edge. Its children stack from the top inside the line, so a title strip, the rows and a footer go
 /// in as they are; what goes [`over`](Self::over) covers the line too.
@@ -24,6 +88,8 @@ pub struct WindowBorder {
     maximized: Option<bool>,
     rows: Vec<AnyElement>,
     over: Option<AnyElement>,
+    /// Drawn by the root as the window's own edge, not as a picture of one.
+    edge: bool,
 }
 
 impl WindowBorder {
@@ -35,6 +101,7 @@ impl WindowBorder {
             maximized: None,
             rows: Vec::new(),
             over: None,
+            edge: false,
         }
     }
 
@@ -128,6 +195,31 @@ impl RenderOnce for WindowBorder {
                     }),
             )
             .children(self.over)
+            // Where the app draws the frame, a press along its edge resizes the window.
+            .when(self.edge, |frame| {
+                let decorations = window.window_decorations();
+                frame.when_some(
+                    match decorations {
+                        gpui::Decorations::Client { tiling } if window.is_resizable() => {
+                            Some(tiling)
+                        }
+                        _ => None,
+                    },
+                    |frame, tiling| {
+                        frame
+                            .on_mouse_down(gpui::MouseButton::Left, |_, window, cx| {
+                                resize_on_press(px(0.), px(RESIZE_HIT_SIZE), window, cx);
+                            })
+                            .children(resize_hit_zones(
+                                window.viewport_size(),
+                                px(0.),
+                                px(RESIZE_HIT_SIZE),
+                                &tiling,
+                                gpui::point(px(0.), px(0.)),
+                            ))
+                    },
+                )
+            })
     }
 }
 
@@ -239,6 +331,53 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{look_name}"), frames);
         }
+    }
+
+    /// The rows of [`Probe`], as an app's view lays them out for the root to draw the edge round.
+    struct Rows;
+
+    impl Render for Rows {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(
+                    div()
+                        .debug_selector(|| "strip".to_owned())
+                        .h(px(40.))
+                        .child(static_text("title", "Title", div().child("Title"))),
+                )
+                .child(div().debug_selector(|| "body".to_owned()).flex_1())
+        }
+    }
+
+    /// In a window `open_window` took the system frame off, the root draws the edge round the view as the view drew it
+    /// round its rows, and as `set_window_border` says.
+    #[test]
+    fn the_root_draws_the_window_edge_as_a_view_drew_it() {
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| cx.set_global(theme));
+        let at = size(px(320.), px(200.));
+        let drawn = scene.draw(at, |_, cx| cx.new(|_| Probe(State::Plain)));
+        let framed = scene.draw(at, |window, cx| {
+            frame(window, cx);
+            cx.new(|_| Rows)
+        });
+        assert_eq!(framed, drawn);
+        let small = scene.draw(at, |_, cx| cx.new(|_| Probe(State::Small)));
+        let styled = scene.draw(at, |window, cx| {
+            frame(window, cx);
+            set_window_border(window, cx, |border| {
+                border.cut(Cut::top_right(16.)).marks(false)
+            });
+            cx.new(|_| Rows)
+        });
+        assert_eq!(styled, small);
+        // A window `open_window` did not take the frame off, such as a test's, has no edge.
+        let bare = scene.draw(at, |_, cx| cx.new(|_| Rows));
+        assert!(!bare.contains("path"), "{bare}");
     }
 
     /// The frame reads the window: full screen, it is drawn with no cut, as a picture of a maximized window is.

@@ -1,6 +1,7 @@
-//! A window with saseon's frame instead of the system's. [`open_window`] opens it with the system's frame off, and
-//! [`WindowBorder`](crate::window_border::WindowBorder) and [`TitleBar`](crate::title_bar::TitleBar) draw
-//! saseon's in its place: the edge, the cut corners and the crosshairs, the title strip and its keys.
+//! A window with saseon's frame instead of the system's. [`open_window`] opens it with the system's frame off; the
+//! behaviour layer's root draws [`WindowBorder`](crate::window_border::WindowBorder) round the window's view, the edge,
+//! the cut corners and the crosshairs, and the view puts [`TitleBar`](crate::title_bar::TitleBar), the title strip and
+//! its keys, first in its rows.
 //!
 //! What lies outside the cut corners shows what is behind the window, and the strip moves the window, so the window
 //! is transparent and its app owns the drag. A window that fills its screen, maximised or full screen, has no cut: the
@@ -15,7 +16,7 @@
 //!   the corners away for the eye and for the pointer alike. The region also cuts away the invisible border Windows
 //!   keeps round a resizable window, so the window resizes from bands along the inside of its edges instead (`shape`).
 //! - X11 and Wayland: the app draws the frame. The compositor draws no shadow; the cut corners are clear but still take
-//!   the pointer, and the edges do not resize the window.
+//!   the pointer, and a press on a band along the inside of the edges resizes the window, as in GPUI Kit.
 //! - iOS and the web: a window has no system frame to take off, and the app draws none. [`open_window`] opens it as the
 //!   app asks and puts its view under the behaviour layer's root, as on a desktop.
 
@@ -37,16 +38,17 @@ use crate::draw::Cut;
 mod shape;
 
 /// Opens a window with no system frame, as `App::open_window` opens one with `options` and `build`, and gives the
-/// window and the view `build` made: GPUI Kit's `open_window`, for saseon's frame. The app draws the frame:
-/// `WindowBorder` round the window's rows, `TitleBar` the first of them. On iOS and the web, which have no system frame,
-/// the window opens as `options` asks.
+/// window and the view `build` made: GPUI Kit's `open_window`, for saseon's frame. The root draws `WindowBorder` round
+/// the view, as [`set_window_border`](crate::window_border::set_window_border) says, and the view lays out the rows
+/// inside, `TitleBar` the first of them. On iOS and the web, which have no system frame, the window opens as `options`
+/// asks, with no edge.
 ///
 /// The view stands under the root of the behaviour layer beneath the parts, as GPUI Kit's own `open_window` puts it.
 /// The root is where that layer keeps what it needs of each window: it moves the focus on Tab and Shift-Tab and copies
 /// the text selected in its parts, behind the keys saseon binds, which come first, and what floats over the window will
 /// stand in it. The view is a child of the root, not the window's root: GPUI stretches only the window's root to the
 /// window, so a view that fills the window says so, with `.size_full()` on its outermost element, as Kit's views do
-/// (`WindowBorder` does). The app updates its view through the window as
+/// (the gallery's rows do). The app updates its view through the window as
 /// `window.update(cx, |_, window, cx| view.update(cx, |view, cx| …))`, and finds the view of a window among
 /// `cx.windows()` with [`view`].
 ///
@@ -99,6 +101,9 @@ pub fn open_window<V: 'static + Render>(
             }
             #[cfg(windows)]
             windows::own_frame(window);
+            if SYSTEM_FRAME {
+                crate::window_border::frame(window, cx);
+            }
             let view = build(window, cx);
             let id = window.window_handle().window_id();
             cx.default_global::<Views>()
@@ -194,6 +199,7 @@ pub(crate) fn keep_views(cx: &mut App) {
     cx.set_global(Views::default());
     cx.on_window_closed(|cx, window| {
         cx.default_global::<Views>().0.remove(&window);
+        crate::window_border::forget(window, cx);
     })
     .detach();
 }
@@ -709,11 +715,21 @@ mod tests {
         assert!(cx.update(|cx| view::<Parts>(second, cx)).is_none());
     }
 
+    /// `Parts` in saseon's edge, as a view drew it.
+    struct Edged(Entity<Parts>);
+
+    impl Render for Edged {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            crate::window_border::WindowBorder::new().child(self.0.clone())
+        }
+    }
+
     #[gpui::test]
-    fn a_window_opened_here_reads_and_stands_as_its_view_alone(cx: &mut TestAppContext) {
+    fn a_window_opened_here_reads_and_stands_as_its_view_in_saseon_s_edge(cx: &mut TestAppContext) {
         cx.update(crate::init);
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (_, alone) = cx.add_window_view(|_, _| Parts);
+        // The root draws saseon's edge round the view, as a view drew it round its rows.
+        let (_, alone) = cx.add_window_view(|_, cx| Edged(cx.new(|_| Parts)));
         let mut alone = alone.clone();
         let expected = read(&mut alone);
 
