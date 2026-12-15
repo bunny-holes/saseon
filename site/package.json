@@ -7,17 +7,14 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "dev": "vp dev",
-    "build": "vp build && node scripts/check.mjs",
-    "preview": "vp preview",
     "prepare": "svelte-kit sync || echo ''",
-    "check": "vp run build && svelte-check --tsconfig ./tsconfig.json && vp check",
-    "deploy": "vp run check && vpx wrangler@4 deploy"
+    "types": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "deploy": "vp build && vp test && vp run types && vp check && vpx wrangler@4 deploy"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "3.5.1",
     "@inlang/paraglide-js-svelte": "^1.0.6",
-    "@inlang/plugin-message-format": "4.5.0",
+    "@inlang/plugin-message-format": "4.6.4",
     "@skeletonlabs/skeleton": "^5.0.7",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.1",
@@ -26,8 +23,8 @@
     "@types/node": "^26.6.12",
     "linkedom": "^0.18.15",
     "saseon": "link:../web",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "catalog:",

@@ -43,7 +43,9 @@ function beside(): Plugin {
 }
 
 export default defineConfig({
-  fmt: {},
+  // `vp test`: the extractor and the words in src/, then the built site in tests/, which `vp build` makes first.
+  test: { include: ["src/**/*.test.ts", "tests/**/*.test.ts"] },
+  fmt: { ignorePatterns: ["project.inlang/cache/**"] },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },

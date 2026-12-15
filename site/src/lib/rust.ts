@@ -100,7 +100,8 @@ function functions(lines: string[], publicOnly: boolean) {
     if (!match || (publicOnly && !match[1])) continue;
     let signature = lines[at];
     let end = at;
-    while (!/[{;]\s*$/.test(lines[end])) signature += " " + lines[++end].trim();
+    // A signature ends at its body's brace, at a `;`, or at a body written on its line (`fn close(&mut self) {}`).
+    while (!/[{;}]\s*$/.test(lines[end])) signature += " " + lines[++end].trim();
     const body = [];
     if (signature.trimEnd().endsWith("{")) {
       for (let line = end + 1; line < lines.length && lines[line] !== "    }"; line += 1)

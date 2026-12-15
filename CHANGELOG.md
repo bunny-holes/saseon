@@ -255,6 +255,13 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking: the site's checks are Vitest tests, run with `vp test` after `vp build`, and its type check is
+  `vp run types` (#105).** `site/scripts/check.mjs` and the site's `build` and `check` scripts are gone. To move: run
+  `vp build`, `vp test`, `vp run types` and `vp check` in `site/`, as `cargo xtask check` does. The tests check the words
+  in both languages, the extractor that reads the part pages out of the Rust, and the built pages: both languages,
+  the alternates, no script, and each part's examples and tables. Vite+ 1.10.0 (Vite 8.4, Vitest 5.1.2 pinned for
+  `vp test`), Svelte 5.61, svelte-check 4.8 and the message format plugin 4.6.4. TypeScript stays at 6.0.3: svelte-check
+  and SvelteKit take 7.1 and later, and 7.0.2 is the latest.
 - **Breaking: the shell scripts are gone; saseon's own work is `cargo xtask`, and the site builds itself with `vp build`
   (#103).** One command on macOS, Linux and Windows, run from the repository, and no package manager is named: Vite+
   stands for it. To move:
@@ -271,7 +278,7 @@ says so here with how to move.
   | `scripts/shots.sh` | `cargo xtask webp` |
   | `scripts/site.sh` | `vp install`, then `vp build` in `site/`, into `site/build` |
   | `scripts/site.sh deploy` | `vp run deploy` in `site/`, which checks first |
-  | `pnpm --dir site …` | `vp install`, `vp run check` in `site/` |
+  | `pnpm --dir site …` | `vp install`, `vp build`, `vp test`, `vp run types`, `vp check` in `site/` |
 
   `wrangler.jsonc` moved into `site/` and sends `site/build`; `target/site` is no longer made. `SASEON_SITE_ONLY=1`
   builds the page without the gallery and the draft, as `cargo xtask check` does. The web install line reads
