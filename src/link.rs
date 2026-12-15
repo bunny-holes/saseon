@@ -106,7 +106,7 @@ impl RenderOnce for Link {
             .cursor_pointer()
             .hover(move |style| style.text_color(theme.ink))
             .when(keyboard, |link| {
-                link.child(focus_ring(Cut::default(), theme.ink))
+                link.child(focus_ring(Cut::default(), theme.ring))
             })
             .on_click({
                 #[cfg(feature = "test-support")]

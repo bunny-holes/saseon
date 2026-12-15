@@ -591,6 +591,10 @@ pub struct Theme {
     /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
     /// the pointer.
     pub signal: Hsla,
+    /// The focus ring, the keyboard's mark round the control it is on: the accent, a step darker in light, so it stands
+    /// 3:1 on `panel2` as well as on the panel in every scheme. saseon's own parts and the behaviour layer under them draw
+    /// it in this one colour.
+    pub ring: Hsla,
     /// What went well, as text or a line on the panel, and the fill of a notice that says so.
     pub success: Hsla,
     /// Text and lines on `success`.
@@ -662,6 +666,7 @@ impl Theme {
             onplate: surface(Shade::S50, Shade::S950),
             onaccent: on_primary(Shade::S500, Shade::S400),
             signal: primary(Shade::S700, Shade::S400),
+            ring: primary(Shade::S600, Shade::S400),
             success: success(Shade::S800, Shade::S400),
             onsuccess: on_success(Shade::S800, Shade::S400),
             warning: warning(Shade::S800, Shade::S400),
@@ -753,7 +758,7 @@ impl Theme {
     /// The behaviour layer's colours. The panel is its ground and its raised surface, with the ink on it; a step off the
     /// panel, `panel2`, is its quieter fills (secondary, muted, accent: a control under the pointer); `muted` its quieter
     /// text; `signal` its primary, which it draws a link in, with the colour of text on those shades; the danger fill its
-    /// destructive, with `onplate`; `hair` its lines; the accent its focus ring, as saseon draws one; and `selection`.
+    /// destructive, with `onplate`; `hair` its lines; `ring` its focus ring, as saseon draws one; and `selection`.
     fn base_colors(&self) -> gpui_base::ColorTokens {
         // Kit's own colours for the look under saseon's, so a colour a later Kit adds is the look's.
         let mut colors = match self.mode {
@@ -777,7 +782,7 @@ impl Theme {
         colors.destructive_foreground = self.onplate;
         colors.border = self.hair;
         colors.input = self.hair;
-        colors.ring = self.accent;
+        colors.ring = self.ring;
         colors.selection = self.selection;
         colors
     }
@@ -1620,7 +1625,10 @@ mod tests {
         "onplate on plate: tips and toasts, a window control's sign under the pointer";
     const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
     const HAIR: &str = "hair on panel: a switch's line and knob while off";
-    const ACCENT: &str = "accent on panel: the focus ring, the new ring";
+    const ACCENT: &str = "accent on panel: the new ring";
+    const RING: &str = "ring on panel: the focus ring";
+    const RING_HOVER: &str =
+        "ring on panel2: the focus ring round a control under the pointer or chosen";
     const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
     const SIGNAL: &str = "signal on panel: a link, what is under way";
     const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer";
@@ -1648,7 +1656,7 @@ mod tests {
     const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
 
     /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 31] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 33] {
         let pair = |what, fore, back, need| Pair {
             what,
             fore,
@@ -1666,6 +1674,8 @@ mod tests {
             pair(ONACCENT, theme.onaccent, theme.accent, Need::Text),
             pair(HAIR, theme.hair, theme.panel, Need::Graphic),
             pair(ACCENT, theme.accent, theme.panel, Need::Graphic),
+            pair(RING, theme.ring, theme.panel, Need::Graphic),
+            pair(RING_HOVER, theme.ring, theme.panel2, Need::Graphic),
             pair(
                 FAINT_RINGS,
                 theme.muted.opacity(FAINT_RING),
@@ -1975,18 +1985,8 @@ mod tests {
         )
     }
 
-    /// The pairs some schemes leave under what they need, by scheme and look, kept in the tables until they are mended
-    /// (#59): the ring on `panel2` in the light looks of saseon and gwangseon. The behaviour layer 1.0.0 draws its ring
-    /// only round a resize handle, never on these fills, so nothing draws them yet; a part on the layer that draws a
-    /// focus ring on a quieter fill waits for this.
-    const BASE_SHORT: [(&str, &str, &str); 2] = [
-        ("saseon", "light", BASE_RING_ON_FILL),
-        ("gwangseon", "light", BASE_RING_ON_FILL),
-    ];
-
     #[test]
     fn the_behaviour_layer_takes_every_scheme_and_look_with_the_contrast_it_needs() {
-        let mut excused = Vec::new();
         for scheme in Scheme::ALL {
             for (look, look_name) in LOOKS {
                 let theme = Theme::new(scheme, look);
@@ -1994,30 +1994,25 @@ mod tests {
                     format!("base_{}_{look_name}", scheme.name),
                     base_table(&theme)
                 );
-                let mut under: Vec<&str> = Vec::new();
-                for pair in base_pairs(&theme.base_colors()) {
-                    if pair.passes() {
-                        continue;
-                    }
-                    let short = (scheme.name, look_name, pair.what);
-                    if BASE_SHORT.contains(&short) {
-                        excused.push(short);
-                    } else {
-                        under.push(pair.what);
-                    }
-                }
+                let under: Vec<&str> = base_pairs(&theme.base_colors())
+                    .iter()
+                    .filter(|pair| !pair.passes())
+                    .map(|pair| pair.what)
+                    .collect();
                 assert!(
                     under.is_empty(),
                     "{} {look_name}: the behaviour layer's pairs under what they need: {under:?}",
                     scheme.name
                 );
+                // One focus ring in a window, whichever layer draws it (#59).
+                assert_eq!(
+                    theme.base_colors().ring,
+                    theme.ring,
+                    "{} {look_name}: the behaviour layer's ring is saseon's",
+                    scheme.name
+                );
             }
         }
-        // A pair mended leaves the list too, so the list says what is still short.
-        assert_eq!(
-            excused, BASE_SHORT,
-            "the pairs excused are the pairs still short"
-        );
     }
 
     /// What the behaviour layer draws in now: its look and its colours.

@@ -9,7 +9,9 @@ muted on panel: details, micro lines, an option's icon while off                
 onplate on plate: tips and toasts, a window control's sign under the pointer                                                            #f5f5f3    on #0d0d0f  17.81  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down  #1a0b06    on #ed5f1e   5.72  text >= 4.5   ok
 hair on panel: a switch's line and knob while off                                                                                       #88888e    on #f5f5f3   3.21  graphic >= 3  ok
-accent on panel: the focus ring, the new ring                                                                                           #ed5f1e    on #f5f5f3   3.08  graphic >= 3  ok
+accent on panel: the new ring                                                                                                           #ed5f1e    on #f5f5f3   3.08  graphic >= 3  ok
+ring on panel: the focus ring                                                                                                           #d54e19    on #f5f5f3   3.92  graphic >= 3  ok
+ring on panel2: the focus ring round a control under the pointer or chosen                                                              #d54e19    on #ebebe9   3.58  graphic >= 3  ok
 muted at 75% on panel: the offline and empty rings                                                                                      #5a5a5fbf  on #f5f5f3   3.57  graphic >= 3  ok
 signal on panel: a link, what is under way                                                                                              #b13c16    on #f5f5f3   5.45  text >= 4.5   ok
 signal on panel2: a link or a chosen mark under the pointer                                                                             #b13c16    on #ebebe9   4.98  text >= 4.5   ok

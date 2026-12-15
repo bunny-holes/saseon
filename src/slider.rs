@@ -269,7 +269,7 @@ impl RenderOnce for Slider {
             .track_focus(&focus)
             .cursor_pointer()
             .when(keyboard, |slider| {
-                slider.child(focus_ring(Cut::default(), theme.ink))
+                slider.child(focus_ring(Cut::default(), theme.ring))
             })
             .on_mouse_down(MouseButton::Left, {
                 let change = change.clone();

@@ -311,7 +311,7 @@ impl RenderOnce for Card {
             .when(interactive, |card| {
                 card.hover(move |style| style.bg(theme.panel2))
             })
-            .when(keyboard, |card| card.child(focus_ring(cut, theme.ink)))
+            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring)))
     }
 }
 

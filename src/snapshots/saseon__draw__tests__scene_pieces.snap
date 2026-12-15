@@ -20,7 +20,7 @@ path  #88888e    226.37,26.37 23.63x23.63  corners 250,26.37 250,28.34 228.34,50
 path  #88888e    234.85,34.85 15.15x15.15  corners 250,34.85 250,36 236,50 234.85,50
 path  #f5f5f3    10,60 60x60               corners 10,60 70,60 70,120 10,120
 path  #88888e    10,60 60x60               edges 17
-path  #ed5f1e    85.5,65.5 49x33           edges 21
+path  #d54e19    85.5,65.5 49x33           edges 21
 path  #ed5f1e    151.38,71.37 19.25x19.25  edges 20 curved
 path  #0d0d0f    183.21,73.22 15.58x15.57  edges 20 curved
 path  #5a5a5fbf  213.72,73.67 14.61x14.67  edges 48 curved

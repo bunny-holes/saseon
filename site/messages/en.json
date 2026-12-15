@@ -70,6 +70,7 @@
   "colour_onplate": "Text on the plate",
   "colour_onaccent": "Text on the accent",
   "colour_signal": "The accent as text, and as a line on panel2",
+  "colour_ring": "The focus ring, on the panel and on panel2",
   "colour_success": "What went well, as text or a notice",
   "colour_onsuccess": "Text on success",
   "colour_warning": "What asks for a look, as text or a notice",

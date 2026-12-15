@@ -38,6 +38,7 @@
     onplate: m.colour_onplate(),
     onaccent: m.colour_onaccent(),
     signal: m.colour_signal(),
+    ring: m.colour_ring(),
     success: m.colour_success(),
     onsuccess: m.colour_onsuccess(),
     warning: m.colour_warning(),
