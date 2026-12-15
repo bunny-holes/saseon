@@ -3,11 +3,11 @@
 
 use gpui::{
     App, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
+use gpui_base as base;
 
-use crate::a11y::disabled;
 use crate::callback::Callback;
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
@@ -34,6 +34,10 @@ const ROW_TITLE_LINE_HEIGHT: f32 = ROW_TITLE_SIZE * 1.375;
 const ROW_DISABLED_OPACITY: f32 = 0.55;
 
 /// A controlled switch. Without [`Self::on_change`] it stays a read-only specimen.
+///
+/// Under it is the behaviour layer's `Switch`: Tab reaches it, Space and Enter turn it as a press does, and a disabled
+/// one, or a specimen, is out of the Tab order and deaf to the pointer and the keys, as the WAI-ARIA switch pattern has
+/// it.
 ///
 /// Alone it shows no text: a screen reader says its [`accessibility_label`](Self::accessibility_label), or its id when
 /// it has none, as `Switch::new("Share the clipboard")` is named. With a [`label`](Self::label) it is a line: an
@@ -130,14 +134,16 @@ impl RenderOnce for Switch {
         #[cfg(feature = "test-support")]
         let trace = name.clone();
         let row = self.label.take().map(|label| (label, self.icon.take()));
-        let control = switch(self.id, name, checked, self.disabled, &theme);
+        // Without a callback the switch is a specimen: the behaviour layer reports it disabled and keeps it out of the Tab
+        // order, but it is drawn dimmed only when it is disabled.
+        let change = self.change.filter(|_| !self.disabled);
+        let control =
+            switch(self.id, name, checked, self.disabled, &theme).disabled(change.is_none());
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
-        let control = match self.change.filter(|_| !self.disabled) {
-            None => disabled(control).into_any_element(),
+        let control = match change {
+            None => control.into_any_element(),
             Some(change) => control
-                .focusable()
-                .tab_stop(true)
                 .cursor_pointer()
                 .hover(|style| {
                     style.border_color(theme.ink).bg(if checked {
@@ -148,10 +154,10 @@ impl RenderOnce for Switch {
                 })
                 .focus_visible(|style| style.border_color(theme.ink).shadow_sm())
                 .active(|style| style.opacity(0.75))
-                .on_click(move |_, window, cx| {
+                .on_change(move |checked, _, window, cx| {
                     #[cfg(feature = "test-support")]
                     crate::test::ControlTrace::activated(&trace, window, cx);
-                    change(&!checked, window, cx);
+                    change(&checked, window, cx);
                 })
                 .into_any_element(),
         };
@@ -191,13 +197,15 @@ impl RenderOnce for Switch {
     }
 }
 
+/// The behaviour layer's switch, drawn as the draft's `Toggle`. It takes the pointer, Enter and Space, the focus and the
+/// Tab order, and tells assistive technology its role, its state and whether it is disabled.
 fn switch(
     id: ElementId,
     name: SharedString,
     checked: bool,
     dimmed: bool,
     theme: &Theme,
-) -> gpui::Stateful<gpui::Div> {
+) -> base::Switch {
     let knob = div()
         .debug_selector(|| "toggle-knob".to_owned())
         .absolute()
@@ -218,16 +226,10 @@ fn switch(
                 .border_color(theme.hair),
         )
     };
-    div()
-        .id(id)
+    base::Switch::new(id)
+        .checked(checked)
+        .accessibility_label(name)
         .debug_selector(|| "toggle".to_owned())
-        .role(Role::Switch)
-        .aria_label(name)
-        .aria_toggled(if checked {
-            accesskit::Toggled::True
-        } else {
-            accesskit::Toggled::False
-        })
         .relative()
         .flex_none()
         .w(px(WIDTH))
@@ -242,41 +244,116 @@ fn switch(
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Bounds, Context, Element, Pixels, Render, TestAppContext,
-        VisualTestContext, size,
+        AppContext as _, Bounds, Context, Pixels, Render, Role, TestAppContext, VisualTestContext,
+        size,
     };
 
     use super::*;
     use crate::Disableable as _;
     use crate::assets::Assets;
-    use crate::test::{self, SceneTest};
+    use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, ThemeMode};
 
-    #[test]
-    fn a_toggle_is_a_switch_named_by_its_label_and_reported_disabled() {
+    /// A host that holds the state and gives it back, as an app does.
+    struct Host {
+        checked: bool,
+        disabled: bool,
+        changes: usize,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let host = cx.entity();
+            div().flex().gap(px(8.)).child(
+                Switch::new("Share the clipboard")
+                    .checked(self.checked)
+                    .disabled(self.disabled)
+                    .on_change(move |checked, _, cx| {
+                        host.update(cx, |host, cx| {
+                            host.checked = *checked;
+                            host.changes += 1;
+                            cx.notify();
+                        });
+                    }),
+            )
+        }
+    }
+
+    fn host(cx: &mut TestAppContext, disabled: bool) -> (gpui::Entity<Host>, VisualTestContext) {
+        // saseon readied as an app readies it, with its keys, the window active as the one the keys go to.
+        cx.update(|cx| {
+            crate::init(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (host, window) = cx.add_window_view(|_, _| Host {
+            checked: false,
+            disabled,
+            changes: 0,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        (host, window)
+    }
+
+    fn found(window: &mut VisualTestContext) -> test::ElementSnapshot {
+        window.update(|window, _| window.find("Share the clipboard"))
+    }
+
+    #[gpui::test]
+    fn the_keyboard_turns_a_switch_as_the_switch_pattern_says(cx: &mut TestAppContext) {
+        let (host, mut window) = host(cx, false);
+        let switch = found(&mut window);
+        assert_eq!(switch.role(), Some(Role::Switch));
+        assert_eq!(switch.label(), Some("Share the clipboard"));
+        assert_eq!(switch.checked(), Some(false));
+        // Assistive technology hears of disabled only when it is.
+        assert_eq!(switch.disabled(), None);
+        assert_eq!(switch.focused(), Some(false));
+
+        // Tab reaches it, and Space and Enter each turn it once.
+        window.simulate_keystrokes("tab");
+        assert_eq!(found(&mut window).focused(), Some(true));
+        window.update(|window, cx| window.press("space", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window).checked(), Some(true));
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window).checked(), Some(false));
+        // So does the pointer.
+        window.update(|window, cx| window.click("Share the clipboard", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window).checked(), Some(true));
+        assert_eq!(host.read_with(&window, |host, _| host.changes), 3);
+    }
+
+    #[gpui::test]
+    fn a_disabled_switch_is_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
+        let (host, mut window) = host(cx, true);
+        assert_eq!(found(&mut window).disabled(), Some(true));
+        // It takes no focus at all, so Tab passes it by.
+        window.simulate_keystrokes("tab");
+        assert_ne!(found(&mut window).focused(), Some(true));
+        window.update(|window, cx| window.press("space", cx));
+        window.update(|window, cx| window.click("Share the clipboard", cx));
+        assert_eq!(found(&mut window).checked(), Some(false));
+        assert_eq!(host.read_with(&window, |host, _| host.changes), 0);
+    }
+
+    #[gpui::test]
+    fn a_switch_with_no_callback_is_a_disabled_specimen(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         for checked in [false, true] {
-            let mut node = accesskit::Node::new(Role::Switch);
-
-            disabled(switch(
-                "Share the clipboard".into(),
-                "Share the clipboard".into(),
+            let (_probe, window) = cx.add_window_view(|_, _| Probe {
                 checked,
-                false,
-                &Theme::new(&Scheme::SASEON, ThemeMode::Light),
-            ))
-            .into_element()
-            .write_a11y_info(&mut node);
-
-            assert_eq!(node.label(), Some("Share the clipboard"));
-            assert_eq!(
-                node.toggled(),
-                Some(if checked {
-                    accesskit::Toggled::True
-                } else {
-                    accesskit::Toggled::False
-                })
-            );
-            assert!(node.is_disabled(), "it does nothing yet");
+                disabled: false,
+            });
+            let mut window: VisualTestContext = window.clone();
+            window.run_until_parked();
+            let switch = window.update(|window, _| window.find("Probe"));
+            assert_eq!(switch.checked(), Some(checked));
+            assert_eq!(switch.disabled(), Some(true), "it does nothing yet");
         }
     }
 
