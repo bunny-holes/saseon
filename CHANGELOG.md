@@ -438,6 +438,10 @@ says so here with how to move.
   now) and the behaviour layer's (`ring`, the accent until now), and so is the web's `:focus-visible` (`--ring`, and
   Tailwind's `ring` colour), which was the accent. Build a `Theme` with `Theme::new`, end a pattern that takes one apart
   with `..`, and draw an app's own focus ring with `focus_ring(cut, theme.ring)`.
+- `link::Link` is the behaviour layer's `Link` drawn in saseon's look (#59): the focus, the Tab order, Enter, the pointer
+  and what assistive technology reads of it (its role, its name, and that a link with nothing to do does nothing) come
+  from `gpui-base`. An address is opened through the layer's `open_with`, with the system, as before. What it draws and
+  its builders are as they were.
 - `switch::Switch` is the behaviour layer's `Switch` drawn in saseon's look (#59): the focus, the Tab order, Space and
   Enter, the pointer and what assistive technology reads of it (its role, name, state and disabled) come from
   `gpui-base`. What it draws, its builders and its callback are as they were.
