@@ -49,8 +49,9 @@ mod shape;
 /// `cx.windows()` with [`view`].
 ///
 /// The window keeps what `options` asks of it: its title, its bounds, whether it is shown and takes the keyboard
-/// focus, whether it resizes and minimises, and its kind. On macOS it opens hidden and windowed, and is shown, then zoomed or made full screen as
-/// `options` asks, once its frame is off, so it is never seen in the system's frame.
+/// focus, whether it resizes and minimises, and its kind. It opens hidden and is shown as `options` asks once its frame
+/// is off, so it is never seen in the system's frame: on macOS it opens windowed too and is then zoomed or made full
+/// screen, and on Windows the system zooms it or makes it full screen as it shows it.
 ///
 /// A small window of another kind opens the same way: a [`WindowKind::PopUp`] that stands over every window and never
 /// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`] one that stands over the app's own
@@ -112,7 +113,9 @@ pub fn open_window<V: 'static + Render>(
         };
         #[cfg(target_os = "macos")]
         macos::take_frame_off(window, asked, cx);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        windows::show(window, asked, cx);
+        #[cfg(not(any(target_os = "macos", windows)))]
         let _ = (asked, cx);
         Ok((window, view))
     })
@@ -184,11 +187,14 @@ pub(crate) fn follow_frame(window: &Window, bounds: Bounds<Pixels>, cut: Cut) {
     let _ = (edge, cut);
 }
 
-/// What the app asked of the window, which on macOS is done once its frame is off.
+/// What the app asked of the window, which on macOS and Windows is done once its frame is off.
 #[derive(Clone, Copy)]
 #[cfg_attr(
-    not(target_os = "macos"),
-    expect(dead_code, reason = "only macOS waits for the frame to come off")
+    not(any(target_os = "macos", windows)),
+    expect(
+        dead_code,
+        reason = "only macOS and Windows wait for the frame to come off"
+    )
 )]
 struct Asked {
     bounds: Option<WindowBounds>,
@@ -244,18 +250,45 @@ const SYSTEM_FRAME: bool = !cfg!(any(
     target_family = "wasm"
 ));
 
+/// How [`open_window`] shows a window once its frame is off, on this system.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Showing {
+    /// As GPUI opens it: there is no frame to take off after GPUI makes the window.
+    AtOnce,
+    /// Hidden and windowed, then saseon shows it and zooms it or makes it full screen (macOS): a zoom or full screen
+    /// begun as the window opens would be under way when the frame changes.
+    BySaseon,
+    /// Hidden, then GPUI shows it as it activates it, doing the zoom or full screen it kept and taking the focus or not
+    /// as it kept that too (Windows).
+    ByGpui,
+}
+
+impl Showing {
+    const OF_THIS_SYSTEM: Self = if cfg!(target_os = "macos") {
+        Self::BySaseon
+    } else if cfg!(windows) {
+        Self::ByGpui
+    } else {
+        Self::AtOnce
+    };
+}
+
 /// `options` for a window with no system frame.
 fn frameless(options: WindowOptions) -> WindowOptions {
-    let later = cfg!(target_os = "macos");
+    frameless_for(options, Showing::OF_THIS_SYSTEM)
+}
+
+/// `options` for a window with no system frame, to be shown as `showing` says.
+fn frameless_for(options: WindowOptions, showing: Showing) -> WindowOptions {
+    let windowed = showing == Showing::BySaseon;
     WindowOptions {
         titlebar: None,
         window_background: WindowBackgroundAppearance::Transparent,
         app_owns_titlebar_drag: true,
         window_decorations: Some(WindowDecorations::Client),
-        show: options.show && !later,
-        focus: options.focus && !later,
-        // A zoom or full screen begun as the window opens would be under way when the frame changes.
-        window_bounds: if later {
+        show: options.show && showing == Showing::AtOnce,
+        focus: options.focus && !windowed,
+        window_bounds: if windowed {
             options
                 .window_bounds
                 .map(|bounds| WindowBounds::Windowed(bounds.get_bounds()))
@@ -391,10 +424,10 @@ mod windows {
     use std::collections::HashMap;
     use std::rc::{Rc, Weak};
 
-    use gpui::Window;
+    use gpui::{AnyWindowHandle, AsyncApp, Window};
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-    use super::shape;
+    use super::{Asked, Shown, shape};
     use crate::draw::Cut;
 
     /// The cut of a window's own frame, which Windows asks for each time the window moves or resizes.
@@ -460,6 +493,18 @@ mod windows {
             frames.insert(hwnd, Rc::downgrade(&frame));
         });
         saseon_os::own_frame(hwnd, frame);
+    }
+
+    /// Shows the window, opened hidden, as the app asked now that its frame is off. GPUI shows a window it opened hidden
+    /// as it activates it, in the place it was given, zoomed or full screen if asked, and taking the keyboard focus or
+    /// not as it was opened (a windowed one that does not take it is shown without being activated). A window asked to
+    /// stay hidden stays hidden: the app shows it when it activates it.
+    pub(super) fn show(handle: AnyWindowHandle, asked: Asked, cx: &mut AsyncApp) {
+        if asked.shown == Shown::Hidden {
+            return;
+        }
+        // A window may close before this runs.
+        let _ = handle.update(cx, |_, window, _| window.activate_window());
     }
 
     /// Gives the window the shape of a frame cut by `cut`, when that is not its shape already.
@@ -653,30 +698,61 @@ mod tests {
     #[test]
     fn the_window_has_no_system_frame_and_keeps_what_the_app_asked() {
         let bounds = Bounds::new(point(px(10.), px(20.)), size(px(300.), px(200.)));
-        let asked = WindowOptions {
+        let asked = |show, focus| WindowOptions {
             titlebar: Some(TitlebarOptions::default()),
             window_bounds: Some(WindowBounds::Maximized(bounds)),
             is_resizable: false,
+            show,
+            focus,
             ..WindowOptions::default()
         };
-        let options = frameless(asked);
-        assert!(options.titlebar.is_none());
+        // Shown, with the focus or without it, or kept hidden.
+        for (show, focus) in [(true, true), (true, false), (false, false)] {
+            for showing in [Showing::AtOnce, Showing::BySaseon, Showing::ByGpui] {
+                let options = frameless_for(asked(show, focus), showing);
+                assert!(options.titlebar.is_none());
+                assert_eq!(
+                    options.window_background,
+                    WindowBackgroundAppearance::Transparent
+                );
+                assert!(options.app_owns_titlebar_drag);
+                assert_eq!(options.window_decorations, Some(WindowDecorations::Client));
+                assert!(!options.is_resizable);
+                match showing {
+                    // Where the frame is not taken off after GPUI makes the window, it opens as asked.
+                    Showing::AtOnce => {
+                        assert_eq!((options.show, options.focus), (show, focus));
+                        assert_eq!(options.window_bounds, Some(WindowBounds::Maximized(bounds)));
+                    }
+                    // macOS: hidden and windowed; saseon shows it, with the focus as asked, then zooms it.
+                    Showing::BySaseon => {
+                        assert_eq!((options.show, options.focus), (false, false));
+                        assert_eq!(options.window_bounds, Some(WindowBounds::Windowed(bounds)));
+                    }
+                    // Windows: hidden; GPUI keeps the zoom and whether it takes the focus, and does both as it shows
+                    // the window when saseon activates it, once its frame is off.
+                    Showing::ByGpui => {
+                        assert_eq!((options.show, options.focus), (false, focus));
+                        assert_eq!(options.window_bounds, Some(WindowBounds::Maximized(bounds)));
+                    }
+                }
+            }
+        }
+        // Here it is this system's.
         assert_eq!(
-            options.window_background,
-            WindowBackgroundAppearance::Transparent
+            frameless(asked(true, true)).show,
+            Showing::OF_THIS_SYSTEM == Showing::AtOnce
         );
-        assert!(options.app_owns_titlebar_drag);
-        assert_eq!(options.window_decorations, Some(WindowDecorations::Client));
-        assert!(!options.is_resizable);
-        let later = cfg!(target_os = "macos");
-        assert_eq!(options.show, !later);
-        assert_eq!(options.focus, !later);
-        let expected = if later {
-            WindowBounds::Windowed(bounds)
-        } else {
-            WindowBounds::Maximized(bounds)
-        };
-        assert_eq!(options.window_bounds, Some(expected));
+        assert_eq!(
+            Showing::OF_THIS_SYSTEM,
+            if cfg!(target_os = "macos") {
+                Showing::BySaseon
+            } else if cfg!(windows) {
+                Showing::ByGpui
+            } else {
+                Showing::AtOnce
+            }
+        );
     }
 
     /// GPUI gives a window with no title bar a style that neither resizes nor minimises, so a zoom, a double click on
