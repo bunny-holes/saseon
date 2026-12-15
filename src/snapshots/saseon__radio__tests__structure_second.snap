@@ -1,0 +1,18 @@
+---
+source: src/radio.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"look\", \"light\", \"light-box\", \"light-mark\", \"light-label\", \"dark\",\n\"dark-box\", \"dark-mark\", \"dark-label\",]))"
+---
+Window
+  RadioGroup "Look"  orientation=Vertical size_of_set=2
+    RadioButton "Light"  position_in_set=0 selected=false toggled=False
+    RadioButton "Dark"  position_in_set=1 selected=true toggled=True
+
+look         100,100 71x52
+light        100,100 71x22
+light-box    100,102 18x18
+light-mark   -
+light-label  126,100.5 45x20.5
+dark         100,130 71x22
+dark-box     100,132 18x18
+dark-mark    105,137 8x8
+dark-label   126,130.5 36x20.5

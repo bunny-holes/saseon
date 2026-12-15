@@ -5,8 +5,9 @@ expression: "test::a11y_tree(&mut window)"
 Window
   Label  value=Saseon
   Label  value="A line language for GPUI"
-  Tab "Examples"  on_action=Click,Focus selected=false
-  Tab "Library"  on_action=Click,Focus selected=true
+  TabList "Pages"  orientation=Horizontal size_of_set=2
+    Tab "Examples"  on_action=Click,Focus position_in_set=0 selected=false
+    Tab "Library"  on_action=Click,Focus position_in_set=1 selected=true
   Label  value=MACOS
   Label  value=COLOUR
   Label  value=GROUND
@@ -47,12 +48,12 @@ Window
   Switch "Dimmed and on"  toggled=True
   Switch "Keep in sync"  on_action=Click,Focus toggled=True
   Switch "Ask first"  on_action=Click,Focus toggled=False
+  CheckBox "Replace the old one"  on_action=Click,Focus toggled=False
   Status "Copied twelve lines"
   Button "Remove"  on_action=Click,Focus
   Button "Delete"  on_action=Click,Focus
   Button "Stop"  on_action=Click,Focus
   Button "End"  on_action=Click,Focus
-  CheckBox "Replace"  on_action=Click,Focus toggled=False
   Button "Erase"
   Label  value=ICONS
   Label  value=ASK

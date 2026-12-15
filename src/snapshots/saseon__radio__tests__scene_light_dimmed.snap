@@ -1,0 +1,30 @@
+---
+source: src/radio.rs
+expression: "scene.draw(size(px(400.), px(160.)), |_, cx|\n{ cx.new(|_| Probe { chosen, disabled }) })"
+---
+window 400x160
+quad  #ed5f1e66  100,102 18x3.14            corners 9
+quad  #0d0d0f00  100,102 18x3.84            border 1 #0d0d0f66 corners 9
+quad  #ed5f1e66  100,105.14 3.14x11.73      corners 9
+quad  #ed5f1e66  103.14,105.14 11.73x11.73
+quad  #ed5f1e66  114.86,105.14 3.14x11.73   corners 9
+quad  #0d0d0f00  100,105.84 3.84x10.31      border 1 #0d0d0f66 corners 9
+quad  #0d0d0f00  114.16,105.84 3.84x10.31   border 1 #0d0d0f66 corners 9
+quad  #1a0b0666  105,107 8x1.67             corners 4
+quad  #1a0b0666  105,108.67 1.67x4.66       corners 4
+quad  #1a0b0666  106.67,108.67 4.66x4.66
+quad  #1a0b0666  111.33,108.67 1.67x4.66    corners 4
+quad  #1a0b0666  105,113.33 8x1.67          corners 4
+quad  #0d0d0f00  100,116.16 18x3.84         border 1 #0d0d0f66 corners 9
+quad  #ed5f1e66  100,116.86 18x3.14         corners 9
+quad  #f5f5f366  100,132 18x3.14            corners 9
+quad  #88888e00  100,132 18x3.84            border 1 #88888e66 corners 9
+quad  #f5f5f366  100,135.14 3.14x11.73      corners 9
+quad  #f5f5f366  103.14,135.14 11.73x11.73
+quad  #f5f5f366  114.86,135.14 3.14x11.73   corners 9
+quad  #88888e00  100,135.84 3.84x10.31      border 1 #88888e66 corners 9
+quad  #88888e00  114.16,135.84 3.84x10.31   border 1 #88888e66 corners 9
+quad  #88888e00  100,146.16 18x3.84         border 1 #88888e66 corners 9
+quad  #f5f5f366  100,146.86 18x3.14         corners 9
+text  #0d0d0f66  126,110 45x10.5            glyphs 5
+text  #0d0d0f66  126,140 36x10.5            glyphs 4

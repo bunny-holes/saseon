@@ -1,0 +1,11 @@
+---
+source: src/checkbox.rs
+expression: "scene.draw(size(px(400.), px(140.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
+---
+window 400x140
+quad  #f5f5f3  100,102 18x18
+quad  #88888e  100,102 18x1
+quad  #88888e  100,103 1x16
+quad  #88888e  117,103 1x16
+quad  #88888e  100,119 18x1
+text  #0d0d0f  126,110 171x10.5  glyphs 19

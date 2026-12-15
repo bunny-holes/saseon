@@ -9,8 +9,8 @@ Window
   Button "End"  on_action=Click,Focus
   Button "Clear"  on_action=Click,Focus
   Button "Forget"  on_action=Click,Focus
-  CheckBox "Replace"  on_action=Click,Focus toggled=False
-  CheckBox "Replace"  on_action=Click,Focus toggled=True
+  Button "Replace"  on_action=Click,Focus selected=false
+  Button "Replace"  on_action=Click,Focus selected=true
   Button "Remove"
 
 remove       0,0 107x36

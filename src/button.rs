@@ -10,9 +10,8 @@ pub use toggle_group::ToggleGroup;
 
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled, Window, WindowControlArea,
-    prelude::FluentBuilder as _, px, svg,
+    IntoElement, ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _,
+    Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::callback::Callback;
@@ -22,32 +21,6 @@ use crate::theme::{ActiveTheme as _, Danger, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, Size};
 use gpui_base as base;
-
-/// How a button participates in a choice or command.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum ButtonRole {
-    /// An ordinary command.
-    Button,
-    /// A button with a persistent pressed state.
-    Toggle,
-    /// One choice in a mutually exclusive group.
-    Radio,
-    /// A page in a tab strip.
-    Tab,
-    /// A checked or unchecked option.
-    Check,
-}
-
-impl ButtonRole {
-    fn role(self) -> Role {
-        match self {
-            Self::Button | Self::Toggle => Role::Button,
-            Self::Radio => Role::RadioButton,
-            Self::Tab => Role::Tab,
-            Self::Check => Role::CheckBox,
-        }
-    }
-}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Label {
@@ -182,9 +155,7 @@ pub struct Button {
     display: Label,
     tip: Option<SharedString>,
     tip_at: Placement,
-    role: ButtonRole,
     selected: Option<bool>,
-    pressed: Option<bool>,
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
@@ -207,9 +178,7 @@ impl Button {
             display: Label::Visible,
             tip: None,
             tip_at: Placement::Bottom,
-            role: ButtonRole::Button,
             selected: None,
-            pressed: None,
             expanded: None,
             focus: Focusing {
                 shared: None,
@@ -255,20 +224,6 @@ impl Button {
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
-        self
-    }
-
-    /// Set the accessible role. The host owns group navigation and state.
-    #[must_use]
-    pub fn role(mut self, role: ButtonRole) -> Self {
-        self.role = role;
-        self
-    }
-
-    /// Expose a persistent toggle state, distinct from the transient pointer press.
-    #[must_use]
-    pub fn pressed(mut self, pressed: bool) -> Self {
-        self.pressed = Some(pressed);
         self
     }
 
@@ -377,7 +332,7 @@ impl Disableable for Button {
 /// ([`ButtonVariant::DangerGhost`]). At rest its words, its icon and its line are red (error 800 in light, 400 in dark,
 /// which read on the panel, `panel2` and the ground), and a filled one takes the error fill. Under the pointer an
 /// outlined one or a ghost fills, and a filled one takes a step toward the panel; held down, any takes a step toward the
-/// ink. A choice ([`Selectable::selected`] or [`Button::pressed`]) fills only while it is on: off, it steps to `panel2`
+/// ink. A choice ([`Selectable::selected`]) fills only while it is on: off, it steps to `panel2`
 /// under the pointer and to the ground held down, and stays red. Disabled, it has no red: an outlined one is the
 /// default's disabled look, a filled one the plate's, a ghost a ghost's. With [`Button::guarded`] it is red at rest
 /// and armed as any guard is.
@@ -518,12 +473,7 @@ impl RenderOnce for Button {
             }
             state.armed.is_some()
         });
-        let toggle = matches!(
-            self.role,
-            ButtonRole::Radio | ButtonRole::Check | ButtonRole::Toggle
-        );
-        let pressed = self.pressed.or(self.selected.filter(|_| toggle));
-        let kind = if pressed.or(self.selected) == Some(true) {
+        let kind = if self.selected == Some(true) {
             Kind::Primary
         } else {
             kind
@@ -531,14 +481,8 @@ impl RenderOnce for Button {
         let danger = theme.danger(Danger::Fill);
         let close = self.area == Some(WindowControlArea::Close);
         // A danger button says so at rest too, unless it is disabled. A choice that is off keeps from filling.
-        let steps = (is_danger && action.is_some()).then(|| {
-            Steps::danger(
-                &theme,
-                kind,
-                armed,
-                pressed.or(self.selected) == Some(false),
-            )
-        });
+        let steps = (is_danger && action.is_some())
+            .then(|| Steps::danger(&theme, kind, armed, self.selected == Some(false)));
         // While the keyboard is on it, a button's line is its words' colour where it is filled with danger, so it shows
         // on the fill, and the danger tone where it is not; the ink on any other.
         let edge = match steps {
@@ -579,23 +523,15 @@ impl RenderOnce for Button {
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
             .debug_selector(move || selector.to_string())
-            .role(self.role.role())
             .accessibility_label(if armed {
                 label.clone()
             } else {
                 self.name.clone().unwrap_or_else(|| label.clone())
             })
             .when_some(
-                self.selected.filter(|_| !toggle),
+                self.selected,
                 gpui::StatefulInteractiveElement::aria_selected,
             )
-            .when_some(pressed, |b, v| {
-                b.aria_toggled(if v {
-                    accesskit::Toggled::True
-                } else {
-                    accesskit::Toggled::False
-                })
-            })
             .when_some(
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,
@@ -766,11 +702,11 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, ThemeMode};
-    use gpui::div;
     use gpui::{
         AppContext as _, Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
+    use gpui::{Role, div};
     use std::collections::BTreeSet;
 
     #[derive(Default)]
@@ -880,14 +816,7 @@ mod tests {
                 .flex()
                 .gap(px(4.))
                 .child(
-                    Button::new("tab", "Library")
-                        .role(ButtonRole::Tab)
-                        .selected(true)
-                        .on_click(|_, _, _| {}),
-                )
-                .child(
-                    Button::new("check", "Loop")
-                        .role(ButtonRole::Check)
+                    Button::new("chosen", "Library")
                         .selected(true)
                         .on_click(|_, _, _| {}),
                 )
@@ -905,12 +834,9 @@ mod tests {
         let (_roles, cx) = cx.add_window_view(|_, _| Roles);
         let mut window: VisualTestContext = cx.clone();
         window.run_until_parked();
-        let tab = window.update(|window, _| window.find("tab"));
-        assert_eq!(tab.role(), Some(Role::Tab));
-        assert_eq!(tab.selected(), Some(true));
-        let check = window.update(|window, _| window.find("check"));
-        assert_eq!(check.role(), Some(Role::CheckBox));
-        assert_eq!(check.checked(), Some(true));
+        let chosen = window.update(|window, _| window.find("chosen"));
+        assert_eq!(chosen.role(), Some(Role::Button));
+        assert_eq!(chosen.selected(), Some(true));
         let menu = window.update(|window, _| window.find("menu"));
         assert_eq!(menu.expanded(), Some(false));
     }
@@ -1310,7 +1236,6 @@ mod tests {
             let choice = |id, on| {
                 Button::new(id, "Replace")
                     .icon(IconName::Trash)
-                    .role(ButtonRole::Check)
                     .selected(on)
                     .danger()
                     .outline()
