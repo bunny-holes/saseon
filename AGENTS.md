@@ -15,9 +15,10 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
   GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here
   is the apps' bump. GPUI Kit pins the same GPUI, so a bump waits for the Kit release that takes it. Until a release has
-  zed-industries/gpui#427 and iOS's return key as an Enter key press (XIYO/gpui#3), `[patch.crates-io]` takes every
-  GPUI crate from v0.3.0 and those two fixes (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied
-  into each app's workspace root, since Cargo reads patches only there; the bump that brings both drops it everywhere.
+  zed-industries/gpui#427, iOS's return key as an Enter key press (XIYO/gpui#3) and a window opened hidden on Windows
+  shown without the focus (XIYO/gpui#4), `[patch.crates-io]` takes every GPUI crate from v0.3.0 and those three fixes
+  (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo
+  reads patches only there; the bump that brings all three drops it everywhere.
 - saseon takes its structure from [GPUI Kit](https://github.com/longbridge/gpui-kit) and its design from itself (#56):
   1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`,
      `open_window`; a module for each part at the crate's root with Kit's name (`button::Button`, `switch::Switch`,

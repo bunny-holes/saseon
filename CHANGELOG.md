@@ -255,6 +255,12 @@ says so here with how to move.
   behind the dialog and the code that gave the focus back.
 - **Breaking for an app's scene tests: `test::SceneTest::new` starts saseon with `init`**, as an app does before it
   opens a window (#60). A test that set what `init` sets keeps its values only when it sets them after `new`.
+- **Breaking for every app: the GPUI patch moves to `11050f9d` (XIYO/gpui#4), so an app copies the new
+  `[patch.crates-io]` table (#50).** It is v0.3.0 with the two fixes it had and a third: on Windows a window opened
+  hidden with `focus: false` is shown without being activated. To move, copy the table from saseon's `Cargo.toml` into
+  the app's workspace root, with every crate at the new `rev`, and in the app's `Cargo.lock` put the new commit in place
+  of `aad5fd7b4c806488f2ce999d95bf7017582034b0`; an app that keeps the old `rev` has two GPUIs and does not build.
+
 - **Breaking for an app with a message list: `message_list` is `message_scroller`, built as GPUI Kit's
   `MessageScroller` (#61).** The state is an entity, its changes are Kit's methods, and `ListChange` is gone. Every
   move and change takes the state's context and notifies it, so the view that holds it no longer calls `cx.notify()`
@@ -508,6 +514,11 @@ says so here with how to move.
   and `.gap(px(12.))`. The room is now the list's first item, which is no row and stays first, so no row's room changes.
   When the view shows that room, the first row in view keeps its place and the rows that came are measured above it in
   the same frame. An app that moved the room to a wrapping element (`.inset(x, px(0.))`) can give it back to `inset`.
+- A window `open_window` opens on Windows is never seen in the system's frame (#50). GPUI showed it as it made it, and
+  saseon took DWM's frame, border, shadow and rounding off and gave it its region only then, so the square frame could
+  show for a moment. It now opens hidden, as on macOS, and is shown as `options` asked once its frame is off: zoomed or
+  full screen if asked, and taking the keyboard focus or not. A window opened with `focus: false`, such as a notice,
+  no longer takes the focus when it shows, as it did on Windows.
 - A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`, `reset`) turns from the
   place jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows
   counted as nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed
