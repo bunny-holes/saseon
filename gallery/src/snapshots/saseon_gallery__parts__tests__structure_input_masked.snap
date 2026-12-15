@@ -1,0 +1,6 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token

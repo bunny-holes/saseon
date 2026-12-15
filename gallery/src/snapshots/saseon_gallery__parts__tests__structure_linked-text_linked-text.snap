@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value="The turn at 0:42, the end at 1:05"
+  Link "0:42"  on_action=Click,Focus
+  Link "1:05"  on_action=Click,Focus
+  Label  value="Press a time"

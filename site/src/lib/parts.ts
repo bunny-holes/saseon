@@ -16,6 +16,8 @@ export interface Part {
   kit?: string;
   /** Files whose drawing the part's tokens are read from, beside its types' files. */
   draws?: string[];
+  /** The grounds it stands on where it fills none of its own: the page, a box. Its contrast is read against them. */
+  on?: string[];
   /** When to use it. */
   use: Message;
 }
@@ -26,6 +28,22 @@ export const parts: Part[] = [
     types: [{ type: "Button", module: "button", file: "src/button.rs" }],
     kit: "button::Button",
     use: messages.part_button,
+  },
+  {
+    name: "toggle",
+    types: [{ type: "Toggle", module: "button", file: "src/button/toggle.rs" }],
+    kit: "button::Toggle",
+    // A toggle is a tag that holds its state.
+    draws: ["src/tag.rs"],
+    use: messages.part_toggle,
+  },
+  {
+    name: "toggle-group",
+    types: [{ type: "ToggleGroup", module: "button", file: "src/button/toggle_group.rs" }],
+    kit: "button::ToggleGroup",
+    // Its cells are toggles, and a toggle is a tag.
+    draws: ["src/button/toggle.rs", "src/tag.rs"],
+    use: messages.part_toggle_group,
   },
   {
     name: "checkbox",
@@ -49,6 +67,48 @@ export const parts: Part[] = [
     types: [{ type: "Switch", module: "switch", file: "src/switch.rs" }],
     kit: "switch::Switch",
     use: messages.part_switch,
+  },
+  {
+    name: "tabs",
+    types: [
+      { type: "TabBar", module: "tab", file: "src/tab.rs" },
+      { type: "Tab", module: "tab", file: "src/tab.rs" },
+    ],
+    kit: "tab::{TabBar, Tab}",
+    // A bar is drawn as a toggle group is.
+    draws: ["src/button/toggle_group.rs"],
+    use: messages.part_tabs,
+  },
+  {
+    name: "tag",
+    types: [{ type: "Tag", module: "tag", file: "src/tag.rs" }],
+    kit: "tag::Tag",
+    use: messages.part_tag,
+  },
+  {
+    name: "link",
+    types: [{ type: "Link", module: "link", file: "src/link.rs" }],
+    kit: "link::Link",
+    on: ["ground", "panel", "panel2"],
+    use: messages.part_link,
+  },
+  {
+    name: "linked-text",
+    types: [{ type: "LinkedText", module: "linked_text", file: "src/linked_text.rs" }],
+    on: ["ground", "panel", "panel2"],
+    use: messages.part_linked_text,
+  },
+  {
+    name: "input",
+    types: [{ type: "Input", module: "input", file: "src/input.rs" }],
+    kit: "input::Input",
+    use: messages.part_input,
+  },
+  {
+    name: "slider",
+    types: [{ type: "Slider", module: "slider", file: "src/slider.rs" }],
+    kit: "slider::Slider",
+    use: messages.part_slider,
   },
 ];
 

@@ -1,0 +1,48 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #f5f5f3  24,24 51x28
+quad  #88888e  24,24 51x1
+quad  #0d0d0f  79,24 58x28
+quad  #88888e  79,24 58x1
+quad  #f5f5f3  141,24 37x28
+quad  #88888e  141,24 37x1
+quad  #f5f5f3  182,24 58x28
+quad  #88888e  182,24 58x1
+quad  #88888e  24,25 1x26
+quad  #88888e  74,25 1x26
+quad  #88888e  79,25 1x26
+quad  #88888e  136,25 1x26
+quad  #88888e  141,25 1x26
+quad  #88888e  177,25 1x26
+quad  #88888e  182,25 1x26
+quad  #88888e  239,25 1x26
+quad  #88888e  24,51 51x1
+quad  #88888e  79,51 58x1
+quad  #88888e  141,51 37x1
+quad  #88888e  182,51 58x1
+quad  #f5f5f3  24,56 51x28
+quad  #88888e  24,56 51x1
+quad  #f5f5f3  79,56 37x28
+quad  #88888e  79,56 37x1
+quad  #f5f5f3  120,56 37x28
+quad  #88888e  120,56 37x1
+quad  #88888e  24,57 1x26
+quad  #88888e  74,57 1x26
+quad  #88888e  79,57 1x26
+quad  #88888e  115,57 1x26
+quad  #88888e  120,57 1x26
+quad  #88888e  156,57 1x26
+quad  #88888e  24,83 51x1
+quad  #88888e  79,83 37x1
+quad  #88888e  120,83 37x1
+text  #0d0d0f  35,37.5 28.5x8.5   glyphs 4
+text  #f5f5f3  90,37.5 35.5x8.5   glyphs 5
+text  #0d0d0f  152,37.5 14x8.5    glyphs 2
+text  #0d0d0f  193,37.5 35.5x8.5  glyphs 5
+text  #0d0d0f  35,69.5 28.5x8.5   glyphs 4
+text  #0d0d0f  90,69.5 14x8.5     glyphs 2
+text  #0d0d0f  131,69.5 14x8.5    glyphs 2

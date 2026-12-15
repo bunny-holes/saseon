@@ -20,7 +20,7 @@ const galleryParts = fromRoot(
   }),
 );
 const saseon = fromRoot(
-  import.meta.glob<string>("../../../../../src/*.rs", {
+  import.meta.glob<string>(["../../../../../src/*.rs", "../../../../../src/*/*.rs"], {
     query: "?raw",
     import: "default",
     eager: true,
@@ -71,7 +71,7 @@ export const entries: EntryGenerator = () => partNames(partsRs).map((part) => ({
 export const load: PageServerLoad = ({ params }) => {
   const part = partNamed(params.part);
   if (!part) error(404);
-  const path = `gallery/src/parts/${part.name}.rs`;
+  const path = `gallery/src/parts/${part.name.replaceAll("-", "_")}.rs`;
   const partRs = file(galleryParts, path);
   const sources = [...new Set([...part.types.map((type) => type.file), ...(part.draws ?? [])])];
   const drawn = tokens(sources.map((source) => file(saseon, source)));
@@ -81,7 +81,7 @@ export const load: PageServerLoad = ({ params }) => {
       return [`${scheme} ${look}`, table];
     }),
   );
-  const pairs = contrast(tables, drawn);
+  const pairs = contrast(tables, [...drawn, ...(part.on ?? [])]);
   return {
     name: part.name,
     path,

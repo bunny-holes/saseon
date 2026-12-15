@@ -19,7 +19,8 @@ export interface Example {
 
 /**
  * A part's examples in the order of `EXAMPLES` in `gallery/src/parts/<part>.rs`, each with the function its `draw`
- * calls for it (the arm `"checked" => checked(…)`, or the last arm `_ => checkbox(…)` for the first example).
+ * calls for it (the arm `"checked" => checked(…)`, or the last arm `_ => checkbox(…)` for the first example; a part
+ * with one example has no match, and its `draw` calls its function alone).
  */
 export function examples(partRs: string, path: string): Example[] {
   const names = [...constant(partRs, "EXAMPLES", path).matchAll(/"([\w-]+)"/g)].map(
@@ -30,7 +31,9 @@ export function examples(partRs: string, path: string): Example[] {
   return names.map((name, index) => {
     const arm =
       new RegExp(`"${name}" => (\\w+)\\(`).exec(draw) ??
-      (index === 0 ? /_ => (\w+)\(/.exec(draw) : null);
+      (index === 0
+        ? (/_ => (\w+)\(/.exec(draw) ?? /^ {4}(\w+)\(.*\)\.into_any_element\(\)$/m.exec(draw))
+        : null);
     if (!arm) throw new Error(`${path}: draw has no arm for ${name}`);
     return { name, code: rustItem(partRs, `fn ${arm[1]}(`, path) };
   });
