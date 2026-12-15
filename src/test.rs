@@ -54,7 +54,7 @@ pub fn open<V: Render + 'static>(
     let root = cx.add_window(|window, cx| {
         let view = cx.new(|cx| build(window, cx));
         made = Some(view.clone());
-        gpui_base::Root::new(view, window, cx)
+        crate::window::root(view, window, cx)
     });
     let view = made.expect("the window builds its view");
     let mut window = VisualTestContext::from_window(root.into(), cx);

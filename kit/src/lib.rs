@@ -9,12 +9,14 @@
 //!
 //! An app never names this crate: `saseon` re-exports what it uses, under the paths Kit gives it (`saseon::Sizable`,
 //! `saseon::live_region::LiveRegion`, `saseon::test::TestWindowExt`), or builds on it, as saseon's
-//! `message_scroller::MessageScrollerState` holds a [`message_scroller::MessageScrollerList`].
+//! `message_scroller::MessageScrollerState` holds a [`message_scroller::MessageScrollerList`] and its window layers a
+//! [`window_layers::WindowLayers`].
 
 pub mod live_region;
 pub mod message_scroller;
 mod sizing;
 #[cfg(feature = "test-support")]
 pub mod test;
+pub mod window_layers;
 
 pub use sizing::{Sizable, Size};

@@ -2,13 +2,15 @@
 
 use std::rc::Rc;
 
+use gpui::FocusHandle;
 use gpui::{
     App, BoxShadow, ClickEvent, FontWeight, Hsla, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
     Styled as _, Window, div, point, prelude::FluentBuilder as _, px, svg,
 };
+use gpui_base::FocusTrapElement as _;
 
-use crate::a11y::{disabled, static_text};
+use crate::a11y::{disabled, modal, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
@@ -21,11 +23,11 @@ use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 /// [`Self::on_close`] the dialog is a disabled specimen.
 ///
 /// Built as GPUI Kit's `AlertDialog` is, from `new()`: [`Self::icon`], [`Self::title`], [`Self::description`],
-/// [`Self::ok_text`], [`Self::cancel_text`], [`Self::ok_variant`]. Kit's opens over the window and its `on_ok` and
-/// `on_cancel` say whether it closes; saseon's is drawn where the app puts it, and the app, which holds whether it is
-/// open, closes it, until it stands on the behaviour layer's dialog (#60). As in Kit, [`Self::on_close`] runs after
-/// either answer, and alone for an answer the app leaves out, so an app that gives one answer closes it there. It
-/// always has its icon and its title.
+/// [`Self::ok_text`], [`Self::cancel_text`], [`Self::ok_variant`]. An app opens it over the window with
+/// [`WindowExt::open_alert_dialog`](crate::WindowExt::open_alert_dialog), as Kit's, where either answer closes it and
+/// gives the focus back; Kit's `on_ok` and `on_cancel` say whether it closes, saseon's always close it. As in Kit,
+/// [`Self::on_close`] runs after either answer, and alone for an answer the app leaves out. Drawn where the app puts
+/// it instead, as a specimen, the app closes it in [`Self::on_close`]. It always has its icon and its title.
 ///
 /// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return runs
 /// [`Self::on_ok`] and Escape [`Self::on_cancel`] ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), with a
@@ -41,6 +43,8 @@ pub struct AlertDialog {
     ok: Option<Callback<ClickEvent>>,
     cancel: Option<Callback<ClickEvent>>,
     close: Option<Callback<ClickEvent>>,
+    /// The handle the dialog tracks when the window's layers hold it.
+    focus: Option<FocusHandle>,
 }
 
 impl AlertDialog {
@@ -56,7 +60,22 @@ impl AlertDialog {
             ok: None,
             cancel: None,
             close: None,
+            focus: None,
         }
+    }
+
+    /// The dialog as the window's layers draw it: it tracks `focus`, which the layers gave the focus as it opened, and
+    /// keeps Tab and Shift-Tab inside; either answer runs what the app gave, then `close`, which takes it away.
+    pub(crate) fn hosted(mut self, focus: FocusHandle, close: super::Close) -> Self {
+        let then = self.close.take();
+        self.close = Some(Box::new(move |event, window, cx| {
+            if let Some(then) = &then {
+                then(event, window, cx);
+            }
+            close(window, cx);
+        }));
+        self.focus = Some(focus);
+        self
     }
 
     /// The glyph beside the title.
@@ -214,7 +233,7 @@ impl RenderOnce for AlertDialog {
                 cancel: self.cancel.map(Rc::new),
                 close: self.close.map(Rc::new),
             });
-        div()
+        let dialog = div()
             .id("ask")
             .key_context(keys::DIALOG)
             .when_some(answer.clone(), |dialog, answer| {
@@ -256,7 +275,16 @@ impl RenderOnce for AlertDialog {
                 self.danger,
                 &theme,
                 answer,
-            ))
+            ));
+        match self.focus {
+            // Tab and Shift-Tab go round the dialog's buttons: the window's root keeps the focus inside the trap.
+            // Modal to assistive technology, as a dialog over the window is.
+            Some(focus) => div()
+                .focus_trap("ask-trap", &focus)
+                .child(modal(dialog.track_focus(&focus)))
+                .into_any_element(),
+            None => dialog.into_any_element(),
+        }
     }
 }
 

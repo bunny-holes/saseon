@@ -24,9 +24,11 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
-    AnyWeakEntity, AnyWindowHandle, App, AppContext as _, Bounds, Entity, Global, Pixels, Render,
-    Task, Window, WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowId,
-    WindowKind, WindowOptions,
+    AnyWeakEntity, AnyWindowHandle, App, AppContext as _, Bounds, Entity, Global,
+    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render,
+    StatefulInteractiveElement as _, Styled as _, Task, Window, WindowBackgroundAppearance,
+    WindowBounds, WindowDecorations, WindowId, WindowKind, WindowOptions, div,
+    prelude::FluentBuilder as _,
 };
 
 use crate::draw::Cut;
@@ -118,13 +120,45 @@ pub fn open_window<V: 'static + Render>(
     })
 }
 
-/// `view` under the behaviour layer's root, as [`open_window`] puts the view of each window it opens.
+/// `view` under the behaviour layer's root, as [`open_window`] puts the view of each window it opens: behind the window's
+/// layers, which hide it from assistive technology while a dialog is open over it.
 pub(crate) fn rooted<V: 'static + Render>(
     view: Entity<V>,
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<gpui_base::Root> {
-    cx.new(|cx| gpui_base::Root::new(view, window, cx))
+    cx.new(|cx| root(view, window, cx))
+}
+
+/// The root [`rooted`] makes, for a window that makes its root itself.
+pub(crate) fn root<V: 'static + Render>(
+    view: Entity<V>,
+    window: &mut Window,
+    cx: &mut gpui::Context<gpui_base::Root>,
+) -> gpui_base::Root {
+    let behind = cx.new(|_| Behind { view: view.into() });
+    gpui_base::Root::new(behind, window, cx)
+}
+
+/// The app's view, behind the window's layers.
+struct Behind {
+    view: gpui::AnyView,
+}
+
+impl Render for Behind {
+    fn render(&mut self, window: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
+        // The root draws this again whenever the layers change.
+        let hidden = crate::window_ext::has_active_dialog(window, cx);
+        // A node only while hidden, so the flag has a node to stand on and the tree is otherwise the app's own.
+        crate::a11y::hidden_when(
+            hidden,
+            div()
+                .id("window-view")
+                .size_full()
+                .when(hidden, |view| view.role(gpui::Role::Group))
+                .child(self.view.clone()),
+        )
+    }
 }
 
 /// The view [`open_window`] put in `window`, when it is a `V`: what `AnyWindowHandle::downcast` found when the app's view was
@@ -484,8 +518,8 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{
-        Bounds, Context, IntoElement, KeyBinding, ParentElement as _, Styled as _, TestAppContext,
-        TitlebarOptions, VisualTestContext, div, point, px, size,
+        Bounds, Context, IntoElement, KeyBinding, TestAppContext, TitlebarOptions,
+        VisualTestContext, div, point, px, size,
     };
 
     use super::*;

@@ -24,7 +24,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
      `tooltip::Tooltip`), the shape of their API (`with_size`, `disabled`, `selected`, `on_click`), and the traits they
      share (`Sizable`, `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme`). What saseon has of what Kit's
      `gpui_component` puts at its root stands at saseon's root too, its module kept: those traits, `Theme`,
-     `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement`. A new part takes Kit's name and place
+     `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement`, `WindowExt`. A new part takes Kit's name and place
      when Kit has one, and Kit's builder shape (its constructor, its builders and its callbacks' names) unless that
      would change what is drawn.
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
@@ -36,7 +36,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
      icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
   4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
-     shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`), the state and events an
+     shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`, `dialog::DialogId`), the state and events an
      app holds for a part Kit draws from one (`input::{InputState, InputEvent, MaskPattern}`), the behaviour layer's
      actions the Edit menu sends (`input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`) and a dialog answers
      (`keys::{Confirm, Cancel}`), and test helpers, at the names

@@ -43,7 +43,7 @@ use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
 use saseon::window_border::WindowBorder;
-use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _};
+use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
@@ -89,8 +89,6 @@ pub(crate) struct Gallery {
     pressed: Option<(f32, f32)>,
     /// The two inputs' text, made the first time they are drawn.
     fields: Option<[Entity<InputState>; 2]>,
-    /// Whether the example dialog is open.
-    dialog: bool,
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
 }
@@ -112,7 +110,6 @@ impl Gallery {
             volume: 0.7,
             pressed: None,
             fields: None,
-            dialog: false,
             lines: None,
         }
     }
@@ -197,12 +194,11 @@ impl Render for Gallery {
                             .child(card("NOTICES", notices(), theme))
                             .child(card("CARDS & ROWS", things(theme), theme))
                             .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme))
-                            .child(card("DIALOG & DARK", dialog_and_dark(cx), theme))
+                            .child(card("DIALOG & DARK", dialog_and_dark(), theme))
                     } else {
                         self.examples.cards(theme, cx)
                     }),
             )
-            .when(self.dialog, |root| root.child(dialog(cx)))
     }
 }
 
@@ -1197,17 +1193,16 @@ fn things(theme: &Theme) -> impl IntoElement {
 }
 
 /// A button that opens the example dialog, and a strip drawn dark whatever the look.
-fn dialog_and_dark(cx: &Context<Gallery>) -> impl IntoElement {
+fn dialog_and_dark() -> impl IntoElement {
     div()
         .flex()
         .flex_col()
         .items_start()
         .gap(px(12.))
         .child(
-            Button::new("dialog-open", "Open a dialog").on_click(cx.listener(|this, _, _, cx| {
-                this.dialog = true;
-                cx.notify();
-            })),
+            Button::new("dialog-open", "Open a dialog").on_click(|_, window, cx| {
+                window.open_dialog(cx, |dialog, _, _| settings(dialog));
+            }),
         )
         .child(in_mode(ThemeMode::Dark, dark_strip()))
 }
@@ -1246,23 +1241,14 @@ impl gpui::RenderOnce for DarkStrip {
     }
 }
 
-/// The example dialog.
-fn dialog(cx: &Context<Gallery>) -> impl IntoElement {
-    Dialog::new("dialog", "Settings")
+/// The example dialog, as the window's layers open it.
+fn settings(dialog: Dialog) -> Dialog {
+    dialog
+        .title("Settings")
         .note("0.4.0")
         .detail("Only the example changes")
-        .on_close(
-            "Close",
-            cx.listener(|this, (): &(), _, cx| {
-                this.dialog = false;
-                cx.notify();
-            }),
-        )
         // Return is Save, the plate button.
-        .on_confirm(cx.listener(|this, (): &(), _, cx| {
-            this.dialog = false;
-            cx.notify();
-        }))
+        .on_confirm(|(), window, cx| window.close_dialog(cx))
         .child(static_text(
             "dialog-body",
             "A dialog holds any body and any commands.",
@@ -1271,18 +1257,12 @@ fn dialog(cx: &Context<Gallery>) -> impl IntoElement {
         .action(
             Button::new("dialog-cancel", "Cancel")
                 .ghost()
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.dialog = false;
-                    cx.notify();
-                })),
+                .on_click(|_, window, cx| window.close_dialog(cx)),
         )
         .action(
             Button::new("dialog-save", "Save")
                 .plate()
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.dialog = false;
-                    cx.notify();
-                })),
+                .on_click(|_, window, cx| window.close_dialog(cx)),
         )
 }
 
@@ -1446,7 +1426,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        let (gallery, mut window) = test::open(cx, |_, _| library());
+        let (_, mut window) = test::open(cx, |_, _| library());
         let window = &mut window;
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
         window.run_until_parked();
@@ -1480,15 +1460,16 @@ mod tests {
                 "{id}"
             );
         }
+        let open = |window: &mut VisualTestContext| window.update(WindowExt::has_active_dialog);
         window.update(|window, cx| window.press("escape", cx));
         window.run_until_parked();
-        assert!(!gallery.read_with(window, |view, _| view.dialog));
+        assert!(!open(window));
         // Return is Save from anywhere in it.
         window.simulate_click(at, gpui::Modifiers::none());
-        assert!(gallery.read_with(window, |view, _| view.dialog));
+        assert!(open(window));
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
-        assert!(!gallery.read_with(window, |view, _| view.dialog));
+        assert!(!open(window));
         // A button's or a tag's disabled is the behaviour layer's own now, which the marks don't record (#59).
         for id in ["chip-off", "danger-locked", "dark-play", "locked"] {
             assert_eq!(

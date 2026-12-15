@@ -24,9 +24,13 @@ use crate::{Sizable as _, Size};
 mod alert_dialog;
 
 pub use alert_dialog::AlertDialog;
+pub use saseon_kit::window_layers::DialogId;
 
 /// The host's way to close the dialog, shared by the button, Escape and the scrim; or to run its default command.
-type Command = Rc<dyn Fn(&(), &mut Window, &mut App)>;
+pub(crate) type Command = Rc<dyn Fn(&(), &mut Window, &mut App)>;
+
+/// What the window's layers run to take a dialog they hold away.
+pub(crate) type Close = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// The corner the frame has cut, as the ask dialog's.
 const CUT: f32 = 18.;
@@ -47,10 +51,13 @@ const MARGIN: f32 = 16.;
 /// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, an
 /// [`crate::input::Input`] included, which tells its app with `InputEvent::PressEnter` after the command has run; Space
 /// presses the focused button. A press on the scrim
-/// closes it as well. It takes the focus when it opens, onto the frame or onto [`Self::focus_on_open`]; the app gives
-/// it back where it was when it closes the dialog, and hides what is behind from assistive technology with
-/// [`hidden_when`](crate::a11y::hidden_when). Put it last in a relative box that covers the window, so it lies over the
-/// rest. Add the body with `.child`.
+/// closes it as well. It takes the focus when it opens, onto the frame or onto [`Self::focus_on_open`].
+///
+/// An app opens it over the window with [`WindowExt::open_dialog`](crate::WindowExt::open_dialog), as GPUI Kit's: the
+/// window's layers hold it, close it when it is closed, and give the focus back to what had it. Drawn in a view instead,
+/// as a specimen, it lies over the relative box that covers the window it is put last in, and the app closes it, gives
+/// the focus back and hides what is behind from assistive technology with [`hidden_when`](crate::a11y::hidden_when).
+/// Add the body with `.child`.
 #[derive(IntoElement)]
 pub struct Dialog {
     id: ElementId,
@@ -64,6 +71,8 @@ pub struct Dialog {
     scroll: Option<ScrollHandle>,
     body: Vec<AnyElement>,
     actions: Vec<AnyElement>,
+    /// The window's layers hold it: the handle its frame tracks, and whether this is its first frame.
+    hosted: Option<(FocusHandle, bool)>,
 }
 
 impl Dialog {
@@ -81,7 +90,33 @@ impl Dialog {
             scroll: None,
             body: Vec::new(),
             actions: Vec::new(),
+            hosted: None,
         }
+    }
+
+    /// The title, which is its accessible name: what a dialog opened with
+    /// [`WindowExt::open_dialog`](crate::WindowExt::open_dialog) is given first.
+    #[must_use]
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+        self.title = title.into();
+        self
+    }
+
+    /// The dialog as the window's layers draw it: its frame tracks `focus`, which the layers gave the focus as it
+    /// opened, and takes [`Self::focus_on_open`]'s on its `first` frame; the close button, Escape and the scrim run
+    /// what the app gave, then `close`, which takes it away.
+    pub(crate) fn hosted(mut self, focus: FocusHandle, first: bool, close: Close) -> Self {
+        if let Some((name, then)) = self.close.take() {
+            self.close = Some((
+                name,
+                Rc::new(move |(): &(), window: &mut Window, cx: &mut App| {
+                    then(&(), window, cx);
+                    close(window, cx);
+                }),
+            ));
+        }
+        self.hosted = Some((focus, first));
+        self
     }
 
     /// A short note beside the title in the mono face, such as a version.
@@ -158,18 +193,25 @@ impl RenderOnce for Dialog {
         let theme = *cx.theme();
         let id = self.id;
         let first = self.focus.clone();
-        let frame_focus = window
-            .use_keyed_state(
-                ElementId::Name(format!("{id}-frame").into()),
-                cx,
-                |window, cx| {
-                    let frame = cx.focus_handle();
-                    first.as_ref().unwrap_or(&frame).focus(window, cx);
-                    frame
-                },
-            )
-            .read(cx)
-            .clone();
+        let frame_focus = if let Some((frame, first_frame)) = self.hosted {
+            if let Some(first) = first.filter(|_| first_frame) {
+                first.focus(window, cx);
+            }
+            frame
+        } else {
+            window
+                .use_keyed_state(
+                    ElementId::Name(format!("{id}-frame").into()),
+                    cx,
+                    |window, cx| {
+                        let frame = cx.focus_handle();
+                        first.as_ref().unwrap_or(&frame).focus(window, cx);
+                        frame
+                    },
+                )
+                .read(cx)
+                .clone()
+        };
         let close = self.close.clone();
         let heading_id = ElementId::Name(format!("{id}-title").into());
         let header = div()
@@ -300,23 +342,34 @@ impl RenderOnce for Dialog {
             .children(footer)
             // Tab and Shift-Tab go round the dialog's controls: the window's root keeps the focus inside the trap.
             .focus_trap(id.clone(), &frame_focus);
-        div()
-            .id(ElementId::Name(format!("{id}-scrim").into()))
-            .absolute()
-            .inset_0()
-            .occlude()
-            .flex()
-            .items_center()
-            .justify_center()
-            .p(px(MARGIN))
-            .fill(crate::theme::Fill::Veil, &theme)
-            .when_some(close, |scrim, (_, close)| {
-                scrim.on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                    close(&(), window, cx);
-                })
-            })
-            .child(modal(frame))
+        scrim(
+            ElementId::Name(format!("{id}-scrim").into()),
+            close.map(|(_, close)| close),
+            cx,
+        )
+        .child(modal(frame))
     }
+}
+
+/// The veil over the whole window that a dialog stands on, in its middle, kept `MARGIN` from the edges. It takes every
+/// press, so nothing behind is reached; a press on it runs `close`, when there is one.
+pub(crate) fn scrim(id: ElementId, close: Option<Command>, cx: &App) -> gpui::Stateful<gpui::Div> {
+    let theme = *cx.theme();
+    div()
+        .id(id)
+        .absolute()
+        .inset_0()
+        .occlude()
+        .flex()
+        .items_center()
+        .justify_center()
+        .p(px(MARGIN))
+        .fill(crate::theme::Fill::Veil, &theme)
+        .when_some(close, |scrim, close| {
+            scrim.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                close(&(), window, cx);
+            })
+        })
 }
 
 #[cfg(test)]

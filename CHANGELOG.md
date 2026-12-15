@@ -36,6 +36,13 @@ says so here with how to move.
   close button in the app's language; "Cancel" and "Dismiss" until they are given (#57).
 - `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
 - A tooltip can stand left of its host: `Placement::Left` (#57).
+- `WindowExt`, GPUI Kit's, opens dialogs and notifications over a window (#60): `window.open_dialog`,
+  `open_alert_dialog`, `has_active_dialog`, `close_dialog`, `close_dialog_by_id`, `close_all_dialogs`,
+  `push_notification`, `remove_notification`, `remove_notification1` and `clear_notifications`. A plugin of the
+  behaviour layer's root, which `init` registers, holds them for each window and draws them over the app's view, in
+  saseon's design; the bookkeeping is Kit's, in `saseon-kit`. A dialog's close button, Escape and the scrim close it,
+  and closing gives the focus back to what had it. `Dialog::title`, `dialog::DialogId`, and on `Notification` Kit's
+  `id`, `id1` and `autohide`: a notification goes away after five seconds unless told not to.
 - `saseon::test::open` opens a test window as `open_window` does, under the behaviour layer's root with saseon
   started, and makes it the one the keys go to (#60).
 
@@ -237,6 +244,15 @@ says so here with how to move.
   dialog is bound by `init`, no longer by `app::install`. To move: open windows with `saseon::open_window` (a test
   with `saseon::test::open`), and match the action names `root::Tab`, `root::TabPrev`, `ui::Confirm` and
   `ui::Cancel` where you matched `saseon::FocusNext`, `saseon::FocusPrevious`, `saseon::Confirm` and `saseon::Cancel`.
+- **Breaking for an app that draws a dialog or a toast in its view: they open over the window (#60).** A `Dialog`, an
+  `AlertDialog` and a `Notification` drawn in a view still draw, as a specimen, but the app no longer holds whether
+  they are open. To move, drop the view's `open` flag and the `.when(open, |root| root.child(dialog))`, and open it
+  from what opened it: `window.open_dialog(cx, |dialog, _, _| dialog.title("Settings").child(…).action(…))`, where
+  `Dialog::new(id, title)` was; `window.open_alert_dialog(cx, |alert, _, _| alert.title(…).on_ok(…))`; and
+  `window.push_notification(Notification::new()…, cx)`. A command closes its dialog with `window.close_dialog(cx)`;
+  the close button, Escape and the scrim close it without the app, after running `on_close`, whose name is "Close"
+  until it is given. An `AlertDialog` opened so closes after either answer. Drop the `hidden_when` that hid the view
+  behind the dialog and the code that gave the focus back.
 - **Breaking for an app's scene tests: `test::SceneTest::new` starts saseon with `init`**, as an app does before it
   opens a window (#60). A test that set what `init` sets keeps its values only when it sets them after `new`.
 - **Breaking for an app with a message list: `message_list` is `message_scroller`, built as GPUI Kit's
