@@ -42,7 +42,7 @@ use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS};
-use crate::{Sizable, Size};
+use crate::{Disableable, Sizable, Size};
 
 /// One line to type into, 36px (or 28px) high, with a hair line round it that turns ink while it has the focus, drawn
 /// from an [`InputState`] the app holds. Make the state once, `cx.new(|cx| InputState::new(window, cx))`, and draw
@@ -65,6 +65,7 @@ pub struct Input {
     cleanable: bool,
     clear_label: SharedString,
     aria_label: Option<SharedString>,
+    disabled: bool,
 }
 
 impl Input {
@@ -78,6 +79,7 @@ impl Input {
             cleanable: false,
             clear_label: SharedString::new_static("Clear"),
             aria_label: None,
+            disabled: false,
         }
     }
 
@@ -128,10 +130,20 @@ impl Sizable for Input {
     }
 }
 
+/// Dim the input, keep its text from being edited and take it out of the tab order, as GPUI Kit's `Input::disabled`: it
+/// writes it to the state it draws, each time it is drawn, so the input says whether the state is disabled.
+impl Disableable for Input {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 impl RenderOnce for Input {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
+        state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
         let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {
             let read = state.read(cx);
             let presentation = read.presentation();
@@ -290,6 +302,8 @@ mod tests {
         token: Entity<InputState>,
         port: Entity<InputState>,
         sent: Rc<RefCell<Vec<Sent>>>,
+        /// Whether the search is drawn disabled.
+        off: bool,
     }
 
     impl Probe {
@@ -323,6 +337,7 @@ mod tests {
                 token,
                 port,
                 sent,
+                off: false,
             }
         }
 
@@ -350,7 +365,8 @@ mod tests {
                         .id("search")
                         .prefix(IconName::Search)
                         .cleanable(true)
-                        .clear_label("Clear the search"),
+                        .clear_label("Clear the search")
+                        .disabled(self.off),
                 )
                 .child(Input::new(&self.token).id("token").small())
                 .child(Input::new(&self.port).id("port").aria_label("Port"))
@@ -656,11 +672,14 @@ mod tests {
         search.update(&mut window, |state, cx| state.set_readonly(true, cx));
         window.run_until_parked();
         assert_eq!(clear(&mut window), None);
-        search.update(&mut window, |state, cx| {
-            state.set_readonly(false, cx);
-            state.set_disabled(true, cx);
+        search.update(&mut window, |state, cx| state.set_readonly(false, cx));
+        // Disabled by the input, as GPUI Kit's is: it writes it to the state it draws.
+        probe.update(&mut window, |probe, cx| {
+            probe.off = true;
+            cx.notify();
         });
         window.run_until_parked();
+        assert!(search.read_with(&window, |state, _| state.presentation().is_disabled()));
         assert_eq!(clear(&mut window), None);
         let frame = window.debug_bounds("search").expect("the search is drawn");
         window.simulate_click(

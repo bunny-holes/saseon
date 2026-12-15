@@ -9,6 +9,7 @@ use gpui::{
     canvas, div, prelude::FluentBuilder as _, px, relative,
 };
 
+use crate::Disableable;
 use crate::a11y::disabled;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible, hatch};
@@ -43,8 +44,8 @@ struct Hold {
 /// A value from 0 to 1 along a line: the part up to it in ink, the part a player has kept (a video's buffer) in the hair
 /// colour, the rest hatched, and the value marked by an accent bar. It is a slider to assistive technology, one stop in
 /// the tab order: the arrows move it by a step, Page Up and Page Down by ten, Home and End to the ends. The pointer
-/// presses anywhere on it and pulls. It takes the width its parent gives it. Without [`Self::on_change`] it is a
-/// disabled specimen.
+/// presses anywhere on it and pulls. It takes the width its parent gives it. Without [`Self::on_change`], or
+/// [`Disableable::disabled`], it is dimmed and disabled: out of the tab order and deaf to the pointer and the keys.
 #[derive(IntoElement)]
 pub struct Slider {
     id: ElementId,
@@ -54,6 +55,7 @@ pub struct Slider {
     step: f32,
     value_text: Option<SharedString>,
     change: Option<Callback<Slide>>,
+    disabled: bool,
 }
 
 impl Slider {
@@ -67,6 +69,7 @@ impl Slider {
             step: 0.05,
             value_text: None,
             change: None,
+            disabled: false,
         }
     }
 
@@ -103,6 +106,14 @@ impl Slider {
     #[must_use]
     pub fn on_change(mut self, change: impl Fn(&Slide, &mut Window, &mut App) + 'static) -> Self {
         self.change = Some(Box::new(change));
+        self
+    }
+}
+
+/// Dim the slider and take it out of the tab order, even with a callback, as GPUI Kit's `disabled`.
+impl Disableable for Slider {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
         self
     }
 }
@@ -217,7 +228,7 @@ impl RenderOnce for Slider {
             .child(mark);
         #[cfg(feature = "test-support")]
         let slider = crate::test::ControlTrace::watch(slider, traced, Some(focus.clone()), cx);
-        let Some(change) = self.change else {
+        let Some(change) = self.change.filter(|_| !self.disabled) else {
             return disabled(slider.opacity(0.45)).into_any_element();
         };
         let change: Change = Rc::from(change);
@@ -416,6 +427,43 @@ mod tests {
                 test::a11y_tree(&mut window),
                 test::boxes(&mut window, &BOXES)
             )
+        );
+    }
+
+    /// A slider with a callback, disabled.
+    struct Off(usize);
+
+    impl Render for Off {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(200.)).p(px(8.)).child(
+                Slider::new("off", "Off")
+                    .value(0.5)
+                    .disabled(true)
+                    .on_change(cx.listener(|this, _: &Slide, _, cx| {
+                        this.0 += 1;
+                        cx.notify();
+                    })),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn a_disabled_slider_is_dimmed_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (probe, mut window) = test::open(cx, |_, _| Off(0));
+        window.run_until_parked();
+        let off = window.debug_bounds("off").expect("drawn");
+        window.simulate_mouse_down(off.center(), MouseButton::Left, Modifiers::none());
+        window.simulate_mouse_up(off.center(), MouseButton::Left, Modifiers::none());
+        window.simulate_keystrokes("tab right");
+        assert_eq!(probe.read_with(&window, |p, _| p.0), 0);
+        test::a11y_tree(&mut window);
+        let marks = test::marks();
+        assert!(
+            marks
+                .lines()
+                .any(|line| line.starts_with("off") && line.contains("disabled")),
+            "the slider is read as disabled:\n{marks}"
         );
     }
 

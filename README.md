@@ -47,7 +47,7 @@ where everything is. The look is saseon's own.
 | `notification` | `Notification` |
 | `dialog` | `Dialog` (any body and commands over a scrim, modal to the keyboard too); `AlertDialog` (a question with two answers, `ok_text` and `cancel_text`, its go-ahead red before something that destroys; `on_close` after either answer, and alone for one the app leaves out, as in GPUI Kit) |
 | `alert` | `Alert` and `AlertVariant`; `on_close`, its button named in the app's language by `close_label` |
-| `card`, `list` | `Card` and `ListItem` (new, out of reach and chosen by `Selectable`) |
+| `card`, `list` | `Card` and `ListItem` (new, out of reach, chosen by `Selectable` and disabled by `Disableable`) |
 | `progress`, `skeleton` | `Progress` (counted in cells, the rest hatched); `Skeleton` (the place of something still coming, held at its size) |
 | `badge`, `surface` | `Badge` (a short label over a picture's corner); `Surface` (a picture's area that reports the pointer) |
 | `message_scroller` | `MessageScroller` and its `MessageScrollerState` entity, as in GPUI Kit (a long list from the bottom that draws only the rows in view, each by the key the app gives it, follows new ones at the bottom, keeps its place when older ones come, tells the app the rows in view, and turns a page or goes to an end at a key) |

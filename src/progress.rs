@@ -17,6 +17,9 @@ const HEIGHT: f32 = 6.;
 /// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. Without a value it is
 /// under way with no knowing how far: hatched whole. It is the behaviour layer's `Progress`, a progress indicator to
 /// assistive technology, with its value as a percentage from 0 to 100 or the words the app gives.
+///
+/// It has one height, the draft's 6px. GPUI Kit's bar is [`Sizable`](crate::Sizable); saseon's takes the trait when it
+/// has a second height.
 #[derive(IntoElement)]
 pub struct Progress {
     id: ElementId,

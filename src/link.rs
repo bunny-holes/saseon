@@ -8,6 +8,7 @@ use gpui::{
 };
 use gpui_base as base;
 
+use crate::Disableable;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::theme::ActiveTheme as _;
@@ -16,7 +17,8 @@ use crate::tooltip::{Placement, with_tooltip};
 /// Words in the signal colour, underlined, that open an address or run an action: the behaviour layer's `Link`, role
 /// link, one stop in the tab order, answering the pointer and Enter. Under the pointer it turns to the ink colour. It sets no size of its own:
 /// it takes the size and weight of the text round it. Put it on a panel: on the page's ground the signal colour does not
-/// reach 4.5:1 in every scheme. Without [`Self::href`] or [`Self::on_click`] it is a disabled specimen.
+/// reach 4.5:1 in every scheme. Without [`Self::href`] or [`Self::on_click`], or [`Disableable::disabled`], it is drawn
+/// muted and is disabled: out of the tab order, deaf to the pointer and Enter.
 #[derive(IntoElement)]
 pub struct Link {
     id: ElementId,
@@ -25,6 +27,7 @@ pub struct Link {
     tip: Option<SharedString>,
     href: Option<SharedString>,
     action: Option<Callback<ClickEvent>>,
+    disabled: bool,
 }
 
 impl Link {
@@ -37,6 +40,7 @@ impl Link {
             tip: None,
             href: None,
             action: None,
+            disabled: false,
         }
     }
 
@@ -74,6 +78,14 @@ impl Link {
     }
 }
 
+/// Mute the link and take it out of the tab order, even with an address or an action, as GPUI Kit's `disabled`.
+impl Disableable for Link {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 impl RenderOnce for Link {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -92,6 +104,12 @@ impl RenderOnce for Link {
         #[cfg(feature = "test-support")]
         let link = crate::test::ControlTrace::watch(link, id.to_string(), Some(focus.clone()), cx);
         let (link, action) = match (self.action, self.href) {
+            _ if self.disabled => {
+                return link
+                    .disabled(true)
+                    .text_color(theme.muted)
+                    .into_any_element();
+            }
             (Some(action), _) => (link, Some(action)),
             // The layer opens nothing itself: the system opens the address, in the browser for a web one.
             (None, Some(url)) => (
@@ -256,6 +274,50 @@ mod tests {
         assert!(line(&mut window, "example.org").ends_with("focused"));
         window.simulate_keystrokes("tab");
         assert!(line(&mut window, "the guide").ends_with("focused"));
+    }
+
+    /// A link with an action and an address, disabled.
+    struct Off(usize);
+
+    impl Render for Off {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .gap(px(8.))
+                .p(px(8.))
+                .child(
+                    Link::new("off", "Off")
+                        .href("https://example.org")
+                        .disabled(true)
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.0 += 1;
+                            cx.notify();
+                        })),
+                )
+                .child(Link::new("on", "On").href("https://example.org"))
+        }
+    }
+
+    #[gpui::test]
+    fn a_disabled_link_is_muted_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (probe, mut window) = test::open(cx, |_, _| Off(0));
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            tree.lines().any(|line| line.trim() == "Link \"Off\""),
+            "the disabled link answers nothing:\n{tree}"
+        );
+        let at = window.debug_bounds("off").expect("drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        assert_eq!(probe.read_with(&window, |p, _| p.0), 0);
+        window.simulate_keystrokes("tab");
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            tree.lines()
+                .any(|line| line.contains("Link \"On\"") && line.ends_with("focused")),
+            "Tab passes the disabled link:\n{tree}"
+        );
     }
 
     #[test]

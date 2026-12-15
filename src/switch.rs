@@ -43,6 +43,9 @@ const ROW_DISABLED_OPACITY: f32 = 0.55;
 /// it has none, as `Switch::new("Share the clipboard")` is named. With a [`label`](Self::label) it is a line: an
 /// [`icon`](Self::icon) if it has one, then the label, which also names it, and the switch at the right. The icon is ink
 /// while the switch is on and muted while it is off, and the whole line dims with the switch.
+///
+/// It has one size, the draft's. GPUI Kit's switch is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
+/// second size.
 #[derive(IntoElement)]
 pub struct Switch {
     id: ElementId,
