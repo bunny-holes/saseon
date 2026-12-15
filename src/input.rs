@@ -20,7 +20,7 @@ use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
     Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
 };
-use gpui::{ElementId, FontWeight};
+use gpui::{ElementId, FocusHandle, FontWeight, Global, Subscription, WeakFocusHandle};
 use gpui_base::InputBase;
 use gpui_base::input::{InputAccessibility, InputEditorStyle};
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
@@ -131,7 +131,8 @@ impl Sizable for Input {
 }
 
 /// Dim the input, keep its text from being edited and take it out of the tab order, as GPUI Kit's `Input::disabled`: it
-/// writes it to the state it draws, each time it is drawn, so the input says whether the state is disabled.
+/// writes it to the state it draws, each time it is drawn, so the input says whether the state is disabled. Tab and
+/// Shift-Tab go past it, the way they came.
 impl Disableable for Input {
     fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -144,6 +145,7 @@ impl RenderOnce for Input {
         let theme = *cx.theme();
         let state = self.state;
         state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        pass_over(&focus_of(&state, cx), self.disabled, cx);
         let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {
             let read = state.read(cx);
             let presentation = read.presentation();
@@ -263,6 +265,78 @@ impl RenderOnce for Input {
                     .child(state),
             )
             .children(clear)
+    }
+}
+
+/// The inputs drawn disabled, and the watch that takes Tab and Shift-Tab past them.
+///
+/// The behaviour layer's state makes its focus a tab stop once, for good, and the order is read from the state's own
+/// handle when it is drawn, so a disabled input can't leave it. Each time Tab or Shift-Tab lands on one, the watch
+/// sends the same key on from there: through the root, so a focus trap (a dialog) keeps the focus in.
+struct Passed {
+    disabled: Vec<WeakFocusHandle>,
+    _watch: Subscription,
+}
+
+impl Global for Passed {}
+
+/// Note whether the input with `focus` is disabled, the watch started with the first input drawn.
+fn pass_over(focus: &FocusHandle, disabled: bool, cx: &mut App) {
+    if !cx.has_global::<Passed>() {
+        let watch = cx.observe_keystrokes(|event, window, cx| {
+            // The key's action, or, with nothing focused, the one the root moved the focus by itself.
+            let way = |name: &str, cx: &App| {
+                cx.build_action(name, None).ok().filter(|action| {
+                    event.action.as_ref().map_or_else(
+                        || {
+                            cx.key_bindings()
+                                .borrow()
+                                .bindings_for_action(action.as_ref())
+                                .any(|binding| {
+                                    binding.match_keystrokes(std::slice::from_ref(&event.keystroke))
+                                        == Some(false)
+                                })
+                        },
+                        |taken| taken.partial_eq(action.as_ref()),
+                    )
+                })
+            };
+            let Some(action) = way("root::Tab", cx).or_else(|| way("root::TabPrev", cx)) else {
+                return;
+            };
+            let mut met: Vec<FocusHandle> = Vec::new();
+            while let Some(focused) = window.focused(cx) {
+                if !cx
+                    .global::<Passed>()
+                    .disabled
+                    .iter()
+                    .any(|weak| *weak == focused)
+                {
+                    break;
+                }
+                // Round to one met already: there is nothing else to take the focus.
+                if met.contains(&focused) {
+                    match gpui_base::active_focus_trap(window, cx) {
+                        Some(trap) => trap.focus(window, cx),
+                        None => window.blur(cx),
+                    }
+                    break;
+                }
+                met.push(focused.clone());
+                focused.dispatch_action(action.as_ref(), window, cx);
+            }
+        });
+        cx.set_global(Passed {
+            disabled: Vec::new(),
+            _watch: watch,
+        });
+    }
+    let passed = cx.global_mut::<Passed>();
+    passed
+        .disabled
+        .retain(|weak| weak.upgrade().is_some() && *weak != *focus);
+    if disabled {
+        passed.disabled.push(focus.downgrade());
     }
 }
 
@@ -691,6 +765,44 @@ mod tests {
             Some(false)
         );
         assert_eq!(value(&mut window, &search), "keep me");
+    }
+
+    /// Tab and Shift-Tab go past a disabled input, each the way it came, and reach it again once it is enabled.
+    #[gpui::test]
+    fn tab_passes_a_disabled_input(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let focused = |window: &mut VisualTestContext| {
+            ["search", "token", "port"]
+                .into_iter()
+                .find(|id| window.update(|window, _| window.find(*id).focused()) == Some(true))
+        };
+        let press = |window: &mut VisualTestContext, keys: &str| {
+            window.simulate_keystrokes(keys);
+            window.run_until_parked();
+        };
+        press(&mut window, "tab");
+        assert_eq!(focused(&mut window), Some("search"));
+        probe.update(&mut window, |probe, cx| {
+            probe.off = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        press(&mut window, "tab");
+        assert_eq!(focused(&mut window), Some("token"));
+        press(&mut window, "tab");
+        assert_eq!(focused(&mut window), Some("port"));
+        // On from the last, round past the search to the first it can take.
+        press(&mut window, "tab");
+        assert_eq!(focused(&mut window), Some("token"));
+        press(&mut window, "shift-tab");
+        assert_eq!(focused(&mut window), Some("port"));
+        probe.update(&mut window, |probe, cx| {
+            probe.off = false;
+            cx.notify();
+        });
+        window.run_until_parked();
+        press(&mut window, "tab");
+        assert_eq!(focused(&mut window), Some("search"));
     }
 
     #[gpui::test]

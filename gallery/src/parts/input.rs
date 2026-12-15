@@ -83,7 +83,7 @@ mod tests {
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
-    use super::super::tests::open;
+    use super::super::tests::{open, reaches_nothing};
 
     #[gpui::test]
     fn tab_reaches_it_and_escape_empties_it(cx: &mut TestAppContext) {
@@ -105,12 +105,19 @@ mod tests {
         assert_eq!(text(&mut window), "");
     }
 
+    /// Tab and Shift-Tab pass a disabled input by, and what is typed then does not reach it.
     #[gpui::test]
-    fn a_disabled_input_keeps_its_text(cx: &mut TestAppContext) {
+    fn a_disabled_input_keeps_its_text_and_tab_passes_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Input, "disabled");
         let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));
         assert!(field.read_with(&window, |field, _| field.presentation().is_disabled()));
-        window.simulate_keystrokes("tab");
+        // Tab
+        assert!(reaches_nothing(&mut window));
+        window.simulate_keystrokes("shift-tab");
+        assert_eq!(
+            window.update(|window, _| window.find("kept")).focused(),
+            Some(false)
+        );
         window.simulate_input("more");
         assert_eq!(
             field.read_with(&window, |field, _| field.value().to_string()),
