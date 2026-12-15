@@ -239,7 +239,7 @@ says so here with how to move.
   `ui::Cancel` where you matched `saseon::FocusNext`, `saseon::FocusPrevious`, `saseon::Confirm` and `saseon::Cancel`.
 - **Breaking for an app's scene tests: `test::SceneTest::new` starts saseon with `init`**, as an app does before it
   opens a window (#60). A test that set what `init` sets keeps its values only when it sets them after `new`.
-- **Breaking for every app: the GPUI patch moves to `48957cee` (XIYO/gpui#4), so an app copies the new
+- **Breaking for every app: the GPUI patch moves to `11050f9d` (XIYO/gpui#4), so an app copies the new
   `[patch.crates-io]` table (#50).** It is v0.3.0 with the two fixes it had and a third: on Windows a window opened
   hidden with `focus: false` is shown without being activated. To move, copy the table from saseon's `Cargo.toml` into
   the app's workspace root, with every crate at the new `rev`, and in the app's `Cargo.lock` put the new commit in place
