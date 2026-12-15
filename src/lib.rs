@@ -60,6 +60,7 @@ pub mod space;
 pub mod styled;
 pub mod surface;
 pub mod switch;
+pub mod tab;
 pub mod tag;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test;
