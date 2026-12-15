@@ -2,8 +2,6 @@
 source: gallery/src/gallery.rs
 expression: "format!(\"{}\\n{}\", test::marks(),\ntest::boxes(window, &[\"dialog\", \"dialog-close\", \"dialog-save\"]))"
 ---
-Dimmed         disabled
-Dimmed and on  disabled
 chip-off       disabled
 danger-locked  disabled
 dark-play      disabled

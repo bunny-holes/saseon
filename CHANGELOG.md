@@ -434,6 +434,9 @@ says so here with how to move.
   now) and the behaviour layer's (`ring`, the accent until now), and so is the web's `:focus-visible` (`--ring`, and
   Tailwind's `ring` colour), which was the accent. Build a `Theme` with `Theme::new`, end a pattern that takes one apart
   with `..`, and draw an app's own focus ring with `focus_ring(cut, theme.ring)`.
+- `switch::Switch` is the behaviour layer's `Switch` drawn in saseon's look (#59): the focus, the Tab order, Space and
+  Enter, the pointer and what assistive technology reads of it (its role, name, state and disabled) come from
+  `gpui-base`. What it draws, its builders and its callback are as they were.
 - An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
   hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.
