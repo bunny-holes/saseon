@@ -1327,6 +1327,9 @@ mod tests {
         let (width, height) = WINDOW;
         for (look, name) in LOOKS {
             let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
             scene.app().update(|cx| {
                 saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));
@@ -1355,6 +1358,7 @@ mod tests {
     #[gpui::test]
     fn the_gallery_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_gallery, window) = cx.add_window_view(|_, _| library());
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
@@ -1364,6 +1368,7 @@ mod tests {
     #[gpui::test]
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (gallery, window) = cx.add_window_view(|_, _| library());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
@@ -1415,6 +1420,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, mut window) = test::open(cx, |_, _| library());
         let window = &mut window;
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
@@ -1474,6 +1480,7 @@ mod tests {
         use std::fmt::Write as _;
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| Gallery {
             platform: "MACOS",
             ..Gallery::new()

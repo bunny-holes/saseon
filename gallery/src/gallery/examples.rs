@@ -419,6 +419,7 @@ mod tests {
     #[gpui::test]
     fn examples_respond_and_can_be_undone(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (view, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -484,6 +485,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (view, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -508,6 +510,7 @@ mod tests {
     #[gpui::test]
     fn tips_follow_pointer_and_keyboard_not_click_focus(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -533,6 +536,9 @@ mod tests {
     fn examples_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
             scene.app().update(|cx| {
                 saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));

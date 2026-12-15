@@ -11,9 +11,9 @@
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
-    Styled as _, Window, div, px, svg,
+    AnyElement, App, ClickEvent, Div, ElementId, Global, InteractiveElement as _, IntoElement,
+    OperatingSystem, ParentElement, RenderOnce, Role, SharedString, Stateful,
+    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
 
 use crate::callback::Callback;
@@ -61,11 +61,35 @@ enum Side {
 }
 
 impl Side {
-    const OF_THIS_SYSTEM: Self = if cfg!(target_os = "macos") {
-        Self::Start
+    /// Where `os` puts a window's controls.
+    fn of(os: OperatingSystem) -> Self {
+        if matches!(os, OperatingSystem::Mac) {
+            Self::Start
+        } else {
+            Self::End
+        }
+    }
+}
+
+/// The system a window's controls are laid out for, when a test names one ([`crate::test::system`]); otherwise they
+/// follow the system GPUI says the app runs on.
+pub(crate) struct LaidOutFor(pub(crate) OperatingSystem);
+
+impl Global for LaidOutFor {}
+
+/// The system the controls are laid out for.
+fn system(cx: &App) -> OperatingSystem {
+    cx.try_global::<LaidOutFor>()
+        .map_or_else(|| cx.platform_info().os, |named| named.0)
+}
+
+/// The names of the third key on `os`, while the window does not fill the screen and while it does: the system's.
+fn zoom_names(os: OperatingSystem) -> (&'static str, &'static str) {
+    if matches!(os, OperatingSystem::Mac) {
+        ("Full Screen", "Exit Full Screen")
     } else {
-        Self::End
-    };
+        ("Maximize", "Restore")
+    }
 }
 
 /// A key of the strip's bank.
@@ -83,34 +107,23 @@ pub enum WindowKey {
 #[derive(IntoElement)]
 pub struct TitleBar {
     on_close: Option<Callback<ClickEvent>>,
-    labels: [SharedString; 4],
+    /// The names [`Self::labels`] gave; until then, the system's.
+    labels: Option<[SharedString; 4]>,
     keys: [bool; 3],
     maximized: bool,
     preview: Option<Preview>,
-    side: Side,
     title: Vec<AnyElement>,
 }
 
 impl TitleBar {
     /// A strip whose Close control closes the window, unless [`Self::on_close_window`] says what it does.
     pub fn new() -> Self {
-        let (zoom, restore) = if cfg!(target_os = "macos") {
-            ("Full Screen", "Exit Full Screen")
-        } else {
-            ("Maximize", "Restore")
-        };
         Self {
             on_close: None,
-            labels: [
-                "Close".into(),
-                "Minimize".into(),
-                zoom.into(),
-                restore.into(),
-            ],
+            labels: None,
             keys: [true; 3],
             maximized: false,
             preview: None,
-            side: Side::OF_THIS_SYSTEM,
             title: Vec::new(),
         }
     }
@@ -139,7 +152,7 @@ impl TitleBar {
         zoom: impl Into<SharedString>,
         restore: impl Into<SharedString>,
     ) -> Self {
-        self.labels = [close.into(), minimize.into(), zoom.into(), restore.into()];
+        self.labels = Some([close.into(), minimize.into(), zoom.into(), restore.into()]);
         self
     }
 
@@ -189,12 +202,6 @@ impl TitleBar {
         });
         self
     }
-
-    #[cfg(test)]
-    fn side(mut self, side: Side) -> Self {
-        self.side = side;
-        self
-    }
 }
 
 impl Default for TitleBar {
@@ -212,7 +219,19 @@ impl ParentElement for TitleBar {
 impl RenderOnce for TitleBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let [close_label, minimize_label, zoom_label, restore_label] = self.labels;
+        // Where the controls stand and what the third is called are the system's: the one the app runs on.
+        let os = system(cx);
+        let side = Side::of(os);
+        let [close_label, minimize_label, zoom_label, restore_label] =
+            self.labels.unwrap_or_else(|| {
+                let (zoom, restore) = zoom_names(os);
+                [
+                    "Close".into(),
+                    "Minimize".into(),
+                    zoom.into(),
+                    restore.into(),
+                ]
+            });
         let on_close = self.on_close;
         let previewing = self.preview.is_some();
         // On macOS the third key does what the system's green button does: the window fills a space of its own, full
@@ -246,7 +265,7 @@ impl RenderOnce for TitleBar {
         };
         // The keys stand in the order of the system's own buttons, and those shown take the bank's corners: the first
         // the bottom left, the last the top right.
-        let order = match self.side {
+        let order = match side {
             Side::Start => [WindowKey::Close, WindowKey::Minimize, WindowKey::Zoom],
             Side::End => [WindowKey::Minimize, WindowKey::Zoom, WindowKey::Close],
         };
@@ -382,7 +401,7 @@ impl RenderOnce for TitleBar {
             .pr(px(END))
             .gap(px(16.))
             .text_color(theme.ink);
-        let strip = match self.side {
+        let strip = match side {
             Side::Start => strip.children(controls).child(handle),
             Side::End => strip.child(handle).children(controls),
         };
@@ -627,8 +646,8 @@ mod tests {
 
     #[derive(Clone, Copy)]
     enum State {
-        Start,
-        End,
+        /// The controls as the system puts them.
+        Plain,
         Named,
         /// Close alone, as a picture in picture has it.
         CloseOnly,
@@ -648,16 +667,10 @@ mod tests {
                 .on_close_window(move |_, _, _| closed.set(closed.get() + 1))
                 .child(static_text("title", "Title", div().child("Title")));
             let bar = match self.state {
-                State::Start => bar.side(Side::Start),
-                State::End => bar.side(Side::End),
-                State::Named => {
-                    bar.side(Side::Start)
-                        .labels("Fermer", "Réduire", "Agrandir", "Restaurer")
-                }
-                State::CloseOnly => bar.side(Side::Start).keys([WindowKey::Close]),
-                State::NoZoom => bar
-                    .side(Side::End)
-                    .keys([WindowKey::Close, WindowKey::Minimize]),
+                State::Plain => bar,
+                State::Named => bar.labels("Fermer", "Réduire", "Agrandir", "Restaurer"),
+                State::CloseOnly => bar.keys([WindowKey::Close]),
+                State::NoZoom => bar.keys([WindowKey::Close, WindowKey::Minimize]),
             };
             WindowBorder::new()
                 .child(bar)
@@ -665,12 +678,14 @@ mod tests {
         }
     }
 
-    const STATES: [(State, &str); 5] = [
-        (State::Start, "start"),
-        (State::End, "end"),
-        (State::Named, "named"),
-        (State::CloseOnly, "close_only"),
-        (State::NoZoom, "no_zoom"),
+    /// Each state on a system: the controls of all three systems are kept, whatever system the test runs on.
+    const STATES: [(State, OperatingSystem, &str); 6] = [
+        (State::Plain, OperatingSystem::Mac, "start"),
+        (State::Plain, OperatingSystem::Windows, "end"),
+        (State::Plain, OperatingSystem::Linux, "end_linux"),
+        (State::Named, OperatingSystem::Mac, "named"),
+        (State::CloseOnly, OperatingSystem::Mac, "close_only"),
+        (State::NoZoom, OperatingSystem::Windows, "no_zoom"),
     ];
 
     const BOXES: [&str; 9] = [
@@ -690,7 +705,8 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        for (state, name) in STATES {
+        for (state, os, name) in STATES {
+            cx.update(|cx| test::system(cx, os));
             let closed = Rc::new(Cell::new(0));
             let probe_closed = closed.clone();
             let (_, window) = cx.add_window_view(move |_, _| Probe {
@@ -731,8 +747,9 @@ mod tests {
     #[cfg(not(windows))]
     fn press_past_the_title(cx: &mut TestAppContext, click_count: usize) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| test::system(cx, OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| Probe {
-            state: State::Start,
+            state: State::Plain,
             closed: Rc::default(),
         });
         let mut window: VisualTestContext = window.clone();
@@ -769,8 +786,9 @@ mod tests {
     #[gpui::test]
     fn the_third_key_makes_the_window_full_screen_and_back(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| test::system(cx, OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| Probe {
-            state: State::Start,
+            state: State::Plain,
             closed: Rc::default(),
         });
         let mut window: VisualTestContext = window.clone();
@@ -894,7 +912,6 @@ mod tests {
                     .child(
                         TitleBar::new()
                             .on_close_window(|_, _, _| {})
-                            .side(Side::Start)
                             .preview(
                                 move |_, _, _| minimised.set(minimised.get() + 1),
                                 |_, _, _| {},
@@ -913,6 +930,7 @@ mod tests {
         ];
 
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| test::system(cx, OperatingSystem::Mac));
         let minimised = Rc::new(Cell::new(0));
         let picture_minimised = minimised.clone();
         let (_, window) = cx.add_window_view(move |_, _| Picture {
@@ -960,7 +978,10 @@ mod tests {
         for (look, look_name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let theme = Theme::new(&Scheme::SASEON, look);
             let mut scene = SceneTest::new(Assets);
-            scene.app().update(|cx| cx.set_global(theme));
+            scene.app().update(|cx| {
+                cx.set_global(theme);
+                test::system(cx, OperatingSystem::Mac);
+            });
             let mut frames = String::new();
             // The close key's centre is 1px of line, 20px, 1px of the bank's line and 15px from the window's left, and
             // 1px of line, 8px, 1px and 11px down.
@@ -976,7 +997,7 @@ mod tests {
                     size(px(480.), px(200.)),
                     |_, cx| {
                         cx.new(|_| Probe {
-                            state: State::Start,
+                            state: State::Plain,
                             closed: Rc::default(),
                         })
                     },
@@ -1078,7 +1099,6 @@ mod tests {
                             .on_close_window(|_, _, _| {})
                             .preview(|_, _, _| {}, |_, _, _| {})
                             .maximized(true)
-                            .side(Side::End)
                             .child(static_text("title", "Title", div().child("Title"))),
                     )
                     .child(div().flex_1())
@@ -1087,7 +1107,10 @@ mod tests {
 
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         let mut scene = SceneTest::new(Assets);
-        scene.app().update(|cx| cx.set_global(theme));
+        scene.app().update(|cx| {
+            cx.set_global(theme);
+            test::system(cx, OperatingSystem::Windows);
+        });
         let frame = scene.draw_after(
             size(px(480.), px(200.)),
             |_, cx| cx.new(|_| Picture),
