@@ -381,9 +381,7 @@ mod tests {
             target: PlatformTarget::Native,
         });
         cx.update(ready);
-        let (probe, window) = cx.add_window_view(Probe::new);
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
+        let (probe, window) = test::open(cx, Probe::new);
         window.run_until_parked();
         (probe, window)
     }

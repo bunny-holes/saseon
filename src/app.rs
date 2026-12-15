@@ -339,7 +339,7 @@ impl Commands {
 /// Sets up the keys and menus of every app built on saseon, as [`Commands`] says. An app calls it once, at start,
 /// before it opens a window.
 ///
-/// Every system gets the keys of [`crate::keys`], and Tab and Shift-Tab move the focus in the window the keys went to.
+/// Every system gets the keys of [`crate::keys`]; Tab and Shift-Tab are the behaviour layer's, at the root of each window.
 /// A desktop gets the window commands and their keys, and macOS the menu bar, which this sets: a later
 /// `App::set_menus` replaces it.
 pub fn install(cx: &mut App, commands: Commands) {
@@ -386,12 +386,6 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
         help,
     };
 
-    cx.on_action(|_: &keys::FocusNext, cx| {
-        later_in_active_window(cx, Window::focus_next);
-    });
-    cx.on_action(|_: &keys::FocusPrevious, cx| {
-        later_in_active_window(cx, Window::focus_prev);
-    });
     cx.bind_keys(keys::bindings(os));
 
     let desktop = info.target == PlatformTarget::Native

@@ -167,10 +167,7 @@ impl RenderOnce for Surface {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{
-        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, point, px,
-        size,
-    };
+    use gpui::{AppContext as _, Context, Modifiers, Render, TestAppContext, point, px, size};
 
     use super::*;
     use crate::Sizable as _;
@@ -235,9 +232,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Probe::default());
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
+        let (probe, mut window) = test::open(cx, |_, _| Probe::default());
         window.run_until_parked();
         insta::assert_snapshot!(
             "structure",

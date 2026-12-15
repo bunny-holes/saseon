@@ -20,12 +20,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use gpui::{
-    App, AssetSource, AtlasKey, AtlasTextureId, AtlasTile, Background, Bounds, Corners,
-    DevicePixels, Edges, Entity, Font, FontId, FontMetrics, FontRun, GlyphId, HeadlessAppContext,
-    HeadlessAtlas, Hsla, LineLayout, NoopTextSystem, Pixels, PlatformAtlas,
+    App, AppContext as _, AssetSource, AtlasKey, AtlasTextureId, AtlasTile, Background, Bounds,
+    Context, Corners, DevicePixels, Edges, Entity, Font, FontId, FontMetrics, FontRun, GlyphId,
+    HeadlessAppContext, HeadlessAtlas, Hsla, LineLayout, NoopTextSystem, Pixels, PlatformAtlas,
     PlatformHeadlessRenderer, PlatformTextSystem, Point, Render, RenderGlyphParams, Result, Rgba,
-    ScaledPixels, Scene, Size, TextRenderingMode, TransformationMatrix, VisualTestContext, Window,
-    point, size,
+    ScaledPixels, Scene, Size, TestAppContext, TextRenderingMode, TransformationMatrix,
+    VisualTestContext, Window, point, size,
 };
 use image::RgbaImage;
 use serde_json::Value;
@@ -36,6 +36,32 @@ pub use saseon_kit::test::{
     ClickOptions, ElementSnapshot, ScopedWindow, TestAppContextExt, TestEventExt, TestInput,
     TestQueryExt, TestSupportExt, TestWindowExt,
 };
+
+/// Opens a window with the view `build` makes, under the behaviour layer's root as [`open_window`](crate::open_window)
+/// puts it and with saseon started by [`init`](crate::init), and makes it the active window, the one the keys go to
+/// (the test platform opens a window inactive). Tab and Shift-Tab move the focus only under that root, and a
+/// dialog's Enter and Escape are the layer's keys, so a test that presses them opens its window here.
+///
+/// # Panics
+///
+/// When the test platform cannot open the window, which it always can.
+pub fn open<V: Render + 'static>(
+    cx: &mut TestAppContext,
+    build: impl FnOnce(&mut Window, &mut Context<V>) -> V,
+) -> (Entity<V>, VisualTestContext) {
+    cx.update(crate::init);
+    let mut made = None;
+    let root = cx.add_window(|window, cx| {
+        let view = cx.new(|cx| build(window, cx));
+        made = Some(view.clone());
+        gpui_base::Root::new(view, window, cx)
+    });
+    let view = made.expect("the window builds its view");
+    let mut window = VisualTestContext::from_window(root.into(), cx);
+    window.update(|window, _| window.activate_window());
+    window.run_until_parked();
+    (view, window)
+}
 
 /// Skeleton's roles in its order, with the names its stylesheets give them.
 pub(crate) const ROLES: [(Role, &str); 7] = [
@@ -667,7 +693,11 @@ impl SceneTest {
                 Ok(Some(recorder))
             },
         );
-        Self { cx, frame }
+        let mut test = Self { cx, frame };
+        // As an app starts saseon before it opens a window: the behaviour layer's root and what draws under it (a
+        // dialog's focus trap) read what that sets.
+        test.cx.update(crate::init);
+        test
     }
 
     /// The app, to set what the views read before they draw: a theme, the fonts, reduced motion.
@@ -1521,8 +1551,8 @@ impl ControlTrace {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _,
-        Styled as _, TestAppContext, div, hsla, px,
+        Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
+        TestAppContext, div, hsla, px,
     };
 
     use super::*;

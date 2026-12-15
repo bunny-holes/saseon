@@ -280,21 +280,17 @@ mod tests {
     }
 
     fn host(cx: &mut TestAppContext, disabled: bool) -> (gpui::Entity<Host>, VisualTestContext) {
-        // saseon readied as an app readies it, with its keys, the window active as the one the keys go to.
+        // saseon readied as an app readies it, with its keys, under the root, the window active as the one the keys go to.
         cx.update(|cx| {
             crate::init(cx);
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (host, window) = cx.add_window_view(|_, _| Host {
+        test::open(cx, |_, _| Host {
             checked: false,
             disabled,
             changes: 0,
-        });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
-        window.run_until_parked();
-        (host, window)
+        })
     }
 
     fn found(window: &mut VisualTestContext) -> test::ElementSnapshot {

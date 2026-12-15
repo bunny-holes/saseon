@@ -69,7 +69,7 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 [examples.rs](gallery/src/gallery/examples.rs).
 
 - `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tooltip. Use `.tooltip(text)` to
-  change the hint. Tab to a control or hover to read it. `app::install` binds Tab and Shift-Tab to the focus.
+  change the hint. Tab to a control or hover to read it. The root of each window `open_window` opens moves the focus on Tab and Shift-Tab.
 - `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
   Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns the group: it sets
   `key_context(keys::CHOICES)` and takes `keys::SelectNext` and `SelectPrevious`, which the arrows are there.
@@ -202,7 +202,7 @@ starts on each platform, and what each needs, is on the homepage.
 | --- | --- |
 | macOS menu bar | *name*: About, Settings… ⌘, \*, Services, Hide ⌘H, Hide Others ⌥⌘H, Show All, Quit ⌘Q. File: New Window ⌘N \*, Close ⌘W. Edit: Undo ⌘Z, Redo ⇧⌘Z, Cut ⌘X, Copy ⌘C, Paste ⌘V, Select All ⌘A, Find… ⌘F \*, and the system's Emoji & Symbols ⌃⌘Space. View: Enter Full Screen ⌃⌘F. The app's menus. Window: Minimize ⌘M, Zoom, Cycle Through Windows ⌘\` (⇧⌘\` back), Bring All to Front, the windows. Help: *name* Help ⌘? \* |
 | Windows, Linux | No menu bar. Alt-F4 closes the window, F11 fills the screen, F1 is Help \*, Control-N and Control-F are New Window and Find \*. Linux adds Control-W (close) and Control-Q (quit) |
-| Every system | Tab and Shift-Tab move the focus. Escape is `keys::Cancel`; in a dialog Return is `keys::Confirm`, and Space and Return press the focused button elsewhere. The arrows move in a choice group or list. Undo, Redo, Cut, Copy, Paste and Select All with Command on macOS and iOS, Control elsewhere. An input's keys, the behaviour layer's, for the system saseon was built for: on a Mac ⌥ word, ⌘ line, ⌘↑↓, ⌃A ⌃E ⌃K ⌃H, Home and End |
+| Every system | Tab and Shift-Tab move the focus, inside a dialog round its own controls. Escape is `keys::Cancel`; in a dialog Return is `keys::Confirm`, and Space and Return press the focused button elsewhere. The arrows move in a choice group or list. Undo, Redo, Cut, Copy, Paste and Select All with Command on macOS and iOS, Control elsewhere. An input's keys, the behaviour layer's, for the system saseon was built for: on a Mac ⌥ word, ⌘ line, ⌘↑↓, ⌃A ⌃E ⌃K ⌃H, Home and End |
 
 \* Only when the app gives an action for it. An app adds what is its own:
 
