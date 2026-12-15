@@ -1,0 +1,235 @@
+// Reads a part's page out of the Rust when the site is built: its examples and the keys its tests press from the
+// gallery, its builders, defaults and traits and the tokens it draws with from saseon, and the contrast of those tokens
+// from the theme's snapshots. A name it looks for and does not find stops the build.
+
+import { rustItem } from "./source.ts";
+
+/** The items of `const NAME: [...] = [ ... ];` in `source`, as written between its brackets. */
+function constant(source: string, name: string, path: string): string {
+  const found = new RegExp(`const ${name}: [^=]+=\\s*\\[([^]*?)\\];`).exec(source);
+  if (!found) throw new Error(`${path}: no const ${name}`);
+  return found[1];
+}
+
+/** One example of a part: its name and the function of the gallery that draws it, as it is written. */
+export interface Example {
+  name: string;
+  code: string;
+}
+
+/**
+ * A part's examples in the order of `EXAMPLES` in `gallery/src/parts/<part>.rs`, each with the function its `draw`
+ * calls for it (the arm `"checked" => checked(…)`, or the last arm `_ => checkbox(…)` for the first example).
+ */
+export function examples(partRs: string, path: string): Example[] {
+  const names = [...constant(partRs, "EXAMPLES", path).matchAll(/"([\w-]+)"/g)].map(
+    ([, name]) => name,
+  );
+  if (!names.length) throw new Error(`${path}: EXAMPLES has no examples`);
+  const draw = rustItem(partRs, "fn draw(", path);
+  return names.map((name, index) => {
+    const arm =
+      new RegExp(`"${name}" => (\\w+)\\(`).exec(draw) ??
+      (index === 0 ? /_ => (\w+)\(/.exec(draw) : null);
+    if (!arm) throw new Error(`${path}: draw has no arm for ${name}`);
+    return { name, code: rustItem(partRs, `fn ${arm[1]}(`, path) };
+  });
+}
+
+/** A key a part's tests press, and what it does by the name of its words (`key_toggle`). */
+export interface Key {
+  keys: string;
+  does: string;
+}
+
+/** The keys of `KEYS` in `gallery/src/parts/<part>.rs`. */
+export function keys(partRs: string, path: string): Key[] {
+  const found = [...constant(partRs, "KEYS", path).matchAll(/\("([^"]+)", "(\w+)"\)/g)];
+  if (!found.length) throw new Error(`${path}: KEYS has no keys`);
+  return found.map(([, keys, does]) => ({
+    keys,
+    does,
+  }));
+}
+
+/** A builder of a type, or a method a trait gives it. */
+export interface Builder {
+  name: string;
+  /** Its arguments, as written: `checked: bool`. */
+  takes: string;
+  /** The first sentence of its doc comment. */
+  doc: string;
+  /** What `new` sets the field it writes to, as written; none when it writes no field `new` sets. */
+  default?: string;
+  /** The trait it comes with, if it is a trait's. */
+  trait?: string;
+}
+
+/** A type of a part: how it is made, its builders and the traits it has. */
+export interface Api {
+  type: string;
+  path: string;
+  /** `new`'s arguments, as written. */
+  made: string;
+  builders: Builder[];
+  traits: string[];
+}
+
+/** The lines of each block of `source` that opens with a line matching `head` at the first column, to its `}`. */
+function blocks(source: string, head: RegExp): { head: string; lines: string[] }[] {
+  const lines = source.split("\n");
+  const found = [];
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!head.test(lines[start])) continue;
+    const end = lines.findIndex((line, index) => index > start && line === "}");
+    found.push({ head: lines[start], lines: lines.slice(start + 1, end) });
+  }
+  return found;
+}
+
+/** The functions of a block: name, arguments, doc, body; `pub` ones only in an inherent impl. */
+function functions(lines: string[], publicOnly: boolean) {
+  const found = [];
+  for (let at = 0; at < lines.length; at += 1) {
+    const match = /^ {4}(pub )?fn (\w+)(<[^(]*>)?\(/.exec(lines[at]);
+    if (!match || (publicOnly && !match[1])) continue;
+    let signature = lines[at];
+    let end = at;
+    while (!/[{;]\s*$/.test(lines[end])) signature += " " + lines[++end].trim();
+    const body = [];
+    if (signature.trimEnd().endsWith("{")) {
+      for (let line = end + 1; line < lines.length && lines[line] !== "    }"; line += 1)
+        body.push(lines[line]);
+    }
+    const doc = [];
+    for (let line = at - 1; line >= 0 && /^ {4}(\/\/\/|#\[)/.test(lines[line]); line -= 1) {
+      if (lines[line].trimStart().startsWith("///"))
+        doc.unshift(lines[line].trim().replace(/^\/\/\/ ?/, ""));
+    }
+    const takes = signature
+      .slice(signature.indexOf("(") + 1, signature.lastIndexOf(")"))
+      .replace(/(mut )?self,?\s*/, "")
+      .replace(/,\s*$/, "")
+      .trim();
+    found.push({ name: match[2], takes, doc: firstSentence(doc), body: body.join("\n") });
+  }
+  return found;
+}
+
+/** The first sentence of a doc comment, its links read as their words. */
+function firstSentence(doc: string[]): string {
+  const text = doc
+    .join(" ")
+    .split(/ {2}|\n\n/)[0]
+    .replace(/\[`?([^\]`]+)`?\]\([^)]*\)/g, "$1")
+    .replace(/\[`([^`]+)`\]/g, "$1");
+  const end = /\.(\s|$)/.exec(text);
+  return end ? text.slice(0, end.index + 1) : text;
+}
+
+/** What `new` sets `field` to, as written, or whether it is the argument of `new`. */
+function initial(made: string, field: string): string | undefined {
+  const set = new RegExp(`^\\s*${field}(: (.+?))?,\\s*$`, "m").exec(made);
+  if (!set) return undefined;
+  return set[2] ?? field;
+}
+
+/** The type `type` of `source` (saseon's `src/<module>.rs`), read as the page's API table shows it. */
+export function api(source: string, type: string, path: string): Api {
+  const inherent = blocks(source, new RegExp(`^impl ${type} \\{`));
+  if (inherent.length === 0) throw new Error(`${path}: no impl ${type}`);
+  const own = inherent.flatMap((block) => functions(block.lines, true));
+  const made = own.find((fn) => fn.name === "new");
+  if (!made) throw new Error(`${path}: ${type} has no new`);
+  const defaultOf = (body: string) => {
+    const written = /self\.(\w+) = /.exec(body);
+    return written ? initial(made.body, written[1]) : undefined;
+  };
+  const builders: Builder[] = own
+    .filter((fn) => fn.name !== "new")
+    .map((fn) => ({ name: fn.name, takes: fn.takes, doc: fn.doc, default: defaultOf(fn.body) }));
+  const traits: string[] = [];
+  for (const block of blocks(
+    source,
+    new RegExp(`^impl(<[^>]*>)? ([\\w:]+(<[^>]*>)?) for ${type} \\{`),
+  )) {
+    const name = /impl(?:<[^>]*>)? (?:[\w]+::)*(\w+(?:<[^>]*>)?) for/.exec(block.head)![1];
+    if (name === "RenderOnce") continue;
+    traits.push(name);
+    const declared = blocks(source, new RegExp(`^pub trait ${name.replace(/<.*/, "")}\\b`))[0];
+    for (const fn of functions(block.lines, false)) {
+      if (fn.name.startsWith("is_") || fn.name === "from") continue;
+      const doc = declared
+        ? functions(declared.lines, false).find((own) => own.name === fn.name)?.doc
+        : undefined;
+      builders.push({
+        name: fn.name,
+        takes: fn.takes,
+        doc: doc ?? "",
+        default: defaultOf(fn.body),
+        trait: name,
+      });
+    }
+    // What the trait gives besides: its provided methods, declared in the same file (`ButtonVariants::primary`).
+    if (declared) {
+      for (const fn of functions(declared.lines, false)) {
+        if (builders.some((builder) => builder.name === fn.name)) continue;
+        builders.push({ name: fn.name, takes: fn.takes, doc: fn.doc, trait: name });
+      }
+    }
+  }
+  return { type, path, made: made.takes, builders, traits };
+}
+
+/** The tokens `sources` draw with: `theme.<token>` and `cx.theme().<token>`, in the order first written. */
+export function tokens(sources: string[]): string[] {
+  const found = new Set<string>();
+  for (const source of sources) {
+    for (const [, token] of source.matchAll(/theme(?:\(\))?\.(\w+)\b(?!\()/g)) found.add(token);
+    // A colour the theme works out, by the name its contrast snapshots give it.
+    for (const [, step] of source.matchAll(/theme\.danger\(Danger::(\w+)\)/g)) {
+      found.add(
+        step === "Tone"
+          ? "danger tone"
+          : step === "Fill"
+            ? "danger fill"
+            : `danger fill ${step.toLowerCase()}`,
+      );
+    }
+    for (const [, token] of source.matchAll(/theme\.hover\(theme\.(\w+)\)/g))
+      found.add(`${token} lightened`);
+  }
+  return [...found];
+}
+
+/** A pair of tokens a part draws, and its contrast in each scheme and look, from the theme's snapshots. */
+export interface Contrast {
+  pair: string;
+  need: string;
+  /** By `scheme look` (`saseon light`): the ratio, and whether it meets what it needs. */
+  ratios: Record<string, { ratio: string; ok: boolean }>;
+}
+
+/**
+ * The rows of the theme's contrast snapshots (`src/snapshots/saseon__theme__tests__contrast_<scheme>_<look>.snap`, by
+ * `scheme look`) whose text and ground are both among `tokens`.
+ */
+export function contrast(tables: Record<string, string>, tokens: string[]): Contrast[] {
+  const rows = new Map<string, Contrast>();
+  for (const [look, table] of Object.entries(tables)) {
+    for (const line of table.split("\n")) {
+      const row =
+        /^(?:the )?([\w ]+?)(?: at \d+%)? on (?:the )?([\w ]+?): .*?#\w+\s+on #\w+\s+([\d.]+)\s+(\w+ >= [\d.]+)\s+(ok|UNDER)/.exec(
+          line,
+        );
+      if (!row) continue;
+      const [, fore, back, ratio, need, verdict] = row;
+      if (!tokens.includes(fore) || !tokens.includes(back)) continue;
+      const pair = line.slice(0, line.indexOf(":"));
+      const entry = rows.get(pair) ?? { pair, need, ratios: {} };
+      entry.ratios[look] = { ratio, ok: verdict === "ok" };
+      rows.set(pair, entry);
+    }
+  }
+  return [...rows.values()];
+}

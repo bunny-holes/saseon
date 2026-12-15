@@ -29,6 +29,7 @@
     </p>
     <nav class="mt-6 flex flex-wrap gap-2.5" aria-label={m.shortcuts()}>
       <a class="cmd cmd-primary" href="https://github.com/bunny-holes/saseon">{m.github()}</a>
+      <a class="cmd cmd-line" href={localizeHref("/parts/")}>{m.parts_link()} <span aria-hidden="true">→</span></a>
       <a class="cmd cmd-line" href="/gallery/">{m.run_web()} <span aria-hidden="true">→</span></a>
       <a class="cmd cmd-line" href="/draft/">{m.see_draft()} <span aria-hidden="true">→</span></a>
     </nav>

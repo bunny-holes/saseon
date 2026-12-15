@@ -9,20 +9,22 @@
 #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
 mod frame;
 mod gallery;
+mod parts;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
 #[cfg(any(test, feature = "trace"))]
 mod trace;
 
 use gpui::{
-    App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions,
-    px, size,
+    AnyView, App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds,
+    WindowOptions, px, size,
 };
 use saseon::app::Commands;
 use saseon::assets::Assets;
 use saseon::theme::{Scheme, Theme, ThemeMode};
 
 use crate::gallery::Gallery;
+use crate::parts::{Demo, Part};
 
 /// The window on a desktop: two columns of cards.
 const WINDOW: (f32, f32) = (960., 870.);
@@ -37,9 +39,55 @@ gpui::actions!(
     ]
 );
 
-/// Opens the gallery's window in `app` and runs it; closing the window quits, and so does Quit.
+/// Opens the gallery's window in `app` and runs it, as `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and
+/// `SASEON_SCHEME` ask ([`Launch`]); closing the window quits, and so does Quit.
 pub fn run(app: Application) {
-    app.with_assets(Assets).run(|cx| {
+    launch(app, Launch::from_env());
+}
+
+/// What the gallery draws, and in which look and scheme.
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct Launch {
+    /// One example of one part alone, or the whole gallery.
+    part: Option<(Part, &'static str)>,
+    /// The look held, or none to follow the system's.
+    mode: Option<ThemeMode>,
+    scheme: &'static Scheme,
+}
+
+impl Launch {
+    /// What the names ask: a part's name (`checkbox`) and one of its examples (`disabled`), a look (`light`, `dark`)
+    /// and a scheme's name (`silseon`). A name that names nothing asks for what is drawn without it: the whole gallery,
+    /// the part's first example, the system's look, saseon's scheme.
+    fn named(
+        part: Option<&str>,
+        example: Option<&str>,
+        look: Option<&str>,
+        scheme: Option<&str>,
+    ) -> Self {
+        Self {
+            part: part
+                .and_then(Part::named)
+                .map(|part| (part, part.example(example))),
+            mode: mode_named(look),
+            scheme: scheme_named(scheme),
+        }
+    }
+
+    /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and `SASEON_SCHEME`.
+    fn from_env() -> Self {
+        let var = |name| std::env::var(name).ok();
+        Self::named(
+            var("SASEON_PART").as_deref(),
+            var("SASEON_EXAMPLE").as_deref(),
+            var("SASEON_APPEARANCE").as_deref(),
+            var("SASEON_SCHEME").as_deref(),
+        )
+    }
+}
+
+fn launch(app: Application, launch: Launch) {
+    app.with_assets(Assets).run(move |cx| {
         saseon::init(cx);
         // The keys and menus of the system it runs on. Quit quits at once, Event trace included, and Close closes the
         // window the keys went to; the main window's closing quits, below. Help opens the homepage.
@@ -48,7 +96,7 @@ pub fn run(app: Application) {
         // The new ring and the tips stand still when the system asks for less motion, and follow it as it changes.
         saseon::motion::follow_system_reduce_motion(cx);
 
-        let build = |window: &mut gpui::Window, cx: &mut App| {
+        let build = move |window: &mut gpui::Window, cx: &mut App| {
             let main = window.window_handle().window_id();
             cx.on_window_closed(move |cx, id| {
                 if id == main {
@@ -56,12 +104,15 @@ pub fn run(app: Application) {
                 }
             })
             .detach();
-            Theme::sync_system_appearance(scheme(), held_mode(), window, cx);
+            Theme::sync_system_appearance(launch.scheme, launch.mode, window, cx);
             #[cfg(any(test, feature = "trace"))]
             trace::install(window, cx);
             #[cfg(target_os = "ios")]
             follow_status_bar(cx);
-            cx.new(|_| Gallery::new())
+            match launch.part {
+                Some((part, example)) => AnyView::from(cx.new(|_| Demo::new(part, example))),
+                None => AnyView::from(cx.new(|_| Gallery::new())),
+            }
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
         #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
@@ -71,17 +122,54 @@ pub fn run(app: Application) {
         })
         .detach_and_log_err(cx);
         #[cfg(any(target_os = "ios", target_family = "wasm"))]
-        saseon::open_window(window_options(cx), cx, build).detach_and_log_err(cx);
+        saseon::open_window(window_options(cx), cx, move |window, cx| {
+            let shown = build(window, cx);
+            cx.new(|_| Unframed(shown))
+        })
+        .detach_and_log_err(cx);
         cx.activate(true);
     });
 }
 
-/// The web build's entry: the browser calls it when the module has loaded.
+/// The web build's entry: the page calls it once the module has loaded, with what its address asks (`?part=checkbox`,
+/// `example=disabled`, `look=dark`, `scheme=silseon`; see [`Launch::named`]).
 #[cfg(target_family = "wasm")]
-#[wasm_bindgen::prelude::wasm_bindgen(start)]
-pub fn start() {
+#[wasm_bindgen::prelude::wasm_bindgen]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "wasm-bindgen hands a function the page's strings owned"
+)]
+pub fn start(
+    part: Option<String>,
+    example: Option<String>,
+    look: Option<String>,
+    scheme: Option<String>,
+) {
     saseon::platform::web_init();
-    run(saseon::platform::single_threaded_web());
+    launch(
+        saseon::platform::single_threaded_web(),
+        Launch::named(
+            part.as_deref(),
+            example.as_deref(),
+            look.as_deref(),
+            scheme.as_deref(),
+        ),
+    );
+}
+
+/// The gallery, or one part alone, with no frame round it, as a phone and a browser draw it.
+#[cfg(any(target_os = "ios", target_family = "wasm"))]
+struct Unframed(AnyView);
+
+#[cfg(any(target_os = "ios", target_family = "wasm"))]
+impl gpui::Render for Unframed {
+    fn render(
+        &mut self,
+        _: &mut gpui::Window,
+        _: &mut gpui::Context<Self>,
+    ) -> impl gpui::IntoElement {
+        self.0.clone()
+    }
 }
 
 fn window_options(cx: &App) -> WindowOptions {
@@ -116,20 +204,21 @@ fn follow_status_bar(cx: &mut App) {
     cx.observe_global::<saseon::theme::Theme>(take).detach();
 }
 
-/// The look `SASEON_APPEARANCE` holds, `light` or `dark`, so a picture of each can be taken without changing the
-/// system's. Otherwise none, and the gallery follows the system.
-fn held_mode() -> Option<ThemeMode> {
-    match std::env::var("SASEON_APPEARANCE").as_deref() {
-        Ok("light") => Some(ThemeMode::Light),
-        Ok("dark") => Some(ThemeMode::Dark),
+/// The look `look` holds, `light` or `dark`, so a picture of each can be taken without changing the system's. Otherwise
+/// none, and the gallery follows the system.
+fn mode_named(look: Option<&str>) -> Option<ThemeMode> {
+    match look {
+        Some("light") => Some(ThemeMode::Light),
+        Some("dark") => Some(ThemeMode::Dark),
         _ => None,
     }
 }
 
 /// The scheme the gallery draws in: saseon's own, unless `SASEON_SCHEME` names another (`silseon`, `gwangseon`), so
 /// each can be looked at and pictured.
+#[cfg(all(test, target_os = "macos"))]
 fn scheme() -> &'static Scheme {
-    scheme_named(std::env::var("SASEON_SCHEME").ok().as_deref())
+    Launch::from_env().scheme
 }
 
 fn scheme_named(name: Option<&str>) -> &'static Scheme {
@@ -149,5 +238,38 @@ mod tests {
         assert_eq!(scheme_named(Some("gwangseon")), &Scheme::GWANGSEON);
         assert_eq!(scheme_named(None), &Scheme::SASEON);
         assert_eq!(scheme_named(Some("no such scheme")), &Scheme::SASEON);
+    }
+
+    #[test]
+    fn the_address_asks_for_a_part_a_look_and_a_scheme() {
+        assert_eq!(
+            Launch::named(
+                Some("checkbox"),
+                Some("disabled"),
+                Some("dark"),
+                Some("gwangseon")
+            ),
+            Launch {
+                part: Some((Part::Checkbox, "disabled")),
+                mode: Some(ThemeMode::Dark),
+                scheme: &Scheme::GWANGSEON,
+            }
+        );
+        assert_eq!(
+            Launch::named(Some("checkbox"), Some("no such example"), Some("dim"), None),
+            Launch {
+                part: Some((Part::Checkbox, "checkbox")),
+                mode: None,
+                scheme: &Scheme::SASEON,
+            }
+        );
+        assert_eq!(
+            Launch::named(Some("no such part"), None, None, None),
+            Launch {
+                part: None,
+                mode: None,
+                scheme: &Scheme::SASEON,
+            }
+        );
     }
 }

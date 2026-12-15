@@ -17,9 +17,14 @@
     </style>
   </head>
   <body>
+    <!-- ?part=checkbox&example=disabled draws that example of the part alone, as the part's page on the homepage holds
+         it, and the part's first example without example=; look=light or dark holds a look, and scheme=silseon or
+         gwangseon another scheme. Without them, the whole gallery in the system's look. -->
     <script type="module">
-      import init from "./saseon_gallery.js";
-      init();
+      import init, { start } from "./saseon_gallery.js";
+      const asked = new URLSearchParams(location.search);
+      await init();
+      start(asked.get("part"), asked.get("example"), asked.get("look"), asked.get("scheme"));
     </script>
   </body>
 </html>

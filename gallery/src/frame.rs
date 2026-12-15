@@ -3,23 +3,21 @@
 //! gallery with no frame.
 
 use gpui::{
-    Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+    AnyView, Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
 };
 use saseon::ActiveTheme as _;
 use saseon::label::Label;
 use saseon::title_bar::TitleBar;
 use saseon::window_border::WINDOW_CUT;
 
-use crate::gallery::Gallery;
-
-/// The gallery in the rows of saseon's frame.
+/// The gallery, or one part alone, in the rows of saseon's frame.
 pub(crate) struct Framed {
-    gallery: Entity<Gallery>,
+    gallery: AnyView,
 }
 
 impl Framed {
     /// `gallery` in the frame.
-    pub(crate) fn new(gallery: Entity<Gallery>) -> Self {
+    pub(crate) fn new(gallery: AnyView) -> Self {
         Self { gallery }
     }
 }

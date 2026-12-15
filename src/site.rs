@@ -35,6 +35,8 @@ const PAIRS: [(&str, &str, &str, Need); 7] = [
 
 /// Where each pair is written: a file, by its path from `site/src`, and a pair it writes text in.
 const WRITTEN: &[(&str, &str)] = &[
+    ("lib/Bar.svelte", INK_PAGE),
+    ("lib/Bar.svelte", MUTED_PAGE),
     ("lib/Code.svelte", MUTED_BOX),
     ("lib/Colour.svelte", INK_BOX),
     ("lib/Colour.svelte", MUTED_BOX),
@@ -43,6 +45,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Device.svelte", MUTED_HOVER),
     ("lib/Drawing.svelte", INK_BOX),
     ("lib/Drawing.svelte", MUTED_BOX),
+    ("lib/Example.svelte", INK_PAGE),
+    ("lib/Example.svelte", MUTED_PAGE),
     ("lib/Hero.svelte", INK_PAGE),
     ("lib/Hero.svelte", INK_BOX),
     ("lib/Hero.svelte", MUTED_PAGE),
@@ -55,6 +59,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Modules.svelte", MUTED_BOX),
     ("lib/Note.svelte", INK_PAGE),
     ("lib/Note.svelte", MUTED_PAGE),
+    ("lib/PartsNav.svelte", INK_PAGE),
+    ("lib/PartsNav.svelte", MUTED_PAGE),
     ("lib/Platforms.svelte", MUTED_BOX),
     ("lib/Platforms.svelte", ONACCENT),
     ("lib/Principles.svelte", MUTED_BOX),
@@ -69,6 +75,13 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Use.svelte", MUTED_BOX),
     ("routes/+page.svelte", INK_PAGE),
     ("routes/+page.svelte", MUTED_PAGE),
+    ("routes/parts/+page.svelte", INK_BOX),
+    ("routes/parts/+page.svelte", MUTED_PAGE),
+    ("routes/parts/+page.svelte", MUTED_BOX),
+    ("routes/parts/[part]/+page.svelte", INK_PAGE),
+    ("routes/parts/[part]/+page.svelte", INK_BOX),
+    ("routes/parts/[part]/+page.svelte", MUTED_PAGE),
+    ("routes/parts/[part]/+page.svelte", MUTED_BOX),
 ];
 
 /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none today. A new one

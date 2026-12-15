@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  CheckBox "Not now"  toggled=False
+  CheckBox "Always on"  toggled=True

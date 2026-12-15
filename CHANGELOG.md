@@ -9,6 +9,17 @@ says so here with how to move.
 
 ### Added
 
+- A page for each part on the homepage, `/parts/` and `/parts/<part>/` in English and Korean, built as shadcn/ui's and
+  Skeleton's are (#96): what the part is for and whether it answers to a GPUI Kit part, then installation, usage, its
+  examples (each a live frame of the web gallery drawing that example alone, beside the Rust that draws it and what
+  assistive technology is told), its builders with their defaults and traits, the keys its tests press, and the tokens
+  it draws with and their contrast in each scheme and look. All of it is read out of the gallery, saseon's source and
+  the snapshots when the site is built. This first set is Button, Checkbox, Radio and Switch. A code block on the site
+  selects whole on a click, to copy without a script.
+- The gallery draws one part's example alone when asked (#96):
+  `?part=checkbox&example=checked&look=dark&scheme=gwangseon` on the web, `SASEON_PART`, `SASEON_EXAMPLE`,
+  `SASEON_APPEARANCE` and `SASEON_SCHEME` on the desktop. Each example keeps its accessibility tree and its scene as
+  snapshots, and its keys as tests.
 - `checkbox::Checkbox` and `radio::{Radio, RadioGroup}`, GPUI Kit's, on the behaviour layer's `Checkbox`, `Radio` and
   `RadioGroup` (#91). A checkbox is a box and its label, which turns it too; a radio is a ring and its label, and a
   group is one stop in the Tab order whose arrows choose, round from either end. Both are drawn in a switch's tokens
@@ -241,6 +252,9 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking: the web gallery's `start` takes what the page's address asks for, `start(part, example, look, scheme)`,
+  each a string or `null` (#96).** To move: a page that loads `saseon_gallery.js` itself passes them, as
+  `gallery/web/index.html` does from `URLSearchParams`, or four `null`s for the whole gallery in the system's look.
 - **Breaking: `ButtonRole`, `Button::role` and `Button::pressed` are gone (#91).** Each kind of choice is its own part,
   as in GPUI Kit, and tells assistive technology its role itself. To move:
   - `.role(ButtonRole::Tab)` on a row of buttons: `tab::TabBar::new(id).accessibility_label(name)` with a

@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "End"  on_action=Click,Focus
+  Button "Remove"  on_action=Click,Focus
+  Button "Stop"  on_action=Click,Focus
