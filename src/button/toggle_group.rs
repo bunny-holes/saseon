@@ -311,7 +311,7 @@ impl RenderOnce for ToggleGroup {
                         cell.hover(move |style| style.bg(theme.panel2))
                     })
                     .when(keyboard, |cell| {
-                        cell.child(focus_ring(Cut::default(), theme.ink))
+                        cell.child(focus_ring(Cut::default(), theme.ring))
                     })
                     .on_click({
                         let select = select.clone();

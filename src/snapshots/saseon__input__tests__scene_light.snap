@@ -14,7 +14,7 @@ quad  #88888e  8,88 224x1
 quad  #88888e  8,89 1x34
 quad  #88888e  231,89 1x34
 quad  #88888e  8,123 224x1
-path  #0d0d0f  4.5,4.5 231x43   edges 17
+path  #d54e19  4.5,4.5 231x43   edges 17
 path  #ffc2a2  70.2,16 25.2x20  corners 70.2,16 95.4,16 95.4,36 70.2,36
 icon  #5a5a5f  21,18 16x16
 icon  #0d0d0f  206,18 16x16

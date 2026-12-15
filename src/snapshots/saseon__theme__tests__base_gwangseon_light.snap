@@ -19,7 +19,7 @@ destructive             #81223a
 destructive_foreground  #f8f8f7
 border                  #737576
 input                   #737576
-ring                    #c68102
+ring                    #a76c01
 selection               #ffdfb8
 
 foreground on background: the behaviour layer's text                               #0b0b0c  on #f8f8f7  18.58  text >= 4.5   ok
@@ -33,6 +33,6 @@ accent_foreground on accent: text on a control under the pointer                
 destructive_foreground on destructive: text on the danger fill                     #f8f8f7  on #81223a   8.94  text >= 4.5   ok
 border on background: its lines                                                    #737576  on #f8f8f7   4.39  graphic >= 3  ok
 input on background: the line of a field                                           #737576  on #f8f8f7   4.39  graphic >= 3  ok
-ring on background: its focus ring                                                 #c68102  on #f8f8f7   3.02  graphic >= 3  ok
-ring on accent, secondary and muted (panel2): its focus ring round a quieter fill  #c68102  on #ebece6   2.68  graphic >= 3  LOW
+ring on background: its focus ring                                                 #a76c01  on #f8f8f7   4.15  graphic >= 3  ok
+ring on accent, secondary and muted (panel2): its focus ring round a quieter fill  #a76c01  on #ebece6   3.69  graphic >= 3  ok
 foreground on selection: chosen text                                               #0b0b0c  on #ffdfb8  15.43  text >= 4.5   ok

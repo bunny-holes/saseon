@@ -15,6 +15,7 @@ plate        #f5f5f7
 onplate      #111213
 onaccent     #111213
 signal       #60a4f9
+ring         #60a4f9
 success      #32d298
 onsuccess    #012c22
 warning      #fdc027

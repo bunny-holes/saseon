@@ -286,7 +286,7 @@ impl RenderOnce for Tag {
                 }
             })
             .when(keyboard, |chip| {
-                chip.child(focus_ring(Cut::default(), theme.ink))
+                chip.child(focus_ring(Cut::default(), theme.ring))
             })
             .on_click({
                 #[cfg(feature = "test-support")]

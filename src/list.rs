@@ -149,7 +149,7 @@ impl RenderOnce for ListItem {
                 row.hover(move |style| style.bg(theme.panel2))
             })
             .when(keyboard, |row| {
-                row.child(focus_ring(Cut::default(), theme.ink))
+                row.child(focus_ring(Cut::default(), theme.ring))
             })
     }
 }

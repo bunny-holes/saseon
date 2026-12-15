@@ -36,6 +36,8 @@
   --onaccent: light-dark(var(--color-primary-contrast-500), var(--color-primary-contrast-400));
   /* The accent as text on the panel, and as a line on panel2, where the accent itself is too light. */
   --signal: light-dark(var(--color-primary-700), var(--color-primary-400));
+  /* The focus ring: the accent a step darker in light, so it stands 3:1 on panel2 as well as on the panel. */
+  --ring: light-dark(var(--color-primary-600), var(--color-primary-400));
   /* The statuses, as text or a line on the panel and as the fill of a notice, each with the text it takes. */
   --success: light-dark(var(--color-success-800), var(--color-success-400));
   --onsuccess: light-dark(var(--color-success-contrast-800), var(--color-success-contrast-400));
@@ -87,6 +89,7 @@
   --color-accent: var(--accent);
   --color-onaccent: var(--onaccent);
   --color-signal: var(--signal);
+  --color-ring: var(--ring);
   --color-success: var(--success);
   --color-onsuccess: var(--onsuccess);
   --color-warning: var(--warning);
@@ -113,7 +116,7 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    outline: 1.5px solid var(--accent);
+    outline: 1.5px solid var(--ring);
     outline-offset: 3px;
   }
   /* Code is the mono face in the colour around it: Skeleton's tinted chip would be a second signal beside the accent.

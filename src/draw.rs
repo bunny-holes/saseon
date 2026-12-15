@@ -162,8 +162,9 @@ pub fn focus_visible(handle: &FocusHandle, window: &Window) -> bool {
     handle.is_focused(window) && window.last_input_was_keyboard()
 }
 
-/// A ring 3px outside the element it is a child of, as the draft draws `:focus-visible`: 1.5px in the accent colour,
-/// following the element's cuts. The parent must be `relative` and `cut` its own.
+/// A ring 3px outside the element it is a child of, as the draft draws `:focus-visible`: 1.5px, following the element's
+/// cuts. Draw it in [`crate::theme::Theme::ring`], the one colour of the focus ring. The parent must be `relative` and
+/// `cut` its own.
 pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
     div()
         .absolute()
@@ -662,9 +663,7 @@ mod tests {
                             theme.hair,
                         )),
                 )
-                .child(
-                    at(90., 70., 40., 24.).child(focus_ring(Cut::bottom_right(6.), theme.accent)),
-                )
+                .child(at(90., 70., 40., 24.).child(focus_ring(Cut::bottom_right(6.), theme.ring)))
                 .child(
                     at(150., 70., 120., 22.)
                         .flex()

@@ -220,7 +220,7 @@ impl RenderOnce for Input {
             .text_color(theme.ink)
             .cursor_text()
             .when(keyboard, |input| {
-                input.child(focus_ring(draw::Cut::default(), theme.ink))
+                input.child(focus_ring(draw::Cut::default(), theme.ring))
             })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
             // `focus` doesn't ask.

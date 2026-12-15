@@ -131,7 +131,7 @@ pub fn palette_table(scheme: &Scheme) -> String {
 
 /// Every token of a theme by the name its field has, in the order of the fields, then the two that are the same in every
 /// theme. Built by taking the theme apart, so a new field does not build until it is here.
-pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
+pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 24] {
     let Theme {
         scheme: _,
         mode: _,
@@ -147,6 +147,7 @@ pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
         onplate,
         onaccent,
         signal,
+        ring,
         success,
         onsuccess,
         warning,
@@ -170,6 +171,7 @@ pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 23] {
         ("onplate", onplate),
         ("onaccent", onaccent),
         ("signal", signal),
+        ("ring", ring),
         ("success", success),
         ("onsuccess", onsuccess),
         ("warning", warning),

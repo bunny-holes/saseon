@@ -70,6 +70,7 @@
   "colour_onplate": "판 위의 글",
   "colour_onaccent": "신호 위의 글",
   "colour_signal": "글자로 쓰는 신호, panel2 위의 선",
+  "colour_ring": "초점 고리: panel과 panel2 위 모두",
   "colour_success": "잘된 일: 글자와 알림",
   "colour_onsuccess": "success 위의 글",
   "colour_warning": "봐야 할 일: 글자와 알림",

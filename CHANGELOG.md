@@ -420,6 +420,13 @@ says so here with how to move.
   with the Kit release that takes it. saseon builds 33 to 61 more crates, by platform (61 on macOS and iOS, 56 on
   Windows, 47 on the web, 33 on Linux). GPUI is now built with its default features everywhere, as it already was on
   Windows: they change nothing elsewhere, and its Windows manifest is still put in once.
+- **Breaking for code that writes a `Theme` out field by field or takes one apart: it has a ninth new field, `ring`,
+  the focus ring (#59).** It is the accent a step darker in light (primary 600) and the accent in dark (primary 400), so
+  it stands 3:1 on `panel2` as well as on the panel in every scheme: the accent on `panel2` was 2.68:1 in gwangseon
+  light and 2.82:1 in saseon light. Every focus ring is drawn in it, saseon's own (`draw::focus_ring`, in the ink until
+  now) and the behaviour layer's (`ring`, the accent until now), and so is the web's `:focus-visible` (`--ring`, and
+  Tailwind's `ring` colour), which was the accent. Build a `Theme` with `Theme::new`, end a pattern that takes one apart
+  with `..`, and draw an app's own focus ring with `focus_ring(cut, theme.ring)`.
 - An armed guard's line, with the keyboard on it, takes the colour of its words (`onplate`) instead of the ink, which
   hardly showed on the error fill in dark (1.35:1).
 - **Breaking** for exhaustive `Icon` matches: add arms for the 26 new icons. `Icon::ALL` now holds 51.

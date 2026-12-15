@@ -672,7 +672,7 @@ impl RenderOnce for Button {
         let keyboard = focus_visible(&focus, window);
         let button = button.when(keyboard, |b| {
             b.relative()
-                .child(focus_ring(Cut::bottom_right(0.), theme.ink))
+                .child(focus_ring(Cut::bottom_right(0.), theme.ring))
         });
         let button = if let Some(text) = self.tip.filter(|_| !armed) {
             with_tooltip(button, id, text, self.tip_at, keyboard, window, cx)
