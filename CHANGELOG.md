@@ -431,6 +431,11 @@ says so here with how to move.
   Space, the pointer and what assistive technology reads of it (its role, name and disabled) come from `gpui-base`. What
   it draws, its builders, `guarded` and the danger steps are as they were. `tooltip::with_tooltip` takes any element
   that has an id, children and a style, not only a `div`.
+- `button::ToggleGroup` is the behaviour layer's `RadioGroup` of `Radio`s drawn in saseon's look (#59): the one stop in
+  the Tab order, the arrow keys, Space, the pointer and what assistive technology reads of it come from `gpui-base`. A
+  screen reader now hears each cell's place ("2 of 3"), the group's orientation, and `selected` beside `toggled`. Home
+  and End, and a cell chosen again being reported again, stay saseon's. The arrows no longer go through
+  `keys::SelectNext` and `keys::SelectPrevious` in a group of choices; a group read as `tabs()` still takes them.
 - **Breaking for code that writes a `Theme` out field by field or takes one apart: it has a ninth new field, `ring`,
   the focus ring (#59).** It is the accent a step darker in light (primary 600) and the accent in dark (primary 400), so
   it stands 3:1 on `panel2` as well as on the panel in every scheme: the accent on `panel2` was 2.68:1 in gwangseon
