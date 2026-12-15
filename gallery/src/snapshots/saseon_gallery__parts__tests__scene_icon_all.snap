@@ -1,0 +1,57 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+icon  #0d0d0f  24,24 20x20
+icon  #0d0d0f  60,24 20x20
+icon  #0d0d0f  96,24 20x20
+icon  #0d0d0f  132,24 20x20
+icon  #0d0d0f  168,24 20x20
+icon  #0d0d0f  204,24 20x20
+icon  #0d0d0f  240,24 20x20
+icon  #0d0d0f  276,24 20x20
+icon  #0d0d0f  312,24 20x20
+icon  #0d0d0f  348,24 20x20
+icon  #0d0d0f  384,24 20x20
+icon  #0d0d0f  420,24 20x20
+icon  #0d0d0f  456,24 20x20
+icon  #0d0d0f  492,24 20x20
+icon  #0d0d0f  528,24 20x20
+icon  #0d0d0f  564,24 20x20
+icon  #0d0d0f  600,24 20x20
+icon  #0d0d0f  636,24 20x20
+icon  #0d0d0f  24,60 20x20
+icon  #0d0d0f  60,60 20x20
+icon  #0d0d0f  96,60 20x20
+icon  #0d0d0f  132,60 20x20
+icon  #0d0d0f  168,60 20x20
+icon  #0d0d0f  204,60 20x20
+icon  #0d0d0f  240,60 20x20
+icon  #0d0d0f  276,60 20x20
+icon  #0d0d0f  312,60 20x20
+icon  #0d0d0f  348,60 20x20
+icon  #0d0d0f  384,60 20x20
+icon  #0d0d0f  420,60 20x20
+icon  #0d0d0f  456,60 20x20
+icon  #0d0d0f  492,60 20x20
+icon  #0d0d0f  528,60 20x20
+icon  #0d0d0f  564,60 20x20
+icon  #0d0d0f  600,60 20x20
+icon  #0d0d0f  636,60 20x20
+icon  #0d0d0f  24,96 20x20
+icon  #0d0d0f  60,96 20x20
+icon  #0d0d0f  96,96 20x20
+icon  #0d0d0f  132,96 20x20
+icon  #0d0d0f  168,96 20x20
+icon  #0d0d0f  204,96 20x20
+icon  #0d0d0f  240,96 20x20
+icon  #0d0d0f  276,96 20x20
+icon  #0d0d0f  312,96 20x20
+icon  #0d0d0f  348,96 20x20
+icon  #0d0d0f  384,96 20x20
+icon  #0d0d0f  420,96 20x20
+icon  #0d0d0f  456,96 20x20
+icon  #0d0d0f  492,96 20x20
+icon  #0d0d0f  528,96 20x20

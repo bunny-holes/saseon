@@ -71,8 +71,8 @@ export interface Builder {
 export interface Api {
   type: string;
   path: string;
-  /** `new`'s arguments, as written. */
-  made: string;
+  /** `new`'s arguments, as written; none for a type not made by `new`, as an enum is. */
+  made?: string;
   builders: Builder[];
   traits: string[];
 }
@@ -83,7 +83,10 @@ function blocks(source: string, head: RegExp): { head: string; lines: string[] }
   const found = [];
   for (let start = 0; start < lines.length; start += 1) {
     if (!head.test(lines[start])) continue;
-    const end = lines.findIndex((line, index) => index > start && line === "}");
+    // `impl StatefulInteractiveElement for Surface {}` has no body.
+    const end = lines[start].endsWith("{}")
+      ? start + 1
+      : lines.findIndex((line, index) => index > start && line === "}");
     found.push({ head: lines[start], lines: lines.slice(start + 1, end) });
   }
   return found;
@@ -110,7 +113,7 @@ function functions(lines: string[], publicOnly: boolean) {
     }
     const takes = signature
       .slice(signature.indexOf("(") + 1, signature.lastIndexOf(")"))
-      .replace(/(mut )?self,?\s*/, "")
+      .replace(/^\s*&?(mut )?self\b,?\s*/, "")
       .replace(/,\s*$/, "")
       .trim();
     found.push({ name: match[2], takes, doc: firstSentence(doc), body: body.join("\n") });
@@ -142,10 +145,9 @@ export function api(source: string, type: string, path: string): Api {
   if (inherent.length === 0) throw new Error(`${path}: no impl ${type}`);
   const own = inherent.flatMap((block) => functions(block.lines, true));
   const made = own.find((fn) => fn.name === "new");
-  if (!made) throw new Error(`${path}: ${type} has no new`);
   const defaultOf = (body: string) => {
     const written = /self\.(\w+) = /.exec(body);
-    return written ? initial(made.body, written[1]) : undefined;
+    return written && made ? initial(made.body, written[1]) : undefined;
   };
   const builders: Builder[] = own
     .filter((fn) => fn.name !== "new")
@@ -180,7 +182,7 @@ export function api(source: string, type: string, path: string): Api {
       }
     }
   }
-  return { type, path, made: made.takes, builders, traits };
+  return { type, path, made: made?.takes, builders, traits };
 }
 
 /**

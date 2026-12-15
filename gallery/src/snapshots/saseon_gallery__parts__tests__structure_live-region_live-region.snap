@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Save"  on_action=Click,Focus
+  Status "Nothing saved yet"  value="Nothing saved yet"

@@ -103,9 +103,9 @@
       {#each data.api as type (type.type)}
         <h3 id="api-{type.type}" class="mt-8 font-mono text-[17px] font-medium text-ink">{type.type}</h3>
         <p class="mt-2 text-[15px] text-muted [&_code]:text-ink">
-          {m.api_made()}: <code>{type.type}::new({type.made})</code>
+          {#if type.made !== undefined}{m.api_made()}: <code>{type.type}::new({type.made})</code>{/if}
           {#if type.traits.length}
-            · {m.api_traits()}: {#each type.traits as name, index (name)}{index > 0 ? ", " : ""}<code>{name}</code>{/each}
+            {type.made !== undefined ? "·" : ""} {m.api_traits()}: {#each type.traits as name, index (name)}{index > 0 ? ", " : ""}<code>{name}</code>{/each}
           {/if}
         </p>
         <Panel class="mt-3 overflow-x-auto">
@@ -166,36 +166,40 @@
       <p class="mt-3 text-[15px] text-muted">{m.part_accessibility_note()}</p>
 
       <h2 id="tokens" class="micro mt-16 mb-4 scroll-mt-6">{m.part_tokens()}</h2>
-      <p class="text-[15px] text-muted [&_code]:text-ink">
-        {m.token_used()}: {#each data.tokens as token, index (token)}{index > 0 ? ", " : ""}<code>{token}</code>{/each}
-      </p>
-      <Panel class="mt-3 overflow-x-auto">
-        <table class="w-full text-left text-[14px]">
-          <thead class="micro">
-            <tr class="border-b border-faint">
-              <th class="px-4 py-2.5 font-normal">{m.token_pair()}</th>
-              <th class="px-4 py-2.5 font-normal">{m.token_need()}</th>
-              {#each data.looks as look (look)}
-                <th class="px-2.5 py-2.5 text-right font-normal">
-                  {look.split(" ")[0]}<span class="block">{look.split(" ")[1]}</span>
-                </th>
-              {/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each data.contrast as row (row.pair)}
-              <tr class="border-b border-faint last:border-0">
-                <td class="px-4 py-2.5 font-mono text-ink">{row.pair}</td>
-                <td class="px-4 py-2.5 font-mono whitespace-nowrap text-muted">{row.need}</td>
+      {#if data.tokens.length}
+        <p class="text-[15px] text-muted [&_code]:text-ink">
+          {m.token_used()}: {#each data.tokens as token, index (token)}{index > 0 ? ", " : ""}<code>{token}</code>{/each}
+        </p>
+        <Panel class="mt-3 overflow-x-auto">
+          <table class="w-full text-left text-[14px]">
+            <thead class="micro">
+              <tr class="border-b border-faint">
+                <th class="px-4 py-2.5 font-normal">{m.token_pair()}</th>
+                <th class="px-4 py-2.5 font-normal">{m.token_need()}</th>
                 {#each data.looks as look (look)}
-                  <td class="px-2.5 py-2.5 text-right font-mono text-ink">{row.ratios[look]?.ratio ?? "—"}</td>
+                  <th class="px-2.5 py-2.5 text-right font-normal">
+                    {look.split(" ")[0]}<span class="block">{look.split(" ")[1]}</span>
+                  </th>
                 {/each}
               </tr>
-            {/each}
-          </tbody>
-        </table>
-      </Panel>
-      <p class="mt-3 text-[15px] text-muted">{m.part_tokens_note()}</p>
+            </thead>
+            <tbody>
+              {#each data.contrast as row (row.pair)}
+                <tr class="border-b border-faint last:border-0">
+                  <td class="px-4 py-2.5 font-mono text-ink">{row.pair}</td>
+                  <td class="px-4 py-2.5 font-mono whitespace-nowrap text-muted">{row.need}</td>
+                  {#each data.looks as look (look)}
+                    <td class="px-2.5 py-2.5 text-right font-mono text-ink">{row.ratios[look]?.ratio ?? "—"}</td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </Panel>
+        <p class="mt-3 text-[15px] text-muted">{m.part_tokens_note()}</p>
+      {:else}
+        <p class="text-[15px] text-muted">{m.part_tokens_none()}</p>
+      {/if}
 
       <nav class="mt-16 grid gap-4 border-t border-hair pt-6 sm:grid-cols-2" aria-label="{m.previous()}, {m.next()}">
         {#if previous}

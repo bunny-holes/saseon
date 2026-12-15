@@ -9,22 +9,31 @@ mod alert;
 mod alert_dialog;
 mod badge;
 mod button;
+mod card;
 mod checkbox;
 mod dialog;
+mod icon;
 mod input;
+mod label;
 mod link;
 mod linked_text;
+mod list_item;
+mod live_region;
+mod message_scroller;
 mod notification;
 mod progress;
 mod radio;
 mod skeleton;
 mod slider;
+mod surface;
 mod switch;
 mod tabs;
 mod tag;
+mod title_bar;
 mod toggle;
 mod toggle_group;
 mod tooltip;
+mod window_border;
 
 use gpui::{
     AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
@@ -32,6 +41,7 @@ use gpui::{
 };
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
+use saseon::message_scroller::MessageScrollerState;
 use saseon::theme::SANS;
 
 /// A part of saseon with a page of its own, by the name its page and the gallery's `part` take.
@@ -57,11 +67,20 @@ pub(crate) enum Part {
     Progress,
     Skeleton,
     Badge,
+    Card,
+    ListItem,
+    Surface,
+    MessageScroller,
+    LiveRegion,
+    Label,
+    Icon,
+    TitleBar,
+    WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 20] = [
+    pub(crate) const ALL: [Self; 29] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -82,6 +101,15 @@ impl Part {
         Self::Progress,
         Self::Skeleton,
         Self::Badge,
+        Self::Card,
+        Self::ListItem,
+        Self::Surface,
+        Self::MessageScroller,
+        Self::LiveRegion,
+        Self::Label,
+        Self::Icon,
+        Self::TitleBar,
+        Self::WindowBorder,
     ];
 
     /// Its name in a page's address and in `?part=`.
@@ -107,6 +135,15 @@ impl Part {
             Self::Progress => "progress",
             Self::Skeleton => "skeleton",
             Self::Badge => "badge",
+            Self::Card => "card",
+            Self::ListItem => "list-item",
+            Self::Surface => "surface",
+            Self::MessageScroller => "message-scroller",
+            Self::LiveRegion => "live-region",
+            Self::Label => "label",
+            Self::Icon => "icon",
+            Self::TitleBar => "title-bar",
+            Self::WindowBorder => "window-border",
         }
     }
 
@@ -138,6 +175,15 @@ impl Part {
             Self::Progress => &progress::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
+            Self::Card => &card::EXAMPLES,
+            Self::ListItem => &list_item::EXAMPLES,
+            Self::Surface => &surface::EXAMPLES,
+            Self::MessageScroller => &message_scroller::EXAMPLES,
+            Self::LiveRegion => &live_region::EXAMPLES,
+            Self::Label => &label::EXAMPLES,
+            Self::Icon => &icon::EXAMPLES,
+            Self::TitleBar => &title_bar::EXAMPLES,
+            Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
 
@@ -165,6 +211,10 @@ pub(crate) struct Demo {
     field: Option<Entity<InputState>>,
     /// The answer to the alert dialog, once it is given: yes or no.
     answer: Option<bool>,
+    /// Where the surface was last pressed, in its own pixels.
+    pressed: Option<(f32, f32)>,
+    /// The long list's lines, made the first time it is drawn.
+    lines: Option<Entity<MessageScrollerState>>,
 }
 
 impl Demo {
@@ -179,6 +229,8 @@ impl Demo {
             value: 0.,
             field: None,
             answer: None,
+            pressed: None,
+            lines: None,
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),
@@ -195,8 +247,10 @@ impl Demo {
 
 impl Render for Demo {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.part == Part::Input {
-            input::prepare(self.example, self, window, cx);
+        match self.part {
+            Part::Input => input::prepare(self.example, self, window, cx),
+            Part::MessageScroller => message_scroller::prepare(self, cx),
+            _ => {}
         }
         let theme = *cx.theme();
         let example: AnyElement = match self.part {
@@ -220,6 +274,15 @@ impl Render for Demo {
             Part::Progress => progress::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
+            Part::Card => card::draw(self.example, self, cx),
+            Part::ListItem => list_item::draw(self.example, self, cx),
+            Part::Surface => surface::draw(self.example, self, cx),
+            Part::MessageScroller => message_scroller::draw(self.example, self, cx),
+            Part::LiveRegion => live_region::draw(self.example, self, cx),
+            Part::Label => label::draw(self.example, self, cx),
+            Part::Icon => icon::draw(self.example, self, cx),
+            Part::TitleBar => title_bar::draw(self.example, self, cx),
+            Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
             .size_full()
@@ -312,6 +375,15 @@ mod tests {
             &super::progress::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::badge::KEYS[..],
+            &super::card::KEYS[..],
+            &super::list_item::KEYS[..],
+            &super::surface::KEYS[..],
+            &super::message_scroller::KEYS[..],
+            &super::live_region::KEYS[..],
+            &super::label::KEYS[..],
+            &super::icon::KEYS[..],
+            &super::title_bar::KEYS[..],
+            &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {
                 assert_eq!(
