@@ -17,6 +17,7 @@ pub mod message_scroller;
 mod sizing;
 #[cfg(feature = "test-support")]
 pub mod test;
+pub mod window_border;
 pub mod window_layers;
 
 pub use sizing::{Sizable, Size};
