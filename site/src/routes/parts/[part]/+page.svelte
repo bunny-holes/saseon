@@ -137,6 +137,9 @@
       </p>
 
       <h2 id="keyboard" class="micro mt-16 mb-4 scroll-mt-6">{m.part_keyboard()}</h2>
+      {#if data.keys.length === 0}
+        <p class="text-[15px] text-muted">{m.part_keyboard_none()}</p>
+      {:else}
       <Panel class="overflow-x-auto">
         <table class="w-full text-left text-[14px]">
           <thead class="micro">
@@ -156,6 +159,7 @@
         </table>
       </Panel>
       <p class="mt-3 text-[15px] text-muted">{m.part_keyboard_note()}</p>
+      {/if}
 
       <h2 id="accessibility" class="micro mt-16 mb-4 scroll-mt-6">{m.part_accessibility()}</h2>
       <Code file="structure_{part.name}_{examples[0].name}.snap" code={examples[0].tree} />

@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import partsRs from "../../../../../gallery/src/parts.rs?raw";
 import { dependencies } from "#lib/install.ts";
 import { partNamed, partNames } from "#lib/parts.ts";
-import { api, contrast, examples, keys, tokens } from "#lib/rust.ts";
+import { api, contrast, examples, keys, names, tokens } from "#lib/rust.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 /** Files read with import.meta.glob, by their path from the repository's root. */
@@ -74,7 +74,10 @@ export const load: PageServerLoad = ({ params }) => {
   const path = `gallery/src/parts/${part.name.replaceAll("-", "_")}.rs`;
   const partRs = file(galleryParts, path);
   const sources = [...new Set([...part.types.map((type) => type.file), ...(part.draws ?? [])])];
-  const drawn = tokens(sources.map((source) => file(saseon, source)));
+  const drawn = tokens(
+    sources.map((source) => file(saseon, source)),
+    file(saseon, "src/theme.rs"),
+  );
   const tables = Object.fromEntries(
     Object.entries(contrastTables).map(([path, table]) => {
       const [, scheme, look] = /contrast_(\w+)_(\w+)\.snap$/.exec(path)!;
@@ -89,7 +92,7 @@ export const load: PageServerLoad = ({ params }) => {
     examples: examples(partRs, path).map((example) => ({
       ...example,
       tree: snapshot(`structure_${part.name}_${example.name}`),
-      height: height(snapshot(`scene_${part.name}_${example.name}`)),
+      height: Math.max(height(snapshot(`scene_${part.name}_${example.name}`)), part.room ?? 0),
     })),
     keys: keys(partRs, path),
     api: part.types.map(({ type, file: source }) => api(file(saseon, source), type, source)),
@@ -98,7 +101,7 @@ export const load: PageServerLoad = ({ params }) => {
         pair
           .split(/ (?:at \d+% )?on /)
           .map((name) => name.replace(/^the /, ""))
-          .includes(token),
+          .some((name) => names(name, token)),
       ),
     ),
     contrast: pairs,

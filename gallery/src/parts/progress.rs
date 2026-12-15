@@ -1,0 +1,70 @@
+//! The examples of [`Progress`].
+
+use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use saseon::progress::Progress;
+use saseon::theme::Tone;
+
+use super::Demo;
+
+/// The examples, in the order of the page.
+pub(super) const EXAMPLES: [&str; 4] = ["progress", "segments", "failed", "unknown"];
+
+/// The keys the page lists: none, as a bar takes no focus; the test below shows it.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the site reads it out of this file")
+)]
+pub(super) const KEYS: [(&str, &str); 0] = [];
+
+pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
+    match example {
+        "segments" => segments().into_any_element(),
+        "failed" => failed().into_any_element(),
+        "unknown" => unknown().into_any_element(),
+        _ => progress().into_any_element(),
+    }
+}
+
+fn progress() -> impl IntoElement {
+    div().w(px(420.)).child(
+        Progress::new("copy", "Copy")
+            .value(Some(0.42))
+            .value_text("42%"),
+    )
+}
+
+fn segments() -> impl IntoElement {
+    div().w(px(420.)).child(
+        Progress::new("files", "Files")
+            .value(Some(3. / 8.))
+            .segments(8)
+            .value_text("3 of 8 files"),
+    )
+}
+
+fn failed() -> impl IntoElement {
+    div().w(px(420.)).child(
+        Progress::new("failed", "Upload")
+            .value(Some(0.7))
+            .tone(Tone::Error)
+            .value_text("Failed"),
+    )
+}
+
+fn unknown() -> impl IntoElement {
+    div().w(px(420.)).child(Progress::new("waiting", "Waiting"))
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+
+    use super::super::Part;
+    use super::super::tests::{open, reaches_nothing};
+
+    #[gpui::test]
+    fn a_bar_takes_no_focus(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, Part::Progress, "progress");
+        assert!(reaches_nothing(&mut window));
+    }
+}

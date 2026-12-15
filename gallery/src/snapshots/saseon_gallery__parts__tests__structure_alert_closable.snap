@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Status "Sync is paused"
+    Button "Dismiss"  on_action=Click,Focus

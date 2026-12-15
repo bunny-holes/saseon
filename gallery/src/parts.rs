@@ -5,18 +5,26 @@
 //! as it is written here, read out of this folder when the site is built, beside the frame that draws it. Each part's
 //! module also says which keys its page lists, in `KEYS`, and its tests press each of them.
 
+mod alert;
+mod alert_dialog;
+mod badge;
 mod button;
 mod checkbox;
+mod dialog;
 mod input;
 mod link;
 mod linked_text;
+mod notification;
+mod progress;
 mod radio;
+mod skeleton;
 mod slider;
 mod switch;
 mod tabs;
 mod tag;
 mod toggle;
 mod toggle_group;
+mod tooltip;
 
 use gpui::{
     AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
@@ -41,11 +49,19 @@ pub(crate) enum Part {
     LinkedText,
     Input,
     Slider,
+    Tooltip,
+    Notification,
+    Dialog,
+    AlertDialog,
+    Alert,
+    Progress,
+    Skeleton,
+    Badge,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 12] = [
+    pub(crate) const ALL: [Self; 20] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -58,6 +74,14 @@ impl Part {
         Self::LinkedText,
         Self::Input,
         Self::Slider,
+        Self::Tooltip,
+        Self::Notification,
+        Self::Dialog,
+        Self::AlertDialog,
+        Self::Alert,
+        Self::Progress,
+        Self::Skeleton,
+        Self::Badge,
     ];
 
     /// Its name in a page's address and in `?part=`.
@@ -75,6 +99,14 @@ impl Part {
             Self::LinkedText => "linked-text",
             Self::Input => "input",
             Self::Slider => "slider",
+            Self::Tooltip => "tooltip",
+            Self::Notification => "notification",
+            Self::Dialog => "dialog",
+            Self::AlertDialog => "alert-dialog",
+            Self::Alert => "alert",
+            Self::Progress => "progress",
+            Self::Skeleton => "skeleton",
+            Self::Badge => "badge",
         }
     }
 
@@ -98,6 +130,14 @@ impl Part {
             Self::LinkedText => &linked_text::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
+            Self::Tooltip => &tooltip::EXAMPLES,
+            Self::Notification => &notification::EXAMPLES,
+            Self::Dialog => &dialog::EXAMPLES,
+            Self::AlertDialog => &alert_dialog::EXAMPLES,
+            Self::Alert => &alert::EXAMPLES,
+            Self::Progress => &progress::EXAMPLES,
+            Self::Skeleton => &skeleton::EXAMPLES,
+            Self::Badge => &badge::EXAMPLES,
         }
     }
 
@@ -123,6 +163,8 @@ pub(crate) struct Demo {
     value: f32,
     /// The input's text, made the first time it is drawn.
     field: Option<Entity<InputState>>,
+    /// The answer to the alert dialog, once it is given: yes or no.
+    answer: Option<bool>,
 }
 
 impl Demo {
@@ -136,6 +178,7 @@ impl Demo {
             presses: 0,
             value: 0.,
             field: None,
+            answer: None,
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),
@@ -143,6 +186,7 @@ impl Demo {
             Part::Switch => switch::start(example, &mut demo),
             Part::ToggleGroup => toggle_group::start(example, &mut demo),
             Part::Slider => slider::start(example, &mut demo),
+            Part::Alert => alert::start(example, &mut demo),
             _ => {}
         }
         demo
@@ -168,6 +212,14 @@ impl Render for Demo {
             Part::LinkedText => linked_text::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
+            Part::Tooltip => tooltip::draw(self.example, self, cx),
+            Part::Notification => notification::draw(self.example, self, cx),
+            Part::Dialog => dialog::draw(self.example, self, cx),
+            Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
+            Part::Alert => alert::draw(self.example, self, cx),
+            Part::Progress => progress::draw(self.example, self, cx),
+            Part::Skeleton => skeleton::draw(self.example, self, cx),
+            Part::Badge => badge::draw(self.example, self, cx),
         };
         div()
             .size_full()
@@ -208,7 +260,11 @@ mod tests {
         part: Part,
         example: &'static str,
     ) -> (Entity<Demo>, VisualTestContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            // Return and Escape in a dialog, as the gallery has them.
+            saseon::app::install(cx, saseon::app::Commands::new("saseon"));
+        });
         let (demo, window) = test::open(cx, move |_, _| Demo::new(part, example));
         window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
         window.run_until_parked();
@@ -224,6 +280,15 @@ mod tests {
             .to_owned()
     }
 
+    /// Whether Tab reaches nothing in the window: a part with no keys takes no focus.
+    pub(super) fn reaches_nothing(window: &mut VisualTestContext) -> bool {
+        window.simulate_keystrokes("tab");
+        !test::a11y_tree(window)
+            .lines()
+            .any(|line| line.ends_with("focused"))
+    }
+
+    /// A part with keys lists Tab first; one with none takes no focus, as its own test shows with [`reaches_nothing`].
     #[test]
     fn each_part_lists_keys_its_tests_press() {
         for keys in [
@@ -239,11 +304,21 @@ mod tests {
             &super::linked_text::KEYS[..],
             &super::input::KEYS[..],
             &super::slider::KEYS[..],
+            &super::tooltip::KEYS[..],
+            &super::notification::KEYS[..],
+            &super::dialog::KEYS[..],
+            &super::alert_dialog::KEYS[..],
+            &super::alert::KEYS[..],
+            &super::progress::KEYS[..],
+            &super::skeleton::KEYS[..],
+            &super::badge::KEYS[..],
         ] {
-            assert_eq!(
-                keys[0].0, "Tab",
-                "a part's keys start with the one that reaches it"
-            );
+            if let Some((first, _)) = keys.first() {
+                assert_eq!(
+                    *first, "Tab",
+                    "a part's keys start with the one that reaches it"
+                );
+            }
         }
     }
 

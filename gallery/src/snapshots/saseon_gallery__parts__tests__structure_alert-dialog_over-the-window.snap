@@ -1,0 +1,6 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Remove"  on_action=Click,Focus

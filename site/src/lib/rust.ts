@@ -45,10 +45,9 @@ export interface Key {
   does: string;
 }
 
-/** The keys of `KEYS` in `gallery/src/parts/<part>.rs`. */
+/** The keys of `KEYS` in `gallery/src/parts/<part>.rs`; none for a part that takes no focus, as its tests show. */
 export function keys(partRs: string, path: string): Key[] {
   const found = [...constant(partRs, "KEYS", path).matchAll(/\("([^"]+)", "(\w+)"\)/g)];
-  if (!found.length) throw new Error(`${path}: KEYS has no keys`);
   return found.map(([, keys, does]) => ({
     keys,
     does,
@@ -184,11 +183,51 @@ export function api(source: string, type: string, path: string): Api {
   return { type, path, made: made.takes, builders, traits };
 }
 
-/** The tokens `sources` draw with: `theme.<token>` and `cx.theme().<token>`, in the order first written. */
-export function tokens(sources: string[]): string[] {
+/**
+ * What each case of a theme's enum names, read from the arms of its function in `src/theme.rs`: `Tone::Ink =>
+ * self.ink` in `pub fn tone`, `Fill::Plate => (self.plate, self.onplate)` in `pub fn fill`. `Self::ON_VEIL` is
+ * `on_veil`.
+ */
+function arms(themeRs: string, enumName: string, fnHead: string): Map<string, string[]> {
+  const body = rustItemIn(themeRs, fnHead);
+  const named = new Map<string, string[]>();
+  for (const [, name, colours] of body.matchAll(
+    new RegExp(`${enumName}::(\\w+) => (.+?),?$`, "gm"),
+  )) {
+    named.set(
+      name,
+      [...colours.matchAll(/(?:self\.(\w+)|Self::(\w+))/g)].map(
+        ([, field, constant]) => field ?? constant.toLowerCase(),
+      ),
+    );
+  }
+  if (!named.size) throw new Error(`src/theme.rs: no ${enumName} arms in ${fnHead}`);
+  return named;
+}
+
+/** The function of `impl Theme` whose line starts with `head`, down to its closing brace at its indent. */
+function rustItemIn(source: string, head: string): string {
+  const start = source.indexOf(head);
+  if (start < 0) throw new Error(`src/theme.rs: no ${head}`);
+  const end = source.indexOf("\n    }\n", start);
+  return source.slice(start, end);
+}
+
+/**
+ * The tokens `sources` draw with, in the order first written: `theme.<token>` and `cx.theme().<token>`, and the
+ * colours a `Tone::<case>` or a `Fill::<case>` names in `src/theme.rs` (`themeRs`).
+ */
+export function tokens(sources: string[], themeRs: string): string[] {
+  const tones = arms(themeRs, "Tone", "pub fn tone(");
+  const fills = arms(themeRs, "Fill", "pub fn fill(");
   const found = new Set<string>();
   for (const source of sources) {
     for (const [, token] of source.matchAll(/theme(?:\(\))?\.(\w+)\b(?!\()/g)) found.add(token);
+    for (const [, kind, name] of source.matchAll(/\b(Tone|Fill)::(\w+)/g)) {
+      const colours = (kind === "Tone" ? tones : fills).get(name);
+      if (!colours) throw new Error(`src/theme.rs: no ${kind}::${name}`);
+      for (const colour of colours) found.add(colour);
+    }
     // A colour the theme works out, by the name its contrast snapshots give it.
     for (const [, step] of source.matchAll(/theme\.danger\(Danger::(\w+)\)/g)) {
       found.add(
@@ -203,6 +242,11 @@ export function tokens(sources: string[]): string[] {
       found.add(`${token} lightened`);
   }
   return [...found];
+}
+
+/** Whether a colour as a contrast row names it is `token`: the veil is named over what it covers, "veil over white". */
+export function names(name: string, token: string): boolean {
+  return name === token || name.startsWith(`${token} over `);
 }
 
 /** A pair of tokens a part draws, and its contrast in each scheme and look, from the theme's snapshots. */
@@ -227,7 +271,11 @@ export function contrast(tables: Record<string, string>, tokens: string[]): Cont
         );
       if (!row) continue;
       const [, fore, back, ratio, need, verdict] = row;
-      if (!tokens.includes(fore) || !tokens.includes(back)) continue;
+      if (
+        !tokens.some((token) => names(fore, token)) ||
+        !tokens.some((token) => names(back, token))
+      )
+        continue;
       const pair = line.slice(0, line.indexOf(":"));
       const entry = rows.get(pair) ?? { pair, need, ratios: {} };
       entry.ratios[look] = { ratio, ok: verdict === "ok" };

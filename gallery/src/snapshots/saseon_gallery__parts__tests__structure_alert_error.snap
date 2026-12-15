@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Alert "The copy failed"
+    Button "Retry"  on_action=Click,Focus
+  Label  value="Not retried yet"
