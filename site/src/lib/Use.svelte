@@ -98,7 +98,7 @@
               <th scope="row">{m.ios()}</th>
               <td>{m.xcode()}, <code>rustup target add aarch64-apple-ios-sim</code></td>
               <td>
-                <code>scripts/gallery-ios.sh install</code>, {m.then_run()}
+                <code>cargo xtask ios install</code>, {m.then_run()}
                 <code>xcrun simctl launch booted dev.xiyo.saseon.gallery</code>
               </td>
             </tr>

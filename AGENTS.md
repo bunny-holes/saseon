@@ -65,16 +65,19 @@ apps can use it. Burrow is its first user and the reference for how it looks.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
   It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
   draws saseon's frame, as an app does.
-  Its pictures on the homepage are retaken at a release, with the scripts `scripts/shots.sh` lists.
+  Its pictures on the homepage are retaken at a release: `cargo xtask shots <macos|ios|linux|windows>` on each
+  platform, then `cargo xtask webp` puts them on the site.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
   drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
   the page's address and Korean adds `/ko/`. The address alone picks the language. The site's words are in those two
   files alone: it reads no README, and the READMEs (`README.md`, `web/README.md`) are written in English only. Change
-  both message files in the same pull request; code and names stay as written in both. `scripts/site.sh deploy`
-  builds and sends it, with Burrow's draft at `/draft/` and the gallery at `/gallery/`.
-- A change is done when `scripts/check.sh` passes (the crate, the gallery and the site). It starts from an issue and
+  both message files in the same pull request; code and names stay as written in both. In `site/`, `vp build` builds
+  it with Burrow's draft at `/draft/` and the gallery at `/gallery/` (`cargo xtask web`), and `vp run deploy` checks
+  and sends it. No package manager is named: Vite+ (`vp install`, `vp build`, `vp check`, `vp run`, `vpx`) runs it.
+- A change is done when `cargo xtask check` passes (the crate, the gallery, xtask and the site). saseon's own work is
+  Rust in `xtask/`, the same command on every system; it keeps no shell scripts. It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
   `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.
 - A change of look is checked with the text the tests leave, not with pictures of a window: the colour and contrast
@@ -83,7 +86,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   Its pull request shows the diff of those snapshots and the contrast table, and says what stayed the same and how that
   was checked. A pair under its contrast is a test failure, unless the test lists it with its issue.
 - Pictures of before and after (a video when it moves) are made only for the last comparison: a release pull request,
-  or when asked. `scripts/compare.sh [ref] --attach` draws the base and this checkout headless and attaches only the
+  or when asked. `cargo xtask compare [ref] --attach` draws the base and this checkout headless and attaches only the
   pictures that changed to the pull request itself (`gh pr edit --attach`), never kept in the repository or in a branch
   of it. The other platforms' pictures (iOS, Linux, Windows, the web) are taken at a release.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in

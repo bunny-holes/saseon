@@ -2,3 +2,6 @@ node_modules
 /.svelte-kit
 /build
 vite.config.ts.timestamp-*
+# What the build puts beside the page: the gallery's web build and Burrow's draft.
+/static/gallery
+/static/draft

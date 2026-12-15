@@ -1,4 +1,4 @@
-// Check the static site before scripts/site.sh adds the draft and the gallery.
+// Check the static site: its pages, not the draft and the gallery the build puts beside them.
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { parseHTML } from "linkedom";
@@ -16,7 +16,7 @@ for (const [locale, messages] of Object.entries({ en, ko })) {
 console.log(`${keys.size} messages in both English and Korean`);
 
 const pages = new Set(
-  globSync("**/*.html", { cwd: "build" }).map((file) =>
+  globSync("**/*.html", { cwd: "build", exclude: ["draft/**", "gallery/**"] }).map((file) =>
     ("/" + file.replaceAll("\\", "/")).replace(/\/index\.html$/, "/"),
   ),
 );

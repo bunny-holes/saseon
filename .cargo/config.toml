@@ -1,0 +1,3 @@
+# `cargo xtask …`: saseon's own work, in Rust, the same command on macOS, Linux and Windows (xtask/src/main.rs).
+[alias]
+xtask = "run --quiet --locked -p xtask --"

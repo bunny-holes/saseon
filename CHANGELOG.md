@@ -255,6 +255,27 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking: the shell scripts are gone; saseon's own work is `cargo xtask`, and the site builds itself with `vp build`
+  (#103).** One command on macOS, Linux and Windows, run from the repository, and no package manager is named: Vite+
+  stands for it. To move:
+
+  | Was | Now |
+  | --- | --- |
+  | `scripts/check.sh` | `cargo xtask check` |
+  | `scripts/compare.sh [ref] [--attach]` | `cargo xtask compare [ref] [--attach]` |
+  | `scripts/gallery-web.sh` | `cargo xtask web` (into `target/web`, or `--out <folder>`) |
+  | `scripts/gallery-ios.sh [install\|shots]` | `cargo xtask ios [install\|shots]` |
+  | `cargo test -p saseon-gallery --lib -- --ignored macos_pictures` | `cargo xtask shots macos` (the test stays) |
+  | `scripts/gallery-linux-shots.sh` | `cargo xtask shots linux` (Xvfb, xwd and ImageMagick) |
+  | `scripts/gallery-windows-shots.ps1` | `cargo xtask shots windows` (in the signed-in person's session) |
+  | `scripts/shots.sh` | `cargo xtask webp` |
+  | `scripts/site.sh` | `vp install`, then `vp build` in `site/`, into `site/build` |
+  | `scripts/site.sh deploy` | `vp run deploy` in `site/`, which checks first |
+  | `pnpm --dir site …` | `vp install`, `vp run check` in `site/` |
+
+  `wrangler.jsonc` moved into `site/` and sends `site/build`; `target/site` is no longer made. `SASEON_SITE_ONLY=1`
+  builds the page without the gallery and the draft, as `cargo xtask check` does. The web install line reads
+  `vp add -D "saseon@github:…"`.
 - **Breaking: the web gallery's `start` takes what the page's address asks for, `start(part, example, look, scheme)`,
   each a string or `null` (#96).** To move: a page that loads `saseon_gallery.js` itself passes them, as
   `gallery/web/index.html` does from `URLSearchParams`, or four `null`s for the whole gallery in the system's look.
