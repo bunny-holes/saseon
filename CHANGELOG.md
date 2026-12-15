@@ -14,6 +14,10 @@ says so here with how to move.
   group is one stop in the Tab order whose arrows choose, round from either end. Both are drawn in a switch's tokens
   (off, the panel in a hair line; on, the accent in an ink line with a check or a dot), dim when disabled
   (`Disableable`), and have one size. `Checkbox` is `Selectable` (selected is checked), as in Kit.
+- `Disableable` on `ListItem`, `Card`, `Link`, `Slider` and `Input`, as GPUI Kit's list item, link, slider and input
+  take `disabled` (#91). A disabled row, card or slider is dimmed (0.45, as a disabled tag), a disabled link is drawn
+  muted; each is read as disabled, out of the tab order and deaf to the pointer and the keys, even with its callback.
+  `Input::disabled` writes it to the `InputState` it draws, as Kit's does.
 - `saseon-kit` (`kit/`), a crate of the workspace under GPUI Kit's licence, Apache-2.0, for the code saseon takes from
   Kit (#57). Each file says in its header the Kit version, commit and path it came from and what saseon changed, and
   `REUSE.toml` records it. It holds `Size` and `Sizable`, and Kit's UI test helpers behind `test-support`.
@@ -258,6 +262,11 @@ says so here with how to move.
   pointer, half of what `Button::danger()` does. To move, call `.danger()`, which is red at rest too and steps under
   the pointer and held down. A window's Close key keeps its hover, which comes from
   `window_control(WindowControlArea::Close)`.
+- **Breaking for an app that disables an `InputState` itself: `Input` now writes whether it is disabled to the state
+  each time it is drawn, as GPUI Kit's input does (#91)**, so a `state.set_disabled(true, cx)` is undone by the next
+  frame. To move, give it to the input: `Input::new(&state).disabled(true)`.
+- `Switch`, `Badge`, `Alert`, `Icon` and `Progress` say in their docs that they have one size, so they are not
+  `Sizable` as GPUI Kit's are; each takes the trait when it has a second size (#91).
 - **Breaking for an app that draws its window's edge: the behaviour layer's root draws `WindowBorder` round every
   window `open_window` opened with the system's frame off (#60)**, in the plugin's `decorate`, as GPUI Kit's root
   draws Kit's window border. To move, drop the `WindowBorder::new()` round the view's rows and lay the rows out in a

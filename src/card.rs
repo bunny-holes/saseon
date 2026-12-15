@@ -10,7 +10,6 @@ use gpui::{
     Window, div, prelude::FluentBuilder as _, px,
 };
 
-use crate::Selectable;
 use crate::a11y::static_text;
 use crate::callback::Callback;
 use crate::draw::{
@@ -19,6 +18,7 @@ use crate::draw::{
 use crate::styled::StyledExt as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::{Disableable, Selectable};
 
 /// The side of the square that marks what is new, in the accent.
 pub(crate) const NEW: f32 = 8.;
@@ -40,6 +40,7 @@ pub(crate) struct Parts {
     pub(crate) children: Vec<AnyElement>,
     pub(crate) actions: Vec<AnyElement>,
     pub(crate) click: Option<Callback<ClickEvent>>,
+    pub(crate) disabled: bool,
 }
 
 impl Parts {
@@ -52,6 +53,7 @@ impl Parts {
             children: Vec::new(),
             actions: Vec::new(),
             click: None,
+            disabled: false,
         }
     }
 
@@ -109,7 +111,7 @@ impl Parts {
             .aria_label(self.title.clone())
             .when(self.state.chosen, |host| host.aria_selected(true))
             .relative();
-        let Some(click) = self.click.take() else {
+        let Some(click) = self.click.take().filter(|_| !self.disabled) else {
             return (host, false);
         };
         let focus = window
@@ -126,11 +128,24 @@ impl Parts {
     }
 }
 
+/// The opacity of a card or a row that is disabled, as a disabled tag's.
+const DISABLED_OPACITY: f32 = 0.45;
+
+/// `element`, dimmed and read as disabled when `disabled`.
+pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyElement {
+    if disabled {
+        crate::a11y::disabled(element.opacity(DISABLED_OPACITY)).into_any_element()
+    } else {
+        element.into_any_element()
+    }
+}
+
 /// A thing in a grid: a plate cut at one corner, a picture at its top if it has one, its name in two lines at most, a
 /// line about it, more as children, and a row of small commands at the bottom. It fills the height its cell gives it,
 /// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent square in
 /// its top left corner, one out of reach a dashed line, a chosen one an ink line with crosshairs. With
-/// [`Self::on_click`] the whole card is a button: one stop in the tab order, its line ink under the pointer.
+/// [`Self::on_click`] the whole card is a button: one stop in the tab order, its line ink under the pointer. A disabled
+/// one ([`Disableable`]) is dimmed, out of the tab order and deaf to the pointer.
 #[derive(IntoElement)]
 pub struct Card {
     parts: Parts,
@@ -228,6 +243,14 @@ impl Selectable for Card {
     }
 }
 
+/// Dim the card and take it out of the tab order and away from the pointer, even with a callback.
+impl Disableable for Card {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.parts.disabled = disabled;
+        self
+    }
+}
+
 /// The colour of the line round a card or a row in `state`.
 pub(crate) fn edge(state: State, theme: &Theme) -> Hsla {
     if state.chosen { theme.ink } else { theme.hair }
@@ -241,14 +264,16 @@ impl RenderOnce for Card {
         let words = self.parts.words(2, &theme);
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
-        let interactive = self.parts.click.is_some();
+        let off = self.parts.disabled;
+        let interactive = self.parts.click.is_some() && !off;
         let (host, keyboard) = self.parts.host(window, cx);
         let line = if state.offline {
             Border::Dashed(edge(state, &theme))
         } else {
             Border::Solid(edge(state, &theme))
         };
-        host.flex()
+        let card = host
+            .flex()
             .flex_col()
             .min_w_0()
             .h_full()
@@ -311,7 +336,8 @@ impl RenderOnce for Card {
             .when(interactive, |card| {
                 card.hover(move |style| style.bg(theme.panel2))
             })
-            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring)))
+            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring)));
+        dimmed(card, off)
     }
 }
 
@@ -439,6 +465,64 @@ mod tests {
                 test::a11y_tree(&mut window),
                 test::boxes(&mut window, &BOXES)
             )
+        );
+    }
+
+    /// A card and a row with a callback, disabled.
+    #[derive(Default)]
+    struct Off {
+        played: Vec<&'static str>,
+    }
+
+    impl Render for Off {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let play = |name: &'static str| {
+                cx.listener(move |this: &mut Self, _: &ClickEvent, _, cx| {
+                    this.played.push(name);
+                    cx.notify();
+                })
+            };
+            div()
+                .flex()
+                .flex_col()
+                .w(px(240.))
+                .child(
+                    Card::new("card-off", "A card")
+                        .disabled(true)
+                        .on_click(play("card-off")),
+                )
+                .child(
+                    ListItem::new("row-off", "A row")
+                        .disabled(true)
+                        .on_click(play("row-off")),
+                )
+                .child(ListItem::new("row-on", "A row").on_click(play("row-on")))
+        }
+    }
+
+    #[gpui::test]
+    fn a_disabled_card_or_row_is_dimmed_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (probe, mut window) = test::open(cx, |_, _| Off::default());
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(tree.contains("Button \"A card\""), "{tree}");
+        assert_eq!(
+            test::marks(),
+            "card-off  disabled\nrow-off   disabled\n",
+            "both are read as disabled"
+        );
+        for id in ["card-off", "row-off"] {
+            let at = window.debug_bounds(id).expect("drawn").center();
+            window.simulate_click(at, Modifiers::none());
+        }
+        // Tab passes both and lands on the one row that is not disabled.
+        window.simulate_keystrokes("tab");
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert_eq!(
+            probe.read_with(&window, |p, _| p.played.clone()),
+            ["row-on"]
         );
     }
 

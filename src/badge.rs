@@ -18,6 +18,9 @@ use crate::theme::{ActiveTheme as _, Fill};
 /// picture `relative()`), takes no room in the picture's layout, and sets its figures at one width, so a length or a
 /// count keeps its size as it changes. Assistive technology reads it as text: its words, or its name when it shows only
 /// an icon.
+///
+/// It has one size, the draft's. GPUI Kit's badge is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
+/// second size.
 #[derive(IntoElement)]
 pub struct Badge {
     id: ElementId,

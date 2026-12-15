@@ -57,6 +57,9 @@ impl AlertVariant {
 /// A strip across a view on the panel, edged in the colour of what it says, with that colour's icon, the words in ink,
 /// commands at its end and a close button when it can be closed. Assistive technology reads it as a status, or as
 /// an alert for a warning or an error, named by its words.
+///
+/// It has one size, the draft's. GPUI Kit's alert is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
+/// second size.
 #[derive(IntoElement)]
 pub struct Alert {
     id: ElementId,

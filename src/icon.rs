@@ -291,7 +291,9 @@ impl IconName {
 /// [`Self::accessibility_label`] gives it, which a tooltip shows under the pointer.
 ///
 /// GPUI Kit's `Icon::new(icon)` takes no id: Kit's is a glyph alone. saseon's is in the accessibility tree and keeps a
-/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do.
+/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do. It has
+/// one size, 20px: GPUI Kit's icon is [`Sizable`](crate::Sizable) because its parts draw their glyphs with it, where
+/// saseon's parts draw theirs at their own size. saseon's takes the trait when a status glyph has a second size.
 #[derive(IntoElement)]
 pub struct Icon {
     id: ElementId,

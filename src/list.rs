@@ -5,16 +5,17 @@ use gpui::{
     RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 
-use crate::Selectable;
-use crate::card::{NEW, Parts};
+use crate::card::{NEW, Parts, dimmed};
 use crate::draw::{Cut, focus_ring};
 use crate::styled::{Side, StyledExt as _};
 use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::{Disableable, Selectable};
 
 /// A thing in a list: one row on the panel with a hair line under it, something at its start (an icon, a picture), its
 /// name in one line and a line about it, and commands at its end. A new one carries an accent square before its name,
 /// one out of reach has its name muted, a chosen one is filled with `panel2` with an ink bar at its start. With
-/// [`Self::on_click`] the row is a button, one stop in the tab order.
+/// [`Self::on_click`] the row is a button, one stop in the tab order. A disabled one ([`Disableable`]) is dimmed, out of
+/// the tab order and deaf to the pointer.
 #[derive(IntoElement)]
 pub struct ListItem {
     parts: Parts,
@@ -94,6 +95,14 @@ impl Selectable for ListItem {
     }
 }
 
+/// Dim the row and take it out of the tab order and away from the pointer, even with a callback.
+impl Disableable for ListItem {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.parts.disabled = disabled;
+        self
+    }
+}
+
 impl RenderOnce for ListItem {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -101,9 +110,11 @@ impl RenderOnce for ListItem {
         let words = self.parts.words(1, &theme);
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
-        let interactive = self.parts.click.is_some();
+        let off = self.parts.disabled;
+        let interactive = self.parts.click.is_some() && !off;
         let (host, keyboard) = self.parts.host(window, cx);
-        host.flex()
+        let row = host
+            .flex()
             .items_center()
             .gap(px(12.))
             .w_full()
@@ -150,6 +161,7 @@ impl RenderOnce for ListItem {
             })
             .when(keyboard, |row| {
                 row.child(focus_ring(Cut::default(), theme.ring))
-            })
+            });
+        dimmed(row, off)
     }
 }
