@@ -1,0 +1,11 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "A row"  on_action=Click,Focus
+    Label  value="A row"
+    Label  value=Today
+  Group "A new row"
+    Label  value="A new row"
+    Label  value=Today

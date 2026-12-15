@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Full Screen"  on_action=Click

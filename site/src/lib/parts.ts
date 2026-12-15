@@ -169,6 +169,71 @@ export const parts: Part[] = [
     kit: "badge::Badge",
     use: messages.part_badge,
   },
+  {
+    name: "card",
+    types: [{ type: "Card", module: "card", file: "src/card.rs" }],
+    on: ["ground"],
+    use: messages.part_card,
+  },
+  {
+    name: "list-item",
+    types: [{ type: "ListItem", module: "list", file: "src/list.rs" }],
+    kit: "list::ListItem",
+    // A row is drawn as a card is.
+    draws: ["src/card.rs"],
+    on: ["ground"],
+    use: messages.part_list_item,
+  },
+  {
+    name: "surface",
+    types: [{ type: "Surface", module: "surface", file: "src/surface.rs" }],
+    use: messages.part_surface,
+  },
+  {
+    name: "message-scroller",
+    types: [
+      { type: "MessageScroller", module: "message_scroller", file: "src/message_scroller.rs" },
+      { type: "MessageScrollerState", module: "message_scroller", file: "src/message_scroller.rs" },
+    ],
+    kit: "message_scroller::{MessageScroller, MessageScrollerState}",
+    on: ["ground", "panel"],
+    use: messages.part_message_scroller,
+  },
+  {
+    name: "live-region",
+    types: [{ type: "LiveRegion", module: "live_region", file: "kit/src/live_region.rs" }],
+    kit: "live_region::LiveRegion",
+    use: messages.part_live_region,
+  },
+  {
+    name: "label",
+    types: [{ type: "Label", module: "label", file: "src/label.rs" }],
+    kit: "label::Label",
+    on: ["ground", "panel"],
+    use: messages.part_label,
+  },
+  {
+    name: "icon",
+    types: [
+      { type: "Icon", module: "icon", file: "src/icon.rs" },
+      { type: "IconName", module: "icon", file: "src/icon.rs" },
+    ],
+    kit: "icon::{Icon, IconName}",
+    on: ["ground", "panel"],
+    use: messages.part_icon,
+  },
+  {
+    name: "title-bar",
+    types: [{ type: "TitleBar", module: "title_bar", file: "src/title_bar.rs" }],
+    kit: "title_bar::TitleBar",
+    use: messages.part_title_bar,
+  },
+  {
+    name: "window-border",
+    types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
+    kit: "window_border::WindowBorder",
+    use: messages.part_window_border,
+  },
 ];
 
 /** The part named `name`. */

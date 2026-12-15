@@ -20,11 +20,14 @@ const galleryParts = fromRoot(
   }),
 );
 const saseon = fromRoot(
-  import.meta.glob<string>(["../../../../../src/*.rs", "../../../../../src/*/*.rs"], {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }),
+  import.meta.glob<string>(
+    ["../../../../../src/*.rs", "../../../../../src/*/*.rs", "../../../../../kit/src/*.rs"],
+    {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    },
+  ),
 );
 const snapshots = fromRoot(
   import.meta.glob<string>(

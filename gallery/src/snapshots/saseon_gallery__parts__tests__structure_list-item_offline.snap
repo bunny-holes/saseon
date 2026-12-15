@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "A row out of reach"
+    Label  value="A row out of reach"
+    Label  value="Not here"

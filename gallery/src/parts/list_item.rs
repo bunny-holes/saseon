@@ -1,0 +1,104 @@
+//! The examples of [`ListItem`].
+
+use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use saseon::list::ListItem;
+use saseon::{Disableable as _, Selectable as _};
+
+use super::Demo;
+
+/// The examples, in the order of the page.
+pub(super) const EXAMPLES: [&str; 4] = ["list-item", "chosen", "offline", "disabled"];
+
+/// The keys the page lists, each with what it does by the name of its words; the tests below press each.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the site reads it out of this file")
+)]
+pub(super) const KEYS: [(&str, &str); 2] = [("Tab", "focus"), ("Return", "press")];
+
+pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+    match example {
+        "chosen" => chosen().into_any_element(),
+        "offline" => offline().into_any_element(),
+        "disabled" => disabled().into_any_element(),
+        _ => list_item(demo, cx).into_any_element(),
+    }
+}
+
+/// Rows down a column, as a list holds them.
+fn rows() -> gpui::Div {
+    div().w(px(420.)).flex().flex_col().gap(px(4.))
+}
+
+fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+    let meta = match demo.presses {
+        0 => "Today".to_owned(),
+        presses => format!("Opened {presses} times"),
+    };
+    rows()
+        .child(
+            ListItem::new("plain", "A row")
+                .meta(meta)
+                .on_click(cx.listener(|demo, _, _, cx| {
+                    demo.presses += 1;
+                    cx.notify();
+                })),
+        )
+        .child(
+            ListItem::new("new", "A new row")
+                .meta("Today")
+                .new_mark(true),
+        )
+}
+
+fn chosen() -> impl IntoElement {
+    rows().child(
+        ListItem::new("chosen", "A chosen row")
+            .meta("Yesterday")
+            .selected(true),
+    )
+}
+
+fn offline() -> impl IntoElement {
+    rows().child(
+        ListItem::new("offline", "A row out of reach")
+            .meta("Not here")
+            .offline(true),
+    )
+}
+
+fn disabled() -> impl IntoElement {
+    rows().child(
+        ListItem::new("disabled", "A row not now")
+            .meta("Locked")
+            .on_click(|_, _, _| {})
+            .disabled(true),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+    use saseon::test::TestWindowExt as _;
+
+    use super::super::Part;
+    use super::super::tests::{line, open, reaches_nothing};
+
+    #[gpui::test]
+    fn tab_reaches_a_row_and_return_opens_it(cx: &mut TestAppContext) {
+        let (demo, mut window) = open(cx, Part::ListItem, "list-item");
+        // Tab
+        window.simulate_keystrokes("tab");
+        assert!(line(&mut window, "A row").ends_with("focused"));
+        // Return
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
+    }
+
+    #[gpui::test]
+    fn a_disabled_row_is_out_of_the_tab_order(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, Part::ListItem, "disabled");
+        assert!(reaches_nothing(&mut window));
+    }
+}
