@@ -3,13 +3,15 @@
 //! action; [`crate::app::install`] binds it to the keys of the system the app runs on, and a view takes it with
 //! `on_action`.
 //!
-//! - [`FocusNext`] and [`FocusPrevious`] move the focus in the window the keys went to; `install` does that for every
-//!   app. A view that keeps the focus inside itself, a modal dialog for one, takes them first.
-//! - [`Confirm`] and [`Cancel`] are a dialog's default and cancel buttons. Return is [`Confirm`] only inside
-//!   [`DIALOG`], so elsewhere Return and Space press the focused button, as GPUI's click does. Escape is [`Cancel`]
-//!   anywhere, for the nearest view that takes it, after an input: it empties an input made to (`clean_on_escape`) and
-//!   goes on to [`Cancel`] otherwise. An app takes [`Cancel`] rather than binding Escape itself: an Escape bound with
-//!   no context would come before an input's again.
+//! - Tab and Shift-Tab are the behaviour layer's: the root of a window [`crate::open_window`] opened moves the focus to
+//!   the next control and back, and keeps it inside the innermost focus trap that holds it, a dialog for one
+//!   (`gpui_base::FocusTrapElement`). saseon binds them to nothing.
+//! - [`Confirm`] and [`Cancel`] are the behaviour layer's actions for a dialog's default and cancel buttons, which saseon
+//!   re-exports where Kit has them. Inside [`DIALOG`] the behaviour layer binds Return to [`Confirm`] and Escape to
+//!   [`Cancel`], so elsewhere Return and Space press the focused button, as GPUI's click does. Escape is [`Cancel`]
+//!   anywhere else too, for the nearest view that takes it, after an input: it empties an input made to
+//!   (`clean_on_escape`) and goes on to [`Cancel`] otherwise. An app takes [`Cancel`] rather than binding Escape
+//!   itself: an Escape bound with no context would come before an input's again.
 //! - [`SelectNext`] and [`SelectPrevious`] move inside [`CHOICES`].
 //! - The Edit menu's actions, [`input::Undo`](crate::input::Undo), `Redo`, `Cut`, `Copy`, `Paste` and `SelectAll`, are
 //!   the behaviour layer's own, in [`crate::input`] where Kit puts them; the keys here bind them for every view. They
@@ -23,26 +25,21 @@
 
 use gpui::{KeyBinding, OperatingSystem};
 
-/// The key context of a dialog: Return there is [`Confirm`]. A dialog sets it with `key_context`.
+/// The key context of a dialog, the behaviour layer's: Return there is [`Confirm`] and Escape [`Cancel`]. A dialog sets
+/// it with `key_context`.
 pub const DIALOG: &str = "Dialog";
 /// The key context of a choice group or a list: the arrows there are [`SelectNext`] and [`SelectPrevious`].
 pub const CHOICES: &str = "Choices";
 /// The key context of an [`crate::input::Input`]: the behaviour layer's own, where it binds an input's keys.
 pub const INPUT: &str = "Input";
 
+pub use gpui_base::actions::{Cancel, Confirm};
+
 use crate::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 
 gpui::actions!(
     saseon,
     [
-        /// Moves the focus to the next control of the window: Tab.
-        FocusNext,
-        /// Moves the focus to the previous control of the window: Shift-Tab.
-        FocusPrevious,
-        /// Runs a dialog's default button: Return inside [`DIALOG`].
-        Confirm,
-        /// Runs a dialog's cancel button, or ends what a view is in the middle of: Escape.
-        Cancel,
         /// Moves to the next choice of a choice group or the next row of a list: → and ↓ inside [`CHOICES`].
         SelectNext,
         /// Moves to the previous choice or row: ← and ↑ inside [`CHOICES`].
@@ -59,13 +56,11 @@ pub(crate) fn takes_command(os: OperatingSystem) -> bool {
 /// Linux elsewhere. A browser follows the system it runs on.
 pub(crate) fn bindings(os: OperatingSystem) -> Vec<KeyBinding> {
     let mut keys = vec![
-        KeyBinding::new("tab", FocusNext, None),
-        KeyBinding::new("shift-tab", FocusPrevious, None),
+        // Escape inside a dialog is the behaviour layer's binding; outside, it is the same action for the nearest view.
         KeyBinding::new("escape", Cancel, None),
         // A binding without a context matches as deep as an input's own, and the later of two as deep wins: so the
         // input's Escape comes first again, and it goes on to Cancel when it has nothing to empty.
         KeyBinding::new("escape", gpui_base::input::Escape, Some(INPUT)),
-        KeyBinding::new("enter", Confirm, Some(DIALOG)),
         KeyBinding::new("right", SelectNext, Some(CHOICES)),
         KeyBinding::new("down", SelectNext, Some(CHOICES)),
         KeyBinding::new("left", SelectPrevious, Some(CHOICES)),
@@ -144,8 +139,8 @@ mod tests {
         element.on_action(|_: &A, _, _| {})
     }
 
-    /// A listener for every action here but Tab's and Shift-Tab's, which are left to the global listeners `install`
-    /// adds, which move the focus, and for the behaviour layer's input actions [`FIELD`] names, which an input takes.
+    /// A listener for every action here, and for the behaviour layer's input actions [`FIELD`] names, which an input
+    /// takes. Tab and Shift-Tab are left to the root, which moves the focus.
     /// Not its `IndentInline`, `MoveUp` or `MoveDown`: a one-line input takes none of them, so Tab, Up and Down go on.
     const EVERY_ACTION: [fn(Div) -> Div; 34] = [
         takes::<Confirm>,
@@ -198,44 +193,25 @@ mod tests {
         }
     }
 
-    /// How the probe's window opens.
-    #[derive(Clone, Copy)]
-    enum Opened {
-        /// The probe is the window's root.
-        Alone,
-        /// Under the behaviour layer's root, with the layer started first, as `open_window` and `crate::init` give an
-        /// app: its keys are bound too, before saseon's.
-        Rooted,
-    }
-
-    /// The probe's window, with the keys of `os` installed as an app installs them.
+    /// The probe's window, with the keys of `os` installed as an app installs them, under the behaviour layer's root
+    /// with the layer started first, as `open_window` and `crate::init` give an app: its keys are bound too, before
+    /// saseon's.
     fn probe(
         cx: &mut TestAppContext,
         os: OperatingSystem,
-        opened: Opened,
     ) -> (gpui::Entity<Probe>, VisualTestContext) {
         cx.set_platform_info(PlatformInfo {
             os,
             target: PlatformTarget::Native,
         });
-        if let Opened::Rooted = opened {
-            cx.update(crate::init);
-        }
+        cx.update(crate::init);
         cx.update(|cx| install(cx, Commands::new("Example")));
-        let (probe, mut window) = match opened {
-            Opened::Alone => {
-                let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
-                (probe, window.clone())
-            }
-            Opened::Rooted => {
-                let probe = cx.new(Probe::new);
-                let root = cx.add_window({
-                    let probe = probe.clone();
-                    |window, cx| gpui_base::Root::new(probe, window, cx)
-                });
-                (probe, VisualTestContext::from_window(root.into(), cx))
-            }
-        };
+        let probe = cx.new(Probe::new);
+        let root = cx.add_window({
+            let probe = probe.clone();
+            |window, cx| gpui_base::Root::new(probe, window, cx)
+        });
+        let mut window = VisualTestContext::from_window(root.into(), cx);
         // As the window the keys go to is on a desktop. The test platform opens a window inactive.
         window.update(|window, _| window.activate_window());
         window.run_until_parked();
@@ -265,19 +241,16 @@ mod tests {
     }
 
     /// Presses each key of `table` in its place and lists those that reach another action than the table says.
-    fn check(
-        cx: &mut TestAppContext,
-        os: OperatingSystem,
-        table: &[(Place, &str, Option<&str>)],
-        opened: Opened,
-    ) {
-        let (probe, mut window) = probe(cx, os, opened);
+    fn check(cx: &mut TestAppContext, os: OperatingSystem, table: &[(Place, &str, Option<&str>)]) {
+        let (probe, mut window) = probe(cx, os);
         let wrong: Vec<String> = table
             .iter()
             .filter_map(|&(place, keys, expected)| {
-                let expected = match opened {
-                    Opened::Rooted if keys == ROOT_COPY => Some("input::Copy"),
-                    _ => expected,
+                // The root binds Copy for the system saseon was built for, whatever the window's.
+                let expected = if keys == ROOT_COPY {
+                    Some("input::Copy")
+                } else {
+                    expected
                 };
                 let actual = reached(&probe, &mut window, place, keys);
                 (actual != expected)
@@ -289,14 +262,15 @@ mod tests {
 
     /// What every system has the same keys for.
     const EVERYWHERE: &[(Place, &str, Option<&str>)] = &[
-        (Plain, "tab", Some("saseon::FocusNext")),
-        (Plain, "shift-tab", Some("saseon::FocusPrevious")),
-        (Field, "tab", Some("saseon::FocusNext")),
-        (Plain, "escape", Some("saseon::Cancel")),
-        (Dialog, "escape", Some("saseon::Cancel")),
+        // The root takes Tab and Shift-Tab, an input's included.
+        (Plain, "tab", Some("root::Tab")),
+        (Plain, "shift-tab", Some("root::TabPrev")),
+        (Field, "tab", Some("root::Tab")),
+        (Plain, "escape", Some("ui::Cancel")),
+        (Dialog, "escape", Some("ui::Cancel")),
         // An input takes Escape before any view round it.
         (Field, "escape", Some("input::Escape")),
-        (Dialog, "enter", Some("saseon::Confirm")),
+        (Dialog, "enter", Some("ui::Confirm")),
         // Outside a dialog Return and Space are the focused button's own press.
         (Plain, "enter", None),
         (Plain, "space", None),
@@ -442,12 +416,7 @@ mod tests {
 
     #[gpui::test]
     fn every_key_reaches_its_action_on_macos(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Mac,
-            &[EVERYWHERE, MAC].concat(),
-            Opened::Alone,
-        );
+        check(cx, OperatingSystem::Mac, &[EVERYWHERE, MAC].concat());
     }
 
     #[gpui::test]
@@ -456,62 +425,18 @@ mod tests {
             cx,
             OperatingSystem::Windows,
             &[EVERYWHERE, CONTROL].concat(),
-            Opened::Alone,
         );
     }
 
     #[gpui::test]
     fn every_key_reaches_its_action_on_linux(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Linux,
-            &[EVERYWHERE, CONTROL].concat(),
-            Opened::Alone,
-        );
+        check(cx, OperatingSystem::Linux, &[EVERYWHERE, CONTROL].concat());
     }
 
     /// An iPad's keyboard has Command, as a Mac's does.
     #[gpui::test]
     fn an_ipad_keyboard_has_the_keys_of_macos(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Ios,
-            &[EVERYWHERE, MAC].concat(),
-            Opened::Alone,
-        );
-    }
-
-    /// The behaviour layer's root and its keys (Tab, Shift-Tab and Copy at the root, Return and Escape in its dialogs,
-    /// which share saseon's "Dialog") change nothing a key reaches in a window `open_window` opened, but that the
-    /// root's Copy key, bound for the system saseon was built for, reaches Copy whatever the window's system.
-    #[gpui::test]
-    fn every_key_reaches_its_action_under_the_root_on_macos(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Mac,
-            &[EVERYWHERE, MAC].concat(),
-            Opened::Rooted,
-        );
-    }
-
-    #[gpui::test]
-    fn every_key_reaches_its_action_under_the_root_on_windows(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Windows,
-            &[EVERYWHERE, CONTROL].concat(),
-            Opened::Rooted,
-        );
-    }
-
-    #[gpui::test]
-    fn every_key_reaches_its_action_under_the_root_on_linux(cx: &mut TestAppContext) {
-        check(
-            cx,
-            OperatingSystem::Linux,
-            &[EVERYWHERE, CONTROL].concat(),
-            Opened::Rooted,
-        );
+        check(cx, OperatingSystem::Ios, &[EVERYWHERE, MAC].concat());
     }
 
     /// An input's keys are the behaviour layer's, which [`crate::init`] binds for the system saseon was built for: each
@@ -523,29 +448,13 @@ mod tests {
         } else {
             CONTROL
         };
-        check(
-            cx,
-            BUILT_FOR,
-            &[EVERYWHERE, saseon, FIELD].concat(),
-            Opened::Rooted,
-        );
+        check(cx, BUILT_FOR, &[EVERYWHERE, saseon, FIELD].concat());
     }
 
     /// Tab moves the focus to the next stop and Shift-Tab back, in the window the keys went to.
     #[gpui::test]
     fn tab_and_shift_tab_move_the_focus(cx: &mut TestAppContext) {
-        tab_round(cx, Opened::Alone);
-    }
-
-    /// And so under the behaviour layer's root.
-    #[gpui::test]
-    fn tab_and_shift_tab_move_the_focus_under_the_root(cx: &mut TestAppContext) {
-        tab_round(cx, Opened::Rooted);
-    }
-
-    /// Tabs forward through the probe's stops and back.
-    fn tab_round(cx: &mut TestAppContext, opened: Opened) {
-        let (probe, mut window) = probe(cx, cx.update(|cx| cx.platform_info().os), opened);
+        let (probe, mut window) = probe(cx, cx.update(|cx| cx.platform_info().os));
         let focus = probe.read_with(&window, |probe, _| probe.focus.clone());
         let focused = |window: &mut VisualTestContext| {
             window.update(|window, _| focus.iter().position(|focus| focus.is_focused(window)))

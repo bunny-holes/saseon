@@ -36,6 +36,8 @@ says so here with how to move.
   close button in the app's language; "Cancel" and "Dismiss" until they are given (#57).
 - `label::Label`, a line of words that takes any style, with `Label::title`, `Label::micro` and `letter_spacing` (#57).
 - A tooltip can stand left of its host: `Placement::Left` (#57).
+- `saseon::test::open` opens a test window as `open_window` does, under the behaviour layer's root with saseon
+  started, and makes it the one the keys go to (#60).
 
 - `message_scroller::MessageScroller` and its `MessageScrollerState` entity (#54, #61): a long list that starts at the
   bottom, as a conversation does, on GPUI's `list`, built as GPUI Kit's `MessageScroller` and drawn in saseon's design.
@@ -228,7 +230,15 @@ says so here with how to move.
   the system's, Full Screen and Exit Full Screen on macOS, and Maximize and Restore elsewhere. To move, add the name
   that brings the window back: `.labels(close, minimize, zoom)` is `.labels(close, minimize, zoom, restore)`, and an
   app that picked `zoom` from the window itself passes both and lets the strip pick.
-
+- **Breaking for an app that binds or sends saseon's focus and dialog keys: Tab and the dialog's keys are the behaviour
+  layer's (#60).** `keys::FocusNext` and `keys::FocusPrevious` are gone: Tab and Shift-Tab are `gpui_base::Root`'s, so
+  they move the focus in a window `open_window` opened, under its root, and a `Dialog` keeps them inside with the
+  layer's focus trap. `keys::Confirm` and `keys::Cancel` are the layer's `ui::Confirm` and `ui::Cancel`, and Return in a
+  dialog is bound by `init`, no longer by `app::install`. To move: open windows with `saseon::open_window` (a test
+  with `saseon::test::open`), and match the action names `root::Tab`, `root::TabPrev`, `ui::Confirm` and
+  `ui::Cancel` where you matched `saseon::FocusNext`, `saseon::FocusPrevious`, `saseon::Confirm` and `saseon::Cancel`.
+- **Breaking for an app's scene tests: `test::SceneTest::new` starts saseon with `init`**, as an app does before it
+  opens a window (#60). A test that set what `init` sets keeps its values only when it sets them after `new`.
 - **Breaking for an app with a message list: `message_list` is `message_scroller`, built as GPUI Kit's
   `MessageScroller` (#61).** The state is an entity, its changes are Kit's methods, and `ListChange` is gone. Every
   move and change takes the state's context and notifies it, so the view that holds it no longer calls `cx.notify()`

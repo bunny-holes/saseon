@@ -588,15 +588,12 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Probe {
+        let (probe, mut window) = test::open(cx, |_, _| Probe {
             look: 0,
             view: 0,
             speed: 1,
             heard: 0,
         });
-        let mut window: VisualTestContext = window.clone();
-        // Tab goes to the active window; the test platform opens one inactive.
-        window.update(|window, _| window.activate_window());
         window.run_until_parked();
         insta::assert_snapshot!(
             "structure_idle",
@@ -696,10 +693,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (pages, window) = cx.add_window_view(|_, _| Pages { page: 1, heard: 0 });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
-        window.run_until_parked();
+        let (pages, mut window) = test::open(cx, |_, _| Pages { page: 1, heard: 0 });
         let page = |window: &mut VisualTestContext, at: usize| {
             window.update(|window, _| window.find(("page", at)))
         };

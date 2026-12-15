@@ -1446,9 +1446,8 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        let (gallery, window) = cx.add_window_view(|_, _| library());
-        // The keys go to the active window; the test platform opens one inactive.
-        window.update(|window, _| window.activate_window());
+        let (gallery, mut window) = test::open(cx, |_, _| library());
+        let window = &mut window;
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
         window.run_until_parked();
         let at = window

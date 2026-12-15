@@ -9,6 +9,8 @@ use gpui::{
     px,
 };
 
+use gpui_base::FocusTrapElement as _;
+
 use crate::a11y::{modal, static_text};
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Cut, plate};
@@ -35,15 +37,13 @@ const SHADOW_DROP: f32 = 24.;
 const SHADOW_BLUR: f32 = 48.;
 /// How far the scrim keeps the frame from the window's edges.
 const MARGIN: f32 = 16.;
-/// How many tab stops Tab passes at most looking for the next one in the dialog.
-const TAB_STOPS: usize = 512;
 
 /// A dialog over the window: the scrim (the veil) over everything behind, and on it a frame cut at its bottom right
 /// corner with a title, an optional line under it, a close button, a body that scrolls, and a row of commands.
 ///
-/// It is modal to assistive technology, and to the keyboard. It sets [`keys::DIALOG`] and, with
-/// [`crate::app::install`], takes the keys an `AppKit` dialog does: Tab and Shift-Tab ([`keys::FocusNext`],
-/// [`keys::FocusPrevious`]) go round the dialog's own controls, Escape ([`keys::Cancel`]) closes it, and Return
+/// It is modal to assistive technology, and to the keyboard. It is a focus trap of the behaviour layer and sets
+/// [`keys::DIALOG`], so it takes the keys an `AppKit` dialog does: Tab and Shift-Tab go round the dialog's own controls,
+/// Escape ([`keys::Cancel`]) closes it, and Return
 /// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, an
 /// [`crate::input::Input`] included, which tells its app with `InputEvent::PressEnter` after the command has run; Space
 /// presses the focused button. A press on the scrim
@@ -153,23 +153,6 @@ impl ParentElement for Dialog {
     }
 }
 
-/// Move the focus to the next of the window's tab stops (the previous with `back`) that lies inside `frame`, round
-/// the window if need be.
-fn focus_round(frame: &FocusHandle, back: bool, window: &mut Window, cx: &mut App) {
-    for _ in 0..TAB_STOPS {
-        if back {
-            window.focus_prev(cx);
-        } else {
-            window.focus_next(cx);
-        }
-        if frame.contains_focused(window, cx) && !frame.is_focused(window) {
-            return;
-        }
-    }
-    // The dialog has no control of its own: the focus stays on its frame.
-    frame.focus(window, cx);
-}
-
 impl RenderOnce for Dialog {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -277,8 +260,6 @@ impl RenderOnce for Dialog {
                 .children(self.actions)
         });
         let selector = id.clone();
-        let next = frame_focus.clone();
-        let previous = frame_focus.clone();
         let frame = div()
             .id(id.clone())
             .role(Role::Dialog)
@@ -308,11 +289,6 @@ impl RenderOnce for Dialog {
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .key_context(keys::DIALOG)
-            // A view's listener runs before the global one that moves the focus through the whole window.
-            .on_action(move |_: &keys::FocusNext, window, cx| focus_round(&next, false, window, cx))
-            .on_action(move |_: &keys::FocusPrevious, window, cx| {
-                focus_round(&previous, true, window, cx);
-            })
             .when_some(close.clone(), |frame, (_, close)| {
                 frame.on_action(move |_: &keys::Cancel, window, cx| close(&(), window, cx))
             })
@@ -321,7 +297,9 @@ impl RenderOnce for Dialog {
             })
             .child(header)
             .child(body)
-            .children(footer);
+            .children(footer)
+            // Tab and Shift-Tab go round the dialog's controls: the window's root keeps the focus inside the trap.
+            .focus_trap(id.clone(), &frame_focus);
         div()
             .id(ElementId::Name(format!("{id}-scrim").into()))
             .absolute()
@@ -343,9 +321,7 @@ impl RenderOnce for Dialog {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{
-        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, point, size,
-    };
+    use gpui::{AppContext as _, Context, Modifiers, Render, TestAppContext, point, size};
 
     use super::*;
     use crate::a11y::hidden_when;
@@ -436,15 +412,12 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Probe {
+        let (probe, mut window) = test::open(cx, |_, _| Probe {
             open: false,
             kept: false,
             saved: false,
             scroll: ScrollHandle::new(),
         });
-        let mut window: VisualTestContext = window.clone();
-        // The keys go to the active window; the test platform opens one inactive.
-        window.update(|window, _| window.activate_window());
         window.simulate_resize(size(px(480.), px(360.)));
         window.run_until_parked();
         let at = window.debug_bounds("open").expect("drawn").center();
@@ -462,6 +435,16 @@ mod tests {
             stops.extend(focused);
         }
         insta::assert_snapshot!("tab_round", stops.join("\n"));
+        // Shift-Tab goes round the other way, from the first control to the last, and Tab back.
+        window.update(|window, cx| window.press("shift-tab", cx));
+        window.run_until_parked();
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            tree.contains("Button \"Save\"  on_action=Click,Focus  focused"),
+            "{tree}"
+        );
+        window.update(|window, cx| window.press("tab", cx));
+        window.run_until_parked();
         // The app's handle follows the body.
         let body = window.debug_bounds("settings").expect("drawn");
         let tracked = probe.read_with(&window, |p, _| p.scroll.bounds());

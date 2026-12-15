@@ -208,7 +208,7 @@ mod tests {
     };
 
     use super::*;
-    use crate::test::{ElementSnapshot, TestWindowExt as _};
+    use crate::test::{self, ElementSnapshot, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
     /// A host that holds the toggles' state and gives it back, as an app does.
@@ -246,14 +246,10 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (host, window) = cx.add_window_view(|_, _| Host {
+        test::open(cx, |_, _| Host {
             starred: false,
             changes: 0,
-        });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
-        window.run_until_parked();
-        (host, window)
+        })
     }
 
     fn found(window: &mut VisualTestContext, id: &'static str) -> ElementSnapshot {

@@ -725,10 +725,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("Example"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Answering::default());
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
-        window.run_until_parked();
+        let (probe, mut window) = test::open(cx, |_, _| Answering::default());
         let answers = |window: &mut VisualTestContext| {
             probe.read_with(window, |probe, _| probe.answers.clone())
         };
@@ -788,13 +785,11 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("Example"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| Asked {
+        let (probe, window) = test::open(cx, |_, _| Asked {
             open: true,
             gives,
             ran: Vec::new(),
         });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
         window.run_until_parked();
         (probe, window)
     }
@@ -918,12 +913,10 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("Example"));
         });
-        let (probe, window) = cx.add_window_view(|_, _| InTurn {
+        let (probe, mut window) = test::open(cx, |_, _| InTurn {
             asking: Some(1),
             ran: Vec::new(),
         });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
         window.run_until_parked();
 
         window.simulate_keystrokes("tab escape");
