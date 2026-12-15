@@ -2,13 +2,12 @@
 //! person turns on and off is a [`crate::button::Toggle`], drawn the same.
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FocusHandle, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, ParentElement,
+    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
+    prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base as base;
 
-use crate::a11y::disabled;
 use crate::button::height;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
@@ -169,7 +168,7 @@ impl Disableable for Tag {
     }
 }
 
-/// What a tag is drawn on: GPUI's element for a command, the behaviour layer's `Toggle` for a tag that is on or off. Each
+/// What a tag is drawn on: the behaviour layer's `Button` for a command, its `Toggle` for a tag that is on or off. Each
 /// takes the focus, the action and being disabled its own way.
 trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 'static {
     /// Takes the keyboard focus with `focus`, in the Tab order.
@@ -180,7 +179,9 @@ trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 
     fn off(self) -> AnyElement;
 }
 
-impl Host for Stateful<Div> {
+/// A command: the behaviour layer's `Button`, which takes the focus, the Tab order, Enter, Space and the pointer, and
+/// tells assistive technology it is a button and whether it is disabled.
+impl Host for base::Button {
     fn focused_by(self, focus: &FocusHandle) -> Self {
         self.track_focus(focus)
     }
@@ -190,7 +191,7 @@ impl Host for Stateful<Div> {
     }
 
     fn off(self) -> AnyElement {
-        disabled(self).into_any_element()
+        self.disabled(true).into_any_element()
     }
 }
 
@@ -220,7 +221,7 @@ impl RenderOnce for Tag {
                 window,
                 cx,
             ),
-            None => self.draw(div().id(id).role(Role::Button).aria_label(name), window, cx),
+            None => self.draw(base::Button::new(id).accessibility_label(name), window, cx),
         }
     }
 }
@@ -357,8 +358,8 @@ impl Tag {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
-        VisualTestContext, point, size,
+        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, Role,
+        TestAppContext, VisualTestContext, point, size,
     };
 
     use super::*;
@@ -487,6 +488,18 @@ mod tests {
         window.update(|window, cx| window.press("space", cx));
         window.run_until_parked();
         assert_eq!(probe.read_with(&window, |p, _| p.retried), 2);
+        // What the behaviour layer records of a command: its role, its name, the focus, and a specimen disabled (#59).
+        let retry = window.update(|window, _| window.find("retry"));
+        assert_eq!(retry.role(), Some(Role::Button));
+        assert_eq!(retry.label(), Some("Retry"));
+        assert_eq!(retry.focused(), Some(true));
+        assert_eq!(retry.disabled(), None);
+        let folders = window.update(|window, _| window.find("folders"));
+        assert_eq!(folders.label(), Some("In three folders"));
+        assert_eq!(folders.focused(), Some(false));
+        let off = window.update(|window, _| window.find("off"));
+        assert_eq!(off.role(), Some(Role::Button));
+        assert_eq!(off.disabled(), Some(true));
         window.update(Window::focus_prev);
         window.run_until_parked();
         insta::assert_snapshot!(
