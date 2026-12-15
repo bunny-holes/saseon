@@ -3,23 +3,23 @@ source: src/button/toggle_group.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
 ---
 Window
-  RadioGroup "Look"
-    RadioButton "System"  on_action=Click,Focus toggled=True
-    RadioButton "Light"  on_action=Click,Focus toggled=False
-    RadioButton "Dark"  on_action=Click,Focus toggled=False
-  RadioGroup "View"
-    RadioButton "Grid"  on_action=Click,Focus toggled=True
-    RadioButton "Large"  on_action=Click,Focus toggled=False
-    RadioButton "List"  on_action=Click,Focus toggled=False
+  RadioGroup "Look"  orientation=Horizontal size_of_set=3
+    RadioButton "System"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Light"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Dark"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+  RadioGroup "View"  orientation=Horizontal size_of_set=3
+    RadioButton "Grid"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Large"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "List"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
   TabList "Pages"
     Tab "One"  selected=false
     Tab "Two"  selected=true
-  RadioGroup "Speed"
-    RadioButton "0.5×"  on_action=Click,Focus toggled=False
-    RadioButton "1×"  on_action=Click,Focus toggled=True
-    RadioButton "1.5×"  on_action=Click,Focus toggled=False
-    RadioButton "2×"  on_action=Click,Focus toggled=False
-    RadioButton "3×"  on_action=Click,Focus toggled=False
+  RadioGroup "Speed"  orientation=Horizontal size_of_set=5
+    RadioButton "0.5×"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+    RadioButton "1×"  on_action=Click,Focus position_in_set=1 selected=true toggled=True
+    RadioButton "1.5×"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    RadioButton "2×"  on_action=Click,Focus position_in_set=3 selected=false toggled=False
+    RadioButton "3×"  on_action=Click,Focus position_in_set=4 selected=false toggled=False
 
 look      10,10 215x36
 look-0    11,11 79x34

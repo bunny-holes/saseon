@@ -3,27 +3,30 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, ElementId, FocusHandle, FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, Axis, Div, ElementId, FocusHandle, FontWeight, InteractiveElement,
+    IntoElement, KeyDownEvent, ParentElement, RenderOnce, Role, SharedString, Stateful,
+    StatefulInteractiveElement, Styled, Window, div, px, svg,
 };
+use gpui_base as base;
 
 use crate::a11y::disabled;
 use crate::button::{Toggle, height};
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::keys;
-use crate::theme::{ActiveTheme as _, SANS};
+use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, Size};
 
 /// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
 /// filled with the plate: GPUI Kit's `ToggleGroup` made `segmented` and `single`, which saseon's always is. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
-/// tooltip. It is a radio group (or a tab list), one stop in the tab order. It sets [`keys::CHOICES`], so with
-/// [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) choose the next or the
-/// previous cell, wrapping, and take the focus to it; Home and End choose the first and the last. The host owns the
-/// choice and gives it again on the next render. Without [`Self::on_click`] it is a disabled specimen. With
+/// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
+/// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
+/// the last, as the WAI-ARIA radio group pattern has it. Read as tabs ([`Self::tabs`]) it is a tab list, which sets
+/// [`keys::CHOICES`], so with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) move
+/// it the same way. A cell chosen again is reported again. The host owns the choice and gives it again on the next
+/// render. Without [`Self::on_click`] it is a disabled specimen. With
 /// [`Self::wrap`] the cells stand apart, each in its own hair box, and run onto more lines when the row is narrow.
 #[derive(IntoElement)]
 pub struct ToggleGroup {
@@ -183,169 +186,288 @@ impl RenderOnce for ToggleGroup {
             }
             handles[..count].to_vec()
         });
-        let select = self.select.filter(|_| !self.disabled).map(|select| {
+        let select: Option<Select> = self.select.filter(|_| !self.disabled).map(|select| {
             Rc::new(move |at: &usize, window: &mut Window, cx: &mut App| {
                 let cells: Vec<bool> = (0..count).map(|each| each == *at).collect();
                 select(&cells, window, cx);
-            })
+            }) as Select
         });
         let selected = self.items.iter().position(|item| item.checked);
-        // The one stop in the tab order: the chosen cell, or the first when none is.
+        // The one stop in the tab order of a tab list: the chosen cell, or the first when none is.
         let stop = selected.unwrap_or(0);
         let height = height(self.size);
-        let (group_role, cell_role) = if self.tabs {
-            (Role::TabList, Role::Tab)
-        } else {
-            (Role::RadioGroup, Role::RadioButton)
+        let look = Look {
+            height,
+            wrap: self.wrap,
         };
         let group_id = self.id.clone();
-        let group = div()
-            .id(self.id.clone())
-            .debug_selector(move || group_id.to_string())
-            .role(group_role)
-            .aria_label(self.name)
-            .key_context(keys::CHOICES)
-            .flex()
-            .map(|group| {
-                if self.wrap {
-                    group.flex_wrap().gap(px(4.))
-                } else {
-                    group
-                        .flex_none()
-                        .h(px(height))
-                        .border_1()
-                        .border_color(theme.hair)
-                        .bg(theme.panel)
-                }
-            })
-            .font_family(SANS)
-            .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(if height < 36. { 12. } else { 14. }))
-            .line_height(px(14.))
-            .text_color(theme.ink);
+        let tabs = self.tabs;
         let cells = self
             .items
             .into_iter()
             .enumerate()
             .map(|(at, choice)| {
                 let chosen = selected == Some(at);
-                // GPUI takes a tracked handle's own tab stop, not the element's.
-                let handle = focus[at].clone().tab_stop(at == stop && select.is_some());
                 let id = choice.id.clone();
                 let spoken = choice.spoken();
                 debug_assert!(
                     !spoken.is_empty(),
                     "each toggle of a group is read by its accessibility_label, its label or its tooltip"
                 );
-                let selector = id.to_string();
-                let fore = if chosen { theme.onplate } else { theme.ink };
-                let cell = div()
-                    .id(id.clone())
-                    .debug_selector(move || selector)
-                    .role(cell_role)
-                    .aria_label(spoken.clone())
-                    .when(self.tabs, |cell| cell.aria_selected(chosen))
-                    .when(!self.tabs, |cell| {
-                        cell.aria_toggled(if chosen {
-                            accesskit::Toggled::True
-                        } else {
-                            accesskit::Toggled::False
-                        })
-                    })
-                    .relative()
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .gap(px(6.))
-                    .map(|cell| {
-                        if self.wrap {
-                            cell.h(px(height))
-                                .border_1()
-                                .border_color(theme.hair)
-                                .bg(theme.panel)
-                        } else {
-                            cell.h_full()
-                        }
-                    })
-                    .map(|cell| {
-                        if choice.icon.is_some() {
-                            cell.w(px(height + 2.))
-                        } else {
-                            cell.px(px(if height < 36. { 10. } else { 14. }))
-                        }
-                    })
-                    .when(at > 0 && !self.wrap, |cell| {
-                        cell.border_l_1().border_color(theme.hair)
-                    })
-                    .when(chosen, |cell| cell.bg(theme.plate))
-                    .text_color(fore)
-                    .when_some(choice.icon, |cell, icon| {
-                        cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore))
-                    })
-                    .when(choice.icon.is_none(), |cell| {
-                        cell.child(choice.label.clone().unwrap_or_else(|| spoken.clone()))
-                    });
-                let Some(select) = select.clone() else {
-                    return disabled(cell.opacity(0.45)).into_any_element();
-                };
-                let keyboard = focus_visible(&handle, window);
-                // Moves the choice and the focus together, as a radio group and a tab list do.
-                let go = {
-                    let focus = focus.clone();
-                    let select = select.clone();
-                    Rc::new(
-                        move |to: Move, at: usize, window: &mut Window, cx: &mut App| {
-                            let Some(to) = to.from(at, count) else {
+                let handle = focus[at].clone();
+                let cell = Cell {
+                    at,
+                    chosen,
+                    choice,
+                    spoken,
+                    handle: handle.clone(),
+                    select: select.clone(),
+                    // Home and End choose the first and the last cell, and take the focus to it.
+                    go: {
+                        let focus = focus.clone();
+                        let select = select.clone();
+                        Rc::new(move |to: Move, at: usize, window: &mut Window, cx: &mut App| {
+                            let (Some(select), Some(to)) = (select.as_ref(), to.from(at, count)) else {
                                 return;
                             };
                             focus[to].focus(window, cx);
                             select(&to, window, cx);
-                        },
-                    )
+                        })
+                    },
                 };
-                let cell = cell
-                    .track_focus(&handle)
-                    .cursor_pointer()
-                    .when(!chosen, |cell| {
-                        cell.hover(move |style| style.bg(theme.panel2))
-                    })
-                    .when(keyboard, |cell| {
-                        cell.child(focus_ring(Cut::default(), theme.ring))
-                    })
-                    .on_click({
-                        let select = select.clone();
-                        move |_, window, cx| select(&at, window, cx)
-                    })
-                    .on_action({
-                        let go = go.clone();
-                        move |_: &keys::SelectNext, window, cx| go(Move::Next, at, window, cx)
-                    })
-                    .on_action({
-                        let go = go.clone();
-                        move |_: &keys::SelectPrevious, window, cx| {
-                            go(Move::Previous, at, window, cx);
-                        }
-                    })
-                    .on_key_down({
-                        let go = go.clone();
-                        move |event: &KeyDownEvent, window, cx| {
-                            if let Some(to) = Move::of_key(&event.keystroke.key) {
-                                cx.stop_propagation();
-                                go(to, at, window, cx);
-                            }
-                        }
-                    });
-                match choice.tip {
-                    Some(tip) => {
-                        with_tooltip(cell, id, tip, Placement::Bottom, keyboard, window, cx)
-                            .into_any_element()
-                    }
-                    None => cell.into_any_element(),
+                if tabs {
+                    // GPUI takes a tracked handle's own tab stop, not the element's.
+                    let handle = handle.tab_stop(at == stop && select.is_some());
+                    let tab = div()
+                        .id(id)
+                        .role(Role::Tab)
+                        .aria_label(cell.spoken.clone())
+                        .aria_selected(chosen);
+                    let tab = if select.is_some() {
+                        tab.track_focus(&handle)
+                    } else {
+                        tab
+                    };
+                    cell.draw(tab, &look, &theme, window, cx)
+                } else {
+                    // The behaviour layer's radio, in the group's registry: it takes the pointer, Space, the arrows
+                    // and the one stop in the tab order, and tells assistive technology it is chosen.
+                    let radio = base::Radio::new(id)
+                        .checked(chosen)
+                        .accessibility_label(cell.spoken.clone())
+                        .set_position(at + 1, count)
+                        .track_focus(&handle);
+                    cell.draw(radio, &look, &theme, window, cx)
                 }
             })
             .collect::<Vec<_>>();
-        group.children(cells)
+        if tabs {
+            let group = div()
+                .id(self.id.clone())
+                .role(Role::TabList)
+                .aria_label(self.name)
+                .key_context(keys::CHOICES);
+            look.group(group, &theme, group_id)
+                .children(cells)
+                .into_any_element()
+        } else {
+            let group = base::RadioGroup::new(self.id.clone())
+                .axis(Axis::Horizontal)
+                .aria_label(self.name);
+            look.group(group, &theme, group_id)
+                .children(cells)
+                .into_any_element()
+        }
+    }
+}
+
+/// How the group is drawn: its height, and whether its cells stand apart.
+struct Look {
+    height: f32,
+    wrap: bool,
+}
+
+impl Look {
+    /// Draws the group's box on `group`.
+    fn group<E: Styled + InteractiveElement + IntoElement>(
+        &self,
+        group: E,
+        theme: &Theme,
+        id: ElementId,
+    ) -> E {
+        let group = group.debug_selector(move || id.to_string()).flex();
+        let group = if self.wrap {
+            group.flex_wrap().gap(px(4.))
+        } else {
+            group
+                .flex_none()
+                .h(px(self.height))
+                .border_1()
+                .border_color(theme.hair)
+                .bg(theme.panel)
+        };
+        group
+            .font_family(SANS)
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(px(if self.height < 36. { 12. } else { 14. }))
+            .line_height(px(14.))
+            .text_color(theme.ink)
+    }
+}
+
+/// What a group's cell is drawn on: GPUI's element for a tab, the behaviour layer's `Radio` for a choice. Each takes
+/// the action and being disabled its own way.
+trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 'static {
+    /// Runs `select` on the pointer and Space, and for a radio on the arrow keys too. A cell `chosen` already is
+    /// reported again when it is pressed.
+    fn acting(self, select: Select, at: usize, chosen: bool) -> Self;
+    /// Says to assistive technology that it does nothing.
+    fn off(self) -> AnyElement;
+    /// Whether the keys that move the choice are saseon's own ([`keys::SelectNext`], [`keys::SelectPrevious`]) rather
+    /// than the behaviour layer's.
+    const OWN_ARROWS: bool;
+}
+
+impl Host for Stateful<Div> {
+    const OWN_ARROWS: bool = true;
+
+    fn acting(self, select: Select, at: usize, _chosen: bool) -> Self {
+        self.on_click(move |_, window, cx| select(&at, window, cx))
+    }
+
+    fn off(self) -> AnyElement {
+        disabled(self).into_any_element()
+    }
+}
+
+impl Host for base::Radio {
+    const OWN_ARROWS: bool = false;
+
+    fn acting(self, select: Select, at: usize, chosen: bool) -> Self {
+        if chosen {
+            // The layer's radio does nothing when the one already chosen is pressed; saseon's group reports it again.
+            StatefulInteractiveElement::on_click(self, move |_, window, cx| select(&at, window, cx))
+        } else {
+            self.on_change(move |_, _, window, cx| select(&at, window, cx))
+        }
+    }
+
+    fn off(self) -> AnyElement {
+        self.disabled(true).into_any_element()
+    }
+}
+
+/// Chooses the cell at an index: what the group reports, from the pointer or the keys.
+type Select = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
+
+/// Moves the choice and the focus from the cell at an index.
+type Go = Rc<dyn Fn(Move, usize, &mut Window, &mut App)>;
+
+/// One cell of a group, before it is drawn.
+struct Cell {
+    at: usize,
+    chosen: bool,
+    choice: Toggle,
+    spoken: SharedString,
+    handle: FocusHandle,
+    select: Option<Select>,
+    go: Go,
+}
+
+impl Cell {
+    /// Draws the cell on `cell`, which already has its id, role, name and state.
+    fn draw<H: Host>(
+        self,
+        cell: H,
+        look: &Look,
+        theme: &Theme,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let Self {
+            at,
+            chosen,
+            choice,
+            spoken,
+            handle,
+            select,
+            go,
+        } = self;
+        let height = look.height;
+        let id = choice.id.clone();
+        let selector = id.to_string();
+        let fore = if chosen { theme.onplate } else { theme.ink };
+        let cell = cell
+            .debug_selector(move || selector)
+            .relative()
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .gap(px(6.));
+        let cell = if look.wrap {
+            cell.h(px(height))
+                .border_1()
+                .border_color(theme.hair)
+                .bg(theme.panel)
+        } else {
+            cell.h_full()
+        };
+        let cell = if choice.icon.is_some() {
+            cell.w(px(height + 2.))
+        } else {
+            cell.px(px(if height < 36. { 10. } else { 14. }))
+        };
+        let cell = if at > 0 && !look.wrap {
+            cell.border_l_1().border_color(theme.hair)
+        } else {
+            cell
+        };
+        let cell = if chosen { cell.bg(theme.plate) } else { cell };
+        let cell = cell.text_color(fore);
+        let cell = match choice.icon {
+            Some(icon) => cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore)),
+            None => cell.child(choice.label.clone().unwrap_or_else(|| spoken.clone())),
+        };
+        let Some(select) = select else {
+            return cell.opacity(0.45).off();
+        };
+        let keyboard = focus_visible(&handle, window);
+        let cell = cell.cursor_pointer();
+        let cell = if chosen {
+            cell
+        } else {
+            cell.hover(move |style| style.bg(theme.panel2))
+        };
+        let cell = if keyboard {
+            cell.child(focus_ring(Cut::default(), theme.ring))
+        } else {
+            cell
+        };
+        let cell = cell.acting(select, at, chosen);
+        let cell = if H::OWN_ARROWS {
+            cell.on_action({
+                let go = go.clone();
+                move |_: &keys::SelectNext, window, cx| go(Move::Next, at, window, cx)
+            })
+            .on_action({
+                let go = go.clone();
+                move |_: &keys::SelectPrevious, window, cx| go(Move::Previous, at, window, cx)
+            })
+        } else {
+            cell
+        };
+        let cell = cell.on_key_down(move |event: &KeyDownEvent, window, cx| {
+            if let Some(to) = Move::of_key(&event.keystroke.key) {
+                cx.stop_propagation();
+                go(to, at, window, cx);
+            }
+        });
+        match choice.tip {
+            Some(tip) => with_tooltip(cell, id, tip, Placement::Bottom, keyboard, window, cx)
+                .into_any_element(),
+            None => cell.into_any_element(),
+        }
     }
 }
 
@@ -359,13 +481,15 @@ mod tests {
     use super::*;
     use crate::assets::Assets;
     use crate::icon::IconName;
-    use crate::test::{self, SceneTest};
+    use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
     struct Probe {
         look: usize,
         view: usize,
         speed: usize,
+        /// How many times the look group has reported a choice.
+        heard: usize,
     }
 
     impl Render for Probe {
@@ -388,6 +512,7 @@ mod tests {
                         ))
                         .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
                             this.look = chosen(cells);
+                            this.heard += 1;
                             cx.notify();
                         })),
                 )
@@ -472,6 +597,7 @@ mod tests {
             look: 0,
             view: 0,
             speed: 1,
+            heard: 0,
         });
         let mut window: VisualTestContext = window.clone();
         // Tab goes to the active window; the test platform opens one inactive.
@@ -485,9 +611,23 @@ mod tests {
                 test::boxes(&mut window, &BOXES)
             )
         );
+        // What the behaviour layer records of a cell: its role, name, position and whether it is chosen (#59).
+        let first = window.update(|window, _| window.find(("look", 0usize)));
+        assert_eq!(first.role(), Some(Role::RadioButton));
+        assert_eq!(first.label(), Some("System"));
+        assert_eq!(first.checked(), Some(true));
+        assert_eq!(first.selected(), Some(true));
+        assert_eq!(first.focused(), Some(false));
         let at = window.debug_bounds("look-2").expect("drawn").center();
         window.simulate_click(at, Modifiers::none());
         assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
+        let third = window.update(|window, _| window.find(("look", 2usize)));
+        assert_eq!(third.checked(), Some(true));
+        assert_eq!(third.focused(), Some(true));
+        assert_eq!(
+            window.update(|window, _| window.find(("look", 0usize)).checked()),
+            Some(false)
+        );
         // The keyboard: the chosen cell is the group's one stop; the arrows move the choice and the focus, and wrap.
         window.simulate_keystrokes("right");
         assert_eq!(probe.read_with(&window, |p, _| p.look), 0);
@@ -496,6 +636,11 @@ mod tests {
         window.simulate_keystrokes("home");
         assert_eq!(probe.read_with(&window, |p, _| p.look), 0);
         window.simulate_keystrokes("end");
+        assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
+        // Space on the chosen cell reports it again.
+        let heard = probe.read_with(&window, |p, _| p.heard);
+        window.update(|window, cx| window.press("space", cx));
+        assert_eq!(probe.read_with(&window, |p, _| p.heard), heard + 1);
         assert_eq!(probe.read_with(&window, |p, _| p.look), 2);
         // Tab leaves the group for the next one, landing on its chosen cell.
         window.simulate_keystrokes("tab");
@@ -543,6 +688,7 @@ mod tests {
                         look: 1,
                         view: 2,
                         speed: 3,
+                        heard: 0,
                     })
                 },
                 |window, cx| {
