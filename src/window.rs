@@ -190,10 +190,10 @@ pub(crate) fn follow_frame(window: &Window, bounds: Bounds<Pixels>, cut: Cut) {
 /// What the app asked of the window, which on macOS and Windows is done once its frame is off.
 #[derive(Clone, Copy)]
 #[cfg_attr(
-    not(any(target_os = "macos", windows)),
+    not(target_os = "macos"),
     expect(
         dead_code,
-        reason = "only macOS and Windows wait for the frame to come off"
+        reason = "only macOS does all of it; Windows reads only whether to show the window"
     )
 )]
 struct Asked {
