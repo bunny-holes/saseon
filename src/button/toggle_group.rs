@@ -1,19 +1,18 @@
 //! A choice of one among a few, drawn as one box: the chosen cell filled with the plate, a hair between the cells.
 
+use std::any::type_name;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Axis, Div, ElementId, FocusHandle, FontWeight, InteractiveElement,
-    IntoElement, KeyDownEvent, ParentElement, RenderOnce, Role, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, px, svg,
+    AnyElement, App, Axis, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
+    KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
+    Window, px, svg,
 };
 use gpui_base as base;
 
-use crate::a11y::disabled;
 use crate::button::{Toggle, height};
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::keys;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, Size};
@@ -23,9 +22,10 @@ use crate::{Disableable, Sizable, Size};
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
-/// the last, as the WAI-ARIA radio group pattern has it. Read as tabs ([`Self::tabs`]) it is a tab list, which sets
-/// [`keys::CHOICES`], so with [`crate::app::install`] the arrow keys ([`keys::SelectNext`], [`keys::SelectPrevious`]) move
-/// it the same way. A cell chosen again is reported again. The host owns the choice and gives it again on the next
+/// the last, as the WAI-ARIA radio group pattern has it. Read as tabs ([`Self::tabs`]) it is the behaviour layer's
+/// `Tabs` of `Tab`s, a tab list that is one stop too, entered on the chosen tab: the arrow keys and Home and End take only
+/// the focus, wrapping, and Space or Return chooses the tab the focus is on, as the WAI-ARIA tabs pattern has it with
+/// manual activation. A cell chosen again is reported again. The host owns the choice and gives it again on the next
 /// render. Without [`Self::on_click`] it is a disabled specimen. With
 /// [`Self::wrap`] the cells stand apart, each in its own hair box, and run onto more lines when the row is narrow.
 #[derive(IntoElement)]
@@ -120,13 +120,9 @@ impl Disableable for ToggleGroup {
     }
 }
 
-/// Where the keyboard moves from a cell.
+/// Where Home and End move a radio group's choice: the layer's group takes the arrows itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Move {
-    /// [`keys::SelectNext`]: → and ↓, wrapping past the last cell.
-    Next,
-    /// [`keys::SelectPrevious`]: ← and ↑, wrapping past the first.
-    Previous,
     /// Home: the first cell.
     First,
     /// End: the last cell.
@@ -143,24 +139,10 @@ impl Move {
         }
     }
 
-    /// The cell this moves to from `at` among `count`, or `None` when there are none.
-    fn from(self, at: usize, count: usize) -> Option<usize> {
+    /// The cell this moves to among `count`, or `None` when there are none.
+    fn among(self, count: usize) -> Option<usize> {
         let last = count.checked_sub(1)?;
         Some(match self {
-            Self::Next => {
-                if at >= last {
-                    0
-                } else {
-                    at + 1
-                }
-            }
-            Self::Previous => {
-                if at == 0 {
-                    last
-                } else {
-                    at - 1
-                }
-            }
             Self::First => 0,
             Self::Last => last,
         })
@@ -193,8 +175,6 @@ impl RenderOnce for ToggleGroup {
             }) as Select
         });
         let selected = self.items.iter().position(|item| item.checked);
-        // The one stop in the tab order of a tab list: the chosen cell, or the first when none is.
-        let stop = selected.unwrap_or(0);
         let height = height(self.size);
         let look = Look {
             height,
@@ -226,8 +206,8 @@ impl RenderOnce for ToggleGroup {
                     go: {
                         let focus = focus.clone();
                         let select = select.clone();
-                        Rc::new(move |to: Move, at: usize, window: &mut Window, cx: &mut App| {
-                            let (Some(select), Some(to)) = (select.as_ref(), to.from(at, count)) else {
+                        Rc::new(move |to: Move, window: &mut Window, cx: &mut App| {
+                            let (Some(select), Some(to)) = (select.as_ref(), to.among(count)) else {
                                 return;
                             };
                             focus[to].focus(window, cx);
@@ -236,18 +216,17 @@ impl RenderOnce for ToggleGroup {
                     },
                 };
                 if tabs {
-                    // GPUI takes a tracked handle's own tab stop, not the element's.
-                    let handle = handle.tab_stop(at == stop && select.is_some());
-                    let tab = div()
-                        .id(id)
-                        .role(Role::Tab)
-                        .aria_label(cell.spoken.clone())
-                        .aria_selected(chosen);
-                    let tab = if select.is_some() {
-                        tab.track_focus(&handle)
-                    } else {
-                        tab
+                    // The behaviour layer's tab, in the list's registry: it takes the pointer, Space and Return, the
+                    // arrows, Home and End, and the one stop in the tab order, and tells assistive technology it is
+                    // chosen. Its focus is its own: read it for the ring.
+                    let cell = Cell {
+                        handle: tab_focus(&group_id, &id, window, cx),
+                        ..cell
                     };
+                    let tab = base::Tab::new(id)
+                        .selected(chosen)
+                        .accessibility_label(cell.spoken.clone())
+                        .set_position(at + 1, count);
                     cell.draw(tab, &look, &theme, window, cx)
                 } else {
                     // The behaviour layer's radio, in the group's registry: it takes the pointer, Space, the arrows
@@ -262,11 +241,9 @@ impl RenderOnce for ToggleGroup {
             })
             .collect::<Vec<_>>();
         if tabs {
-            let group = div()
-                .id(self.id.clone())
-                .role(Role::TabList)
-                .aria_label(self.name)
-                .key_context(keys::CHOICES);
+            let group = base::Tabs::new(self.id.clone())
+                .axis(Axis::Horizontal)
+                .aria_label(self.name);
             look.group(group, &theme, group_id)
                 .children(cells)
                 .into_any_element()
@@ -278,6 +255,32 @@ impl RenderOnce for ToggleGroup {
                 .children(cells)
                 .into_any_element()
         }
+    }
+}
+
+/// The focus of the behaviour layer's tab `tab` in the list `list`, which the tab keeps for itself. The tab keeps it as
+/// element state under its own id, where GPUI renders it: under the list's component and the list's id, then the tab's
+/// component, each component scoped by its type's name. Read from there it is the same handle, which the tab list's test
+/// shows by the ring following the focus.
+fn tab_focus(list: &ElementId, tab: &ElementId, window: &mut Window, cx: &mut App) -> FocusHandle {
+    let path = [
+        ElementId::from(type_name::<base::Tabs>()),
+        list.clone(),
+        ElementId::from(type_name::<base::Tab>()),
+    ];
+    within(&path, window, |window| {
+        window
+            .use_keyed_state(tab.clone(), cx, |_, cx| cx.focus_handle().tab_stop(false))
+            .read(cx)
+            .clone()
+    })
+}
+
+/// Runs `f` with the ids of `path` on the element id stack.
+fn within<R>(path: &[ElementId], window: &mut Window, f: impl FnOnce(&mut Window) -> R) -> R {
+    match path.split_first() {
+        Some((id, rest)) => window.with_id(id.clone(), |window| within(rest, window, f)),
+        None => f(window),
     }
 }
 
@@ -315,33 +318,33 @@ impl Look {
     }
 }
 
-/// What a group's cell is drawn on: GPUI's element for a tab, the behaviour layer's `Radio` for a choice. Each takes
-/// the action and being disabled its own way.
+/// What a group's cell is drawn on: the behaviour layer's `Tab` for a tab, its `Radio` for a choice. Each takes the
+/// action its own way.
 trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 'static {
     /// Runs `select` on the pointer and Space, and for a radio on the arrow keys too. A cell `chosen` already is
     /// reported again when it is pressed.
     fn acting(self, select: Select, at: usize, chosen: bool) -> Self;
     /// Says to assistive technology that it does nothing.
     fn off(self) -> AnyElement;
-    /// Whether the keys that move the choice are saseon's own ([`keys::SelectNext`], [`keys::SelectPrevious`]) rather
-    /// than the behaviour layer's.
-    const OWN_ARROWS: bool;
+    /// Whether Home and End are saseon's to choose the first and the last cell: the layer's radio group leaves them,
+    /// its tab list takes them to move the focus.
+    const OWN_ENDS: bool;
 }
 
-impl Host for Stateful<Div> {
-    const OWN_ARROWS: bool = true;
+impl Host for base::Tab {
+    const OWN_ENDS: bool = false;
 
     fn acting(self, select: Select, at: usize, _chosen: bool) -> Self {
         self.on_click(move |_, window, cx| select(&at, window, cx))
     }
 
     fn off(self) -> AnyElement {
-        disabled(self).into_any_element()
+        self.disabled(true).into_any_element()
     }
 }
 
 impl Host for base::Radio {
-    const OWN_ARROWS: bool = false;
+    const OWN_ENDS: bool = true;
 
     fn acting(self, select: Select, at: usize, chosen: bool) -> Self {
         if chosen {
@@ -360,8 +363,8 @@ impl Host for base::Radio {
 /// Chooses the cell at an index: what the group reports, from the pointer or the keys.
 type Select = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
-/// Moves the choice and the focus from the cell at an index.
-type Go = Rc<dyn Fn(Move, usize, &mut Window, &mut App)>;
+/// Moves the choice and the focus to the first or the last cell.
+type Go = Rc<dyn Fn(Move, &mut Window, &mut App)>;
 
 /// One cell of a group, before it is drawn.
 struct Cell {
@@ -445,24 +448,16 @@ impl Cell {
             cell
         };
         let cell = cell.acting(select, at, chosen);
-        let cell = if H::OWN_ARROWS {
-            cell.on_action({
-                let go = go.clone();
-                move |_: &keys::SelectNext, window, cx| go(Move::Next, at, window, cx)
-            })
-            .on_action({
-                let go = go.clone();
-                move |_: &keys::SelectPrevious, window, cx| go(Move::Previous, at, window, cx)
+        let cell = if H::OWN_ENDS {
+            cell.on_key_down(move |event: &KeyDownEvent, window, cx| {
+                if let Some(to) = Move::of_key(&event.keystroke.key) {
+                    cx.stop_propagation();
+                    go(to, window, cx);
+                }
             })
         } else {
             cell
         };
-        let cell = cell.on_key_down(move |event: &KeyDownEvent, window, cx| {
-            if let Some(to) = Move::of_key(&event.keystroke.key) {
-                cx.stop_propagation();
-                go(to, at, window, cx);
-            }
-        });
         match choice.tip {
             Some(tip) => with_tooltip(cell, id, tip, Placement::Bottom, keyboard, window, cx)
                 .into_any_element(),
@@ -474,8 +469,8 @@ impl Cell {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
-        VisualTestContext, point, size,
+        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, Role,
+        TestAppContext, VisualTestContext, div, point, size,
     };
 
     use super::*;
@@ -663,15 +658,111 @@ mod tests {
         assert_eq!(probe.read_with(&window, |p, _| p.speed), 0);
     }
 
+    /// A tab list the keyboard and the pointer work.
+    struct Pages {
+        page: usize,
+        /// How many times the list has reported a choice.
+        heard: usize,
+    }
+
+    impl Render for Pages {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().p(px(10.)).child(
+                ToggleGroup::new("pages")
+                    .accessibility_label("Pages")
+                    .tabs()
+                    .children(
+                        ["One", "Two", "Three"]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(at, label)| {
+                                Toggle::new(("page", at))
+                                    .label(label)
+                                    .checked(at == self.page)
+                            }),
+                    )
+                    .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                        this.page = chosen(cells);
+                        this.heard += 1;
+                        cx.notify();
+                    })),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn the_keyboard_moves_the_focus_along_the_tabs_and_space_chooses(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (pages, window) = cx.add_window_view(|_, _| Pages { page: 1, heard: 0 });
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let page = |window: &mut VisualTestContext, at: usize| {
+            window.update(|window, _| window.find(("page", at)))
+        };
+        let ring = |window: &mut VisualTestContext| window.debug_bounds("focus-ring").is_some();
+        let second = page(&mut window, 1);
+        assert_eq!(second.role(), Some(Role::Tab));
+        assert_eq!(second.label(), Some("Two"));
+        assert_eq!(second.selected(), Some(true));
+        assert_eq!(page(&mut window, 0).selected(), Some(false));
+        assert!(!ring(&mut window));
+        // Tab enters the list on the chosen tab, and the ring shows where the focus is.
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert_eq!(page(&mut window, 1).focused(), Some(true));
+        assert!(ring(&mut window), "the focused tab draws the ring");
+        // The arrows take only the focus, wrapping; the choice stays.
+        window.simulate_keystrokes("right");
+        window.run_until_parked();
+        assert_eq!(page(&mut window, 2).focused(), Some(true));
+        assert!(ring(&mut window), "the ring follows the focus");
+        window.simulate_keystrokes("right");
+        assert_eq!(page(&mut window, 0).focused(), Some(true));
+        window.simulate_keystrokes("end");
+        assert_eq!(page(&mut window, 2).focused(), Some(true));
+        assert_eq!(pages.read_with(&window, |p, _| (p.page, p.heard)), (1, 0));
+        // Space chooses the tab the focus is on; chosen again, it is reported again.
+        window.update(|window, cx| window.press("space", cx));
+        assert_eq!(pages.read_with(&window, |p, _| (p.page, p.heard)), (2, 1));
+        window.update(|window, cx| window.press("space", cx));
+        assert_eq!(pages.read_with(&window, |p, _| (p.page, p.heard)), (2, 2));
+        window.simulate_keystrokes("home");
+        assert_eq!(page(&mut window, 0).focused(), Some(true));
+        assert_eq!(pages.read_with(&window, |p, _| p.page), 2);
+        // The pointer chooses at once.
+        let at = window.debug_bounds("page-1").expect("drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        assert_eq!(pages.read_with(&window, |p, _| p.page), 1);
+        assert_eq!(page(&mut window, 1).selected(), Some(true));
+    }
+
+    #[gpui::test]
+    fn a_tab_list_without_a_callback_is_a_disabled_specimen(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Probe {
+            look: 0,
+            view: 0,
+            speed: 0,
+            heard: 0,
+        });
+        let mut window: VisualTestContext = window.clone();
+        window.run_until_parked();
+        let two = window.update(|window, _| window.find("page-two"));
+        assert_eq!(two.role(), Some(Role::Tab));
+        assert_eq!(two.selected(), Some(true));
+        assert_eq!(two.disabled(), Some(true));
+    }
+
     #[test]
-    fn the_moves_wrap_and_reach_the_ends() {
-        assert_eq!(Move::Next.from(2, 3), Some(0));
-        assert_eq!(Move::Previous.from(0, 3), Some(2));
-        assert_eq!(Move::Next.from(0, 3), Some(1));
-        assert_eq!(Move::Last.from(0, 3), Some(2));
-        assert_eq!(Move::First.from(2, 3), Some(0));
+    fn home_and_end_reach_the_ends() {
+        assert_eq!(Move::Last.among(3), Some(2));
+        assert_eq!(Move::First.among(3), Some(0));
         assert_eq!(Move::of_key("a"), None);
-        assert_eq!(Move::Next.from(0, 0), None);
+        assert_eq!(Move::Last.among(0), None);
     }
 
     #[test]

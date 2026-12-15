@@ -435,7 +435,13 @@ says so here with how to move.
   the Tab order, the arrow keys, Space, the pointer and what assistive technology reads of it come from `gpui-base`. A
   screen reader now hears each cell's place ("2 of 3"), the group's orientation, and `selected` beside `toggled`. Home
   and End, and a cell chosen again being reported again, stay saseon's. The arrows no longer go through
-  `keys::SelectNext` and `keys::SelectPrevious` in a group of choices; a group read as `tabs()` still takes them.
+  `keys::SelectNext` and `keys::SelectPrevious` in a group of choices.
+- **Breaking for a user of a `ToggleGroup` read as `tabs()`: the arrow keys, Home and End take only the focus along the
+  tabs, and Space or Return chooses the tab the focus is on (#59).** The list is the behaviour layer's `Tabs` of `Tab`s
+  drawn in saseon's look, the WAI-ARIA tabs pattern with manual activation, where it was saseon's own list whose arrows
+  chose at once through `keys::SelectNext` and `keys::SelectPrevious`. The pointer still chooses at once, a tab chosen
+  again is still reported again, and the focus ring follows the focus. A screen reader now hears each tab's place ("2 of
+  3") and the list's orientation. An app changes no code; tell its users to press Space or Return on a tab.
 - **Breaking for code that writes a `Theme` out field by field or takes one apart: it has a ninth new field, `ring`,
   the focus ring (#59).** It is the accent a step darker in light (primary 600) and the accent in dark (primary 400), so
   it stands 3:1 on `panel2` as well as on the panel in every scheme: the accent on `panel2` was 2.68:1 in gwangseon
