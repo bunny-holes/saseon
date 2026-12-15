@@ -1,5 +1,3 @@
-import cargoToml from "../../../Cargo.toml?raw";
-import galleryToml from "../../../gallery/Cargo.toml?raw";
 import galleryLib from "../../../gallery/src/lib.rs?raw";
 import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
@@ -7,9 +5,8 @@ import iconRs from "../../../src/icon.rs?raw";
 import themeRs from "../../../src/theme.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
+import { dependencies, version } from "#lib/install.ts";
 import {
-  asApp,
-  crateVersion,
   glyphs,
   linesStarting,
   pairings,
@@ -33,8 +30,6 @@ const icons = import.meta.glob<string>("../../../assets/icons/*.svg", {
 });
 
 export const load: PageServerLoad = () => {
-  const version = crateVersion(cargoToml);
-  const saseon = `git = "https://github.com/bunny-holes/saseon", tag = "v${version}"`;
   const lib = (head: string) => rustItem(galleryLib, head, "gallery/src/lib.rs");
   return {
     version,
@@ -43,20 +38,15 @@ export const load: PageServerLoad = () => {
     tokens: themePairs(themeRs),
     glyphs: glyphs(iconRs, byFileName(icons)),
     code: {
-      dependencies: [
-        "[dependencies]",
-        ...linesStarting(galleryToml, ["gpui = "], "gallery/Cargo.toml").map((line) =>
-          asApp(line, saseon, "gallery/Cargo.toml"),
-        ),
-        `saseon = { ${saseon} }`,
-      ].join("\n"),
-      run: [lib("fn run("), lib("fn start(")].join("\n\n"),
+      dependencies,
+      run: [lib("fn run("), lib("fn launch("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
         rustItem(themeRs, "fn set_theme(", "src/theme.rs"),
         rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "src/theme.rs"),
-        lib("fn held_mode("),
-        lib("fn scheme("),
+        lib("struct Launch {"),
+        lib("impl Launch {"),
+        lib("fn mode_named("),
         lib("fn scheme_named("),
         lib("fn follow_status_bar("),
       ].join("\n\n"),

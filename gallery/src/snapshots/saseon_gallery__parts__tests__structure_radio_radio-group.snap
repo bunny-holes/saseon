@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  RadioGroup "Columns"  orientation=Horizontal size_of_set=3
+    RadioButton "One"  on_action=Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Two"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Three"  on_action=Click,Focus position_in_set=2 selected=false toggled=False

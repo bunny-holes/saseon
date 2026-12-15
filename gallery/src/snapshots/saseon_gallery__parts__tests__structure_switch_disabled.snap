@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Switch "Dimmed"  toggled=False
+  Switch "Dimmed and on"  toggled=True

@@ -33,7 +33,7 @@ export function rustItem(source: string, head: string, path: string): string {
 export function rustItemHolding(source: string, head: string, inner: string, path: string): string {
   const lines = source.split("\n");
   for (let start = 0; start < lines.length; start += 1) {
-    if (!lines[start].replace(/^pub(\(crate\))? /, "").startsWith(head)) continue;
+    if (!lines[start].replace(/^pub(\(\w+\))? /, "").startsWith(head)) continue;
     const end = lines.findIndex((line, index) => index > start && line === "}");
     if (end < 0) throw new Error(`${path}: ${head} does not end`);
     if (!lines.slice(start, end).some((line) => line.trimStart().startsWith(inner))) continue;

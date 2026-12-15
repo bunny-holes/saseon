@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #f5f5f3  24,24 68x36
+quad  #0d0d0f  24,24 68x1
+quad  #0d0d0f  24,25 1x34
+quad  #0d0d0f  91,25 1x34
+quad  #0d0d0f  24,59 68x1
+text  #0d0d0f  41,41 33.5x10      glyphs 4
+text  #0d0d0f  104,41.5 143.5x11  glyphs 15

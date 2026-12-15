@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Medium"  on_action=Click,Focus
+  Button "Small"  on_action=Click,Focus
+  Button "Extra small"  on_action=Click,Focus
