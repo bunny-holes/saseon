@@ -1,11 +1,12 @@
 {
-  // saseon's homepage at saseon.xiyo.dev: scripts/site.sh builds target/site, served as it is, with no Worker code.
+  // saseon's homepage at saseon.xiyo.dev: `vp run deploy` builds it into build/ and sends it, served as it is, with no
+  // Worker code.
   "name": "bunny-holes-saseon",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
-    "directory": "./target/site",
+    "directory": "./build",
   },
   "routes": [
     {

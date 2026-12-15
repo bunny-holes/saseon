@@ -1,6 +1,6 @@
 //! The macOS pictures: the gallery drawn headless with Metal and CoreText, the renderer and text system its window uses,
-//! in both looks, into `target/shots/`. They are drawn for the last comparison (`scripts/compare.sh`, which puts the
-//! base's and this checkout's side by side) and, at a release, for saseon.xiyo.dev (`scripts/shots.sh`).
+//! in both looks, into `target/shots/`. They are drawn for the last comparison (`cargo xtask compare`, which puts the
+//! base's and this checkout's side by side) and, at a release, for saseon.xiyo.dev (`cargo xtask shots macos`).
 
 use std::fs;
 use std::path::Path;
@@ -73,7 +73,7 @@ fn side_by_side(before: Option<&RgbaImage>, after: &RgbaImage) -> RgbaImage {
 }
 
 #[test]
-#[ignore = "puts the base's and this checkout's pictures side by side, only those that changed; scripts/compare.sh runs it"]
+#[ignore = "puts the base's and this checkout's pictures side by side, only those that changed; cargo xtask compare runs it"]
 fn compare_pictures() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/compare");
     let changed = folder.join("changed");
@@ -82,7 +82,7 @@ fn compare_pictures() {
     }
     fs::create_dir_all(&changed).expect("the target folder is ours to write");
     let mut names: Vec<_> = fs::read_dir(folder.join("head"))
-        .expect("scripts/compare.sh drew this checkout's pictures first")
+        .expect("cargo xtask compare drew this checkout's pictures first")
         .map(|entry| entry.expect("the folder can be read").file_name())
         .collect();
     names.sort();

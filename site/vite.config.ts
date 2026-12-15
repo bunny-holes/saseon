@@ -1,11 +1,46 @@
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 
-/** What scripts/site.sh puts beside the page after this build: Burrow's draft and the gallery's web build. */
+/** What the build puts beside the page, in `static/`: Burrow's draft and the gallery's web build. */
 const besideThePage = ["/draft/", "/gallery/"];
+
+/**
+ * Builds what goes beside the page into `static/` once, before the page: the gallery for the browser (`cargo xtask
+ * web`, a release build of the wasm module and wasm-bindgen's JavaScript) at `/gallery/`, and Burrow's draft at
+ * `/draft/`, from its `design/` folder beside this repository or at `BURROW_DESIGN`. `SASEON_SITE_ONLY` leaves them
+ * out, as `cargo xtask check` does: the page alone.
+ */
+function beside(): Plugin {
+  let built = false;
+  return {
+    name: "saseon:beside",
+    apply: "build",
+    buildStart() {
+      if (built || process.env.SASEON_SITE_ONLY) return;
+      built = true;
+      execFileSync("cargo", ["xtask", "web", "--out", "site/static/gallery"], {
+        cwd: "..",
+        stdio: "inherit",
+      });
+      const design = resolve(process.env.BURROW_DESIGN ?? "../../burrow/design");
+      if (!existsSync(design)) {
+        throw new Error(
+          `Burrow's design folder is not at ${design}: check it out there or set BURROW_DESIGN`,
+        );
+      }
+      execFileSync("vp", ["run", "build"], { cwd: design, stdio: "inherit" });
+      rmSync("static/draft", { recursive: true, force: true });
+      mkdirSync("static/draft");
+      copyFileSync(resolve(design, "build/index.html"), "static/draft/index.html");
+    },
+  };
+}
 
 export default defineConfig({
   fmt: {},
@@ -17,6 +52,7 @@ export default defineConfig({
   // The page reads the crate's fonts, icons, theme and gallery code from the repository around it.
   server: { fs: { allow: [".."] } },
   plugins: lazyPlugins(() => [
+    beside(),
     tailwindcss(),
     sveltekit({
       compilerOptions: {

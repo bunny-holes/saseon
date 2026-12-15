@@ -1,0 +1,202 @@
+//! saseon's own work, the same command on macOS, Linux and Windows. Outside tools (git, gh, wasm-bindgen, xcrun,
+//! codesign, Xvfb, cwebp, vp) are run as they are, each named once below.
+//!
+//! ```text
+//! cargo xtask check                 the one check: a change is done when it passes
+//! cargo xtask compare [ref] [--attach]
+//!                                   the last comparison: the gallery drawn on the base and on this checkout
+//! cargo xtask web [--out <folder>]  the gallery for the browser (the site's `vp build` runs it)
+//! cargo xtask ios [install|shots]   the gallery for the iOS simulator
+//! cargo xtask shots <macos|ios|linux|windows>
+//!                                   the gallery's pictures in both looks, into target/shots
+//! cargo xtask webp                  the pictures in target/shots onto the site, as WebP
+//! ```
+
+#![expect(
+    clippy::print_stdout,
+    reason = "a command line tool says what it found on standard output"
+)]
+
+mod compare;
+mod ios;
+mod shots;
+#[cfg(windows)]
+mod windows;
+
+use std::env;
+use std::ffi::OsStr;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+/// What went wrong, said to the person who ran the command.
+type Outcome = Result<(), String>;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let outcome = match args.as_slice() {
+        ["check"] => check(),
+        ["compare", rest @ ..] => compare::command(rest),
+        ["web"] => web(&root().join("target/web")),
+        ["web", "--out", out] => web(&root().join(out)),
+        ["ios", rest @ ..] => ios::command(rest),
+        ["shots", "macos"] => shots::macos(),
+        ["shots", "ios"] => ios::command(&["shots"]),
+        ["shots", "linux"] => shots::linux(),
+        ["shots", "windows"] => shots::windows(),
+        ["webp"] => shots::webp(),
+        _ => Err(USAGE.to_owned()),
+    };
+    match outcome {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The commands, as `cargo xtask` with nothing after it says them.
+const USAGE: &str = "cargo xtask <command>
+  check                         rustfmt, clippy, the tests, cargo-deny, then the site's install and check
+  compare [ref] [--attach]      the gallery drawn on the base (main) and here, only the changed pictures side by side
+  web [--out <folder>]          the gallery for the browser, into target/web
+  ios [install|shots]           the gallery for the iOS simulator, into target/ios/saseon.app
+  shots <macos|ios|linux|windows>
+                                the gallery's pictures in both looks, into target/shots
+  webp                          the pictures in target/shots onto the site, as WebP";
+
+/// The repository: the folder above this crate.
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("xtask sits in the repository")
+        .to_path_buf()
+}
+
+/// Where cargo builds: `CARGO_TARGET_DIR`, or the repository's `target`.
+fn target() -> PathBuf {
+    env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from)
+}
+
+/// Cargo, the one that runs this.
+fn cargo() -> Command {
+    let mut command = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
+    command.current_dir(root());
+    command
+}
+
+/// `program` with `args`, run from the repository.
+fn tool<I, S>(program: &str, args: I) -> Command
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<OsStr>,
+{
+    let mut command = Command::new(program);
+    command.args(args).current_dir(root());
+    command
+}
+
+/// Runs `command` and fails when it does.
+fn run(command: &mut Command) -> Outcome {
+    let status = command
+        .status()
+        .map_err(|error| format!("{}: {error}", said(command)))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("{} failed: {status}", said(command)))
+    }
+}
+
+/// What `command` printed, which must succeed.
+fn read(command: &mut Command) -> Result<String, String> {
+    let output = command
+        .output()
+        .map_err(|error| format!("{}: {error}", said(command)))?;
+    if !output.status.success() {
+        return Err(format!(
+            "{} failed: {}\n{}",
+            said(command),
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+/// `command` as it would be typed.
+fn said(command: &Command) -> String {
+    let mut words = vec![command.get_program().to_string_lossy().into_owned()];
+    words.extend(
+        command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned()),
+    );
+    words.join(" ")
+}
+
+/// The one check. A change is done when this passes: the crate, the gallery, xtask and the site.
+fn check() -> Outcome {
+    run(cargo().args(["fmt", "--all", "--check"]))?;
+    run(cargo().args([
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings",
+    ]))?;
+    run(cargo().args(["nextest", "run", "--workspace", "--locked"]))?;
+    run(cargo().args(["deny", "--locked", "check"]))?;
+    // The page alone: the gallery's web build is a release build, and the draft comes from Burrow.
+    let site = root().join("site");
+    run(tool("vp", ["install", "--frozen-lockfile"]).current_dir(&site))?;
+    run(tool("vp", ["run", "check"])
+        .current_dir(&site)
+        .env("SASEON_SITE_ONLY", "1"))
+}
+
+/// Builds the gallery for the browser into `out`: the wasm module, its JavaScript and the page that runs it. Needs the
+/// wasm32-unknown-unknown target and wasm-bindgen-cli of the version in Cargo.lock.
+fn web(out: &Path) -> Outcome {
+    run(cargo().args([
+        "rustc",
+        "--locked",
+        "-p",
+        "saseon-gallery",
+        "--lib",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--release",
+        "--crate-type",
+        "cdylib",
+    ]))?;
+    if out.exists() {
+        fs::remove_dir_all(out).map_err(|error| format!("{}: {error}", out.display()))?;
+    }
+    run(tool(
+        "wasm-bindgen",
+        ["--target", "web", "--no-typescript", "--out-dir"],
+    )
+    .arg(out)
+    .arg(target().join("wasm32-unknown-unknown/release/saseon_gallery.wasm")))?;
+    copy(
+        &root().join("gallery/web/index.html"),
+        &out.join("index.html"),
+    )
+}
+
+/// Copies `from` to `to`.
+fn copy(from: &Path, to: &Path) -> Outcome {
+    fs::copy(from, to)
+        .map(drop)
+        .map_err(|error| format!("{} to {}: {error}", from.display(), to.display()))
+}
+
+/// Makes `folder` and those above it.
+fn folder(folder: &Path) -> Outcome {
+    fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))
+}

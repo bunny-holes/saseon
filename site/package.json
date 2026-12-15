@@ -11,7 +11,8 @@
     "build": "vp build && node scripts/check.mjs",
     "preview": "vp preview",
     "prepare": "svelte-kit sync || echo ''",
-    "check": "pnpm run build && svelte-check --tsconfig ./tsconfig.json && vp check"
+    "check": "vp run build && svelte-check --tsconfig ./tsconfig.json && vp check",
+    "deploy": "vp run check && vpx wrangler@4 deploy"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "3.5.1",
@@ -22,6 +23,7 @@
     "@sveltejs/kit": "^3.5.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
     "linkedom": "^0.18.15",
     "saseon": "link:../web",
     "svelte": "^5.60.2",
