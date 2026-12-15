@@ -75,7 +75,10 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   files alone: it reads no README, and the READMEs (`README.md`, `web/README.md`) are written in English only. Change
   both message files in the same pull request; code and names stay as written in both. In `site/`, `vp build` builds
   it with Burrow's draft at `/draft/` and the gallery at `/gallery/` (`cargo xtask web`), and `vp run deploy` checks
-  and sends it. No package manager is named: Vite+ (`vp install`, `vp build`, `vp check`, `vp run`, `vpx`) runs it.
+  and sends it. `vp test` runs its tests with Vitest (the extractor and the words in `site/src`, then the built site in
+  `site/tests`, after `vp build`), `vp run types` runs svelte-check and `vp check` formats, lints and checks types with
+  Oxc. No package manager is named: Vite+ (`vp install`, `vp dev`, `vp build`, `vp test`, `vp check`, `vp run`, `vpx`)
+  runs it. The page's Svelte is runes only.
 - A change is done when `cargo xtask check` passes (the crate, the gallery, xtask and the site). saseon's own work is
   Rust in `xtask/`, the same command on every system; it keeps no shell scripts. It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in

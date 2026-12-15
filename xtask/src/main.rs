@@ -59,7 +59,8 @@ fn main() -> ExitCode {
 
 /// The commands, as `cargo xtask` with nothing after it says them.
 const USAGE: &str = "cargo xtask <command>
-  check                         rustfmt, clippy, the tests, cargo-deny, then the site's install and check
+  check                         rustfmt, clippy, the tests, cargo-deny, then the site's install, build, tests,
+                                svelte-check and vp check
   compare [ref] [--attach]      the gallery drawn on the base (main) and here, only the changed pictures side by side
   web [--out <folder>]          the gallery for the browser, into target/web
   ios [install|shots]           the gallery for the iOS simulator, into target/ios/saseon.app
@@ -151,12 +152,19 @@ fn check() -> Outcome {
     ]))?;
     run(cargo().args(["nextest", "run", "--workspace", "--locked"]))?;
     run(cargo().args(["deny", "--locked", "check"]))?;
-    // The page alone: the gallery's web build is a release build, and the draft comes from Burrow.
+    // The page alone: the gallery's web build is a release build, and the draft comes from Burrow. The tests read the
+    // built site, so the build comes first.
     let site = root().join("site");
-    run(tool("vp", ["install", "--frozen-lockfile"]).current_dir(&site))?;
-    run(tool("vp", ["run", "check"])
-        .current_dir(&site)
-        .env("SASEON_SITE_ONLY", "1"))
+    let vp = |args: &[&str]| -> Outcome {
+        run(tool("vp", args)
+            .current_dir(&site)
+            .env("SASEON_SITE_ONLY", "1"))
+    };
+    vp(&["install", "--frozen-lockfile"])?;
+    vp(&["build"])?;
+    vp(&["test"])?;
+    vp(&["run", "types"])?;
+    vp(&["check"])
 }
 
 /// Builds the gallery for the browser into `out`: the wasm module, its JavaScript and the page that runs it. Needs the

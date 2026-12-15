@@ -236,7 +236,8 @@ the window the keys went to.
 ## Check
 
 `cargo xtask check`: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny, then the homepage's
-checks (svelte-check, and vite-plus's formatting and lint). saseon's own work is Rust in `xtask/`, the same command on
+in `site/`: `vp build`, its Vitest tests (`vp test`), svelte-check (`vp run types`), and vite-plus's formatting, lint and
+type check (`vp check`). saseon's own work is Rust in `xtask/`, the same command on
 macOS, Linux and Windows; `cargo xtask` lists it.
 
 A change of look is checked with the text the tests leave, kept with [insta](https://insta.rs) in `snapshots/` beside
