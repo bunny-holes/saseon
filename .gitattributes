@@ -1,0 +1,3 @@
+# Every text file is checked out with LF, Windows too (Git for Windows turns core.autocrlf on): the tests read the
+# sources and snapshots as written.
+* text=auto eol=lf

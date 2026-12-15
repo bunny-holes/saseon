@@ -7249,7 +7249,7 @@ name = "xtask"
 version = "0.0.0"
 dependencies = [
  "png",
- "windows-sys 0.61.2",
+ "saseon-os",
 ]
 
 [[package]]

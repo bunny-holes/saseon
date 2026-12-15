@@ -9,7 +9,7 @@ repository = "https://github.com/bunny-holes/saseon"
 
 [target.'cfg(windows)'.dependencies]
 # The version GPUI's Windows platform brings in.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
 
 # Watching Reduce Motion. The versions saseon and GPUI use.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
