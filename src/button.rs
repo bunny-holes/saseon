@@ -11,17 +11,17 @@ pub use toggle_group::ToggleGroup;
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
     IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled, Window, WindowControlArea, div,
+    StatefulInteractiveElement as _, Styled, Window, WindowControlArea,
     prelude::FluentBuilder as _, px, svg,
 };
 
-use crate::a11y::disabled;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Danger, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, Size};
+use gpui_base as base;
 
 /// How a button participates in a choice or command.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -165,6 +165,11 @@ struct Focusing {
 
 /// A labelled command. Supply an action with [`Self::on_click`] to enable it.
 /// Enabled buttons respond to the pointer, Enter and Space and take part in tab order.
+///
+/// Under it is the behaviour layer's `Button`, which takes the pointer, Enter and Space, the focus and the Tab order, and
+/// tells assistive technology its role, its name and whether it is disabled. saseon draws it, names it by its words (or
+/// [`Self::accessibility_label`]), and adds what the layer has not: the variants, the sizes, the danger steps and
+/// [`Self::guarded`].
 #[derive(IntoElement)]
 pub struct Button {
     id: ElementId,
@@ -580,11 +585,12 @@ impl RenderOnce for Button {
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
         let selector = id.clone();
-        let button = div()
-            .id(id.clone())
+        // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
+        // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
+        let button = base::Button::new(id.clone())
             .debug_selector(move || selector.to_string())
             .role(self.role.role())
-            .aria_label(if armed {
+            .accessibility_label(if armed {
                 label.clone()
             } else {
                 self.name.clone().unwrap_or_else(|| label.clone())
@@ -667,7 +673,7 @@ impl RenderOnce for Button {
         let button =
             crate::test::ControlTrace::watch(button, id.to_string(), Some(focus.clone()), cx);
         let Some(action) = action else {
-            return disabled(button.opacity(0.45)).into_any_element();
+            return button.disabled(true).opacity(0.45).into_any_element();
         };
         let keyboard = focus_visible(&focus, window);
         let button = button.when(keyboard, |b| {
@@ -682,6 +688,7 @@ impl RenderOnce for Button {
         button
             .group(group)
             .track_focus(&focus)
+            .tab_stop(tab_stop)
             .when_some(self.area, gpui::InteractiveElement::window_control_area)
             .when(armed, |b| {
                 let outside = state.clone();
@@ -705,7 +712,6 @@ impl RenderOnce for Button {
                         }
                     })
             })
-            .tab_stop(tab_stop)
             .cursor_pointer()
             .hover(move |style| {
                 if let Some(steps) = steps {
@@ -768,8 +774,9 @@ impl RenderOnce for Button {
 mod tests {
     use super::*;
     use crate::assets::Assets;
-    use crate::test::{self, SceneTest};
+    use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::div;
     use gpui::{
         AppContext as _, Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
@@ -846,6 +853,76 @@ mod tests {
             });
         }
         assert_eq!(probe.read_with(&window, |probe, _| probe.0), 5);
+    }
+
+    /// What the behaviour layer records of each button: its role and name, whether it has the focus and whether it is
+    /// disabled (#59).
+    #[gpui::test]
+    fn the_behaviour_layer_reads_each_button(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_probe, cx) = cx.add_window_view(|_, _| Probe::default());
+        let mut window: VisualTestContext = cx.clone();
+        window.run_until_parked();
+        let find = |window: &mut VisualTestContext, id: &'static str| {
+            window.update(|window, _| window.find(id))
+        };
+        let line = find(&mut window, "line");
+        assert_eq!(line.role(), Some(Role::Button));
+        assert_eq!(line.label(), Some("Edit"), "its words name it");
+        assert_eq!(line.disabled(), None);
+        assert_eq!(line.focused(), Some(false));
+        let locked = find(&mut window, "disabled");
+        assert_eq!(locked.disabled(), Some(true));
+        assert_eq!(locked.focused(), None, "it takes no focus");
+        // Tab goes through the three that can be used and passes the disabled one by.
+        for id in ["primary", "line", "ghost", "primary"] {
+            window.update(Window::focus_next);
+            window.run_until_parked();
+            assert_eq!(find(&mut window, id).focused(), Some(true), "{id}");
+        }
+    }
+
+    struct Roles;
+
+    impl Render for Roles {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .gap(px(4.))
+                .child(
+                    Button::new("tab", "Library")
+                        .role(ButtonRole::Tab)
+                        .selected(true)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("check", "Loop")
+                        .role(ButtonRole::Check)
+                        .selected(true)
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    Button::new("menu", "More")
+                        .expanded(false)
+                        .on_click(|_, _, _| {}),
+                )
+        }
+    }
+
+    #[gpui::test]
+    fn a_button_tells_its_role_and_state(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_roles, cx) = cx.add_window_view(|_, _| Roles);
+        let mut window: VisualTestContext = cx.clone();
+        window.run_until_parked();
+        let tab = window.update(|window, _| window.find("tab"));
+        assert_eq!(tab.role(), Some(Role::Tab));
+        assert_eq!(tab.selected(), Some(true));
+        let check = window.update(|window, _| window.find("check"));
+        assert_eq!(check.role(), Some(Role::CheckBox));
+        assert_eq!(check.checked(), Some(true));
+        let menu = window.update(|window, _| window.find("menu"));
+        assert_eq!(menu.expanded(), Some(false));
     }
 
     /// A host that shares a plain focus handle with its button, as a view does to focus the button later.

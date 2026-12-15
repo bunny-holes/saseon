@@ -7,10 +7,7 @@
 //! while it is away. So what shows under the pointer is let go when the window goes to the back; when it comes to the
 //! front GPUI reads where the pointer really is, and what is under it comes again from there.
 
-use gpui::{
-    App, Div, ElementId, Entity, InteractiveElement as _, Stateful,
-    StatefulInteractiveElement as _, Subscription, Window,
-};
+use gpui::{App, ElementId, Entity, StatefulInteractiveElement, Subscription, Window};
 
 /// What the pointer has done on the element, kept between frames.
 struct Pointer {
@@ -65,7 +62,7 @@ impl Hover {
     }
 
     /// Listens on `host`, the element itself, for the pointer coming, going and pressing.
-    pub(crate) fn listen(self, host: Stateful<Div>) -> Stateful<Div> {
+    pub(crate) fn listen<E: StatefulInteractiveElement>(self, host: E) -> E {
         let pointer = self.pointer;
         let pressed = pointer.clone();
         host.on_hover(move |inside, _, cx| {

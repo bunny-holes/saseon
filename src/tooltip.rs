@@ -4,9 +4,9 @@
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationExt as _, App, Div, ElementId, FontWeight, InteractiveElement as _,
-    IntoElement, ParentElement as _, RenderOnce, SharedString, Stateful, Styled as _, Window,
-    deferred, div, prelude::FluentBuilder as _, px, relative,
+    Animation, AnimationExt as _, App, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, deferred,
+    div, px, relative,
 };
 
 use crate::hover::Hover;
@@ -30,15 +30,15 @@ pub use gpui_base::Placement;
 /// with_tooltip(div().id("latency").child("12 ms"), "latency-tip", "Latency", Placement::Bottom, false, window, cx)
 /// # }
 /// ```
-pub fn with_tooltip(
-    host: Stateful<Div>,
+pub fn with_tooltip<E: StatefulInteractiveElement + ParentElement + Styled>(
+    host: E,
     id: impl Into<ElementId>,
     text: impl Into<SharedString>,
     at: Placement,
     keyboard: bool,
     window: &mut Window,
     cx: &mut App,
-) -> Stateful<Div> {
+) -> E {
     let hover = Hover::of(id, window, cx);
     let shown = hover.resting();
     tooltip_on(hover.listen(host), text, at, keyboard || shown)
@@ -46,15 +46,19 @@ pub fn with_tooltip(
 
 /// Puts the tip `text` on `host` when `shown`, which is the host's to say, as a part that already follows the pointer on
 /// the host with [`Hover`] says it.
-pub(crate) fn tooltip_on(
-    host: Stateful<Div>,
+pub(crate) fn tooltip_on<E: ParentElement + Styled>(
+    host: E,
     text: impl Into<SharedString>,
     at: Placement,
     shown: bool,
-) -> Stateful<Div> {
+) -> E {
     let text = text.into();
-    host.relative()
-        .when(shown, |host| host.child(Tooltip::new(text).placement(at)))
+    let host = host.relative();
+    if shown {
+        host.child(Tooltip::new(text).placement(at))
+    } else {
+        host
+    }
 }
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
