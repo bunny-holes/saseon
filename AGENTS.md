@@ -23,7 +23,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   1. Kit's structure and concepts are followed: a behaviour layer under a design layer, `init`, `Root`,
      `open_window`; a module for each part at the crate's root with Kit's name (`button::Button`, `switch::Switch`,
      `tooltip::Tooltip`), the shape of their API (`with_size`, `disabled`, `selected`, `on_click`), and the traits they
-     share (`Sizable`, `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme`). What saseon has of what Kit's
+     share (`Sizable`, `Disableable`, `Selectable`, `ThemeStyled`, `ActiveTheme`, and the behaviour layer's `StyledExt`
+     with `h_flex`, `v_flex`). What saseon has of what Kit's
      `gpui_component` puts at its root stands at saseon's root too, its module kept: those traits, `Theme`,
      `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement`, `WindowExt`. A new part takes Kit's name and place
      when Kit has one, and Kit's builder shape (its constructor, its builders and its callbacks' names) unless that

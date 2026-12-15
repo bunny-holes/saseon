@@ -22,9 +22,9 @@ where everything is. The look is saseon's own.
 
 | Module | What |
 | --- | --- |
-| crate root | `init`, `open_window`; GPUI Kit's traits: `Sizable` and `Size` (extra small, small, medium, large), `Disableable`, `Selectable`, `StyledExt`, `ActiveTheme` (`cx.theme()`); and what Kit's root holds too, each also in its module: `Theme`, `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement` |
+| crate root | `init`, `open_window`; GPUI Kit's traits: `Sizable` and `Size` (extra small, small, medium, large), `Disableable`, `Selectable`, `ThemeStyled`, `ActiveTheme` (`cx.theme()`), and the behaviour layer's `StyledExt`, `h_flex`, `v_flex`; and what Kit's root holds too, each also in its module: `Theme`, `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement` |
 | `theme` | `Scheme`: colour schemes in Skeleton's colour system (`saseon`, `silseon`, `gwangseon`); `Theme`: the tokens of one, light or dark (`ThemeMode`), the statuses (`success`, `warning`, `error` and the text on each), `signal` (the accent as text) and `selection`; `Tone` and `Fill`, colours by what they say; `Theme::sync_system_appearance` and `Theme::change`; `in_mode`, a subtree drawn in a mode of its own (a player dark in a light window); the three font families |
-| `styled` | `StyledExt`: saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing), `clamp(lines)` (so many lines, the last ending in an ellipsis), and the steps of space: `gap_by`, `pad`, `pad_x`, `pad_y` |
+| `styled` | `ThemeStyled` (GPUI Kit's name for the look that follows the theme): saseon's look on any element by name, as `web/line.css` gives a page utilities: `fill(Fill)` (the box and the text it carries), `tone(Tone)`, `step(Step)`, `rule(Side, Tone)`, `tabular()` (numbers in figures of one width, so a count or a time that runs moves nothing), `clamp(lines)` (so many lines, the last ending in an ellipsis), and the steps of space: `gap_by`, `pad`, `pad_x`, `pad_y` |
 | `space` | `Space`: one scale on a 4px grid with a name for each use (hair, tight, near, gap, inset, margin, section, wide); `bar`, the height of a bar of controls |
 | `draw` | Cut-corner plates with solid or dashed borders, hatching, crosshair marks, focus rings, status rings |
 | `text` | `Step`: the named steps of text (small, label, body, strong, lead, title, heading, figure, mono); the dash for an unknown value |
@@ -92,7 +92,7 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 - `title_bar::strip(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast
   on the intended backdrop. Reserve the native controls' space on platforms that draw them. Only use
   `.window_control(area)` on real window buttons.
-- An app's own boxes take saseon's look with `saseon::StyledExt`, never with a colour, a size or a weight:
+- An app's own boxes take saseon's look with `saseon::ThemeStyled`, never with a colour, a size or a weight:
   `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Faint, &theme)`, and text with
   `.step(Step::Small).tone(Tone::Muted, &theme)`. A fill carries the colour of its text, and every fill and step is
   checked: the text on each fill reads 4.5:1 in every scheme and look, and each step stands as tall as its line. Cut a

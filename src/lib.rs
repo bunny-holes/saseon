@@ -12,9 +12,10 @@
 //! The structure and the names are [GPUI Kit](https://github.com/longbridge/gpui-kit)'s, the design is saseon's own. A
 //! part is used by its full path, in the module Kit gives it (`saseon::button::Button`, `saseon::switch::Switch`), and
 //! what saseon has of what Kit's `gpui_component` puts at its root stands at saseon's too, its module kept: the traits
-//! the parts share, [`Sizable`] and [`Size`], [`Disableable`], [`Selectable`], [`StyledExt`] and [`ActiveTheme`], and
-//! [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`], [`TitleBar`], [`WindowBorder`] and [`Placement`], and
-//! [`WindowExt`], which opens dialogs and notifications over a window. There is no prelude.
+//! the parts share, [`Sizable`] and [`Size`], [`Disableable`], [`Selectable`], [`ThemeStyled`] and [`ActiveTheme`], the
+//! behaviour layer's [`StyledExt`] with [`h_flex`] and [`v_flex`], and [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`],
+//! [`TitleBar`], [`WindowBorder`] and [`Placement`], and [`WindowExt`], which opens dialogs and notifications over a
+//! window. There is no prelude.
 //!
 //! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
 //! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
@@ -84,7 +85,7 @@ pub use icon::{Icon, IconName};
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
 pub use saseon_kit::{Sizable, Size};
-pub use styled::StyledExt;
+pub use styled::{StyledExt, ThemeStyled, h_flex, v_flex};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
 pub use title_bar::TitleBar;
 pub use tooltip::Placement;

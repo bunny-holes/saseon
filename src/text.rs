@@ -11,7 +11,7 @@ use gpui::{
 use crate::theme::{DISPLAY, MONO, SANS};
 
 /// A named step of text: its font, size, weight and line height, so an app names what a line is and never sets a size.
-/// [`StyledExt::step`](crate::styled::StyledExt::step) sets one on any element; its colour is a
+/// [`ThemeStyled::step`](crate::styled::ThemeStyled::step) sets one on any element; its colour is a
 /// [`Tone`](crate::theme::Tone).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Step {
@@ -362,7 +362,7 @@ mod tests {
     /// narrower than a zero in the sans face.
     #[test]
     fn tabular_figures_are_one_width() {
-        use crate::styled::StyledExt as _;
+        use crate::styled::ThemeStyled as _;
 
         let (ones, _) = size_of_probe(|| {
             div()
@@ -416,7 +416,7 @@ mod tests {
 
     impl Render for Clamped {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            use crate::styled::StyledExt as _;
+            use crate::styled::ThemeStyled as _;
 
             let text = gpui::StyledText::new(self.text);
             self.laid_out = Some(text.layout().clone());

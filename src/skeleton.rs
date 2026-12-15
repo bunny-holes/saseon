@@ -8,7 +8,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::draw::{Cut, hatch, plate};
-use crate::styled::StyledExt as _;
+use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
 

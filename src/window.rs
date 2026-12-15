@@ -576,7 +576,7 @@ mod tests {
     use super::*;
     use crate::button::{Button, ButtonVariants as _};
     use crate::link::Link;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::tag::Tag;
     use crate::test;
     use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};

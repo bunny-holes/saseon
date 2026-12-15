@@ -352,7 +352,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::button::{Button, ButtonVariant, ButtonVariants as _};
     use crate::icon::IconName;
-    use crate::styled::StyledExt as _;
+    use crate::styled::ThemeStyled as _;
     use crate::switch::Switch;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};
