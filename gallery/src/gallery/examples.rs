@@ -118,10 +118,10 @@ impl Examples {
     fn window(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
         let show = |mode| change(cx, move |s| s.preview = mode);
         let large = self.preview == Preview::Large;
-        let (zoom, next) = if large {
-            ("Restore", Preview::Normal)
+        let next = if large {
+            Preview::Normal
         } else {
-            ("Maximize", Preview::Large)
+            Preview::Large
         };
         let preview = if matches!(self.preview, Preview::Closed | Preview::Minimized) {
             let label = if self.preview == Preview::Closed {
@@ -141,7 +141,7 @@ impl Examples {
                 .on_close_window(show(Preview::Closed))
                 .preview(show(Preview::Minimized), show(next))
                 .maximized(large)
-                .labels("Close", "Minimize", zoom)
+                .labels("Close", "Minimize", "Maximize", "Restore")
                 .child(
                     Icon::new("preview-status", IconName::Pulse)
                         .accessibility_label("Preview active"),

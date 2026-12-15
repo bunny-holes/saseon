@@ -222,6 +222,13 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking for an app that names the window's keys: `TitleBar::labels` takes the third key's two names (#52).** The
+  key goes into full screen and out of it on macOS, and maximizes and restores elsewhere, and is now read by what it
+  does at the time: the strip picks the name from the window as it picks the key's sign. Until given, the names are
+  the system's, Full Screen and Exit Full Screen on macOS, and Maximize and Restore elsewhere. To move, add the name
+  that brings the window back: `.labels(close, minimize, zoom)` is `.labels(close, minimize, zoom, restore)`, and an
+  app that picked `zoom` from the window itself passes both and lets the strip pick.
+
 - **Breaking for an app with a message list: `message_list` is `message_scroller`, built as GPUI Kit's
   `MessageScroller` (#61).** The state is an entity, its changes are Kit's methods, and `ListChange` is gone. Every
   move and change takes the state's context and notifies it, so the view that holds it no longer calls `cx.notify()`
