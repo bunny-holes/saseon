@@ -693,10 +693,7 @@ mod tests {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("saseon"));
         });
-        let (pages, window) = cx.add_window_view(|_, _| Pages { page: 1, heard: 0 });
-        let mut window: VisualTestContext = window.clone();
-        window.update(|window, _| window.activate_window());
-        window.run_until_parked();
+        let (pages, mut window) = test::open(cx, |_, _| Pages { page: 1, heard: 0 });
         let page = |window: &mut VisualTestContext, at: usize| {
             window.update(|window, _| window.find(("page", at)))
         };
