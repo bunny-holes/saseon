@@ -573,6 +573,9 @@ says so here with how to move.
 
 ### Fixed
 
+- Tab and Shift-Tab go past a disabled `Input` (#98), as `Input::disabled` says. The behaviour layer's state stays a
+  tab stop whatever it is drawn as, so the focus landed on the input and stayed there. Now the key goes on from it the
+  way it came, and if every stop is disabled, the focus is let go (in a dialog it stays on the dialog).
 - Rows put before the first one (`prepend`, or `splice` at the start) leave the rows in view where they were in a
   `MessageScroller` with a vertical inset too (#72). The first row carried the room above the rows, so the old first row
   lost it to the new one and the rows in view moved up by the inset less half the gap: 10px for `.inset(x, px(16.))`

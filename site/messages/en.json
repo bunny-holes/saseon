@@ -312,7 +312,7 @@
   "example_input_masked": "Masked",
   "example_input_masked_says": "A token behind a mask, its characters hidden as they are typed.",
   "example_input_disabled": "Disabled",
-  "example_input_disabled_says": "Dimmed, its text kept: it cannot be edited.",
+  "example_input_disabled_says": "Dimmed, its text kept: it cannot be edited, and Tab passes it by.",
   "example_slider_slider": "Slider",
   "example_slider_slider_says": "A position with how far is loaded behind it; the arrows move it by a step.",
   "example_slider_steps": "In steps",

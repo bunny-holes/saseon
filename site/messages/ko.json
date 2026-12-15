@@ -312,7 +312,7 @@
   "example_input_masked": "가림",
   "example_input_masked_says": "토큰을 가려 써서, 입력하는 글자가 보이지 않습니다.",
   "example_input_disabled": "비활성",
-  "example_input_disabled_says": "흐려지고, 글은 그대로 남아 고칠 수 없습니다.",
+  "example_input_disabled_says": "흐려지고, 글은 그대로 남아 고칠 수 없습니다. Tab도 지나갑니다.",
   "example_slider_slider": "슬라이더",
   "example_slider_slider_says": "뒤에 불러온 만큼을 함께 보여 주는 위치. 화살표로 한 단계씩 옮깁니다.",
   "example_slider_steps": "단계",
