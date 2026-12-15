@@ -73,8 +73,8 @@ says so here with how to move.
   layout, a page goes no farther than what the pages and the wheel turned since left of that margin, and the wheel stops
   at its edge. The start is the top. A `head` stands before the first row, such as a mark that the conversation starts
   there; a head that comes while the view is at the very top shows. `inset` and `gap` give the room around the rows and
-  between them; the first row and the last carry the inset, as Kit's list padding rides on them, so it counts in how far
-  the list scrolls. A scrollbar from the behaviour layer stands at the right edge (`scrollbar`, Kit's): saseon's thumb,
+  between them; the list's first item, which is no row, and its last row carry the inset, as Kit's list padding rides on
+  its first and last rows, so it counts in how far the list scrolls. A scrollbar from the behaviour layer stands at the right edge (`scrollbar`, Kit's): saseon's thumb,
   `muted` and square, `ink` under the pointer or held, over the rows while the list scrolls and for two seconds after,
   and for two seconds when a long list first shows at its bottom. Assistive technology reads a list with its
   `accessibility_label` and each row as an item, "k of n" among the rows the state holds, the head not counted, and is
@@ -248,8 +248,8 @@ says so here with how to move.
 
   `splice` and `remeasure_items` take rows as the state counts them, the head not counted, and return `false`, changing
   nothing, for a range outside the list, as Kit's do, where `apply` cut a range that ran past the last row there. The
-  inset now rides on the first row and the last, so the room above and below the rows is as it was, and the scrollbar
-  and the list's bottom count it.
+  inset now rides on the list's first item, which is no row, and on its last row, so the room above and below the rows
+  is as it was, and the scrollbar and the list's bottom count it.
 
 - **Breaking for every app that types: one line to type into is GPUI Kit's `input::Input` now, drawn from an
   `input::InputState` the app holds, and `text_field` is gone (#58).** The behaviour layer's state keeps the text and
@@ -431,6 +431,12 @@ says so here with how to move.
 
 ### Fixed
 
+- Rows put before the first one (`prepend`, or `splice` at the start) leave the rows in view where they were in a
+  `MessageScroller` with a vertical inset too (#72). The first row carried the room above the rows, so the old first row
+  lost it to the new one and the rows in view moved up by the inset less half the gap: 10px for `.inset(x, px(16.))`
+  and `.gap(px(12.))`. The room is now the list's first item, which is no row and stays first, so no row's room changes.
+  When the view shows that room, the first row in view keeps its place and the rows that came are measured above it in
+  the same frame. An app that moved the room to a wrapping element (`.inset(x, px(0.))`) can give it back to `inset`.
 - A page turned in the frame of a jump (`scroll_to_end`, `scroll_to_start`, `scroll_to_item`, `reset`) turns from the
   place jumped to (#66). It turned from where the last layout had been, past the margin measured there, among rows
   counted as nothing: in a 1,200px view whose top and bottom had been in view, a jump to row 500 and a page up showed

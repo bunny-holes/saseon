@@ -25,10 +25,10 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
+    AnyElement, App, Bounds, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
     ListAlignment, ListOffset, ParentElement as _, Pixels, RenderOnce, Role, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, canvas, div, list, point,
-    prelude::FluentBuilder as _, px,
+    prelude::FluentBuilder as _, px, size,
 };
 use gpui_base::Scrollbar;
 use saseon_kit::live_region::LiveRegion;
@@ -57,6 +57,10 @@ const JUMP_INSET: f32 = 12.;
 /// How many rows from the first one the top of the view counts as at the top, so older rows are asked for a little
 /// before the reader runs out of them.
 const NEAR_FIRST: usize = 5;
+/// The list's first item, which is no row: the head, if there is one, and the room above the rows
+/// ([`MessageScroller::inset`]). The rows come after it, so rows put before the first one change no row's room, and the
+/// rows in view stay where they are.
+const LEAD: usize = 1;
 /// What the key to the newest rows says, and what is announced when rows come unseen, until the app gives its own words
 /// ([`MessageScroller::with_jump_button_label`]): GPUI Kit's.
 const JUMP_LABEL: &str = "Jump to latest";
@@ -91,8 +95,12 @@ pub struct MessageScrollerState {
     at_first: Cell<bool>,
     /// Whether the last frame found the view at the bottom.
     at_last: Cell<bool>,
-    /// Whether the list's first item is the head rather than a row.
-    head: Cell<bool>,
+    /// What the list's first item held when last drawn: the head or not, and the room above the rows.
+    lead: Cell<Option<(bool, Pixels)>>,
+    /// The row that is to keep its place after rows came before it while the view showed the room above the rows, and
+    /// how far below the top of the view its top stood. The row asks the list to show that much above it as the list
+    /// places it, and the list measures the rows that came there in the same frame.
+    lift: Lift,
     /// How far from the top of the rows the last layout put the top of the view, which it measured the margin around.
     laid: Cell<Pixels>,
     /// Whether the view has jumped since the last layout ([`Self::scroll_to_end`], [`Self::scroll_to_start`],
@@ -122,8 +130,12 @@ impl MessageScrollerState {
                 state.update(cx, |_, cx| cx.notify());
             }
         };
-        let list =
-            MessageScrollerList::new(item_count, ListAlignment::Bottom, px(OVERDRAW), on_scroll);
+        let list = MessageScrollerList::new(
+            item_count + LEAD,
+            ListAlignment::Bottom,
+            px(OVERDRAW),
+            on_scroll,
+        );
         // What it starts as is not a change.
         list.scrolled_changed();
         Self {
@@ -131,7 +143,8 @@ impl MessageScrollerState {
             unseen: Cell::new(0),
             at_first: Cell::new(false),
             at_last: Cell::new(true),
-            head: Cell::new(false),
+            lead: Cell::new(None),
+            lift: Rc::new(Cell::new(None)),
             laid: Cell::new(px(0.)),
             jumped: Cell::new(false),
             queued: Cell::new(0),
@@ -141,7 +154,7 @@ impl MessageScrollerState {
 
     /// How many rows the list holds, not counting its head.
     pub fn item_count(&self) -> usize {
-        self.list.item_count() - self.head()
+        self.list.item_count() - LEAD
     }
 
     /// Whether the reader has scrolled away from the newest rows, where the list follows new rows. A list too short to
@@ -179,7 +192,7 @@ impl MessageScrollerState {
     /// tells them ([`MessageScroller::on_visible_range_change`]) even at the same places, or that none show. It counts
     /// as a jump ([`Self::scroll_page_up`]).
     pub fn reset(&mut self, item_count: usize, cx: &mut Context<Self>) {
-        self.list.reset(item_count + self.head());
+        self.list.reset(item_count + LEAD);
         self.jumped.set(true);
         self.visible.replace(None);
         self.unseen.set(0);
@@ -206,10 +219,23 @@ impl MessageScrollerState {
         let rows = self.item_count();
         let before_first = old_range.start == 0 && count > old_range.len();
         let scrolled_up = self.is_scrolled_up();
-        let head = self.head();
+        let list_state = self.list.list_state();
+        let top = list_state.logical_scroll_top();
+        // The view shows the room above the rows, the list's first item, which stays first: the rows that come go after
+        // it, so the first row in view has to be held in its place.
+        let held = (old_range == (0..0)
+            && count > 0
+            && top.item_ix < LEAD
+            && list_state.max_offset_for_scrollbar().y > px(0.))
+        .then(|| {
+            list_state
+                .bounds_for_item(0)
+                .map_or(px(0.), |lead| lead.size.height)
+                - top.offset_in_item
+        });
         if !self
             .list
-            .splice(old_range.start + head..old_range.end + head, count)
+            .splice(old_range.start + LEAD..old_range.end + LEAD, count)
         {
             return false;
         }
@@ -231,6 +257,16 @@ impl MessageScrollerState {
             0
         };
         self.unseen.set(unseen);
+        if let Some(lift) = held {
+            let row = LEAD + count;
+            self.list.list_state().scroll_to(ListOffset {
+                item_ix: row,
+                offset_in_item: px(0.),
+            });
+            if lift > px(0.) {
+                self.lift.set(Some((row, lift)));
+            }
+        }
         if before_first {
             self.at_first.set(false);
         }
@@ -261,10 +297,9 @@ impl MessageScrollerState {
     /// Measures the rows in `range` again, such as a message whose text changed, and returns `true`; unless the range is
     /// outside the list: then it returns `false`. The row at the top of the view stays where it is.
     pub fn remeasure_items(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> bool {
-        let head = self.head();
         if !self
             .list
-            .remeasure_items(range.start + head..range.end + head)
+            .remeasure_items(range.start + LEAD..range.end + LEAD)
         {
             return false;
         }
@@ -275,7 +310,7 @@ impl MessageScrollerState {
     /// Puts the top of the row at `index` at the top of the view and returns `true`, if the list holds it; otherwise
     /// `false`. It counts as a jump ([`Self::scroll_page_up`]).
     pub fn scroll_to_item(&mut self, index: usize, cx: &mut Context<Self>) -> bool {
-        if !self.list.scroll_to_item(index + self.head()) {
+        if !self.list.scroll_to_item(index + LEAD) {
             return false;
         }
         self.jumped.set(true);
@@ -412,25 +447,22 @@ impl MessageScrollerState {
         self.list.logical_scroll_top().item_ix >= self.list.item_count()
     }
 
-    /// Whether the list's first item is the head: 1 if it is, 0 if not.
-    fn head(&self) -> usize {
-        usize::from(self.head.get())
-    }
-
-    /// Puts the head before the first row or takes it away. A head that comes while the view is at the very top shows.
-    fn show_head(&self, shown: bool) {
-        if self.head.replace(shown) == shown {
-            return;
-        }
-        let list = self.list.list_state();
-        if shown {
-            let at_top = list.logical_scroll_top() == ListOffset::default();
-            self.list.splice(0..0, 1);
+    /// Notes what the list's first item holds this frame, the head or not and the room above the rows, and has it
+    /// measured again when that changed. The view stays where it is, so a head that comes while the view is at the very
+    /// top shows.
+    fn lead(&self, head: bool, room: Pixels) {
+        let now = Some((head, room));
+        if self
+            .lead
+            .replace(now)
+            .is_some_and(|before| Some(before) != now)
+        {
+            // At the very top the view may stand on the first row, past a first item of no height.
+            let at_top = !self.at_bottom() && self.top() <= px(0.);
+            self.list.remeasure_items(0..LEAD);
             if at_top {
-                list.scroll_to(ListOffset::default());
+                self.list.list_state().scroll_to(ListOffset::default());
             }
-        } else {
-            self.list.splice(0..1, 0);
         }
     }
 
@@ -442,15 +474,16 @@ impl MessageScrollerState {
     /// after a jump waited for it, and turn now; it says whether they did, as the frame then drew the view where it
     /// jumped to, and the view needs another.
     fn reached(&self) -> Reached {
+        self.lift.set(None);
         self.laid.set(self.top());
         let list_state = self.list.list_state();
         let count = list_state.item_count();
         let top = list_state.logical_scroll_top().item_ix;
-        let fits = count > 0
+        let fits = self.item_count() > 0
             && list_state.viewport_bounds().size.height > px(0.)
             && list_state.max_offset_for_scrollbar().y <= px(0.);
         let at_last = top >= count;
-        let at_first = fits || !at_last && top < self.head() + NEAR_FIRST;
+        let at_first = fits || !at_last && top < LEAD + NEAR_FIRST;
         if at_last {
             self.unseen.set(0);
         }
@@ -508,6 +541,9 @@ type JumpLabel = Box<dyn Fn(usize) -> SharedString>;
 
 /// The rows a frame showed so far, the first and the last.
 type Shown = Rc<Cell<Option<(usize, usize)>>>;
+/// A row the view is to stand above by so much, from its top, when the row is next placed
+/// ([`MessageScrollerState::splice`]).
+type Lift = Rc<Cell<Option<(usize, Pixels)>>>;
 
 /// A long list of rows that starts at the bottom: a conversation, a log. GPUI Kit's `MessageScroller`, in saseon's
 /// design. Rows fewer than fill it sit at its bottom. Each frame makes, lays out and draws only the rows in view, and
@@ -585,9 +621,10 @@ impl MessageScroller {
         self
     }
 
-    /// The room between the rows and the list's sides (`x`) and its top and bottom (`y`). The first row and the last
-    /// carry it, as GPUI Kit's list padding rides on them, so it scrolls with the rows and counts in how far the list
-    /// scrolls: the scrollbar reaches the last row, and the list finds its bottom.
+    /// The room between the rows and the list's sides (`x`) and its top and bottom (`y`). The list's first item, which
+    /// is no row, and its last row carry it, as GPUI Kit's list padding rides on its first and last rows, so it scrolls
+    /// with the rows and counts in how far the list scrolls: the scrollbar reaches the last row, and the list finds its
+    /// bottom. Rows put before the first one leave the rows in view where they were, whatever the inset.
     #[must_use]
     pub fn inset(mut self, x: Pixels, y: Pixels) -> Self {
         self.inset = (x, y);
@@ -682,9 +719,20 @@ impl MessageScroller {
 /// inside what the list and what holds it let show. The list paints only the rows in view and a focused row out of it,
 /// so a frame marks no more rows than it shows, and one more. It marks when painted, not when placed: a row that asks to
 /// be scrolled into view makes the list place its rows again, and only the last placing is painted.
-fn mark(row: usize, shown: Shown) -> impl IntoElement {
+fn mark(row: usize, shown: Shown, lift: Lift) -> impl IntoElement {
     canvas(
-        |_, _, _| {},
+        move |bounds, window, _| {
+            // The list places the row at the top of the view; it shows the rows above it that held its place.
+            if let Some((item, by)) = lift.get()
+                && item == row + LEAD
+            {
+                lift.set(None);
+                window.request_autoscroll(Bounds::new(
+                    point(bounds.left(), bounds.top() - by),
+                    size(bounds.size.width, px(1.)),
+                ));
+            }
+        },
         move |bounds, (), window, _| {
             #[cfg(test)]
             tests::MARKED.with(|marked| marked.set(marked.get() + 1));
@@ -719,14 +767,15 @@ impl RenderOnce for MessageScroller {
             reach_last,
             visible_range_change,
         } = self;
-        let (list_state, count, unseen, scrolled_up) = {
+        let (list_state, count, unseen, scrolled_up, lift) = {
             let state = state.read(cx);
-            state.show_head(head.is_some());
+            state.lead(head.is_some(), inset.1.max(gap / 2.));
             (
                 state.list.list_state().clone(),
                 state.item_count(),
                 state.unseen(),
                 state.is_scrolled_up(),
+                Rc::clone(&state.lift),
             )
         };
         let items = list_state.item_count();
@@ -741,30 +790,34 @@ impl RenderOnce for MessageScroller {
         let (thumb, thumb_held) = (theme.tone(Tone::Muted), theme.tone(Tone::Ink));
         let half = gap / 2.;
         let end = inset.1.max(half);
-        let has_head = head.is_some();
         let shown: Shown = Rc::new(Cell::new(None));
         let marks = Rc::clone(&shown);
-        // The inset rides on the first item and the last, the gap on every one, so both scroll with the rows and count
-        // in how far the list scrolls.
+        // The inset rides on the first item, which is no row, and on the last, the gap on every one, so both scroll with
+        // the rows and count in how far the list scrolls. A row's room above is the same wherever it stands, so rows put
+        // before it do not move it.
         let rows = list(list_state.clone(), move |ix, window, cx| {
-            let item = match &head {
-                Some(head) if ix == 0 => div().id("head").child(head(window, cx)),
-                _ => {
-                    let row = ix - usize::from(has_head);
-                    let MessageRow { key, element } = render_row(row, window, cx);
-                    div()
-                        .id(key)
-                        .role(Role::ListItem)
-                        .aria_position_in_set(row + 1)
-                        .aria_size_of_set(count)
-                        .relative()
-                        .child(element)
-                        .child(mark(row, Rc::clone(&marks)))
+            let last = ix + 1 == items;
+            let item = if ix < LEAD {
+                match &head {
+                    Some(head) => div().id("head").pt(end).child(head(window, cx)),
+                    // The first row's room above it makes up the rest.
+                    None => return div().h(end - half).into_any_element(),
                 }
+            } else {
+                let row = ix - LEAD;
+                let MessageRow { key, element } = render_row(row, window, cx);
+                div()
+                    .id(key)
+                    .role(Role::ListItem)
+                    .aria_position_in_set(row + 1)
+                    .aria_size_of_set(count)
+                    .relative()
+                    .pt(half)
+                    .child(element)
+                    .child(mark(row, Rc::clone(&marks), Rc::clone(&lift)))
             };
             item.px(inset.0)
-                .pt(if ix == 0 { end } else { half })
-                .pb(if ix + 1 == items { end } else { half })
+                .pb(if last { end } else { half })
                 .into_any_element()
         })
         .size_full();
@@ -912,6 +965,8 @@ mod tests {
         listening: bool,
         /// The room above and below the rows.
         inset: Pixels,
+        /// The room between two rows.
+        gap: Pixels,
         /// The row, by key, that asks in its next frame to be scrolled into view, as a text field does for its caret.
         shows_itself: Rc<Cell<Option<u64>>>,
         /// How tall a box that cuts the list off below is, the list keeping its own height.
@@ -945,6 +1000,7 @@ mod tests {
                 head: false,
                 listening: true,
                 inset: px(0.),
+                gap: px(0.),
                 shows_itself: Rc::new(Cell::new(None)),
                 clip: None,
             }
@@ -976,6 +1032,11 @@ mod tests {
 
         fn with_inset(mut self, inset: f32) -> Self {
             self.inset = px(inset);
+            self
+        }
+
+        fn with_gap(mut self, gap: f32) -> Self {
+            self.gap = px(gap);
             self
         }
 
@@ -1057,6 +1118,7 @@ mod tests {
             })
             .accessibility_label("Lines")
             .inset(px(0.), self.inset)
+            .gap(self.gap)
             .head(head)
             .with_jump_button_label(|unseen| {
                 if unseen == 0 {
@@ -1951,6 +2013,36 @@ mod tests {
         assert_eq!(
             top_of(&mut window, line(999)),
             Some(px(HEIGHT - inset - 2. * ROW))
+        );
+    }
+
+    #[gpui::test]
+    fn older_rows_leave_the_rows_in_view_of_an_inset_list_where_they_were(cx: &mut TestAppContext) {
+        let (inset, gap) = (16., 12.);
+        let (probe, mut window) = open(cx, |cx| {
+            Probe::new(1_000..1_030, cx).with_inset(inset).with_gap(gap)
+        });
+        // At the very top the first row stands the inset below it.
+        to_top(&mut window);
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(inset)));
+        probe.update(&mut window, |probe, cx| probe.prepend(990..1_000, cx));
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(1_000)), Some(px(inset)));
+        assert_eq!(
+            top_of(&mut window, line(1_001)),
+            Some(px(inset + ROW + gap))
+        );
+
+        // Read a little below the top, rows put before the first by a splice leave the view as it was too.
+        to_top(&mut window);
+        wheel(&mut window, -30.);
+        let where_read = top_of(&mut window, line(990)).expect("the first row in view");
+        probe.update(&mut window, |probe, cx| probe.splice(0..0, 980..990, cx));
+        draw(&mut window);
+        assert_eq!(top_of(&mut window, line(990)), Some(where_read));
+        assert_eq!(
+            top_of(&mut window, line(991)),
+            Some(where_read + px(ROW + gap))
         );
     }
 
