@@ -1,19 +1,20 @@
 //! Words that take a person somewhere: to a page on the web, or to another place in the app.
 
-use gpui::{
-    App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _,
-};
+use std::any::type_name;
 
-use crate::a11y::disabled;
+use gpui::{
+    App, ClickEvent, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, SharedString, Styled as _, Window, prelude::FluentBuilder as _,
+};
+use gpui_base as base;
+
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::theme::ActiveTheme as _;
 use crate::tooltip::{Placement, with_tooltip};
 
-/// Words in the signal colour, underlined, that open an address or run an action: role link, one stop in the tab order,
-/// answering the pointer and Enter. Under the pointer it turns to the ink colour. It sets no size of its own:
+/// Words in the signal colour, underlined, that open an address or run an action: the behaviour layer's `Link`, role
+/// link, one stop in the tab order, answering the pointer and Enter. Under the pointer it turns to the ink colour. It sets no size of its own:
 /// it takes the size and weight of the text round it. Put it on a panel: on the page's ground the signal colour does not
 /// reach 4.5:1 in every scheme. Without [`Self::href`] or [`Self::on_click`] it is a disabled specimen.
 #[derive(IntoElement)]
@@ -77,16 +78,11 @@ impl RenderOnce for Link {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let id = self.id;
-        let focus = window
-            .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle().tab_stop(true))
-            .read(cx)
-            .clone();
+        let focus = link_focus(&id, window, cx);
         let selector = id.clone();
-        let link = div()
-            .id(id.clone())
+        let link = base::Link::new(id.clone())
+            .accessibility_label(self.name.unwrap_or_else(|| self.text.clone()))
             .debug_selector(move || selector.to_string())
-            .role(Role::Link)
-            .aria_label(self.name.unwrap_or_else(|| self.text.clone()))
             .relative()
             .flex_none()
             .whitespace_nowrap()
@@ -95,27 +91,37 @@ impl RenderOnce for Link {
             .child(self.text);
         #[cfg(feature = "test-support")]
         let link = crate::test::ControlTrace::watch(link, id.to_string(), Some(focus.clone()), cx);
-        let action: Callback<ClickEvent> = match (self.action, self.href) {
-            (Some(action), _) => action,
-            (None, Some(url)) => Box::new(move |_, _, cx| cx.open_url(&url)),
-            (None, None) => return disabled(link.text_color(theme.muted)).into_any_element(),
+        let (link, action) = match (self.action, self.href) {
+            (Some(action), _) => (link, Some(action)),
+            // The layer opens nothing itself: the system opens the address, in the browser for a web one.
+            (None, Some(url)) => (
+                link.href(url).open_with(|url, _, _, cx| cx.open_url(url)),
+                None,
+            ),
+            (None, None) => {
+                return link
+                    .disabled(true)
+                    .text_color(theme.muted)
+                    .into_any_element();
+            }
         };
+        let link = link.on_activate({
+            #[cfg(feature = "test-support")]
+            let trace = id.clone();
+            move |event, window, cx| {
+                #[cfg(feature = "test-support")]
+                crate::test::ControlTrace::activated(&trace, window, cx);
+                if let Some(action) = &action {
+                    action(event, window, cx);
+                }
+            }
+        });
         let keyboard = focus_visible(&focus, window);
         let link = link
-            .track_focus(&focus)
             .cursor_pointer()
             .hover(move |style| style.text_color(theme.ink))
             .when(keyboard, |link| {
                 link.child(focus_ring(Cut::default(), theme.ring))
-            })
-            .on_click({
-                #[cfg(feature = "test-support")]
-                let trace = id.clone();
-                move |event, window, cx| {
-                    #[cfg(feature = "test-support")]
-                    crate::test::ControlTrace::activated(&trace, window, cx);
-                    action(event, window, cx);
-                }
             });
         match self.tip {
             Some(tip) => with_tooltip(link, id, tip, Placement::Bottom, keyboard, window, cx)
@@ -125,11 +131,23 @@ impl RenderOnce for Link {
     }
 }
 
+/// The focus of the behaviour layer's link `id`, which the link keeps for itself as element state under its own id,
+/// where GPUI renders it: inside the link's component, scoped by its type's name. Read from there it is the same handle,
+/// which the link's test shows by the ring the keyboard focus draws.
+fn link_focus(id: &ElementId, window: &mut Window, cx: &mut App) -> FocusHandle {
+    window.with_id(type_name::<base::Link>(), |window| {
+        window
+            .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use gpui::{
         AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
-        VisualTestContext, point, px, size,
+        VisualTestContext, div, point, px, size,
     };
 
     use super::*;
@@ -201,6 +219,47 @@ mod tests {
                 test::boxes(&mut window, &BOXES)
             )
         );
+    }
+
+    #[gpui::test]
+    fn a_link_tells_its_role_and_the_keyboard_draws_its_ring(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        let (probe, window) = cx.add_window_view(|_, _| Probe::default());
+        let mut window: VisualTestContext = window.clone();
+        // Tab goes to the active window; the test platform opens one inactive.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        // What the behaviour layer records of a link: its role, its name and what it answers (#59). The layer's link
+        // registers no test observer, so read the tree.
+        let line = |window: &mut VisualTestContext, name: &str| {
+            let tree = test::a11y_tree(window);
+            tree.lines()
+                .find(|line| line.contains(&format!("Link \"{name}\"")))
+                .unwrap_or_else(|| panic!("no link {name} in\n{tree}"))
+                .to_owned()
+        };
+        assert!(line(&mut window, "the guide").contains("on_action=Click,Focus"));
+        // The specimen takes neither a press nor the focus.
+        assert_eq!(line(&mut window, "Nowhere").trim(), "Link \"Nowhere\"");
+        assert!(window.debug_bounds("focus-ring").is_none());
+        // Tab reaches the first link, which draws the ring; Enter follows it.
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert!(line(&mut window, "the guide").ends_with("focused"));
+        assert!(
+            window.debug_bounds("focus-ring").is_some(),
+            "the focused link draws the ring"
+        );
+        window.update(|window, cx| window.press("enter", cx));
+        assert_eq!(probe.read_with(&window, |p, _| p.0), 1);
+        // Tab goes on to the address, and past the disabled specimen, out of the order, back to the first.
+        window.simulate_keystrokes("tab");
+        assert!(line(&mut window, "example.org").ends_with("focused"));
+        window.simulate_keystrokes("tab");
+        assert!(line(&mut window, "the guide").ends_with("focused"));
     }
 
     #[test]
