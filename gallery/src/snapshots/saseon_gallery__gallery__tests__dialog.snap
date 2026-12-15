@@ -2,11 +2,8 @@
 source: gallery/src/gallery.rs
 expression: "format!(\"{}\\n{}\", test::marks(),\ntest::boxes(window, &[\"dialog\", \"dialog-close\", \"dialog-save\"]))"
 ---
-chip-off       disabled
-danger-locked  disabled
-dark-play      disabled
-dialog         modal
-locked         disabled
+chip-off  disabled
+dialog    modal
 
 dialog        270,1208 420x194
 dialog-close  649,1223 28x28

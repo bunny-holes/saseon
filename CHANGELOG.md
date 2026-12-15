@@ -427,6 +427,10 @@ says so here with how to move.
   with the Kit release that takes it. saseon builds 33 to 61 more crates, by platform (61 on macOS and iOS, 56 on
   Windows, 47 on the web, 33 on Linux). GPUI is now built with its default features everywhere, as it already was on
   Windows: they change nothing elsewhere, and its Windows manifest is still put in once.
+- `button::Button` is the behaviour layer's `Button` drawn in saseon's look (#59): the focus, the Tab order, Enter and
+  Space, the pointer and what assistive technology reads of it (its role, name and disabled) come from `gpui-base`. What
+  it draws, its builders, `guarded` and the danger steps are as they were. `tooltip::with_tooltip` takes any element
+  that has an id, children and a style, not only a `div`.
 - **Breaking for code that writes a `Theme` out field by field or takes one apart: it has a ninth new field, `ring`,
   the focus ring (#59).** It is the accent a step darker in light (primary 600) and the accent in dark (primary 400), so
   it stands 3:1 on `panel2` as well as on the panel in every scheme: the accent on `panel2` was 2.68:1 in gwangseon

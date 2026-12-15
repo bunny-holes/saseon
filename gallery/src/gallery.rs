@@ -1490,6 +1490,14 @@ mod tests {
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
         assert!(!gallery.read_with(window, |view, _| view.dialog));
+        // A button's disabled is the behaviour layer's own now, which the marks don't record (#59).
+        for id in ["danger-locked", "dark-play", "locked"] {
+            assert_eq!(
+                window.update(|window, _| window.find(id).disabled()),
+                Some(true),
+                "{id}"
+            );
+        }
     }
 
     #[gpui::test]
