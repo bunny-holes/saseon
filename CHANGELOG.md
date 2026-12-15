@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Added
 
+- `checkbox::Checkbox` and `radio::{Radio, RadioGroup}`, GPUI Kit's, on the behaviour layer's `Checkbox`, `Radio` and
+  `RadioGroup` (#91). A checkbox is a box and its label, which turns it too; a radio is a ring and its label, and a
+  group is one stop in the Tab order whose arrows choose, round from either end. Both are drawn in a switch's tokens
+  (off, the panel in a hair line; on, the accent in an ink line with a check or a dot), dim when disabled
+  (`Disableable`), and have one size. `Checkbox` is `Selectable` (selected is checked), as in Kit.
 - `saseon-kit` (`kit/`), a crate of the workspace under GPUI Kit's licence, Apache-2.0, for the code saseon takes from
   Kit (#57). Each file says in its header the Kit version, commit and path it came from and what saseon changed, and
   `REUSE.toml` records it. It holds `Size` and `Sizable`, and Kit's UI test helpers behind `test-support`.
@@ -232,6 +237,16 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking: `ButtonRole`, `Button::role` and `Button::pressed` are gone (#91).** Each kind of choice is its own part,
+  as in GPUI Kit, and tells assistive technology its role itself. To move:
+  - `.role(ButtonRole::Tab)` on a row of buttons: `tab::TabBar::new(id).accessibility_label(name)` with a
+    `Tab::new().label(…)` each, `.selected_index(at)` and `.on_click(|at, …|)`.
+  - `.role(ButtonRole::Radio)`: `radio::RadioGroup::new(id)` (or `horizontal`) with a `Radio::new(id).label(…)` each,
+    `.selected_index(Some(at))` and `.on_click(|at, …|)`; drop the `keys::CHOICES` context and the arrow handlers,
+    which the group takes.
+  - `.role(ButtonRole::Check).selected(on)`: `checkbox::Checkbox::new(id).label(…).checked(on).on_click(|on, …|)`.
+  - `.role(ButtonRole::Toggle).pressed(on)`: `button::Toggle::new(id).label(…).checked(on).on_click(|on, …|)`.
+  - A button that only looks chosen keeps `.selected(on)`: it fills while on and reports `selected`.
 - **Breaking for a user of `ToggleGroup::tabs()`: tabs that show pages are `tab::TabBar` of `tab::Tab`s, GPUI Kit's
   structure (#91).** `ToggleGroup` is a choice of a value only. The bar is drawn as the group drawn as tabs was, box for
   box and colour for colour, and its keys are the same (the arrows, Home and End take the focus, Space or Return

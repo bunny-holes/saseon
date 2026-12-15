@@ -1,0 +1,11 @@
+---
+source: src/checkbox.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"probe\", \"probe-box\", \"probe-mark\", \"probe-label\"]))"
+---
+Window
+  CheckBox "Replace the old one"  toggled=False
+
+probe        100,100 197x22
+probe-box    100,102 18x18
+probe-mark   -
+probe-label  126,100.5 171x20.5

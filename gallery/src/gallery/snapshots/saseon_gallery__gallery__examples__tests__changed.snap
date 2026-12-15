@@ -5,8 +5,9 @@ expression: structure(window)
 Window
   Label  value=Saseon
   Label  value="A line language for GPUI"
-  Tab "Examples"  on_action=Click,Focus selected=true
-  Tab "Library"  on_action=Click,Focus selected=false
+  TabList "Pages"  orientation=Horizontal size_of_set=2
+    Tab "Examples"  on_action=Click,Focus position_in_set=0 selected=true
+    Tab "Library"  on_action=Click,Focus position_in_set=1 selected=false
   Label  value=MACOS
   Label  value="WINDOW PREVIEW"
   Button "Close"  on_action=Click
@@ -16,20 +17,21 @@ Window
   Label  value=Sample
   Label  value="Window controls affect this preview only."
   Label  value="ICON BUTTONS"
-  RadioButton "Select"  on_action=Click,Focus toggled=False
-  RadioButton "Target"  on_action=Click,Focus toggled=True
-  RadioButton "Link"  on_action=Click,Focus toggled=False
-  RadioButton "Layout"  on_action=Click,Focus toggled=False
+  Button "Select"  on_action=Click,Focus selected=false
+  Button "Target"  on_action=Click,Focus selected=true
+  Button "Link"  on_action=Click,Focus selected=false
+  Button "Layout"  on_action=Click,Focus selected=false
   Button "Locked"
   Label  value="Active tool"
   Label  value=Target
   Label  value="Hover or press Tab for a name. Use Enter or Space to select."
   Label  value=SELECTION
-  RadioButton "One"  on_action=Click,Focus toggled=False
-  RadioButton "Two"  on_action=Click,Focus toggled=False
-  RadioButton "Three"  on_action=Click,Focus toggled=True
+  RadioGroup "Columns"  orientation=Horizontal size_of_set=3
+    RadioButton "One"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+    RadioButton "Two"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Three"  on_action=Focus position_in_set=2 selected=true toggled=True
   Button "Pin"  on_action=Click,Focus toggled=True
-  CheckBox "Unchecked"  on_action=Click,Focus toggled=False
+  CheckBox "Wrap lines"  on_action=Click,Focus toggled=False
   Label  value="DISCLOSURE & FOCUS"
   Button "Hide details"  expanded=true on_action=Click,Focus
   Label  value="Opening moves focus to Done. Press Enter to return."
@@ -39,20 +41,21 @@ Window
   Button "Remove sample"  on_action=Click,Focus
   Label  value="Press once to arm, again to remove. Escape or click elsewhere to cancel."
   Label  value=APPEARANCE
-  RadioButton "Light"  on_action=Click,Focus toggled=True
-  RadioButton "Dark"  on_action=Click,Focus toggled=False
+  RadioGroup "Look"  orientation=Horizontal size_of_set=2
+    RadioButton "Light"  on_action=Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Dark"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
   Button "System"  on_action=Click,Focus
   Label  value="Compare hover, focus and selection in both looks."
 
-examples-tab         514,17 102x36
-library-tab          622,17 93x36
+pages-tab-0          522.5,18 96x34
+pages-tab-1          618.5,18 88x34
 window-bar-minimize  99,152 30x22
 window-bar-zoom      130,152 30x22
 window-bar-close     68,152 30x22
 target               554,142 36x36
-two                  114,416 60x36
-pin                  46,498 60x36
-check                114,498 110x36
+two                  115,416 53x22
+pin                  46,484 42x28
+check                96,487 116x22
 details              510,416 157x36
 remove               46,646 166x36
-night                594,646 68x36
+night                597,653 62x22

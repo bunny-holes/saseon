@@ -12,9 +12,10 @@ use gpui::{
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
 use saseon::badge::Badge;
-use saseon::button::{Button, ButtonRole, ButtonVariant, ButtonVariants as _};
+use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
 use saseon::button::{Toggle, ToggleGroup};
 use saseon::card::Card;
+use saseon::checkbox::Checkbox;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
@@ -36,6 +37,7 @@ use saseon::space::Space;
 use saseon::styled::{Side, StyledExt as _};
 use saseon::surface::Surface;
 use saseon::switch::Switch;
+use saseon::tab::{Tab, TabBar};
 use saseon::tag::Tag;
 use saseon::text::Step;
 use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
@@ -75,7 +77,7 @@ pub(crate) struct Gallery {
     platform: &'static str,
     examples: Examples,
     library: bool,
-    /// The four switches in CONTROLS, then its danger choice.
+    /// The four switches in CONTROLS, then its checkbox.
     switches: [bool; 5],
     answer: Option<bool>,
     /// The segmented choices' cells, the starred chip and the two sliders.
@@ -204,16 +206,6 @@ impl Render for Gallery {
 
 fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
     let platform = gallery.platform;
-    let page = |id: &'static str, name: &'static str, library| {
-        Button::new(id, name)
-            .ghost()
-            .role(ButtonRole::Tab)
-            .selected(gallery.library == library)
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.library = library;
-                cx.notify();
-            }))
-    };
     let bar = strip(theme);
     #[cfg(any(test, feature = "trace"))]
     let bar = saseon::test::ControlTrace::watch(bar, "header", None, cx);
@@ -250,11 +242,15 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 )),
         )
         .child(
-            div()
-                .flex()
-                .gap(px(6.))
-                .child(page("examples-tab", "Examples", false))
-                .child(page("library-tab", "Library", true)),
+            TabBar::new("pages")
+                .accessibility_label("Pages")
+                .child(Tab::new().label("Examples"))
+                .child(Tab::new().label("Library"))
+                .selected_index(usize::from(gallery.library))
+                .on_click(cx.listener(|this, at: &usize, _, cx| {
+                    this.library = *at == 1;
+                    cx.notify();
+                })),
         )
         .child(
             div()
@@ -605,6 +601,12 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .on_change(change(3)),
         )
         .child(
+            Checkbox::new("replace")
+                .label("Replace the old one")
+                .checked(switches[4])
+                .on_click(change(4)),
+        )
+        .child(
             div()
                 .flex()
                 .flex_wrap()
@@ -619,8 +621,7 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                         .part("12 lines"),
                 ),
         )
-        // Commands that destroy: red at rest, filled under the pointer, plain while disabled. Filled, it steps; a choice
-        // fills only while it is on.
+        // Commands that destroy: red at rest, filled under the pointer, plain while disabled. Filled, it steps.
         .child(
             div()
                 .flex()
@@ -649,18 +650,6 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                     Button::new("danger-end", "End")
                         .danger()
                         .on_click(|_, _, _| {}),
-                )
-                .child(
-                    Button::new("danger-replace", "Replace")
-                        .icon(IconName::Trash)
-                        .role(ButtonRole::Check)
-                        .selected(switches[4])
-                        .danger()
-                        .outline()
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.switches[4] = !this.switches[4];
-                            cx.notify();
-                        })),
                 )
                 .child(
                     Button::new("danger-locked", "Erase")

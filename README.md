@@ -34,7 +34,9 @@ where everything is. The look is saseon's own.
 | `image` | `Recent`: an image cache that keeps the pictures drawn last within a budget of decoded bytes, scaled to the size they are drawn at; `within`, which stands it over a view, a list's rows included |
 | `assets` | The icons and fonts, compiled in: `Assets`; `saseon::init` loads the fonts |
 | `icon` | `IconName`, every icon; `Icon`, a glyph that stands alone as a status, read by its name |
-| `button` | `Button` (one `ButtonVariant`: the default line, primary, plate, ghost, or danger for a command that destroys, filled, `.outline()` or a ghost; medium, small or extra small by `Sizable`; with or without its words), `ButtonRole`; `Toggle`, a tag turned on and off; `ToggleGroup` (one of a few `Toggle`s, as one box, or set apart and wrapping) |
+| `button` | `Button` (one `ButtonVariant`: the default line, primary, plate, ghost, or danger for a command that destroys, filled, `.outline()` or a ghost; medium, small or extra small by `Sizable`; with or without its words; a choice by `Selectable`, filled while it is on); `Toggle`, a tag turned on and off; `ToggleGroup` (one of a few `Toggle`s, as one box, or set apart and wrapping) |
+| `checkbox` | `Checkbox` (`checked`, `on_click` with the state asked for, a label beside it that turns it too; `Selectable` is checked) |
+| `radio` | `Radio` and `RadioGroup` (one stop in the Tab order, the arrows choose; `selected_index`, `on_click` with the place chosen; down a column or `horizontal`) |
 | `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
 | `tab` | `TabBar` of `Tab`s, GPUI Kit's tabs that show pages (`selected_index`, `on_click` with the tab's place; medium or small by `Sizable`), drawn as a `ToggleGroup` is |
 | `tag` | `Tag` (counted, toned, with a status dot) |
@@ -61,7 +63,7 @@ where everything is. The look is saseon's own.
 what saseon changed: `Size` and `Sizable`, the bookkeeping of Kit's `MessageScrollerState`, `LiveRegion`, and the UI
 test helpers. saseon re-exports what an app uses of it.
 
-`Button::on_click`, `Switch::on_change`, `Toggle::on_click`, `ToggleGroup::on_click`, `TabBar::on_click` and `AlertDialog::on_ok`,
+`Button::on_click`, `Switch::on_change`, `Checkbox::on_click`, `RadioGroup::on_click`, `Toggle::on_click`, `ToggleGroup::on_click`, `TabBar::on_click` and `AlertDialog::on_ok`,
 `on_cancel` and `on_close` enable the controls. The caller owns the value and provides it again on the next render.
 Without a handler a control stays disabled.
 
@@ -71,9 +73,10 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
 
 - `Button::icon_only(id, icon, name)` uses the name for assistive technology and the tooltip. Use `.tooltip(text)` to
   change the hint. Tab to a control or hover to read it. The root of each window `open_window` opens moves the focus on Tab and Shift-Tab.
-- `.role(ButtonRole::Tab).selected(active)` reports selection. Radio and check controls report checked state.
-  Use `.pressed(active)` for toggle buttons and `.expanded(open)` for disclosure. The host owns the group: it sets
-  `key_context(keys::CHOICES)` and takes `keys::SelectNext` and `SelectPrevious`, which the arrows are there.
+- Each kind of choice is its own part, as in GPUI Kit: `TabBar` for pages, `RadioGroup` for one of a few,
+  `Checkbox` for an option, `Toggle` for a tag turned on and off. Each tells assistive technology its role and state,
+  and a group takes the arrows itself. `Button::selected(active)` fills a button while it is on, and
+  `.expanded(open)` reports a disclosure.
 - `.track_focus(&focus).autofocus()` takes focus once at mount. Give each control a stable, unique id. A button that
   shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
@@ -83,7 +86,7 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   its words, icon and line are red at rest on the panel, and it takes the error fill under the pointer;
   `.danger_ghost()` is the same with no line at rest. A button has one variant, the last it is given, so a chain with
   `.danger()` in it ends with the danger variant it means. Disabled or with nothing to do, it has no red, a filled one
-  on the plate. A choice (`.selected`, `.pressed`) fills only while it is on, so on and off never look alike. With
+  on the plate. A choice (`.selected`) fills only while it is on, so on and off never look alike. With
   `.guarded(…)` it is red at rest and asks as any guard does. `AlertDialog::ok_variant(ButtonVariant::Danger)` draws the
   go-ahead of a question before something that destroys so, and its glyph's box in the same fill.
 - `title_bar::strip(theme).rule(true).surface_opacity(0.72).build()` leaves icons and text opaque. Check contrast

@@ -1,0 +1,479 @@
+//! Radios, as GPUI Kit's `radio::{Radio, RadioGroup}` are: one choice of a few, each a ring and its label.
+
+use std::rc::Rc;
+
+use gpui::{
+    App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
+    SharedString, Styled as _, Window, prelude::FluentBuilder as _, px,
+};
+use gpui_base as base;
+
+use crate::Disableable;
+use crate::callback::Callback;
+use crate::checkbox::{Mark, indicator, row};
+use crate::draw::focus_visible;
+use crate::theme::ActiveTheme as _;
+
+/// What a group reports: the index of the radio chosen.
+type Choose = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
+
+/// The space between the radios of a group, across and down.
+const GAP_ACROSS: f32 = 16.;
+const GAP_DOWN: f32 = 8.;
+
+/// One choice: a ring, filled with a dot while it is the one chosen, and its label beside it. Without
+/// [`Self::on_click`] it stays a read-only specimen.
+///
+/// Under it is the behaviour layer's `Radio`: assistive technology reads it as a radio button, checked or not, and a
+/// press on it or its label chooses it. In a [`RadioGroup`] the group owns the keys, the Tab stop and which one is
+/// checked; alone, Tab reaches it and Space chooses it.
+///
+/// It is drawn as a [`Checkbox`](crate::checkbox::Checkbox) is, round: off, the panel in a hair line; on, the accent in
+/// an ink line with a dot in the colour on the accent. A disabled one dims, label and all. It has one size, a switch's
+/// line, and takes [`Sizable`](crate::Sizable) when a second one comes.
+#[derive(IntoElement)]
+pub struct Radio {
+    id: ElementId,
+    name: Option<SharedString>,
+    label: Option<SharedString>,
+    checked: bool,
+    disabled: bool,
+    position: Option<(usize, usize)>,
+    change: Option<Callback<bool>>,
+}
+
+impl Radio {
+    /// A radio with a stable id, not chosen, with no label.
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            name: None,
+            label: None,
+            checked: false,
+            disabled: false,
+            position: None,
+            change: None,
+        }
+    }
+
+    /// Shows `label` after the ring and names the radio by it.
+    #[must_use]
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// Gives assistive technology `name` for the radio, in place of its label or its id.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Whether it is the one chosen.
+    #[must_use]
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.checked = checked;
+        self
+    }
+
+    /// Reports `true` when a press or a key chooses it while it is not chosen. The host supplies it on the next render.
+    #[must_use]
+    pub fn on_click(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Box::new(change));
+        self
+    }
+
+    /// Another name for [`Self::on_click`], as GPUI Kit has it. The last callback given by either name is the one.
+    #[must_use]
+    pub fn on_change(self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.on_click(change)
+    }
+}
+
+/// Dimmed, out of the Tab order and deaf.
+impl Disableable for Radio {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
+/// A radio named by its label, as in GPUI Kit: `RadioGroup::new(id).child("Light")`.
+impl From<&'static str> for Radio {
+    fn from(label: &'static str) -> Self {
+        Self::new(label).label(label)
+    }
+}
+
+/// A radio named by its label, as in GPUI Kit.
+impl From<SharedString> for Radio {
+    fn from(label: SharedString) -> Self {
+        Self::new(label.clone()).label(label)
+    }
+}
+
+impl RenderOnce for Radio {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let focus = window
+            .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
+        let keyboard = focus_visible(&focus, window);
+        let checked = self.checked;
+        let name = self
+            .name
+            .clone()
+            .or_else(|| self.label.clone())
+            .unwrap_or_else(|| self.id.to_string().into());
+        #[cfg(feature = "test-support")]
+        let trace = name.clone();
+        let change = self.change.filter(|_| !self.disabled);
+        let group = SharedString::from(format!("radio-{}", self.id));
+        let selector = self.id.to_string();
+        let ring = indicator(
+            &selector,
+            group.clone(),
+            Mark::Dot,
+            checked,
+            change.is_some() && !checked,
+            keyboard,
+            &theme,
+        );
+        let control = base::Radio::new(self.id)
+            .track_focus(&focus)
+            .checked(checked)
+            .disabled(change.is_none())
+            .accessibility_label(name)
+            .when_some(self.position, |radio, (at, count)| {
+                radio.set_position(at, count)
+            })
+            .group(group);
+        let control = row(control, &selector, self.label, self.disabled, &theme).child(ring);
+        #[cfg(feature = "test-support")]
+        let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
+        match change {
+            None => control.into_any_element(),
+            Some(change) => control
+                .when(!checked, gpui::Styled::cursor_pointer)
+                .on_change(move |checked, _, window, cx| {
+                    #[cfg(feature = "test-support")]
+                    crate::test::ControlTrace::activated(&trace, window, cx);
+                    change(&checked, window, cx);
+                })
+                .into_any_element(),
+        }
+    }
+}
+
+/// A few [`Radio`]s, one of them chosen: down a column unless told [`Self::horizontal`]. Built as GPUI Kit's is: an
+/// id, the radios ([`Self::child`], or their labels), [`Self::selected_index`] and [`Self::on_click`], which reports
+/// the index a press or a key chooses. The host gives the index back on the next render.
+///
+/// Under it is the behaviour layer's `RadioGroup`, the WAI-ARIA radio group: one stop in the Tab order, on the chosen
+/// radio; the arrows move to the next or the previous one, round from either end, and choose it; Space chooses the one
+/// the focus is on. A disabled radio is passed by. Name it by [`Self::accessibility_label`]: assistive technology reads
+/// the group by it before its radios.
+#[derive(IntoElement)]
+pub struct RadioGroup {
+    id: ElementId,
+    name: Option<SharedString>,
+    radios: Vec<Radio>,
+    axis: Axis,
+    selected: Option<usize>,
+    disabled: bool,
+    change: Option<Choose>,
+}
+
+impl RadioGroup {
+    /// A group with a stable id, down a column, with none chosen.
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            name: None,
+            radios: Vec::new(),
+            axis: Axis::Vertical,
+            selected: None,
+            disabled: false,
+            change: None,
+        }
+    }
+
+    /// A group down a column, as [`Self::new`] is.
+    pub fn vertical(id: impl Into<ElementId>) -> Self {
+        Self::new(id)
+    }
+
+    /// A group along a line, wrapping where it runs out of room.
+    pub fn horizontal(id: impl Into<ElementId>) -> Self {
+        Self::new(id).layout(Axis::Horizontal)
+    }
+
+    /// Lays the radios down a column ([`Axis::Vertical`]) or along a line ([`Axis::Horizontal`]).
+    #[must_use]
+    pub fn layout(mut self, axis: Axis) -> Self {
+        self.axis = axis;
+        self
+    }
+
+    /// Names the group for assistive technology.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Adds a radio, or a label that becomes one.
+    #[must_use]
+    pub fn child(mut self, radio: impl Into<Radio>) -> Self {
+        self.radios.push(radio.into());
+        self
+    }
+
+    /// Adds radios, or labels that become them.
+    #[must_use]
+    pub fn children(mut self, radios: impl IntoIterator<Item = impl Into<Radio>>) -> Self {
+        self.radios.extend(radios.into_iter().map(Into::into));
+        self
+    }
+
+    /// Which radio is chosen, by its place, or none.
+    #[must_use]
+    pub fn selected_index(mut self, index: Option<usize>) -> Self {
+        self.selected = index;
+        self
+    }
+
+    /// Reports the index of the radio a press or a key chooses.
+    #[must_use]
+    pub fn on_click(mut self, change: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Rc::new(change));
+        self
+    }
+
+    /// Another name for [`Self::on_click`], as GPUI Kit has it. The last callback given by either name is the one.
+    #[must_use]
+    pub fn on_change(self, change: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.on_click(change)
+    }
+}
+
+/// Every radio of the group disabled.
+impl Disableable for RadioGroup {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl RenderOnce for RadioGroup {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let count = self.radios.len();
+        let selector = self.id.to_string();
+        let group = base::RadioGroup::new(self.id)
+            .axis(self.axis)
+            .debug_selector(move || selector)
+            .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
+            .flex()
+            .map(|group| match self.axis {
+                Axis::Vertical => group.flex_col().gap(px(GAP_DOWN)),
+                Axis::Horizontal => group.flex_wrap().items_center().gap(px(GAP_ACROSS)),
+            });
+        let disabled = self.disabled;
+        let selected = self.selected;
+        let change = self.change;
+        group.children(self.radios.into_iter().enumerate().map(|(at, mut radio)| {
+            radio.position = Some((at + 1, count));
+            let off = radio.disabled || disabled;
+            radio
+                .checked(selected == Some(at))
+                .disabled(off)
+                .when_some(change.clone(), |radio, change| {
+                    radio.on_click(move |_, window, cx| change(&at, window, cx))
+                })
+        }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Context, Render, Role, TestAppContext, VisualTestContext, div, size,
+    };
+
+    use super::*;
+    use crate::assets::Assets;
+    use crate::test::{self, SceneTest, TestWindowExt as _};
+    use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// A host that holds the choice and gives it back, as an app does.
+    struct Host {
+        chosen: usize,
+        changes: usize,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let host = cx.entity();
+            div().flex().child(
+                RadioGroup::horizontal("columns")
+                    .accessibility_label("Columns")
+                    .child("One")
+                    .child(Radio::new("two").label("Two"))
+                    .child(Radio::new("off").label("Off").disabled(true))
+                    .child("Four")
+                    .selected_index(Some(self.chosen))
+                    .on_click(move |at, _, cx| {
+                        let at = *at;
+                        host.update(cx, |host, cx| {
+                            host.chosen = at;
+                            host.changes += 1;
+                            cx.notify();
+                        });
+                    }),
+            )
+        }
+    }
+
+    fn host(cx: &mut TestAppContext) -> (gpui::Entity<Host>, VisualTestContext) {
+        cx.update(|cx| {
+            crate::init(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        test::open(cx, |_, _| Host {
+            chosen: 0,
+            changes: 0,
+        })
+    }
+
+    fn checked(window: &mut VisualTestContext, id: &'static str) -> Option<bool> {
+        window.update(|window, _| window.find(id)).checked()
+    }
+
+    #[gpui::test]
+    fn a_group_is_one_tab_stop_and_the_arrows_choose(cx: &mut TestAppContext) {
+        let (host, mut window) = host(cx);
+        let one = window.update(|window, _| window.find("One"));
+        assert_eq!(one.role(), Some(Role::RadioButton));
+        assert_eq!(one.label(), Some("One"));
+        assert_eq!(one.checked(), Some(true));
+        assert_eq!(checked(&mut window, "two"), Some(false));
+
+        // Tab enters on the chosen radio; the arrows move and choose, passing the disabled one by, round from the end.
+        window.simulate_keystrokes("tab");
+        assert_eq!(
+            window.update(|window, _| window.find("One")).focused(),
+            Some(true)
+        );
+        window.simulate_keystrokes("right");
+        window.run_until_parked();
+        assert_eq!(checked(&mut window, "two"), Some(true));
+        window.simulate_keystrokes("right");
+        window.run_until_parked();
+        assert_eq!(checked(&mut window, "Four"), Some(true));
+        assert_eq!(checked(&mut window, "off"), Some(false));
+        window.simulate_keystrokes("right");
+        window.run_until_parked();
+        assert_eq!(checked(&mut window, "One"), Some(true));
+        // The pointer chooses too; the disabled one stays deaf.
+        window.update(|window, cx| window.click("two", cx));
+        window.run_until_parked();
+        window.update(|window, cx| window.click("off", cx));
+        window.run_until_parked();
+        assert_eq!(host.read_with(&window, |host, _| host.chosen), 1);
+        assert_eq!(host.read_with(&window, |host, _| host.changes), 4);
+        assert_eq!(
+            window.update(|window, _| window.find("off")).disabled(),
+            Some(true)
+        );
+    }
+
+    struct Probe {
+        chosen: Option<usize>,
+        disabled: bool,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .absolute()
+                .left(px(100.))
+                .top(px(100.))
+                .flex()
+                .items_start()
+                .child(
+                    RadioGroup::new("look")
+                        .accessibility_label("Look")
+                        .child(Radio::new("light").label("Light"))
+                        .child(Radio::new("dark").label("Dark"))
+                        .selected_index(self.chosen)
+                        .disabled(self.disabled),
+                )
+        }
+    }
+
+    /// Each state by its name: which radio is chosen, and whether the group is dimmed.
+    const STATES: [(&str, Option<usize>, bool); 3] = [
+        ("none", None, false),
+        ("second", Some(1), false),
+        ("dimmed", Some(0), true),
+    ];
+
+    #[gpui::test]
+    fn each_state_keeps_its_tree_and_boxes(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        for (name, chosen, disabled) in STATES {
+            let (_probe, window) = cx.add_window_view(|_, _| Probe { chosen, disabled });
+            let mut window: VisualTestContext = window.clone();
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                format!("structure_{name}"),
+                format!(
+                    "{}\n{}",
+                    test::a11y_tree(&mut window),
+                    test::boxes(
+                        &mut window,
+                        &[
+                            "look",
+                            "light",
+                            "light-box",
+                            "light-mark",
+                            "light-label",
+                            "dark",
+                            "dark-box",
+                            "dark-mark",
+                            "dark-label",
+                        ]
+                    )
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn each_state_keeps_its_scene() {
+        for mode in [ThemeMode::Light, ThemeMode::Dark] {
+            for (name, chosen, disabled) in STATES {
+                let mut scene = SceneTest::new(Assets);
+                scene
+                    .app()
+                    .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, mode)));
+                insta::assert_snapshot!(
+                    format!(
+                        "scene_{}_{name}",
+                        if mode == ThemeMode::Dark {
+                            "dark"
+                        } else {
+                            "light"
+                        }
+                    ),
+                    scene.draw(size(px(400.), px(160.)), |_, cx| {
+                        cx.new(|_| Probe { chosen, disabled })
+                    })
+                );
+            }
+        }
+    }
+}

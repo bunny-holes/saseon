@@ -35,6 +35,7 @@ pub mod badge;
 pub mod button;
 mod callback;
 pub mod card;
+pub mod checkbox;
 pub mod dialog;
 pub mod draw;
 mod hover;
@@ -52,6 +53,7 @@ pub mod notification;
 #[cfg(not(target_os = "android"))]
 pub mod platform;
 pub mod progress;
+pub mod radio;
 #[cfg(test)]
 mod site;
 pub mod skeleton;
