@@ -503,14 +503,14 @@ mod tests {
         window.simulate_keystrokes("shift-right shift-right shift-right shift-right");
         window.simulate_input("lang");
         assert_eq!(value(&mut window, &search), "line language");
-        window.simulate_keystrokes("backspace cmd-left delete");
+        window.simulate_keystrokes(&format!("backspace {LINE_START} delete"));
         assert_eq!(value(&mut window, &search), "ine lanuage");
         // Return says so, and goes on: no binding round the input takes it, so the platform offers its line break as
         // text too, which a one-line input drops.
         window.simulate_keystrokes("enter");
         assert!(sent(&mut window).contains(&Sent::Enter("ine lanuage".into())));
         assert_eq!(value(&mut window, &search), "ine lanuage");
-        window.simulate_keystrokes("cmd-shift-right");
+        window.simulate_keystrokes(CHOOSE_TO_LINE_END);
         window.run_until_parked();
         insta::assert_snapshot!("structure_typed", structure(&mut window));
         // Escape empties a state made to, and says so.
@@ -559,6 +559,39 @@ mod tests {
         window.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()))
     }
 
+    /// The keys that move by words and lines. The behaviour layer binds them for the system it is built for
+    /// (`cfg(target_os)` in gpui-base), not for the one a test's window says it runs on, so saseon cannot give them;
+    /// these tests press the keys of the system they are built for. Off macOS no key deletes to the end of the line, so
+    /// the tests choose to it and delete.
+    #[cfg(target_os = "macos")]
+    mod by_system {
+        pub(super) const LINE_START: &str = "cmd-left";
+        pub(super) const LINE_END: &str = "cmd-right";
+        pub(super) const CHOOSE_TO_LINE_END: &str = "cmd-shift-right";
+        pub(super) const WORD_BACK: &str = "alt-left";
+        pub(super) const WORD_ON: &str = "alt-right";
+        pub(super) const CHOOSE_TO_WORD_END: &str = "alt-shift-right";
+        pub(super) const DELETE_WORD_BACK: &str = "alt-backspace";
+        pub(super) const DELETE_TO_LINE_END: &str = "ctrl-k";
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    mod by_system {
+        pub(super) const LINE_START: &str = "home";
+        pub(super) const LINE_END: &str = "end";
+        pub(super) const CHOOSE_TO_LINE_END: &str = "shift-end";
+        pub(super) const WORD_BACK: &str = "ctrl-left";
+        pub(super) const WORD_ON: &str = "ctrl-right";
+        pub(super) const CHOOSE_TO_WORD_END: &str = "ctrl-shift-right";
+        pub(super) const DELETE_WORD_BACK: &str = "ctrl-backspace";
+        pub(super) const DELETE_TO_LINE_END: &str = "shift-end delete";
+    }
+
+    use by_system::{
+        CHOOSE_TO_LINE_END, CHOOSE_TO_WORD_END, DELETE_TO_LINE_END, DELETE_WORD_BACK, LINE_END,
+        LINE_START, WORD_BACK, WORD_ON,
+    };
+
     const EVERY_EDIT: [&str; 6] = ["undo", "redo", "cut", "copy", "paste", "select all"];
 
     #[gpui::test]
@@ -571,18 +604,20 @@ mod tests {
         // that has nothing to do: the menu stays whole.
         window.simulate_keystrokes("tab");
         assert_eq!(offers(&mut window), EVERY_EDIT);
-        // ⌥← stops at the start of each word; ⌥⇧→ chooses to the end of one.
+        // ⌥← (Control-← elsewhere) stops at the start of each word; ⌥⇧→ chooses to the end of one.
         window.simulate_input("one two three");
-        window.simulate_keystrokes("alt-left alt-left alt-shift-right cmd-x");
+        window.simulate_keystrokes(&format!(
+            "{WORD_BACK} {WORD_BACK} {CHOOSE_TO_WORD_END} cmd-x"
+        ));
         assert_eq!(value(&mut window, &search), "one  three");
         assert_eq!(clipboard(&mut window).as_deref(), Some("two"));
-        // ⌘→ goes to the end of the line, where the cut word goes back in.
-        window.simulate_keystrokes("cmd-right space cmd-v");
+        // ⌘→ (End elsewhere) goes to the end of the line, where the cut word goes back in.
+        window.simulate_keystrokes(&format!("{LINE_END} space cmd-v"));
         assert_eq!(value(&mut window, &search), "one  three two");
         // ⌥⌫ deletes the word before the caret, ⌃K the rest of the line from it.
-        window.simulate_keystrokes("alt-backspace");
+        window.simulate_keystrokes(DELETE_WORD_BACK);
         assert_eq!(value(&mut window, &search), "one  three ");
-        window.simulate_keystrokes("cmd-left alt-right ctrl-k");
+        window.simulate_keystrokes(&format!("{LINE_START} {WORD_ON} {DELETE_TO_LINE_END}"));
         assert_eq!(value(&mut window, &search), "one");
         // Undo goes back one edit at a time, Redo forward again.
         window.simulate_keystrokes("cmd-z");

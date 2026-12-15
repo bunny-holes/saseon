@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Added
 
+- `saseon::test::system(cx, os)`, with `test-support`: lays every `TitleBar` out as on `os`, whatever system the test
+  runs on, in a window or in a `SceneTest` (#108).
 - A page for each part on the homepage, `/parts/` and `/parts/<part>/` in English and Korean, built as shadcn/ui's and
   Skeleton's are (#96): what the part is for and whether it answers to a GPUI Kit part, then installation, usage, its
   examples (each a live frame of the web gallery drawing that example alone, beside the Rust that draws it and what
@@ -601,6 +603,11 @@ says so here with how to move.
 
 ### Fixed
 
+- saseon's tests pass on Windows and Linux as on macOS (#108). A `TitleBar` lays its controls out for the system the
+  app runs on as GPUI says it is (`platform_info`), read when it is drawn, where it was the system saseon was built
+  for; an app sees no change. The tests name the system: the title bar's keep the controls of macOS, Windows and Linux
+  alike, the gallery's and the parts' are laid out as on macOS, and the input's press the word and line keys of the
+  system they are built for, which the behaviour layer binds.
 - `cargo xtask shots windows` takes its pictures through `saseon_os::picture` (#107): the calls to the system that
   Rust cannot make safe stay in `os/`, as AGENTS.md has it, and xtask forbids `unsafe`.
 - Every text file is checked out with LF, on Windows too (`.gitattributes`, #107). With Git for Windows' `core.autocrlf`

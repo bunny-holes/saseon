@@ -63,6 +63,13 @@ pub fn open<V: Render + 'static>(
     (view, window)
 }
 
+/// Lays out every window's controls ([`TitleBar`](crate::title_bar::TitleBar)) as on `os`, whatever system the test
+/// runs on, so what a test keeps is the same everywhere: the Close, Minimize and Full Screen of macOS from the left,
+/// or the Minimize, Maximize and Close of Windows and Linux at the right.
+pub fn system(cx: &mut App, os: gpui::OperatingSystem) {
+    cx.set_global(crate::title_bar::LaidOutFor(os));
+}
+
 /// Skeleton's roles in its order, with the names its stylesheets give them.
 pub(crate) const ROLES: [(Role, &str); 7] = [
     (Role::Primary, "primary"),

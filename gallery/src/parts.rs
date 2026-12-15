@@ -328,6 +328,7 @@ mod tests {
             // Return and Escape in a dialog, as the gallery has them.
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (demo, window) = test::open(cx, move |_, _| Demo::new(part, example));
         window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
         window.run_until_parked();
@@ -425,6 +426,9 @@ mod tests {
         for part in Part::ALL {
             for example in part.examples() {
                 let mut scene = SceneTest::new(Assets);
+                scene
+                    .app()
+                    .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));

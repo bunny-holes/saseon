@@ -430,6 +430,7 @@ mod tests {
     fn trace_records_actual_input_and_paint_in_separate_windows(cx: &mut TestAppContext) {
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
+        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|w, cx| {
             install(w, cx);
             Gallery::new()
@@ -540,6 +541,9 @@ mod tests {
     fn trace_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let mut scene = test::SceneTest::new(saseon::assets::Assets);
+            scene
+                .app()
+                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
             let theme = Theme::new(&Scheme::SASEON, look);
             scene.app().update(|cx| cx.set_global(theme));
             let frame = scene.draw(size(px(424.), px(620.)), |_, cx| {
