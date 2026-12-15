@@ -151,6 +151,8 @@ impl RenderOnce for Slider {
         let value = self.value;
         let reach = self.reach.map(|reach| reach.max(value));
         let selector = id.clone();
+        #[cfg(feature = "test-support")]
+        let traced = id.to_string();
         let track = div()
             .absolute()
             .left_0()
@@ -194,7 +196,7 @@ impl RenderOnce for Slider {
                     .bg(theme.accent),
             );
         let slider = div()
-            .id(id.clone())
+            .id(id)
             .debug_selector(move || selector.to_string())
             .role(Role::Slider)
             .aria_label(self.name)
@@ -214,8 +216,7 @@ impl RenderOnce for Slider {
             .child(track)
             .child(mark);
         #[cfg(feature = "test-support")]
-        let slider =
-            crate::test::ControlTrace::watch(slider, id.to_string(), Some(focus.clone()), cx);
+        let slider = crate::test::ControlTrace::watch(slider, traced, Some(focus.clone()), cx);
         let Some(change) = self.change else {
             return disabled(slider.opacity(0.45)).into_any_element();
         };
