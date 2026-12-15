@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Copy"  on_action=Click,Focus
+  Button "Settings"  on_action=Click,Focus

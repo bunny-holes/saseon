@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Dialog "Remove this one?"
+    Heading "Remove this one?"  level=2
+    Label  value="It can be added again later."
+    Button "Cancel"  on_action=Click,Focus
+    Button "Remove"  on_action=Click,Focus

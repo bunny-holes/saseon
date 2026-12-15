@@ -18,6 +18,8 @@ export interface Part {
   draws?: string[];
   /** The grounds it stands on where it fills none of its own: the page, a box. Its contrast is read against them. */
   on?: string[];
+  /** The least height of its frames, for a part that opens over the window: a tip, a note, a dialog. */
+  room?: number;
   /** When to use it. */
   use: Message;
 }
@@ -109,6 +111,63 @@ export const parts: Part[] = [
     types: [{ type: "Slider", module: "slider", file: "src/slider.rs" }],
     kit: "slider::Slider",
     use: messages.part_slider,
+  },
+  {
+    name: "tooltip",
+    types: [
+      { type: "Tooltip", module: "tooltip", file: "src/tooltip.rs" },
+      { type: "TooltipLabel", module: "tooltip", file: "src/tooltip.rs" },
+    ],
+    kit: "tooltip::Tooltip",
+    room: 140,
+    use: messages.part_tooltip,
+  },
+  {
+    name: "notification",
+    types: [{ type: "Notification", module: "notification", file: "src/notification.rs" }],
+    kit: "notification::Notification",
+    room: 160,
+    use: messages.part_notification,
+  },
+  {
+    name: "dialog",
+    types: [{ type: "Dialog", module: "dialog", file: "src/dialog.rs" }],
+    kit: "dialog::Dialog",
+    room: 400,
+    use: messages.part_dialog,
+  },
+  {
+    name: "alert-dialog",
+    types: [{ type: "AlertDialog", module: "dialog", file: "src/dialog/alert_dialog.rs" }],
+    kit: "dialog::AlertDialog",
+    room: 300,
+    use: messages.part_alert_dialog,
+  },
+  {
+    name: "alert",
+    types: [{ type: "Alert", module: "alert", file: "src/alert.rs" }],
+    kit: "alert::Alert",
+    use: messages.part_alert,
+  },
+  {
+    name: "progress",
+    types: [{ type: "Progress", module: "progress", file: "src/progress.rs" }],
+    kit: "progress::Progress",
+    on: ["ground", "panel"],
+    use: messages.part_progress,
+  },
+  {
+    name: "skeleton",
+    types: [{ type: "Skeleton", module: "skeleton", file: "src/skeleton.rs" }],
+    kit: "skeleton::Skeleton",
+    on: ["ground", "panel"],
+    use: messages.part_skeleton,
+  },
+  {
+    name: "badge",
+    types: [{ type: "Badge", module: "badge", file: "src/badge.rs" }],
+    kit: "badge::Badge",
+    use: messages.part_badge,
   },
 ];
 

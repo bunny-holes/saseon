@@ -15,8 +15,9 @@ says so here with how to move.
   assistive technology is told), its builders with their defaults and traits, the keys its tests press, and the tokens
   it draws with and their contrast in each scheme and look. All of it is read out of the gallery, saseon's source and
   the snapshots when the site is built. Button, Checkbox, Radio and Switch came first; Toggle, ToggleGroup, Tabs, Tag,
-  Link, LinkedText, Input and Slider follow. A code block on the site selects whole on a click, to copy without a
-  script.
+  Link, LinkedText, Input and Slider, then Tooltip, Notification, Dialog, AlertDialog, Alert, Progress, Skeleton and
+  Badge follow. A part that takes no focus says so, as its test shows. A code block on the site selects whole on a
+  click, to copy without a script.
 - The gallery draws one part's example alone when asked (#96):
   `?part=checkbox&example=checked&look=dark&scheme=gwangseon` on the web, `SASEON_PART`, `SASEON_EXAMPLE`,
   `SASEON_APPEARANCE` and `SASEON_SCHEME` on the desktop. Each example keeps its accessibility tree and its scene as
