@@ -164,6 +164,10 @@ says so here with how to move.
 
 ### Added
 
+- `Input::list` offers a `ListState`'s rows under the input as the text is typed, as GPUI Kit's and an HTML
+  `<input list>`: the list searches with the text, Down and Up go along the rows, Return chooses one (the delegate's
+  `confirm` writes it) and Escape puts it away; Return with no row selected sends `PressEnter` with the typed text.
+  It floats in saseon's box, as wide as the input.
 - `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
   `input::AnyInputState`, as GPUI Kit's; each input files itself as it is drawn. An app's own type that implements
   `WindowExt` adds the two methods. `TabBar::context_menu` opens a menu for a tab from its place, and

@@ -6,8 +6,9 @@ use std::time::Duration;
 use gpui::{
     App, AppContext as _, AvailableSpace, ClickEvent, Context, Entity, EventEmitter, FocusHandle,
     Focusable, InteractiveElement as _, IntoElement, KeyBinding, MouseButton, ParentElement as _,
-    Render, RenderOnce, Role, ScrollStrategy, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Subscription, Task, Window, div, prelude::FluentBuilder as _, size,
+    Pixels, Render, RenderOnce, Role, ScrollStrategy, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
+    prelude::FluentBuilder as _, px, size,
 };
 use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
 use gpui_base::{Scrollbar, StyledExt as _, VirtualListScrollHandle, v_virtual_list};
@@ -199,6 +200,60 @@ impl<D: ListDelegate> ListState<D> {
     /// The handle the rows scroll by.
     pub fn scroll_handle(&self) -> &VirtualListScrollHandle {
         &self.scroll
+    }
+
+    /// Asks the delegate for the rows `query` keeps and selects none of them, for an input that offers the list
+    /// under it ([`crate::input::Input::list`]).
+    pub(crate) fn suggest(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let search = self.delegate.perform_search(query, window, cx);
+        self.selected = None;
+        self.delegate.set_selected_index(None, window, cx);
+        self.searching = cx.spawn_in(window, async move |this, window| {
+            search.await;
+            _ = this.update_in(window, |this, _, cx| {
+                this.scroll.scroll_to_item(0, ScrollStrategy::Top);
+                cx.notify();
+            });
+        });
+        cx.notify();
+    }
+
+    /// Moves the selection one row down, or up, round from the ends, among the rows as last drawn, and tells the
+    /// subscribers.
+    pub(crate) fn step(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.rows.is_empty() {
+            return;
+        }
+        let ix = if down {
+            self.rows.next(self.selected)
+        } else {
+            self.rows.prev(self.selected)
+        };
+        self.select(Some(ix), true, window, cx);
+    }
+
+    /// Chooses the selected row, as Return does, and says whether there was one.
+    pub(crate) fn accept(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.selected.is_none() {
+            return false;
+        }
+        self.on_confirm(&Confirm { secondary: false }, window, cx);
+        true
+    }
+
+    /// How tall the rows stand together, and whether the delegate is still looking for them.
+    pub(crate) fn rows_height(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> (Pixels, bool) {
+        self.prepare_rows(window, cx);
+        let height = self
+            .rows
+            .entries_sizes()
+            .iter()
+            .fold(px(0.), |height, size| height + size.height);
+        (height, self.delegate.loading(cx))
     }
 
     fn on_query(

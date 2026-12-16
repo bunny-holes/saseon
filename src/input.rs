@@ -55,6 +55,7 @@ pub use token::InputToken;
 
 mod editor;
 mod group;
+mod list_popup;
 mod number_input;
 mod otp_input;
 mod textarea;
@@ -123,6 +124,7 @@ pub struct Input {
     token: Option<InlineTokenRenderer>,
     on_token_click: Option<InlineTokenClickListener>,
     on_token_hover: Option<InlineTokenHoverListener>,
+    list: Option<Rc<dyn list_popup::InputList>>,
 }
 
 /// What builds an input's context menu.
@@ -160,6 +162,7 @@ impl Input {
             token: None,
             on_token_click: None,
             on_token_hover: None,
+            list: None,
         }
     }
 
@@ -323,6 +326,21 @@ impl Input {
         self.token = Some(Rc::new(move |token, window, cx| {
             render(token, window, cx).into_any_element()
         }));
+        self
+    }
+
+    /// Offers the rows of `list` under the input as the text is typed, as GPUI Kit's and an HTML `<input list>`. The
+    /// input still takes any text: the list helps write it. The list searches with the text through
+    /// [`crate::list::ListDelegate::perform_search`]; no row is selected until Down, so Return on the typed text sends
+    /// [`InputEvent::PressEnter`]. Up and Down go along the rows, Return chooses one and Escape puts the list away;
+    /// write the chosen text in [`crate::list::ListDelegate::confirm`]. It shows while it has rows or is loading, and
+    /// only while the input has the focus; an input that can't be written in offers none.
+    #[must_use]
+    pub fn list<D: crate::list::ListDelegate>(
+        mut self,
+        list: &Entity<crate::list::ListState<D>>,
+    ) -> Self {
+        self.list = Some(Rc::new(list.clone()));
         self
     }
 
@@ -511,7 +529,10 @@ impl RenderOnce for Input {
         let paste = self.on_paste.filter(|_| editable);
         let ring = self.appearance && self.bordered && self.focus_bordered;
         let padding = |wide: f32, narrow: f32| px(if small { narrow } else { wide });
-        InputBase::new(id)
+        let popup = self.list.and_then(|list| {
+            list_popup::ListPopup::new(&state, list, editable && !disabled, window, cx)
+        });
+        let frame = InputBase::new(id)
             // The state's own element is the text input assistive technology reads; the frame round it is only drawn.
             .semantic_owner(state.entity_id())
             .debug_selector(move || selector.to_string())
@@ -595,7 +616,11 @@ impl RenderOnce for Input {
                         cx.stop_propagation();
                     }
                 })
-            })
+            });
+        match popup {
+            Some(popup) => popup.attach(frame, cx).into_any_element(),
+            None => frame.into_any_element(),
+        }
     }
 }
 
