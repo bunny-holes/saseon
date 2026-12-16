@@ -187,6 +187,10 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `time_field::{TimeField, TimeFieldState, TimeFieldEvent, TimePrecision, HourCycle, TimeSegment}`, on the behaviour
   layer's time field: a time of day drawn as an input is, the part the keys edit as the text field's selection. Digits
   type a part, Up and Down step it, Left, Right and Tab go between the parts, Backspace empties one.
+- `color_picker::{ColorPicker, ColorPickerState, ColorPickerEvent}`, GPUI Kit's, on the behaviour layer's colour
+  picker: a square of the colour, drawn as a field, that opens a palette under it (the app's `featured_colors`, then
+  twelve of saseon's palettes at three shades) with the hex code in an input. Return or Space opens it, a colour
+  chosen closes it and sends `ColorPickerEvent::Change`, Escape closes it.
 
 ## [0.5.0] - 2026-12-16
 

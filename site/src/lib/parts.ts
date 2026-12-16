@@ -596,6 +596,15 @@ export const parts: Part[] = [
     use: messages.part_time_field,
   },
   {
+    name: "color-picker",
+    types: [
+      { type: "ColorPicker", module: "color_picker", file: "src/color_picker.rs" },
+    ],
+    kit: "color_picker::ColorPicker",
+    on: ["ground"],
+    use: messages.part_color_picker,
+  },
+  {
     name: "window-border",
     types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
     kit: "window_border::WindowBorder",

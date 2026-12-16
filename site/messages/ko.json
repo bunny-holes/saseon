@@ -674,5 +674,13 @@
   "example_time_field_seconds_says": "오전·오후가 있는 12시간제로 초까지.",
   "key_next_part": "앞이나 뒤의 부분으로 갑니다.",
   "key_step_part": "부분을 올리거나 내립니다. 끝에서는 반대 끝으로 돕니다.",
-  "key_empty_part": "부분을 비워 다시 치게 합니다."
+  "key_empty_part": "부분을 비워 다시 치게 합니다.",
+  "part_color_picker": "아래에 팔레트를 여는 색 네모와 쳐 넣는 16진 코드(꼬리표의 색, 강조).",
+  "example_color_picker_color_picker": "색 고르기",
+  "example_color_picker_color_picker_says": "파랑을 고르고 네모 옆에 이름을 단 것.",
+  "example_color_picker_featured": "앞세운 색",
+  "example_color_picker_featured_says": "saseon의 팔레트 위에 한 줄로 놓인 앱의 색.",
+  "key_focus_square": "네모로 초점을 옮깁니다.",
+  "key_open_palette": "팔레트를 열고 16진 칸에 초점을 둡니다.",
+  "key_close_palette": "새로 고른 것 없이 팔레트를 닫습니다."
 }

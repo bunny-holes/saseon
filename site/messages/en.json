@@ -674,5 +674,13 @@
   "example_time_field_seconds_says": "To the second, on a twelve-hour clock with AM and PM.",
   "key_next_part": "Moves to the part before or after.",
   "key_step_part": "Steps the part up or down, round from the ends.",
-  "key_empty_part": "Empties the part to type it again."
+  "key_empty_part": "Empties the part to type it again.",
+  "part_color_picker": "A square of colour that opens a palette under it, with the hex code to type: a tag's colour, a highlight.",
+  "example_color_picker_color_picker": "Color picker",
+  "example_color_picker_color_picker_says": "Blue chosen, with its name beside the square.",
+  "example_color_picker_featured": "Featured",
+  "example_color_picker_featured_says": "The app's own colours in a row over saseon's palette.",
+  "key_focus_square": "Moves the focus to the square.",
+  "key_open_palette": "Opens the palette and puts the focus in the hex field.",
+  "key_close_palette": "Closes the palette with nothing new chosen."
 }

@@ -43,6 +43,7 @@ pub mod checkbox;
 pub mod chip;
 pub mod clipboard;
 pub mod collapsible;
+pub mod color_picker;
 pub mod combobox;
 pub mod corner_label;
 pub mod date_picker;
