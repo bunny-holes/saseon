@@ -132,6 +132,8 @@ says so here with how to move.
 
 ### Added
 
+- `questionnaire::QuestionnaireChoiceDescription`, GPUI Kit's second line for a choice the app composes itself: small
+  and in the muted ink, as a choice's own description, or body text when large.
 - `DatePicker::presets` puts GPUI Kit's `DateRangePreset`s in a column beside the calendar: `DateRangePreset::single`
   names a day and `DateRangePreset::range` a span, and a press on one chooses it, closes the calendar and sends
   `DatePickerEvent::Change`. Kit's `DateRangePreset::date_time` waits for a picker with a time. The gallery shows them.

@@ -5,7 +5,8 @@
 //! this module draws it in saseon's way. An app builds the questions as a [`QuestionnaireState`] and lays the parts out
 //! as it likes: [`Questionnaire`] round them all, then for each question a [`QuestionnaireItem`] holding its
 //! [`QuestionnaireTitle`], [`QuestionnaireDescription`], [`QuestionnaireChoices`] of [`QuestionnaireChoice`],
-//! [`QuestionnaireInput`] and [`QuestionnaireError`]; [`QuestionnaireProgress`] and [`QuestionnaireActions`] with
+//! [`QuestionnaireInput`] and [`QuestionnaireError`] (a choice the app composes says its second line with
+//! [`QuestionnaireChoiceDescription`]); [`QuestionnaireProgress`] and [`QuestionnaireActions`] with
 //! [`QuestionnairePrevious`], [`QuestionnaireSkip`], [`QuestionnaireNext`] and [`QuestionnaireSubmit`] go where the
 //! app wants them. A part of a question that is not the current one draws nothing.
 
@@ -192,6 +193,56 @@ impl RenderOnce for QuestionnaireDescription {
             .when(empty, |text| text.children(description))
             .children(self.children)
             .into_any_element()
+    }
+}
+
+/// GPUI Kit's `QuestionnaireChoiceDescription`: the second line of a choice the app composes itself, small and in the
+/// muted ink as a choice's own description is drawn; a large one is body text.
+#[derive(IntoElement, Default)]
+pub struct QuestionnaireChoiceDescription {
+    style: StyleRefinement,
+    size: Option<Size>,
+    children: Vec<AnyElement>,
+}
+
+impl QuestionnaireChoiceDescription {
+    /// An empty description; its words are its children.
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+impl crate::Sizable for QuestionnaireChoiceDescription {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = Some(size.into());
+        self
+    }
+}
+
+impl Styled for QuestionnaireChoiceDescription {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl ParentElement for QuestionnaireChoiceDescription {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+impl RenderOnce for QuestionnaireChoiceDescription {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let step = if self.size == Some(Size::Large) {
+            Step::Body
+        } else {
+            Step::Small
+        };
+        div()
+            .step(step)
+            .tone(Tone::Muted, cx.theme())
+            .refine_style(&self.style)
+            .children(self.children)
     }
 }
 
@@ -764,5 +815,61 @@ mod tests {
         );
         let tree = crate::test::a11y_tree(&mut window);
         assert!(tree.contains("RadioButton \"Two to ten\""), "{tree}");
+    }
+
+    /// A choice the app composes: its own label and a [`QuestionnaireChoiceDescription`] under it.
+    mod composed {
+        use super::*;
+
+        struct Probe {
+            state: Entity<QuestionnaireState>,
+        }
+
+        impl Probe {
+            fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+                let state = cx.new(|cx| {
+                    QuestionnaireState::new(
+                        vec![
+                            QuestionnaireItemDefinition::new("density", "How dense?").with_choices(
+                                [
+                                    QuestionnaireChoiceDefinition::new("compact", "Compact"),
+                                    QuestionnaireChoiceDefinition::new("roomy", "Roomy"),
+                                ],
+                            ),
+                        ],
+                        cx,
+                    )
+                    .expect("the schema names each question and choice once")
+                });
+                Self { state }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let state = &self.state;
+                div().p(px(8.)).size_full().bg(cx.theme().ground()).child(
+                    Questionnaire::new(state).child(
+                        QuestionnaireItem::new(state, "density").child(
+                            QuestionnaireChoices::new(state, "density")
+                                .child(
+                                    QuestionnaireChoice::new(state, "density", "compact").child(
+                                        div()
+                                            .debug_selector(|| "composed".into())
+                                            .child(div().child("Compact"))
+                                            .child(
+                                                QuestionnaireChoiceDescription::new()
+                                                    .child("Less room between the lines."),
+                                            ),
+                                    ),
+                                )
+                                .child(QuestionnaireChoice::new(state, "density", "roomy")),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        crate::test::states!(Probe::new, (360., 200.), ["composed"]);
     }
 }

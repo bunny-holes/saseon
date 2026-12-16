@@ -1,0 +1,13 @@
+---
+source: src/questionnaire.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"composed\"]))"
+---
+Window
+  Form  on_action=Focus
+    Group "How dense?"  on_action=Focus
+      RadioGroup  orientation=Vertical size_of_set=2
+        RadioButton "Compact"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Roomy"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+
+
+composed  47,17 292x42
