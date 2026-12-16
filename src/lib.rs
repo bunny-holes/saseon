@@ -55,6 +55,7 @@ pub mod empty;
 pub mod form;
 pub mod grid_layout;
 pub mod group_box;
+pub mod history;
 mod hover;
 pub mod hover_card;
 pub mod icon;
@@ -125,6 +126,13 @@ pub use gpui_base::Selectable;
 pub use gpui_base::Side;
 /// A part that folds: told whether it is collapsed. The behaviour layer's own trait, as GPUI Kit's sidebar uses it.
 pub use gpui_base::component_traits::Collapsible;
+/// The behaviour layer's helpers GPUI Kit puts at its root: an axis and a length read as a layout reads them, the
+/// edges of a box, a parent that keeps a text selection or runs code as it is laid out, the events of a scroll gesture,
+/// a trap that keeps the focus inside a box, the state the behaviours share, and timing a stretch of code.
+pub use gpui_base::{
+    AxisExt, Edges, ElementExt, FocusTrapElement, GlobalState, InteractiveElementExt, LengthExt,
+    Measure, OngoingScrollExt, measure, measure_if,
+};
 pub use icon::{Icon, IconName};
 /// The keys and menus of the system an app runs on, from `saseon-core`.
 pub use saseon_core::app;

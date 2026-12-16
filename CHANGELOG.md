@@ -47,6 +47,9 @@ says so here with how to move.
   motion.
 - `ToggleGroup::multiple`, GPUI Kit's group that is not `single`: any number of cells on at once, drawn on the
   behaviour layer's `ToggleGroup` (a toolbar) of `Toggle`s; `on_click` reports every cell's state after a press.
+- `history::{History, UndoHistory}`, `list::ListSettings`, and at the root `ElementExt`, `AxisExt`, `LengthExt`,
+  `Edges`, `InteractiveElementExt`, `OngoingScrollExt`, `FocusTrapElement`, `GlobalState`, `Measure`, `measure` and
+  `measure_if`: the behaviour layer's helpers, at the places GPUI Kit re-exports them.
 
 ## [0.6.0] - 2026-12-16
 

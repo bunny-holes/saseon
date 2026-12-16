@@ -6,6 +6,8 @@ mod delegate;
 mod state;
 
 pub use delegate::ListDelegate;
+/// What every list shares, as GPUI Kit re-exports it: the behaviour layer's list settings.
+pub use gpui_base::ListSettings;
 pub(crate) use state::init;
 pub use state::{List, ListEvent, ListState};
 
