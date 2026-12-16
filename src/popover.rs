@@ -12,7 +12,7 @@ use gpui_base::Selectable;
 
 use crate::draw::{Cut, plate};
 use crate::space::Space;
-use crate::styled::ThemeStyled as _;
+use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
 
@@ -83,6 +83,9 @@ pub struct Popover {
     overlay_closable: bool,
     mouse_button: MouseButton,
     track_focus: Option<FocusHandle>,
+    boundary: Option<gpui::Bounds<Pixels>>,
+    style: gpui::StyleRefinement,
+    children: Vec<AnyElement>,
 }
 
 impl Popover {
@@ -101,7 +104,24 @@ impl Popover {
             overlay_closable: true,
             mouse_button: MouseButton::Left,
             track_focus: None,
+            boundary: None,
+            style: gpui::StyleRefinement::default(),
+            children: Vec::new(),
         }
+    }
+
+    /// The bounds the box keeps inside, the window's unless told.
+    #[must_use]
+    pub fn boundary(mut self, boundary: gpui::Bounds<Pixels>) -> Self {
+        self.boundary = Some(boundary);
+        self
+    }
+
+    /// GPUI Kit's arrow toward the trigger: the line language draws the box's cut corner and no arrow, so it is taken
+    /// and not drawn.
+    #[must_use]
+    pub fn arrow(self, _arrow: bool) -> Self {
+        self
     }
 
     /// The corner of the box that stands at the trigger: `TopLeft`, the default, opens it under the trigger's left edge.
@@ -193,11 +213,28 @@ impl Popover {
     }
 }
 
+/// As GPUI Kit's, what it holds is drawn in the box, after what [`Popover::content`] makes.
+impl gpui::ParentElement for Popover {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+/// As GPUI Kit's, what the app styles is laid over the box's inside: a width, or the room round what it holds.
+impl gpui::Styled for Popover {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Popover {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let appearance = self.appearance;
         let content = self.content;
+        let style = self.style;
+        let children = self.children;
         let mut popover = base::Popover::new(self.id)
+            .when_some(self.boundary, base::Popover::boundary)
             .anchor(self.anchor)
             .offset(self.offset.unwrap_or(px(GAP)))
             .default_open(self.default_open)
@@ -221,11 +258,17 @@ impl RenderOnce for Popover {
                                 .pad(Space::Inset)
                                 .step(Step::Body)
                                 .tone(Tone::Ink, &theme)
-                                .children(inner),
+                                .refine_style(&style)
+                                .children(inner)
+                                .children(children),
                         )
                         .into_any_element()
                 } else {
-                    div().children(inner).into_any_element()
+                    div()
+                        .refine_style(&style)
+                        .children(inner)
+                        .children(children)
+                        .into_any_element()
                 }
             });
         if let Some(trigger) = self.trigger {
@@ -312,5 +355,38 @@ mod tests {
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
         assert!(probe.read_with(&window, |p, _| p.open), "Return opens it");
+    }
+
+    /// GPUI Kit's shape: what the popover holds given as its children, its inside styled by the app.
+    mod kit_shape {
+        use super::*;
+
+        struct Probe;
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .p(px(8.))
+                    .size_full()
+                    .flex()
+                    .items_start()
+                    .bg(cx.theme().ground())
+                    .child(
+                        Popover::new("kit")
+                            .open(true)
+                            .arrow(true)
+                            .trigger(Button::new("kit-button").label("Open"))
+                            .w(px(200.))
+                            .p_0()
+                            .child(
+                                div()
+                                    .debug_selector(|| "kit-words".to_owned())
+                                    .child("Held as a child."),
+                            ),
+                    )
+            }
+        }
+
+        crate::test::states!(|_, _| Probe, (320., 160.), ["kit-button", "kit-words"]);
     }
 }

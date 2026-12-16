@@ -11,6 +11,7 @@ use gpui_base as base;
 use crate::Disableable;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::tooltip::{Placement, with_tooltip};
 
@@ -28,20 +29,31 @@ pub struct Link {
     href: Option<SharedString>,
     action: Option<Callback<ClickEvent>>,
     disabled: bool,
+    style: gpui::StyleRefinement,
+    children: Vec<gpui::AnyElement>,
 }
 
 impl Link {
-    /// A link with a stable id that says `text`.
-    pub fn new(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Self {
+    /// A link with a stable id, as GPUI Kit's: its words come with [`Self::label`], or as its children.
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            text: text.into(),
+            text: SharedString::default(),
             name: None,
             tip: None,
             href: None,
             action: None,
             disabled: false,
+            style: gpui::StyleRefinement::default(),
+            children: Vec::new(),
         }
+    }
+
+    /// The words it says, which are its accessible name too unless [`Self::accessibility_label`] gives another.
+    #[must_use]
+    pub fn label(mut self, text: impl Into<SharedString>) -> Self {
+        self.text = text.into();
+        self
     }
 
     /// Open `url` with the system, in the browser for a web address. Its tip shows the address.
@@ -86,6 +98,21 @@ impl Disableable for Link {
     }
 }
 
+/// As GPUI Kit's, what it holds is drawn after its [`Link::label`]; give it an [`Link::accessibility_label`] when that is
+/// not its address.
+impl gpui::ParentElement for Link {
+    fn extend(&mut self, elements: impl IntoIterator<Item = gpui::AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+/// As GPUI Kit's, what the app styles is laid over it: a size of text, a margin.
+impl gpui::Styled for Link {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Link {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -93,14 +120,21 @@ impl RenderOnce for Link {
         let focus = link_focus(&id, window, cx);
         let selector = id.clone();
         let link = base::Link::new(id.clone())
-            .accessibility_label(self.name.unwrap_or_else(|| self.text.clone()))
+            .accessibility_label(
+                self.name
+                    .or_else(|| Some(self.text.clone()).filter(|text| !text.is_empty()))
+                    .or_else(|| self.href.clone())
+                    .unwrap_or_default(),
+            )
             .debug_selector(move || selector.to_string())
             .relative()
             .flex_none()
             .whitespace_nowrap()
             .text_color(theme.signal())
             .underline()
-            .child(self.text);
+            .refine_style(&self.style)
+            .when(!self.text.is_empty(), |link| link.child(self.text.clone()))
+            .children(self.children);
         #[cfg(feature = "test-support")]
         let link = crate::test::ControlTrace::watch(link, id.to_string(), Some(focus.clone()), cx);
         let (link, action) = match (self.action, self.href) {
@@ -195,7 +229,8 @@ mod tests {
                         .gap(px(4.))
                         .child("Read")
                         .child(
-                            Link::new("guide", "the guide")
+                            Link::new("guide")
+                                .label("the guide")
                                 .tooltip("Opens the guide")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.0 += 1;
@@ -205,11 +240,13 @@ mod tests {
                         .child("first."),
                 )
                 .child(
-                    div()
-                        .step(Step::Small)
-                        .child(Link::new("site", "example.org").href("https://example.org")),
+                    div().step(Step::Small).child(
+                        Link::new("site")
+                            .label("example.org")
+                            .href("https://example.org"),
+                    ),
                 )
-                .child(Link::new("none", "Nowhere"))
+                .child(Link::new("none").label("Nowhere"))
         }
     }
 
@@ -286,7 +323,8 @@ mod tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .child(
-                    Link::new("off", "Off")
+                    Link::new("off")
+                        .label("Off")
                         .href("https://example.org")
                         .disabled(true)
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -294,7 +332,7 @@ mod tests {
                             cx.notify();
                         })),
                 )
-                .child(Link::new("on", "On").href("https://example.org"))
+                .child(Link::new("on").label("On").href("https://example.org"))
         }
     }
 
@@ -343,5 +381,36 @@ mod tests {
             );
             insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
+    }
+
+    /// GPUI Kit's shape: words given as its child, named by its address, and a size of text the app sets.
+    mod kit_shape {
+        use gpui::{
+            Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+        };
+
+        use super::super::Link;
+        use crate::theme::ActiveTheme as _;
+
+        struct Probe;
+
+        impl Probe {
+            fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                Self
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div().p(px(8.)).size_full().bg(cx.theme().panel()).child(
+                    Link::new("docs")
+                        .href("https://saseon.xiyo.dev")
+                        .text_sm()
+                        .child("Documentation"),
+                )
+            }
+        }
+
+        crate::test::states!(Probe::new, (240., 60.), ["docs"]);
     }
 }

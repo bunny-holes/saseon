@@ -1,0 +1,8 @@
+---
+source: src/link.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 240x60
+quad       #1a1a1e  0,0 240x60
+underline  #fd7f44  8,26 109x1     thickness 1
+text       #fd7f44  8,18.5 109x10  glyphs 13

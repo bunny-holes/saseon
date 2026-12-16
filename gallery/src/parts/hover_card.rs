@@ -19,7 +19,11 @@ pub(super) const KEYS: [(&str, &str); 0] = [];
 
 pub(super) fn draw(_: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     HoverCard::new("author")
-        .trigger(Link::new("author-link", "@ada").on_click(|_, _, _| {}))
+        .trigger(
+            Link::new("author-link")
+                .label("@ada")
+                .on_click(|_, _, _| {}),
+        )
         .content(|_, _, _| {
             div()
                 .w(px(240.))

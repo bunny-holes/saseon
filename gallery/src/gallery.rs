@@ -940,7 +940,8 @@ fn typing(fields: [Entity<InputState>; 2]) -> impl IntoElement {
                 .step(Step::Body)
                 .child(static_text("typing-read", "Read", div().child("Read")))
                 .child(
-                    Link::new("link-guide", "the guide")
+                    Link::new("link-guide")
+                        .label("the guide")
                         .href("https://github.com/bunny-holes/saseon"),
                 ),
         )

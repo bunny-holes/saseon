@@ -148,10 +148,11 @@ impl RenderOnce for Breadcrumb {
             .step(Step::Body)
             .children(self.items.into_iter().enumerate().map(move |(ix, item)| {
                 let place = match item.on_click.filter(|_| !item.disabled && ix != last) {
-                    Some(click) => Link::new(
-                        ElementId::NamedChild(std::sync::Arc::new(id.clone()), item.label.clone()),
-                        item.label,
-                    )
+                    Some(click) => Link::new(ElementId::NamedChild(
+                        std::sync::Arc::new(id.clone()),
+                        item.label.clone(),
+                    ))
+                    .label(item.label)
                     .on_click(move |event, window, cx| click(event, window, cx))
                     .into_any_element(),
                     None => static_text(

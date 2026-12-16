@@ -261,7 +261,7 @@ mod tests {
                 )
                 .child(Button::new("cancel").label("Cancel").on_click(|_, _, _| {}))
                 .child(Chip::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
-                .child(Link::new("guide", "Guide").on_click(|_, _, _| {}))
+                .child(Link::new("guide").label("Guide").on_click(|_, _, _| {}))
         }
     }
 

@@ -1,0 +1,11 @@
+---
+source: src/popover.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"kit-button\", \"kit-words\"]))"
+---
+Window
+  Button "Open"  expanded=true on_action=Click,Focus
+  Dialog  on_action=Focus  focused
+
+
+kit-button  8,8 68x36
+kit-words   9,49 200x20

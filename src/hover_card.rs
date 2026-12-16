@@ -11,7 +11,7 @@ use gpui_base as base;
 
 use crate::popover::floating;
 use crate::space::Space;
-use crate::styled::ThemeStyled as _;
+use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
 
@@ -45,6 +45,8 @@ pub struct HoverCard {
     close_delay: Option<Duration>,
     appearance: bool,
     on_open_change: Option<OpenChange>,
+    style: gpui::StyleRefinement,
+    children: Vec<AnyElement>,
 }
 
 impl HoverCard {
@@ -59,6 +61,8 @@ impl HoverCard {
             close_delay: None,
             appearance: true,
             on_open_change: None,
+            style: gpui::StyleRefinement::default(),
+            children: Vec::new(),
         }
     }
 
@@ -121,10 +125,26 @@ impl HoverCard {
     }
 }
 
+/// As GPUI Kit's, what it holds is drawn in the card, after what [`HoverCard::content`] makes.
+impl gpui::ParentElement for HoverCard {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+/// As GPUI Kit's, what the app styles is laid over the card's inside: a width, or the room round what it holds.
+impl gpui::Styled for HoverCard {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for HoverCard {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let appearance = self.appearance;
         let content = self.content;
+        let style = self.style;
+        let children = self.children;
         base::HoverCard::new(self.id.clone())
             .when_some(self.anchor, base::HoverCard::anchor)
             .when_some(self.open_delay, base::HoverCard::open_delay)
@@ -146,11 +166,16 @@ impl RenderOnce for HoverCard {
                                 .pad(Space::Inset)
                                 .step(Step::Body)
                                 .tone(Tone::Ink, &theme)
-                                .children(inner),
+                                .refine_style(&style)
+                                .children(inner)
+                                .children(children),
                         ),
                     )
                 } else {
-                    surface.children(inner)
+                    surface
+                        .refine_style(&style)
+                        .children(inner)
+                        .children(children)
                 }
             })
     }

@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Changed
 
+- **`Link::new` takes only the id, as GPUI Kit's: its words come with `Link::label`, or as its children.** A link with
+  no label and no `accessibility_label` is named by its address. `Link` is `Styled`. Move: `Link::new(id, "Docs")`
+  becomes `Link::new(id).label("Docs")`.
 - **`Icon::new` takes only the glyph, as GPUI Kit's, and an icon with no `accessibility_label` is a picture beside
   words, which assistive technology passes by, where it stopped a debug build.** Its id is its glyph's path unless
   `Icon::id` gives another. `Icon` is `Styled`: a size or a colour the app sets is laid over it, the colour on the
@@ -143,6 +146,9 @@ says so here with how to move.
 
 ### Added
 
+- `Popover` and `HoverCard` take children, drawn in the box after what `content` makes, and are `Styled`: a width or
+  the room round what they hold is laid over the box's inside, as GPUI Kit's. `Popover::boundary` keeps the box inside
+  other bounds than the window's; `Popover::arrow` is taken and not drawn, as the line language draws no arrow.
 - More parts are `Styled`, as GPUI Kit's: `Avatar`, `Checkbox`, `Collapsible`, `Empty`, `EmptyHeader`,
   `EmptyContent`, `InputGroupButton`, `NumberInput`, `ProgressCircle`, `Radio`, `RadioGroup`, `Separator`, `Skeleton`,
   `Switch`, `TabBar`, `Toolbar` and `ToolbarGroup`. A width, a size or a margin the app sets is laid over how saseon

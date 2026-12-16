@@ -34,7 +34,11 @@ fn link() -> impl IntoElement {
         .gap(px(4.))
         .step(Step::Body)
         .child(static_text("read", "Read", div().child("Read")))
-        .child(Link::new("guide", "the guide").href("https://github.com/bunny-holes/saseon"))
+        .child(
+            Link::new("guide")
+                .label("the guide")
+                .href("https://github.com/bunny-holes/saseon"),
+        )
 }
 
 fn action(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
@@ -47,17 +51,20 @@ fn action(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         .gap(px(12.))
         .step(Step::Body)
         .child(
-            Link::new("again", "Send again").on_click(cx.listener(|demo, _, _, cx| {
-                demo.presses += 1;
-                cx.notify();
-            })),
+            Link::new("again")
+                .label("Send again")
+                .on_click(cx.listener(|demo, _, _, cx| {
+                    demo.presses += 1;
+                    cx.notify();
+                })),
         )
         .child(static_text("said", said.clone(), div().child(said)))
 }
 
 fn tooltip() -> impl IntoElement {
     div().step(Step::Body).child(
-        Link::new("tipped", "saseon.xiyo.dev")
+        Link::new("tipped")
+            .label("saseon.xiyo.dev")
             .tooltip("Open the homepage")
             .href("https://saseon.xiyo.dev"),
     )
@@ -65,7 +72,8 @@ fn tooltip() -> impl IntoElement {
 
 fn disabled() -> impl IntoElement {
     div().step(Step::Body).child(
-        Link::new("disabled", "the guide")
+        Link::new("disabled")
+            .label("the guide")
             .href("https://github.com/bunny-holes/saseon")
             .disabled(true),
     )
