@@ -1,16 +1,16 @@
 //! The examples of the scroll area.
 
 use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
-    div, px,
+    AnyElement, Axis, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    StatefulInteractiveElement as _, Styled as _, div, px,
 };
-use saseon::scroll::ScrollableElement as _;
+use saseon::scroll::{ScrollableElement as _, ScrollableMask};
 use saseon::{ActiveTheme as _, styled::ThemeStyled as _, text::Step};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 2] = ["scroll", "both"];
+pub(super) const EXAMPLES: [&str; 3] = ["scroll", "both", "strip"];
 
 /// The keys the page lists: none, as the area takes no focus of its own; one in it that does is scrolled into view.
 #[cfg_attr(
@@ -19,9 +19,10 @@ pub(super) const EXAMPLES: [&str; 2] = ["scroll", "both"];
 )]
 pub(super) const KEYS: [(&str, &str); 0] = [];
 
-pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
+pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     match example {
         "both" => both(cx).into_any_element(),
+        "strip" => strip(demo, cx).into_any_element(),
         _ => scroll(cx).into_any_element(),
     }
 }
@@ -70,4 +71,54 @@ fn both(cx: &Context<Demo>) -> impl IntoElement {
                     .child(format!("{}{row}", char::from(column)))
             }))
         })))
+}
+
+/// A strip of tags that scrolls sideways inside a column that scrolls down: the mask takes the sideways wheel and
+/// leaves the rest to the column.
+fn strip(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+    let theme = cx.theme();
+    let handle = &demo.strip;
+    div()
+        .id("column")
+        .w(px(280.))
+        .h(px(168.))
+        .bg(theme.panel())
+        .overflow_y_scrollbar()
+        .child(
+            div()
+                .relative()
+                .h(px(40.))
+                .child(
+                    div()
+                        .id("tags")
+                        .size_full()
+                        .flex()
+                        .items_center()
+                        .gap(px(8.))
+                        .px(px(12.))
+                        .overflow_hidden()
+                        .track_scroll(handle)
+                        .children((1..=16).map(|tag| {
+                            div()
+                                .flex_none()
+                                .px(px(8.))
+                                .border_1()
+                                .border_color(theme.hair())
+                                .step(Step::Mono)
+                                .text_color(theme.ink())
+                                .child(format!("tag-{tag}"))
+                        })),
+                )
+                .child(ScrollableMask::new(Axis::Horizontal, handle)),
+        )
+        .children((1..=8).map(|row| {
+            div()
+                .h(px(28.))
+                .px(px(12.))
+                .flex()
+                .items_center()
+                .step(Step::Body)
+                .text_color(theme.ink())
+                .child(format!("Row {row}"))
+        }))
 }

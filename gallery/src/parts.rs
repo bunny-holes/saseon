@@ -433,6 +433,8 @@ pub(crate) struct Demo {
     lines: Option<Entity<MessageScrollerState>>,
     /// The state the part's view reads, made the first time it is drawn, of the part's own type.
     held: Option<gpui::AnyEntity>,
+    /// Where the scroll page's strip of tags has been scrolled to.
+    strip: gpui::ScrollHandle,
 }
 
 impl Demo {
@@ -450,6 +452,7 @@ impl Demo {
             pressed: None,
             lines: None,
             held: None,
+            strip: gpui::ScrollHandle::new(),
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),

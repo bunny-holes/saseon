@@ -24,6 +24,9 @@ says so here with how to move.
 - `ComboboxState::add_selected_index`, `remove_selected_index`, `query` and `set_query`, GPUI Kit's. (#132)
 - `virtual_list::{VirtualList, VirtualListScrollHandle, v_virtual_list, h_virtual_list}`, re-exported at the root as
   GPUI Kit does: the behaviour layer's list that makes and draws only the rows (or columns) in view.
+- `scroll::{Scrollbar, ScrollableMask, ScrollBounce, AutoScroll}` and their styles and motions, re-exported as GPUI
+  Kit does: a scrollbar on an app's own handle, a strip that scrolls one way inside an area that scrolls the other, the
+  stretch at an area's ends, and the scroll while a drag is held past an edge.
 
 ## [0.6.0] - 2026-12-16
 

@@ -479,6 +479,9 @@ export const parts: Part[] = [
     types: [
       { type: "ScrollableElement", module: "scroll", file: "kit/src/scroll.rs" },
       { type: "Scrollable", module: "scroll", file: "kit/src/scroll.rs" },
+      { type: "ScrollableMask", module: "scroll", file: "src/scroll.rs", table: false },
+      { type: "ScrollBounce", module: "scroll", file: "src/scroll.rs", table: false },
+      { type: "AutoScroll", module: "scroll", file: "src/scroll.rs", table: false },
     ],
     kit: "scroll::ScrollableElement",
     on: ["ground", "panel"],
