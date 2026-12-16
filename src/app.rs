@@ -227,6 +227,19 @@ type OnQuit = Rc<dyn Fn(&mut App)>;
 /// What Close does to a window.
 type OnClose = Rc<dyn Fn(&mut Window, &mut App)>;
 
+/// What the app's Close does to a window, for the Close key of the window's strip.
+struct Closing(OnClose);
+
+impl Global for Closing {}
+
+/// Does to `window` what the app's Close does ([`Commands::on_close`]): closes it, until the app says otherwise.
+pub(crate) fn close(window: &mut Window, cx: &mut App) {
+    match cx.try_global::<Closing>().map(|closing| closing.0.clone()) {
+        Some(close) => close(window, cx),
+        None => window.remove_window(),
+    }
+}
+
 /// What [`install`] sets up: the words, what Quit and Close do, the items only an app that uses them has, and the app's
 /// own menus, items and keys.
 pub struct Commands {
@@ -275,8 +288,8 @@ impl Commands {
         self
     }
 
-    /// What Close does to the window the keys went to: what the window's own Close key does
-    /// (`TitleBar::on_close_window`), since closing a window is the app's to decide (hide it, ask, quit).
+    /// What Close does to the window the keys went to, and what the Close key of a window's strip does unless the strip
+    /// says otherwise (`TitleBar::on_close_window`), since closing a window is the app's to decide (hide it, ask, quit).
     #[must_use]
     pub fn on_close(mut self, close: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.close = Rc::new(close);
@@ -377,6 +390,7 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
         menus,
         items,
     } = commands;
+    cx.set_global(Closing(close.clone()));
     let info = cx.platform_info();
     let os = info.os;
     let given = Given {

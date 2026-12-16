@@ -104,6 +104,8 @@ pub enum WindowKey {
 }
 
 /// The title strip of a frameless window. Its children are the title, laid out on the handle that moves the window.
+/// [`open_window`](crate::open_window) draws one above the view, with the window's title in it, unless the window's
+/// options ask for none or for one the view draws.
 #[derive(IntoElement)]
 pub struct TitleBar {
     on_close: Option<Callback<ClickEvent>>,
@@ -116,7 +118,8 @@ pub struct TitleBar {
 }
 
 impl TitleBar {
-    /// A strip whose Close control closes the window, unless [`Self::on_close_window`] says what it does.
+    /// A strip whose Close control does what the app's Close does ([`Commands::on_close`](crate::app::Commands::on_close)),
+    /// which closes the window until the app says otherwise, unless [`Self::on_close_window`] says what it does.
     pub fn new() -> Self {
         Self {
             on_close: None,
@@ -128,9 +131,9 @@ impl TitleBar {
         }
     }
 
-    /// Run `close` on the Close control in place of closing the window, as GPUI Kit's `on_close_window` does:
-    /// closing a window is the app's to decide (hide it, ask, quit). saseon draws the control on every system, so it
-    /// runs on every system.
+    /// Run `close` on the Close control in place of the app's Close, as GPUI Kit's `on_close_window` does: closing a
+    /// window is the app's to decide (hide it, ask, quit). saseon draws the control on every system, so it runs on every
+    /// system.
     #[must_use]
     pub fn on_close_window(
         mut self,
@@ -306,7 +309,7 @@ impl RenderOnce for TitleBar {
                     )
                     .on_click(move |event, window, cx| match &on_close {
                         Some(on_close) => on_close(event, window, cx),
-                        None => window.remove_window(),
+                        None => crate::app::close(window, cx),
                     })
                 }
                 WindowKey::Minimize => {

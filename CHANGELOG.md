@@ -257,6 +257,17 @@ says so here with how to move.
 
 ### Changed
 
+- **Breaking: `open_window` draws the title strip itself, as the window's options ask (#119).** A window opened with
+  `WindowOptions::default()` had saseon's edge and no strip, so the pointer could not move, minimise, zoom or close it
+  until its view put `TitleBar` first in its rows. Now saseon's `TitleBar` stands above the view, the scrim under a
+  dialog covering it as before: `titlebar.title` in it, in capitals as a micro label and read as written, then Close,
+  Minimize when the window minimises (`is_minimizable`) and the third key when it resizes (`is_resizable`).
+  `titlebar: None` has no strip, and `appears_transparent: true`, which asks GPUI for a title bar the app draws, as GPUI
+  Kit's `TitleBar::title_bar_options` does, leaves it to the view. The strip's Close does what the app's Close does
+  (`Commands::on_close`), and so does that of any `TitleBar` without `on_close_window`, which closed the window
+  whatever the app said. To move: take the `TitleBar` out of the view's rows and give the title in
+  `WindowOptions::titlebar`. A view whose strip holds more than the title (an icon, the app's own controls) keeps its
+  `TitleBar` and opens its window with `titlebar: Some(TitlebarOptions { appears_transparent: true, .. })`.
 - **Breaking: the site's checks are Vitest tests, run with `vp test` after `vp build`, and its type check is
   `vp run types` (#105).** `site/scripts/check.mjs` and the site's `build` and `check` scripts are gone. To move: run
   `vp build`, `vp test`, `vp run types` and `vp check` in `site/`, as `cargo xtask check` does. The tests check the words

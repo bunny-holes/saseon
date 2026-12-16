@@ -1,16 +1,14 @@
-//! The gallery's window on a desktop: the title strip with its keys at the top and a strip at the foot that keeps the
-//! gallery out of the bottom left cut. saseon's root draws the window's edge round them. A phone and a browser draw the
-//! gallery with no frame.
+//! The gallery's window on a desktop: a strip at the foot that keeps the gallery out of the bottom left cut. saseon draws
+//! the window's edge round it and the title strip with its keys above it. A phone and a browser draw the gallery with no
+//! frame.
 
 use gpui::{
     AnyView, Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
 };
 use saseon::ActiveTheme as _;
-use saseon::label::Label;
-use saseon::title_bar::TitleBar;
 use saseon::window_border::WINDOW_CUT;
 
-/// The gallery, or one part alone, in the rows of saseon's frame.
+/// The gallery, or one part alone, above the foot of saseon's frame.
 pub(crate) struct Framed {
     gallery: AnyView,
 }
@@ -29,7 +27,6 @@ impl Render for Framed {
             .size_full()
             .flex()
             .flex_col()
-            .child(TitleBar::new().child(Label::micro("SASEON").text_color(theme.ink)))
             .child(div().flex_1().min_h_0().child(self.gallery.clone()))
             // The gallery paints its ground to its edges; this strip, the cut's height, holds the cut corner.
             .child(
