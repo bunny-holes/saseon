@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
+  `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
+  array as before).
+- `IconName::path` and `IconName::bytes` are `const fn`.
 - **`Theme::change` takes GPUI Kit's arguments: `(mode, window: Option<&mut Window>, cx)`, the mode a `ThemeMode`
   or `None` to follow the system again.** To move: `Theme::change(Some(mode), window, cx)` becomes
   `Theme::change(mode, Some(window), cx)`, and `Theme::change(None, window, cx)` becomes
@@ -172,6 +176,11 @@ says so here with how to move.
 
 ### Added
 
+- `IconName` names GPUI Kit 1.0's whole icon catalog, 1830 names: saseon's glyphs, and Lucide 1.43.0's for the rest,
+  their lines in the line's stroke (ISC; `assets/LICENSE-LUCIDE`). `Assets` still holds only saseon's; `AllAssets`
+  holds every one and `icon_assets!(Extra, [Coffee, Bike])` only those named, as GPUI Kit's, at `saseon::assets`.
+  `Assets::new` and `AllAssets::new` take Kit's endpoint and leave it.
+- `IconNameExt`, GPUI Kit's: `IconName::Search.view(cx)`.
 - `plot::IntoPlot`, GPUI Kit's derive that makes an app's own `Plot` an element, from the new crate
   `saseon-kit-macros` (`kit/macros/`, Apache-2.0, as Kit's code is). It finds saseon under the name the app gives it.
 - `color_picker::ColorSelect`, GPUI Kit's colour field for forms: as tall and as framed as the inputs beside it, a

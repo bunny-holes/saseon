@@ -146,7 +146,7 @@ pub use gpui_base::{
     AxisExt, ElementExt, FocusTrapElement, GlobalState, InteractiveElementExt, LengthExt, Measure,
     OngoingScrollExt, measure, measure_if,
 };
-pub use icon::{Icon, IconName};
+pub use icon::{Icon, IconName, IconNameExt};
 /// The keys and menus of the system an app runs on, from `saseon-core`.
 pub use saseon_core::app;
 /// The platform GPUI runs on, from `saseon-core`.

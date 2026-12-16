@@ -7,9 +7,9 @@ export interface Glyph {
   svg: string;
 }
 
-/** Every icon in the order of `IconName::ALL` (assets/src/icon.rs). `files` holds the SVGs of assets/icons by file name. */
+/** Every glyph saseon draws, in the order of `IconName::DRAWN` (assets/src/icon.rs). `files` holds the SVGs of assets/icons by file name. */
 export function glyphs(iconRs: string, files: Record<string, string>): Glyph[] {
-  const all = between(iconRs, "pub const ALL", "];", "assets/src/icon.rs");
+  const all = between(iconRs, "pub const DRAWN", "];", "assets/src/icon.rs");
   return [...all.matchAll(/IconName::(\w+)/g)].map(([, name]) => {
     const file = new RegExp(`IconName::${name} => "icons/([\\w-]+\\.svg)"`).exec(iconRs)?.[1];
     const svg = file && files[file];

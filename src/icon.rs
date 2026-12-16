@@ -203,6 +203,19 @@ impl Icon {
     }
 }
 
+/// A name as a view of its own, GPUI Kit's `IconNameExt`: `IconName::Search.view(cx)` is
+/// `Icon::new(IconName::Search).view(cx)`.
+pub trait IconNameExt {
+    /// The icon as a view of its own: [`Icon::view`].
+    fn view(self, cx: &mut App) -> gpui::Entity<Icon>;
+}
+
+impl IconNameExt for IconName {
+    fn view(self, cx: &mut App) -> gpui::Entity<Icon> {
+        Icon::new(self).view(cx)
+    }
+}
+
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let named = !self.name.is_empty();

@@ -10,7 +10,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   | `saseon` | `src/` | the design: `draw`, `styled`, `text`, `label`, `icon`, every part, the window's frame and strip, `init`; it re-exports the others at the paths an app uses |
   | `saseon-core` | `core/` | behaviour added to `gpui-base`: `a11y`, `app`, `keys`, `hover`, `image`, `platform`, `window` (frame off, region, resize strips), `surface`, reduce motion, `guard`, `message_scroller`'s state, the window keys |
   | `saseon-theme` | `theme/` | colour: `Oklch`, `Palette`, `Scheme`, `Role`, `Shade`, `Token`, `Pairing`, `Tone`, `Fill`, `Space`, `Step`; with the feature `gpui` (default) `Theme` and `ActiveTheme` |
-  | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs, `IconName`, `IconNamed`, `Assets` |
+  | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs (saseon's, and Lucide's in the line's stroke, ISC), `IconName`, `IconNamed`, `Assets`, `AllAssets`, `icon_assets!` |
   | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
   | `saseon-kit-macros` | `kit/macros/` | GPUI Kit's derive macros (`IntoPlot`), copied from Kit (Apache-2.0) |
@@ -61,7 +61,10 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      saseon depends on no Kit crate but `gpui-base`: `gpui-component` and `gpui-kit` are read, never depended on.
      Zed's `ui` crate is GPL: never read into here.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
-     icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it.
+     icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it. saseon draws
+     every glyph its parts use and GPUI Kit's own; the rest of Kit's icon catalog, Lucide's glyphs (ISC), comes as
+     Lucide drew it in the line's stroke (`assets/lucide/`), held only when an app asks (`AllAssets`,
+     `icon_assets!`), until saseon draws it.
   4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
      shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`, `dialog::DialogId`), the state and events an
      app holds for a part Kit draws from one (`input::{InputState, InputEvent, MaskPattern}`), the behaviour layer's
@@ -92,7 +95,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   needs is made here generic and with its tests; what is an app's own (its logo, its words, its data) stays in the app.
 - A part comes here when it is on the roadmap (Kit's parts saseon lacks) or someone asks for it in an issue; no code
   for a need nobody has named.
-- MIT OR Apache-2.0; fonts OFL-1.1. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
+- MIT OR Apache-2.0; fonts OFL-1.1; Lucide's glyphs ISC. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
 - `web/` is the line language for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
   2026-12-11 with its owner's leave; the draft now uses it. Its schemes (`web/themes/`) are the `Scheme`s of

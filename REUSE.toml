@@ -23,6 +23,13 @@ path = "assets/fonts/jetbrains-mono-*.ttf"
 SPDX-FileCopyrightText = "2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
 SPDX-License-Identifier = "OFL-1.1"
 
+# Lucide 1.43.0's glyphs, their stroke set to the line's (1.25 units, square caps, mitred joins): ISC, and MIT for those
+# Lucide took from Feather; LICENSE-LUCIDE names them.
+[[annotations]]
+path = "assets/lucide/**"
+SPDX-FileCopyrightText = ["2026 Lucide Icons and Contributors", "2013-present Cole Bemis"]
+SPDX-License-Identifier = "ISC AND MIT"
+
 # The code taken from GPUI Kit keeps Kit's licence, Apache-2.0 alone, with Kit's copyright beside saseon's for what
 # saseon changed (bunny-holes/saseon#56). A file's own header, which says where it came from or that saseon wrote it,
 # comes first.

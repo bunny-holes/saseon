@@ -2,7 +2,11 @@
 //! text are set in ([`fonts`], loaded by [`load_fonts`]), the line language's glyphs ([`IconName`]), and [`Assets`], the
 //! GPUI asset source that holds them, with an app's own standing behind it ([`Assets::with`]).
 //!
-//! The fonts are under the SIL Open Font License 1.1, each with its authors' notice; the rest is MIT OR Apache-2.0.
+//! [`IconName`] names GPUI Kit's whole catalog, as Kit's does. The glyphs saseon has not drawn are Lucide's, in the
+//! line's stroke, and are held only when an app asks: [`AllAssets`] holds every one, [`icon_assets!`] those it names.
+//!
+//! The fonts are under the SIL Open Font License 1.1, each with its authors' notice; Lucide's glyphs under the ISC
+//! licence, and those Lucide took from Feather under MIT, in `LICENSE-LUCIDE`; the rest is MIT OR Apache-2.0.
 
 #![forbid(unsafe_code)]
 
@@ -52,6 +56,12 @@ const FONTS: [(&str, &[u8]); 6] = [
 pub struct Assets;
 
 impl Assets {
+    /// saseon's icons, as GPUI Kit's `Assets::new` makes Kit's: the endpoint, where Kit's web build fetches its icons,
+    /// is not used, since saseon's are compiled in everywhere.
+    pub fn new(_endpoint: impl Into<SharedString>) -> Self {
+        Self
+    }
+
     /// saseon's icons with `app`'s assets behind them: a path saseon has is saseon's, any other is asked of `app`, and a
     /// listing lists both. An app's icons go under a folder of its own, not `icons/`, so they never meet saseon's.
     pub fn with<A: AssetSource>(app: A) -> WithAssets<A> {
@@ -87,19 +97,137 @@ impl AssetSource for Assets {
                 .get(path)
                 .map(|data| Cow::Owned(data.to_vec())));
         }
-        Ok(IconName::ALL
-            .into_iter()
-            .find(|icon| icon.path() == path)
-            .map(|icon| Cow::Borrowed(icon.bytes())))
+        Ok(find(&DRAWN, path))
     }
 
     fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
-        Ok(IconName::ALL
-            .into_iter()
-            .filter(|icon| icon.path().starts_with(path))
-            .map(|icon| SharedString::from(icon.path()))
-            .collect())
+        Ok(listed(&DRAWN, path))
     }
+}
+
+/// Every icon [`IconName`] names, Lucide's with saseon's: GPUI Kit's `AllAssets`. It holds about 600 KB of SVG more
+/// than [`Assets`]; [`icon_assets!`] holds only the glyphs it names.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AllAssets;
+
+impl AllAssets {
+    /// Every icon, as GPUI Kit's `AllAssets::new` makes Kit's: the endpoint is not used.
+    pub fn new(_endpoint: impl Into<SharedString>) -> Self {
+        Self
+    }
+}
+
+impl AssetSource for AllAssets {
+    fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
+        match Assets.load(path)? {
+            Some(bytes) => Ok(Some(bytes)),
+            None => Ok(find(&LUCIDE, path)),
+        }
+    }
+
+    fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
+        let mut listed_all = Assets.list(path)?;
+        listed_all.extend(listed(&LUCIDE, path));
+        Ok(listed_all)
+    }
+}
+
+/// A path and the SVG it holds.
+type File = (&'static str, &'static [u8]);
+
+/// The files of `icons`, read when compiling, so only these SVGs are in the program that uses the table.
+const fn files<const N: usize>(icons: [IconName; N]) -> [File; N] {
+    let mut files: [File; N] = [("", &[]); N];
+    let mut at = 0;
+    while at < N {
+        files[at] = (icons[at].path(), icons[at].bytes());
+        at += 1;
+    }
+    files
+}
+
+/// saseon's glyphs.
+static DRAWN: [File; IconName::DRAWN.len()] = files(IconName::DRAWN);
+
+/// Lucide's glyphs.
+static LUCIDE: [File; IconName::LUCIDE.len()] = files(IconName::LUCIDE);
+
+/// The SVG at `path` in `files`.
+fn find(files: &[File], path: &str) -> Option<Cow<'static, [u8]>> {
+    files
+        .iter()
+        .find(|&&(at, _)| at == path)
+        .map(|&(_, bytes)| Cow::Borrowed(bytes))
+}
+
+/// The paths in `files` that start with `path`.
+fn listed(files: &[File], path: &str) -> Vec<SharedString> {
+    files
+        .iter()
+        .filter(|(at, _)| at.starts_with(path))
+        .map(|&(at, _)| SharedString::new_static(at))
+        .collect()
+}
+
+#[doc(hidden)]
+pub mod __private {
+    //! What [`icon_assets!`](crate::icon_assets) writes into the app that calls it.
+    pub use gpui::{AssetSource, Result, SharedString};
+}
+
+/// An asset source that holds only the icons it names, GPUI Kit's macro: `icon_assets!(ExtraIcons, [Coffee, Bike])`
+/// makes the unit struct `ExtraIcons`, which loads those glyphs (saseon's or Lucide's) and nothing else, so only their
+/// SVGs are in the program. Stand it behind saseon's with [`Assets::with`], or give a visibility first
+/// (`icon_assets!(pub ExtraIcons, [...])`).
+///
+/// ```
+/// saseon_assets::icon_assets!(Extra, [Coffee, Check]);
+///
+/// let icons = saseon_assets::Assets::with(Extra);
+/// # use gpui::AssetSource as _;
+/// assert!(icons.load("icons/coffee.svg").unwrap().is_some());
+/// ```
+#[macro_export]
+macro_rules! icon_assets {
+    ($vis:vis $name:ident, [$($icon:ident),* $(,)?]) => {
+        #[derive(Clone, Copy, Debug, Default)]
+        $vis struct $name;
+
+        impl $name {
+            /// The files this source holds, read when compiling.
+            const FILES: &'static [(&'static str, &'static [u8])] = &[$((
+                $crate::IconName::$icon.path(),
+                $crate::IconName::$icon.bytes(),
+            )),*];
+        }
+
+        impl $crate::__private::AssetSource for $name {
+            fn load(
+                &self,
+                path: &str,
+            ) -> $crate::__private::Result<::std::option::Option<::std::borrow::Cow<'static, [u8]>>> {
+                ::std::result::Result::Ok(
+                    Self::FILES
+                        .iter()
+                        .find(|&&(at, _)| at == path)
+                        .map(|&(_, bytes)| ::std::borrow::Cow::Borrowed(bytes)),
+                )
+            }
+
+            fn list(
+                &self,
+                path: &str,
+            ) -> $crate::__private::Result<::std::vec::Vec<$crate::__private::SharedString>> {
+                ::std::result::Result::Ok(
+                    Self::FILES
+                        .iter()
+                        .filter(|(at, _)| at.starts_with(path))
+                        .map(|&(at, _)| $crate::__private::SharedString::new_static(at))
+                        .collect(),
+                )
+            }
+        }
+    };
 }
 
 /// saseon's icons with an app's assets behind them: [`Assets::with`].
@@ -148,7 +276,7 @@ mod tests {
 
     #[test]
     fn every_icon_loads_from_its_path() {
-        for icon in IconName::ALL {
+        for icon in IconName::DRAWN {
             let bytes = Assets
                 .load(icon.path())
                 .expect("loading never fails")
@@ -179,8 +307,72 @@ mod tests {
     #[test]
     fn listing_icons_names_every_icon() {
         let listed = Assets.list("icons/").expect("listing never fails");
-        let expected: Vec<&str> = IconName::ALL.iter().map(|icon| icon.path()).collect();
+        let expected: Vec<&str> = IconName::DRAWN.iter().map(|icon| icon.path()).collect();
         assert_eq!(listed, expected);
+    }
+
+    #[test]
+    fn every_name_loads_from_all_assets_and_lucides_only_from_there() {
+        for &icon in IconName::ALL {
+            let bytes = AllAssets
+                .load(icon.path())
+                .expect("loading never fails")
+                .unwrap_or_else(|| panic!("{icon:?} loads"));
+            assert_eq!(&*bytes, icon.bytes(), "{icon:?}");
+            assert!(bytes.starts_with(b"<svg"), "{icon:?} is an svg");
+        }
+        for icon in IconName::LUCIDE {
+            assert!(
+                Assets.load(icon.path()).expect("loads").is_none(),
+                "{icon:?}"
+            );
+        }
+        let listed = AllAssets.list("icons/").expect("lists");
+        assert_eq!(listed.len(), IconName::DRAWN.len() + IconName::LUCIDE.len());
+    }
+
+    #[test]
+    fn the_catalog_is_gpui_kits_and_each_name_is_once() {
+        let names: std::collections::HashSet<_> = IconName::ALL.iter().collect();
+        assert_eq!(names.len(), IconName::ALL.len());
+        // Kit 1.0's catalog: Lucide 1.43.0's 1818 glyphs and Kit's 12 of its own, all among saseon's names.
+        assert!(IconName::ALL.len() >= 1830);
+        assert_eq!(IconName::Coffee.path(), "icons/coffee.svg");
+        assert_eq!(IconName::ZoomOut.path(), "icons/zoom-out.svg");
+        let paths: std::collections::HashSet<_> = IconName::DRAWN
+            .iter()
+            .chain(&IconName::LUCIDE)
+            .map(|icon| icon.path())
+            .collect();
+        assert_eq!(
+            paths.len(),
+            IconName::DRAWN.len() + IconName::LUCIDE.len(),
+            "no file is two glyphs"
+        );
+    }
+
+    #[test]
+    fn lucides_glyphs_are_in_the_lines_stroke() {
+        for icon in IconName::LUCIDE {
+            let svg = std::str::from_utf8(icon.bytes()).expect("an svg is text");
+            assert!(
+                svg.starts_with(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter">"##),
+                "{icon:?}"
+            );
+        }
+    }
+
+    icon_assets!(Picked, [Coffee, Check]);
+
+    #[test]
+    fn a_picked_source_holds_only_what_it_names() {
+        assert!(Picked.load("icons/coffee.svg").expect("loads").is_some());
+        assert!(Picked.load("icons/check.svg").expect("loads").is_some());
+        assert!(Picked.load("icons/bike.svg").expect("loads").is_none());
+        assert_eq!(
+            Picked.list("icons/").expect("lists"),
+            ["icons/coffee.svg", "icons/check.svg"]
+        );
     }
 
     /// The family an OS finds a font file by: its typographic family when it has one, else its legacy family. A

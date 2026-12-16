@@ -50,7 +50,7 @@ fn all(cx: &Context<Demo>) -> impl IntoElement {
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::ALL.map(|name| {
+        .children(IconName::DRAWN.map(|name| {
             gpui::svg()
                 .path(name.path())
                 .size(px(20.))

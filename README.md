@@ -188,5 +188,6 @@ and, for a break, how to move.
 ## Licence
 
 MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` and `saseon-kit-macros` are Apache-2.0 alone, as GPUI Kit is.
-The compiled-in fonts keep their own licence, OFL-1.1: Chakra Petch, Inter Tight and JetBrains Mono. `REUSE.toml` records
+The compiled-in fonts keep their own licence, OFL-1.1: Chakra Petch, Inter Tight and JetBrains Mono. The icons saseon has
+not drawn are Lucide's, ISC (MIT for those Lucide took from Feather), in `assets/LICENSE-LUCIDE`. `REUSE.toml` records
 every file.

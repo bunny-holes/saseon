@@ -39,7 +39,71 @@ impl IconNamed for &'static str {
     }
 }
 
-/// A glyph of the line language: a 24-unit square of 1.25-unit square-capped strokes.
+/// Nothing, once for each name it is given: what counts them.
+macro_rules! unit {
+    ($name:tt) => {
+        ()
+    };
+}
+
+/// Declares [`IconName`]: the enum as written below, saseon's glyphs and GPUI Kit's names for them, and after them
+/// Lucide's glyphs from [`lucide!`], with the tables that tell the two apart.
+macro_rules! icon_name {
+    (
+        $(#[$meta:meta])*
+        pub enum IconName {
+            $($(#[$doc:meta])* $drawn:ident,)*
+        }
+        lucide {
+            $($lucide:ident => $file:literal,)*
+        }
+    ) => {
+        $(#[$meta])*
+        pub enum IconName {
+            $($(#[$doc])* $drawn,)*
+            $(
+                #[doc = concat!(
+                    "Lucide's `", $file, "` in the line's stroke, a glyph saseon has not drawn: ",
+                    "[`AllAssets`](crate::AllAssets) and [`icon_assets!`](crate::icon_assets) hold it."
+                )]
+                $lucide,
+            )*
+        }
+
+        impl IconName {
+            /// Every name, in the order declared: saseon's, then Lucide's.
+            const NAMES: [IconName; [$(unit!($drawn)),*].len() + [$(unit!($file)),*].len()] =
+                [$(IconName::$drawn,)* $(IconName::$lucide,)*];
+
+            /// Lucide's glyphs, in the files' order.
+            pub(crate) const LUCIDE: [IconName; [$(unit!($file)),*].len()] = [$(IconName::$lucide),*];
+
+            /// The path of a Lucide glyph; empty for saseon's own.
+            const fn lucide_path(self) -> &'static str {
+                match self {
+                    $(IconName::$lucide => concat!("icons/", $file, ".svg"),)*
+                    _ => "",
+                }
+            }
+
+            /// The SVG of a Lucide glyph; empty for saseon's own.
+            const fn lucide_bytes(self) -> &'static [u8] {
+                match self {
+                    $(IconName::$lucide => include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/lucide/", $file, ".svg")),)*
+                    _ => &[],
+                }
+            }
+        }
+    };
+}
+
+#[macro_use]
+mod lucide;
+
+lucide! {
+/// A glyph by its name: GPUI Kit's catalog, every one of its names. saseon draws its own glyphs in the line language,
+/// a 24-unit square of 1.25-unit square-capped strokes ([`IconName::DRAWN`]), GPUI Kit's names for them among them;
+/// the rest of Kit's catalog, Lucide's glyphs, keep Lucide's lines in the line's stroke.
 #[non_exhaustive]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum IconName {
@@ -342,11 +406,15 @@ pub enum IconName {
     /// GPUI Kit's name for the spark. It draws [`IconName::Spark`].
     Sparkles,
 }
+}
 
 impl IconName {
-    /// Every glyph, in the order they are declared: GPUI Kit's names for a glyph saseon already draws are not
-    /// among them.
-    pub const ALL: [IconName; 133] = [
+    /// Every name, as GPUI Kit's `IconName::ALL` has it: saseon's glyphs, GPUI Kit's names for them, then Lucide's.
+    pub const ALL: &'static [IconName] = &IconName::NAMES;
+
+    /// Every glyph saseon draws, in the order they are declared: GPUI Kit's names for a glyph saseon already draws
+    /// are not among them, nor Lucide's glyphs.
+    pub const DRAWN: [IconName; 133] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -483,7 +551,7 @@ impl IconName {
     ];
 
     /// The path a `svg()` element asks the asset source for: `icons/{name}.svg`.
-    pub fn path(self) -> &'static str {
+    pub const fn path(self) -> &'static str {
         match self {
             IconName::Mac => "icons/mac.svg",
             IconName::Windows => "icons/windows.svg",
@@ -633,11 +701,12 @@ impl IconName {
             IconName::Image => "icons/image.svg",
             IconName::AtSign => "icons/at-sign.svg",
             IconName::Sparkles => IconName::Spark.path(),
+            _ => self.lucide_path(),
         }
     }
 
     /// The SVG the icon draws.
-    pub fn bytes(self) -> &'static [u8] {
+    pub const fn bytes(self) -> &'static [u8] {
         match self {
             IconName::Mac => include_bytes!("../icons/mac.svg"),
             IconName::Windows => include_bytes!("../icons/windows.svg"),
@@ -787,6 +856,7 @@ impl IconName {
             IconName::Image => include_bytes!("../icons/image.svg"),
             IconName::AtSign => include_bytes!("../icons/at-sign.svg"),
             IconName::Sparkles => IconName::Spark.bytes(),
+            _ => self.lucide_bytes(),
         }
     }
 }

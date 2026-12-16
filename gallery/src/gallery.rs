@@ -681,7 +681,7 @@ fn icons(theme: &Theme) -> impl IntoElement {
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::ALL.map(|icon| {
+        .children(IconName::DRAWN.map(|icon| {
             svg()
                 .path(icon.path())
                 .size(px(ICON))
