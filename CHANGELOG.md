@@ -157,6 +157,8 @@ An app still depends on `saseon` alone; the others are what it is made of.
   Down move, Right and Left open and close, Return toggles. Only the rows in view are drawn.
 - `rating::Rating`, GPUI Kit's: a row of stars, the first so many filled in the accent (or the tone given to
   `color`), each a toggle a press or Return sets the rating to; a press on the last filled one takes one away.
+- `clipboard::Clipboard`, GPUI Kit's: a ghost button that writes its value (or what `value_fn` gives at the press) to
+  the clipboard and shows a check for two seconds after; read as "Copy" unless told.
 
 ## [0.5.0] - 2026-12-16
 

@@ -131,6 +131,14 @@ export const parts: Part[] = [
     use: messages.part_link,
   },
   {
+    name: "clipboard",
+    types: [{ type: "Clipboard", module: "clipboard", file: "src/clipboard.rs" }],
+    kit: "clipboard::Clipboard",
+    draws: ["src/button.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_clipboard,
+  },
+  {
     name: "linked-text",
     types: [{ type: "LinkedText", module: "linked_text", file: "src/linked_text.rs" }],
     on: ["ground", "panel", "panel2"],

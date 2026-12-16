@@ -16,6 +16,7 @@ mod button_group;
 mod card;
 mod checkbox;
 mod chip;
+mod clipboard;
 mod collapsible;
 mod combobox;
 mod corner_label;
@@ -91,6 +92,7 @@ pub(crate) enum Part {
     Chip,
     Tag,
     Link,
+    Clipboard,
     LinkedText,
     Breadcrumb,
     Pagination,
@@ -141,7 +143,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 59] = [
+    pub(crate) const ALL: [Self; 60] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -155,6 +157,7 @@ impl Part {
         Self::Chip,
         Self::Tag,
         Self::Link,
+        Self::Clipboard,
         Self::LinkedText,
         Self::Breadcrumb,
         Self::Pagination,
@@ -219,6 +222,7 @@ impl Part {
             Self::Chip => "chip",
             Self::Tag => "tag",
             Self::Link => "link",
+            Self::Clipboard => "clipboard",
             Self::LinkedText => "linked-text",
             Self::Breadcrumb => "breadcrumb",
             Self::Pagination => "pagination",
@@ -289,6 +293,7 @@ impl Part {
             Self::Chip => &chip::EXAMPLES,
             Self::Tag => &tag::EXAMPLES,
             Self::Link => &link::EXAMPLES,
+            Self::Clipboard => &clipboard::EXAMPLES,
             Self::LinkedText => &linked_text::EXAMPLES,
             Self::Breadcrumb => &breadcrumb::EXAMPLES,
             Self::Pagination => &pagination::EXAMPLES,
@@ -430,6 +435,7 @@ impl Render for Demo {
             Part::Chip => chip::draw(self.example, self, cx),
             Part::Tag => tag::draw(self.example, self, cx),
             Part::Link => link::draw(self.example, self, cx),
+            Part::Clipboard => clipboard::draw(self.example, self, cx),
             Part::LinkedText => linked_text::draw(self.example, self, cx),
             Part::Breadcrumb => breadcrumb::draw(self.example, self, cx),
             Part::Pagination => pagination::draw(self.example, self, cx),
@@ -562,6 +568,7 @@ mod tests {
             &super::chip::KEYS[..],
             &super::tag::KEYS[..],
             &super::link::KEYS[..],
+            &super::clipboard::KEYS[..],
             &super::linked_text::KEYS[..],
             &super::breadcrumb::KEYS[..],
             &super::pagination::KEYS[..],

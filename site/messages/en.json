@@ -606,5 +606,11 @@
   "example_rating_sizes": "Sizes",
   "example_rating_sizes_says": "Small, medium in the warning tone, large, and disabled.",
   "key_next_star": "Moves to the next star.",
-  "key_set_rating": "Sets the rating to the star, or one less on the last filled one."
+  "key_set_rating": "Sets the rating to the star, or one less on the last filled one.",
+  "part_clipboard": "A small button beside a value a person will paste elsewhere: a command, a link, a key. It shows a check for two seconds after a copy.",
+  "example_clipboard_clipboard": "Clipboard",
+  "example_clipboard_clipboard_says": "A command with the button that copies it.",
+  "example_clipboard_label": "With a label",
+  "example_clipboard_label_says": "Words after the icon, for a value that is not shown.",
+  "key_copy": "Copies the value."
 }

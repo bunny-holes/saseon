@@ -606,5 +606,11 @@
   "example_rating_sizes": "크기",
   "example_rating_sizes_says": "작게, 경고 톤의 보통, 크게, 그리고 꺼짐.",
   "key_next_star": "다음 별로 갑니다.",
-  "key_set_rating": "그 별까지로 점수를 정합니다. 마지막으로 채운 별에서는 하나 줄입니다."
+  "key_set_rating": "그 별까지로 점수를 정합니다. 마지막으로 채운 별에서는 하나 줄입니다.",
+  "part_clipboard": "다른 곳에 붙여 넣을 값 옆의 작은 단추(명령, 링크, 키). 복사한 뒤 2초 동안 체크 표시가 나옵니다.",
+  "example_clipboard_clipboard": "클립보드",
+  "example_clipboard_clipboard_says": "명령과 그 명령을 복사하는 단추.",
+  "example_clipboard_label": "라벨과 함께",
+  "example_clipboard_label_says": "보이지 않는 값을 위해 아이콘 뒤에 글자를 씁니다.",
+  "key_copy": "값을 복사합니다."
 }

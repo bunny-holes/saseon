@@ -40,6 +40,7 @@ mod callback;
 pub mod card;
 pub mod checkbox;
 pub mod chip;
+pub mod clipboard;
 pub mod collapsible;
 pub mod combobox;
 pub mod corner_label;
