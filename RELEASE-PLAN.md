@@ -179,7 +179,7 @@ flowchart BT
 
 ### A. 구조 (먼저, 순서대로)
 
-- [ ] **A1 `saseon-theme`**
+- [x] **A1 `saseon-theme`**
   - `theme.rs`의 값 부분, `space.rs`, `Step`의 값을 옮긴다.
   - 자체 `Oklch` 색 타입을 만들고, `gpui` 기능 아래에 `Hsla` 변환과 GPUI 쪽 API를 둔다.
   - `web/themes` 동등성 테스트도 옮긴다.
@@ -234,7 +234,7 @@ flowchart BT
   - Kit 모양: 앱이 `Entity<SliderState>`를 들고, `min`·`max`·`step`, 범위, 세로 방향을 쓴다.
   - saseon의 `reach`와 `value_text`는 유지한다.
 - [ ] **B8 Tooltip은 base `tooltip`, Dialog·AlertDialog는 base `dialog`·`alert_dialog` 위로.** 그림은 지금 것을 유지한다.
-- [ ] **B9 Kit JSON 테마 내보내기**(saseon-theme)
+- [x] **B9 Kit JSON 테마 내보내기**(saseon-theme)
   - Kit 사용자가 saseon 색을 쓸 수 있게 한다.
   - 형식은 `gpui-component-1.0.0/src/theme/schema.rs`의 `ThemeSet`을 따르고, 결과를 스냅숏으로 남긴다.
   - gpui-component에 의존하지 않는다.
@@ -377,3 +377,13 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - gpui-base 문서: "Primitives deliberately avoid presentation styles." 부품은 스타일이 없다. 모양은 `Styled` API로 준다. 스스로 그리는 건 스크롤바, 스크롤 마스크, 크기 조절 핸들, 텍스트 노드뿐이다.
 - Kit의 창구 크레이트 `gpui-kit`은 자기 매크로 포크(`gpui-pre-macros`)가 `gpui-kit`이라는 이름을 찾아 경로를 돌려서 의존성 하나로 끝낸다. 공식 GPUI 매크로는 `::gpui`를 쓰므로 saseon은 `saseon-gpui`를 따로 둔다.
 - saseon `AGENTS.md`, bunny-holes `CLAUDE.md`, 사용자 규칙 `~/.claude/rules/asking.md`, `~/.claude/rules/pull-requests.md`
+
+## 작업 기록 (가정과 결정, 마지막 보고에 옮긴다)
+
+- A1: `in_mode`와 gpui-base에 테마를 넘기는 부분(`keep_base_in_theme`, `base_colors`)은 gpui-base가 필요해서 saseon-theme가 아니라 saseon의 `theme` 모듈에 둔다. saseon-theme는 gpui-base에 의존하지 않는다.
+- A1: 토큰 짝짓기는 `Token`(20개, `#[non_exhaustive]`)과 `Token::pairing()`(`Pairing`)으로 공개한다. `Theme::new`와 `web/line.css` 테스트가 같은 표를 읽는다.
+- A1/B2: `Theme` 필드를 private으로 바꾸는 일(B2의 Theme 부분)을 A1에서 같이 했다. 접근자 이름은 필드 이름 그대로(`theme.ink()`), `Theme::token(Token)`과 `Theme::tokens()`(이름·색 목록)를 더했다.
+- A1/B3: `Scheme::new(name, primary, surface)`에 `.secondary()`·`.tertiary()`·`.success()`·`.warning()`·`.error()` const 빌더를 붙이는 모양으로 했다(일곱 Palette를 위치로 받으면 헷갈리기 때문). 기본 상태색은 saseon의 GREEN·YELLOW·RED. 내장 팔레트 16개는 `saseon_theme::palettes`로 공개했다.
+- A1: 테마 스냅숏 테스트(색표, 대비표, gpui-base 표)는 saseon-test를 써야 해서 saseon의 `theme` 모듈 테스트로 남겼다. 그래서 스냅숏 이름이 그대로다.
+- B9: Kit JSON은 serde 없이 직접 쓴다(`saseon_theme::kit::theme_set`). Kit의 hover·active 색은 한 단계 진한 shade로 정했다.
+- E4 할 일: site의 추출기(`site/src/lib/source.ts`, `rust.ts`, `parts.ts`)가 `src/theme.rs`, `src/icon.rs`를 직접 읽는다. 새 경로(`theme/src/…`, `assets/src/…`)로 고쳐야 한다.
