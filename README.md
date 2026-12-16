@@ -81,6 +81,11 @@ Run `cargo run --locked -p saseon-gallery` from this checkout. **Examples** open
   shares the host's handle stays a Tab stop; `.tab_stop(false)` leaves it out, as a field's clear button is.
 - `.guarded("Confirm removal")` requires a second activation. Escape, focus loss or clicking away cancels.
   Give each target a separate id. The example can be undone.
+- `.on_hold(Duration::from_millis(800), action)` runs the action only once the button has been held that long, by the
+  pointer, a finger or Space or Return; let go early and nothing runs. A ring stands in for the pointer and fills with
+  the accent while it is held, whole at once under reduced motion. Say what holding does in its tooltip,
+  `.tooltip("Hold to stop")`: assistive technology reads it after the name, and the button's value is how far the
+  hold has come.
 - `.danger()` (`ButtonVariants`) marks a command that removes, deletes or ends something, as GPUI Kit's danger variant
   does: filled red at rest, a step toward the panel under the pointer and toward the ink held down. With `.outline()`
   its words, icon and line are red at rest on the panel, and it takes the error fill under the pointer;

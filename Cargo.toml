@@ -37,6 +37,9 @@ serde_json = { version = "1", optional = true }
 # For `image`: scales a decoded picture down to the size it is drawn at. For `testing`: the picture GPUI's headless
 # renderer hands back, which the scene recorder leaves empty. The version GPUI uses.
 image = { version = "0.25", default-features = false }
+# For `button`: the time a hold started, as GPUI's clock gives it, which is this crate's `Instant` on the web as well as
+# std's elsewhere. The version GPUI uses.
+web-time = "1.1"
 
 # For `platform`: the crate behind `gpui::Application` on each system. Android has none here; its platform is an app's
 # own.

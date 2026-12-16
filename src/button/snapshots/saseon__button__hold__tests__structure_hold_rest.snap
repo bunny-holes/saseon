@@ -1,0 +1,14 @@
+---
+source: src/button/hold.rs
+expression: tree_and_boxes(&mut window)
+---
+Window
+  Button "Stop"  description="Hold to stop" on_action=Focus
+  Button "Forget"  on_action=Focus
+  Button "Other"  on_action=Click,Focus
+
+stop         24,24 90x36
+stop-ring    45,18 48x48
+forget       24,84 28x28
+forget-ring  -
+other        24,136 76x36

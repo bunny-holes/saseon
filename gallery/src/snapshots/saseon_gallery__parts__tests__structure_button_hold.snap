@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Delete"  description="Hold to delete" on_action=Focus
+  Label  value="Not held yet"
