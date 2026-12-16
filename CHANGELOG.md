@@ -7,6 +7,11 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- The English and Korean homepages show the public module paths for `assets::Assets`, `label::Label` and its methods,
+  `text::Step`, and `theme::Scheme` (#67).
+
 ## [0.5.0] - 2026-12-16
 
 ### Added
