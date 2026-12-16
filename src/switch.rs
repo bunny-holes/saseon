@@ -10,6 +10,7 @@ use gpui_base as base;
 
 use crate::callback::Callback;
 use crate::icon::IconNamed;
+use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
 
@@ -107,6 +108,7 @@ pub struct Switch {
     disabled: bool,
     size: Size,
     change: Option<Callback<bool>>,
+    style: gpui::StyleRefinement,
 }
 
 impl Switch {
@@ -121,6 +123,7 @@ impl Switch {
             disabled: false,
             size: Size::Medium,
             change: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -189,10 +192,17 @@ impl crate::Disableable for Switch {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Switch {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Switch {
     fn render(mut self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        let style = std::mem::take(&mut self.style);
         let checked = self.checked;
         let measures = Measures::of(self.size);
         let name = self.name();
@@ -203,7 +213,8 @@ impl RenderOnce for Switch {
         // order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
         let control = switch(self.id, name, checked, self.disabled, measures, &theme)
-            .disabled(change.is_none());
+            .disabled(change.is_none())
+            .when(row.is_none(), |control| control.refine_style(&style));
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         let control = match change {
@@ -235,6 +246,7 @@ impl RenderOnce for Switch {
             .items_center()
             .gap(px(12.))
             .h(px(measures.row))
+            .refine_style(&style)
             .when(self.disabled, |row| row.opacity(ROW_DISABLED_OPACITY))
             .when_some(icon, |row, icon| {
                 row.child(

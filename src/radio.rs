@@ -11,6 +11,7 @@ use gpui_base as base;
 use crate::callback::Callback;
 use crate::checkbox::{Mark, Measures, indicator, row};
 use crate::draw::focus_visible;
+use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::{Disableable, Sizable, component::Size};
 
@@ -40,6 +41,7 @@ pub struct Radio {
     size: Size,
     position: Option<(usize, usize)>,
     change: Option<Callback<bool>>,
+    style: gpui::StyleRefinement,
 }
 
 impl Radio {
@@ -54,6 +56,7 @@ impl Radio {
             size: Size::Medium,
             position: None,
             change: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -121,6 +124,12 @@ impl From<SharedString> for Radio {
         Self::new(label.clone()).label(label)
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Radio {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Radio {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -169,7 +178,8 @@ impl RenderOnce for Radio {
             self.disabled,
             &theme,
         )
-        .child(ring);
+        .child(ring)
+        .refine_style(&self.style);
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {
@@ -203,6 +213,7 @@ pub struct RadioGroup {
     selected: Option<usize>,
     disabled: bool,
     change: Option<Choose>,
+    style: gpui::StyleRefinement,
 }
 
 impl RadioGroup {
@@ -216,6 +227,7 @@ impl RadioGroup {
             selected: None,
             disabled: false,
             change: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -285,6 +297,12 @@ impl Disableable for RadioGroup {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for RadioGroup {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for RadioGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
@@ -298,7 +316,8 @@ impl RenderOnce for RadioGroup {
             .map(|group| match self.axis {
                 Axis::Vertical => group.flex_col().gap(px(GAP_DOWN)),
                 Axis::Horizontal => group.flex_wrap().items_center().gap(px(GAP_ACROSS)),
-            });
+            })
+            .refine_style(&self.style);
         let disabled = self.disabled;
         let selected = self.selected;
         let change = self.change;

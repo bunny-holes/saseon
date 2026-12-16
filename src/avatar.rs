@@ -8,6 +8,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::icon::{IconName, IconNamed};
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
@@ -51,6 +52,7 @@ pub struct Avatar {
     name: Option<SharedString>,
     placeholder: SharedString,
     size: Size,
+    style: gpui::StyleRefinement,
 }
 
 impl Default for Avatar {
@@ -67,6 +69,7 @@ impl Avatar {
             name: None,
             placeholder: IconName::User.path().into(),
             size: Size::Medium,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -96,6 +99,12 @@ impl Sizable for Avatar {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
         self
+    }
+}
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Avatar {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -135,6 +144,7 @@ impl RenderOnce for Avatar {
             .overflow_hidden()
             .border_1()
             .border_color(theme.hair())
+            .refine_style(&self.style)
             .fallback(fallback)
             .when_some(self.src, |avatar, src| {
                 avatar.image(

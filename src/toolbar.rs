@@ -7,6 +7,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::space::Space;
+use crate::styled::StyledExt as _;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
@@ -38,6 +39,7 @@ pub struct ToolbarGroup {
     id: ElementId,
     label: Option<SharedString>,
     items: Vec<Item>,
+    style: gpui::StyleRefinement,
 }
 
 impl ToolbarGroup {
@@ -47,6 +49,7 @@ impl ToolbarGroup {
             id: id.into(),
             label: None,
             items: Vec::new(),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -106,11 +109,18 @@ pub struct Toolbar {
     axis: Axis,
     size: Size,
     items: Vec<Entry>,
+    style: gpui::StyleRefinement,
 }
 
 enum Entry {
     Item(Item),
-    Group(ToolbarGroup),
+    Group(Box<ToolbarGroup>),
+}
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for ToolbarGroup {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
 }
 
 impl Toolbar {
@@ -122,6 +132,7 @@ impl Toolbar {
             axis: Axis::Horizontal,
             size: Size::Small,
             items: Vec::new(),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -163,7 +174,7 @@ impl Toolbar {
     /// Adds a group of controls.
     #[must_use]
     pub fn group(mut self, group: ToolbarGroup) -> Self {
-        self.items.push(Entry::Group(group));
+        self.items.push(Entry::Group(Box::new(group)));
         self
     }
 
@@ -203,6 +214,12 @@ impl Sizable for Toolbar {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Toolbar {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Toolbar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -232,6 +249,7 @@ impl RenderOnce for Toolbar {
                 Tone::Hair,
                 &theme,
             )
+            .refine_style(&self.style)
             .children(
                 self.items
                     .into_iter()
@@ -252,6 +270,7 @@ impl RenderOnce for Toolbar {
                                         group.pb(px(4.)).rule(Side::Bottom, Tone::Hair, &theme)
                                     }
                                 })
+                                .refine_style(&group.style)
                                 .children(group.items.into_iter().map(|item| item.draw(size)))
                                 .into_any_element()
                         }

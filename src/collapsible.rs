@@ -4,6 +4,7 @@ use gpui::{AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled as _,
 use gpui_base as base;
 
 use crate::space::Space;
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 
 /// GPUI Kit's `Collapsible` on the behaviour layer's: its children always, in a column, and its [`Self::content`] under
@@ -23,6 +24,7 @@ pub struct Collapsible {
     open: bool,
     children: Vec<AnyElement>,
     content: Vec<AnyElement>,
+    style: gpui::StyleRefinement,
 }
 
 impl Collapsible {
@@ -51,6 +53,12 @@ impl ParentElement for Collapsible {
         self.children.extend(elements);
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Collapsible {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Collapsible {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -59,6 +67,7 @@ impl RenderOnce for Collapsible {
             .flex()
             .flex_col()
             .gap_by(Space::Near)
+            .refine_style(&self.style)
             .children(self.children);
         for content in self.content {
             collapsible = collapsible.content(content);

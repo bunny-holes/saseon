@@ -10,6 +10,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::draw::circle;
+use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -39,6 +40,7 @@ pub struct ProgressCircle {
     name: SharedString,
     value_text: Option<SharedString>,
     size: Size,
+    style: gpui::StyleRefinement,
 }
 
 impl ProgressCircle {
@@ -52,6 +54,7 @@ impl ProgressCircle {
             name: SharedString::default(),
             value_text: None,
             size: Size::Medium,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -164,6 +167,12 @@ impl RenderOnce for Ring {
         .flex_none()
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for ProgressCircle {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for ProgressCircle {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -212,6 +221,7 @@ impl RenderOnce for ProgressCircle {
             )
             .flex_none()
             .size(px(side))
+            .refine_style(&self.style)
             .child(drawn)
     }
 }

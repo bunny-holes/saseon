@@ -8,6 +8,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::draw::{Cut, hatch, plate};
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
@@ -27,6 +28,7 @@ pub struct Skeleton {
     words: Option<SharedString>,
     cut: Cut,
     still: bool,
+    style: gpui::StyleRefinement,
 }
 
 impl Skeleton {
@@ -38,6 +40,7 @@ impl Skeleton {
             words: None,
             cut: Cut::default(),
             still: false,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -69,6 +72,12 @@ impl Skeleton {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Skeleton {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Skeleton {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -90,6 +99,7 @@ impl RenderOnce for Skeleton {
             .items_center()
             .justify_center()
             .overflow_hidden()
+            .refine_style(&self.style)
             .map(|place| {
                 if self.still {
                     place.child(plate(self.cut, Some(theme.panel()), None))

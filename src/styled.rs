@@ -285,3 +285,83 @@ mod tests {
         }
     }
 }
+
+/// GPUI Kit's parts are `Styled`: a width, a size or a margin the app sets is laid over how saseon draws them.
+#[cfg(test)]
+mod kit_styled {
+    use gpui::{
+        Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _,
+        Window, div, px,
+    };
+
+    use crate::avatar::Avatar;
+    use crate::checkbox::Checkbox;
+    use crate::progress_circle::ProgressCircle;
+    use crate::separator::Separator;
+    use crate::skeleton::Skeleton;
+    use crate::switch::Switch;
+    use crate::theme::ActiveTheme as _;
+
+    struct Probe;
+
+    impl Probe {
+        fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+            Self
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(8.))
+                .p(px(8.))
+                .bg(cx.theme().ground())
+                .child(
+                    div()
+                        .debug_selector(|| "skeleton".into())
+                        .w(px(160.))
+                        .h(px(24.))
+                        .child(Skeleton::new("line").accessibility_label("Loading").w_2_3()),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "avatar".into())
+                        .child(Avatar::new().name("Ann Lee").size_12()),
+                )
+                .child(
+                    div().debug_selector(|| "circle".into()).child(
+                        ProgressCircle::new("done")
+                            .accessibility_label("Done")
+                            .value(40.)
+                            .size_10(),
+                    ),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "rule".into())
+                        .w(px(200.))
+                        .child(Separator::horizontal().mx(px(16.))),
+                )
+                .child(Checkbox::new("agree").label("Agree").ml(px(24.)))
+                .child(Switch::new("wifi").label("Wi-Fi").w(px(200.)))
+        }
+    }
+
+    crate::test::states!(
+        Probe::new,
+        (320., 320.),
+        [
+            "skeleton",
+            "line",
+            "avatar",
+            "circle",
+            "rule",
+            "agree",
+            "option-row"
+        ]
+    );
+}

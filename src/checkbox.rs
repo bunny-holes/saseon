@@ -10,6 +10,7 @@ use gpui_base as base;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
+use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 
@@ -89,6 +90,7 @@ pub struct Checkbox {
     disabled: bool,
     size: Size,
     change: Option<Callback<bool>>,
+    style: gpui::StyleRefinement,
 }
 
 impl Checkbox {
@@ -102,6 +104,7 @@ impl Checkbox {
             disabled: false,
             size: Size::Medium,
             change: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -166,6 +169,12 @@ impl Selectable for Checkbox {
         self.checked
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Checkbox {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -214,7 +223,8 @@ impl RenderOnce for Checkbox {
             self.disabled,
             &theme,
         )
-        .child(indicator);
+        .child(indicator)
+        .refine_style(&self.style);
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {

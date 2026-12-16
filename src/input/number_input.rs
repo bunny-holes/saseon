@@ -11,6 +11,7 @@ use super::{InputState, dress};
 use crate::button::height;
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::icon::IconName;
+use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -31,6 +32,7 @@ pub struct NumberInput {
     aria_label: Option<SharedString>,
     stepper: bool,
     disabled: bool,
+    style: gpui::StyleRefinement,
 }
 
 impl NumberInput {
@@ -42,6 +44,7 @@ impl NumberInput {
             aria_label: None,
             stepper: true,
             disabled: false,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -71,6 +74,12 @@ impl Disableable for NumberInput {
     fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
+    }
+}
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for NumberInput {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -130,6 +139,7 @@ impl RenderOnce for NumberInput {
             .text_size(px(if small { 12. } else { 14. }))
             .line_height(px(if small { 16. } else { 20. }))
             .text_color(theme.ink())
+            .refine_style(&self.style)
             .when(self.disabled, |frame| frame.opacity(0.45))
             .when(keyboard, |frame| {
                 frame.child(focus_ring(draw::Cut::default(), theme.ring()))

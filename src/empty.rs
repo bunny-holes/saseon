@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::space::Space;
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
@@ -40,6 +41,7 @@ pub struct Empty {
     header: Option<EmptyHeader>,
     content: Option<EmptyContent>,
     children: Vec<AnyElement>,
+    style: gpui::StyleRefinement,
 }
 
 impl Empty {
@@ -68,6 +70,12 @@ impl ParentElement for Empty {
         self.children.extend(elements);
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Empty {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Empty {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -88,6 +96,7 @@ impl RenderOnce for Empty {
             .border_color(theme.hair())
             .text_center()
             .tone(Tone::Ink, &theme)
+            .refine_style(&self.style)
             .children(self.header)
             .children(self.content)
             .children(self.children)
@@ -100,6 +109,7 @@ pub struct EmptyHeader {
     media: Option<EmptyMedia>,
     title: Option<EmptyTitle>,
     description: Option<EmptyDescription>,
+    style: gpui::StyleRefinement,
 }
 
 impl EmptyHeader {
@@ -129,6 +139,12 @@ impl EmptyHeader {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for EmptyHeader {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for EmptyHeader {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -138,6 +154,7 @@ impl RenderOnce for EmptyHeader {
             .items_center()
             .max_w(px(360.))
             .gap_by(Space::Tight)
+            .refine_style(&self.style)
             .children(self.media)
             .children(self.title)
             .children(self.description)
@@ -273,6 +290,7 @@ words!(
 #[derive(IntoElement, Default)]
 pub struct EmptyContent {
     children: Vec<AnyElement>,
+    style: gpui::StyleRefinement,
 }
 
 impl EmptyContent {
@@ -287,6 +305,12 @@ impl ParentElement for EmptyContent {
         self.children.extend(elements);
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for EmptyContent {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for EmptyContent {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -295,6 +319,7 @@ impl RenderOnce for EmptyContent {
             .flex_wrap()
             .justify_center()
             .gap_by(Space::Near)
+            .refine_style(&self.style)
             .children(self.children)
     }
 }

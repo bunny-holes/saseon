@@ -13,6 +13,7 @@ use crate::button::height;
 use crate::button::toggle_group::{Cell, Face, Look, Select, tab_focus};
 use crate::callback::Callback;
 use crate::icon::IconNamed;
+use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::{Selectable, Sizable, component::Size};
 
@@ -98,6 +99,7 @@ pub struct TabBar {
     selected: Option<usize>,
     size: Size,
     select: Option<Callback<usize>>,
+    style: gpui::StyleRefinement,
 }
 
 impl TabBar {
@@ -110,6 +112,7 @@ impl TabBar {
             selected: None,
             size: Size::Medium,
             select: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -163,6 +166,12 @@ impl Sizable for TabBar {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
         self
+    }
+}
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for TabBar {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -228,7 +237,9 @@ impl RenderOnce for TabBar {
         let list = base::Tabs::new(self.id.clone())
             .axis(Axis::Horizontal)
             .aria_label(self.name);
-        look.group(list, &theme, bar).children(cells)
+        look.group(list, &theme, bar)
+            .refine_style(&self.style)
+            .children(cells)
     }
 }
 

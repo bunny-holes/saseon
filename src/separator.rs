@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::space::Space;
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
@@ -29,6 +30,7 @@ pub struct Separator {
     dashed: bool,
     label: Option<SharedString>,
     tone: Tone,
+    style: gpui::StyleRefinement,
 }
 
 impl Separator {
@@ -39,6 +41,7 @@ impl Separator {
             dashed: false,
             label: None,
             tone: Tone::Hair,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -81,6 +84,12 @@ impl Separator {
         self
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for Separator {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for Separator {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -100,6 +109,7 @@ impl RenderOnce for Separator {
                 .w(px(1.))
                 .flex_none()
                 .border_l_1()
+                .refine_style(&self.style)
                 .into_any_element(),
             Axis::Horizontal => {
                 let row = div()
@@ -108,6 +118,7 @@ impl RenderOnce for Separator {
                     .items_center()
                     .w_full()
                     .gap_by(Space::Near)
+                    .refine_style(&self.style)
                     .child(line().border_t_1());
                 match self.label {
                     Some(label) => row

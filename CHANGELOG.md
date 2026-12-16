@@ -143,6 +143,10 @@ says so here with how to move.
 
 ### Added
 
+- More parts are `Styled`, as GPUI Kit's: `Avatar`, `Checkbox`, `Collapsible`, `Empty`, `EmptyHeader`,
+  `EmptyContent`, `InputGroupButton`, `NumberInput`, `ProgressCircle`, `Radio`, `RadioGroup`, `Separator`, `Skeleton`,
+  `Switch`, `TabBar`, `Toolbar` and `ToolbarGroup`. A width, a size or a margin the app sets is laid over how saseon
+  draws them.
 - `Button` has the rest of GPUI Kit's builders. `secondary` is outlined as the default is; `info`, `success` and
   `warning` are drawn as `danger` is, in the secondary, success and warning roles, filled or with `outline`; `link` is
   words in `signal`, underlined under the pointer, and `text` words in the ink, both with no line and no room round them;

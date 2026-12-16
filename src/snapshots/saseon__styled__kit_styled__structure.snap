@@ -1,0 +1,19 @@
+---
+source: src/styled.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"skeleton\", \"line\", \"avatar\", \"circle\", \"rule\", \"agree\", \"option-row\"]))"
+---
+Window
+  Image "Loading"
+  Image "Ann Lee"
+  ProgressIndicator "Done"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=40.0
+  CheckBox "Agree"  toggled=False
+  Switch "Wi-Fi"  toggled=False
+
+
+skeleton    8,8 160x24
+line        8,8 106.5x24
+avatar      8,40 48x48
+circle      8,96 40x40
+rule        8,144 200x1
+agree       32,153 71x22
+option-row  8,183 200x22

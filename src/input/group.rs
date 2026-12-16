@@ -432,6 +432,7 @@ pub struct InputGroupButton {
     size: Size,
     tab_index: isize,
     on_click: Option<ClickHandler>,
+    style: gpui::StyleRefinement,
 }
 
 impl InputGroupButton {
@@ -450,6 +451,7 @@ impl InputGroupButton {
             size: Size::XSmall,
             tab_index: 0,
             on_click: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -537,6 +539,12 @@ impl Selectable for InputGroupButton {
         self.selected
     }
 }
+/// As GPUI Kit's, what the app styles is laid over how it is drawn.
+impl gpui::Styled for InputGroupButton {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl RenderOnce for InputGroupButton {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
@@ -563,6 +571,7 @@ impl RenderOnce for InputGroupButton {
             .selected(self.selected)
             .when_some(self.tooltip, Button::tooltip)
             .when_some(self.on_click, |button, handler| button.on_click(handler))
+            .refine_style(&self.style)
     }
 }
 
