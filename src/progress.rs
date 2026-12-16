@@ -9,17 +9,24 @@ use gpui_base as base;
 
 use crate::draw::{Cut, hatch};
 use crate::theme::{ActiveTheme as _, Tone};
+use crate::{Sizable, Size};
 
-/// The height of the bar.
-const HEIGHT: f32 = 6.;
+/// The height of the bar at `size`: the draft's 6px at Medium.
+const fn height(size: Size) -> f32 {
+    match size {
+        Size::XSmall => 2.,
+        Size::Small => 4.,
+        Size::Large => 8.,
+        _ => 6.,
+    }
+}
 
 /// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet hatched, as the line language
 /// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. Without a value it is
 /// under way with no knowing how far: hatched whole. It is the behaviour layer's `Progress`, a progress indicator to
 /// assistive technology, with its value as a percentage from 0 to 100 or the words the app gives.
 ///
-/// It has one height, the draft's 6px. GPUI Kit's bar is [`Sizable`](crate::Sizable); saseon's takes the trait when it
-/// has a second height.
+/// It is [`Sizable`], as GPUI Kit's bar is: 2, 4, 6 (the default, the draft's) and 8px high.
 #[derive(IntoElement)]
 pub struct Progress {
     id: ElementId,
@@ -28,6 +35,7 @@ pub struct Progress {
     segments: usize,
     tone: Tone,
     value_text: Option<SharedString>,
+    size: Size,
 }
 
 impl Progress {
@@ -40,6 +48,7 @@ impl Progress {
             segments: 1,
             tone: Tone::Ink,
             value_text: None,
+            size: Size::Medium,
         }
     }
 
@@ -72,6 +81,14 @@ impl Progress {
     }
 }
 
+/// The bar at four heights.
+impl Sizable for Progress {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 impl RenderOnce for Progress {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -96,7 +113,7 @@ impl RenderOnce for Progress {
             )
             .relative()
             .w_full()
-            .h(px(HEIGHT))
+            .h(px(height(self.size)))
             .flex_none()
             .child(hatch(Cut::default(), theme.hair(), theme.panel()))
             .child(
@@ -192,5 +209,55 @@ mod tests {
             let frame = scene.draw(size(px(220.), px(80.)), |_, cx| cx.new(|_| Probe));
             insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::Progress;
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(200.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            Progress::new(("size", at), "Copy")
+                                .value(Some(0.4))
+                                .with_size(size)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(216.), px(80.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

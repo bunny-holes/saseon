@@ -93,7 +93,7 @@ impl Input {
     /// Name the input for assistive technology: the label beside it, or what to type when the placeholder is an example
     /// value such as `8080`. Without one the placeholder names it.
     #[must_use]
-    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.aria_label = Some(label.into());
         self
     }
@@ -443,7 +443,11 @@ mod tests {
                         .disabled(self.off),
                 )
                 .child(Input::new(&self.token).id("token").small())
-                .child(Input::new(&self.port).id("port").aria_label("Port"))
+                .child(
+                    Input::new(&self.port)
+                        .id("port")
+                        .accessibility_label("Port"),
+                )
         }
     }
 

@@ -25,6 +25,7 @@ pub struct Tab {
     name: Option<SharedString>,
     tip: Option<SharedString>,
     selected: bool,
+    size: Option<Size>,
 }
 
 impl Tab {
@@ -41,7 +42,7 @@ impl Tab {
         self
     }
 
-    /// Show `icon` alone in a square tab, named by [`Self::tooltip`] or [`Self::aria_label`].
+    /// Show `icon` alone in a square tab, named by [`Self::tooltip`] or [`Self::accessibility_label`].
     #[must_use]
     pub fn icon(mut self, icon: impl IconNamed) -> Self {
         self.icon = Some(icon.path());
@@ -50,7 +51,7 @@ impl Tab {
 
     /// The name assistive technology says, in place of the label or the tooltip: GPUI Kit's `aria_label`.
     #[must_use]
-    pub fn aria_label(mut self, name: impl Into<SharedString>) -> Self {
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
     }
@@ -148,6 +149,15 @@ impl TabBar {
     }
 }
 
+/// A tab at a size. A bar draws its tabs at one height, so a size given to its tabs is the bar's: the largest of them,
+/// over the bar's own [`TabBar::with_size`].
+impl Sizable for Tab {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = Some(size.into());
+        self
+    }
+}
+
 /// Draw the bar at a size: 36px or 28px high, as a button of that size.
 impl Sizable for TabBar {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
@@ -168,8 +178,14 @@ impl RenderOnce for TabBar {
             .selected
             .or_else(|| self.tabs.iter().position(|tab| tab.selected));
         let select: Option<Select> = self.select.map(|select| Rc::new(select) as Select);
+        let size = self
+            .tabs
+            .iter()
+            .filter_map(|tab| tab.size)
+            .max_by(|a, b| height(*a).total_cmp(&height(*b)))
+            .unwrap_or(self.size);
         let look = Look {
-            height: height(self.size),
+            height: height(size),
             wrap: false,
         };
         let bar = self.id.clone();
@@ -189,7 +205,7 @@ impl RenderOnce for TabBar {
                 };
                 debug_assert!(
                     !face.spoken.is_empty(),
-                    "each tab is read by its aria_label, its label or its tooltip"
+                    "each tab is read by its accessibility_label, its label or its tooltip"
                 );
                 // The behaviour layer's tab, in the list's registry: it takes the pointer, Space and Return, the arrows,
                 // Home and End, and the one stop in the tab order, and tells assistive technology it is chosen. Its focus
@@ -426,5 +442,57 @@ mod tests {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = test::open(cx, |_, _| Unnamed);
         window.run_until_parked();
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::{Tab, TabBar};
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(240.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            TabBar::new(("size", at))
+                                .accessibility_label("Views")
+                                .child(Tab::new().label("All").with_size(size))
+                                .child(Tab::new().label("Kept"))
+                                .selected_index(0)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(256.), px(200.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

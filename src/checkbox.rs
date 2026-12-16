@@ -11,19 +11,63 @@ use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
-use crate::{Disableable, Selectable};
+use crate::{Disableable, Selectable, Sizable, Size};
 
-/// The box, as tall as the label's line is less its leading, and the check inside it.
-const BOX: f32 = 18.;
-const CHECK: f32 = 14.;
-/// A radio's dot.
-const DOT: f32 = 8.;
-/// The line of a checkbox with a label: as tall as a switch's, with the label set as a switch's is.
-const ROW_HEIGHT: f32 = 22.;
-const LABEL_SIZE: f32 = 15.;
+/// The measures of a checkbox or a radio at one size: the box or the ring, the check, the radio's dot, the line with
+/// its label, and the gap between the two.
+#[derive(Clone, Copy)]
+pub(crate) struct Measures {
+    side: f32,
+    check: f32,
+    dot: f32,
+    row: f32,
+    label: f32,
+    gap: f32,
+}
+
+impl Measures {
+    /// The measures at `size`. Medium is the draft's: an 18px box in a line as tall as a switch's, with the label set as
+    /// a switch's is.
+    pub(crate) const fn of(size: Size) -> Self {
+        match size {
+            Size::XSmall => Self {
+                side: 12.,
+                check: 10.,
+                dot: 4.,
+                row: 16.,
+                label: 12.,
+                gap: 6.,
+            },
+            Size::Small => Self {
+                side: 14.,
+                check: 12.,
+                dot: 6.,
+                row: 18.,
+                label: 13.,
+                gap: 6.,
+            },
+            Size::Large => Self {
+                side: 22.,
+                check: 18.,
+                dot: 10.,
+                row: 26.,
+                label: 17.,
+                gap: 10.,
+            },
+            _ => Self {
+                side: 18.,
+                check: 14.,
+                dot: 8.,
+                row: 22.,
+                label: 15.,
+                gap: 8.,
+            },
+        }
+    }
+}
+
 /// The draft's `leading-snug`, 1.375.
-const LABEL_LINE_HEIGHT: f32 = LABEL_SIZE * 1.375;
-const GAP: f32 = 8.;
+const LEADING: f32 = 1.375;
 /// A disabled switch's dimming: the draft's `disabled:opacity-40`.
 const DISABLED_OPACITY: f32 = 0.4;
 
@@ -35,8 +79,7 @@ const DISABLED_OPACITY: f32 = 0.4;
 ///
 /// It is drawn as a switch is, in its tokens: off, the box is the panel in a hair line; on, it is the accent in an ink
 /// line with the check in the colour on the accent; the focus ring goes round the box. A disabled one dims, label and
-/// all. It has one size, a switch's
-/// line, and takes [`Sizable`](crate::Sizable) when a second one comes.
+/// all. It is [`Sizable`]: Medium, the default, is a switch's line.
 #[derive(IntoElement)]
 pub struct Checkbox {
     id: ElementId,
@@ -44,6 +87,7 @@ pub struct Checkbox {
     label: Option<SharedString>,
     checked: bool,
     disabled: bool,
+    size: Size,
     change: Option<Callback<bool>>,
 }
 
@@ -56,6 +100,7 @@ impl Checkbox {
             label: None,
             checked: false,
             disabled: false,
+            size: Size::Medium,
             change: None,
         }
     }
@@ -103,6 +148,14 @@ impl Disableable for Checkbox {
     }
 }
 
+/// The box, its check and its label at four sizes: 12, 14, 18 (the default, the draft's) and 22px boxes.
+impl Sizable for Checkbox {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 /// Selected is checked, as in GPUI Kit.
 impl Selectable for Checkbox {
     fn selected(self, selected: bool) -> Self {
@@ -136,9 +189,11 @@ impl RenderOnce for Checkbox {
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("checkbox-{}", self.id));
         let selector = self.id.to_string();
+        let measures = Measures::of(self.size);
         let indicator = indicator(
             &selector,
             group.clone(),
+            measures,
             Mark::Check,
             checked,
             change.is_some(),
@@ -151,7 +206,15 @@ impl RenderOnce for Checkbox {
             .disabled(change.is_none())
             .accessibility_label(name)
             .group(group);
-        let control = row(control, &selector, self.label, self.disabled, &theme).child(indicator);
+        let control = row(
+            control,
+            &selector,
+            measures,
+            self.label,
+            self.disabled,
+            &theme,
+        )
+        .child(indicator);
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {
@@ -182,6 +245,7 @@ pub(crate) enum Mark {
 pub(crate) fn indicator(
     selector: &str,
     group: SharedString,
+    measures: Measures,
     mark: Mark,
     checked: bool,
     interactive: bool,
@@ -203,7 +267,7 @@ pub(crate) fn indicator(
         .flex()
         .items_center()
         .justify_center()
-        .size(px(BOX))
+        .size(px(measures.side))
         .border_1()
         .border_color(line)
         .bg(fill)
@@ -222,12 +286,12 @@ pub(crate) fn indicator(
                 Mark::Check => svg()
                     .debug_selector(move || mark_selector)
                     .path(IconName::Check.path())
-                    .size(px(CHECK))
+                    .size(px(measures.check))
                     .text_color(theme.onaccent())
                     .into_any_element(),
                 Mark::Dot => div()
                     .debug_selector(move || mark_selector)
-                    .size(px(DOT))
+                    .size(px(measures.dot))
                     .rounded_full()
                     .bg(theme.onaccent())
                     .into_any_element(),
@@ -243,6 +307,7 @@ pub(crate) fn indicator(
 pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude::FluentBuilder>(
     control: E,
     selector: &str,
+    measures: Measures,
     label: Option<SharedString>,
     disabled: bool,
     theme: &Theme,
@@ -256,16 +321,16 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(GAP))
-            .h(px(ROW_HEIGHT))
+            .gap(px(measures.gap))
+            .h(px(measures.row))
             .when(disabled, |control| control.opacity(DISABLED_OPACITY)),
         label: label.map(|label| {
             div()
                 .debug_selector(move || label_selector)
                 .font_family(SANS)
-                .text_size(px(LABEL_SIZE))
+                .text_size(px(measures.label))
                 .font_weight(FontWeight::MEDIUM)
-                .line_height(px(LABEL_LINE_HEIGHT))
+                .line_height(px(measures.label * LEADING))
                 .text_color(ink)
                 .child(label)
         }),
@@ -447,5 +512,56 @@ mod tests {
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::Checkbox;
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(200.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            Checkbox::new(("size", at))
+                                .label("Sync")
+                                .checked(at % 2 == 0)
+                                .with_size(size)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

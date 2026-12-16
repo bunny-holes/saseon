@@ -8,11 +8,11 @@ use gpui::{
 };
 use gpui_base as base;
 
-use crate::Disableable;
 use crate::callback::Callback;
-use crate::checkbox::{Mark, indicator, row};
+use crate::checkbox::{Mark, Measures, indicator, row};
 use crate::draw::focus_visible;
 use crate::theme::ActiveTheme as _;
+use crate::{Disableable, Sizable, Size};
 
 /// What a group reports: the index of the radio chosen.
 type Choose = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -29,8 +29,7 @@ const GAP_DOWN: f32 = 8.;
 /// checked; alone, Tab reaches it and Space chooses it.
 ///
 /// It is drawn as a [`Checkbox`](crate::checkbox::Checkbox) is, round: off, the panel in a hair line; on, the accent in
-/// an ink line with a dot in the colour on the accent. A disabled one dims, label and all. It has one size, a switch's
-/// line, and takes [`Sizable`](crate::Sizable) when a second one comes.
+/// an ink line with a dot in the colour on the accent. A disabled one dims, label and all. It is [`Sizable`], as a checkbox is.
 #[derive(IntoElement)]
 pub struct Radio {
     id: ElementId,
@@ -38,6 +37,7 @@ pub struct Radio {
     label: Option<SharedString>,
     checked: bool,
     disabled: bool,
+    size: Size,
     position: Option<(usize, usize)>,
     change: Option<Callback<bool>>,
 }
@@ -51,6 +51,7 @@ impl Radio {
             label: None,
             checked: false,
             disabled: false,
+            size: Size::Medium,
             position: None,
             change: None,
         }
@@ -99,6 +100,14 @@ impl Disableable for Radio {
     }
 }
 
+/// The ring, its dot and its label at a checkbox's four sizes.
+impl Sizable for Radio {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 /// A radio named by its label, as in GPUI Kit: `RadioGroup::new(id).child("Light")`.
 impl From<&'static str> for Radio {
     fn from(label: &'static str) -> Self {
@@ -132,9 +141,11 @@ impl RenderOnce for Radio {
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("radio-{}", self.id));
         let selector = self.id.to_string();
+        let measures = Measures::of(self.size);
         let ring = indicator(
             &selector,
             group.clone(),
+            measures,
             Mark::Dot,
             checked,
             change.is_some() && !checked,
@@ -150,7 +161,15 @@ impl RenderOnce for Radio {
                 radio.set_position(at, count)
             })
             .group(group);
-        let control = row(control, &selector, self.label, self.disabled, &theme).child(ring);
+        let control = row(
+            control,
+            &selector,
+            measures,
+            self.label,
+            self.disabled,
+            &theme,
+        )
+        .child(ring);
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {
@@ -475,5 +494,56 @@ mod tests {
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::Radio;
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(200.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            Radio::new(("size", at))
+                                .label("Light")
+                                .checked(at % 2 == 0)
+                                .with_size(size)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

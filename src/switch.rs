@@ -11,24 +11,76 @@ use gpui_base as base;
 use crate::callback::Callback;
 use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
+use crate::{Sizable, Size};
 
-const WIDTH: f32 = 42.;
-const HEIGHT: f32 = 22.;
-const KNOB: f32 = 12.;
-/// How far the knob stands from the inside of the line, at the top and, while off, at the left. The draft's `translate-x`
-/// of 4px; on, it is 25px.
-const KNOB_TOP: f32 = 4.;
-const KNOB_LEFT_OFF: f32 = 4.;
-const KNOB_LEFT_ON: f32 = 25.;
+/// The measures of a switch at one size: its box, its knob and where the knob stands, and the line with a label.
+#[derive(Clone, Copy)]
+struct Measures {
+    width: f32,
+    height: f32,
+    knob: f32,
+    /// How far the knob stands from the inside of the line, at the top and, while off, at the left.
+    inset: f32,
+    row: f32,
+    icon: f32,
+    title: f32,
+}
+
+impl Measures {
+    /// The measures at `size`. Medium is the draft's: 42 by 22, a 12px knob 4px in (25px from the left while on).
+    const fn of(size: Size) -> Self {
+        match size {
+            Size::XSmall => Self {
+                width: 28.,
+                height: 16.,
+                knob: 8.,
+                inset: 3.,
+                row: 16.,
+                icon: 14.,
+                title: 12.,
+            },
+            Size::Small => Self {
+                width: 34.,
+                height: 18.,
+                knob: 10.,
+                inset: 3.,
+                row: 18.,
+                icon: 16.,
+                title: 13.,
+            },
+            Size::Large => Self {
+                width: 50.,
+                height: 26.,
+                knob: 14.,
+                inset: 5.,
+                row: 26.,
+                icon: 22.,
+                title: 17.,
+            },
+            _ => Self {
+                width: 42.,
+                height: 22.,
+                knob: 12.,
+                inset: 4.,
+                row: 22.,
+                icon: 20.,
+                title: 15.,
+            },
+        }
+    }
+
+    /// Where the knob stands from the left while on: as far from the right of the line as it stands from the left
+    /// while off.
+    const fn knob_on(self) -> f32 {
+        self.width - self.knob - self.inset - 1.
+    }
+}
+
 /// The draft's `disabled:opacity-40`.
 const DISABLED_OPACITY: f32 = 0.4;
 
-/// The line of a switch with a label: the draft's `Option`.
-const ROW_HEIGHT: f32 = 22.;
-const ROW_ICON: f32 = 20.;
-const ROW_TITLE_SIZE: f32 = 15.;
-/// The draft's `leading-snug`, 1.375.
-const ROW_TITLE_LINE_HEIGHT: f32 = ROW_TITLE_SIZE * 1.375;
+/// The draft's `leading-snug`, 1.375, for the line with a label: the draft's `Option`.
+const LEADING: f32 = 1.375;
 /// The draft's `opacity-55` on a disabled option. Its switch dims on its own as well, so that one is under 0.4 of
 /// this.
 const ROW_DISABLED_OPACITY: f32 = 0.55;
@@ -44,8 +96,7 @@ const ROW_DISABLED_OPACITY: f32 = 0.55;
 /// [`icon`](Self::icon) if it has one, then the label, which also names it, and the switch at the right. The icon is ink
 /// while the switch is on and muted while it is off, and the whole line dims with the switch.
 ///
-/// It has one size, the draft's. GPUI Kit's switch is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
-/// second size.
+/// It is [`Sizable`], as GPUI Kit's switch is: Medium, the default, is the draft's 42 by 22.
 #[derive(IntoElement)]
 pub struct Switch {
     id: ElementId,
@@ -54,6 +105,7 @@ pub struct Switch {
     icon: Option<SharedString>,
     checked: bool,
     disabled: bool,
+    size: Size,
     change: Option<Callback<bool>>,
 }
 
@@ -67,6 +119,7 @@ impl Switch {
             icon: None,
             checked: false,
             disabled: false,
+            size: Size::Medium,
             change: None,
         }
     }
@@ -121,6 +174,14 @@ impl Switch {
     }
 }
 
+/// The switch, its knob and its line with a label at four sizes.
+impl Sizable for Switch {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 /// The draft's dimmed switch.
 impl crate::Disableable for Switch {
     fn disabled(mut self, disabled: bool) -> Self {
@@ -133,6 +194,7 @@ impl RenderOnce for Switch {
     fn render(mut self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let checked = self.checked;
+        let measures = Measures::of(self.size);
         let name = self.name();
         #[cfg(feature = "test-support")]
         let trace = name.clone();
@@ -140,8 +202,8 @@ impl RenderOnce for Switch {
         // Without a callback the switch is a specimen: the behaviour layer reports it disabled and keeps it out of the Tab
         // order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
-        let control =
-            switch(self.id, name, checked, self.disabled, &theme).disabled(change.is_none());
+        let control = switch(self.id, name, checked, self.disabled, measures, &theme)
+            .disabled(change.is_none());
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         let control = match change {
@@ -172,14 +234,14 @@ impl RenderOnce for Switch {
             .flex()
             .items_center()
             .gap(px(12.))
-            .h(px(ROW_HEIGHT))
+            .h(px(measures.row))
             .when(self.disabled, |row| row.opacity(ROW_DISABLED_OPACITY))
             .when_some(icon, |row, icon| {
                 row.child(
                     svg()
                         .debug_selector(|| "option-icon".to_owned())
                         .path(icon)
-                        .size(px(ROW_ICON))
+                        .size(px(measures.icon))
                         .flex_none()
                         .text_color(if checked { theme.ink() } else { theme.muted() }),
                 )
@@ -189,9 +251,9 @@ impl RenderOnce for Switch {
                     .debug_selector(|| "option-title".to_owned())
                     .flex_1()
                     .font_family(SANS)
-                    .text_size(px(ROW_TITLE_SIZE))
+                    .text_size(px(measures.title))
                     .font_weight(FontWeight::MEDIUM)
-                    .line_height(px(ROW_TITLE_LINE_HEIGHT))
+                    .line_height(px(measures.title * LEADING))
                     .text_color(theme.ink())
                     .child(label),
             )
@@ -207,24 +269,25 @@ fn switch(
     name: SharedString,
     checked: bool,
     dimmed: bool,
+    measures: Measures,
     theme: &Theme,
 ) -> base::Switch {
     let knob = div()
         .debug_selector(|| "toggle-knob".to_owned())
         .absolute()
-        .top(px(KNOB_TOP))
-        .size(px(KNOB));
+        .top(px(measures.inset))
+        .size(px(measures.knob));
     let (line, fill, knob) = if checked {
         (
             theme.ink(),
             theme.accent(),
-            knob.left(px(KNOB_LEFT_ON)).bg(theme.onaccent()),
+            knob.left(px(measures.knob_on())).bg(theme.onaccent()),
         )
     } else {
         (
             theme.hair(),
             theme.panel(),
-            knob.left(px(KNOB_LEFT_OFF))
+            knob.left(px(measures.inset))
                 .border_1()
                 .border_color(theme.hair()),
         )
@@ -235,8 +298,8 @@ fn switch(
         .debug_selector(|| "toggle".to_owned())
         .relative()
         .flex_none()
-        .w(px(WIDTH))
-        .h(px(HEIGHT))
+        .w(px(measures.width))
+        .h(px(measures.height))
         .border_1()
         .border_color(line)
         .bg(fill)
@@ -523,5 +586,56 @@ mod label_tests {
                 })
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::Switch;
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(200.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            Switch::new(("size", at))
+                                .label("Share")
+                                .checked(at % 2 == 0)
+                                .with_size(size)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

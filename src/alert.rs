@@ -12,7 +12,7 @@ use crate::icon::{IconName, IconNamed};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable as _, Size};
+use crate::{Sizable, Size};
 
 /// What an alert says, which gives its line, its icon, and how assistive technology announces it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -59,8 +59,8 @@ impl AlertVariant {
 /// commands at its end and a close button when it can be closed. Assistive technology reads it as a status, or as
 /// an alert for a warning or an error, named by its words.
 ///
-/// It has one size, the draft's. GPUI Kit's alert is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
-/// second size.
+/// It is [`Sizable`], as GPUI Kit's alert is: Medium, the default, is the draft's 40px strip; Small is 32px with its icon
+/// at 14px, and Large 48px in the body step with its icon at 20px.
 #[derive(IntoElement)]
 pub struct Alert {
     id: ElementId,
@@ -70,6 +70,7 @@ pub struct Alert {
     actions: Vec<AnyElement>,
     close: Option<Callback<ClickEvent>>,
     close_label: SharedString,
+    size: Size,
 }
 
 impl Alert {
@@ -83,6 +84,7 @@ impl Alert {
             actions: Vec::new(),
             close: None,
             close_label: SharedString::new_static("Dismiss"),
+            size: Size::Medium,
         }
     }
 
@@ -126,9 +128,56 @@ impl Alert {
     }
 }
 
+/// The measures of an alert at one size.
+struct Measures {
+    height: f32,
+    inset: f32,
+    gap: f32,
+    icon: f32,
+    step: Step,
+}
+
+impl Measures {
+    /// The measures at `size`: the draft's at Medium.
+    const fn of(size: Size) -> Self {
+        match size {
+            Size::XSmall | Size::Small => Self {
+                height: 32.,
+                inset: 8.,
+                gap: 8.,
+                icon: 14.,
+                step: Step::Small,
+            },
+            Size::Large => Self {
+                height: 48.,
+                inset: 16.,
+                gap: 12.,
+                icon: 20.,
+                step: Step::Body,
+            },
+            _ => Self {
+                height: 40.,
+                inset: 12.,
+                gap: 10.,
+                icon: 16.,
+                step: Step::Small,
+            },
+        }
+    }
+}
+
+/// The strip at three sizes; XSmall is Small.
+impl Sizable for Alert {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 impl RenderOnce for Alert {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        let measures = Measures::of(self.size);
         let tone = theme.tone(self.variant.tone());
         let id = self.id;
         let selector = id.clone();
@@ -139,16 +188,20 @@ impl RenderOnce for Alert {
             .debug_selector(move || selector.to_string())
             .flex()
             .items_center()
-            .gap(px(10.))
+            .gap(px(measures.gap))
             .w_full()
-            .min_h(px(40.))
-            .pl(px(12.))
-            .pr(px(if self.close.is_some() { 6. } else { 12. }))
-            .py(px(6.))
+            .min_h(px(measures.height))
+            .pl(px(measures.inset))
+            .pr(px(if self.close.is_some() {
+                6.
+            } else {
+                measures.inset
+            }))
+            .py(px(measures.inset / 2.))
             .bg(theme.panel())
             .border_1()
             .border_color(tone)
-            .step(Step::Small)
+            .step(measures.step)
             .tone(Tone::Ink, &theme)
             .child(
                 svg()
@@ -157,7 +210,7 @@ impl RenderOnce for Alert {
                         self.icon
                             .unwrap_or_else(|| self.variant.icon().path().into()),
                     )
-                    .size(px(16.))
+                    .size(px(measures.icon))
                     .text_color(tone),
             )
             .child(div().flex_1().min_w_0().child(self.text))
@@ -307,5 +360,51 @@ mod tests {
             });
             insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::Alert;
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(320.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| Alert::new(("size", at), "Saved").with_size(size)),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(336.), px(200.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

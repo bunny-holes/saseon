@@ -11,21 +11,22 @@ use gpui::{
 
 use crate::theme::ActiveTheme as _;
 use crate::tooltip;
+use crate::{Sizable, Size};
 
 pub use saseon_assets::{IconName, IconNamed};
 
-/// A glyph that stands alone as a status, 20px in the muted ink: not interactive, read by the name
+/// A glyph that stands alone as a status, 20px unless sized, in the muted ink: not interactive, read by the name
 /// [`Self::accessibility_label`] gives it, which a tooltip shows under the pointer.
 ///
 /// GPUI Kit's `Icon::new(icon)` takes no id: Kit's is a glyph alone. saseon's is in the accessibility tree and keeps a
-/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do. It has
-/// one size, 20px: GPUI Kit's icon is [`Sizable`](crate::Sizable) because its parts draw their glyphs with it, where
-/// saseon's parts draw theirs at their own size. saseon's takes the trait when a status glyph has a second size.
+/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do. It
+/// is [`Sizable`], as Kit's is: 12, 16, 20 (the default) and 24px.
 #[derive(IntoElement)]
 pub struct Icon {
     id: ElementId,
     glyph: SharedString,
     name: SharedString,
+    size: Size,
 }
 
 impl Icon {
@@ -36,6 +37,7 @@ impl Icon {
             id: id.into(),
             glyph: icon.path(),
             name: SharedString::default(),
+            size: Size::Medium,
         }
     }
 
@@ -55,6 +57,24 @@ impl Icon {
     }
 }
 
+/// The side of the glyph at `size`.
+const fn side(size: Size) -> f32 {
+    match size {
+        Size::XSmall => 12.,
+        Size::Small => 16.,
+        Size::Large => 24.,
+        _ => 20.,
+    }
+}
+
+/// The glyph at four sizes.
+impl Sizable for Icon {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         debug_assert!(
@@ -65,7 +85,7 @@ impl RenderOnce for Icon {
             .id(self.id.clone())
             .role(Role::Image)
             .aria_label(self.name.clone())
-            .size(px(20.))
+            .size(px(side(self.size)))
             .flex_none()
             .text_color(cx.theme().muted())
             // GPUI draws an icon only in the colour set on the icon itself.
@@ -112,5 +132,55 @@ mod tests {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = cx.add_window_view(|_, _| Unnamed);
         window.run_until_parked();
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use gpui::{
+        AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _, Window,
+        div, px, size,
+    };
+
+    use super::{Icon, IconName};
+    use crate::assets::Assets;
+    use crate::test::SceneTest;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Sizable as _, Size};
+
+    /// The part at each size, from the smallest.
+    struct Sizes;
+
+    impl Render for Sizes {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(40.))
+                .children(
+                    [Size::XSmall, Size::Small, Size::Medium, Size::Large]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, size)| {
+                            Icon::new(("size", at), IconName::Check)
+                                .accessibility_label("Done")
+                                .with_size(size)
+                        }),
+                )
+        }
+    }
+
+    #[test]
+    fn each_size_in_the_light_look() {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        insta::assert_snapshot!(
+            "sizes",
+            scene.draw(size(px(56.), px(120.)), |_, cx| cx.new(|_| Sizes))
+        );
     }
 }

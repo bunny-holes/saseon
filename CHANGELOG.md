@@ -41,6 +41,8 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - **Every `.icon(…)` takes `impl IconNamed`** (Button, Toggle, Chip, Switch, Tab, Alert, AlertDialog, Notification,
   CornerLabel, Badge), as does `Input::prefix` and `Icon::new(id, icon)`: an `IconName` as before, or an app's own glyph
   (see Added). Nothing to move for an `IconName`.
+- **`Input::aria_label` and `Tab::aria_label` are `accessibility_label`**, the name every part gives assistive
+  technology. Move: rename the call.
 - **`test::ROLES`, `test::SHADES` and `test::tokens` are gone**: `Role::ALL`, `Shade::ALL` and `Theme::tokens()` list
   the same.
 - **`test::SceneTest` is `saseon_test::SceneTest<Saseon>`**, a scene with saseon's harness; it is made and used as
@@ -68,6 +70,8 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `saseon_theme::kit::theme_set(name, schemes)`: saseon's schemes as a GPUI Kit theme file (`ThemeSet` JSON), for an
   app drawn with Kit's own parts.
 - `saseon::app::Words` builders, one for each word.
+- `Sizable` on `Checkbox`, `Radio`, `Switch`, `Tab`, `Icon`, `Progress` and `Alert`, as GPUI Kit's are, at four sizes
+  each (Alert's XSmall is its Small). Medium, the default, is the size each had.
 
 ## [0.5.0] - 2026-12-16
 

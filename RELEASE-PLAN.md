@@ -202,7 +202,7 @@ flowchart BT
 
 ### B. 공개 API (A 다음에)
 
-- [ ] **B1 `#[non_exhaustive]`**
+- [x] **B1 `#[non_exhaustive]`**
   - 붙일 것: `IconName`, `Tone`, `Fill`, `ButtonVariant`, `AlertVariant`, `Step`, `Space`, `Border`, `WindowKey`, `StandardMenu`, `Need`, `ControlEvent`, `Side`.
   - 정의상 닫힌 것은 그대로 둔다: `Role`(Skeleton의 7개 역할), `Shade`(11단계), `ThemeMode`(라이트·다크), `Corner`(네 모서리).
   - 공개 필드가 있는 구조체도 B2를 하지 않는 것은 `non_exhaustive`로 막는다.
@@ -215,17 +215,17 @@ flowchart BT
   - 그러면 `static MY: Scheme = Scheme::new(…)`처럼 쓸 수 있고, `Theme::new(&'static Scheme, ThemeMode)`와 `Theme`의 `Copy`가 그대로 유지된다. 실행 중에 색을 읽어 오는 앱은 `Box::leak`을 쓴다고 문서에 적는다.
   - 대비 검사 도우미(`saseon-test`의 표)를 사용자 Scheme에도 쓸 수 있게 한다.
   - `web/` README에 같은 색을 CSS 테마로 쓰는 법을 적는다.
-- [ ] **B4 사용자 아이콘 (Kit 1.0.0의 `icon.rs`를 따른다)**
+- [x] **B4 사용자 아이콘 (Kit 1.0.0의 `icon.rs`를 따른다)**
   - `IconNamed` 트레이트를 두고 `IconName`이 구현한다.
   - `Icon::new(impl IconNamed)`와 `Icon::path(…)`를 둔다.
   - 모든 `.icon(…)` 빌더(Button, Toggle, Tag 계열, Switch, Tab, Alert, AlertDialog, Notification, Badge, Input의 `prefix`)가 `impl IconNamed` 또는 `impl Into<Icon>`을 받게 한다.
   - 앱이 자기 SVG를 내놓을 수 있도록 `Assets`가 앱의 `AssetSource`를 뒤에 겹쳐 쓰게 한다(예: `Assets::with(app_assets)`).
-- [ ] **B5 이름 정리**
+- [x] **B5 이름 정리**
   - 지금 `badge::Badge`(그림 모서리 라벨) → `corner_label::CornerLabel`
   - 지금 `tag::Tag`(누르는 칩, 개수·점) → `chip::Chip`. `Toggle`과 `Card`가 이걸 쓰도록 바꾼다.
   - 새 `badge::Badge`: Kit 뜻. `count`, `max`, `dot`, `icon`, `color`로 다른 요소 위에 얹는 숫자·점.
   - 새 `tag::Tag`: Kit 뜻. 색 변형과 `outline`이 있는 정적 라벨.
-- [ ] **B6 일관성**
+- [x] **B6 일관성**
   - 접근성 이름은 전부 `accessibility_label`로 맞춘다(`Input::aria_label`, `Tab::aria_label`을 바꾼다).
   - Kit이 그 부품에 둔 공용 옵션(크기, 비활성, `tooltip`, `tab_stop`, `tab_index`)은 saseon에도 둔다. 최소한 다음은 꼭 한다:
     - Switch에 `Disableable`
@@ -393,3 +393,9 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - A4: core로 옮긴 모듈의 테스트 중 saseon 부품을 그리는 것(a11y, surface, keys, motion)은 saseon의 같은 이름 모듈에 남겨 스냅숏 이름이 그대로다. 부품을 쓰지 않는 `app`, `image`, `guard`, `window`(프레임 끄기) 테스트는 core로 옮겼고, `app` 스냅숏 이름은 `saseon_core__app__…`로 바뀌었다.
 - A4: `MessageScrollerState`는 core에 두고, 뷰가 쓰는 내부(`LEAD`, `Shown`, `Lift`, `Reached`, `lead`, `reached`, `see`, `list_state`, `lift`, `scrolled_changed`, 시험용 `OVERDRAW`·`PAGE`)는 `#[doc(hidden)] pub`으로 열었다. 앱이 쓸 것이 아니라 saseon 뷰만 쓰는 이음새다.
 - A6: 버전·에디션·rust-version·라이선스·저장소·홈페이지를 `[workspace.package]` 한 곳에 두고, saseon 크레이트들을 `[workspace.dependencies]`에 넣었다. 출시 때 버전은 이 두 곳만 고치면 된다(`saseon-gpui`는 갤러리가 `gpui`라는 이름으로 path 의존해서 workspace 의존에 넣지 않았다). 게시하는 크레이트마다 `LICENSE-MIT`·`LICENSE-APACHE`(saseon-kit은 Apache만, saseon-assets는 `LICENSE-OFL`도)를 복사해 두었고, 루트 saseon은 `include`로 라이브러리만 싣는다. saseon-kit에도 `#![forbid(unsafe_code)]`를 넣었다(unsafe가 없다).
+- B1: 계획의 목록에 더해 `Token`, `Pairing`, `Danger`, `Reached`, `draw::Cut`에도 `#[non_exhaustive]`를 붙였다. `core::title_bar::Side`(Start·End)는 닫힌 것이라 두었다.
+- B2: `Words`는 필드를 private으로 하고 낱말마다 같은 이름의 빌더를 두었다(읽는 접근자는 쓰는 곳이 없어 두지 않았다). `test::Pair`는 `Pair::new`와 접근자, `image::Held`는 접근자. `slider::Slide`는 B7에서 Slider를 다시 짤 때 함께 한다.
+- B3: 대비 검사 도우미는 `saseon::test::pairs(theme)`로 내놓았다. 그 전에는 테마 테스트 안의 `pairs_drawn`이었다. 문서 예시가 사용자 Scheme을 검사하는 법을 보인다.
+- B4: Kit의 `Icon::new(icon)`과 달리 saseon의 `Icon`은 접근성 노드와 툴팁 때문에 id를 받는 채로 두었다: `Icon::new(id, impl IconNamed)`. 부품의 `.icon(…)`은 `impl IconNamed`를 받는다(`impl Into<Icon>`이 아니라). saseon 부품은 글리프의 경로만 쓰기 때문이다.
+- B5: 새 `Badge`는 Kit처럼 id 없이 `Badge::new()`이고 `color`는 Kit의 `Hsla` 대신 saseon의 `Fill`을 받는다(색은 테마에서만). 수는 숫자나 `accessibility_label`로 읽히고, 점·아이콘은 라벨이 있을 때만 읽힌다. 새 `Tag`는 Kit의 `Color`·`Custom` 변형을 뺐고(색을 받는 변형), `Info`는 plate로 그린다. GPUI가 상자 안 글자를 접근성 트리에 넣지 않으므로 Tag는 `accessibility_label`로 읽힌다(없으면 debug_assert). `CornerLabel`과 `Chip`은 Kit에 짝이 없어 사이트에서 saseon 고유 부품으로 표시된다.
+- B6: Tab의 크기는 막대 전체의 높이를 정한다(막대는 한 높이로 그린다). 탭에 준 크기 중 가장 큰 것이 막대의 `with_size`보다 앞선다. 기존 부품의 Medium 모양은 그대로이고, 새 크기는 각 부품의 `size_tests` 스냅숏(밝은 모양)으로 남긴다.
