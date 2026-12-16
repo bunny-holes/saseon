@@ -7,6 +7,68 @@ says so here with how to move.
 
 ## [Unreleased]
 
+saseon is now a workspace of crates published together on crates.io, at one version, with `web/` on npm as `saseon`.
+An app still depends on `saseon` alone; the others are what it is made of.
+
+| Crate | What it holds |
+| --- | --- |
+| `saseon` | The parts, drawn in the line language, and the re-exports an app uses. |
+| `saseon-core` | The behaviour under the parts, with no colour, size or shape: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures, the message list's state. |
+| `saseon-theme` | Every colour: the schemes in OKLCH, the light and dark tokens, the space and text steps, with GPUI behind the `gpui` feature. |
+| `saseon-assets` | The fonts and the icons, compiled in, and the asset source an app's own stands behind. |
+| `saseon-test` | The text a test keeps instead of a picture, for any harness. |
+| `saseon-kit` | The code taken from GPUI Kit, under its licence. |
+| `saseon-os` | The calls to the system Rust cannot make safe. |
+| `saseon-gpui` | GPUI as saseon pins it, under the name `gpui`. |
+
+### Changed
+
+- **`badge::Badge` is now `corner_label::CornerLabel`**, the label laid on a picture's corner, unchanged otherwise. The
+  name `badge::Badge` is GPUI Kit's badge now (see Added). Move: `use saseon::corner_label::CornerLabel;` and
+  `CornerLabel::new(…)`.
+- **`tag::Tag` is now `chip::Chip`**, the small label a person acts on, unchanged otherwise; `Toggle` and `Card` draw
+  with it. The name `tag::Tag` is GPUI Kit's tag now (see Added). Move: `use saseon::chip::Chip;` and `Chip::new(…)`.
+- **`Theme`'s fields are private.** Each token is read by a method of the same name: `theme.ink` is `theme.ink()`,
+  `theme.scheme.name` is `theme.scheme().name()`. `Theme::token(Token)` reads one by name and `Theme::tokens()` lists
+  them all.
+- **`app::Words`' fields are private.** An app writes a word over English's or Korean's with the method named after it:
+  `Words::english("Example").settings("Preferences…")`.
+- **`test::Pair`'s fields are private**: `Pair::new(what, fore, back, need)`, and `what()`, `fore()`, `back()` and
+  `need()` read them. **`image::Held`'s too**: `held.pictures()` and `held.bytes()`.
+- **`#[non_exhaustive]`** on `IconName`, `Tone`, `Fill`, `ButtonVariant`, `AlertVariant`, `Step`, `Space`, `Border`,
+  `WindowKey`, `StandardMenu`, `Need`, `ControlEvent`, `styled::Side`, `Token`, `Danger`, `draw::Cut` and `Pairing`: a
+  `match` on one in an app ends with `_ => …`, and a `Cut` is made with `Cut::new(…)` or its other constructors.
+- **Every `.icon(…)` takes `impl IconNamed`** (Button, Toggle, Chip, Switch, Tab, Alert, AlertDialog, Notification,
+  CornerLabel, Badge), as does `Input::prefix` and `Icon::new(id, icon)`: an `IconName` as before, or an app's own glyph
+  (see Added). Nothing to move for an `IconName`.
+- **`test::ROLES`, `test::SHADES` and `test::tokens` are gone**: `Role::ALL`, `Shade::ALL` and `Theme::tokens()` list
+  the same.
+- **`test::SceneTest` is `saseon_test::SceneTest<Saseon>`**, a scene with saseon's harness; it is made and used as
+  before. A crate that tests without saseon's parts takes `saseon-test` and its `Bare` harness.
+- The theme's colours are `saseon_theme::Oklch`, OKLCH as Skeleton writes it, turned into GPUI's `Hsla` with
+  `to_hsla()` or `into()`; `Scheme`, `Palette`, `Role` and `Shade` keep their names and paths under `saseon::theme`.
+
+### Added
+
+- A scheme of an app's own: `Palette::new(shades, contrast_dark, contrast_light, light_from)` and
+  `Scheme::new(name, primary, surface)` with `.secondary(…)`, `.tertiary(…)`, `.success(…)`, `.warning(…)` and
+  `.error(…)` are `const fn`, so `static MINE: Scheme = Scheme::new(…);` and `Theme::new(&MINE, mode)` work as the
+  built-in schemes do. saseon's sixteen palettes are `saseon::theme::palettes`. An app that reads its colours at run
+  time leaks the scheme (`Box::leak`) for its `&'static`.
+- `saseon::test::pairs(theme)`, with `test-support`: every pair of colours saseon's parts draw in a theme, each with
+  what it needs, so an app checks its own scheme as saseon checks its own (`pair.passes()`, `contrast_table`).
+- An app's own glyphs: `IconNamed`, which `IconName` implements, for an enum of an app's own that names the SVGs its
+  asset source holds, and `Assets::with(app_assets)`, which puts saseon's fonts and icons first and the app's behind
+  them. `Icon::path(path)` draws any SVG of the asset source.
+- `badge::Badge`, GPUI Kit's: a count, a dot or an icon laid on the corner of the elements it holds, with `count`,
+  `max`, `dot`, `icon`, `color` (a `Fill`) and `Sizable`. A count is read as its number or as its
+  `accessibility_label`.
+- `tag::{Tag, TagVariant}`, GPUI Kit's: a short label that only says, filled in its variant's role or `outline`d, at
+  two sizes. Kit's `Color` and `Custom` variants are left out, as saseon's colours come from the theme.
+- `saseon_theme::kit::theme_set(name, schemes)`: saseon's schemes as a GPUI Kit theme file (`ThemeSet` JSON), for an
+  app drawn with Kit's own parts.
+- `saseon::app::Words` builders, one for each word.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

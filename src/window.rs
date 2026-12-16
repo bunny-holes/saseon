@@ -234,9 +234,9 @@ mod tests {
 
     use super::*;
     use crate::button::{Button, ButtonVariants as _};
+    use crate::chip::Chip;
     use crate::link::Link;
     use crate::styled::ThemeStyled as _;
-    use crate::tag::Tag;
     use crate::test;
     use crate::theme::{Fill, Scheme, Theme, ThemeMode};
 
@@ -255,7 +255,7 @@ mod tests {
                 .fill(Fill::Panel, &theme)
                 .child(Button::new("save", "Save").plate().on_click(|_, _, _| {}))
                 .child(Button::new("cancel", "Cancel").on_click(|_, _, _| {}))
-                .child(Tag::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
+                .child(Chip::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
                 .child(Link::new("guide", "Guide").on_click(|_, _, _| {}))
         }
     }

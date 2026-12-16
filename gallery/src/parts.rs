@@ -11,6 +11,8 @@ mod badge;
 mod button;
 mod card;
 mod checkbox;
+mod chip;
+mod corner_label;
 mod dialog;
 mod icon;
 mod input;
@@ -54,6 +56,7 @@ pub(crate) enum Part {
     Radio,
     Switch,
     Tabs,
+    Chip,
     Tag,
     Link,
     LinkedText,
@@ -67,6 +70,7 @@ pub(crate) enum Part {
     Progress,
     Skeleton,
     Badge,
+    CornerLabel,
     Card,
     ListItem,
     Surface,
@@ -80,7 +84,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 29] = [
+    pub(crate) const ALL: [Self; 31] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -88,6 +92,7 @@ impl Part {
         Self::Radio,
         Self::Switch,
         Self::Tabs,
+        Self::Chip,
         Self::Tag,
         Self::Link,
         Self::LinkedText,
@@ -101,6 +106,7 @@ impl Part {
         Self::Progress,
         Self::Skeleton,
         Self::Badge,
+        Self::CornerLabel,
         Self::Card,
         Self::ListItem,
         Self::Surface,
@@ -122,6 +128,7 @@ impl Part {
             Self::Radio => "radio",
             Self::Switch => "switch",
             Self::Tabs => "tabs",
+            Self::Chip => "chip",
             Self::Tag => "tag",
             Self::Link => "link",
             Self::LinkedText => "linked-text",
@@ -135,6 +142,7 @@ impl Part {
             Self::Progress => "progress",
             Self::Skeleton => "skeleton",
             Self::Badge => "badge",
+            Self::CornerLabel => "corner-label",
             Self::Card => "card",
             Self::ListItem => "list-item",
             Self::Surface => "surface",
@@ -162,6 +170,7 @@ impl Part {
             Self::Radio => &radio::EXAMPLES,
             Self::Switch => &switch::EXAMPLES,
             Self::Tabs => &tabs::EXAMPLES,
+            Self::Chip => &chip::EXAMPLES,
             Self::Tag => &tag::EXAMPLES,
             Self::Link => &link::EXAMPLES,
             Self::LinkedText => &linked_text::EXAMPLES,
@@ -175,6 +184,7 @@ impl Part {
             Self::Progress => &progress::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
+            Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Card => &card::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
@@ -203,7 +213,7 @@ pub(crate) struct Demo {
     on: bool,
     /// The place of the radio chosen.
     chosen: usize,
-    /// How many times the button, the tag or the link was pressed.
+    /// How many times the button, the chip or the link was pressed.
     presses: usize,
     /// Where the slider stands, from 0 to 1.
     value: f32,
@@ -261,6 +271,7 @@ impl Render for Demo {
             Part::Radio => radio::draw(self.example, self, cx),
             Part::Switch => switch::draw(self.example, self, cx),
             Part::Tabs => tabs::draw(self.example, self, cx),
+            Part::Chip => chip::draw(self.example, self, cx),
             Part::Tag => tag::draw(self.example, self, cx),
             Part::Link => link::draw(self.example, self, cx),
             Part::LinkedText => linked_text::draw(self.example, self, cx),
@@ -274,6 +285,7 @@ impl Render for Demo {
             Part::Progress => progress::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
+            Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
@@ -363,6 +375,7 @@ mod tests {
             &super::radio::KEYS[..],
             &super::switch::KEYS[..],
             &super::tabs::KEYS[..],
+            &super::chip::KEYS[..],
             &super::tag::KEYS[..],
             &super::link::KEYS[..],
             &super::linked_text::KEYS[..],
@@ -376,6 +389,7 @@ mod tests {
             &super::progress::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::badge::KEYS[..],
+            &super::corner_label::KEYS[..],
             &super::card::KEYS[..],
             &super::list_item::KEYS[..],
             &super::surface::KEYS[..],

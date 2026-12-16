@@ -1,15 +1,15 @@
-//! A tag a person turns on and off: a filter, a star.
+//! A chip a person turns on and off: a filter, a star.
 
 use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
 
 use crate::callback::Callback;
+use crate::chip::Chip;
 use crate::icon::IconNamed;
-use crate::tag::Tag;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
 use crate::{Disableable, Sizable, Size};
 
-/// A [`Tag`] that is on or off: filled with the plate when [`Self::checked`], and saying so to assistive technology.
+/// A [`Chip`](crate::chip::Chip) that is on or off: filled with the plate when [`Self::checked`], and saying so to assistive technology.
 /// Built as GPUI Kit's `Toggle` is: an id, then [`Self::label`] and [`Self::icon`]. With a label it says the label,
 /// after the icon if it has one; with only an icon it is square, and its [`Self::tooltip`] is its name and its tip. The
 /// host owns the state: [`Self::on_click`] reports the state a press asks for, and the host gives it again on the next
@@ -90,7 +90,7 @@ impl Toggle {
         self
     }
 
-    /// Keep room in the count for `digits` digits; see [`Tag::count_room`].
+    /// Keep room in the count for `digits` digits; see [`Chip::count_room`].
     #[must_use]
     pub fn count_room(mut self, digits: usize) -> Self {
         self.room = Some(digits);
@@ -135,7 +135,7 @@ impl Toggle {
     }
 }
 
-/// Draw the toggle at a size, as a [`Tag`] of that size.
+/// Draw the toggle at a size, as a [`Chip`](crate::chip::Chip) of that size.
 impl Sizable for Toggle {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = Some(size.into());
@@ -161,7 +161,7 @@ impl RenderOnce for Toggle {
         );
         let mut tag = match (self.label, self.icon) {
             (Some(label), icon) => {
-                let tag = Tag::new(self.id, label);
+                let tag = Chip::new(self.id, label);
                 let tag = match icon {
                     Some(icon) => tag.icon(icon),
                     None => tag,
@@ -171,8 +171,8 @@ impl RenderOnce for Toggle {
                     None => tag,
                 }
             }
-            (None, Some(icon)) => Tag::icon_only(self.id, icon, spoken),
-            (None, None) => Tag::new(self.id, spoken),
+            (None, Some(icon)) => Chip::icon_only(self.id, icon, spoken),
+            (None, None) => Chip::new(self.id, spoken),
         };
         if let Some(tip) = self.tip {
             tag = tag.tooltip(tip);

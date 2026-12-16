@@ -1,129 +1,207 @@
-//! A short label laid over a corner of a picture: its length, its state, a mark that it was seen.
+//! A count, a dot or an icon laid on the corner of another element: how many wait in a folder, that something is new.
 
 use gpui::{
-    App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::a11y::static_text;
-use crate::draw::Corner;
 use crate::icon::IconNamed;
-use crate::space::Space;
 use crate::styled::ThemeStyled as _;
-use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill};
+use crate::theme::{ActiveTheme as _, Fill, MONO};
+use crate::{Sizable, Size};
 
-/// A short label laid over a corner of a picture: words, an icon, or both, on the veil (the see-through dark made for
-/// text on a picture) or on a fill of its own, all of one height. It sits `Near` in from its corner of the nearest positioned box (give the
-/// picture `relative()`), takes no room in the picture's layout, and sets its figures at one width, so a length or a
-/// count keeps its size as it changes. Assistive technology reads it as text: its words, or its name when it shows only
-/// an icon.
-///
-/// It has one size, the draft's. GPUI Kit's badge is [`Sizable`](crate::Sizable); saseon's takes the trait when it has a
-/// second size.
-#[derive(IntoElement)]
-pub struct Badge {
-    id: ElementId,
-    name: SharedString,
-    words: Option<SharedString>,
-    icon: Option<SharedString>,
-    fill: Fill,
-    corner: Corner,
+/// What a badge shows.
+#[derive(Clone, Default)]
+enum Mark {
+    /// Its count, hidden at zero.
+    #[default]
+    Number,
+    /// A square dot.
+    Dot,
+    /// A glyph.
+    Icon(SharedString),
 }
 
-/// The side of a badge's icon.
-const ICON: f32 = 12.;
-/// The height of every badge: a line of the label step (16) and a `Hair` above and below.
-const HEIGHT: f32 = 20.;
+/// GPUI Kit's `Badge` in saseon's lines: a count, a dot or an icon laid on the top right corner of the elements it
+/// holds, filled with [`Fill::Error`] unless [`Self::color`] gives another fill. A count over [`Self::max`] shows the
+/// max and a plus; a count of zero shows nothing. The mark is a square, as every mark of the line language is, and its
+/// figures keep one width as the count changes.
+///
+/// Assistive technology reads a count as its number, or as [`Self::accessibility_label`] when it has one, which says
+/// what is counted ("3 unread"). A dot or an icon says nothing on its own, so it is read only by its label; one
+/// without a label is a picture for the eye alone.
+///
+/// ```
+/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::badge::Badge;
+/// use saseon::button::Button;
+/// use saseon::icon::IconName;
+///
+/// # fn view() -> impl IntoElement {
+/// Badge::new()
+///     .count(3)
+///     .accessibility_label("3 unread")
+///     .child(Button::icon_only("inbox", IconName::Folder, "Inbox"))
+/// # }
+/// ```
+#[derive(IntoElement)]
+pub struct Badge {
+    count: usize,
+    max: usize,
+    mark: Mark,
+    fill: Fill,
+    size: Size,
+    name: Option<SharedString>,
+    children: Vec<AnyElement>,
+}
+
+impl Default for Badge {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl Badge {
-    /// A badge showing `words`, read as them, on the veil in the top left corner.
-    pub fn new(id: impl Into<ElementId>, words: impl Into<SharedString>) -> Self {
-        let words = words.into();
+    /// A badge that counts, with nothing to count yet.
+    pub fn new() -> Self {
         Self {
-            id: id.into(),
-            name: words.clone(),
-            words: Some(words),
-            icon: None,
-            fill: Fill::Veil,
-            corner: Corner::TopLeft,
+            count: 0,
+            max: 99,
+            mark: Mark::Number,
+            fill: Fill::Error,
+            size: Size::Medium,
+            name: None,
+            children: Vec::new(),
         }
     }
 
-    /// A badge showing only `icon`, read as `name`.
-    pub fn icon_only(
-        id: impl Into<ElementId>,
-        icon: impl IconNamed,
-        name: impl Into<SharedString>,
-    ) -> Self {
-        Self {
-            id: id.into(),
-            name: name.into(),
-            words: None,
-            icon: Some(icon.path()),
-            fill: Fill::Veil,
-            corner: Corner::TopLeft,
-        }
+    /// Shows a dot in place of a count.
+    #[must_use]
+    pub fn dot(mut self) -> Self {
+        self.mark = Mark::Dot;
+        self
     }
 
-    /// Shows `icon` before the words.
+    /// Shows `count`; at zero the badge shows nothing.
+    #[must_use]
+    pub fn count(mut self, count: usize) -> Self {
+        self.count = count;
+        self
+    }
+
+    /// Shows `icon` in place of a count.
     #[must_use]
     pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+        self.mark = Mark::Icon(icon.path());
         self
     }
 
-    /// Reads the badge as `name` in place of its words.
+    /// The largest count shown: 99 until it is given. A larger one shows as `99+`.
     #[must_use]
-    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
-        self.name = name.into();
+    pub fn max(mut self, max: usize) -> Self {
+        self.max = max;
         self
     }
 
-    /// Lays the badge on `fill`, its text in the fill's own ink, in place of the veil.
+    /// Fills the mark with `fill`, its figures in the fill's own ink.
     #[must_use]
-    pub fn fill(mut self, fill: Fill) -> Self {
+    pub fn color(mut self, fill: Fill) -> Self {
         self.fill = fill;
         self
     }
 
-    /// Puts the badge in `corner`.
+    /// What assistive technology reads: what the count counts, or what the dot or the icon means.
     #[must_use]
-    pub fn corner(mut self, corner: Corner) -> Self {
-        self.corner = corner;
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+}
+
+impl ParentElement for Badge {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+impl Sizable for Badge {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
         self
     }
 }
 
 impl RenderOnce for Badge {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let (_, ink) = theme.fill(self.fill);
-        let inset = px(Space::Near.px());
-        let label = div()
-            .flex()
-            .items_center()
-            .h(px(HEIGHT))
-            .gap_by(Space::Tight)
-            .pad_x(Space::Tight)
-            .fill(self.fill, &theme)
-            .step(Step::Label)
-            .tabular()
-            .when_some(self.icon, |label, icon| {
-                label.child(svg().path(icon).size(px(ICON)).text_color(ink))
+        let (back, ink) = theme.fill(self.fill);
+        // The side of a count's or an icon's square, and the size of its figures.
+        let (side, figure) = match self.size {
+            Size::Large => (20., 12.),
+            Size::Small | Size::XSmall => (12., 8.),
+            _ => (16., 10.),
+        };
+        let shown = match &self.mark {
+            Mark::Number => (self.count > 0).then(|| {
+                let figures = if self.count > self.max {
+                    format!("{}+", self.max)
+                } else {
+                    self.count.to_string()
+                };
+                let said = self.name.clone().unwrap_or_else(|| figures.clone().into());
+                let mark = div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .h(px(side))
+                    .min_w(px(side))
+                    .px(px(2.))
+                    .top(px(-side / 2.))
+                    .right(px(-side / 2.))
+                    .fill(self.fill, &theme)
+                    .font_family(MONO)
+                    .text_size(px(figure))
+                    .line_height(px(side))
+                    .tabular()
+                    .child(figures.clone());
+                (said, mark)
+            }),
+            Mark::Dot => Some((
+                self.name.clone().unwrap_or_default(),
+                div().size(px(6.)).top(px(0.)).right(px(0.)).bg(back),
+            )),
+            Mark::Icon(path) => Some((
+                self.name.clone().unwrap_or_default(),
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .size(px(side))
+                    .bottom(px(0.))
+                    .right(px(0.))
+                    .bg(back)
+                    .border_1()
+                    .border_color(theme.ground())
+                    .child(svg().path(path.clone()).size(px(side - 6.)).text_color(ink)),
+            )),
+        };
+        div()
+            .relative()
+            .flex_none()
+            .children(self.children)
+            .when_some(shown, |host, (said, mark)| {
+                let mark = mark.absolute().debug_selector(|| "badge".to_owned());
+                if said.is_empty() {
+                    host.child(mark)
+                } else {
+                    host.child(static_text(
+                        ElementId::Name(format!("badge: {said}").into()),
+                        said,
+                        mark,
+                    ))
+                }
             })
-            .when_some(self.words, ParentElement::child);
-        let selector = self.id.to_string();
-        let placed = div()
-            .debug_selector(move || selector)
-            .absolute()
-            .map(|badge| match self.corner {
-                Corner::TopLeft => badge.top(inset).left(inset),
-                Corner::TopRight => badge.top(inset).right(inset),
-                Corner::BottomLeft => badge.bottom(inset).left(inset),
-                Corner::BottomRight => badge.bottom(inset).right(inset),
-            });
-        placed.child(static_text(self.id, self.name, label))
     }
 }
 
@@ -137,35 +215,46 @@ mod tests {
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
-    /// A picture with a badge in each corner: a state on a fill of its own, a seen mark, a length and a count.
+    /// A box under each kind of badge, and a badge with nothing to count.
     struct Probe;
 
     impl Render for Probe {
-        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let theme = *cx.theme();
-            div().p(px(8.)).child(
-                div()
-                    .relative()
-                    .w(px(240.))
-                    .h(px(135.))
-                    .bg(theme.panel2())
-                    .child(Badge::new("state", "Waiting").fill(Fill::Warning))
-                    .child(
-                        Badge::icon_only("seen", IconName::Check, "Seen").corner(Corner::TopRight),
-                    )
-                    .child(Badge::new("length", "12:34").corner(Corner::BottomRight))
-                    .child(
-                        Badge::new("count", "3")
-                            .icon(IconName::Folder)
-                            .accessibility_label("In three folders")
-                            .corner(Corner::BottomLeft),
-                    ),
-            )
+            let host = || div().size(px(32.)).bg(theme.panel2());
+            div()
+                .flex()
+                .gap(px(24.))
+                .p(px(16.))
+                .child(
+                    Badge::new()
+                        .count(3)
+                        .accessibility_label("3 unread")
+                        .child(host()),
+                )
+                .child(Badge::new().count(120).child(host()))
+                .child(
+                    Badge::new()
+                        .dot()
+                        .color(Fill::Accent)
+                        .accessibility_label("New")
+                        .child(host()),
+                )
+                .child(
+                    Badge::new()
+                        .icon(IconName::Check)
+                        .color(Fill::Success)
+                        .with_size(Size::Large)
+                        .accessibility_label("Kept")
+                        .child(host()),
+                )
+                .child(Badge::new().count(0).child(host()))
+                .child(Badge::new().count(7).with_size(Size::Small).child(host()))
         }
     }
 
     #[gpui::test]
-    fn a_badge_sits_in_its_corner_and_is_read_as_text(cx: &mut TestAppContext) {
+    fn a_badge_lays_its_mark_on_the_corner_and_reads_what_it_counts(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe);
         let mut window: VisualTestContext = window.clone();
@@ -175,7 +264,7 @@ mod tests {
             format!(
                 "{}\n{}",
                 test::a11y_tree(&mut window),
-                test::boxes(&mut window, &["state", "seen", "length", "count"])
+                test::boxes(&mut window, &["badge"])
             )
         );
     }
@@ -189,7 +278,7 @@ mod tests {
                 .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
             insta::assert_snapshot!(
                 format!("scene_{name}"),
-                scene.draw(size(px(256.), px(151.)), |_, cx| cx.new(|_| Probe))
+                scene.draw(size(px(320.), px(72.)), |_, cx| cx.new(|_| Probe))
             );
         }
     }

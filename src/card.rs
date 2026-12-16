@@ -128,7 +128,7 @@ impl Parts {
     }
 }
 
-/// The opacity of a card or a row that is disabled, as a disabled tag's.
+/// The opacity of a card or a row that is disabled, as a disabled chip's.
 const DISABLED_OPACITY: f32 = 0.45;
 
 /// `element`, dimmed and read as disabled when `disabled`.
@@ -352,8 +352,8 @@ mod tests {
     };
 
     use super::*;
+    use crate::chip::Chip;
     use crate::list::ListItem;
-    use crate::tag::Tag;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, ThemeMode};
     use crate::{assets::Assets, icon::IconName};
@@ -399,7 +399,7 @@ mod tests {
                                 .cut(Cut::top_right(12.))
                                 .new_mark(true)
                                 .action(
-                                    Tag::icon_only("fresh-star", IconName::Star, "Star")
+                                    Chip::icon_only("fresh-star", IconName::Star, "Star")
                                         .on_click(|_, _, _| {}),
                                 )
                                 .on_click(play("fresh")),
@@ -429,7 +429,9 @@ mod tests {
                             ListItem::new("row-chosen", "A chosen row")
                                 .meta("Yesterday")
                                 .selected(true)
-                                .action(Tag::new("row-chosen-play", "Play").on_click(|_, _, _| {})),
+                                .action(
+                                    Chip::new("row-chosen-play", "Play").on_click(|_, _, _| {}),
+                                ),
                         )
                         .child(ListItem::new("row-far", "A row out of reach").offline(true)),
                 )

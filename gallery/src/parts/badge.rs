@@ -1,51 +1,65 @@
 //! The examples of [`Badge`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
-use saseon::ActiveTheme as _;
+use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::badge::Badge;
-use saseon::draw::Corner;
+use saseon::button::Button;
 use saseon::icon::IconName;
 use saseon::theme::Fill;
 
-use super::Demo;
+use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["badge", "filled", "icon"];
+pub(super) const EXAMPLES: [&str; 3] = ["badge", "dot", "icon"];
 
-/// The keys the page lists: none, as a badge takes no focus; the test below shows it.
+/// The keys the page lists: none of the badge's own, as it takes no focus; the test below shows it.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "the site reads it out of this file")
 )]
 pub(super) const KEYS: [(&str, &str); 0] = [];
 
-pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
+pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     match example {
-        "filled" => filled(cx).into_any_element(),
-        "icon" => icon(cx).into_any_element(),
-        _ => badge(cx).into_any_element(),
+        "dot" => dot().into_any_element(),
+        "icon" => icon().into_any_element(),
+        _ => badge().into_any_element(),
     }
 }
 
-/// A picture a badge stands on.
-fn picture(cx: &Context<Demo>) -> gpui::Div {
-    div()
-        .relative()
-        .w(px(180.))
-        .h(px(100.))
-        .bg(cx.theme().panel2())
+fn badge() -> impl IntoElement {
+    row()
+        .child(
+            Badge::new()
+                .count(3)
+                .accessibility_label("3 unread")
+                .child(Button::new("inbox", "Inbox").outline()),
+        )
+        .child(
+            Badge::new()
+                .count(240)
+                .accessibility_label("More than 99 waiting")
+                .child(Button::new("queue", "Queue").outline()),
+        )
 }
 
-fn badge(cx: &Context<Demo>) -> impl IntoElement {
-    picture(cx).child(Badge::new("length", "12:04").corner(Corner::BottomRight))
+fn dot() -> impl IntoElement {
+    row().child(
+        Badge::new()
+            .dot()
+            .color(Fill::Accent)
+            .accessibility_label("New")
+            .child(Button::icon_only("updates", IconName::Download, "Updates").outline()),
+    )
 }
 
-fn filled(cx: &Context<Demo>) -> impl IntoElement {
-    picture(cx).child(Badge::new("state", "Waiting").fill(Fill::Warning))
-}
-
-fn icon(cx: &Context<Demo>) -> impl IntoElement {
-    picture(cx).child(Badge::icon_only("kept", IconName::Download, "Kept").corner(Corner::TopRight))
+fn icon() -> impl IntoElement {
+    row().child(
+        Badge::new()
+            .icon(IconName::Check)
+            .color(Fill::Success)
+            .accessibility_label("Kept")
+            .child(Button::icon_only("folder", IconName::Folder, "Folder").outline()),
+    )
 }
 
 #[cfg(test)]
@@ -53,11 +67,11 @@ mod tests {
     use gpui::TestAppContext;
 
     use super::super::Part;
-    use super::super::tests::{open, reaches_nothing};
+    use super::super::tests::{line, open};
 
     #[gpui::test]
-    fn a_badge_takes_no_focus(cx: &mut TestAppContext) {
+    fn a_badge_is_read_by_what_it_counts(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Badge, "badge");
-        assert!(reaches_nothing(&mut window));
+        assert!(line(&mut window, "3 unread").contains("label"));
     }
 }

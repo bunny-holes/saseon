@@ -36,6 +36,8 @@ pub mod button;
 mod callback;
 pub mod card;
 pub mod checkbox;
+pub mod chip;
+pub mod corner_label;
 pub mod dialog;
 pub mod draw;
 mod hover;

@@ -35,16 +35,16 @@ export const parts: Part[] = [
     name: "toggle",
     types: [{ type: "Toggle", module: "button", file: "src/button/toggle.rs" }],
     kit: "button::Toggle",
-    // A toggle is a tag that holds its state.
-    draws: ["src/tag.rs"],
+    // A toggle is a chip that holds its state.
+    draws: ["src/chip.rs"],
     use: messages.part_toggle,
   },
   {
     name: "toggle-group",
     types: [{ type: "ToggleGroup", module: "button", file: "src/button/toggle_group.rs" }],
     kit: "button::ToggleGroup",
-    // Its cells are toggles, and a toggle is a tag.
-    draws: ["src/button/toggle.rs", "src/tag.rs"],
+    // Its cells are toggles, and a toggle is a chip.
+    draws: ["src/button/toggle.rs", "src/chip.rs"],
     use: messages.part_toggle_group,
   },
   {
@@ -82,9 +82,18 @@ export const parts: Part[] = [
     use: messages.part_tabs,
   },
   {
+    name: "chip",
+    types: [{ type: "Chip", module: "chip", file: "src/chip.rs" }],
+    use: messages.part_chip,
+  },
+  {
     name: "tag",
-    types: [{ type: "Tag", module: "tag", file: "src/tag.rs" }],
-    kit: "tag::Tag",
+    types: [
+      { type: "Tag", module: "tag", file: "src/tag.rs" },
+      { type: "TagVariant", module: "tag", file: "src/tag.rs" },
+    ],
+    kit: "tag::{Tag, TagVariant}",
+    on: ["panel"],
     use: messages.part_tag,
   },
   {
@@ -167,7 +176,13 @@ export const parts: Part[] = [
     name: "badge",
     types: [{ type: "Badge", module: "badge", file: "src/badge.rs" }],
     kit: "badge::Badge",
+    on: ["ground", "panel"],
     use: messages.part_badge,
+  },
+  {
+    name: "corner-label",
+    types: [{ type: "CornerLabel", module: "corner_label", file: "src/corner_label.rs" }],
+    use: messages.part_corner_label,
   },
   {
     name: "card",

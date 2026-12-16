@@ -1,158 +1,162 @@
-//! A small labelled thing a person can act on among others like it: a filter, a tag, an action on a card. One a
-//! person turns on and off is a [`crate::button::Toggle`], drawn the same.
+//! A short label that stands in a line and only says: a state, a kind, a version.
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, ParentElement,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_base as base;
 
-use crate::button::height;
-use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconNamed;
-use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
-use crate::tooltip::{Placement, with_tooltip};
-use crate::{Disableable, Sizable, Size};
+use crate::a11y::static_text;
+use crate::space::Space;
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::{Sizable, Size};
 
-/// The side of the status dot, in pixels: square, as every mark of the line language.
-const DOT: f32 = 6.;
-
-/// A small labelled thing among others like it: 28px high, a hair line round it, the label, and as asked an icon before
-/// it, a status dot and a count after a hair line. It is a command; a [`crate::button::Toggle`] is the same thing
-/// turned on and off, filled with the plate when on. Supply [`Self::on_click`] to enable it: then it takes part in tab
-/// order and answers the pointer, Enter and Space.
-#[derive(IntoElement)]
-pub struct Tag {
-    id: ElementId,
-    label: SharedString,
-    name: Option<SharedString>,
-    icon: Option<SharedString>,
-    icon_only: bool,
-    dot: Option<Tone>,
-    count: Option<usize>,
-    room: usize,
-    tone: Option<Tone>,
-    chosen: Option<bool>,
-    size: Size,
-    tip: Option<SharedString>,
-    tip_at: Placement,
-    disabled: bool,
-    action: Option<Callback<ClickEvent>>,
+/// What a [`Tag`] says, which gives its colours: GPUI Kit's `TagVariant`, each in a role of saseon's scheme. Kit's
+/// `Color` and `Custom` variants take colours of their own, which saseon never does: its colours come from the theme.
+#[non_exhaustive]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum TagVariant {
+    /// The accent: the one that calls the eye.
+    Primary,
+    /// Quiet: `panel2` filled, the hair as its line.
+    #[default]
+    Secondary,
+    /// The error role: what failed or destroys.
+    Danger,
+    /// The success role.
+    Success,
+    /// The warning role.
+    Warning,
+    /// The plate: a notice that only informs.
+    Info,
 }
 
-impl Tag {
-    /// A tag with a stable id that says `label`.
-    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
-        Self {
-            id: id.into(),
-            label: label.into(),
-            name: None,
-            icon: None,
-            icon_only: false,
-            dot: None,
-            count: None,
-            room: 0,
-            tone: None,
-            chosen: None,
-            size: Size::Small,
-            tip: None,
-            tip_at: Placement::Bottom,
-            disabled: false,
-            action: None,
+impl TagVariant {
+    /// The fill of a filled tag, which carries its ink.
+    const fn fill(self) -> Fill {
+        match self {
+            Self::Primary => Fill::Accent,
+            Self::Secondary => Fill::Panel2,
+            Self::Danger => Fill::Error,
+            Self::Success => Fill::Success,
+            Self::Warning => Fill::Warning,
+            Self::Info => Fill::Plate,
         }
     }
 
-    /// A square tag that shows only `icon`, and a count when it has one. `name` is its accessible name and its tooltip.
-    pub fn icon_only(
-        id: impl Into<ElementId>,
-        icon: impl IconNamed,
-        name: impl Into<SharedString>,
-    ) -> Self {
-        let mut chip = Self::new(id, name);
-        chip.icon = Some(icon.path());
-        chip.icon_only = true;
-        chip.tip = Some(chip.label.clone());
-        chip
+    /// The tone of an outlined tag's words and line, which reads on the panel and the ground.
+    const fn tone(self) -> Tone {
+        match self {
+            Self::Primary => Tone::Signal,
+            Self::Secondary => Tone::Muted,
+            Self::Danger => Tone::Error,
+            Self::Success => Tone::Success,
+            Self::Warning => Tone::Warning,
+            Self::Info => Tone::Ink,
+        }
+    }
+}
+
+/// GPUI Kit's `Tag` in saseon's lines: a short label in a square box, filled in its variant's role or, with
+/// [`Self::outline`], drawn as a 1px line with its words in the role's tone. It takes no focus and does nothing when
+/// pressed; a label a person acts on is a [`Chip`](crate::chip::Chip). It holds its words as children, as Kit's does,
+/// and is read to assistive technology by [`Self::accessibility_label`], the words it shows, since GPUI puts no text
+/// of a box in the accessibility tree. Two sizes: [`Size::Medium`], 24px high, and [`Size::Small`], 20px.
+///
+/// ```
+/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::tag::Tag;
+///
+/// # fn view() -> impl IntoElement {
+/// Tag::success().outline().accessibility_label("Synced").child("Synced")
+/// # }
+/// ```
+#[derive(IntoElement)]
+pub struct Tag {
+    variant: TagVariant,
+    outline: bool,
+    size: Size,
+    name: SharedString,
+    children: Vec<AnyElement>,
+}
+
+impl Default for Tag {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Tag {
+    /// A [`TagVariant::Secondary`] tag.
+    pub fn new() -> Self {
+        Self {
+            variant: TagVariant::default(),
+            outline: false,
+            size: Size::Medium,
+            name: SharedString::default(),
+            children: Vec::new(),
+        }
     }
 
-    /// Draw `icon` before the label.
+    /// A [`TagVariant::Primary`] tag.
+    pub fn primary() -> Self {
+        Self::new().with_variant(TagVariant::Primary)
+    }
+
+    /// A [`TagVariant::Secondary`] tag.
+    pub fn secondary() -> Self {
+        Self::new().with_variant(TagVariant::Secondary)
+    }
+
+    /// A [`TagVariant::Danger`] tag.
+    pub fn danger() -> Self {
+        Self::new().with_variant(TagVariant::Danger)
+    }
+
+    /// A [`TagVariant::Success`] tag.
+    pub fn success() -> Self {
+        Self::new().with_variant(TagVariant::Success)
+    }
+
+    /// A [`TagVariant::Warning`] tag.
+    pub fn warning() -> Self {
+        Self::new().with_variant(TagVariant::Warning)
+    }
+
+    /// A [`TagVariant::Info`] tag.
+    pub fn info() -> Self {
+        Self::new().with_variant(TagVariant::Info)
+    }
+
+    /// Draws the tag as `variant` says.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn with_variant(mut self, variant: TagVariant) -> Self {
+        self.variant = variant;
         self
     }
 
-    /// Give assistive technology `name` instead of the label, when the label alone does not say what the tag is for.
+    /// Draws the tag as a line in its role's tone, with no fill.
+    #[must_use]
+    pub fn outline(mut self) -> Self {
+        self.outline = true;
+        self
+    }
+
+    /// What assistive technology reads: the words the tag shows.
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
-        self.name = Some(name.into());
-        self
-    }
-
-    /// Put a square dot in `tone` before the label: the state of what the tag stands for.
-    #[must_use]
-    pub fn dot(mut self, tone: Tone) -> Self {
-        self.dot = Some(tone);
-        self
-    }
-
-    /// Show `count` after the label, past a hair line.
-    #[must_use]
-    pub fn count(mut self, count: usize) -> Self {
-        self.count = Some(count);
-        self
-    }
-
-    /// Keep room in the count for `digits` digits, so the tag keeps its width as the count grows (9 to 10) and
-    /// shrinks: the count is set in mono figures, right-aligned in that room. A count with more digits takes more.
-    #[must_use]
-    pub fn count_room(mut self, digits: usize) -> Self {
-        self.room = digits;
-        self
-    }
-
-    /// Draw the line and the label in `tone` instead of ink: an action that fails, an item that waits.
-    #[must_use]
-    pub fn tone(mut self, tone: Tone) -> Self {
-        self.tone = Some(tone);
-        self
-    }
-
-    /// Make the tag a toggle, on when `chosen`: filled with the plate. [`crate::button::Toggle`] does this.
-    #[must_use]
-    pub(crate) fn chosen(mut self, chosen: bool) -> Self {
-        self.chosen = Some(chosen);
-        self
-    }
-
-    /// Show a tooltip under the pointer and the keyboard focus.
-    #[must_use]
-    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
-        self.tip = Some(tip.into());
-        self
-    }
-
-    /// Float the tooltip at another side of the tag than under it.
-    #[must_use]
-    pub fn tooltip_placement(mut self, at: Placement) -> Self {
-        self.tip_at = at;
-        self
-    }
-
-    /// Run an action once on activation.
-    #[must_use]
-    pub fn on_click(
-        mut self,
-        action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.action = Some(Box::new(action));
+        self.name = name.into();
         self
     }
 }
 
-/// Draw the tag at a size: 28px by default, 36px where a finger presses it.
+impl ParentElement for Tag {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
 impl Sizable for Tag {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -160,386 +164,117 @@ impl Sizable for Tag {
     }
 }
 
-/// Dim the tag and take it out of the tab order, even with an action.
-impl Disableable for Tag {
-    fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-}
-
-/// What a tag is drawn on: the behaviour layer's `Button` for a command, its `Toggle` for a tag that is on or off. Each
-/// takes the focus, the action and being disabled its own way.
-trait Host: Styled + ParentElement + StatefulInteractiveElement + IntoElement + 'static {
-    /// Takes the keyboard focus with `focus`, in the Tab order.
-    fn focused_by(self, focus: &FocusHandle) -> Self;
-    /// Runs `action` on the pointer, Enter and Space.
-    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self;
-    /// Says to assistive technology that it does nothing.
-    fn off(self) -> AnyElement;
-}
-
-/// A command: the behaviour layer's `Button`, which takes the focus, the Tab order, Enter, Space and the pointer, and
-/// tells assistive technology it is a button and whether it is disabled.
-impl Host for base::Button {
-    fn focused_by(self, focus: &FocusHandle) -> Self {
-        self.track_focus(focus)
-    }
-
-    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
-        self.on_click(action)
-    }
-
-    fn off(self) -> AnyElement {
-        self.disabled(true).into_any_element()
-    }
-}
-
-/// A tag that is on or off: the behaviour layer's `Toggle`, which takes the focus, the Tab order, Enter, Space and the
-/// pointer, and tells assistive technology whether it is pressed and whether it is disabled.
-impl Host for base::Toggle {
-    fn focused_by(self, focus: &FocusHandle) -> Self {
-        self.track_focus(focus)
-    }
-
-    fn acting(self, action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
-        self.on_change(move |_, event, window, cx| action(event, window, cx))
-    }
-
-    fn off(self) -> AnyElement {
-        self.disabled(true).into_any_element()
-    }
-}
-
 impl RenderOnce for Tag {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let name = self.name.clone().unwrap_or_else(|| self.label.clone());
-        let id = self.id.clone();
-        match self.chosen {
-            Some(on) => self.draw(
-                base::Toggle::new(id).pressed(on).accessibility_label(name),
-                window,
-                cx,
-            ),
-            None => self.draw(base::Button::new(id).accessibility_label(name), window, cx),
-        }
-    }
-}
-
-impl Tag {
-    /// Draws the tag on `chip`, which already has its id, role and name.
-    fn draw(self, chip: impl Host, window: &mut Window, cx: &mut App) -> AnyElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        debug_assert!(
+            !self.name.is_empty(),
+            "a tag is read by its accessibility_label"
+        );
         let theme = *cx.theme();
-        let id = self.id;
-        let action = self.action.filter(|_| !self.disabled);
-        let focus = window
-            .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle().tab_stop(true))
-            .read(cx)
-            .clone();
-        let chosen = self.chosen == Some(true);
-        let toned = self.tone.is_some();
-        let tone = self.tone.unwrap_or(Tone::Ink);
-        let (back, fore, line) = if chosen {
-            (theme.plate(), theme.onplate(), theme.plate())
-        } else {
-            let fore = theme.tone(tone);
-            (
-                theme.panel(),
-                fore,
-                if self.tone.is_some() {
-                    fore
-                } else {
-                    theme.hair()
-                },
-            )
+        let height = match self.size {
+            Size::Small | Size::XSmall => 20.,
+            _ => 24.,
         };
-        let height = height(self.size);
-        let small = height < 36.;
-        let selector = id.clone();
-        let chip = chip
-            .debug_selector(move || selector.to_string())
-            .relative()
-            .flex_none()
+        let tag = div()
             .flex()
+            .flex_none()
             .items_center()
+            .gap_by(Space::Tight)
             .h(px(height))
+            .pad_x(Space::Near)
             .border_1()
-            .border_color(line)
-            .bg(back)
-            .text_color(fore)
-            .font_family(SANS)
-            .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(14.))
+            .step(Step::Label)
             .whitespace_nowrap()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .gap(px(6.))
-                    .h_full()
-                    .map(|part| {
-                        if self.icon_only {
-                            part.w(px(height - 2.))
-                        } else {
-                            part.px(px(if small { 9. } else { 13. }))
-                        }
-                    })
-                    .when_some(self.dot, |part, dot| {
-                        part.child(div().flex_none().size(px(DOT)).bg(if chosen {
-                            theme.onplate()
-                        } else {
-                            theme.tone(dot)
-                        }))
-                    })
-                    .when_some(self.icon, |part, icon| {
-                        part.child(svg().path(icon).size(px(16.)).text_color(fore))
-                    })
-                    .when(!self.icon_only, |part| part.child(self.label.clone())),
-            )
-            .when_some(self.count, |chip, count| {
-                chip.child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .h_full()
-                        .px(px(if small { 7. } else { 10. }))
-                        .border_l_1()
-                        .border_color(line)
-                        .font_family(MONO)
-                        .font_weight(FontWeight::NORMAL)
-                        // Every mono letter is as wide as a figure, so spaces keep the room.
-                        .child(format!("{count:>room$}", room = self.room)),
-                )
-            });
-        #[cfg(feature = "test-support")]
-        let chip = crate::test::ControlTrace::watch(chip, id.to_string(), Some(focus.clone()), cx);
-        let Some(action) = action else {
-            return chip.opacity(0.45).off();
-        };
-        let keyboard = focus_visible(&focus, window);
-        let chip = chip
-            .focused_by(&focus)
-            .cursor_pointer()
-            .hover(move |style| {
-                if chosen {
-                    style
-                        .bg(theme.hover(theme.plate()))
-                        .border_color(theme.hover(theme.plate()))
+            .map(|tag| {
+                if self.outline {
+                    let tone = theme.tone(self.variant.tone());
+                    tag.border_color(tone).text_color(tone)
                 } else {
-                    // A chip in a tone keeps its line; a plain one darkens it to ink.
-                    style
-                        .bg(theme.panel2())
-                        .border_color(if toned { line } else { theme.ink() })
+                    let (back, _) = theme.fill(self.variant.fill());
+                    let line = match self.variant {
+                        TagVariant::Secondary => theme.hair(),
+                        _ => back,
+                    };
+                    tag.fill(self.variant.fill(), &theme).border_color(line)
                 }
             })
-            .when(keyboard, |chip| {
-                chip.child(focus_ring(Cut::default(), theme.ring()))
-            })
-            .acting({
-                #[cfg(feature = "test-support")]
-                let trace = id.clone();
-                move |event, window, cx| {
-                    #[cfg(feature = "test-support")]
-                    crate::test::ControlTrace::activated(&trace, window, cx);
-                    action(event, window, cx);
-                }
-            });
-        match self.tip {
-            Some(tip) => {
-                with_tooltip(chip, id, tip, self.tip_at, keyboard, window, cx).into_any_element()
-            }
-            None => chip.into_any_element(),
-        }
+            .children(self.children);
+        static_text(
+            ElementId::Name(format!("tag: {}", self.name).into()),
+            self.name,
+            tag,
+        )
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, Role,
-        TestAppContext, VisualTestContext, point, size,
-    };
+    use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};
 
     use super::*;
     use crate::assets::Assets;
-    use crate::button::Toggle;
-    use crate::icon::IconName;
-    use crate::test::{self, SceneTest, TestWindowExt as _};
+    use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
-    #[derive(Default)]
-    struct Probe {
-        starred: bool,
-        retried: usize,
-    }
+    const VARIANTS: [(TagVariant, &str); 6] = [
+        (TagVariant::Primary, "Primary"),
+        (TagVariant::Secondary, "Secondary"),
+        (TagVariant::Danger, "Danger"),
+        (TagVariant::Success, "Success"),
+        (TagVariant::Warning, "Warning"),
+        (TagVariant::Info, "Info"),
+    ];
+
+    /// Each variant filled, then outlined, then small.
+    struct Probe;
 
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .flex()
-                .flex_wrap()
-                .content_start()
-                .items_start()
-                .gap(px(8.))
-                .p(px(8.))
-                .w(px(300.))
-                .child(
-                    Toggle::new("star")
-                        .icon(if self.starred {
-                            IconName::StarFilled
-                        } else {
-                            IconName::Star
-                        })
-                        .tooltip("Star")
-                        .checked(self.starred)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.starred = *on;
-                            cx.notify();
-                        })),
-                )
-                .child(
-                    Tag::icon_only("folders", IconName::Folder, "Folders")
-                        .accessibility_label("In three folders")
-                        .count(3)
-                        .on_click(|_, _, _| {}),
-                )
-                .child(
-                    Tag::new("retry", "Retry")
-                        .tone(Tone::Error)
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            this.retried += 1;
-                            cx.notify();
-                        })),
-                )
-                .child(
-                    Tag::new("live", "Live")
-                        .dot(Tone::Success)
-                        .count(12)
-                        .on_click(|_, _, _| {}),
-                )
-                .child(
-                    Toggle::new("kept")
-                        .label("Kept")
-                        .checked(true)
-                        .dot(Tone::Warning)
-                        .on_click(|_, _, _| {}),
-                )
-                .child(Tag::new("off", "Off"))
-        }
-    }
-
-    /// Two counts, one and three digits long, each with room for three.
-    struct Room;
-
-    impl Render for Room {
-        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let line = |outline: bool, size: Size| {
+                div()
+                    .flex()
+                    .gap(px(8.))
+                    .children(VARIANTS.map(|(variant, name)| {
+                        let tag = Tag::new()
+                            .with_variant(variant)
+                            .with_size(size)
+                            .accessibility_label(name)
+                            .child(name);
+                        if outline { tag.outline() } else { tag }
+                    }))
+            };
             div()
                 .flex()
                 .flex_col()
-                .items_start()
-                .child(Tag::new("one", "Queue").count(3).count_room(3))
-                .child(Tag::new("three", "Queue").count(120).count_room(3))
-                .child(Tag::new("bare", "Queue").count(3))
+                .gap(px(8.))
+                .p(px(8.))
+                .bg(cx.theme().panel())
+                .child(line(false, Size::Medium))
+                .child(line(true, Size::Medium))
+                .child(line(false, Size::Small))
         }
     }
 
     #[gpui::test]
-    fn a_count_with_room_keeps_the_chip_as_wide(cx: &mut TestAppContext) {
+    fn a_tag_is_read_as_its_words(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (_, window) = cx.add_window_view(|_, _| Room);
+        let (_probe, window) = cx.add_window_view(|_, _| Probe);
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
-        let width = |window: &mut VisualTestContext, id| {
-            window
-                .debug_bounds(id)
-                .expect("the chip is drawn")
-                .size
-                .width
-        };
-        assert_eq!(width(&mut window, "one"), width(&mut window, "three"));
-        assert!(width(&mut window, "bare") < width(&mut window, "one"));
-    }
-
-    const BOXES: [&str; 7] = ["star", "folders", "retry", "live", "kept", "off", "tip"];
-
-    #[gpui::test]
-    fn the_pointer_enter_and_space_press_a_chip(cx: &mut TestAppContext) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (probe, window) = cx.add_window_view(|_, _| Probe::default());
-        let mut window: VisualTestContext = window.clone();
-        window.run_until_parked();
-        insta::assert_snapshot!(
-            "structure_idle",
-            format!(
-                "{}\n{}",
-                test::a11y_tree(&mut window),
-                test::boxes(&mut window, &BOXES)
-            )
-        );
-        let at = window.debug_bounds("star").expect("drawn").center();
-        window.simulate_click(at, Modifiers::none());
-        assert!(probe.read_with(&window, |p, _| p.starred));
-        // The keyboard: Tab goes on from the star to the folders and the retry, Enter and Space press.
-        window.update(Window::focus_next);
-        window.update(Window::focus_next);
-        window.update(|window, cx| window.press("enter", cx));
-        window.run_until_parked();
-        window.update(|window, cx| window.press("space", cx));
-        window.run_until_parked();
-        assert_eq!(probe.read_with(&window, |p, _| p.retried), 2);
-        // What the behaviour layer records of a command: its role, its name, the focus, and a specimen disabled (#59).
-        let retry = window.update(|window, _| window.find("retry"));
-        assert_eq!(retry.role(), Some(Role::Button));
-        assert_eq!(retry.label(), Some("Retry"));
-        assert_eq!(retry.focused(), Some(true));
-        assert_eq!(retry.disabled(), None);
-        let folders = window.update(|window, _| window.find("folders"));
-        assert_eq!(folders.label(), Some("In three folders"));
-        assert_eq!(folders.focused(), Some(false));
-        let off = window.update(|window, _| window.find("off"));
-        assert_eq!(off.role(), Some(Role::Button));
-        assert_eq!(off.disabled(), Some(true));
-        window.update(Window::focus_prev);
-        window.run_until_parked();
-        insta::assert_snapshot!(
-            "structure_keyboard",
-            format!(
-                "{}\n{}",
-                test::a11y_tree(&mut window),
-                test::boxes(&mut window, &BOXES)
-            )
-        );
+        insta::assert_snapshot!("structure", test::a11y_tree(&mut window));
     }
 
     #[test]
-    fn the_chips_in_both_looks() {
+    fn tags_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let mut scene = SceneTest::new(Assets);
             scene
                 .app()
                 .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
-            let frame = scene.draw_after(
-                size(px(300.), px(90.)),
-                |_, cx| {
-                    cx.new(|_| Probe {
-                        starred: true,
-                        retried: 0,
-                    })
-                },
-                |window, cx| {
-                    // Under the pointer: the retry chip.
-                    window.dispatch_event(
-                        PlatformInput::MouseMove(MouseMoveEvent {
-                            position: point(px(130.), px(20.)),
-                            ..Default::default()
-                        }),
-                        cx,
-                    );
-                },
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(560.), px(100.)), |_, cx| cx.new(|_| Probe))
             );
-            insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
     }
 }

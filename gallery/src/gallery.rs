@@ -11,11 +11,12 @@ use gpui::{
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
-use saseon::badge::Badge;
 use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
 use saseon::button::{Toggle, ToggleGroup};
 use saseon::card::Card;
 use saseon::checkbox::Checkbox;
+use saseon::chip::Chip;
+use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
@@ -38,7 +39,6 @@ use saseon::styled::{Side, ThemeStyled as _};
 use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
-use saseon::tag::Tag;
 use saseon::text::Step;
 use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
@@ -876,24 +876,24 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                         })),
                 )
                 .child(
-                    Tag::icon_only("chip-folders", IconName::Folder, "Folders")
+                    Chip::icon_only("chip-folders", IconName::Folder, "Folders")
                         .accessibility_label("In three folders")
                         .count(3)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Tag::new("chip-live", "Live")
+                    Chip::new("chip-live", "Live")
                         .dot(Tone::Success)
                         .count(12)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Tag::new("chip-retry", "Retry")
+                    Chip::new("chip-retry", "Retry")
                         .icon(IconName::Refresh)
                         .tone(Tone::Error)
                         .on_click(|_, _, _| {}),
                 )
-                .child(Tag::new("chip-off", "Off")),
+                .child(Chip::new("chip-off", "Off")),
         )
 }
 
@@ -1104,9 +1104,12 @@ fn things(theme: &Theme) -> impl IntoElement {
                             .media(
                                 picture()
                                     .relative()
-                                    .child(Badge::new("badge-state", "Waiting").fill(Fill::Warning))
                                     .child(
-                                        Badge::new("badge-length", "12:04")
+                                        CornerLabel::new("badge-state", "Waiting")
+                                            .fill(Fill::Warning),
+                                    )
+                                    .child(
+                                        CornerLabel::new("badge-length", "12:04")
                                             .corner(Corner::BottomRight),
                                     ),
                             )

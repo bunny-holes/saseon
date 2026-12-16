@@ -1,114 +1,94 @@
 //! The examples of [`Tag`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, div};
-use saseon::a11y::static_text;
-use saseon::icon::IconName;
+use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
+use saseon::Sizable as _;
 use saseon::tag::Tag;
-use saseon::theme::Tone;
-use saseon::{Disableable as _, Sizable as _};
 
 use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 5] = ["tag", "counted", "toned", "small", "disabled"];
+pub(super) const EXAMPLES: [&str; 3] = ["tag", "outline", "small"];
 
-/// The keys the page lists, each with what it does by the name of its words; the tests below press each.
+/// The keys the page lists: none, as a tag takes no focus; the test below shows it.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "the site reads it out of this file")
 )]
-pub(super) const KEYS: [(&str, &str); 3] =
-    [("Tab", "focus"), ("Space", "press"), ("Return", "press")];
+pub(super) const KEYS: [(&str, &str); 0] = [];
 
-pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     match example {
-        "counted" => counted().into_any_element(),
-        "toned" => toned().into_any_element(),
+        "outline" => outline().into_any_element(),
         "small" => small().into_any_element(),
-        "disabled" => disabled().into_any_element(),
-        _ => tag(demo, cx).into_any_element(),
+        _ => tag().into_any_element(),
     }
 }
 
-fn tag(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
-    let said = match demo.presses {
-        0 => "Not pressed yet".to_owned(),
-        presses => format!("Pressed {presses} times"),
-    };
+fn tag() -> impl IntoElement {
     row()
-        .child(Tag::new("plain", "Off"))
-        .child(
-            Tag::new("open", "Open").on_click(cx.listener(|demo, _, _, cx| {
-                demo.presses += 1;
-                cx.notify();
-            })),
-        )
-        .child(static_text("said", said.clone(), div().child(said)))
+        .child(Tag::primary().accessibility_label("New").child("New"))
+        .child(Tag::secondary().accessibility_label("Draft").child("Draft"))
+        .child(Tag::success().accessibility_label("Synced").child("Synced"))
+        .child(Tag::warning().accessibility_label("Stale").child("Stale"))
+        .child(Tag::danger().accessibility_label("Failed").child("Failed"))
+        .child(Tag::info().accessibility_label("Beta").child("Beta"))
 }
 
-fn counted() -> impl IntoElement {
-    row()
-        .child(Tag::new("live", "Live").dot(Tone::Success).count(12))
-        .child(
-            Tag::icon_only("folders", IconName::Folder, "Folders")
-                .accessibility_label("In three folders")
-                .count(3),
-        )
-}
-
-fn toned() -> impl IntoElement {
+fn outline() -> impl IntoElement {
     row()
         .child(
-            Tag::new("retry", "Retry")
-                .icon(IconName::Refresh)
-                .tone(Tone::Error),
+            Tag::primary()
+                .outline()
+                .accessibility_label("New")
+                .child("New"),
         )
-        .child(Tag::new("waiting", "Waiting").tone(Tone::Warning))
-        .child(Tag::new("done", "Done").tone(Tone::Success))
+        .child(
+            Tag::secondary()
+                .outline()
+                .accessibility_label("Draft")
+                .child("Draft"),
+        )
+        .child(
+            Tag::success()
+                .outline()
+                .accessibility_label("Synced")
+                .child("Synced"),
+        )
+        .child(
+            Tag::danger()
+                .outline()
+                .accessibility_label("Failed")
+                .child("Failed"),
+        )
 }
 
 fn small() -> impl IntoElement {
     row()
-        .child(Tag::new("small", "Small").small())
-        .child(Tag::new("xsmall", "Extra small").xsmall())
-}
-
-fn disabled() -> impl IntoElement {
-    Tag::new("disabled", "Open")
-        .on_click(|_, _, _| {})
-        .disabled(true)
+        .child(
+            Tag::primary()
+                .small()
+                .accessibility_label("v0.6")
+                .child("v0.6"),
+        )
+        .child(
+            Tag::secondary()
+                .small()
+                .accessibility_label("MIT")
+                .child("MIT"),
+        )
 }
 
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
-    use super::super::tests::open;
+    use super::super::tests::{line, open, reaches_nothing};
 
     #[gpui::test]
-    fn tab_reaches_a_tag_that_acts_and_space_and_return_press_it(cx: &mut TestAppContext) {
-        let (demo, mut window) = open(cx, Part::Tag, "tag");
-        // Tab: past the tag that does nothing, to the one that acts
-        window.simulate_keystrokes("tab");
-        assert_eq!(
-            window.update(|window, _| window.find("open")).focused(),
-            Some(true)
-        );
-        // Space, Return
-        window.update(|window, cx| window.press("space", cx));
-        window.update(|window, cx| window.press("enter", cx));
-        window.run_until_parked();
-        assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 2);
-    }
-
-    #[gpui::test]
-    fn a_disabled_tag_is_out_of_the_tab_order(cx: &mut TestAppContext) {
-        let (_, mut window) = open(cx, Part::Tag, "disabled");
-        window.simulate_keystrokes("tab");
-        let tag = window.update(|window, _| window.find("disabled"));
-        assert_ne!(tag.focused(), Some(true));
-        assert_eq!(tag.disabled(), Some(true));
+    fn a_tag_is_read_as_its_words_and_takes_no_focus(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, Part::Tag, "tag");
+        assert!(line(&mut window, "Synced").contains("label"));
+        assert!(reaches_nothing(&mut window));
     }
 }
