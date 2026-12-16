@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts/button.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Delete"  description="Hold to delete" on_action=Focus  focused
+  Label  value="Held once"

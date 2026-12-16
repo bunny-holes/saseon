@@ -2,14 +2,14 @@
 source: src/theme.rs
 expression: "test::contrast_table(&pairs)"
 ---
-ink on panel: text, the switch's line while on, the live ring, a window control's line and sign                                         #f5f5f7    on #1b1d21  15.48  text >= 4.5   ok
+ink on panel: text, the switch's line while on, the live ring, a window control's line and sign, a hold's ring                          #f5f5f7    on #1b1d21  15.48  text >= 4.5   ok
 ink on panel2: a control under the pointer                                                                                              #f5f5f7    on #2b2e36  12.51  text >= 4.5   ok
 ink on ground: the page                                                                                                                 #f5f5f7    on #111213  17.24  text >= 4.5   ok
 muted on panel: details, micro lines, an option's icon while off                                                                        #a8aab6    on #1b1d21   7.31  text >= 4.5   ok
 onplate on plate: tips and toasts, a window control's sign under the pointer                                                            #111213    on #f5f5f7  17.24  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down  #111213    on #60a4f9   7.29  text >= 4.5   ok
 hair on panel: a switch's line and knob while off                                                                                       #868894    on #1b1d21   4.82  graphic >= 3  ok
-accent on panel: the new ring                                                                                                           #60a4f9    on #1b1d21   6.55  graphic >= 3  ok
+accent on panel: the new ring, a hold's ring as it fills                                                                                #60a4f9    on #1b1d21   6.55  graphic >= 3  ok
 ring on panel: the focus ring                                                                                                           #60a4f9    on #1b1d21   6.55  graphic >= 3  ok
 ring on panel2: the focus ring round a control under the pointer or chosen                                                              #60a4f9    on #2b2e36   5.29  graphic >= 3  ok
 muted at 75% on panel: the offline and empty rings                                                                                      #a8aab6bf  on #1b1d21   4.70  graphic >= 3  ok

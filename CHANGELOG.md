@@ -7,6 +7,26 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `Button::on_hold(time, action)`: a button that runs only once it has been held for `time`, the time the app gives,
+  for a command that is hard to take back (#117), the draft's `Hold`. The pointer, a finger (from when the system takes
+  the touch for a long press) or Space or Return on the focused button hold it; let go before `time` and nothing runs,
+  and the hold ends too when the pointer or the finger leaves the button, the focus leaves it while the keys hold it,
+  the window goes to the back or the button goes disabled. A ring stands in for the pointer on it, the draft's
+  `HoldCursor`: a circle of the panel with an ink line and dot, and an arc of the accent that fills clockwise from the
+  top over `time`, in the middle of the button while the keys hold it, which then look held down as under the pointer.
+  Let go early under the pointer, the arc empties in 150 ms. Under reduced motion it still asks for the hold, and the
+  arc is whole at once. Its tooltip is what assistive technology reads after its name ("Hold to stop"), and while it is
+  held its value is how far the hold has come, 0 to 100; it offers no press of its own, as a press cannot be held. A
+  button has one action, the last given: `on_hold` takes the place of `on_click`, and a guard is left out. The ring's
+  circle is the panel whole, where the draft's lets what is under it show through 70% of the panel: on a filled button
+  in light that left the accent arc at 1.5:1, and on the panel it is 3:1 or more in every scheme and look. The Button
+  page has it as its Hold example, with Space and Return held among its keys.
+- `saseon::test::SceneTest::draw_after_waiting(size, build, input, wait)`, with `test-support`: draws the frame after
+  the app's clock has moved on by `wait` from the input, what came due in that time run: a hold halfway, or done
+  (#117).
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

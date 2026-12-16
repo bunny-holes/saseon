@@ -5181,6 +5181,7 @@ dependencies = [
  "saseon-os",
  "serde_json",
  "skrifa 0.44.0",
+ "web-time",
 ]
 
 [[package]]
