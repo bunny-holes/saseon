@@ -1,0 +1,7 @@
+---
+source: src/shimmer.rs
+expression: "scene.draw(gpui :: size(gpui :: px(200.), gpui :: px(40.)), | window, cx |\n{ cx.new(| cx | (|_, _| Loading)(window, cx)) })"
+---
+window 200x40
+quad  #1a1a1e  0,0 200x40
+text  #a1a1a1  8,17 75.5x10  glyphs 9

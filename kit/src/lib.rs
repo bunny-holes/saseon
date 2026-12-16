@@ -21,6 +21,7 @@ pub mod list_rows;
 pub mod live_region;
 pub mod message_scroller;
 pub mod scroll;
+pub mod shimmer;
 mod sizing;
 #[cfg(feature = "test-support")]
 pub mod test;

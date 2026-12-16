@@ -83,6 +83,7 @@ pub mod searchable_list;
 pub mod select;
 pub mod separator;
 pub mod sheet;
+pub mod shimmer;
 pub mod sidebar;
 #[cfg(test)]
 mod site;

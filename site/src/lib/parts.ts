@@ -347,6 +347,16 @@ export const parts: Part[] = [
     use: messages.part_skeleton,
   },
   {
+    name: "shimmer",
+    types: [
+      { type: "ShimmerText", module: "shimmer", file: "kit/src/shimmer.rs" },
+      { type: "ShimmerStyle", module: "shimmer", file: "kit/src/shimmer.rs" },
+    ],
+    kit: "shimmer::ShimmerText",
+    on: ["panel"],
+    use: messages.part_shimmer,
+  },
+  {
     name: "empty",
     types: [
       { type: "Empty", module: "empty", file: "src/empty.rs" },

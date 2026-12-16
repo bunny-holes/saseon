@@ -701,5 +701,10 @@
   "example_nav_stack_pages_says": "A settings page whose buttons open a page each, with Back to return.",
   "part_grid_layout": "Cards a reader moves and resizes into place, such as the panels of a dashboard; the others make room.",
   "example_grid_layout_board": "Board",
-  "example_grid_layout_board_says": "Four cards on four columns: drag one by its body, resize it by its corner, or choose it and use the arrows."
+  "example_grid_layout_board_says": "Four cards on four columns: drag one by its body, resize it by its corner, or choose it and use the arrows.",
+  "part_shimmer": "Words that say something is under way, such as \"Thinking…\", with a light sweeping across them until it is done.",
+  "example_shimmer_shimmer": "Shimmer",
+  "example_shimmer_shimmer_says": "A short line with the band sweeping across every two seconds.",
+  "example_shimmer_slow": "Slow and wide",
+  "example_shimmer_slow_says": "A longer line with a wider band and a four-second sweep."
 }

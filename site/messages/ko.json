@@ -701,5 +701,10 @@
   "example_nav_stack_pages_says": "설정 페이지의 단추마다 페이지가 하나씩 열리고, Back으로 돌아옵니다.",
   "part_grid_layout": "대시보드 패널처럼 읽는 사람이 옮기고 크기를 바꾸는 카드. 나머지 카드가 자리를 비켜 줍니다.",
   "example_grid_layout_board": "보드",
-  "example_grid_layout_board_says": "네 칸 위의 카드 네 장. 몸통을 끌어 옮기고 모서리로 크기를 바꾸며, 골라서 화살표로도 움직입니다."
+  "example_grid_layout_board_says": "네 칸 위의 카드 네 장. 몸통을 끌어 옮기고 모서리로 크기를 바꾸며, 골라서 화살표로도 움직입니다.",
+  "part_shimmer": "\"생각 중…\"처럼 무언가 진행 중임을 알리는 글. 끝날 때까지 빛 띠가 글자 위를 훑고 지나갑니다.",
+  "example_shimmer_shimmer": "반짝임",
+  "example_shimmer_shimmer_says": "짧은 줄 위로 2초마다 빛 띠가 지나갑니다.",
+  "example_shimmer_slow": "느리고 넓게",
+  "example_shimmer_slow_says": "긴 줄 위로 넓은 띠가 4초에 한 번 지나갑니다."
 }

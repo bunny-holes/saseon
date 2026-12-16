@@ -58,6 +58,7 @@ mod scroll;
 mod select;
 mod separator;
 mod sheet;
+mod shimmer;
 mod sidebar;
 mod skeleton;
 mod slider;
@@ -134,6 +135,7 @@ pub(crate) enum Part {
     ProgressCircle,
     Spinner,
     Skeleton,
+    Shimmer,
     Empty,
     Badge,
     CornerLabel,
@@ -173,7 +175,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 75] = [
+    pub(crate) const ALL: [Self; 76] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -214,6 +216,7 @@ impl Part {
         Self::ProgressCircle,
         Self::Spinner,
         Self::Skeleton,
+        Self::Shimmer,
         Self::Empty,
         Self::Badge,
         Self::CornerLabel,
@@ -294,6 +297,7 @@ impl Part {
             Self::ProgressCircle => "progress-circle",
             Self::Spinner => "spinner",
             Self::Skeleton => "skeleton",
+            Self::Shimmer => "shimmer",
             Self::Empty => "empty",
             Self::Badge => "badge",
             Self::CornerLabel => "corner-label",
@@ -380,6 +384,7 @@ impl Part {
             Self::ProgressCircle => &progress_circle::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
+            Self::Shimmer => &shimmer::EXAMPLES,
             Self::Empty => &empty::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
             Self::CornerLabel => &corner_label::EXAMPLES,
@@ -550,6 +555,7 @@ impl Render for Demo {
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
+            Part::Shimmer => shimmer::draw(self.example, self, cx),
             Part::Empty => empty::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
@@ -698,6 +704,7 @@ mod tests {
             &super::progress_circle::KEYS[..],
             &super::spinner::KEYS[..],
             &super::skeleton::KEYS[..],
+            &super::shimmer::KEYS[..],
             &super::empty::KEYS[..],
             &super::badge::KEYS[..],
             &super::corner_label::KEYS[..],

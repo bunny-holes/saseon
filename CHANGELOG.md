@@ -42,6 +42,9 @@ says so here with how to move.
   that are dragged and resized into place, drawn in saseon's way as GPUI Kit's `grid_layout` draws Kit's: the grid's
   gap, a dashed accent box where a card will land, a corner grip, a raised dragged card, and the accent ring on the
   chosen one.
+- `shimmer::{ShimmerText, ShimmerStyle, ShimmerSpread}`, GPUI Kit's shimmering text taken into `saseon-kit`: words
+  that say something is under way, with the page's ground or ink sweeping across them; still while the system reduces
+  motion.
 
 ## [0.6.0] - 2026-12-16
 
