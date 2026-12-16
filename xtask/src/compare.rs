@@ -37,8 +37,12 @@ pub(crate) fn command(args: &[&str]) -> Outcome {
             .arg(base),
     )?;
     let drawn = Worktree(tree);
-    pictures(&drawn.0, &compare.join("base"))?;
-    pictures(&root(), &compare.join("head"))?;
+    pictures(
+        &drawn.0,
+        &target().join("compare-base"),
+        &compare.join("base"),
+    )?;
+    pictures(&root(), &target(), &compare.join("head"))?;
     drop(drawn);
     crate::run(cargo().args([
         "test",
@@ -94,15 +98,18 @@ impl Drop for Worktree {
     }
 }
 
-/// Draws the pictures of the checkout at `checkout` into `out`, one for each scheme and look. Both checkouts build into
-/// this one's target folder, so what they share is built once.
-fn pictures(checkout: &Path, out: &Path) -> Outcome {
+/// Draws the pictures of the checkout at `checkout`, built in `built`, into `out`, one for each scheme and look. Each
+/// checkout builds in a target folder of its own: their crates have the same names and versions, and in one folder
+/// Cargo would take the base's build of a crate for this checkout's. The base's folder, target/compare-base, is kept for
+/// the next comparison.
+fn pictures(checkout: &Path, built: &Path, out: &Path) -> Outcome {
     for scheme in ["saseon", "silseon", "gwangseon"] {
         crate::run(
             cargo()
                 .current_dir(checkout)
                 .env("SASEON_SCHEME", scheme)
-                .env("CARGO_TARGET_DIR", target())
+                .env("CARGO_TARGET_DIR", built)
+                .env("SCCACHE_BASEDIRS", checkout)
                 .args([
                     "test",
                     "--quiet",
