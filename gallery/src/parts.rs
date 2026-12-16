@@ -15,6 +15,7 @@ mod button;
 mod button_group;
 mod calendar;
 mod card;
+mod chart;
 mod checkbox;
 mod chip;
 mod clipboard;
@@ -135,6 +136,7 @@ pub(crate) enum Part {
     Alert,
     Progress,
     ProgressCircle,
+    Chart,
     Spinner,
     Skeleton,
     Shimmer,
@@ -177,7 +179,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 77] = [
+    pub(crate) const ALL: [Self; 78] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -217,6 +219,7 @@ impl Part {
         Self::Alert,
         Self::Progress,
         Self::ProgressCircle,
+        Self::Chart,
         Self::Spinner,
         Self::Skeleton,
         Self::Shimmer,
@@ -299,6 +302,7 @@ impl Part {
             Self::Alert => "alert",
             Self::Progress => "progress",
             Self::ProgressCircle => "progress-circle",
+            Self::Chart => "chart",
             Self::Spinner => "spinner",
             Self::Skeleton => "skeleton",
             Self::Shimmer => "shimmer",
@@ -387,6 +391,7 @@ impl Part {
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
             Self::ProgressCircle => &progress_circle::EXAMPLES,
+            Self::Chart => &chart::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Shimmer => &shimmer::EXAMPLES,
@@ -560,6 +565,7 @@ impl Render for Demo {
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
+            Part::Chart => chart::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Shimmer => shimmer::draw(self.example, self, cx),
@@ -710,6 +716,7 @@ mod tests {
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
             &super::progress_circle::KEYS[..],
+            &super::chart::KEYS[..],
             &super::spinner::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::shimmer::KEYS[..],

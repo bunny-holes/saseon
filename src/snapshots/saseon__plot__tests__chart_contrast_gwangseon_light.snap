@@ -1,0 +1,12 @@
+---
+source: src/plot.rs
+expression: "test::contrast_table(&pairs)"
+---
+chart_1 on panel: the first series                         #885700  on #f8f8f7   5.79  graphic >= 3  ok
+chart_2 on panel: the second series, a chart's own colour  #0b0b0c  on #f8f8f7  18.58  graphic >= 3  ok
+chart_3 on panel: the third series                         #517a15  on #f8f8f7   4.78  graphic >= 3  ok
+chart_4 on panel: the fourth series                        #8a5f16  on #f8f8f7   5.29  graphic >= 3  ok
+chart_5 on panel: the fifth series                         #545656  on #f8f8f7   7.02  graphic >= 3  ok
+chart_bullish on panel: a candle that closes higher        #517a15  on #f8f8f7   4.78  graphic >= 3  ok
+chart_bearish on panel: a candle that closes lower         #a32f4c  on #f8f8f7   6.43  graphic >= 3  ok
+muted_foreground on panel: an axis's words                 #545656  on #f8f8f7   7.02  text >= 4.5   ok

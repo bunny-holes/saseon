@@ -345,6 +345,21 @@ export const parts: Part[] = [
     use: messages.part_progress_circle,
   },
   {
+    name: "chart",
+    types: [
+      { type: "LineChart", module: "chart", file: "kit/src/chart/line_chart.rs" },
+      { type: "AreaChart", module: "chart", file: "kit/src/chart/area_chart.rs" },
+      { type: "BarChart", module: "chart", file: "kit/src/chart/bar_chart.rs" },
+      { type: "PieChart", module: "chart", file: "kit/src/chart/pie_chart.rs" },
+      { type: "RadarChart", module: "chart", file: "kit/src/chart/radar_chart.rs" },
+      { type: "CandlestickChart", module: "chart", file: "kit/src/chart/candlestick_chart.rs" },
+      { type: "SankeyChart", module: "chart", file: "kit/src/chart/sankey_chart.rs" },
+    ],
+    kit: "chart::{LineChart, AreaChart, BarChart, PieChart, RadarChart, CandlestickChart, SankeyChart}",
+    on: ["panel"],
+    use: messages.part_chart,
+  },
+  {
     name: "spinner",
     types: [{ type: "Spinner", module: "spinner", file: "src/spinner.rs" }],
     kit: "spinner::Spinner",

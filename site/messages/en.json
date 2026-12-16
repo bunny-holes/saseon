@@ -713,5 +713,18 @@
   "example_shimmer_slow_says": "A longer line with a wider band and a four-second sweep.",
   "part_command": "A command palette: a search over the app's commands, in groups, each with its key; the arrows move along them and Return runs one.",
   "example_command_palette": "Palette",
-  "example_command_palette_says": "Edit commands with their keys, then places to go, found by their words or by other words they stand for."
+  "example_command_palette_says": "Edit commands with their keys, then places to go, found by their words or by other words they stand for.",
+  "part_chart": "Charts of the app's data: line, area, bar, pie, radar, candlestick and Sankey, each with its axes, a grid and a tooltip over the value under the pointer.",
+  "example_chart_line": "Line",
+  "example_chart_line_says": "Six months of sales joined by a line, a dot on each.",
+  "example_chart_area": "Area",
+  "example_chart_area_says": "The same months with the area under the line filled.",
+  "example_chart_bar": "Bar",
+  "example_chart_bar_says": "A bar to a month, its value over it.",
+  "example_chart_pie": "Pie",
+  "example_chart_pie_says": "A ring of slices, one to a month, in the series colours.",
+  "example_chart_radar": "Radar",
+  "example_chart_radar_says": "A spoke to a month, the values joined round them.",
+  "example_chart_candlestick": "Candlestick",
+  "example_chart_candlestick_says": "A price's open, high, low and close for each month, rising candles apart from falling ones."
 }

@@ -1,0 +1,11 @@
+---
+source: src/chart.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"line\", \"bar\", \"area\", \"pie\"]))"
+---
+Window
+
+
+line  8,8 200x140
+bar   216,8 200x140
+area  8,164 200x140
+pie   216,164 200x140

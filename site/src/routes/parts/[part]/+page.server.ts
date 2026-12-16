@@ -25,6 +25,7 @@ const saseon = fromRoot(
       "../../../../../src/*.rs",
       "../../../../../src/*/*.rs",
       "../../../../../kit/src/*.rs",
+      "../../../../../kit/src/*/*.rs",
       "../../../../../core/src/*.rs",
       "../../../../../assets/src/*.rs",
       "../../../../../theme/src/theme.rs",

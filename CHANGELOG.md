@@ -54,6 +54,11 @@ says so here with how to move.
   palette on saseon's input and list rows: a search over commands in groups, each with its icon and the key bound to
   its action or a check; the arrows skip what cannot be chosen and go round, Return runs the action and then
   `on_confirm`, and Escape empties the search before `on_cancel`.
+- `chart::{LineChart, AreaChart, BarChart, PieChart, RadarChart, CandlestickChart, SankeyChart}`, GPUI Kit's charts
+  taken into `saseon-kit`, and `plot`, the behaviour layer's scales, shapes, axes and hover with Kit's tooltip: drawn in
+  `plot::PlotColors`, which `init` sets from the theme (a chart's own colour the ink, the series the signal, the ink,
+  success, warning and the muted ink, candles in success and error, lines in the hairline); the data draws in and the
+  hover fades along `motion::standard`.
 
 ## [0.6.0] - 2026-12-16
 

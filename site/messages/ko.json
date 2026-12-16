@@ -713,5 +713,18 @@
   "example_shimmer_slow_says": "긴 줄 위로 넓은 띠가 4초에 한 번 지나갑니다.",
   "part_command": "명령 팔레트. 앱의 명령을 묶음별로 검색하며 각 명령 옆에 단축키가 붙습니다. 화살표로 옮겨 다니고 Return으로 실행합니다.",
   "example_command_palette": "팔레트",
-  "example_command_palette_says": "단축키가 붙은 편집 명령과 이동할 곳들. 이름이나 그 뜻의 다른 낱말로 찾습니다."
+  "example_command_palette_says": "단축키가 붙은 편집 명령과 이동할 곳들. 이름이나 그 뜻의 다른 낱말로 찾습니다.",
+  "part_chart": "앱의 데이터를 그린 그래프. 선, 면적, 막대, 파이, 레이더, 캔들, Sankey가 있고, 저마다 축과 격자를 갖추며 포인터 아래 값에 툴팁이 뜹니다.",
+  "example_chart_line": "선",
+  "example_chart_line_says": "여섯 달의 판매량을 선으로 잇고, 점마다 표시합니다.",
+  "example_chart_area": "면적",
+  "example_chart_area_says": "같은 달들을 그리고 선 아래 면적을 채웁니다.",
+  "example_chart_bar": "막대",
+  "example_chart_bar_says": "달마다 막대 하나, 그 위에 값을 적습니다.",
+  "example_chart_pie": "파이",
+  "example_chart_pie_says": "달마다 한 조각인 고리를 계열 색으로 그립니다.",
+  "example_chart_radar": "레이더",
+  "example_chart_radar_says": "달마다 바퀴살 하나, 값들을 둘레로 잇습니다.",
+  "example_chart_candlestick": "캔들",
+  "example_chart_candlestick_says": "달마다 가격의 시가·고가·저가·종가를 그리고, 오른 캔들과 내린 캔들을 다른 색으로 나눕니다."
 }

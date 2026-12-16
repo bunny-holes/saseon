@@ -1,0 +1,480 @@
+---
+source: src/chart.rs
+expression: "scene.draw(gpui :: size(gpui :: px(440.), gpui :: px(320.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 440x320
+quad  #f5f5f3    0,0 440x320
+quad  #88888e    8,7.5 4x1
+quad  #88888e    14,7.5 4x1
+quad  #88888e    20,7.5 4x1
+quad  #88888e    26,7.5 4x1
+quad  #88888e    32,7.5 4x1
+quad  #88888e    38,7.5 4x1
+quad  #88888e    44,7.5 4x1
+quad  #88888e    50,7.5 4x1
+quad  #88888e    56,7.5 4x1
+quad  #88888e    62,7.5 4x1
+quad  #88888e    68,7.5 4x1
+quad  #88888e    74,7.5 4x1
+quad  #88888e    80,7.5 4x1
+quad  #88888e    86,7.5 4x1
+quad  #88888e    92,7.5 4x1
+quad  #88888e    98,7.5 4x1
+quad  #88888e    104,7.5 4x1
+quad  #88888e    110,7.5 4x1
+quad  #88888e    116,7.5 4x1
+quad  #88888e    122,7.5 4x1
+quad  #88888e    128,7.5 4x1
+quad  #88888e    134,7.5 4x1
+quad  #88888e    140,7.5 4x1
+quad  #88888e    146,7.5 4x1
+quad  #88888e    152,7.5 4x1
+quad  #88888e    158,7.5 4x1
+quad  #88888e    164,7.5 4x1
+quad  #88888e    170,7.5 4x1
+quad  #88888e    176,7.5 4x1
+quad  #88888e    182,7.5 4x1
+quad  #88888e    188,7.5 4x1
+quad  #88888e    194,7.5 4x1
+quad  #88888e    200,7.5 4x1
+quad  #88888e    206,7.5 2x1
+quad  #88888e    216,17.5 4x1
+quad  #88888e    222,17.5 4x1
+quad  #88888e    228,17.5 4x1
+quad  #88888e    234,17.5 4x1
+quad  #88888e    240,17.5 4x1
+quad  #88888e    246,17.5 4x1
+quad  #88888e    252,17.5 4x1
+quad  #88888e    258,17.5 4x1
+quad  #88888e    264,17.5 4x1
+quad  #88888e    270,17.5 4x1
+quad  #88888e    276,17.5 4x1
+quad  #88888e    282,17.5 4x1
+quad  #88888e    288,17.5 4x1
+quad  #88888e    294,17.5 4x1
+quad  #88888e    300,17.5 4x1
+quad  #88888e    306,17.5 4x1
+quad  #88888e    312,17.5 4x1
+quad  #88888e    318,17.5 4x1
+quad  #88888e    324,17.5 4x1
+quad  #88888e    330,17.5 4x1
+quad  #88888e    336,17.5 4x1
+quad  #88888e    342,17.5 4x1
+quad  #88888e    348,17.5 4x1
+quad  #88888e    354,17.5 4x1
+quad  #88888e    360,17.5 4x1
+quad  #88888e    366,17.5 4x1
+quad  #88888e    372,17.5 4x1
+quad  #88888e    378,17.5 4x1
+quad  #88888e    384,17.5 4x1
+quad  #88888e    390,17.5 4x1
+quad  #88888e    396,17.5 4x1
+quad  #88888e    402,17.5 4x1
+quad  #88888e    408,17.5 4x1
+quad  #88888e    414,17.5 2x1
+quad  #88888e    8,38 4x1
+quad  #88888e    14,38 4x1
+quad  #88888e    20,38 4x1
+quad  #88888e    26,38 4x1
+quad  #88888e    32,38 4x1
+quad  #88888e    38,38 4x1
+quad  #88888e    44,38 4x1
+quad  #88888e    50,38 4x1
+quad  #88888e    56,38 4x1
+quad  #88888e    62,38 4x1
+quad  #88888e    68,38 4x1
+quad  #88888e    74,38 4x1
+quad  #88888e    80,38 4x1
+quad  #88888e    86,38 4x1
+quad  #88888e    92,38 4x1
+quad  #88888e    98,38 4x1
+quad  #88888e    104,38 4x1
+quad  #88888e    110,38 4x1
+quad  #88888e    116,38 4x1
+quad  #88888e    122,38 4x1
+quad  #88888e    128,38 4x1
+quad  #88888e    134,38 4x1
+quad  #88888e    140,38 4x1
+quad  #88888e    146,38 4x1
+quad  #88888e    152,38 4x1
+quad  #88888e    158,38 4x1
+quad  #88888e    164,38 4x1
+quad  #88888e    170,38 4x1
+quad  #88888e    176,38 4x1
+quad  #88888e    182,38 4x1
+quad  #88888e    188,38 4x1
+quad  #88888e    194,38 4x1
+quad  #88888e    200,38 4x1
+quad  #88888e    206,38 2x1
+quad  #88888e    216,45.5 4x1
+quad  #88888e    222,45.5 4x1
+quad  #88888e    228,45.5 4x1
+quad  #88888e    234,45.5 4x1
+quad  #88888e    240,45.5 4x1
+quad  #88888e    246,45.5 4x1
+quad  #88888e    252,45.5 4x1
+quad  #88888e    258,45.5 4x1
+quad  #88888e    264,45.5 4x1
+quad  #88888e    270,45.5 4x1
+quad  #88888e    276,45.5 4x1
+quad  #88888e    282,45.5 4x1
+quad  #88888e    288,45.5 4x1
+quad  #88888e    294,45.5 4x1
+quad  #88888e    300,45.5 4x1
+quad  #88888e    306,45.5 4x1
+quad  #88888e    312,45.5 4x1
+quad  #88888e    318,45.5 4x1
+quad  #88888e    324,45.5 4x1
+quad  #88888e    330,45.5 4x1
+quad  #88888e    336,45.5 4x1
+quad  #88888e    342,45.5 4x1
+quad  #88888e    348,45.5 4x1
+quad  #88888e    354,45.5 4x1
+quad  #88888e    360,45.5 4x1
+quad  #88888e    366,45.5 4x1
+quad  #88888e    372,45.5 4x1
+quad  #88888e    378,45.5 4x1
+quad  #88888e    384,45.5 4x1
+quad  #88888e    390,45.5 4x1
+quad  #88888e    396,45.5 4x1
+quad  #88888e    402,45.5 4x1
+quad  #88888e    408,45.5 4x1
+quad  #88888e    414,45.5 2x1
+quad  #0d0d0f    209.62,49.88 2.38x3.24     border 1 #0d0d0f corners 4
+quad  #0d0d0f    4,59.88 2.38x3.24          border 1 #0d0d0f corners 4
+quad  #88888e    8,68.5 4x1
+quad  #88888e    14,68.5 4x1
+quad  #88888e    20,68.5 4x1
+quad  #88888e    26,68.5 4x1
+quad  #88888e    32,68.5 4x1
+quad  #88888e    38,68.5 4x1
+quad  #88888e    44,68.5 4x1
+quad  #88888e    50,68.5 4x1
+quad  #88888e    56,68.5 4x1
+quad  #88888e    62,68.5 4x1
+quad  #88888e    68,68.5 4x1
+quad  #88888e    74,68.5 4x1
+quad  #88888e    80,68.5 4x1
+quad  #88888e    86,68.5 4x1
+quad  #88888e    92,68.5 4x1
+quad  #88888e    98,68.5 4x1
+quad  #88888e    104,68.5 4x1
+quad  #88888e    110,68.5 4x1
+quad  #88888e    116,68.5 4x1
+quad  #88888e    122,68.5 4x1
+quad  #88888e    128,68.5 4x1
+quad  #88888e    134,68.5 4x1
+quad  #88888e    140,68.5 4x1
+quad  #88888e    146,68.5 4x1
+quad  #88888e    152,68.5 4x1
+quad  #88888e    158,68.5 4x1
+quad  #88888e    164,68.5 4x1
+quad  #88888e    170,68.5 4x1
+quad  #88888e    176,68.5 4x1
+quad  #88888e    182,68.5 4x1
+quad  #88888e    188,68.5 4x1
+quad  #88888e    194,68.5 4x1
+quad  #88888e    200,68.5 4x1
+quad  #88888e    206,68.5 2x1
+quad  #88888e    216,73.5 4x1
+quad  #88888e    222,73.5 4x1
+quad  #88888e    228,73.5 4x1
+quad  #88888e    234,73.5 4x1
+quad  #88888e    240,73.5 4x1
+quad  #88888e    246,73.5 4x1
+quad  #88888e    252,73.5 4x1
+quad  #88888e    258,73.5 4x1
+quad  #88888e    264,73.5 4x1
+quad  #88888e    270,73.5 4x1
+quad  #88888e    276,73.5 4x1
+quad  #88888e    282,73.5 4x1
+quad  #88888e    288,73.5 4x1
+quad  #88888e    294,73.5 4x1
+quad  #88888e    300,73.5 4x1
+quad  #88888e    306,73.5 4x1
+quad  #88888e    312,73.5 4x1
+quad  #88888e    318,73.5 4x1
+quad  #88888e    324,73.5 4x1
+quad  #88888e    330,73.5 4x1
+quad  #88888e    336,73.5 4x1
+quad  #88888e    342,73.5 4x1
+quad  #88888e    348,73.5 4x1
+quad  #88888e    354,73.5 4x1
+quad  #88888e    360,73.5 4x1
+quad  #88888e    366,73.5 4x1
+quad  #88888e    372,73.5 4x1
+quad  #88888e    378,73.5 4x1
+quad  #88888e    384,73.5 4x1
+quad  #88888e    390,73.5 4x1
+quad  #88888e    396,73.5 4x1
+quad  #88888e    402,73.5 4x1
+quad  #88888e    408,73.5 4x1
+quad  #88888e    414,73.5 2x1
+quad  #88888e    8,99 4x1
+quad  #88888e    14,99 4x1
+quad  #88888e    20,99 4x1
+quad  #88888e    26,99 4x1
+quad  #88888e    32,99 4x1
+quad  #88888e    38,99 4x1
+quad  #88888e    44,99 4x1
+quad  #88888e    50,99 4x1
+quad  #88888e    56,99 4x1
+quad  #88888e    62,99 4x1
+quad  #88888e    68,99 4x1
+quad  #88888e    74,99 4x1
+quad  #88888e    80,99 4x1
+quad  #88888e    86,99 4x1
+quad  #88888e    92,99 4x1
+quad  #88888e    98,99 4x1
+quad  #88888e    104,99 4x1
+quad  #88888e    110,99 4x1
+quad  #88888e    116,99 4x1
+quad  #88888e    122,99 4x1
+quad  #88888e    128,99 4x1
+quad  #88888e    134,99 4x1
+quad  #88888e    140,99 4x1
+quad  #88888e    146,99 4x1
+quad  #88888e    152,99 4x1
+quad  #88888e    158,99 4x1
+quad  #88888e    164,99 4x1
+quad  #88888e    170,99 4x1
+quad  #88888e    176,99 4x1
+quad  #88888e    182,99 4x1
+quad  #88888e    188,99 4x1
+quad  #88888e    194,99 4x1
+quad  #88888e    200,99 4x1
+quad  #88888e    206,99 2x1
+quad  #88888e    216,101.5 4x1
+quad  #88888e    222,101.5 4x1
+quad  #88888e    228,101.5 4x1
+quad  #88888e    234,101.5 4x1
+quad  #88888e    240,101.5 4x1
+quad  #88888e    246,101.5 4x1
+quad  #88888e    252,101.5 4x1
+quad  #88888e    258,101.5 4x1
+quad  #88888e    264,101.5 4x1
+quad  #88888e    270,101.5 4x1
+quad  #88888e    276,101.5 4x1
+quad  #88888e    282,101.5 4x1
+quad  #88888e    288,101.5 4x1
+quad  #88888e    294,101.5 4x1
+quad  #88888e    300,101.5 4x1
+quad  #88888e    306,101.5 4x1
+quad  #88888e    312,101.5 4x1
+quad  #88888e    318,101.5 4x1
+quad  #88888e    324,101.5 4x1
+quad  #88888e    330,101.5 4x1
+quad  #88888e    336,101.5 4x1
+quad  #88888e    342,101.5 4x1
+quad  #88888e    348,101.5 4x1
+quad  #88888e    354,101.5 4x1
+quad  #88888e    360,101.5 4x1
+quad  #88888e    366,101.5 4x1
+quad  #88888e    372,101.5 4x1
+quad  #88888e    378,101.5 4x1
+quad  #88888e    384,101.5 4x1
+quad  #88888e    390,101.5 4x1
+quad  #88888e    396,101.5 4x1
+quad  #88888e    402,101.5 4x1
+quad  #88888e    408,101.5 4x1
+quad  #88888e    414,101.5 2x1
+quad  #0d0d0f    124,104.62 8x2.38          border 1 #0d0d0f corners 4
+quad  #88888e    8,163.5 4x1
+quad  #88888e    14,163.5 4x1
+quad  #88888e    20,163.5 4x1
+quad  #88888e    26,163.5 4x1
+quad  #88888e    32,163.5 4x1
+quad  #88888e    38,163.5 4x1
+quad  #88888e    44,163.5 4x1
+quad  #88888e    50,163.5 4x1
+quad  #88888e    56,163.5 4x1
+quad  #88888e    62,163.5 4x1
+quad  #88888e    68,163.5 4x1
+quad  #88888e    74,163.5 4x1
+quad  #88888e    80,163.5 4x1
+quad  #88888e    86,163.5 4x1
+quad  #88888e    92,163.5 4x1
+quad  #88888e    98,163.5 4x1
+quad  #88888e    104,163.5 4x1
+quad  #88888e    110,163.5 4x1
+quad  #88888e    116,163.5 4x1
+quad  #88888e    122,163.5 4x1
+quad  #88888e    128,163.5 4x1
+quad  #88888e    134,163.5 4x1
+quad  #88888e    140,163.5 4x1
+quad  #88888e    146,163.5 4x1
+quad  #88888e    152,163.5 4x1
+quad  #88888e    158,163.5 4x1
+quad  #88888e    164,163.5 4x1
+quad  #88888e    170,163.5 4x1
+quad  #88888e    176,163.5 4x1
+quad  #88888e    182,163.5 4x1
+quad  #88888e    188,163.5 4x1
+quad  #88888e    194,163.5 4x1
+quad  #88888e    200,163.5 4x1
+quad  #88888e    206,163.5 2x1
+quad  #88888e    8,194 4x1
+quad  #88888e    14,194 4x1
+quad  #88888e    20,194 4x1
+quad  #88888e    26,194 4x1
+quad  #88888e    32,194 4x1
+quad  #88888e    38,194 4x1
+quad  #88888e    44,194 4x1
+quad  #88888e    50,194 4x1
+quad  #88888e    56,194 4x1
+quad  #88888e    62,194 4x1
+quad  #88888e    68,194 4x1
+quad  #88888e    74,194 4x1
+quad  #88888e    80,194 4x1
+quad  #88888e    86,194 4x1
+quad  #88888e    92,194 4x1
+quad  #88888e    98,194 4x1
+quad  #88888e    104,194 4x1
+quad  #88888e    110,194 4x1
+quad  #88888e    116,194 4x1
+quad  #88888e    122,194 4x1
+quad  #88888e    128,194 4x1
+quad  #88888e    134,194 4x1
+quad  #88888e    140,194 4x1
+quad  #88888e    146,194 4x1
+quad  #88888e    152,194 4x1
+quad  #88888e    158,194 4x1
+quad  #88888e    164,194 4x1
+quad  #88888e    170,194 4x1
+quad  #88888e    176,194 4x1
+quad  #88888e    182,194 4x1
+quad  #88888e    188,194 4x1
+quad  #88888e    194,194 4x1
+quad  #88888e    200,194 4x1
+quad  #88888e    206,194 2x1
+quad  #88888e    8,224.5 4x1
+quad  #88888e    14,224.5 4x1
+quad  #88888e    20,224.5 4x1
+quad  #88888e    26,224.5 4x1
+quad  #88888e    32,224.5 4x1
+quad  #88888e    38,224.5 4x1
+quad  #88888e    44,224.5 4x1
+quad  #88888e    50,224.5 4x1
+quad  #88888e    56,224.5 4x1
+quad  #88888e    62,224.5 4x1
+quad  #88888e    68,224.5 4x1
+quad  #88888e    74,224.5 4x1
+quad  #88888e    80,224.5 4x1
+quad  #88888e    86,224.5 4x1
+quad  #88888e    92,224.5 4x1
+quad  #88888e    98,224.5 4x1
+quad  #88888e    104,224.5 4x1
+quad  #88888e    110,224.5 4x1
+quad  #88888e    116,224.5 4x1
+quad  #88888e    122,224.5 4x1
+quad  #88888e    128,224.5 4x1
+quad  #88888e    134,224.5 4x1
+quad  #88888e    140,224.5 4x1
+quad  #88888e    146,224.5 4x1
+quad  #88888e    152,224.5 4x1
+quad  #88888e    158,224.5 4x1
+quad  #88888e    164,224.5 4x1
+quad  #88888e    170,224.5 4x1
+quad  #88888e    176,224.5 4x1
+quad  #88888e    182,224.5 4x1
+quad  #88888e    188,224.5 4x1
+quad  #88888e    194,224.5 4x1
+quad  #88888e    200,224.5 4x1
+quad  #88888e    206,224.5 2x1
+quad  #88888e    8,255 4x1
+quad  #88888e    14,255 4x1
+quad  #88888e    20,255 4x1
+quad  #88888e    26,255 4x1
+quad  #88888e    32,255 4x1
+quad  #88888e    38,255 4x1
+quad  #88888e    44,255 4x1
+quad  #88888e    50,255 4x1
+quad  #88888e    56,255 4x1
+quad  #88888e    62,255 4x1
+quad  #88888e    68,255 4x1
+quad  #88888e    74,255 4x1
+quad  #88888e    80,255 4x1
+quad  #88888e    86,255 4x1
+quad  #88888e    92,255 4x1
+quad  #88888e    98,255 4x1
+quad  #88888e    104,255 4x1
+quad  #88888e    110,255 4x1
+quad  #88888e    116,255 4x1
+quad  #88888e    122,255 4x1
+quad  #88888e    128,255 4x1
+quad  #88888e    134,255 4x1
+quad  #88888e    140,255 4x1
+quad  #88888e    146,255 4x1
+quad  #88888e    152,255 4x1
+quad  #88888e    158,255 4x1
+quad  #88888e    164,255 4x1
+quad  #88888e    170,255 4x1
+quad  #88888e    176,255 4x1
+quad  #88888e    182,255 4x1
+quad  #88888e    188,255 4x1
+quad  #88888e    194,255 4x1
+quad  #88888e    200,255 4x1
+quad  #88888e    206,255 2x1
+path  #0d0d0f    7.26,16.57 200.78x87.67    edges 42 curved
+path  #88888e    8,129.5 200x1              corners 8,129.5 208,129.5 208,130.5 8,130.5
+path  #88888e    216,129.5 200x1            corners 216,129.5 416,129.5 416,130.5 216,130.5
+path  #0d0d0f    7.63,173.07 200.39x86.67   edges 42 curved
+path  #0d0d0f66  8,173.66 200x112.34        edges 19 curved
+path  #0d0d0f    262.57,174 53.43x46.35     edges 6 curved
+path  #0d0d0f    316,174 48.98x42.67        edges 7 curved
+path  #0d0d0f    333.46,199.33 42.63x83.46  edges 8 curved
+path  #0d0d0f    255.99,206.71 35.25x61.2   edges 8 curved
+path  #0d0d0f    266.49,250.95 32.68x32.72  edges 4 curved
+path  #0d0d0f    282.35,258.4 68.56x35.6    edges 8 curved
+path  #88888e    8,285.5 200x1              corners 8,285.5 208,285.5 208,286.5 8,286.5
+text  #5a5a5f    223.5,136.5 18x7           glyphs 3
+text  #5a5a5f    257,136.5 18x7             glyphs 3
+text  #5a5a5f    290.5,136.5 18x7           glyphs 3
+text  #5a5a5f    324.5,136.5 18x7           glyphs 3
+text  #5a5a5f    358,136.5 18x7             glyphs 3
+text  #5a5a5f    391.5,136.5 18x7           glyphs 3
+text  #5a5a5f    8,140.5 18x7               glyphs 3
+text  #5a5a5f    39,140.5 18x7              glyphs 3
+text  #5a5a5f    79,140.5 18x7              glyphs 3
+text  #5a5a5f    119,140.5 18x7             glyphs 3
+text  #5a5a5f    159,140.5 18x7             glyphs 3
+text  #5a5a5f    190,140.5 18x7             glyphs 3
+text  #5a5a5f    8,296.5 18x7               glyphs 3
+text  #5a5a5f    39,296.5 18x7              glyphs 3
+text  #5a5a5f    79,296.5 18x7              glyphs 3
+text  #5a5a5f    119,296.5 18x7             glyphs 3
+text  #5a5a5f    159,296.5 18x7             glyphs 3
+text  #5a5a5f    190,296.5 18x7             glyphs 3
+quad  #0d0d0f    44,14 8x2.38               border 1 #0d0d0f corners 4
+quad  #0d0d0f    44,16.38 2.38x3.24         border 1 #0d0d0f corners 4
+quad  #0d0d0f    46.38,16.38 3.24x3.24
+quad  #0d0d0f    49.62,16.38 2.38x3.24      border 1 #0d0d0f corners 4
+quad  #0d0d0f    44,19.62 8x2.38            border 1 #0d0d0f corners 4
+quad  #0d0d0f    84,39 8x2.38               border 1 #0d0d0f corners 4
+quad  #0d0d0f    84,41.38 2.38x3.24         border 1 #0d0d0f corners 4
+quad  #0d0d0f    86.38,41.38 3.24x3.24
+quad  #0d0d0f    89.62,41.38 2.38x3.24      border 1 #0d0d0f corners 4
+quad  #0d0d0f    256.5,44.5 20x85.5
+quad  #0d0d0f    84,44.62 8x2.38            border 1 #0d0d0f corners 4
+quad  #0d0d0f    204,47.5 8x2.38            border 1 #0d0d0f corners 4
+quad  #0d0d0f    164,49.5 8x2.38            border 1 #0d0d0f corners 4
+quad  #0d0d0f    204,49.88 2.38x3.24        border 1 #0d0d0f corners 4
+quad  #0d0d0f    206.38,49.88 3.24x3.24
+quad  #0d0d0f    164,51.88 2.38x3.24        border 1 #0d0d0f corners 4
+quad  #0d0d0f    166.38,51.88 3.24x3.24
+quad  #0d0d0f    169.62,51.88 2.38x3.24     border 1 #0d0d0f corners 4
+quad  #0d0d0f    204,53.12 8x2.38           border 1 #0d0d0f corners 4
+quad  #0d0d0f    164,55.12 8x2.38           border 1 #0d0d0f corners 4
+quad  #0d0d0f    4,57.5 8x2.38              border 1 #0d0d0f corners 4
+quad  #0d0d0f    6.38,59.88 3.24x3.24
+quad  #0d0d0f    9.62,59.88 2.38x3.24       border 1 #0d0d0f corners 4
+quad  #0d0d0f    4,63.12 8x2.38             border 1 #0d0d0f corners 4
+quad  #0d0d0f    290,63.5 20x66.5
+quad  #0d0d0f    390.5,70 20x60
+quad  #0d0d0f    357,71.5 20x58.5
+quad  #0d0d0f    222.5,78 20x52
+quad  #0d0d0f    124,99 8x2.38              border 1 #0d0d0f corners 4
+quad  #0d0d0f    124,101.38 2.38x3.24       border 1 #0d0d0f corners 4
+quad  #0d0d0f    126.38,101.38 3.24x3.24
+quad  #0d0d0f    129.62,101.38 2.38x3.24    border 1 #0d0d0f corners 4
+quad  #0d0d0f    323.5,109.5 20x20.5

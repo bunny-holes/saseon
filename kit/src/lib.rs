@@ -14,12 +14,15 @@
 
 #![forbid(unsafe_code)]
 
+/// The charts: line, area, bar, pie, radar, candlestick and Sankey, drawn on the plot.
+pub mod chart;
 pub mod child_element;
 pub mod description_list;
 pub mod kbd;
 pub mod list_rows;
 pub mod live_region;
 pub mod message_scroller;
+pub mod plot;
 pub mod scroll;
 pub mod shimmer;
 mod sizing;
@@ -29,3 +32,5 @@ pub mod window_border;
 pub mod window_layers;
 
 pub use sizing::{Sizable, Size};
+
+use plot::ActiveTheme;
