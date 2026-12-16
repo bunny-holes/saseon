@@ -237,7 +237,7 @@ mod tests {
     use crate::chip::Chip;
     use crate::link::Link;
     use crate::styled::ThemeStyled as _;
-    use crate::test;
+    use crate::test::{self as snap};
     use crate::theme::{Fill, Scheme, Theme, ThemeMode};
 
     /// A few parts with a name, a box and a place in the Tab order each.
@@ -275,8 +275,8 @@ mod tests {
     fn read(window: &mut VisualTestContext) -> String {
         format!(
             "{}\n{}",
-            test::a11y_tree(window),
-            test::boxes(window, &PARTS)
+            snap::a11y_tree(window),
+            snap::boxes(window, &PARTS)
         )
     }
 
@@ -524,8 +524,8 @@ mod tests {
     fn strip(window: &mut VisualTestContext) -> String {
         format!(
             "{}\n{}",
-            test::a11y_tree(window),
-            test::boxes(
+            snap::a11y_tree(window),
+            snap::boxes(
                 window,
                 &[
                     "window-bar",
@@ -545,7 +545,7 @@ mod tests {
     fn a_window_opened_here_has_the_strip_its_options_ask_for(cx: &mut TestAppContext) {
         cx.update(crate::init);
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        cx.update(|cx| test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| snap::system(cx, gpui::OperatingSystem::Mac));
         for (name, asked) in STRIPS {
             let (window, _) = opened_as(cx, asked.options());
             let mut window = VisualTestContext::from_window(window, cx);
@@ -561,10 +561,10 @@ mod tests {
     fn the_strip_is_drawn_in_each_look() {
         for (look, look_name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             let theme = Theme::new(&Scheme::SASEON, look);
-            let mut scene = test::SceneTest::new(crate::assets::Assets);
+            let mut scene = snap::SceneTest::new(crate::assets::Assets);
             scene.app().update(|cx| {
                 cx.set_global(theme);
-                test::system(cx, gpui::OperatingSystem::Mac);
+                snap::system(cx, gpui::OperatingSystem::Mac);
             });
             let mut frames = String::new();
             for (name, asked) in STRIPS {

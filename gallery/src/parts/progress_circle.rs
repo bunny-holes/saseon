@@ -3,7 +3,7 @@
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::progress_circle::ProgressCircle;
 use saseon::theme::Tone;
-use saseon::{Sizable as _, Size};
+use saseon::{Sizable as _, component::Size};
 
 use super::{Demo, row};
 

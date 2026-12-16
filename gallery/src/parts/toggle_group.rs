@@ -3,7 +3,7 @@
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::button::{Toggle, ToggleGroup};
 use saseon::icon::IconName;
-use saseon::{Disableable as _, Sizable as _, Size};
+use saseon::{Disableable as _, Sizable as _, component::Size};
 
 use super::Demo;
 

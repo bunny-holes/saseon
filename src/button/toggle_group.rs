@@ -16,7 +16,7 @@ use crate::draw::{Cut, focus_ring, focus_visible};
 
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
 /// filled with the plate: GPUI Kit's `ToggleGroup` made `segmented` and `single`, which saseon's always is. Each cell is

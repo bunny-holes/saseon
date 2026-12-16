@@ -11,7 +11,7 @@ use gpui_base as base;
 use crate::callback::Callback;
 use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// The measures of a switch at one size: its box, its knob and where the knob stands, and the line with a label.
 #[derive(Clone, Copy)]
@@ -600,7 +600,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

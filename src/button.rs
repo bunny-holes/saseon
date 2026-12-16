@@ -25,7 +25,7 @@ use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::{IconName, IconNamed};
 use crate::theme::{ActiveTheme as _, Danger, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
-use crate::{Disableable, Selectable, Sizable, Size};
+use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
 
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -18,7 +18,7 @@ use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable as _, Size};
+use crate::{Sizable as _, component::Size};
 
 mod alert_dialog;
 

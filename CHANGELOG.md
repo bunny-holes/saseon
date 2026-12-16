@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- **saseon is GPUI Kit's facade, so an app written for GPUI Kit 1.0 moves by its name** (`gpui_kit` to `saseon`). Its
+  root re-exports GPUI (`saseon::div`, `saseon::Window`; `extern crate saseon as gpui;` works), `base`, `application`
+  and `is_mobile` beside saseon's own, and `saseon::component` is Kit's `gpui_kit::component`. `saseon::Size` is now
+  GPUI's `Size<T>`, as `gpui_kit::Size` is. Move: a part's size is `saseon::component::Size`; a test module that wrote
+  `use saseon::test;` writes `use saseon::test as snap;` (or names what it takes), since `saseon::test` now also
+  carries GPUI's `#[test]`.
 - The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
   numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
   folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the

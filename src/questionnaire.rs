@@ -33,7 +33,7 @@ use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Danger, Tone};
-use crate::{Disableable as _, Size};
+use crate::{Disableable as _, component::Size};
 
 /// How faint a choice that cannot be chosen is.
 const DISABLED_OPACITY: f32 = 0.45;

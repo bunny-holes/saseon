@@ -11,6 +11,7 @@
 //!                                   the gallery's pictures in both looks, into target/shots
 //! cargo xtask webp                  the pictures in target/shots onto the site, as WebP
 //! cargo xtask publish [--dry-run]   every published crate onto crates.io, in the order they depend on each other
+//! cargo xtask compat                GPUI Kit 1.0's stories built against saseon with `gpui_kit` renamed (kit/compat)
 //! ```
 
 #![forbid(unsafe_code)]
@@ -50,6 +51,7 @@ fn main() -> ExitCode {
         ["webp"] => shots::webp(),
         ["publish"] => publish(false),
         ["publish", "--dry-run"] => publish(true),
+        ["compat"] => compat(),
         _ => Err(USAGE.to_owned()),
     };
     match outcome {
@@ -71,7 +73,8 @@ const USAGE: &str = "cargo xtask <command>
   shots <macos|ios|linux|windows>
                                 the gallery's pictures in both looks, into target/shots
   webp                          the pictures in target/shots onto the site, as WebP
-  publish [--dry-run]           every published crate onto crates.io, each after those it depends on";
+  publish [--dry-run]           every published crate onto crates.io, each after those it depends on
+  compat                        GPUI Kit 1.0's stories built against saseon with `gpui_kit` renamed (kit/compat)";
 
 /// The repository: the folder above this crate.
 fn root() -> PathBuf {
@@ -201,6 +204,16 @@ fn publish(dry_run: bool) -> Outcome {
         run(cargo().args(["publish", "--locked", "-p", name]))?;
     }
     Ok(())
+}
+
+/// Builds GPUI Kit 1.0's own stories against saseon with `gpui_kit` renamed and nothing else (`kit/compat`, a workspace
+/// of its own with its target beside the main one): it passes when an app written for Kit moves to saseon by its name
+/// alone, colour aside.
+fn compat() -> Outcome {
+    run(cargo()
+        .current_dir(root().join("kit/compat"))
+        .env("CARGO_TARGET_DIR", target().join("compat"))
+        .args(["check", "--all-targets"]))
 }
 
 /// Builds the gallery for the browser into `out`: the wasm module, its JavaScript and the page that runs it. Needs the

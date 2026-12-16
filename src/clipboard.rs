@@ -7,7 +7,7 @@ use gpui::{App, ClipboardItem, ElementId, IntoElement, RenderOnce, SharedString,
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::icon::IconName;
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// How long the button shows a check after a copy.
 const COPIED: Duration = Duration::from_secs(2);

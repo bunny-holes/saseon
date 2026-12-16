@@ -2,7 +2,7 @@
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::avatar::{Avatar, AvatarGroup};
-use saseon::{Sizable as _, Size};
+use saseon::{Sizable as _, component::Size};
 
 use super::{Demo, row};
 

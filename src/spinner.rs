@@ -11,7 +11,7 @@ use gpui::{
 use crate::a11y::static_text;
 use crate::icon::{IconName, IconNamed};
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// How long the glyph takes to go round once.
 const TURN: Duration = Duration::from_millis(800);

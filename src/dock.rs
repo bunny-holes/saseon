@@ -49,7 +49,7 @@ use crate::resizable::{resize_handle, resize_handle_appearance};
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
-use crate::{Sizable as _, Size};
+use crate::{Sizable as _, component::Size};
 
 /// The height of a tab group's strip.
 const STRIP: f32 = 32.;

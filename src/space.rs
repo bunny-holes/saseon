@@ -28,7 +28,7 @@ mod tests {
 
     use super::*;
     use crate::styled::ThemeStyled as _;
-    use crate::test;
+    use crate::test::boxes;
 
     /// The scale grows, each step is on the 4px grid but the hair, and the bars hold the controls.
     #[test]
@@ -71,6 +71,6 @@ mod tests {
         let (_probe, window) = cx.add_window_view(|_, _| Probe);
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
-        insta::assert_snapshot!("boxes", test::boxes(&mut window, &["row", "a", "b"]));
+        insta::assert_snapshot!("boxes", boxes(&mut window, &["row", "a", "b"]));
     }
 }

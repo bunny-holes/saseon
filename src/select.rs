@@ -10,7 +10,7 @@ use crate::icon::IconNamed;
 use crate::searchable_list::{
     Chooser, Field, Picker, SearchableListDelegate, SearchableListItem, field,
 };
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 type Value<D> = <<D as SearchableListDelegate>::Item as SearchableListItem>::Value;
 

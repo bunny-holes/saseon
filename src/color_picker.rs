@@ -45,7 +45,7 @@ use crate::theme::palettes::{
     AMBER, BLUE, COOL_GREY, EMERALD, GREEN, ICE, LEAF, MINT, ORANGE, RED, ROSE, YELLOW,
 };
 use crate::theme::{ActiveTheme as _, Palette, Shade, Theme, Tone};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// saseon's palettes the picker offers, round the colour wheel and then grey.
 const HUES: [&Palette; 12] = [

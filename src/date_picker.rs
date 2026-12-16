@@ -38,7 +38,7 @@ use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
 use crate::theme::{ActiveTheme as _, SANS};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// What a [`DatePickerState`] tells the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

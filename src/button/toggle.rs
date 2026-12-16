@@ -7,7 +7,7 @@ use crate::chip::Chip;
 use crate::icon::IconNamed;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// A [`Chip`](crate::chip::Chip) that is on or off: filled with the plate when [`Self::checked`], and saying so to assistive technology.
 /// Built as GPUI Kit's `Toggle` is: an id, then [`Self::label`] and [`Self::icon`]. With a label it says the label,

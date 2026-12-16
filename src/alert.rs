@@ -12,7 +12,7 @@ use crate::icon::{IconName, IconNamed};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// What an alert says, which gives its line, its icon, and how assistive technology announces it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -374,7 +374,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

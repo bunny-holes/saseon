@@ -14,7 +14,7 @@ use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// The side of the status dot, in pixels: square, as every mark of the line language.
 const DOT: f32 = 6.;

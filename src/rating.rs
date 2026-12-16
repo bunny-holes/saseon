@@ -12,7 +12,7 @@ use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// What a press on a star does: it is told the rating the press set.
 type OnClick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;

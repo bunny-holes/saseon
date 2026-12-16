@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use super::{Button, ButtonVariant};
-use crate::{Disableable, Size};
+use crate::{Disableable, component::Size};
 
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 

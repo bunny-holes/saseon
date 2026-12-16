@@ -425,7 +425,7 @@ mod tests {
     use super::*;
     use crate::{WINDOW, gallery::Gallery};
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
-    use saseon::test;
+    use saseon::test as snap;
     use saseon::theme::{Scheme, Theme, ThemeMode};
 
     #[gpui::test]
@@ -467,7 +467,7 @@ mod tests {
         trace.simulate_resize(size(px(424.), px(620.)));
         trace.run_until_parked();
         // Keep the timestamp shape in the snapshot without depending on the wall clock.
-        let mut tree = test::a11y_tree(&mut trace);
+        let mut tree = snap::a11y_tree(&mut trace);
         log.read_with(window, |log, _| {
             for line in &log.lines {
                 let stamp = &line[..12];
@@ -480,7 +480,7 @@ mod tests {
             format!(
                 "{}\n{}",
                 tree,
-                test::boxes(&mut trace, &["trace-latest", "trace-clear", "history"])
+                snap::boxes(&mut trace, &["trace-latest", "trace-clear", "history"])
             )
         );
         // Exercise both controls after prepending enough entries to scroll.
@@ -542,7 +542,7 @@ mod tests {
     #[test]
     fn trace_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-            let mut scene = test::SceneTest::new(saseon::assets::Assets);
+            let mut scene = snap::SceneTest::new(saseon::assets::Assets);
             scene
                 .app()
                 .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));

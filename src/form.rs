@@ -21,7 +21,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// A form whose fields stand under one another, each name over its control.
 #[must_use]

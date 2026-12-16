@@ -10,7 +10,7 @@ pub use gpui_base::{OtpEvent, OtpState};
 use crate::button::height;
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, MONO};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// GPUI Kit's `OtpInput` in saseon's lines, on the behaviour layer's: a row of square cells, as many as the
 /// [`OtpState`]'s length, in [`Self::groups`] parted by a gap, each showing its digit (a dot when the state is

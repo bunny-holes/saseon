@@ -9,7 +9,7 @@ use crate::a11y::static_text;
 use crate::icon::IconNamed;
 use crate::styled::ThemeStyled as _;
 use crate::theme::{ActiveTheme as _, Fill, MONO};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// What a badge shows.
 #[derive(Clone, Default)]

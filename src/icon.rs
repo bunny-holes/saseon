@@ -11,7 +11,7 @@ use gpui::{
 
 use crate::theme::ActiveTheme as _;
 use crate::tooltip;
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 pub use saseon_assets::{IconName, IconNamed};
 
@@ -146,7 +146,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

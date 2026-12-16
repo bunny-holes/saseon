@@ -12,7 +12,7 @@ use crate::callback::Callback;
 use crate::checkbox::{Mark, Measures, indicator, row};
 use crate::draw::focus_visible;
 use crate::theme::ActiveTheme as _;
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// What a group reports: the index of the radio chosen.
 type Choose = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -508,7 +508,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

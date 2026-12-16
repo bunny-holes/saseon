@@ -15,7 +15,7 @@ use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 type Toggle = Rc<dyn Fn(&[usize], &mut Window, &mut App)>;
 

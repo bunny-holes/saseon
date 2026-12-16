@@ -9,7 +9,7 @@ use gpui_base as base;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// A control the toolbar or its group sizes when it draws, or anything else it holds as it is.
 enum Item {

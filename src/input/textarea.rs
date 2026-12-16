@@ -11,7 +11,7 @@ pub use gpui_base::input::TextareaState;
 use super::dress;
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, SANS};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// GPUI Kit's `Textarea` in saseon's lines: several lines to type into, framed as an [`super::Input`] is, a hair line
 /// round it that turns ink while it has the focus, drawn from a [`TextareaState`] the app holds. The state says how

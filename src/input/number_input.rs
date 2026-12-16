@@ -12,7 +12,7 @@ use crate::button::height;
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// GPUI Kit's `NumberInput` in saseon's lines, on the behaviour layer's spin button: an [`super::Input`]'s frame with a
 /// minus at its start and a plus at its end that step the number, kept between the state's `min` and `max`, by its

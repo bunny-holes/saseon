@@ -51,7 +51,7 @@ use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::icon::{IconName, IconNamed};
 use crate::theme::{ActiveTheme as _, SANS};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// One line to type into, 36px (or 28px) high, with a hair line round it that turns ink while it has the focus, drawn
 /// from an [`InputState`] the app holds. Make the state once, `cx.new(|cx| InputState::new(window, cx))`, and draw

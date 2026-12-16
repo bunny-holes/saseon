@@ -36,3 +36,10 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "kit/Cargo.toml"
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"
+
+# GPUI Kit 1.0's stories, built against saseon to measure that an app written for Kit moves by its name alone. Kit's
+# code, Kit's licence; each file's header says where it came from.
+[[annotations]]
+path = ["kit/compat/src/**", "kit/compat/Cargo.toml"]
+SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
+SPDX-License-Identifier = "Apache-2.0"

@@ -10,7 +10,7 @@ use crate::a11y::static_text;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// A name or what it holds, in a [`DescriptionList`]: words, which assistive technology reads, or any element.
 #[non_exhaustive]

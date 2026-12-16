@@ -21,7 +21,7 @@ use crate::spinner::Spinner;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
-use crate::{Disableable, Sizable as _, Size};
+use crate::{Disableable, Sizable as _, component::Size};
 
 /// The height of a command's row and of a group's heading.
 const ROW: f32 = 32.;

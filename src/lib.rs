@@ -26,8 +26,6 @@
 
 #![forbid(unsafe_code)]
 
-use gpui::{App, Global};
-
 pub mod a11y;
 pub mod accordion;
 pub mod alert;
@@ -47,6 +45,7 @@ pub mod collapsible;
 pub mod color_picker;
 pub mod combobox;
 pub mod command;
+pub mod component;
 pub mod corner_label;
 pub mod date_picker;
 pub mod description_list;
@@ -134,8 +133,8 @@ pub use gpui_base::component_traits::Collapsible;
 /// edges of a box, a parent that keeps a text selection or runs code as it is laid out, the events of a scroll gesture,
 /// a trap that keeps the focus inside a box, the state the behaviours share, and timing a stretch of code.
 pub use gpui_base::{
-    AxisExt, Edges, ElementExt, FocusTrapElement, GlobalState, InteractiveElementExt, LengthExt,
-    Measure, OngoingScrollExt, measure, measure_if,
+    AxisExt, ElementExt, FocusTrapElement, GlobalState, InteractiveElementExt, LengthExt, Measure,
+    OngoingScrollExt, measure, measure_if,
 };
 pub use icon::{Icon, IconName};
 /// The keys and menus of the system an app runs on, from `saseon-core`.
@@ -143,10 +142,10 @@ pub use saseon_core::app;
 /// The platform GPUI runs on, from `saseon-core`.
 #[cfg(not(target_os = "android"))]
 pub use saseon_core::platform;
+pub use saseon_kit::Sizable;
 pub use saseon_kit::child_element::ChildElement;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
-pub use saseon_kit::{Sizable, Size};
 pub use styled::{StyledExt, ThemeStyled, h_flex, v_flex};
 pub use theme::{ActiveTheme, Theme, ThemeMode};
 pub use title_bar::TitleBar;
@@ -155,6 +154,18 @@ pub use virtual_list::{VirtualList, VirtualListScrollHandle, h_virtual_list, v_v
 pub use window::open_window;
 pub use window_border::WindowBorder;
 pub use window_ext::WindowExt;
+
+/// GPUI, all of it, at the root, as `gpui_kit` has it: an app written for GPUI Kit writes `saseon::div` and
+/// `saseon::Window` where it wrote `gpui_kit::div`, and may name saseon `gpui` (`extern crate saseon as gpui;`) so
+/// GPUI's macros find GPUI through it. saseon's own names come first; `Size` here is GPUI's.
+pub use gpui::*;
+/// GPUI Kit's behaviour layer, `gpui-base`, as `gpui_kit::base`.
+pub use gpui_base as base;
+/// Whether the app runs on a phone, as `gpui_kit::is_mobile`.
+pub use gpui_base::is_mobile;
+/// Starts the app on the platform it runs on, as `gpui_kit::application`.
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub use saseon_core::platform::application;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
 /// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts

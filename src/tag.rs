@@ -10,7 +10,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// What a [`Tag`] says, which gives its colours: GPUI Kit's `TagVariant`, each in a role of saseon's scheme. Kit's
 /// `Color` and `Custom` variants take colours of their own, which saseon never does: its colours come from the theme.

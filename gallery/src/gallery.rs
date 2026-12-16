@@ -819,7 +819,7 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .child(
                     ToggleGroup::new("choice-view")
                         .accessibility_label("View")
-                        .with_size(saseon::Size::Small)
+                        .with_size(saseon::component::Size::Small)
                         .children(
                             [
                                 (IconName::Grid, "Grid"),
@@ -846,7 +846,7 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
             div().max_w(px(240.)).child(
                 ToggleGroup::new("choice-speed")
                     .accessibility_label("Speed")
-                    .with_size(saseon::Size::Small)
+                    .with_size(saseon::component::Size::Small)
                     .wrap()
                     .children(
                         ["0.5×", "0.75×", "1×", "1.25×", "1.5×", "2×", "3×"]

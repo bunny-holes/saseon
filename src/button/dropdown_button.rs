@@ -11,7 +11,7 @@ use gpui::{
 use super::{Button, ButtonVariant, ButtonVariants};
 use crate::icon::IconName;
 use crate::menu::{DropdownMenu as _, PopupMenu};
-use crate::{Disableable, Selectable, Sizable, Size};
+use crate::{Disableable, Selectable, Sizable, component::Size};
 
 type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu>;
 

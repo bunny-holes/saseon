@@ -11,7 +11,7 @@ use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
-use crate::{Disableable, Selectable, Sizable, Size};
+use crate::{Disableable, Selectable, Sizable, component::Size};
 
 /// The measures of a checkbox or a radio at one size: the box or the ring, the check, the radio's dot, the line with
 /// its label, and the gap between the two.
@@ -530,7 +530,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

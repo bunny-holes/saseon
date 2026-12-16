@@ -34,7 +34,7 @@ use crate::button::height;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::styled::ThemeStyled as _;
 use crate::theme::{ActiveTheme as _, Fill, SANS};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// A time field: the parts of a [`TimeFieldState`]'s time in a box drawn as an input is.
 #[derive(IntoElement)]

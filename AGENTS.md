@@ -72,6 +72,14 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `resizable`, `dock`, `scroll`, `input` (`NumberInputEvent`, `TextareaState`, `OtpState`), and at the root
      `IndexPath`, `Side`, `Collapsible`, `ChildElement`.
   5. Wrapping is one layer: a saseon part wraps the `gpui-base` part itself, never a layer over it.
+  6. An app written for GPUI Kit 1.0 moves to saseon by its name alone: `gpui-kit` becomes `saseon` in its manifest
+     and `gpui_kit` `saseon` in its code, and everything else keeps working, colour aside. saseon's root is Kit's
+     facade: GPUI itself (`pub use gpui::*`, so `saseon::Size` is GPUI's), `base`, `platform`, `application`, `assets`,
+     `init`, `open_window`, `is_mobile`; `saseon::component` is Kit's `gpui_kit::component`, every part and what
+     `gpui_component` puts at its root, at Kit's names, with Kit's builders, traits, delegates and events. Colour is
+     the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
+     Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` builds them, and a gap it
+     shows is filled in saseon, never in the stories.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.

@@ -89,7 +89,7 @@ fn over_the_window() -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use gpui::{TestAppContext, VisualTestContext};
-    use saseon::test;
+    use saseon::test as snap;
 
     use super::super::Part;
     use super::super::tests::open;
@@ -100,7 +100,7 @@ mod tests {
         let answer = |window: &mut VisualTestContext| demo.read_with(window, |demo, _| demo.answer);
         // Tab: the first stop is Cancel.
         window.simulate_keystrokes("tab");
-        let tree = test::a11y_tree(&mut window);
+        let tree = snap::a11y_tree(&mut window);
         assert!(
             tree.lines()
                 .any(|line| line.contains("\"Cancel\"") && line.ends_with("focused")),

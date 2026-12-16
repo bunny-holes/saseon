@@ -16,7 +16,7 @@ use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Placement, Sizable as _, Size};
+use crate::{Placement, Sizable as _, component::Size};
 
 /// The width (or the height, from the top or the bottom) a sheet takes unless told.
 const SIZE: f32 = 380.;

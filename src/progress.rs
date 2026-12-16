@@ -9,7 +9,7 @@ use gpui_base as base;
 
 use crate::draw::{Cut, hatch};
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// The height of the bar at `size`: the draft's 6px at Medium.
 const fn height(size: Size) -> f32 {
@@ -224,7 +224,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

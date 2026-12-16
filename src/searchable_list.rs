@@ -19,7 +19,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, SANS, Theme, Tone};
-use crate::{Sizable as _, Size};
+use crate::{Sizable as _, component::Size};
 
 /// The height of an item's row.
 const ROW: f32 = 28.;

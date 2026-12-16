@@ -40,7 +40,7 @@ use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// The months' names, from January.
 const MONTHS: [&str; 12] = [

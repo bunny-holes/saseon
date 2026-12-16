@@ -11,7 +11,7 @@ use crate::icon::{IconName, IconNamed};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// How wide a side of an avatar is at `size`.
 const fn side(size: Size) -> f32 {

@@ -15,7 +15,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Disableable, Sizable, Size};
+use crate::{Disableable, Sizable, component::Size};
 
 /// What a press on a step does: it is told the step's place, from 0.
 type OnClick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;

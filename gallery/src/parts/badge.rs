@@ -67,14 +67,14 @@ mod tests {
     use gpui::TestAppContext;
 
     use super::super::Part;
-    use saseon::test;
+    use saseon::test as snap;
 
     use super::super::tests::open;
 
     #[gpui::test]
     fn a_badge_is_read_by_what_it_counts(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Badge, "badge");
-        let tree = test::a11y_tree(&mut window);
+        let tree = snap::a11y_tree(&mut window);
         assert!(
             tree.lines()
                 .any(|line| line.trim() == "Label  value=\"3 unread\""),

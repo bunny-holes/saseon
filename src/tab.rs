@@ -14,7 +14,7 @@ use crate::button::toggle_group::{Cell, Face, Look, Select, tab_focus};
 use crate::callback::Callback;
 use crate::icon::IconNamed;
 use crate::theme::ActiveTheme as _;
-use crate::{Selectable, Sizable, Size};
+use crate::{Selectable, Sizable, component::Size};
 
 /// One tab of a [`TabBar`]: its label, or its icon alone in a square cell, named by its tooltip. GPUI Kit's `Tab`, which
 /// takes no id: the bar gives each tab its own from the bar's id and the tab's place.
@@ -456,7 +456,7 @@ mod size_tests {
     use crate::assets::Assets;
     use crate::test::SceneTest;
     use crate::theme::{Scheme, Theme, ThemeMode};
-    use crate::{Sizable as _, Size};
+    use crate::{Sizable as _, component::Size};
 
     /// The part at each size, from the smallest.
     struct Sizes;

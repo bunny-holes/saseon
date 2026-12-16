@@ -36,7 +36,7 @@ use saseon_kit::child_element::AnyChildElement;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
-use crate::{ChildElement, Sizable, Size};
+use crate::{ChildElement, Sizable, component::Size};
 
 /// The least width of a cell, times its column span.
 const MIN_CELL_WIDTH: Pixels = px(100.);

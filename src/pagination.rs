@@ -16,7 +16,7 @@ use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Disableable as _, Sizable, Size};
+use crate::{Disableable as _, Sizable, component::Size};
 
 type PageClick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 

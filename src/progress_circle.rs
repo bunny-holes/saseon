@@ -11,7 +11,7 @@ use gpui_base as base;
 
 use crate::draw::circle;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::{Sizable, Size};
+use crate::{Sizable, component::Size};
 
 /// How long the ring of a progress that cannot say how far it is takes to go round once.
 const TURN: Duration = Duration::from_millis(1000);
