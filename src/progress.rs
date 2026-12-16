@@ -145,6 +145,9 @@ impl RenderOnce for Progress {
     }
 }
 
+/// The ring that fills, at the place GPUI Kit gives it.
+pub use crate::progress_circle::ProgressCircle;
+
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};

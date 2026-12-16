@@ -396,6 +396,32 @@ pub(crate) fn dress<M: gpui_base::input::InputModeKind>(
     focus
 }
 
+/// The behaviour layer's own, at the names GPUI Kit's `input` gives them.
+pub use gpui_base::input::{
+    ActivateToken, AutoClosingPair, Backspace, BracketPair, BufferPoint, CodeActionItem,
+    CodeActionProvider, CompletionHighlighter, CompletionMenuOptions, CompletionProvider,
+    CorrectSpelling, CursorBlink, DefinitionProvider, Delete, DeleteToBeginningOfLine,
+    DeleteToEndOfLine, DeleteToNextWordEnd, DeleteToPreviousWordStart, DisplayMap, DisplayPoint,
+    DocumentColorProvider, DocumentRangeSemanticTokensProvider, EditorMode, Enter, Escape,
+    FoldRange, GoToDefinition, GutterColumn, GutterDecoration, GutterDecorationCollection,
+    HighlightStyleResolver, HoverPopoverState, HoverProvider, Indent, IndentInline,
+    IndentationRules, InlayHintProvider, InlineToken, InlineTokenClickEvent, InlineTokenContext,
+    InlineTokenError, InlineTokenHoverEvent, InlineTokenSpan, InputContent, InputEdit,
+    InputEditsEvent, InputHighlighter, InputHighlighterFactory, InputHit, InputHitArea, InputMode,
+    InputModeKind, LanguageProvider, LearnSpelling, LineDecoration, LineDecorationCollection,
+    LineDecorationProvider, Lsp, Misspelling, MoveDown, MoveEnd, MoveHome, MoveLeft, MovePageDown,
+    MovePageUp, MoveRight, MoveToEnd, MoveToEndOfLine, MoveToNextWord, MoveToPreviousWord,
+    MoveToStart, MoveToStartOfLine, MoveUp, Outdent, OutdentInline, OverviewRulerDecoration,
+    OverviewRulerDecorationCollection, OverviewRulerLane, Point, PrepaintCaretGeometry,
+    RangeDecoration, RangeDecorationCollection, RangeDecorationStyle, Replace, Rope, RopeExt,
+    RopeLines, Search, SelectToEnd, SelectToEndOfLine, SelectToNextWordEnd,
+    SelectToPreviousWordStart, SelectToStart, SelectToStartOfLine, Selection, ShowCharacterPalette,
+    ShowCompletions, ShowDocumentHandler, ShowHover, Spacer, SpacerProvider, SpellChecker,
+    SyntaxContext, SyntaxContextProvider, TabSize, TextDecoration, TextDecorationCollection,
+    TextareaMode, ToggleCodeActions, WrappingIndent, highlight_characters, highlight_contains,
+    highlight_prefix, set_language_config, set_language_provider,
+};
+
 #[cfg(test)]
 mod tests {
     use std::cell::RefCell;

@@ -8,7 +8,6 @@ use gpui::{
     Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base as base;
-use gpui_base::HoverCardState;
 
 use crate::popover::floating;
 use crate::space::Space;
@@ -156,6 +155,9 @@ impl RenderOnce for HoverCard {
             })
     }
 }
+
+/// The behaviour layer's own, at the names GPUI Kit's `hover_card` gives them.
+pub use gpui_base::HoverCardState;
 
 #[cfg(test)]
 mod tests {

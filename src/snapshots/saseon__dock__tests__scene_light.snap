@@ -13,7 +13,7 @@ quad  #f5f5f3  200,0 260x220
 quad  #ebebe9  200,0 260x32
 quad  #f5f5f3  200,0 121x31
 quad  #88888e  320,0 1x31
-quad  #88888e  424,0 1x31
+quad  #88888e  404,0 1x31
 quad  #f5f5f3  460,0 260x220
 quad  #ebebe9  460,0 260x32
 quad  #f5f5f3  460,0 96x31
@@ -28,9 +28,11 @@ quad  #f5f5f3  200,220 51x31
 quad  #88888e  200,220 520x1
 quad  #88888e  250,220 1x31
 quad  #88888e  200,251 520x1
+icon  #0d0d0f  176,7.5 16x16
 icon  #0d0d0f  296,7.5 16x16
-icon  #0d0d0f  400,7.5 16x16
+icon  #0d0d0f  436,7.5 16x16
 icon  #0d0d0f  531,7.5 16x16
+icon  #0d0d0f  696,7.5 16x16
 text  #0d0d0f  12,14.5 42x10      glyphs 5
 text  #0d0d0f  212,14.5 75.5x10   glyphs 9
 text  #5a5a5f  333,14.5 58.5x10   glyphs 7
@@ -38,5 +40,8 @@ text  #0d0d0f  472,14.5 50.5x10   glyphs 6
 text  #5a5a5f  12,56.5 47.5x11    glyphs 5
 text  #5a5a5f  212,56.5 86x11     glyphs 9
 text  #5a5a5f  472,56.5 57.5x11   glyphs 6
+icon  #0d0d0f  696,227.5 16x16
 text  #0d0d0f  212,234.5 25x10    glyphs 3
 text  #5a5a5f  212,276.5 28.5x11  glyphs 3
+icon  #0d0d0f  8,396 16x16
+icon  #0d0d0f  208,396 16x16

@@ -224,6 +224,9 @@ impl RenderOnce for TooltipLabel {
     }
 }
 
+/// The behaviour layer's own, at the names GPUI Kit's `tooltip` gives them.
+pub use gpui_base::TooltipDefaults;
+
 #[cfg(test)]
 mod tests {
     use gpui::{

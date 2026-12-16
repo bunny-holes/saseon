@@ -100,6 +100,9 @@ pub fn grid_layout(
         })
 }
 
+/// The behaviour layer's own, at the names GPUI Kit's `grid_layout` gives them.
+pub use gpui_base::grid_layout::*;
+
 #[cfg(test)]
 mod tests {
     use gpui::{

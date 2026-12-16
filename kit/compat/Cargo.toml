@@ -29,6 +29,9 @@ serde_json = "1"
 tracing = "0.1"
 unindent = "0.2.3"
 
+[dev-dependencies]
+saseon = { path = "../..", features = ["test-support"] }
+
 [workspace]
 
 [patch.crates-io]

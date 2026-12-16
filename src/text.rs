@@ -512,6 +512,9 @@ mod tests {
     }
 }
 
+/// The behaviour layer's own, at the names GPUI Kit's `text` gives them.
+pub use gpui_base::text::{MarkdownBlockParserFn, MarkdownBlockRenderFn};
+
 #[cfg(test)]
 mod scene_tests {
     use gpui::{

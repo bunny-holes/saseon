@@ -270,6 +270,13 @@ impl RenderOnce for Slider {
     }
 }
 
+/// The behaviour layer's own, at the names GPUI Kit's `slider` gives them.
+#[expect(
+    deprecated,
+    reason = "GPUI Kit re-exports it, deprecated in favour of `ValueMapping`, for the apps that still name it"
+)]
+pub use gpui_base::slider::SliderScale;
+
 #[cfg(test)]
 mod tests {
     use gpui::{

@@ -8,7 +8,7 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_base as base;
-use gpui_base::{PopoverState, Selectable};
+use gpui_base::Selectable;
 
 use crate::draw::{Cut, plate};
 use crate::space::Space;
@@ -234,6 +234,9 @@ impl RenderOnce for Popover {
         popover
     }
 }
+
+/// The behaviour layer's own, at the names GPUI Kit's `popover` gives them.
+pub use gpui_base::PopoverState;
 
 #[cfg(test)]
 mod tests {

@@ -1,7 +1,7 @@
 //! The fonts and icons compiled into the library, so an app that uses it reads nothing from disk: the crate
 //! `saseon-assets`, re-exported here.
 
-pub use saseon_assets::{Assets, WithAssets, fonts};
+pub use saseon_assets::{Assets, IconName, IconNamed, WithAssets, fonts};
 
 #[cfg(test)]
 mod tests {

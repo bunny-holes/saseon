@@ -15,6 +15,19 @@ says so here with how to move.
   GPUI's `Size<T>`, as `gpui_kit::Size` is. Move: a part's size is `saseon::component::Size`; a test module that wrote
   `use saseon::test;` writes `use saseon::test as snap;` (or names what it takes), since `saseon::test` now also
   carries GPUI's `#[test]`.
+- **`dock` is GPUI Kit's**: `Panel` has Kit's methods, all with defaults (`title` draws an element from
+  `&mut self, window, cx`; `tab_name`, `title_style`, `title_suffix`, `toolbar_buttons`, `dropdown_menu`,
+  `zoom_control`, `inner_padding`, `title_bar`), with `PanelView`, `PanelHandle`, `PanelStyle`, `TitleStyle`,
+  `PanelControl`, `DockToggleEvent`, `DragPanelPreview` and the `ToggleZoom` and `ClosePanel` actions. `DockSkin` is
+  Kit's handle with its settings: `DockSkin::new(cx)` inside the area's constructor, and `DockSkin::dock_area` gives
+  `(area, skin)`. A group's strip ends in the chosen panel's toolbar and a menu that zooms and closes it, and a dock
+  has a button that closes it. Move: `fn title(&self, cx) -> SharedString` becomes `fn tab_name(&self, cx) ->
+  Option<SharedString>` (the words) and, if it draws more, `fn title(&mut self, window, cx) -> impl IntoElement`;
+  take the area from `dock_area`'s pair.
+- Every module re-exports what GPUI Kit's re-exports of the behaviour layer: `input` its editor's decorations,
+  completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
+  `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and
+  `live_region`; `assets` has `IconName`; `progress` has `ProgressCircle`.
 - The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
   numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
   folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the

@@ -53,8 +53,12 @@ impl BasePanel for Page {
 }
 
 impl Panel for Page {
-    fn title(&self, _: &App) -> SharedString {
-        self.name.into()
+    fn tab_name(&self, _: &App) -> Option<SharedString> {
+        Some(self.name.into())
+    }
+
+    fn title(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.name
     }
 }
 
@@ -64,7 +68,7 @@ pub(super) fn prepare(_: &str, demo: &mut Demo, window: &mut Window, cx: &mut Co
     if demo.held.is_some() {
         return;
     }
-    let area = DockSkin::dock_area("gallery-dock", Some(1), window, cx);
+    let (area, _) = DockSkin::dock_area("gallery-dock", Some(1), window, cx);
     let page = |name, cx: &mut Context<Demo>| {
         panel_handle(cx.new(|cx| Page {
             name,

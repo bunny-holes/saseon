@@ -114,6 +114,9 @@ pub trait ThemeStyled: Styled + Sized {
 
 impl<E: Styled> ThemeStyled for E {}
 
+/// The behaviour layer's own, at the names GPUI Kit's `styled` gives them.
+pub use gpui_base::{FocusableExt, RoleOverride, box_shadow};
+
 #[cfg(test)]
 mod tests {
     use gpui::{

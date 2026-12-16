@@ -3,6 +3,9 @@
 //! `saseon::X`, GPUI's own, and `gpui_kit::component::X` is `saseon::component::X`, the part. The two differ where they
 //! must: `saseon::Size` is GPUI's `Size<T>`, as `gpui_kit::Size` is, and a part's size is `component::Size`.
 
+pub use crate::icon::IconNamed;
+pub use crate::live_region;
+pub use crate::title_bar::TITLE_BAR_HEIGHT;
 pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
     GlobalState, Icon, IconName, IndexPath, InteractiveElementExt, LengthExt, Measure,
@@ -21,5 +24,5 @@ pub use crate::{
     styled, surface, switch, tab, table, tag, text, theme, time_field, title_bar, toolbar, tooltip,
     tree, virtual_list, window, window_border,
 };
-pub use gpui_base::Edges;
+pub use gpui_base::{Edges, Root};
 pub use saseon_kit::Size;
