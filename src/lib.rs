@@ -91,6 +91,7 @@ pub mod theme;
 pub mod title_bar;
 pub mod toolbar;
 pub mod tooltip;
+pub mod tree;
 pub mod window;
 pub mod window_border;
 mod window_ext;

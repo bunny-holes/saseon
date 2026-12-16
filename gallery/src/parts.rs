@@ -61,6 +61,7 @@ mod toggle;
 mod toggle_group;
 mod toolbar;
 mod tooltip;
+mod tree;
 mod window_border;
 
 use gpui::{
@@ -121,6 +122,7 @@ pub(crate) enum Part {
     Accordion,
     Separator,
     List,
+    Tree,
     ListItem,
     DescriptionList,
     Table,
@@ -137,7 +139,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 57] = [
+    pub(crate) const ALL: [Self; 58] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -183,6 +185,7 @@ impl Part {
         Self::Accordion,
         Self::Separator,
         Self::List,
+        Self::Tree,
         Self::ListItem,
         Self::DescriptionList,
         Self::Table,
@@ -245,6 +248,7 @@ impl Part {
             Self::Accordion => "accordion",
             Self::Separator => "separator",
             Self::List => "list",
+            Self::Tree => "tree",
             Self::ListItem => "list-item",
             Self::DescriptionList => "description-list",
             Self::Table => "table",
@@ -313,6 +317,7 @@ impl Part {
             Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
             Self::List => &list::EXAMPLES,
+            Self::Tree => &tree::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
             Self::DescriptionList => &description_list::EXAMPLES,
             Self::Table => &table::EXAMPLES,
@@ -402,6 +407,7 @@ impl Render for Demo {
             Part::NumberInput => number_input::prepare(self.example, self, window, cx),
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             Part::List => list::prepare(self.example, self, window, cx),
+            Part::Tree => tree::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -451,6 +457,7 @@ impl Render for Demo {
             Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
             Part::List => list::draw(self.example, self, cx),
+            Part::Tree => tree::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::DescriptionList => description_list::draw(self.example, self, cx),
             Part::Table => table::draw(self.example, self, cx),
@@ -581,6 +588,7 @@ mod tests {
             &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
             &super::list::KEYS[..],
+            &super::tree::KEYS[..],
             &super::list_item::KEYS[..],
             &super::description_list::KEYS[..],
             &super::table::KEYS[..],

@@ -594,5 +594,10 @@
   "example_table_table": "Table",
   "example_table_table_says": "Four releases with a total and a caption.",
   "example_table_small": "Small",
-  "example_table_small_says": "The same rows with less room in each cell."
+  "example_table_small_says": "The same rows with less room in each cell.",
+  "part_tree": "Items in folders a person opens and closes in place: files, chapters, settings in groups.",
+  "example_tree_tree": "Tree",
+  "example_tree_tree_says": "A project's files, its source folder open.",
+  "key_open_folder": "Opens the folder, or goes into the open one.",
+  "key_close_folder": "Closes the folder, or goes up to the one it is in."
 }

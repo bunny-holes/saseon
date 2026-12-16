@@ -152,6 +152,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
   table on the behaviour layer's table parts: a header of muted column names over an ink rule, rows with a hair
   between them, a footer a step off the panel and a caption; read by row and column. A cell's `text` is what a screen
   reader reads for it. `ChildElement`, GPUI Kit's, at the root: a child its parent tells its place and size.
+- `tree::{Tree, TreeState, TreeItem, TreeEntry, TreeEvent}`, GPUI Kit's, on the behaviour layer's tree: items in
+  folders drawn as rows set in by depth with a chevron before a folder, the selected one as a chosen `ListItem`; Up and
+  Down move, Right and Left open and close, Return toggles. Only the rows in view are drawn.
 
 ## [0.5.0] - 2026-12-16
 

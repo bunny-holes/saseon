@@ -395,6 +395,13 @@ export const parts: Part[] = [
     use: messages.part_list,
   },
   {
+    name: "tree",
+    types: [{ type: "Tree", module: "tree", file: "src/tree.rs" }],
+    kit: "tree::Tree",
+    on: ["ground"],
+    use: messages.part_tree,
+  },
+  {
     name: "list-item",
     types: [{ type: "ListItem", module: "list", file: "src/list.rs" }],
     kit: "list::ListItem",
