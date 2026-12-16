@@ -25,6 +25,7 @@ mod corner_label;
 mod date_picker;
 mod description_list;
 mod dialog;
+mod dock;
 mod dropdown_button;
 mod empty;
 mod form;
@@ -158,12 +159,13 @@ pub(crate) enum Part {
     DatePicker,
     TimeField,
     ColorPicker,
+    Dock,
     WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 70] = [
+    pub(crate) const ALL: [Self; 71] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -233,6 +235,7 @@ impl Part {
         Self::DatePicker,
         Self::TimeField,
         Self::ColorPicker,
+        Self::Dock,
         Self::WindowBorder,
     ];
 
@@ -308,6 +311,7 @@ impl Part {
             Self::DatePicker => "date-picker",
             Self::TimeField => "time-field",
             Self::ColorPicker => "color-picker",
+            Self::Dock => "dock",
             Self::WindowBorder => "window-border",
         }
     }
@@ -389,6 +393,7 @@ impl Part {
             Self::DatePicker => &date_picker::EXAMPLES,
             Self::TimeField => &time_field::EXAMPLES,
             Self::ColorPicker => &color_picker::EXAMPLES,
+            Self::Dock => &dock::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
@@ -474,6 +479,7 @@ impl Render for Demo {
             Part::DatePicker => date_picker::prepare(self.example, self, window, cx),
             Part::TimeField => time_field::prepare(self.example, self, window, cx),
             Part::ColorPicker => color_picker::prepare(self.example, self, window, cx),
+            Part::Dock => dock::prepare(self.example, self, window, cx),
             Part::Sidebar => sidebar::prepare(self.example, self, window, cx),
             _ => {}
         }
@@ -548,6 +554,7 @@ impl Render for Demo {
             Part::DatePicker => date_picker::draw(self.example, self, cx),
             Part::TimeField => time_field::draw(self.example, self, cx),
             Part::ColorPicker => color_picker::draw(self.example, self, cx),
+            Part::Dock => dock::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
@@ -691,6 +698,7 @@ mod tests {
             &super::date_picker::KEYS[..],
             &super::time_field::KEYS[..],
             &super::color_picker::KEYS[..],
+            &super::dock::KEYS[..],
             &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {

@@ -605,6 +605,16 @@ export const parts: Part[] = [
     use: messages.part_color_picker,
   },
   {
+    name: "dock",
+    types: [
+      { type: "DockSkin", module: "dock", file: "src/dock.rs" },
+      { type: "Panel", module: "dock", file: "src/dock.rs" },
+    ],
+    kit: "dock::DockArea",
+    on: ["ground"],
+    use: messages.part_dock,
+  },
+  {
     name: "window-border",
     types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
     kit: "window_border::WindowBorder",

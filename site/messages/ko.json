@@ -682,5 +682,8 @@
   "example_color_picker_featured_says": "saseon의 팔레트 위에 한 줄로 놓인 앱의 색.",
   "key_focus_square": "네모로 초점을 옮깁니다.",
   "key_open_palette": "팔레트를 열고 16진 칸에 초점을 둡니다.",
-  "key_close_palette": "새로 고른 것 없이 팔레트를 닫습니다."
+  "key_close_palette": "새로 고른 것 없이 팔레트를 닫습니다.",
+  "part_dock": "가운데와 세 도크에 탭과 나눔으로 놓인 판들. 탭을 끌어 다시 놓습니다(편집기의 파일, 쪽, 기록).",
+  "example_dock_dock": "도크",
+  "example_dock_dock_says": "왼쪽 도크의 파일, 셋째 쪽 옆에 탭으로 놓인 두 쪽, 아래 도크의 기록."
 }

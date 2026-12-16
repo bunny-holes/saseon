@@ -49,6 +49,7 @@ pub mod corner_label;
 pub mod date_picker;
 pub mod description_list;
 pub mod dialog;
+pub mod dock;
 pub mod draw;
 pub mod empty;
 pub mod form;

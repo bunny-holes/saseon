@@ -191,6 +191,11 @@ An app still depends on `saseon` alone; the others are what it is made of.
   picker: a square of the colour, drawn as a field, that opens a palette under it (the app's `featured_colors`, then
   twelve of saseon's palettes at three shades) with the hex code in an input. Return or Space opens it, a colour
   chosen closes it and sends `ColorPickerEvent::Change`, Escape closes it.
+- `dock::{DockSkin, Panel, panel_handle}`, GPUI Kit's, with the behaviour layer's `DockArea`, `DockLayout`,
+  `DockPlacement`, `DockAreaState` and the panel registry re-exported (its `Panel` as `BasePanel`): panels in tabs and
+  splits round a centre and up to three docks, each tab group a strip on panel2 with a hair under it, the shown tab on
+  the panel; tabs drag to another group or to a side of one, the drop's place shown as the selection; the dividers and
+  the docks' edges are `resizable`'s.
 
 ## [0.5.0] - 2026-12-16
 
