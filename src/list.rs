@@ -11,6 +11,27 @@ pub use gpui_base::ListSettings;
 pub(crate) use state::init;
 pub use state::{List, ListEvent, ListState};
 
+/// What a list shows while its rows are coming, unless its delegate draws its own: three muted bars, as rows to be.
+#[derive(IntoElement)]
+pub(crate) struct Loading;
+
+impl RenderOnce for Loading {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = cx.theme();
+        div()
+            .flex()
+            .flex_col()
+            .gap(gpui::px(12.))
+            .p(gpui::px(12.))
+            .children([0.9_f32, 0.7, 0.8].map(|width| {
+                div()
+                    .h(gpui::px(12.))
+                    .w(gpui::relative(width))
+                    .bg(theme.panel2())
+            }))
+    }
+}
+
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement,
     RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,

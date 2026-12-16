@@ -5,9 +5,9 @@ use std::time::Duration;
 
 use gpui::{
     App, AppContext as _, AvailableSpace, ClickEvent, Context, Entity, EventEmitter, FocusHandle,
-    Focusable, InteractiveElement as _, IntoElement, KeyBinding, ParentElement as _, Render,
-    RenderOnce, Role, ScrollStrategy, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Subscription, Task, Window, div, prelude::FluentBuilder as _, size,
+    Focusable, InteractiveElement as _, IntoElement, KeyBinding, MouseButton, ParentElement as _,
+    Render, RenderOnce, Role, ScrollStrategy, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Subscription, Task, Window, div, prelude::FluentBuilder as _, size,
 };
 use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
 use gpui_base::{Scrollbar, VirtualListScrollHandle, v_virtual_list};
@@ -71,6 +71,8 @@ pub struct ListState<D: ListDelegate> {
     last_query: Option<String>,
     options: Options,
     searching: Task<()>,
+    right_clicked: Option<IndexPath>,
+    loading_more: Task<()>,
     _query_changes: Subscription,
 }
 
@@ -101,6 +103,8 @@ impl<D: ListDelegate> ListState<D> {
             last_query: None,
             options: Options::default(),
             searching: Task::ready(()),
+            right_clicked: None,
+            loading_more: Task::ready(()),
             _query_changes: query_changes,
         }
     }
@@ -301,6 +305,39 @@ impl<D: ListDelegate> ListState<D> {
         cx.notify();
     }
 
+    /// Keep the row a right press is on, or none, and tell the delegate.
+    pub fn set_right_clicked_index(
+        &mut self,
+        ix: Option<IndexPath>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.right_clicked = ix;
+        self.delegate.set_right_clicked_index(ix, window, cx);
+        cx.notify();
+    }
+
+    /// The row a right press is on.
+    pub fn right_clicked_index(&self) -> Option<IndexPath> {
+        self.right_clicked
+    }
+
+    /// Ask the delegate for more rows when the entries in view reach `visible_end` near the end.
+    fn load_more_if_needed(
+        &mut self,
+        visible_end: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let threshold = self.delegate.load_more_threshold();
+        if visible_end < self.rows.len().saturating_sub(threshold) || !self.delegate.has_more(cx) {
+            return;
+        }
+        self.loading_more = cx.spawn_in(window, async move |list, cx| {
+            _ = list.update_in(cx, |list, window, cx| list.delegate.load_more(window, cx));
+        });
+    }
+
     /// Measures one row, one header and one footer, and lays the sections out again when a count or a size changed.
     fn prepare_rows(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let sections = self.delegate.sections_count(cx).max(1);
@@ -362,6 +399,12 @@ impl<D: ListDelegate> ListState<D> {
                     .render_item(ix, window, cx)
                     .map(|item| item.selected(selected)),
             )
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |this, _, window, cx| {
+                    this.set_right_clicked_index(Some(ix), window, cx);
+                }),
+            )
             .when(selectable, |row| {
                 row.cursor_pointer().on_click(cx.listener(
                     move |this, event: &ClickEvent, window, cx| {
@@ -395,6 +438,7 @@ impl<D: ListDelegate> ListState<D> {
                     "rows",
                     rows.entries_sizes(),
                     move |list, range: Range<usize>, window, cx| {
+                        list.load_more_if_needed(range.end, window, cx);
                         range
                             .map(|at| {
                                 div().children(match rows.get(at) {
@@ -493,7 +537,19 @@ impl<D: ListDelegate> Render for ListState<D> {
                 )
             })
             .map(|list| {
-                if empty {
+                if self.delegate.loading(cx) {
+                    list.child(
+                        div()
+                            .flex_none()
+                            .child(self.delegate.render_loading(window, cx).into_any_element()),
+                    )
+                } else if let Some(initial) = (self.searchable
+                    && self.query.read(cx).value().is_empty())
+                .then(|| self.delegate.render_initial(window, cx))
+                .flatten()
+                {
+                    list.child(initial)
+                } else if empty {
                     list.child(
                         div()
                             .flex_none()
@@ -505,6 +561,12 @@ impl<D: ListDelegate> Render for ListState<D> {
                 } else {
                     list.child(self.rows_view(cx))
                 }
+            })
+            .when(self.right_clicked.is_some(), |list| {
+                // The next press anywhere ends the right press, as GPUI Kit's does.
+                list.on_any_mouse_down(cx.listener(|this, _, window, cx| {
+                    this.set_right_clicked_index(None, window, cx);
+                }))
             })
             .when(keyboard, |list| {
                 list.child(focus_ring(Cut::default(), theme.ring()))

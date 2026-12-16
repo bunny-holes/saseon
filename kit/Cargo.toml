@@ -24,6 +24,9 @@ test-support = ["gpui/test-support", "gpui-base/test-support"]
 gpui.workspace = true
 gpui-base.workspace = true
 
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+
 # Its own lints rather than the workspace's: the code here is GPUI Kit's, kept close to the release it came from so the
 # next port is a diff, and the workspace's pedantic set would rewrite it.
 # docs.rs builds the documentation on Linux, every feature on.

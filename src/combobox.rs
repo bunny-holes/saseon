@@ -1,18 +1,23 @@
 //! A field that shows what is chosen of a list of items, one or several, and opens the list to choose.
 
 use gpui::{
-    App, Context, DismissEvent, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
-    IntoElement, Pixels, RenderOnce, SharedString, Window,
+    AnyElement, App, Context, DismissEvent, ElementId, Entity, EventEmitter, FocusHandle,
+    Focusable, IntoElement, Length, RenderOnce, SharedString, StyleRefinement, Styled, Window,
 };
 use gpui_base::IndexPath;
 
 use crate::icon::IconNamed;
 use crate::searchable_list::{
-    Chooser, Field, Picker, SearchableListDelegate, SearchableListItem, field,
+    Chooser, Field, Picker, SearchableListChange, SearchableListDelegate, SearchableListItem, field,
 };
 use crate::{Disableable, Sizable, component::Size};
 
+pub use crate::select::Caret;
+
 type Value<D> = <<D as SearchableListDelegate>::Item as SearchableListItem>::Value;
+
+/// GPUI Kit's `ComboboxChange`: a [`SearchableListChange`].
+pub type ComboboxChange = SearchableListChange;
 
 /// What a [`ComboboxState`] tells the app.
 pub enum ComboboxEvent<D: SearchableListDelegate> {
@@ -22,14 +27,52 @@ pub enum ComboboxEvent<D: SearchableListDelegate> {
     Confirm(Vec<Value<D>>),
 }
 
+/// What [`Combobox::render_trigger`] draws from: what is chosen, the placeholder, whether the list is open.
+pub struct ComboboxTriggerContext<'a, D: SearchableListDelegate> {
+    selection: &'a [(IndexPath, D::Item)],
+    placeholder: Option<&'a SharedString>,
+    open: bool,
+    disabled: bool,
+    size: Size,
+}
+
+impl<'a, D: SearchableListDelegate> ComboboxTriggerContext<'a, D> {
+    /// The items chosen, with where each is listed; empty when none is.
+    pub fn selection(&self) -> &'a [(IndexPath, D::Item)] {
+        self.selection
+    }
+
+    /// The words shown while nothing is chosen.
+    pub fn placeholder(&self) -> Option<&'a SharedString> {
+        self.placeholder
+    }
+
+    /// Whether the list is open.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
+    /// Whether the field is disabled.
+    pub fn is_disabled(&self) -> bool {
+        self.disabled
+    }
+
+    /// The field's size.
+    pub fn size(&self) -> Size {
+        self.size
+    }
+}
+
 /// GPUI Kit's `ComboboxState`: the items of a [`Combobox`], from a delegate (a `Vec`, or a [`SearchableVec`] to
 /// search), those chosen, and whether the list is open. With [`Self::multiple`] a press chooses or lets go of an item and
-/// leaves the list open; without, it chooses the one item and closes it.
+/// leaves the list open; without, it chooses the one item and closes it. The delegate sees every change before it is
+/// made ([`SearchableListDelegate::on_will_change`]) and the choice when the list closes
+/// ([`SearchableListDelegate::on_confirm`]).
 ///
 /// [`SearchableVec`]: crate::searchable_list::SearchableVec
 pub struct ComboboxState<D: SearchableListDelegate> {
     picker: Picker<D>,
-    selection: Vec<D::Item>,
+    selection: Vec<(IndexPath, D::Item)>,
     multiple: bool,
 }
 
@@ -43,7 +86,7 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
     ) -> Self {
         let selection = selected_indices
             .into_iter()
-            .filter_map(|ix| delegate.item(ix).cloned())
+            .filter_map(|ix| Some((ix, delegate.item(ix)?.clone())))
             .collect();
         Self {
             picker: Picker::new(delegate, cx),
@@ -70,29 +113,38 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
     pub fn selected_values(&self) -> Vec<Value<D>> {
         self.selection
             .iter()
-            .map(|item| item.value().clone())
+            .map(|(_, item)| item.value().clone())
             .collect()
     }
 
     /// The value of the first item chosen.
     pub fn selected_value(&self) -> Option<Value<D>> {
-        self.selection.first().map(|item| item.value().clone())
+        self.selection.first().map(|(_, item)| item.value().clone())
     }
 
-    /// Choose the items that stand for `values`, without telling the app.
+    /// The items chosen, with where each was listed when it was.
+    pub fn selection(&self) -> &[(IndexPath, D::Item)] {
+        &self.selection
+    }
+
+    /// Choose the items that stand for `values`, without telling the app. The search is emptied first, so every
+    /// item can be found.
     pub fn set_selected_values(
         &mut self,
         values: &[Value<D>],
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.picker.delegate.perform_search("");
-        self.selection = values
+        if let Some(query) = &self.picker.query {
+            query.update(cx, |query, cx| query.set_value("", window, cx));
+        }
+        self.picker.query_text = SharedString::default();
+        drop(self.picker.delegate.perform_search("", window, cx));
+        let indices: Vec<IndexPath> = values
             .iter()
-            .filter_map(|value| self.picker.row_of(value))
-            .filter_map(|row| self.picker.item(row).cloned())
+            .filter_map(|value| self.picker.delegate.position(value))
             .collect();
-        cx.notify();
+        self.set_selected_indices(indices, window, cx);
     }
 
     /// Choose the items at `indices`, without telling the app.
@@ -104,7 +156,7 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
     ) {
         self.selection = indices
             .into_iter()
-            .filter_map(|ix| self.picker.delegate.item(ix).cloned())
+            .filter_map(|ix| Some((ix, self.picker.delegate.item(ix)?.clone())))
             .collect();
         cx.notify();
     }
@@ -115,17 +167,13 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
         let Some(item) = self.picker.delegate.item(index).cloned() else {
             return false;
         };
-        if self
-            .selection
-            .iter()
-            .any(|chosen| chosen.value() == item.value())
-        {
+        if self.is_chosen(&item) {
             return false;
         }
         if !self.multiple {
             self.selection.clear();
         }
-        self.selection.push(item);
+        self.selection.push((index, item));
         cx.notify();
         true
     }
@@ -133,16 +181,16 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
     /// GPUI Kit's `remove_selected_index`: let go of the item at `index`, without telling the app. Whether it was
     /// chosen.
     pub fn remove_selected_index(&mut self, index: IndexPath, cx: &mut Context<Self>) -> bool {
-        let Some(value) = self
+        let value = self
             .picker
             .delegate
             .item(index)
-            .map(|item| item.value().clone())
-        else {
-            return false;
-        };
+            .map(|item| item.value().clone());
         let before = self.selection.len();
-        self.selection.retain(|chosen| *chosen.value() != value);
+        self.selection.retain(|(ix, chosen)| match &value {
+            Some(value) => chosen.value() != value,
+            None => *ix != index,
+        });
         let removed = self.selection.len() != before;
         if removed {
             cx.notify();
@@ -181,8 +229,10 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
         let values = self.selected_values();
         self.selection = values
             .iter()
-            .filter_map(|value| self.picker.row_of(value))
-            .filter_map(|row| self.picker.item(row).cloned())
+            .filter_map(|value| {
+                let ix = self.picker.delegate.position(value)?;
+                Some((ix, self.picker.delegate.item(ix)?.clone()))
+            })
             .collect();
         self.picker.highlighted = None;
         cx.notify();
@@ -196,7 +246,7 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
     fn is_chosen(&self, item: &D::Item) -> bool {
         self.selection
             .iter()
-            .any(|chosen| chosen.value() == item.value())
+            .any(|(_, chosen)| chosen.value() == item.value())
     }
 }
 
@@ -229,10 +279,16 @@ impl<D: SearchableListDelegate> Chooser for ComboboxState<D> {
             let row = self
                 .selection
                 .first()
-                .and_then(|item| self.picker.row_of(item.value()));
-            self.picker.opened(row, window, cx);
+                .and_then(|(_, item)| self.picker.row_of(item.value(), cx));
+            let search = self.picker.opened(row, window, cx);
+            cx.spawn(async move |this, cx| {
+                search.await;
+                _ = this.update(cx, |_, cx| cx.notify());
+            })
+            .detach();
         } else {
             self.picker.open = false;
+            self.picker.delegate.on_confirm(&self.selection);
             cx.emit(ComboboxEvent::Confirm(self.selected_values()));
             cx.emit(DismissEvent);
         }
@@ -240,28 +296,43 @@ impl<D: SearchableListDelegate> Chooser for ComboboxState<D> {
     }
 
     fn choose(&mut self, row: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(item) = self
+        let Some(ix) = self
             .picker
-            .item(row)
-            .filter(|item| !item.disabled())
-            .cloned()
+            .path(row, cx)
+            .filter(|_| self.picker.reachable(row, cx))
         else {
             return;
         };
-        if self.multiple {
+        let Some(item) = self.picker.delegate.item(ix).cloned() else {
+            return;
+        };
+        // What GPUI Kit's strategy would do, which the delegate may change or refuse.
+        let changes = if self.multiple {
             if self.is_chosen(&item) {
-                self.selection
-                    .retain(|chosen| chosen.value() != item.value());
+                vec![SearchableListChange::Deselect { index: ix }]
             } else {
-                self.selection.push(item);
+                vec![SearchableListChange::Select { index: ix }]
             }
+        } else {
+            let mut changes: Vec<SearchableListChange> = self
+                .selection
+                .iter()
+                .map(|(index, _)| SearchableListChange::Deselect { index: *index })
+                .collect();
+            changes.push(SearchableListChange::Select { index: ix });
+            changes
+        };
+        let mut selection = std::mem::take(&mut self.selection);
+        self.picker
+            .delegate
+            .on_will_change(&mut selection, &changes);
+        self.selection = selection;
+        cx.emit(ComboboxEvent::Change(self.selected_values()));
+        if self.multiple {
             self.picker.highlighted = Some(row);
-            cx.emit(ComboboxEvent::Change(self.selected_values()));
             cx.notify();
             return;
         }
-        self.selection = vec![item];
-        cx.emit(ComboboxEvent::Change(self.selected_values()));
         self.set_open(false, window, cx);
         // After the behaviour layer's Return, which puts the focus in the list it has just been told is closed.
         let focus = self.picker.focus.clone();
@@ -275,10 +346,10 @@ impl<D: SearchableListDelegate> Chooser for ComboboxState<D> {
     fn shown(&self) -> Option<SharedString> {
         match self.selection.as_slice() {
             [] => None,
-            [one] => Some(one.title()),
+            [(_, one)] => Some(one.title()),
             many => Some(
                 many.iter()
-                    .map(|item| item.title().to_string())
+                    .map(|(_, item)| item.title().to_string())
                     .collect::<Vec<_>>()
                     .join(", ")
                     .into(),
@@ -286,16 +357,21 @@ impl<D: SearchableListDelegate> Chooser for ComboboxState<D> {
         }
     }
 
-    fn chosen_rows(&self) -> Vec<usize> {
-        (0..self.picker.rows())
-            .filter(|&row| {
-                self.picker
-                    .item(row)
-                    .is_some_and(|item| self.is_chosen(item))
-            })
-            .collect()
+    fn display(&self) -> Option<AnyElement> {
+        match self.selection.as_slice() {
+            [(_, one)] => one.display_title(),
+            _ => None,
+        }
+    }
+
+    fn selection(&self, _: &App) -> Vec<(IndexPath, D::Item)> {
+        self.selection.clone()
     }
 }
+
+type TriggerRenderer<D> =
+    Box<dyn Fn(&ComboboxTriggerContext<D>, &mut Window, &mut App) -> AnyElement>;
+type FooterRenderer = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
 /// GPUI Kit's `Combobox` in saseon's lines, on the behaviour layer's: a field as a [`crate::select::Select`] is drawn,
 /// with the words of the items chosen, joined, that opens the list of items under it, each chosen one checked. With
@@ -311,6 +387,8 @@ impl<D: SearchableListDelegate> Chooser for ComboboxState<D> {
 pub struct Combobox<D: SearchableListDelegate> {
     state: Entity<ComboboxState<D>>,
     field: Field,
+    render_trigger: Option<TriggerRenderer<D>>,
+    footer: Option<FooterRenderer>,
 }
 
 impl<D: SearchableListDelegate> Combobox<D> {
@@ -319,6 +397,8 @@ impl<D: SearchableListDelegate> Combobox<D> {
         Self {
             state: state.clone(),
             field: Field::default(),
+            render_trigger: None,
+            footer: None,
         }
     }
 
@@ -350,6 +430,13 @@ impl<D: SearchableListDelegate> Combobox<D> {
         self
     }
 
+    /// The icon that marks a chosen item, a check unless told.
+    #[must_use]
+    pub fn check_icon(mut self, icon: impl IconNamed) -> Self {
+        self.field.check_icon = Some(icon.path());
+        self
+    }
+
     /// Whether a button at its end clears the choice while there is one.
     #[must_use]
     pub fn cleanable(mut self, cleanable: bool) -> Self {
@@ -359,8 +446,22 @@ impl<D: SearchableListDelegate> Combobox<D> {
 
     /// The width the list takes at least, the field's unless told.
     #[must_use]
-    pub fn menu_width(mut self, width: impl Into<Pixels>) -> Self {
+    pub fn menu_width(mut self, width: impl Into<Length>) -> Self {
         self.field.menu_width = Some(width.into());
+        self
+    }
+
+    /// How tall the list grows before it scrolls.
+    #[must_use]
+    pub fn menu_max_h(mut self, max_h: impl Into<Length>) -> Self {
+        self.field.menu_max_h = Some(max_h.into());
+        self
+    }
+
+    /// Whether a row shows where it matched the search, in bold.
+    #[must_use]
+    pub fn highlight_matches(mut self, highlight: bool) -> Self {
+        self.field.highlight_matches = highlight;
         self
     }
 
@@ -382,6 +483,35 @@ impl<D: SearchableListDelegate> Combobox<D> {
         self.field.search_placeholder = Some(placeholder.into());
         self
     }
+
+    /// Whether the field is drawn: its panel and its line. Off where something round it draws them.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.field.appearance = appearance;
+        self
+    }
+
+    /// Draw the field's content in place of the chosen items' words, from what is chosen.
+    #[must_use]
+    pub fn render_trigger<E: IntoElement>(
+        mut self,
+        f: impl Fn(&ComboboxTriggerContext<D>, &mut Window, &mut App) -> E + 'static,
+    ) -> Self {
+        self.render_trigger = Some(Box::new(move |trigger, window, cx| {
+            f(trigger, window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Something under the items, past a hair line, at the foot of the list.
+    #[must_use]
+    pub fn footer<E: IntoElement>(
+        mut self,
+        f: impl Fn(&mut Window, &mut App) -> E + 'static,
+    ) -> Self {
+        self.footer = Some(Box::new(move |window, cx| f(window, cx).into_any_element()));
+        self
+    }
 }
 
 impl<D: SearchableListDelegate> Disableable for Combobox<D> {
@@ -398,15 +528,49 @@ impl<D: SearchableListDelegate> Sizable for Combobox<D> {
     }
 }
 
+impl<D: SearchableListDelegate> gpui_base::FocusableExt for Combobox<D> {
+    fn focus_ring(mut self, enabled: bool) -> Self {
+        self.field.focus_ring = enabled;
+        self
+    }
+
+    fn is_focus_ring_enabled(&self) -> bool {
+        self.field.focus_ring
+    }
+}
+
+impl<D: SearchableListDelegate> Styled for Combobox<D> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.field.style
+    }
+}
+
 impl<D: SearchableListDelegate> RenderOnce for Combobox<D> {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        if let Some(render) = self.render_trigger {
+            let (selection, open) = {
+                let state = self.state.read(cx);
+                (state.selection.clone(), state.picker.open)
+            };
+            let trigger = ComboboxTriggerContext::<D> {
+                selection: &selection,
+                placeholder: self.field.placeholder.as_ref(),
+                open,
+                disabled: self.field.disabled,
+                size: self.field.size,
+            };
+            self.field.trigger = Some(render(&trigger, window, cx));
+        }
+        if self.state.read(cx).picker.open {
+            self.field.footer = self.footer.map(|footer| footer(window, cx));
+        }
         field(&self.state, self.field, window, cx)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, ParentElement as _, Render, Styled as _, TestAppContext, div, px};
+    use gpui::{AppContext as _, ParentElement as _, Render, TestAppContext, div, px};
 
     use super::*;
     use crate::test::TestWindowExt as _;

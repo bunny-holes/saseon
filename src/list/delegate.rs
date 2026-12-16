@@ -80,6 +80,33 @@ pub trait ListDelegate: Sized + 'static {
         "Nothing found"
     }
 
+    /// What the list shows before anything has been asked of it, in place of its rows: the last search, say. None
+    /// unless told, when it shows its rows.
+    fn render_initial(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
+    ) -> Option<AnyElement> {
+        let _ = (window, cx);
+        None
+    }
+
+    /// Whether the rows are still coming, when the list shows [`Self::render_loading`] in their place.
+    fn loading(&self, cx: &App) -> bool {
+        let _ = cx;
+        false
+    }
+
+    /// What the list shows while its rows are coming: three muted bars unless told.
+    fn render_loading(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
+    ) -> impl IntoElement {
+        let _ = (window, cx);
+        super::Loading
+    }
+
     /// Keep the row selected, by the keys or the pointer: a step through the rows, not a choice yet.
     fn set_selected_index(
         &mut self,
@@ -88,6 +115,16 @@ pub trait ListDelegate: Sized + 'static {
         cx: &mut Context<ListState<Self>>,
     );
 
+    /// The row a right press is on, or none once the press is over: where a context menu stands.
+    fn set_right_clicked_index(
+        &mut self,
+        ix: Option<IndexPath>,
+        window: &mut Window,
+        cx: &mut Context<ListState<Self>>,
+    ) {
+        let _ = (ix, window, cx);
+    }
+
     /// The selected row is chosen: pressed, or Return pressed on it (`secondary` with the platform's command key).
     fn confirm(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<ListState<Self>>) {
         let _ = (secondary, window, cx);
@@ -95,6 +132,24 @@ pub trait ListDelegate: Sized + 'static {
 
     /// Escape was pressed on the list.
     fn cancel(&mut self, window: &mut Window, cx: &mut Context<ListState<Self>>) {
+        let _ = (window, cx);
+    }
+
+    /// Whether more rows can be had, which [`Self::load_more`] asks for as the list nears its end.
+    fn has_more(&self, cx: &App) -> bool {
+        let _ = cx;
+        false
+    }
+
+    /// How many entries (rows, headers and footers) from the end the list asks for more: 20 unless told. Fewer than
+    /// the rows a first load gives.
+    fn load_more_threshold(&self) -> usize {
+        20
+    }
+
+    /// Fetch more rows: the list asks each time it is drawn near its end while [`Self::has_more`], so a delegate that
+    /// is fetching already says so or keeps a lock.
+    fn load_more(&mut self, window: &mut Window, cx: &mut Context<ListState<Self>>) {
         let _ = (window, cx);
     }
 }

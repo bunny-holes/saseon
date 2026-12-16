@@ -280,7 +280,7 @@ export const parts: Part[] = [
     types: [
       { type: "Select", module: "select", file: "src/select.rs" },
       { type: "SelectState", module: "select", file: "src/select.rs" },
-      { type: "SearchableVec", module: "searchable_list", file: "src/searchable_list.rs" },
+      { type: "SearchableVec", module: "searchable_list", file: "kit/src/searchable_list.rs" },
     ],
     kit: "select::{Select, SelectState, SelectEvent}",
     on: ["ground", "panel"],

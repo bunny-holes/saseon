@@ -1,16 +1,59 @@
 //! A field that shows one of a list of items, and opens the list to choose another.
 
 use gpui::{
-    App, Context, DismissEvent, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
-    IntoElement, Pixels, RenderOnce, SharedString, Window,
+    AnyElement, App, Context, DismissEvent, ElementId, Entity, EventEmitter, FocusHandle,
+    Focusable, Hsla, IntoElement, Length, RenderOnce, SharedString, StyleRefinement, Styled,
+    Window, px, svg,
 };
 use gpui_base::IndexPath;
 
-use crate::icon::IconNamed;
+use crate::icon::{IconName, IconNamed};
 use crate::searchable_list::{
-    Chooser, Field, Picker, SearchableListDelegate, SearchableListItem, field,
+    Chooser, Field, Picker, SearchableListChange, SearchableListDelegate, SearchableListItem, field,
 };
+use crate::theme::ActiveTheme as _;
 use crate::{Disableable, Sizable, component::Size};
+
+pub use crate::searchable_list::SearchableGroup as SelectGroup;
+pub use crate::searchable_list::SearchableListDelegate as SelectDelegate;
+pub use crate::searchable_list::SearchableListItem as SelectItem;
+pub use crate::searchable_list::SearchableVec;
+
+/// GPUI Kit's `Caret`: the chevron at the end of a select's field, sized for it, muted unless told.
+#[derive(IntoElement)]
+pub struct Caret {
+    size: Size,
+    color: Option<Hsla>,
+}
+
+impl Caret {
+    /// The chevron of a field drawn at `size`.
+    pub fn new(size: Size) -> Self {
+        Self { size, color: None }
+    }
+
+    /// Its colour.
+    #[must_use]
+    pub fn text_color(mut self, color: Hsla) -> Self {
+        self.color = Some(color);
+        self
+    }
+}
+
+impl RenderOnce for Caret {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let side = if matches!(self.size, Size::XSmall) {
+            12.
+        } else {
+            16.
+        };
+        svg()
+            .flex_none()
+            .path(IconName::ChevronDown.path())
+            .size(px(side))
+            .text_color(self.color.unwrap_or_else(|| cx.theme().muted()))
+    }
+}
 
 type Value<D> = <<D as SearchableListDelegate>::Item as SearchableListItem>::Value;
 
@@ -67,8 +110,9 @@ impl<D: SearchableListDelegate> SelectState<D> {
     pub fn set_selected_value(&mut self, value: &Value<D>, _: &mut Window, cx: &mut Context<Self>) {
         self.selected = self
             .picker
-            .row_of(value)
-            .and_then(|row| self.picker.item(row).cloned());
+            .delegate
+            .position(value)
+            .and_then(|ix| self.picker.delegate.item(ix).cloned());
         cx.notify();
     }
 
@@ -78,8 +122,9 @@ impl<D: SearchableListDelegate> SelectState<D> {
         if let Some(value) = self.selected.as_ref().map(|item| item.value().clone()) {
             self.selected = self
                 .picker
-                .row_of(&value)
-                .and_then(|row| self.picker.item(row).cloned());
+                .delegate
+                .position(&value)
+                .and_then(|ix| self.picker.delegate.item(ix).cloned());
         }
         self.picker.highlighted = None;
         cx.notify();
@@ -88,7 +133,7 @@ impl<D: SearchableListDelegate> SelectState<D> {
     /// Where the chosen item is among the items listed now.
     pub fn selected_index(&self, _: &App) -> Option<IndexPath> {
         let value = self.selected.as_ref()?.value();
-        self.picker.row_of(value).map(IndexPath::new)
+        self.picker.delegate.position(value)
     }
 
     /// The value of the chosen item.
@@ -106,8 +151,15 @@ impl<D: SearchableListDelegate> SelectState<D> {
             return;
         }
         if open {
-            let row = self.selected_index(cx).map(|ix| ix.row);
-            self.picker.opened(row, window, cx);
+            let row = self
+                .selected_index(cx)
+                .and_then(|ix| self.picker.row_at(ix, cx));
+            let search = self.picker.opened(row, window, cx);
+            cx.spawn(async move |this, cx| {
+                search.await;
+                _ = this.update(cx, |_, cx| cx.notify());
+            })
+            .detach();
         } else {
             self.picker.open = false;
             cx.emit(DismissEvent);
@@ -116,17 +168,27 @@ impl<D: SearchableListDelegate> SelectState<D> {
     }
 
     fn choose(&mut self, row: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(item) = self
+        let Some(ix) = self
             .picker
-            .item(row)
-            .filter(|item| !item.disabled())
-            .cloned()
+            .path(row, cx)
+            .filter(|_| self.picker.reachable(row, cx))
         else {
             return;
         };
-        let value = item.value().clone();
-        self.selected = Some(item);
-        cx.emit(SelectEvent::Confirm(Some(value)));
+        // One item is chosen: the one before is let go. The delegate may change or refuse that, as in GPUI Kit.
+        let mut selection = Chooser::selection(self, cx);
+        let mut changes: Vec<SearchableListChange> = selection
+            .iter()
+            .map(|(index, _)| SearchableListChange::Deselect { index: *index })
+            .collect();
+        changes.push(SearchableListChange::Select { index: ix });
+        self.picker
+            .delegate
+            .on_will_change(&mut selection, &changes);
+        self.picker.delegate.on_confirm(&selection);
+        self.selected = selection.pop().map(|(_, item)| item);
+        let value = self.selected.as_ref().map(|item| item.value().clone());
+        cx.emit(SelectEvent::Confirm(value));
         self.set_open(false, window, cx);
         // After the behaviour layer's Return, which puts the focus in the list it has just been told is closed.
         let focus = self.picker.focus.clone();
@@ -212,8 +274,42 @@ impl<D: SearchableListDelegate> Select<D> {
 
     /// The width the list takes at least, the field's unless told.
     #[must_use]
-    pub fn menu_width(mut self, width: impl Into<Pixels>) -> Self {
+    pub fn menu_width(mut self, width: impl Into<Length>) -> Self {
         self.field.menu_width = Some(width.into());
+        self
+    }
+
+    /// How tall the list grows before it scrolls.
+    #[must_use]
+    pub fn menu_max_h(mut self, max_h: impl Into<Length>) -> Self {
+        self.field.menu_max_h = Some(max_h.into());
+        self
+    }
+
+    /// Words before the chosen item's, as "Sort: Newest".
+    #[must_use]
+    pub fn title_prefix(mut self, prefix: impl Into<SharedString>) -> Self {
+        self.field.title_prefix = Some(prefix.into());
+        self
+    }
+
+    /// Whether a row shows where it matched the search, in bold.
+    #[must_use]
+    pub fn highlight_matches(mut self, highlight: bool) -> Self {
+        self.field.highlight_matches = highlight;
+        self
+    }
+
+    /// Whether the list bounces at its ends. saseon's lists stop at their ends: kept for GPUI Kit's call.
+    #[must_use]
+    pub fn scroll_bounce(self, _: bool) -> Self {
+        self
+    }
+
+    /// Whether the field is drawn: its panel and its line. Off where something round it draws them.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.field.appearance = appearance;
         self
     }
 
@@ -251,6 +347,23 @@ impl<D: SearchableListDelegate> Sizable for Select<D> {
     }
 }
 
+impl<D: SearchableListDelegate> gpui_base::FocusableExt for Select<D> {
+    fn focus_ring(mut self, enabled: bool) -> Self {
+        self.field.focus_ring = enabled;
+        self
+    }
+
+    fn is_focus_ring_enabled(&self) -> bool {
+        self.field.focus_ring
+    }
+}
+
+impl<D: SearchableListDelegate> Styled for Select<D> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.field.style
+    }
+}
+
 impl<D: SearchableListDelegate> RenderOnce for Select<D> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         field(&self.state, self.field, window, cx)
@@ -285,11 +398,23 @@ impl<D: SearchableListDelegate> Chooser for SelectState<D> {
         self.selected.as_ref().map(SearchableListItem::title)
     }
 
-    fn chosen_rows(&self) -> Vec<usize> {
+    fn display(&self) -> Option<AnyElement> {
         self.selected
             .as_ref()
-            .and_then(|item| self.picker.row_of(item.value()))
-            .into_iter()
+            .and_then(SearchableListItem::display_title)
+    }
+
+    fn selection(&self, _: &App) -> Vec<(IndexPath, D::Item)> {
+        self.selected
+            .iter()
+            .map(|item| {
+                let ix = self
+                    .picker
+                    .delegate
+                    .position(item.value())
+                    .unwrap_or_default();
+                (ix, item.clone())
+            })
             .collect()
     }
 }
@@ -297,14 +422,13 @@ impl<D: SearchableListDelegate> Chooser for SelectState<D> {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Modifiers, ParentElement as _, Render, Styled as _, TestAppContext,
-        VisualTestContext, div, px,
+        AppContext as _, Modifiers, ParentElement as _, Render, TestAppContext, VisualTestContext,
+        div, px,
     };
 
     use super::*;
     use crate::searchable_list::SearchableVec;
     use crate::test::TestWindowExt as _;
-    use crate::theme::ActiveTheme as _;
 
     const FRUIT: [&str; 4] = ["Apple", "Banana", "Cherry", "Grape"];
 
@@ -424,7 +548,7 @@ mod tests {
         window.run_until_parked();
         window.simulate_input("ap");
         window.run_until_parked();
-        let rows = probe.read_with(&window, |probe, cx| probe.fruit.read(cx).picker.rows());
+        let rows = probe.read_with(&window, |probe, cx| probe.fruit.read(cx).picker.rows(cx));
         assert_eq!(rows, 2, "Apple and Grape");
         let tree = crate::test::a11y_tree(&mut window);
         let grape = tree

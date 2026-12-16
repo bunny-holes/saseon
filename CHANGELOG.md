@@ -38,6 +38,22 @@ says so here with how to move.
   draws a token in the text. `Textarea` has Kit's `appearance`, `bordered`, `readonly`, `aria_label`, `tab_index` and
   `Styled`; `Editor` takes a `GutterStyle`; `input` re-exports `StepAction`, `InputContentType`,
   `default_context_menu` and `spelling_context_menu`. `IconName::EyeOff` is new.
+- **`searchable_list` is GPUI Kit's**: `SearchableListItem` and `SearchableListDelegate` are Kit's traits, ported
+  into `saseon-kit`, with `SearchableVec`, `SearchableGroup` (sections with headers) and `SearchableListChange`. An item
+  can draw its row (`render`, `render_highlighted`) and the field (`display_title`); a delegate has sections,
+  `position`, an async `perform_search`, `render_item`, `render_section_header`, `is_item_enabled`, `is_item_checked`,
+  `on_will_change` (which may change or refuse a choice) and `on_confirm`. Move: `perform_search(&mut self, query)`
+  becomes `perform_search(&mut self, query, window, cx) -> Task<()>` (return `Task::ready(())`), and a delegate of
+  its own writes `position` (`self.iter().position(|item| item.value() == value).map(|row| IndexPath::default().row(row))`).
+- `Select` has GPUI Kit's `title_prefix`, `highlight_matches` (matched words in bold), `menu_max_h`, `appearance`,
+  `scroll_bounce` (kept, saseon's lists stop at their ends), `Styled` and `FocusableExt`, and `select` has `Caret`,
+  `SelectGroup`, `SelectDelegate`, `SelectItem` and `SearchableVec`. **`menu_width` takes a `Length`** (a `px(..)`
+  still goes in). `Combobox` has the same with `check_icon`, `render_trigger` (`ComboboxTriggerContext`) and
+  `footer`; `ComboboxState::selection` gives the items chosen with where they are, and `ComboboxChange` is a
+  `SearchableListChange`.
+- `ListDelegate` has GPUI Kit's `render_initial`, `loading` and `render_loading`, `set_right_clicked_index`,
+  `has_more`, `load_more_threshold` and `load_more`: a list asks for more rows as it nears its end, shows three muted
+  bars while its rows are coming, and keeps the row a right press is on (`ListState::right_clicked_index`).
 - Every module re-exports what GPUI Kit's re-exports of the behaviour layer: `input` its editor's decorations,
   completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
   `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and
