@@ -1,0 +1,379 @@
+# saseon 공개 출시 계획 (0.6.0)
+
+이 문서 하나가 이번 작업의 이슈와 PR을 대신한다. 2026-12-16 대화에서 사용자와 정한 것을 모두 적었다.
+
+- **여기 적힌 결정은 다시 논의하지 않는다.** 모호한 곳은 이 문서의 원칙으로 정하고, 무엇을 가정했는지 마지막 보고에 적는다.
+- 진행 상황은 이 문서의 체크박스를 고쳐 남긴다. 이 문서는 출시 커밋에서 지운다.
+
+## 0. 목표와 작업 방식
+
+**목표**: saseon을 많은 사람이 쓰는 공개 라이브러리로 출시한다. crates.io와 npm에 올리고, 외부 사용자가 자기 색과 아이콘으로 쓸 수 있게 하고, semver를 견디는 공개 API를 갖춘다.
+
+**방식** (사용자 지시, 이번 작업에만 적용):
+
+- 이슈와 PR을 만들지 않는다. 사용자 전역 규칙(`~/.claude/rules/pull-requests.md`)과 saseon `AGENTS.md`의 "이슈에서 시작해 PR로 main에" 절차를 이번 작업에서는 따르지 않는다.
+- **로컬 `main`에 바로 커밋하며** 만든다. 커밋은 작업 단위마다 작게, 메시지는 영어로 저장소 관례대로 쓴다.
+- **원격 push는 7장의 전체 검사가 끝난 뒤 한 번만** 한다. Burrow가 원격 `main`을 Cargo로 따라가기 때문에 중간에 push하면 Burrow 빌드가 깨진다. (원격 `main`은 보호 설정이 없어 직접 push가 된다.)
+- 오류와 테스트는 **마지막에 한꺼번에** 처리한다. 만드는 동안에는 컴파일(`cargo check`)만 맞춘다. 스냅숏 갱신과 전체 검사는 7장에서 한다.
+- 사용자에게 확인 질문을 하지 않는다. 답과 보고는 한국어로 쓰고, 코드와 이름은 원래대로 둔다.
+- 하위 호환은 이번 릴리스에서 신경 쓰지 않는다. 한 번에 깨고, 깨진 것은 CHANGELOG에 굵게 쓰고 옮기는 법을 적는다. semver는 출시한 뒤부터 지킨다.
+
+## 1. 지금 상태 (main = `2033a36`, Release 0.5.0, 원격과 같음)
+
+### 1.1 워크스페이스
+
+| 크레이트·폴더 | 경로 | 역할 |
+| --- | --- | --- |
+| `saseon` | `src/` | 테마, 그리기, 컴포넌트, 창, 앱 셸, 테스트 지원 전부 (테스트 포함 약 2.8만 줄) |
+| `saseon-kit` | `kit/` | GPUI Kit v1.0.0(`9c586e3a`)에서 복제한 비디자인 코드 약 2,000줄. Apache-2.0만 |
+| `saseon-os` | `os/` | `unsafe` 시스템 호출: Windows 창 프레임, Apple Reduce Motion, Windows 창 캡처 |
+| `saseon-gpui` | `gpui/` | GPUI 재수출. GPUI 매크로가 `::gpui`를 박아 넣으므로 앱은 이걸 `gpui`라는 이름으로 의존해야 한다 |
+| `saseon-gallery` | `gallery/` | 모든 부품을 보여 주는 앱. `publish = false` |
+| `xtask` | `xtask/` | `check`, `compare`, `web`, `ios`, `shots`, `webp`. `publish = false` |
+| `web/` | npm 패키지 `saseon` (아직 안 올림) | Tailwind v4 + Skeleton v5용 CSS |
+| `site/` | saseon.xiyo.dev | SvelteKit, 영어·한국어 |
+
+### 1.2 의존성
+
+- **gpui** `=0.3.0`(crates.io). `[patch.crates-io]`로 XIYO/gpui 포크 `11050f9d`에서 받는다. 이 포크가 고친 것은 세 가지다:
+  - zed-industries/gpui#427: 창 밖으로 나간 포인터
+  - XIYO/gpui#3: iOS 리턴 키를 Enter로
+  - XIYO/gpui#4: Windows에서 숨겨서 연 창이 포커스를 뺏음
+- **gpui-base** `=1.0.0`(crates.io): GPUI Kit의 동작 층. 의존한다. 소스는 `~/.cargo/registry/src/index.crates.io-*/gpui-base-1.0.0/`에 있다.
+- **gpui-component**, **gpui-kit** 1.0.0: 의존하지 않고 읽기만 한다. 소스는 같은 registry 폴더의 `gpui-component-1.0.0/`, `gpui-kit-1.0.0/`.
+- **서드파티**: accesskit, image, futures, raw-window-handle, objc2 계열, windows-sys(saseon-os), serde_json(`test-support`).
+
+### 1.3 gpui-base를 쓰는 곳
+
+saseon은 `use gpui_base as base;`로 들여온다. **`gpui_base::`로만 검색하면 놓친다.**
+
+- **감싸는 동작 부품**:
+  - Button → `base::Button`
+  - Tag·Toggle → `base::Button`, `base::Toggle`
+  - ToggleGroup → `base::RadioGroup`·`Radio`, `base::Tabs`·`Tab`
+  - Checkbox, Radio·RadioGroup, Switch, Link, Progress → 같은 이름의 base 부품
+  - TabBar·Tab → `base::Tabs`·`Tab`
+  - Input → `base::InputBase`
+- **틀**: `Root`, `RootPlugin`, `FocusTrapElement`, `Scrollbar`, `Placement`, `actions`, 테마 토큰(`ColorTokens`, `Theme`, `ThemeAppearance`), `init`, `apply_system_reduce_motion`
+- **아직 안 쓰는 곳 (B7·B8에서 고친다)**:
+  - Slider: 동작을 직접 구현했다. base에 `Slider`·`SliderState`가 있다.
+  - Tooltip: `Placement`만 쓴다. base에 `tooltip`이 있다.
+  - Dialog·AlertDialog: `FocusTrapElement`만 쓴다. base에 `dialog`·`alert_dialog`가 있다.
+
+### 1.4 공개 API로 다시 내보내는 gpui-base 이름 (Kit 이름 그대로 유지)
+
+`Disableable`, `Selectable`, `Placement`, `StyledExt`·`h_flex`·`v_flex`, `input::{InputState, InputEvent, MaskPattern}`, `input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`, `keys::{Confirm, Cancel}`.
+
+### 1.5 Burrow가 saseon을 쓰는 양 (burrow `origin/main`)
+
+- `burrow-ui`는 19,274줄이고, 그중 46개 파일이 saseon을 쓴다.
+- 모듈별 사용 횟수: theme 43, draw 17, a11y·app 12, label 10, open_window 8, tooltip 6, text 6, window 5, test 5, init 5, button 5, window_border 3, assets 3, switch 2, notification 2, motion 2, dialog 2, keys 1, checkbox 1.
+- **`Theme` 필드를 private으로 바꾸면 Burrow가 가장 많이 깨진다.**
+- Burrow는 아직 `gpui`·`gpui_platform`을 직접 의존한다. 8장에서 Burrow를 옮길 때 함께 정리한다.
+
+### 1.6 출시 적대적 검토에서 나온 문제 (모두 이번에 고친다)
+
+**P0**
+1. CI가 없다. `.github`이 없다.
+2. crates.io에 없다. 설치하려면 git 태그 2줄, `package` 이름 바꾸기, `[patch.crates-io]` 19줄 복사가 필요하다.
+3. 자기 색을 못 쓴다. `Scheme`의 필드가 private이고 공개 생성자가 없다.
+4. 자기 아이콘을 못 쓴다. 51개짜리 닫힌 `IconName`만 받는다.
+5. semver를 못 견딘다.
+   - `#[non_exhaustive]`가 0개다.
+   - pub enum이 17개다.
+   - 공개 필드가 있는 구조체: `Theme` 24개, `Words` 28개, `test::Pair` 4개, `image::Held` 2개, `slider::Slide` 2개.
+6. bunny-holes `CLAUDE.md`에 "하위 호환을 지키지 않는다"가 있다. E2에서 saseon을 예외로 만든다.
+
+**P1**
+7. 부품이 부족하다. saseon 30개, Kit 60개 이상.
+8. Kit과 이름은 같은데 뜻이 다른 부품이 있다. saseon의 Badge·Tag.
+9. API가 고르지 않다.
+   - `aria_label`(Input, Tab)과 `accessibility_label`이 섞여 있다.
+   - Switch는 비활성이 안 된다.
+   - `Sizable`이 6개 부품에만 있다.
+10. MSRV 정책이 없다. `rust-version = "1.100"`은 지금 최신 stable이다.
+11. docs.rs 설정이 없다.
+12. `web/`가 npm에 없다.
+13. CONTRIBUTING, SECURITY, 이슈·PR 템플릿이 없다.
+
+## 2. 결정 사항 (다시 논의하지 않음)
+
+1. **버전은 0.6.0으로 출시한다.** GPUI가 0.x이고 계속 깨지므로 1.0은 이르다. 출시 뒤에는 깨지는 변경마다 minor를 올린다.
+2. **"의존 > 복제 > 직접 작성"**:
+   - gpui-base에 있으면 의존해서 감싼다.
+   - gpui-component에만 있으면 디자인이 아닌 코드만 `kit/`에 복제한다. 파일 머리말에 Kit 버전, 커밋, 경로와 바꾼 내용을 적고 `REUSE.toml`에 기록한다.
+   - 둘 다 없을 때만 직접 쓴다.
+   - gpui-component와 gpui-kit에는 의존하지 않는다.
+3. **감싸기는 한 겹이다.** saseon 컴포넌트가 gpui-base 부품을 바로 감싼다. gpui-base를 또 감싸는 층을 만들지 않는다.
+4. **크레이트 구조는 3장대로 한다.** 동작 층은 `saseon-core`(core라고 부른다), 디자인 층은 `saseon`이다. "presentation" 같은 다른 말은 쓰지 않는다.
+5. **Kit과 같은 이름은 Kit과 같은 뜻이어야 한다.** 그래서 지금 Badge·Tag는 이름을 바꾸고, Kit 뜻의 Badge·Tag를 새로 만든다(B5).
+6. **새 부품의 모양 기준은 saseon 자신이다.** 선 언어 토큰, `draw` 원시, 갤러리를 따른다. Burrow 시안(`burrow/design/`)은 더 이상 기준이 아니다. 시안에는 Select·Popover 같은 게 없다.
+7. **자기 색은 사용자가 `Scheme`을 만들어 쓴다**(B3). **자기 아이콘은 Kit처럼 `IconNamed` 트레이트로 받는다**(B4).
+8. **범위**: Kit에 있고 saseon에 없는 부품 중 C장의 1·2단계를 전부 만든다. 3단계(차트, 코드 에디터 등)는 이번 범위 밖이다.
+9. **게시**:
+   - crates.io: `publish = false`가 아닌 saseon 크레이트 전부를 같은 버전으로 올린다(lockstep).
+   - npm: `web/`를 `saseon`이라는 이름으로 올린다.
+   - 이름은 모두 비어 있다(2026-12-16에 확인). crates.io의 `saseon`, `saseon-core`, `saseon-theme`, `saseon-assets`, `saseon-test`, `saseon-gpui`, `saseon-kit`, `saseon-os`, npm의 `saseon`.
+10. **패치 문제**: Cargo는 의존 크레이트의 `[patch]`를 읽지 않는다. 그래서 crates.io 사용자는 포크 패치를 받지 못한다.
+    - saseon은 **패치 없는 gpui 0.3.0에서도 빌드되고 동작해야 한다.**
+    - 패치가 고치는 세 가지의 증상과 패치 넣는 법을 README에 적는다.
+11. **MSRV**: 최신 stable을 따르고, MSRV를 올리는 건 minor 변경으로 친다. README에 적는다.
+
+## 3. 크레이트 구조 (목표)
+
+```mermaid
+flowchart BT
+  gpui["gpui"]
+  base["gpui-base"]
+  sg["saseon-gpui"]
+  kit["saseon-kit"]
+  os["saseon-os"]
+  theme["saseon-theme"]
+  assets["saseon-assets"]
+  core["saseon-core"]
+  test["saseon-test"]
+  ui["saseon"]
+  sg --> gpui
+  base --> gpui
+  kit --> base
+  core --> base
+  core --> kit
+  core --> os
+  theme -.->|"기능 gpui"| gpui
+  assets --> gpui
+  test --> theme
+  test --> kit
+  ui --> core
+  ui --> theme
+  ui --> assets
+  ui -.->|"기능 test-support"| test
+```
+
+| 크레이트 | 들어가는 것 | 의존 |
+| --- | --- | --- |
+| `saseon-theme` | **항상**: 자체 `Oklch` 색 타입, `Scheme`, `Palette`, `Role`, `Shade`, 라이트·다크 토큰 짝짓기, `Tone`, `Fill`, `ThemeMode`, `Space`, 글자 단계 `Step`의 값(이름·크기·두께), `web/themes` 동등성 테스트, Kit JSON 테마 내보내기(B9).<br>**기능 `gpui`(기본으로 켬)**: `Hsla` 변환, `Theme`(GPUI 색 토큰, 접근자로만 읽음), `Global`, `ActiveTheme`, `sync_system_appearance`, `change`, `in_mode`.<br>"색은 이 크레이트에서만 만든다." | (gpui: 선택) |
+| `saseon-assets` | 폰트(OFL-1.1), 아이콘 SVG, `IconName`, `Assets`(`AssetSource`), 폰트 로딩. 앱 자산과 겹쳐 쓰는 방법(B4) | gpui |
+| `saseon-core` | gpui-base에 더한 동작 (아래 표). 1.4의 gpui-base 이름 재수출 | gpui, gpui-base, saseon-kit, saseon-os, gpui_platform, accesskit, image, futures, raw-window-handle, objc2 계열 |
+| `saseon-test` | 지금 `src/test.rs` 전부: 색·토큰·대비 표, 접근성 트리, 상자, `Still`, `SceneTest`, `ControlTrace`, `system`. Kit 테스트 도우미 재수출.<br>**saseon에 의존하지 않는다.** saseon이 `test-support` 기능으로 이걸 의존하므로 순환을 막아야 한다 | gpui(test-support), saseon-kit(test-support), saseon-theme, gpui_platform(test-support) |
+| `saseon` | 디자인: `draw`, `styled`, `text`의 GPUI 요소, `label`, `icon`(View), 모든 컴포넌트, `open_window`의 디자인 부분(Root에 테두리와 타이틀바를 그림), `window_border`, `title_bar` 그림, 테마와 gpui-base를 잇는 부분(`keep_base_in_theme`), `init`.<br>나머지 크레이트를 **지금 경로 그대로** 다시 내보내서, 앱은 `saseon`과 `gpui` 둘만 적으면 되게 한다 | saseon-core, saseon-theme(gpui), saseon-assets, saseon-test(선택) |
+| `saseon-gpui`, `saseon-kit`, `saseon-os` | 그대로 | |
+
+**경계 규칙**: "색·크기·모양을 하나라도 알면 saseon, 아니면 core."
+- core는 saseon과 saseon-theme에 의존하지 않는다. 그래서 컴파일러가 이 경계를 지켜 준다.
+- 창 모양은 core가 다각형 값으로 받는다. 30px 컷이라는 숫자는 saseon이 넘긴다.
+
+모듈별 분류는 테마 참조, 색 값, 고정 픽셀 수를 세어 정했다.
+
+| 가는 곳 | 모듈 |
+| --- | --- |
+| core 그대로 (색·크기 참조 0) | `a11y`, `app`(+`app/tests`), `keys`, `hover`, `callback`, `image`, `platform`, `window_ext`(층 관리와 `RootPlugin` 등록), `window/shape`, `surface` |
+| core로, 일부 분리 | `window`: 시스템 프레임 끄기, Windows region, 크기 조절 띠는 core. 테두리와 타이틀바를 Root에 그리는 부분은 saseon<br>`motion`: Reduce Motion은 core. easing 곡선(`ease`, `ease_out`, `ease_in_out`, `standard`)은 saseon |
+| 나눠야 함 | `button`: `guarded` 상태 기계는 core(재사용 가능한 guard로). 그리기는 saseon<br>`message_scroller`: `MessageScrollerState`는 core. View는 saseon<br>`title_bar`: 창 키 동작과 OS별 더블클릭은 core. 띠와 키 그림은 saseon<br>`test`: 전부 saseon-test로 |
+| saseon-theme | `theme`의 값 부분, `space`, `text`의 `Step` 값 |
+| saseon-assets | `assets`, `icon`의 `IconName`, `assets/fonts`, `assets/icons` |
+| saseon | 나머지 전부 |
+
+## 4. 작업 목록
+
+순서는 **A → B → C**이고, D와 E는 아무 때나 해도 된다. 마지막이 7장이다.
+
+### A. 구조 (먼저, 순서대로)
+
+- [ ] **A1 `saseon-theme`**
+  - `theme.rs`의 값 부분, `space.rs`, `Step`의 값을 옮긴다.
+  - 자체 `Oklch` 색 타입을 만들고, `gpui` 기능 아래에 `Hsla` 변환과 GPUI 쪽 API를 둔다.
+  - `web/themes` 동등성 테스트도 옮긴다.
+- [ ] **A2 `saseon-assets`**
+  - `assets.rs`, `IconName`, `assets/` 폴더를 옮긴다.
+  - `REUSE.toml`의 경로를 고친다 (폰트는 OFL-1.1).
+- [ ] **A3 `saseon-test`**
+  - `test.rs`를 옮긴다.
+  - saseon 컴포넌트가 쓰는 `ControlTrace::watch`는 saseon이 `test-support` 기능에서 saseon-test를 의존하는 방식으로 잇는다. 순환이 생기면 안 된다.
+- [ ] **A4 `saseon-core`**
+  - 3장 표대로 옮기고 나눈다.
+  - 지금 모듈끼리 `pub(crate)`로 주고받던 것 중 크레이트 경계를 넘는 것은 `pub`으로 바꾸고 문서를 단다(`missing_docs`).
+- [ ] **A5 `saseon`**
+  - 재수출 경로를 지금과 같게 맞춘다. 예: `saseon::open_window`, `saseon::app::install`, `saseon::theme::Theme`, `saseon::input::InputState`, `saseon::test::…`.
+  - `init`이 각 크레이트의 초기화를 부르게 한다.
+- [ ] **A6 워크스페이스**
+  - 루트 `Cargo.toml`의 `members`와 `[workspace.dependencies]`에 새 크레이트를 넣는다.
+  - 크레이트마다 `[lints] workspace = true`, `#![forbid(unsafe_code)]`(saseon-os만 빼고), `rust-version`, 라이선스(saseon-kit만 Apache-2.0)를 둔다.
+  - `REUSE.toml`, `xtask check`의 대상, `deny.toml`을 맞춘다.
+
+### B. 공개 API (A 다음에)
+
+- [ ] **B1 `#[non_exhaustive]`**
+  - 붙일 것: `IconName`, `Tone`, `Fill`, `ButtonVariant`, `AlertVariant`, `Step`, `Space`, `Border`, `WindowKey`, `StandardMenu`, `Need`, `ControlEvent`, `Side`.
+  - 정의상 닫힌 것은 그대로 둔다: `Role`(Skeleton의 7개 역할), `Shade`(11단계), `ThemeMode`(라이트·다크), `Corner`(네 모서리).
+  - 공개 필드가 있는 구조체도 B2를 하지 않는 것은 `non_exhaustive`로 막는다.
+- [ ] **B2 공개 필드를 private으로, 접근자 제공**
+  - `Theme`(24개): 토큰별 접근자를 두고 `tone(Tone)`, `fill(Fill)`은 유지한다.
+  - `Words`(28개): 빌더 메서드로.
+  - `test::Pair`, `image::Held`, `slider::Slide`도 같은 식으로.
+- [ ] **B3 사용자 `Scheme`**
+  - `Palette::new`와 `Scheme::new`를 `const fn`으로 공개한다. 각 Role마다 OKLCH 11단계와 그 위 글자색을 받는다.
+  - 그러면 `static MY: Scheme = Scheme::new(…)`처럼 쓸 수 있고, `Theme::new(&'static Scheme, ThemeMode)`와 `Theme`의 `Copy`가 그대로 유지된다. 실행 중에 색을 읽어 오는 앱은 `Box::leak`을 쓴다고 문서에 적는다.
+  - 대비 검사 도우미(`saseon-test`의 표)를 사용자 Scheme에도 쓸 수 있게 한다.
+  - `web/` README에 같은 색을 CSS 테마로 쓰는 법을 적는다.
+- [ ] **B4 사용자 아이콘 (Kit 1.0.0의 `icon.rs`를 따른다)**
+  - `IconNamed` 트레이트를 두고 `IconName`이 구현한다.
+  - `Icon::new(impl IconNamed)`와 `Icon::path(…)`를 둔다.
+  - 모든 `.icon(…)` 빌더(Button, Toggle, Tag 계열, Switch, Tab, Alert, AlertDialog, Notification, Badge, Input의 `prefix`)가 `impl IconNamed` 또는 `impl Into<Icon>`을 받게 한다.
+  - 앱이 자기 SVG를 내놓을 수 있도록 `Assets`가 앱의 `AssetSource`를 뒤에 겹쳐 쓰게 한다(예: `Assets::with(app_assets)`).
+- [ ] **B5 이름 정리**
+  - 지금 `badge::Badge`(그림 모서리 라벨) → `corner_label::CornerLabel`
+  - 지금 `tag::Tag`(누르는 칩, 개수·점) → `chip::Chip`. `Toggle`과 `Card`가 이걸 쓰도록 바꾼다.
+  - 새 `badge::Badge`: Kit 뜻. `count`, `max`, `dot`, `icon`, `color`로 다른 요소 위에 얹는 숫자·점.
+  - 새 `tag::Tag`: Kit 뜻. 색 변형과 `outline`이 있는 정적 라벨.
+- [ ] **B6 일관성**
+  - 접근성 이름은 전부 `accessibility_label`로 맞춘다(`Input::aria_label`, `Tab::aria_label`을 바꾼다).
+  - Kit이 그 부품에 둔 공용 옵션(크기, 비활성, `tooltip`, `tab_stop`, `tab_index`)은 saseon에도 둔다. 최소한 다음은 꼭 한다:
+    - Switch에 `Disableable`
+    - `Sizable`을 Checkbox, Radio, Switch, Tab, Icon, Badge, Progress, Alert에
+- [ ] **B7 Slider를 `base::Slider`·`SliderState` 위로**
+  - Kit 모양: 앱이 `Entity<SliderState>`를 들고, `min`·`max`·`step`, 범위, 세로 방향을 쓴다.
+  - saseon의 `reach`와 `value_text`는 유지한다.
+- [ ] **B8 Tooltip은 base `tooltip`, Dialog·AlertDialog는 base `dialog`·`alert_dialog` 위로.** 그림은 지금 것을 유지한다.
+- [ ] **B9 Kit JSON 테마 내보내기**(saseon-theme)
+  - Kit 사용자가 saseon 색을 쓸 수 있게 한다.
+  - 형식은 `gpui-component-1.0.0/src/theme/schema.rs`의 `ThemeSet`을 따르고, 결과를 스냅숏으로 남긴다.
+  - gpui-component에 의존하지 않는다.
+
+### C. 새 부품 (B 다음에)
+
+부품 하나마다 할 일:
+- 동작은 gpui-base 부품(있으면)이나 `kit/` 복제로 만든다.
+- 그림은 saseon 토큰과 `draw`로 그린다.
+- **각 상태를 라이트·다크로 그린 테스트**(접근성 트리, 상자, 장면 스냅숏)와 대비 쌍을 둔다.
+- 갤러리 페이지(`gallery/src/parts/<part>.rs`: 예제와 `KEYS`, 키 테스트)를 만든다.
+- 홈페이지 문구(`site/messages/en.json`, `ko.json`)를 쓴다.
+- CHANGELOG의 Added에 적는다.
+- 공개 API 모양은 Kit(`gpui-component-1.0.0/src/…`)의 이름, 빌더, 콜백 이름을 따른다.
+
+**1단계**
+
+| 부품 | gpui-base | Kit 참고 |
+| --- | --- | --- |
+| Select | `select` | `select.rs` |
+| Combobox | `combobox` | `combobox.rs` |
+| Menu, ContextMenu, DropdownButton | `popup`, `positioner` | `menu/`, `button/dropdown_button.rs` |
+| Popover | `popover` | `popover.rs` |
+| HoverCard | `hover_card` | `hover_card.rs` |
+| Sheet | `sheet` | `sheet.rs` |
+| Textarea | `input`(textarea) | `input/textarea.rs` |
+| NumberInput | `number_input` | `input/number_input.rs` |
+| OtpInput | `otp_input` | `input/otp_input.rs` |
+| List (가상 리스트, ListState, 검색·선택) | `virtual_list`, `list_settings` | `list/` |
+| Table | `table` | `table/` |
+| Tree | `tree` | `tree.rs` |
+| Accordion | `accordion` | `accordion.rs` |
+| Collapsible | `collapsible` | `collapsible.rs` |
+| Pagination | `pagination` | `pagination.rs` |
+| Toolbar | `toolbar` | `toolbar.rs` |
+| ButtonGroup | `button` | `button/button_group.rs` |
+| Avatar | `avatar` | `avatar/` |
+| ProgressCircle | `progress` | `progress/progress_circle.rs` |
+| Scroll 영역 | `scrollbar`, `scrollable_mask` | `scroll/` |
+| Spinner, Kbd, Separator, Breadcrumb, Empty, DescriptionList | 없음 | 같은 이름의 `.rs` |
+
+**2단계**
+
+| 부품 | gpui-base | Kit 참고 |
+| --- | --- | --- |
+| DatePicker, Calendar, TimeField | `date_picker`, `calendar`, `time_field` | `time/` |
+| ColorPicker | `color_picker` | `color_picker.rs` |
+| Resizable | `resizable` | `resizable.rs` |
+| Dock | `dock` | `dock/` |
+| Sidebar, Rating, Stepper, Form, GroupBox, StatusBar, Clipboard | 없음 | 같은 이름의 파일·폴더 |
+
+**3단계 (이번 범위 밖)**: chart, plot, editor(코드 에디터), diff, highlighter, speech, questionnaire, attachment, message, bubble, carousel, setting, marker, history, native_menu. 메뉴는 `app::install`이 맡는다.
+
+### D. 출시 기반 (아무 때나)
+
+- [ ] **D1 GitHub Actions** (`.github/workflows/`)
+  - macOS, Ubuntu, Windows에서 `cargo xtask check`를 돌린다. 필요한 도구는 cargo-nextest, cargo-deny, Vite+(`vp`)다. Ubuntu에는 GPUI의 Linux 빌드 패키지(xkbcommon, wayland, x11, fontconfig, vulkan 등)를 설치한다.
+  - iOS 시뮬레이터 타깃 빌드와 wasm 빌드(`cargo xtask web`)도 돌린다.
+- [ ] **D2 `cargo-semver-checks` 작업.** 0.6.0을 게시한 뒤부터 그걸 기준으로 켠다. 워크플로는 지금 만들어 둔다.
+- [ ] **D3 docs.rs**: 게시하는 크레이트마다 `[package.metadata.docs.rs]`를 둔다. Linux에서 `cargo doc`이 되는지 확인한다.
+- [ ] **D4 `cargo xtask publish`**
+  - 의존 순서대로 `cargo publish`(먼저 `--dry-run`): saseon-gpui → saseon-kit → saseon-os → saseon-theme → saseon-assets → saseon-test → saseon-core → saseon.
+  - 크레이트마다 `description`, `homepage = "https://saseon.xiyo.dev"`, `documentation`, `readme`, `keywords`, `categories`를 채운다.
+- [ ] **D5** `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
+- [ ] **D6 README(영어)를 다시 쓴다.**
+  - crates.io로 설치하는 법: `saseon`과 `gpui = { package = "saseon-gpui", … }`
+  - 크레이트 구조
+  - 패치를 넣는 법과, 패치가 없을 때의 증상 세 가지
+  - MSRV 정책
+  - 사용자 Scheme과 아이콘을 쓰는 예
+- [ ] **D7 패치 없이 빌드 확인**
+  - 임시로 `[patch.crates-io]`를 빼고 `cargo check --workspace`를 돌린다.
+  - 포크에만 있는 API를 쓰고 있으면 대신할 방법을 찾는다. 끝나면 패치를 되돌린다(저장소는 계속 패치로 빌드한다).
+- [ ] **D8 `web/` npm 준비**: `package.json`의 `files`, `exports`, `license`, `repository`를 채우고, README에 `npm i saseon`을 적는다.
+
+### E. 규칙과 문서 (끝 무렵)
+
+- [ ] **E1 saseon `AGENTS.md` 고치기**
+  - "made for one owner's apps, as a backend-for-frontend"와 "an app draws nothing saseon lacks" → 범용 공개 라이브러리 기준으로 다시 쓴다.
+  - "No code for a later need" → "부품은 로드맵에 있거나 사용자가 요청할 때 온다"로 바꾼다.
+  - "The look follows the Svelte draft in Burrow's design/" → saseon의 갤러리와 `web/`이 기준이라고 바꾼다.
+  - 크레이트 구조(3장)와 경계 규칙을 적는다.
+  - semver 정책을 적는다: 0.x에서 깨지는 변경은 minor, CI의 `cargo-semver-checks`.
+  - **"이슈에서 시작해 PR로 main에"는 그대로 둔다.** 이번 작업만 예외다.
+- [ ] **E2 bunny-holes `CLAUDE.md`**(`/Users/gimtaehui/IdeaProjects/bunny-holes/CLAUDE.md`)의 "하위 호환성을 지키지 않는다" 문단에 saseon 예외를 넣는다: 공개 라이브러리이므로 semver를 따른다. 이 저장소에는 그 파일 말고 다른 파일을 만들지 않는다.
+- [ ] **E3 `web/README.md`(영어)**: 사용자 테마 쓰는 법.
+- [ ] **E4 site**: 새 부품 페이지(영어·한국어), 크레이트 구조와 설치 페이지.
+- [ ] **E5 CHANGELOG Unreleased**: 모든 변경을 적는다. **깨지는 변경은 굵게 쓰고 옮기는 법을 붙인다.** 옛 이름 → 새 이름 표를 넣는다.
+
+## 5. 그대로 지키는 규칙 (saseon `AGENTS.md`)
+
+- 앱 이야기(업무 단어)를 넣지 않는다. 이름, 필드, 기본 글에 앱이 무엇인지 드러나면 안 된다.
+- **색은 saseon-theme에서만 만든다.** 다른 곳은 토큰을 읽는다. 내장 Scheme 이름은 선 이름(`saseon`, `silseon`, `gwangseon`)이다.
+- Kit 코드는 `kit/`에만 둔다. `unsafe`는 `os/`에만 두고 이유를 적는다. 다른 크레이트는 `#![forbid(unsafe_code)]`.
+- 모든 공개 항목에 문서를 단다(`missing_docs`). 가시성은 가장 작게.
+- 테스트 밖에서 `unwrap`을 쓰지 않는다. `expect("…")`에는 왜 실패할 수 없는지 적는다. 린트를 끌 때는 `#[expect(lint, reason = "…")]`만 쓴다.
+- View마다 상태별로 접근성 트리, 상자, 장면 스냅숏을 둔다(insta, `snapshots/`). 대비가 모자란 쌍은 테스트 실패다.
+- `web/themes`와 Rust Scheme은 같은 OKLCH 숫자다. 다르면 테스트가 실패한다.
+- 홈페이지 문구는 `site/messages/en.json`과 `ko.json` 둘 다 쓴다. README는 영어만.
+- saseon 작업은 `xtask`(Rust)로 한다. 셸 스크립트를 두지 않는다.
+- GPUI와 gpui-base는 루트 `[workspace.dependencies]`에서만 정확히 고정한다.
+
+## 6. 이 Mac의 빌드 규칙 (bunny-holes `CLAUDE.md`)
+
+- target은 worktree마다 따로 둔다. `CARGO_TARGET_DIR` 하나를 여러 worktree가 같이 쓰지 않는다.
+- sccache의 `SCCACHE_BASEDIRS`는 worktree 뿌리로 준다.
+- cold 빌드와 전체 검사는 이 Mac 전체에서 동시에 2개까지만 돌린다.
+- 시작 전에 `pgrep -x 'rustc|clippy-driver|rustdoc' | wc -l`이 16 미만인지 본다. load average는 보지 않는다.
+  - 기다려야 하면 turn을 끝내지 말고 이렇게 기다린다: `until [ "$(pgrep -x 'rustc|clippy-driver|rustdoc' | wc -l)" -lt 16 ]; do sleep 5; done`
+- release 빌드는 하지 않는다(`--release` 금지).
+- sccache 디렉터리는 `sccache --stop-server` 뒤에만 비운다.
+- 디스크 예산은 thread마다 약 6.5 GB, sccache 30 GB다.
+
+## 7. 마지막: 검사와 출시 (이 순서로)
+
+1. [ ] `cargo xtask check` 전체 통과: fmt, clippy `-D warnings`, nextest, cargo-deny, 갤러리, xtask, site(`vp check`, `vp run types`, `vp build`, `vp test`).
+2. [ ] 스냅숏 검토. 크레이트·부품별로 `cargo insta review`를 돌린다. `INSTA_UPDATE=always`로 통째로 받기 전에 대비 표와 예전 부품의 장면 diff는 반드시 읽는다. 예전 부품은 이름이 바뀐 것 말고 모양이 같아야 한다.
+3. [ ] `cargo xtask compare v0.5.0`로 바뀐 부품의 전후 그림을 만든다. PR이 없으므로 그림은 세션 scratchpad에 두고 사용자에게 보인다.
+4. [ ] 플랫폼 스크린샷: `cargo xtask shots macos`, `cargo xtask shots ios`. Windows와 Linux는 다른 기계에서 찍는다(`ssh desktop-xiyo`, `ssh able-tei`, `ssh able-tei-wsl`. `~/.config/machine.md` 참고). 그다음 `cargo xtask webp`.
+5. [ ] 패치 없이 빌드 다시 확인(D7).
+6. [ ] 출시 커밋:
+   - `Cargo.toml`들, `web/package.json`, `README.md`, `web/README.md`의 버전을 0.6.0으로 올린다.
+   - CHANGELOG의 Unreleased를 `## [0.6.0] - 날짜` 아래로 옮긴다.
+   - **이 문서(`RELEASE-PLAN.md`)를 지운다.**
+7. [ ] 원격 `main`에 push하고, `main`에서 태그 `v0.6.0`을 만들어 push한다.
+8. [ ] `cargo xtask publish`(D4), `web/`에서 npm publish, `site/`에서 `vp run deploy`.
+9. [ ] 사용자에게 보고한다: 한 일, 가정한 것, 남은 것, 전후 그림.
+
+## 8. 출시 뒤: Burrow 옮기기
+
+burrow 저장소에서 Burrow의 규칙대로 한다.
+- saseon 0.6.0으로 올린다.
+- 깨진 곳을 고친다. 특히 `Theme` 필드 43곳을 접근자로 바꾸고, 이름이 바뀐 것을 반영한다.
+- Burrow가 `gpui`·`gpui_platform`을 직접 의존하던 것을 `saseon-gpui`와 `saseon::platform`으로 옮긴다.
+- 로컬 `../burrow`는 `origin/main`보다 54커밋 뒤처져 있다(2026-12-16). 먼저 받아 와야 한다.
+
+## 9. 참고 위치
+
+- Kit 소스(읽기 전용): `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/` 아래 `gpui-base-1.0.0`, `gpui-component-1.0.0`, `gpui-kit-1.0.0`
+- gpui-base 문서: "Primitives deliberately avoid presentation styles." 부품은 스타일이 없다. 모양은 `Styled` API로 준다. 스스로 그리는 건 스크롤바, 스크롤 마스크, 크기 조절 핸들, 텍스트 노드뿐이다.
+- Kit의 창구 크레이트 `gpui-kit`은 자기 매크로 포크(`gpui-pre-macros`)가 `gpui-kit`이라는 이름을 찾아 경로를 돌려서 의존성 하나로 끝낸다. 공식 GPUI 매크로는 `::gpui`를 쓰므로 saseon은 `saseon-gpui`를 따로 둔다.
+- saseon `AGENTS.md`, bunny-holes `CLAUDE.md`, 사용자 규칙 `~/.claude/rules/asking.md`, `~/.claude/rules/pull-requests.md`
