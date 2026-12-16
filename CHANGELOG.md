@@ -88,7 +88,7 @@ Old names and their new ones, all of which break:
   dialog's accessibility node is now the host over the window, and an alert over the window is read as an alert dialog.
   Only the topmost of dialogs over dialogs is modal. A dialog drawn in a view lies over the whole window, drawn after
   the view, as one over the window does; toasts stay over every dialog.
-- A tooltip's box is the behaviour layer's `Tooltip`, read by assistive technology as a tooltip; it is drawn as before.
+- A tooltip's box is the behaviour layer's `Tooltip`, read by assistive technology as a tooltip with its words; it is drawn as before.
 
 ### Added
 
