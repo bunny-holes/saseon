@@ -174,7 +174,7 @@ impl RenderOnce for Form {
         let gap = match props.size {
             Size::XSmall | Size::Small => 6.,
             Size::Large => 12.,
-            _ => 8.,
+            Size::Medium => 8.,
         };
         let columns = u16::try_from(self.columns).unwrap_or(u16::MAX);
         div()
@@ -380,7 +380,10 @@ impl RenderOnce for Field {
         div()
             .id(("field", self.ix))
             .role(Role::Group)
-            .when_some(self.label.clone(), |field, label| field.aria_label(label))
+            .when_some(
+                self.label.clone(),
+                gpui::StatefulInteractiveElement::aria_label,
+            )
             .flex()
             .flex_col()
             .flex_1()

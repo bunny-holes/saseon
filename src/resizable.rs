@@ -62,7 +62,7 @@ fn mark(state: ResizeHandleState) -> f32 {
         ResizeHandleState::Hovered => 20.,
         ResizeHandleState::Pressed => 28.,
         ResizeHandleState::Dragging => 44.,
-        _ => 0.,
+        ResizeHandleState::Idle => 0.,
     }
 }
 
@@ -81,7 +81,7 @@ fn divider(handle: &ResizeHandleContext, cx: &App) -> AnyElement {
         })
         .map(|line| match axis {
             Axis::Horizontal => line.w(px(1.)).h_full().items_center(),
-            _ => line.h(px(1.)).w_full().items_start().justify_center(),
+            Axis::Vertical => line.h(px(1.)).w_full().items_start().justify_center(),
         });
     if length == 0. {
         return line.into_any_element();
@@ -89,7 +89,7 @@ fn divider(handle: &ResizeHandleContext, cx: &App) -> AnyElement {
     let overhang: Pixels = px((MARK - 1.) / -2.);
     let mark = div().flex_none().bg(theme.ink()).map(|mark| match axis {
         Axis::Horizontal => mark.w(px(MARK)).h(px(length)).ml(overhang),
-        _ => mark.h(px(MARK)).w(px(length)).mt(overhang),
+        Axis::Vertical => mark.h(px(MARK)).w(px(length)).mt(overhang),
     });
     // A divider at its container's edge would have the mark's outer half clipped: drawn after the tree, it keeps it.
     line.child(match handle.edge() {

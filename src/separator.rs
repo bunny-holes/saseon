@@ -90,7 +90,7 @@ impl RenderOnce for Separator {
         let line = move || {
             div()
                 .flex_1()
-                .when(dashed, |line| line.border_dashed())
+                .when(dashed, gpui::Styled::border_dashed)
                 .border_color(color)
         };
         match self.axis {

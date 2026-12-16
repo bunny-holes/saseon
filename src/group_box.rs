@@ -159,7 +159,7 @@ impl RenderOnce for GroupBox {
         let selector = id.to_string();
         div()
             .id(id)
-            .debug_selector(move || selector.clone())
+            .debug_selector(move || selector)
             .role(Role::Group)
             .when_some(self.accessibility_label, |group, label| {
                 group.aria_label(label)

@@ -290,12 +290,12 @@ mod tests {
         window.update(|window, cx| window.press("tab", cx));
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
-        assert!(window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(window.update(super::super::window_ext::WindowExt::has_active_sheet));
         let tree = crate::test::a11y_tree(&mut window);
         assert!(tree.contains("Dialog \"Filters\""), "{tree}");
         window.update(|window, cx| window.press("escape", cx));
         window.run_until_parked();
-        assert!(!window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(!window.update(super::super::window_ext::WindowExt::has_active_sheet));
         let tree = crate::test::a11y_tree(&mut window);
         assert!(
             tree.contains("\"Open\"")
@@ -307,10 +307,10 @@ mod tests {
         // Open again, and press the veil, at the window's left.
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
-        assert!(window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(window.update(super::super::window_ext::WindowExt::has_active_sheet));
         window.simulate_click(gpui::point(px(20.), px(300.)), gpui::Modifiers::none());
         window.run_until_parked();
-        assert!(!window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(!window.update(super::super::window_ext::WindowExt::has_active_sheet));
     }
     #[test]
     fn the_sheet_in_both_looks() {

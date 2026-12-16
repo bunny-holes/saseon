@@ -19,6 +19,9 @@ use crate::theme::{ActiveTheme as _, Tone};
 type Content =
     Box<dyn FnOnce(&mut HoverCardState, &mut Window, &mut Context<HoverCardState>) -> AnyElement>;
 
+/// What hears the box open and close.
+type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+
 /// GPUI Kit's `HoverCard` in saseon's lines, on the behaviour layer's: a box about its trigger, such as a person's
 /// details beside their name, that opens after the pointer rests on the trigger ([`Self::open_delay`], 0.6s) and goes
 /// a little after it leaves both ([`Self::close_delay`], 0.3s); on a touch screen a tap opens it. It stands over the
@@ -42,7 +45,7 @@ pub struct HoverCard {
     open_delay: Option<Duration>,
     close_delay: Option<Duration>,
     appearance: bool,
-    on_open_change: Option<Rc<dyn Fn(&bool, &mut Window, &mut App)>>,
+    on_open_change: Option<OpenChange>,
 }
 
 impl HoverCard {
@@ -192,7 +195,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (_, mut window) = crate::test::open(cx, |_, _| Probe);
         let handle = window.debug_bounds("handle").expect("drawn").center();

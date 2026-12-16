@@ -66,7 +66,7 @@ const fn cell(size: Size) -> f32 {
     match size {
         Size::XSmall | Size::Small => 28.,
         Size::Large => 40.,
-        _ => 32.,
+        Size::Medium => 32.,
     }
 }
 
@@ -203,7 +203,7 @@ impl RenderOnce for Calendar {
                     })
                     .when(
                         matches!(kind, CalendarItemKind::Month | CalendarItemKind::Year),
-                        |item| item.w_full(),
+                        gpui::Styled::w_full,
                     )
                     .flex()
                     .flex_none()
@@ -225,9 +225,10 @@ impl RenderOnce for Calendar {
                         },
                         &theme,
                     )
-                    .when(state.is_disabled() && kind == CalendarItemKind::Day, |item| {
-                        item.opacity(0.45)
-                    })
+                    .when(
+                        state.is_disabled() && kind == CalendarItemKind::Day,
+                        |item| item.opacity(0.45),
+                    )
                     .when(state.is_in_range() && !state.is_active(), |item| {
                         item.fill(Fill::Panel2, &theme)
                     })
@@ -235,11 +236,15 @@ impl RenderOnce for Calendar {
                         !state.is_active()
                             && !state.is_disabled()
                             && kind != CalendarItemKind::Weekday,
-                        |item| item.cursor_pointer().hover(move |style| style.bg(theme.panel2())),
+                        |item| {
+                            item.cursor_pointer()
+                                .hover(move |style| style.bg(theme.panel2()))
+                        },
                     )
-                    .when(state.is_active() && kind != CalendarItemKind::Weekday, |item| {
-                        item.fill(Fill::Accent, &theme)
-                    })
+                    .when(
+                        state.is_active() && kind != CalendarItemKind::Weekday,
+                        |item| item.fill(Fill::Accent, &theme),
+                    )
                     .when(state.is_today() && !state.is_active(), |item| {
                         item.child(
                             div()
@@ -335,11 +340,7 @@ mod tests {
         }
     }
 
-    crate::test::states!(
-        Probe::new,
-        (760., 300.),
-        ["day", "span"]
-    );
+    crate::test::states!(Probe::new, (760., 300.), ["day", "span"]);
 
     #[gpui::test]
     fn the_keys_go_along_the_days_and_choose_one(cx: &mut TestAppContext) {

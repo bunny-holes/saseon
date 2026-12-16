@@ -236,7 +236,7 @@ impl RenderOnce for DescriptionList {
         let (gap, pad_x, pad_y) = match self.size {
             Size::XSmall | Size::Small => (2., 4., 2.),
             Size::Large => (8., 12., 6.),
-            _ => (4., 8., 4.),
+            Size::Medium => (4., 8., 4.),
         };
         let bordered = self.bordered;
         let (pad_x, pad_y) = if bordered { (pad_x, pad_y) } else { (0., 0.) };
@@ -293,7 +293,7 @@ impl RenderOnce for DescriptionList {
                                 );
                                 div()
                                     .flex()
-                                    .when(!horizontal, |cell| cell.flex_col())
+                                    .when(!horizontal, gpui::Styled::flex_col)
                                     .flex_1()
                                     .flex_basis(relative(span as f32 / columns as f32))
                                     .overflow_hidden()

@@ -341,7 +341,7 @@ impl<D: SearchableListDelegate> Sizable for Combobox<D> {
 
 impl<D: SearchableListDelegate> RenderOnce for Combobox<D> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        field(self.state, self.field, window, cx)
+        field(&self.state, self.field, window, cx)
     }
 }
 

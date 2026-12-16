@@ -165,7 +165,7 @@ pub(crate) struct Picker<D: SearchableListDelegate> {
     pub(crate) searchable: bool,
     pub(crate) query: Option<Entity<InputState>>,
     pub(crate) bounds: Bounds<Pixels>,
-    _search: Option<Subscription>,
+    searching: Option<Subscription>,
 }
 
 impl<D: SearchableListDelegate> Picker<D> {
@@ -179,7 +179,7 @@ impl<D: SearchableListDelegate> Picker<D> {
             searchable: false,
             query: None,
             bounds: Bounds::default(),
-            _search: None,
+            searching: None,
         }
     }
 
@@ -214,8 +214,8 @@ impl<D: SearchableListDelegate> Picker<D> {
             .and_then(|row| reachable.iter().position(|&at| at == row));
         self.highlighted = Some(match place {
             Some(place) => {
-                let len = reachable.len() as isize;
-                reachable[(place as isize + step).rem_euclid(len) as usize]
+                let len = reachable.len().cast_signed();
+                reachable[(place.cast_signed() + step).rem_euclid(len) as usize]
             }
             None if step > 0 => first,
             None => last,
@@ -276,17 +276,24 @@ impl<D: SearchableListDelegate> Picker<D> {
         state.update(cx, |state, _| {
             let picker = picker(state);
             picker.query = Some(query);
-            picker._search = Some(search);
+            picker.searching = Some(search);
         });
     }
 }
 
 /// How a list's rows are drawn: whether each is chosen, and what a press on one does.
+/// What a row does when the pointer comes onto it or leaves.
+pub(crate) type OnHover = Box<dyn Fn(&bool, &mut Window, &mut App)>;
+/// What a row does when it is pressed.
+pub(crate) type OnClick = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+/// What the list shows when it holds nothing.
+pub(crate) type Empty = Box<dyn Fn(&mut Window, &App) -> AnyElement>;
+
 pub(crate) struct Rows<'a> {
     pub(crate) theme: &'a Theme,
     pub(crate) chosen: &'a dyn Fn(usize) -> bool,
-    pub(crate) on_hover: &'a dyn Fn(usize) -> Box<dyn Fn(&bool, &mut Window, &mut App)>,
-    pub(crate) on_click: &'a dyn Fn(usize) -> Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
+    pub(crate) on_hover: &'a dyn Fn(usize) -> OnHover,
+    pub(crate) on_click: &'a dyn Fn(usize) -> OnClick,
     pub(crate) empty: Option<AnyElement>,
     pub(crate) label: Option<SharedString>,
 }
@@ -311,7 +318,10 @@ pub(crate) fn list<D: SearchableListDelegate>(
                 .role(gpui::Role::ListBoxOption)
                 .aria_label(item.title())
                 .aria_selected(chosen)
-                .when(highlighted, |option| option.aria_active_descendant())
+                .when(
+                    highlighted,
+                    gpui::StatefulInteractiveElement::aria_active_descendant,
+                )
                 .h(px(ROW))
                 .flex_none()
                 .flex()
@@ -346,55 +356,53 @@ pub(crate) fn list<D: SearchableListDelegate>(
         })
         .collect();
     let empty = count == 0;
-    let surface = floating(theme)
-        .when_some(width, |surface, width| surface.min_w(width))
-        .child(
-            div()
-                .id("listbox")
-                .debug_selector(|| "listbox".to_owned())
-                .relative()
-                .role(gpui::Role::ListBox)
-                .when_some(rows.label, |list, label| list.aria_label(label))
-                .track_focus(&picker.list_focus)
-                .occlude()
-                .on_mouse_down_out(move |_, window, cx| on_mouse_down_out(window, cx))
-                .flex()
-                .flex_col()
-                .p(px(Space::Tight.px()))
-                .when_some(picker.query.clone(), |list, query| {
-                    list.child(
-                        div().pb(px(Space::Tight.px())).child(
-                            Input::new(&query)
-                                .prefix(IconName::Search)
-                                .with_size(Size::Small),
-                        ),
-                    )
-                })
-                .child(
-                    div()
-                        .id("options")
-                        .flex()
-                        .flex_col()
-                        .max_h(px(MAX_HEIGHT))
-                        .overflow_y_scroll()
-                        .children(options)
-                        .when(empty, |list| {
-                            list.child(
-                                div()
-                                    .h(px(ROW))
-                                    .flex()
-                                    .items_center()
-                                    .pad_x(Space::Near)
-                                    .step(Step::Body)
-                                    .tone(Tone::Muted, theme)
-                                    .child(
-                                        rows.empty
-                                            .unwrap_or_else(|| "Nothing found".into_any_element()),
-                                    ),
-                            )
-                        }),
-                ),
-        );
+    let surface = floating(theme).when_some(width, gpui::Styled::min_w).child(
+        div()
+            .id("listbox")
+            .debug_selector(|| "listbox".to_owned())
+            .relative()
+            .role(gpui::Role::ListBox)
+            .when_some(rows.label, gpui::StatefulInteractiveElement::aria_label)
+            .track_focus(&picker.list_focus)
+            .occlude()
+            .on_mouse_down_out(move |_, window, cx| on_mouse_down_out(window, cx))
+            .flex()
+            .flex_col()
+            .p(px(Space::Tight.px()))
+            .when_some(picker.query.clone(), |list, query| {
+                list.child(
+                    div().pb(px(Space::Tight.px())).child(
+                        Input::new(&query)
+                            .prefix(IconName::Search)
+                            .with_size(Size::Small),
+                    ),
+                )
+            })
+            .child(
+                div()
+                    .id("options")
+                    .flex()
+                    .flex_col()
+                    .max_h(px(MAX_HEIGHT))
+                    .overflow_y_scroll()
+                    .children(options)
+                    .when(empty, |list| {
+                        list.child(
+                            div()
+                                .h(px(ROW))
+                                .flex()
+                                .items_center()
+                                .pad_x(Space::Near)
+                                .step(Step::Body)
+                                .tone(Tone::Muted, theme)
+                                .child(
+                                    rows.empty
+                                        .unwrap_or_else(|| "Nothing found".into_any_element()),
+                                ),
+                        )
+                    }),
+            ),
+    );
     div()
         .absolute()
         .top_full()
@@ -447,7 +455,7 @@ pub(crate) struct Field {
     pub(crate) disabled: bool,
     pub(crate) size: Size,
     pub(crate) menu_width: Option<Pixels>,
-    pub(crate) empty: Option<Box<dyn Fn(&mut Window, &App) -> AnyElement>>,
+    pub(crate) empty: Option<Empty>,
     pub(crate) search_placeholder: Option<SharedString>,
 }
 
@@ -471,7 +479,7 @@ impl Default for Field {
 /// The field of a select or a combobox: the behaviour layer's select root, the trigger drawn as an input is, and the
 /// list under it while it is open.
 pub(crate) fn field<S: Chooser>(
-    state: Entity<S>,
+    state: &Entity<S>,
     field: Field,
     window: &mut Window,
     cx: &mut App,
@@ -479,7 +487,7 @@ pub(crate) fn field<S: Chooser>(
     let this = field;
     let theme = *cx.theme();
     Picker::ensure_search(
-        &state,
+        state,
         |state: &mut S| state.picker_mut(),
         this.search_placeholder.unwrap_or_else(|| "Search".into()),
         window,
@@ -515,7 +523,7 @@ pub(crate) fn field<S: Chooser>(
         .ghost()
         .tab_stop(false)
         .with_size(if small { Size::XSmall } else { Size::Small })
-        .on_click(move |_, _, cx| state.update(cx, |state, cx| state.clear(cx)))
+        .on_click(move |_, _, cx| state.update(cx, Chooser::clear))
     });
     let toggle = state.clone();
     let trigger = div()
@@ -606,7 +614,7 @@ pub(crate) fn field<S: Chooser>(
         .then(|| this.empty.as_ref().map(|empty| empty(window, cx)))
         .flatten();
     let popup = open.then(|| {
-        let hover = |row: usize| -> Box<dyn Fn(&bool, &mut Window, &mut App)> {
+        let hover = |row: usize| -> OnHover {
             let state = state.clone();
             Box::new(move |hovered, _, cx| {
                 if *hovered {
@@ -617,7 +625,7 @@ pub(crate) fn field<S: Chooser>(
                 }
             })
         };
-        let click = |row: usize| -> Box<dyn Fn(&gpui::ClickEvent, &mut Window, &mut App)> {
+        let click = |row: usize| -> OnClick {
             let state = state.clone();
             Box::new(move |_, window, cx| {
                 state.update(cx, |state, cx| state.choose(row, window, cx));

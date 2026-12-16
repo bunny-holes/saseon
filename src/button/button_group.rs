@@ -30,6 +30,10 @@ type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 /// # }
 /// ```
 #[derive(IntoElement)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is one of Kit's builder flags"
+)]
 pub struct ButtonGroup {
     id: ElementId,
     children: Vec<Button>,
@@ -159,7 +163,7 @@ impl RenderOnce for ButtonGroup {
             .id(self.id)
             .debug_selector(move || selector)
             .flex()
-            .when(!horizontal, |group| group.flex_col())
+            .when(!horizontal, gpui::Styled::flex_col)
             .children(
                 self.children
                     .into_iter()
@@ -297,7 +301,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, |_, _| probe());
         let right = window.debug_bounds("Right").expect("drawn").center();

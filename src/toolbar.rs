@@ -216,7 +216,7 @@ impl RenderOnce for Toolbar {
             .axis(self.axis)
             .debug_selector(move || selector)
             .flex()
-            .when(!horizontal, |bar| bar.flex_col())
+            .when(!horizontal, gpui::Styled::flex_col)
             .items_center()
             .flex_none()
             .gap_by(Space::Tight)
@@ -243,7 +243,7 @@ impl RenderOnce for Toolbar {
                             base::ToolbarGroup::new(group.id)
                                 .debug_selector(move || selector)
                                 .when_some(group.label, base::ToolbarGroup::label)
-                                .when(!horizontal, |group| group.flex_col())
+                                .when(!horizontal, gpui::Styled::flex_col)
                                 .gap_by(Space::Tight)
                                 .when(ix + 1 < count, |group| {
                                     if horizontal {
@@ -312,7 +312,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (_, mut window) = crate::test::open(cx, |_, _| Probe);
         let focused = |window: &mut gpui::VisualTestContext| {

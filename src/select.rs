@@ -253,7 +253,7 @@ impl<D: SearchableListDelegate> Sizable for Select<D> {
 
 impl<D: SearchableListDelegate> RenderOnce for Select<D> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        field(self.state, self.field, window, cx)
+        field(&self.state, self.field, window, cx)
     }
 }
 

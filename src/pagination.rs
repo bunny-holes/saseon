@@ -244,7 +244,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, |_, _| Probe { page: 6 });
         window.simulate_resize(gpui::size(px(720.), px(110.)));

@@ -23,8 +23,8 @@
 //! ```
 
 use gpui::{
-    App, ElementId, Entity, Focusable as _, FontWeight, IntoElement, ParentElement as _, RenderOnce,
-    StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px,
+    App, ElementId, Entity, Focusable as _, FontWeight, IntoElement, ParentElement as _,
+    RenderOnce, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_base::{StyledExt as _, TimeField as BaseTimeField};
 

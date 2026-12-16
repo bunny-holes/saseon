@@ -273,7 +273,7 @@ fn every_pair_the_homepage_writes_has_the_contrast_it_needs_or_is_known_not_to()
             let under: BTreeSet<&str> = pairs
                 .iter()
                 .filter(|pair| !pair.passes())
-                .map(|pair| pair.what())
+                .map(saseon_test::Pair::what)
                 .collect();
             let known: BTreeSet<&str> = UNDER
                 .into_iter()

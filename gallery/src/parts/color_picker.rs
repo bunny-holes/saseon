@@ -3,8 +3,8 @@
 use gpui::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 use saseon::ActiveTheme as _;
 use saseon::color_picker::{ColorPicker, ColorPickerState};
-use saseon::theme::palettes::BLUE;
 use saseon::theme::Shade;
+use saseon::theme::palettes::BLUE;
 
 use super::Demo;
 
@@ -45,7 +45,12 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     if example == "featured" {
         let theme = cx.theme();
         picker
-            .featured_colors(vec![theme.accent(), theme.ink(), theme.muted(), theme.hair()])
+            .featured_colors(vec![
+                theme.accent(),
+                theme.ink(),
+                theme.muted(),
+                theme.hair(),
+            ])
             .into_any_element()
     } else {
         picker.into_any_element()

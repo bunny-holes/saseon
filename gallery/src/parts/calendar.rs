@@ -30,7 +30,11 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
     let state: Entity<CalendarState> = cx.new(|cx| {
         let mut state = CalendarState::new(window, cx);
         if range {
-            state.set_date((civil::date(2026, 3, 27), civil::date(2026, 4, 3)), window, cx);
+            state.set_date(
+                (civil::date(2026, 3, 27), civil::date(2026, 4, 3)),
+                window,
+                cx,
+            );
         } else {
             state.set_date(civil::date(2026, 3, 14), window, cx);
         }

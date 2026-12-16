@@ -243,7 +243,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, |_, _| Probe::default());
         window.update(|window, cx| window.press("tab", cx));

@@ -342,7 +342,10 @@ impl WindowExt for Window {
             else {
                 return;
             };
-            let ids: Vec<DialogId> = dialogs[at..].iter().map(|layer| layer.id()).collect();
+            let ids: Vec<DialogId> = dialogs[at..]
+                .iter()
+                .map(saseon_kit::window_layers::ActiveDialog::id)
+                .collect();
             for id in ids.into_iter().rev() {
                 layers.layers.close_dialog_by_id(id, window, cx);
             }

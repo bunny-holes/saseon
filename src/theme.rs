@@ -420,7 +420,7 @@ mod tests {
                 let under: BTreeSet<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what())
+                    .map(saseon_test::Pair::what)
                     .collect();
                 let known: BTreeSet<&str> = UNDER
                     .into_iter()
@@ -517,7 +517,7 @@ mod tests {
 
     /// The behaviour layer's colours by the names it gives them, then the contrast of each pair it can draw.
     fn base_table(theme: &Theme) -> String {
-        let colors = base_colors(&theme);
+        let colors = base_colors(theme);
         let named = [
             ("background", colors.background),
             ("foreground", colors.foreground),
@@ -566,7 +566,7 @@ mod tests {
                 let under: Vec<&str> = base_pairs(&base_colors(&theme))
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what())
+                    .map(saseon_test::Pair::what)
                     .collect();
                 assert!(
                     under.is_empty(),

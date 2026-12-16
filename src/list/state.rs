@@ -70,7 +70,7 @@ pub struct ListState<D: ListDelegate> {
     selectable: bool,
     last_query: Option<String>,
     options: Options,
-    _search: Task<()>,
+    searching: Task<()>,
     _query_changes: Subscription,
 }
 
@@ -100,7 +100,7 @@ impl<D: ListDelegate> ListState<D> {
             selectable: true,
             last_query: None,
             options: Options::default(),
-            _search: Task::ready(()),
+            searching: Task::ready(()),
             _query_changes: query_changes,
         }
     }
@@ -168,7 +168,7 @@ impl<D: ListDelegate> ListState<D> {
     /// Write `query` in the search field and search for it.
     pub fn set_query(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.query.update(cx, |input, cx| {
-            input.set_value(query.to_owned(), window, cx)
+            input.set_value(query.to_owned(), window, cx);
         });
         self.search(query.trim().to_owned(), window, cx);
     }
@@ -222,7 +222,7 @@ impl<D: ListDelegate> ListState<D> {
         let search = self.delegate.perform_search(&query, window, cx);
         let first = self.first_row(cx);
         self.select(first, false, window, cx);
-        self._search = cx.spawn_in(window, async move |this, window| {
+        self.searching = cx.spawn_in(window, async move |this, window| {
             search.await;
             _ = this.update_in(window, |this, _, _| {
                 this.scroll.scroll_to_item(0, ScrollStrategy::Top);
@@ -350,7 +350,7 @@ impl<D: ListDelegate> ListState<D> {
         div()
             .id(SharedString::from(format!("list-item-{ix}")))
             .role(Role::ListItem)
-            .when_some(label, |row, label| row.aria_label(label))
+            .when_some(label, gpui::StatefulInteractiveElement::aria_label)
             .aria_position_in_set(position)
             .aria_size_of_set(count)
             .aria_selected(selected)
@@ -454,7 +454,7 @@ impl<D: ListDelegate> Render for ListState<D> {
         let options = self.options.clone();
         if let Some(placeholder) = options.search_placeholder.clone() {
             self.query.update(cx, |input, cx| {
-                input.set_placeholder(placeholder, window, cx)
+                input.set_placeholder(placeholder, window, cx);
             });
         }
         let keyboard = focus_visible(&self.focus_handle, window);

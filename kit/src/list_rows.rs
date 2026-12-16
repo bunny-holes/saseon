@@ -256,6 +256,10 @@ impl RowsCache {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::field_reassign_with_default,
+    reason = "Kit's tests, kept as Kit wrote them"
+)]
 mod tests {
     use std::rc::Rc;
 

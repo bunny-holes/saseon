@@ -4,9 +4,8 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, PathBuilder, Pixels, Point, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, canvas, point,
-    prelude::FluentBuilder as _, px,
+    ParentElement as _, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled as _, Window,
+    canvas, point, prelude::FluentBuilder as _, px,
 };
 use gpui_base as base;
 
@@ -154,10 +153,10 @@ impl RenderOnce for Ring {
                     if let Some(path) = circle(center, radius, PathBuilder::stroke(px(line))) {
                         window.paint_path(path, fill);
                     }
-                } else if filled > 0. {
-                    if let Some(path) = arc(center, radius, start, start + filled, line) {
-                        window.paint_path(path, fill);
-                    }
+                } else if filled > 0.
+                    && let Some(path) = arc(center, radius, start, start + filled, line)
+                {
+                    window.paint_path(path, fill);
                 }
             },
         )
@@ -173,7 +172,7 @@ impl RenderOnce for ProgressCircle {
             Size::XSmall => (16., 2.),
             Size::Small => (20., 2.),
             Size::Large => (32., 3.),
-            _ => (24., 2.5),
+            Size::Medium => (24., 2.5),
         };
         let ring = Ring {
             side,
@@ -207,7 +206,10 @@ impl RenderOnce for ProgressCircle {
             .value(self.value)
             .indeterminate(self.loading)
             .debug_selector(move || selector.to_string())
-            .when_some(self.value_text, |progress, text| progress.aria_value(text))
+            .when_some(
+                self.value_text,
+                gpui::StatefulInteractiveElement::aria_value,
+            )
             .flex_none()
             .size(px(side))
             .child(drawn)

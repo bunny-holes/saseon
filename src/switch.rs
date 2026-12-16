@@ -57,7 +57,7 @@ impl Measures {
                 icon: 22.,
                 title: 17.,
             },
-            _ => Self {
+            Size::Medium => Self {
                 width: 42.,
                 height: 22.,
                 knob: 12.,

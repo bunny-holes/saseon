@@ -125,7 +125,7 @@ impl RenderOnce for Rating {
             Size::XSmall => 12.,
             Size::Small => 14.,
             Size::Large => 20.,
-            _ => 16.,
+            Size::Medium => 16.,
         };
         let kept = window.use_keyed_state(id.clone(), cx, |_, _| Kept {
             given,
@@ -224,12 +224,15 @@ impl RenderOnce for Rating {
         let selector = id.to_string();
         div()
             .id(id)
-            .debug_selector(move || selector.clone())
+            .debug_selector(move || selector)
             .flex_row_dir(cx)
             .flex_nowrap()
             .items_center()
             .role(Role::Group)
-            .when_some(self.accessibility_label, |row, label| row.aria_label(label))
+            .when_some(
+                self.accessibility_label,
+                gpui::StatefulInteractiveElement::aria_label,
+            )
             .when(disabled, |row| row.opacity(0.45))
             .refine_style(&self.style)
             .on_hover(

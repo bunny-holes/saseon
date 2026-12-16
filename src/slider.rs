@@ -290,7 +290,7 @@ mod tests {
         span: Entity<SliderState>,
         level: Entity<SliderState>,
         heard: Vec<String>,
-        _hear: Vec<Subscription>,
+        _hearing: Vec<Subscription>,
     }
 
     impl Probe {
@@ -318,7 +318,7 @@ mod tests {
                     cx.notify();
                 })
             };
-            let _hear = vec![
+            let hearing = vec![
                 hear("seek", &seek, cx),
                 hear("volume", &volume, cx),
                 hear("still", &still, cx),
@@ -330,7 +330,7 @@ mod tests {
                 span,
                 level,
                 heard: Vec::new(),
-                _hear,
+                _hearing: hearing,
             }
         }
     }

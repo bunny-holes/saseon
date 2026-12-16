@@ -49,6 +49,9 @@ type Content =
     Box<dyn FnOnce(&mut PopoverState, &mut Window, &mut Context<PopoverState>) -> AnyElement>;
 type Trigger = Box<dyn FnOnce(bool, &Window, &App) -> AnyElement>;
 
+/// What hears the box open and close.
+type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+
 /// GPUI Kit's `Popover` in saseon's lines, on the behaviour layer's: a box that opens from its trigger, by the pointer,
 /// Return or Space, beside it at [`Self::anchor`] (under its left edge unless told), kept inside the window. The box is
 /// the panel edged with an ink line cut at a corner, its content [`Space::Inset`] in, unless [`Self::appearance`] is
@@ -76,7 +79,7 @@ pub struct Popover {
     appearance: bool,
     default_open: bool,
     open: Option<bool>,
-    on_open_change: Option<Rc<dyn Fn(&bool, &mut Window, &mut App)>>,
+    on_open_change: Option<OpenChange>,
     overlay_closable: bool,
     mouse_button: MouseButton,
     track_focus: Option<FocusHandle>,
@@ -286,7 +289,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         crate::test::open(cx, |_, _| Probe { open: false })
     }

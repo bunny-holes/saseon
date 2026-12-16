@@ -54,7 +54,7 @@ impl Measures {
                 label: 17.,
                 gap: 10.,
             },
-            _ => Self {
+            Size::Medium => Self {
                 side: 18.,
                 check: 14.,
                 dot: 8.,
@@ -242,6 +242,10 @@ pub(crate) enum Mark {
 /// The box of a checkbox or the ring of a radio, `selector` naming it and what it holds for tests: off, the panel in a
 /// hair line; on, the accent in an ink line with its mark in the colour on the accent. Under the pointer its line turns
 /// ink, when it can be turned, and where the keyboard has taken the focus the ring goes round it.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "what the indicator draws from, each a plain value"
+)]
 pub(crate) fn indicator(
     selector: &str,
     group: SharedString,

@@ -1604,7 +1604,7 @@ mod tests {
                 let under: Vec<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what())
+                    .map(saseon::test::Pair::what)
                     .collect();
                 let known: Vec<&str> = UNDER
                     .into_iter()

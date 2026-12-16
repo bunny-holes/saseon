@@ -34,7 +34,11 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
     let state: Entity<DatePickerState> = cx.new(|cx| {
         if range {
             let mut state = DatePickerState::range(window, cx).date_format("%b %-d, %Y");
-            state.set_date((civil::date(2026, 3, 27), civil::date(2026, 4, 3)), window, cx);
+            state.set_date(
+                (civil::date(2026, 3, 27), civil::date(2026, 4, 3)),
+                window,
+                cx,
+            );
             state
         } else {
             let mut state = DatePickerState::new(window, cx);
@@ -90,6 +94,9 @@ mod tests {
         }
         window.run_until_parked();
         let due = line(&mut window, "Due");
-        assert!(due.contains("expanded=false") && due.contains("2026/03/07"), "{due}");
+        assert!(
+            due.contains("expanded=false") && due.contains("2026/03/07"),
+            "{due}"
+        );
     }
 }

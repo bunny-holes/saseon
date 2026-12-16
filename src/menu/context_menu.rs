@@ -44,12 +44,10 @@ pub trait ContextMenuExt:
         f: impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + 'static,
     ) -> ContextMenu<Self> {
         let caller = std::panic::Location::caller();
-        let id = self
-            .interactivity()
-            .element_id
-            .clone()
-            .map(|id| ElementId::Name(format!("context-menu-{id}").into()))
-            .unwrap_or_else(|| ElementId::CodeLocation(*caller));
+        let id = self.interactivity().element_id.clone().map_or_else(
+            || ElementId::CodeLocation(*caller),
+            |id| ElementId::Name(format!("context-menu-{id}").into()),
+        );
         ContextMenu {
             id,
             element: self,
@@ -90,7 +88,7 @@ struct State {
     bounds: Bounds<Pixels>,
     menu: Option<(Entity<PopupMenu>, Point<Pixels>)>,
     previous: Option<FocusHandle>,
-    _dismissed: Option<Subscription>,
+    dismissal: Option<Subscription>,
 }
 
 fn open(
@@ -110,7 +108,7 @@ fn open(
     let dismissed = window.subscribe(&menu, cx, move |_, _: &DismissEvent, window, cx| {
         _ = weak.update(cx, |state, cx| {
             state.menu = None;
-            state._dismissed = None;
+            state.dismissal = None;
             if let Some(previous) = state.previous.take() {
                 previous.focus(window, cx);
             }
@@ -119,10 +117,10 @@ fn open(
         window.refresh();
     });
     state.update(cx, |state, cx| {
-        let at = at.unwrap_or_else(|| state.bounds.origin);
+        let at = at.unwrap_or(state.bounds.origin);
         state.menu = Some((menu, at));
         state.previous = previous;
-        state._dismissed = Some(dismissed);
+        state.dismissal = Some(dismissed);
         cx.notify();
     });
     window.refresh();

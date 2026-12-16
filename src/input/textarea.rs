@@ -108,7 +108,7 @@ impl RenderOnce for Textarea {
             .relative()
             .flex()
             .w_full()
-            .when_some(self.height, |frame, height| frame.h(height))
+            .when_some(self.height, gpui::Styled::h)
             .px(px(if small { 8. } else { 12. }))
             .py(px(if small { 4. } else { 8. }))
             .bg(theme.panel())
@@ -168,7 +168,7 @@ mod tests {
         }
     }
 
-    crate::test::states!(|window, cx| Probe::new(window, cx), (300., 120.), ["note"]);
+    crate::test::states!(Probe::new, (300., 120.), ["note"]);
 
     #[gpui::test]
     fn return_starts_a_new_line(cx: &mut TestAppContext) {

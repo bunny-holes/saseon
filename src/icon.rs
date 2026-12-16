@@ -63,7 +63,7 @@ const fn side(size: Size) -> f32 {
         Size::XSmall => 12.,
         Size::Small => 16.,
         Size::Large => 24.,
-        _ => 20.,
+        Size::Medium => 20.,
     }
 }
 

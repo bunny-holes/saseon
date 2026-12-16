@@ -19,7 +19,7 @@ const fn side(size: Size) -> f32 {
         Size::XSmall => 20.,
         Size::Small => 24.,
         Size::Large => 40.,
-        _ => 32.,
+        Size::Medium => 32.,
     }
 }
 
@@ -224,7 +224,7 @@ impl RenderOnce for AvatarGroup {
         let side = side(self.size);
         let total = self.avatars.len();
         let shown = self.limit.unwrap_or(total).min(total);
-        let size = self.size;
+        let each = self.size;
         let mut items: Vec<AnyElement> = self
             .avatars
             .into_iter()
@@ -236,7 +236,7 @@ impl RenderOnce for AvatarGroup {
                     .when(ix > 0, |item| item.ml(px(-side / 4.)))
                     .border_2()
                     .border_color(theme.panel())
-                    .child(avatar.with_size(size))
+                    .child(avatar.with_size(each))
                     .into_any_element()
             })
             .collect();

@@ -1,8 +1,8 @@
 //! The examples of [`DockArea`] drawn by [`DockSkin`].
 
 use gpui::{
-    AnyElement, App, AppContext as _, Context, EventEmitter, FocusHandle, Focusable,
-    IntoElement, ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
+    AnyElement, App, AppContext as _, Context, EventEmitter, FocusHandle, Focusable, IntoElement,
+    ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
 };
 use saseon::ActiveTheme as _;
 use saseon::dock::{
@@ -80,7 +80,9 @@ pub(super) fn prepare(_: &str, demo: &mut Demo, window: &mut Window, cx: &mut Co
         area.set_center(
             DockLayout::h_split()
                 .child(
-                    DockLayout::tabs().panel_view(readme, cx).panel_view(main, cx),
+                    DockLayout::tabs()
+                        .panel_view(readme, cx)
+                        .panel_view(main, cx),
                     None,
                 )
                 .child(DockLayout::tabs().panel_view(lib, cx), None),
@@ -111,11 +113,7 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
     else {
         return div().into_any_element();
     };
-    div()
-        .w(px(640.))
-        .h(px(360.))
-        .child(area)
-        .into_any_element()
+    div().w(px(640.)).h(px(360.)).child(area).into_any_element()
 }
 
 #[cfg(test)]

@@ -176,7 +176,7 @@ mod tests {
         }
     }
 
-    crate::test::states!(|window, cx| Probe::new(window, cx), (220., 60.), ["copies"]);
+    crate::test::states!(Probe::new, (220., 60.), ["copies"]);
 
     #[gpui::test]
     fn up_and_the_plus_step_it_and_stop_at_the_max(cx: &mut TestAppContext) {

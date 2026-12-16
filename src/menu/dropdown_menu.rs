@@ -70,6 +70,9 @@ pub trait DropdownMenu: sealed::Trigger + Selectable + IntoElement + Sized + 'st
 
 impl DropdownMenu for Button {}
 
+/// What hears the box open and close.
+type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+
 /// A control and the menu it opens, which [`DropdownMenu`] makes.
 #[derive(IntoElement)]
 pub struct DropdownMenuPopover<T: Selectable + IntoElement + 'static> {
@@ -77,7 +80,7 @@ pub struct DropdownMenuPopover<T: Selectable + IntoElement + 'static> {
     anchor: Anchor,
     trigger: T,
     builder: Builder,
-    on_open_change: Option<Rc<dyn Fn(&bool, &mut Window, &mut App)>>,
+    on_open_change: Option<OpenChange>,
 }
 
 impl<T: Selectable + IntoElement + 'static> DropdownMenuPopover<T> {
@@ -191,7 +194,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, |_, _| Probe::default());
         window.update(|window, cx| window.press("tab", cx));

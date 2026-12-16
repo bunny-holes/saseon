@@ -26,8 +26,8 @@
 use gpui::{
     App, AppContext as _, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
     FontWeight, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Subscription, Window,
-    anchored, deferred, div, prelude::FluentBuilder as _, px, svg,
+    SharedString, StyleRefinement, Styled, Subscription, Window, anchored, deferred, div,
+    prelude::FluentBuilder as _, px, svg,
 };
 
 use gpui_base::StyledExt as _;
@@ -136,14 +136,9 @@ impl DatePickerState {
         let format = |day: jiff::civil::Date| day.strftime(self.date_format.as_ref()).to_string();
         match self.date {
             Date::Single(Some(day)) => Some(format(day).into()),
-            Date::Range(Some(start), end) => Some(
-                format!(
-                    "{} – {}",
-                    format(start),
-                    end.map(format).unwrap_or_default()
-                )
-                .into(),
-            ),
+            Date::Range(Some(start), end) => {
+                Some(format!("{} – {}", format(start), end.map_or_default(format)).into())
+            }
             Date::Single(None) | Date::Range(None, _) => None,
         }
     }
@@ -359,8 +354,8 @@ impl RenderOnce for DatePicker {
             .on_open_change(move |open, window, cx| {
                 opening.update(cx, |state, cx| state.set_open(open, window, cx));
             })
-            .when_some(name, |picker, name| picker.aria_label(name))
-            .when_some(shown, |picker, shown| picker.aria_value(shown))
+            .when_some(name, gpui::StatefulInteractiveElement::aria_label)
+            .when_some(shown, gpui::StatefulInteractiveElement::aria_value)
             .on_key_down(move |event, window, cx| {
                 // Return and Space open the calendar from the field; inside the calendar they choose its day.
                 let key = event.keystroke.key.as_str();
@@ -409,7 +404,11 @@ mod tests {
             });
             let span = cx.new(|cx| {
                 let mut state = DatePickerState::range(window, cx).date_format("%b %-d");
-                state.set_date((civil::date(2026, 3, 27), civil::date(2026, 4, 3)), window, cx);
+                state.set_date(
+                    (civil::date(2026, 3, 27), civil::date(2026, 4, 3)),
+                    window,
+                    cx,
+                );
                 state
             });
             let open = cx.new(|cx| {
@@ -442,8 +441,16 @@ mod tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .bg(cx.theme().ground())
-                .child(probe("empty", 160., DatePicker::new(&self.empty).placeholder("Due")))
-                .child(probe("day", 160., DatePicker::new(&self.day).cleanable(true)))
+                .child(probe(
+                    "empty",
+                    160.,
+                    DatePicker::new(&self.empty).placeholder("Due"),
+                ))
+                .child(probe(
+                    "day",
+                    160.,
+                    DatePicker::new(&self.day).cleanable(true),
+                ))
                 .child(probe("span", 180., DatePicker::new(&self.span).small()))
                 .child(probe(
                     "open",

@@ -69,7 +69,7 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use saseon::WindowExt as _;
+    use saseon::WindowExt;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
@@ -83,12 +83,12 @@ mod tests {
         assert!(line(&mut window, "Filters").ends_with("focused"));
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
-        assert!(window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(window.update(WindowExt::has_active_sheet));
         window.update(|window, cx| window.press("tab", cx));
         window.update(|window, cx| window.press("shift-tab", cx));
         window.update(|window, cx| window.press("escape", cx));
         window.run_until_parked();
-        assert!(!window.update(|window, cx| window.has_active_sheet(cx)));
+        assert!(!window.update(WindowExt::has_active_sheet));
         assert!(line(&mut window, "Filters").ends_with("focused"));
     }
 }

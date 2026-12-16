@@ -232,7 +232,7 @@ impl RenderOnce for Stepper {
         let disabled = self.disabled;
         div()
             .id(self.id)
-            .debug_selector(move || selector.clone())
+            .debug_selector(move || selector)
             .role(Role::List)
             .w_full()
             .map(|stepper| {
@@ -266,7 +266,7 @@ impl RenderOnce for StepperItem {
             Size::XSmall => 8.,
             Size::Small => 18.,
             Size::Large => 32.,
-            _ => 24.,
+            Size::Medium => 24.,
         };
         let disabled = self.disabled;
         let focus = window
@@ -313,7 +313,7 @@ impl RenderOnce for StepperItem {
         let selector = format!("{}-step-{step}", place.id);
         let trigger = div()
             .id(("step", step))
-            .debug_selector(move || selector.clone())
+            .debug_selector(move || selector)
             .relative()
             .role(Role::Button)
             .when_some(self.accessibility_label, |trigger, label| {
@@ -328,7 +328,7 @@ impl RenderOnce for StepperItem {
                 }
             })
             .items_start()
-            .when(place.text_center, |trigger| trigger.items_center())
+            .when(place.text_center, gpui::Styled::items_center)
             .step(Step::Label)
             .tone(if reached { Tone::Ink } else { Tone::Muted }, &theme)
             .child(square)
@@ -388,7 +388,7 @@ impl RenderOnce for StepperItem {
                     item.flex().flex_col()
                 }
             })
-            .when(!last, |item| item.flex_1())
+            .when(!last, gpui::Styled::flex_1)
             .when(place.text_center, |item| item.flex_1().justify_center())
             .items_start()
             .when(disabled, |item| item.opacity(0.45))

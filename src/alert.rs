@@ -155,7 +155,7 @@ impl Measures {
                 icon: 20.,
                 step: Step::Body,
             },
-            _ => Self {
+            Size::Medium => Self {
                 height: 40.,
                 inset: 12.,
                 gap: 10.,
@@ -166,7 +166,7 @@ impl Measures {
     }
 }
 
-/// The strip at three sizes; XSmall is Small.
+/// The strip at three sizes; `XSmall` is Small.
 impl Sizable for Alert {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();

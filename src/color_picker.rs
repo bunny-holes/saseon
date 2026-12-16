@@ -28,8 +28,8 @@
 
 use gpui::{
     AnyElement, App, ElementId, Entity, Focusable as _, Hsla, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement as _, RenderOnce, SharedString,
-    StyleRefinement, Styled, Window, anchored, deferred, div, prelude::FluentBuilder as _, px,
+    MouseButton, ParentElement as _, RenderOnce, SharedString, StyleRefinement, Styled, Window,
+    anchored, deferred, div, prelude::FluentBuilder as _, px,
 };
 use gpui_base::{ColorSwatch, StyledExt as _};
 
@@ -224,7 +224,7 @@ impl RenderOnce for ColorPicker {
                     .size_full()
                     .border_1()
                     .border_color(theme.hair())
-                    .when_some(shown, |fill, color| fill.bg(color)),
+                    .when_some(shown, gpui::Styled::bg),
             )
             .when(keyboard, |square| {
                 square.child(focus_ring(Cut::default(), theme.ring()))
@@ -314,12 +314,7 @@ impl RenderOnce for ColorPicker {
             .refine_style(&self.style)
             .child(square)
             .when_some(self.label, |picker, label| {
-                picker.child(
-                    div()
-                        .step(Step::Body)
-                        .tone(Tone::Ink, &theme)
-                        .child(label),
-                )
+                picker.child(div().step(Step::Body).tone(Tone::Ink, &theme).child(label))
             })
             .children(popup)
     }
@@ -345,8 +340,7 @@ mod tests {
     impl Probe {
         fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
             let blue = BLUE.shade(Shade::S500).to_hsla();
-            let chosen =
-                cx.new(|cx| ColorPickerState::new(window, cx).default_value(blue));
+            let chosen = cx.new(|cx| ColorPickerState::new(window, cx).default_value(blue));
             let empty = cx.new(|cx| ColorPickerState::new(window, cx));
             let small = cx.new(|cx| ColorPickerState::new(window, cx).default_value(blue));
             let open = cx.new(|cx| {
@@ -397,7 +391,11 @@ mod tests {
         }
     }
 
-    crate::test::states!(Probe::new, (560., 260.), ["chosen", "empty", "small", "open"]);
+    crate::test::states!(
+        Probe::new,
+        (560., 260.),
+        ["chosen", "empty", "small", "open"]
+    );
 
     #[gpui::test]
     fn return_opens_the_palette_and_space_chooses_a_colour(cx: &mut TestAppContext) {

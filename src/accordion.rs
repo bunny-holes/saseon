@@ -166,7 +166,7 @@ impl RenderOnce for Accordion {
         let height = match self.size {
             Size::XSmall | Size::Small => 32.,
             Size::Large => 48.,
-            _ => 40.,
+            Size::Medium => 40.,
         };
         let open: Vec<usize> = self
             .items
@@ -338,7 +338,7 @@ mod tests {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, |_, _| probe());
         let second = window

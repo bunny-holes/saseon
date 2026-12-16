@@ -47,7 +47,7 @@ fn cell_padding(size: Size) -> Edges<Pixels> {
         Size::XSmall => (2., 4.),
         Size::Small => (4., 8.),
         Size::Large => (12., 16.),
-        _ => (8., 12.),
+        Size::Medium => (8., 12.),
     };
     Edges {
         top: px(y),
@@ -360,7 +360,7 @@ impl RenderOnce for TableRow {
         let id = self.id.unwrap_or_else(|| ("table-row", self.ix).into());
         gpui_base::TableRow::new(id, self.ix + 1)
             .when_some(selector, |row, selector| {
-                row.debug_selector(move || selector.clone())
+                row.debug_selector(move || selector)
             })
             .w_full()
             .flex_row_dir(cx)
@@ -403,7 +403,7 @@ impl Cell {
         cx: &App,
     ) -> E {
         let room = cell_padding(self.size);
-        base.when_some(self.label, |cell, label| cell.aria_label(label))
+        base.when_some(self.label, gpui::StatefulInteractiveElement::aria_label)
             .flex_row_dir(cx)
             .items_center()
             .when(self.style.size.width.is_none(), |cell| {

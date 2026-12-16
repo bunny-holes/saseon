@@ -95,8 +95,8 @@ impl RenderOnce for StatusBar {
             .child(
                 region()
                     .flex_1()
-                    .when(has_left && has_right, |middle| middle.justify_center())
-                    .when(has_left && !has_right, |middle| middle.justify_end())
+                    .when(has_left && has_right, gpui::Styled::justify_center)
+                    .when(has_left && !has_right, gpui::Styled::justify_end)
                     .children(self.children),
             )
             .when(has_right, |bar| bar.child(region().children(self.right)))

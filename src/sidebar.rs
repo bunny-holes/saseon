@@ -564,6 +564,10 @@ impl SidebarItem for SidebarMenu {
 /// submenu under it, set in behind a hair line: a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is one of Kit's builder flags"
+)]
 pub struct SidebarMenuItem {
     id: Option<ElementId>,
     label: SharedString,
@@ -727,7 +731,7 @@ impl SidebarMenuItem {
                 .id("sidebar-item")
                 .debug_selector({
                     let selector = id.to_string();
-                    move || selector.clone()
+                    move || selector
                 })
                 .relative()
                 .role(Role::Button)
@@ -988,11 +992,11 @@ pub struct SidebarFooter {
 /// The row of a [`SidebarHeader`] and a [`SidebarFooter`].
 fn edge_row(
     id: &'static str,
-    style: StyleRefinement,
+    style: &StyleRefinement,
     selected: bool,
     children: Vec<AnyElement>,
     cx: &App,
-) -> impl IntoElement {
+) -> impl IntoElement + use<> {
     let theme = *cx.theme();
     div()
         .id(id)
@@ -1006,7 +1010,7 @@ fn edge_row(
         .tone(Tone::Ink, &theme)
         .when(selected, |row| row.fill(Fill::Panel2, &theme))
         .hover(move |style| style.bg(theme.panel2()))
-        .refine_style(&style)
+        .refine_style(style)
         .children(children)
 }
 
@@ -1056,7 +1060,7 @@ macro_rules! edge {
 
         impl RenderOnce for $name {
             fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-                edge_row($id, self.style, self.selected, self.children, cx)
+                edge_row($id, &self.style, self.selected, self.children, cx)
             }
         }
     };

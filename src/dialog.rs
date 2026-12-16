@@ -315,7 +315,7 @@ impl RenderOnce for Dialog {
         });
         let selector = id.clone();
         let frame = div()
-            .id(id.clone())
+            .id(id)
             .debug_selector(move || selector.to_string())
             .relative()
             .flex()

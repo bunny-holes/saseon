@@ -311,8 +311,8 @@ impl PopupMenu {
         let place = reachable.iter().position(|&ix| ix == from);
         Some(match place {
             Some(place) => {
-                let len = reachable.len() as isize;
-                reachable[((place as isize + step).rem_euclid(len)) as usize]
+                let len = reachable.len().cast_signed();
+                reachable[((place.cast_signed() + step).rem_euclid(len)) as usize]
             }
             None if step > 0 => first,
             None => last,
@@ -445,7 +445,10 @@ impl PopupMenu {
                             gpui::Toggled::False
                         })
                     })
-                    .when(selected, |row| row.aria_active_descendant())
+                    .when(
+                        selected,
+                        gpui::StatefulInteractiveElement::aria_active_descendant,
+                    )
                     .h(px(ROW))
                     .flex()
                     .items_center()
@@ -521,7 +524,10 @@ impl Render for PopupMenu {
                 .debug_selector(|| "menu".to_owned())
                 .relative()
                 .role(gpui::Role::Menu)
-                .when_some(self.name.clone(), |menu, name| menu.aria_label(name))
+                .when_some(
+                    self.name.clone(),
+                    gpui::StatefulInteractiveElement::aria_label,
+                )
                 .track_focus(&self.focus)
                 .key_context("PopupMenu")
                 .on_key_down(cx.listener(Self::key_down))
@@ -531,7 +537,7 @@ impl Render for PopupMenu {
                 .flex_col()
                 .p(px(Space::Tight.px()))
                 .min_w(self.min_width.unwrap_or(px(MIN_WIDTH)))
-                .when_some(self.max_width, |menu, width| menu.max_w(width))
+                .when_some(self.max_width, gpui::Styled::max_w)
                 .children(rows),
         )
     }
@@ -568,7 +574,7 @@ mod tests {
                     )
             });
             cx.subscribe(&menu, |probe: &mut Self, _, _: &DismissEvent, _| {
-                probe.done += 1
+                probe.done += 1;
             })
             .detach();
             Self {
@@ -592,14 +598,14 @@ mod tests {
         }
     }
 
-    crate::test::states!(|window, cx| Probe::new(window, cx), (240., 220.), ["menu"]);
+    crate::test::states!(Probe::new, (240., 220.), ["menu"]);
 
     fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
         cx.update(|cx| {
             cx.set_global(crate::theme::Theme::new(
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
-            ))
+            ));
         });
         let (probe, mut window) = crate::test::open(cx, Probe::new);
         window.update(|window, cx| {

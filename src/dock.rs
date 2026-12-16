@@ -255,12 +255,7 @@ impl TabGroupRenderer for DockSkin {
         div().id("tab-group").bg(cx.theme().panel())
     }
 
-    fn render_tab_bar(
-        &self,
-        group: &TabGroupContext,
-        _: &mut Window,
-        cx: &mut App,
-    ) -> AnyElement {
+    fn render_tab_bar(&self, group: &TabGroupContext, _: &mut Window, cx: &mut App) -> AnyElement {
         let theme = *cx.theme();
         let tabs: Vec<AnyElement> = group
             .panels()
@@ -316,14 +311,18 @@ impl TabGroupRenderer for DockSkin {
                     .on_drop(move |drag: &DragPanel, window, cx| {
                         drop.drop_panel(drag.clone(), Some(ix), true, window, cx);
                     })
-                    .child(name.clone())
+                    .child(name)
                     .when(closable, |tab| {
                         tab.child(
-                            Button::icon_only(("dock-close", id.as_u64()), IconName::Close, "Close")
-                                .ghost()
-                                .tab_stop(false)
-                                .with_size(Size::XSmall)
-                                .on_click(move |_, window, cx| close.close(id, window, cx)),
+                            Button::icon_only(
+                                ("dock-close", id.as_u64()),
+                                IconName::Close,
+                                "Close",
+                            )
+                            .ghost()
+                            .tab_stop(false)
+                            .with_size(Size::XSmall)
+                            .on_click(move |_, window, cx| close.close(id, window, cx)),
                         )
                     })
                     .into_any_element()
@@ -340,15 +339,11 @@ impl TabGroupRenderer for DockSkin {
             .fill(Fill::Panel2, &theme)
             .rule(Side::Bottom, Tone::Hair, &theme)
             .children(tabs)
-            .child(
-                div()
-                    .id("dock-tabs-rest")
-                    .flex_1()
-                    .h_full()
-                    .on_drop(move |drag: &DragPanel, window, cx| {
-                        rest.drop_panel(drag.clone(), None, true, window, cx);
-                    }),
-            )
+            .child(div().id("dock-tabs-rest").flex_1().h_full().on_drop(
+                move |drag: &DragPanel, window, cx| {
+                    rest.drop_panel(drag.clone(), None, true, window, cx);
+                },
+            ))
             .into_any_element()
     }
 
@@ -443,7 +438,9 @@ mod tests {
                 area.set_center(
                     DockLayout::h_split()
                         .child(
-                            DockLayout::tabs().panel_view(readme, cx).panel_view(main, cx),
+                            DockLayout::tabs()
+                                .panel_view(readme, cx)
+                                .panel_view(main, cx),
                             None,
                         )
                         .child(DockLayout::tabs().panel_view(lib, cx), None),
@@ -476,7 +473,13 @@ mod tests {
     crate::test::states!(
         Probe::new,
         (720., 420.),
-        ["dock-tab-Files", "dock-tab-README.md", "dock-tab-main.rs", "dock-tab-lib.rs", "dock-tab-Log"]
+        [
+            "dock-tab-Files",
+            "dock-tab-README.md",
+            "dock-tab-main.rs",
+            "dock-tab-lib.rs",
+            "dock-tab-Log"
+        ]
     );
 
     #[gpui::test]
@@ -485,7 +488,10 @@ mod tests {
         let (_, mut window) = crate::test::open(cx, Probe::new);
         window.simulate_resize(gpui::size(px(720.), px(420.)));
         window.run_until_parked();
-        assert!(crate::test::a11y_tree(&mut window).contains("Tab \"README.md\"  on_action=Click selected=true"));
+        assert!(
+            crate::test::a11y_tree(&mut window)
+                .contains("Tab \"README.md\"  on_action=Click selected=true")
+        );
         let tab = window
             .debug_bounds("dock-tab-main.rs")
             .expect("the second tab is drawn")
@@ -493,6 +499,9 @@ mod tests {
         window.simulate_click(tab, gpui::Modifiers::none());
         window.run_until_parked();
         let tree = crate::test::a11y_tree(&mut window);
-        assert!(tree.contains("Tab \"main.rs\"  on_action=Click selected=true"), "{tree}");
+        assert!(
+            tree.contains("Tab \"main.rs\"  on_action=Click selected=true"),
+            "{tree}"
+        );
     }
 }
