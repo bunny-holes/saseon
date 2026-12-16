@@ -552,6 +552,8 @@
   "example_select_searchable_says": "목록 위의 검색이 치는 대로 목록을 좁히고, 버튼이 고른 것을 지웁니다.",
   "key_open_list": "고른 항목에서 목록을 엽니다.",
   "key_next_item": "다음이나 앞 항목으로, 끝에서는 반대 끝으로 옮깁니다.",
+  "key_run_command": "방향키가 있는 명령을 실행합니다.",
+  "key_clear_or_let_go": "검색을 비우고, 비어 있으면 팔레트를 놓습니다.",
   "key_close_list": "새로 고르지 않고 목록을 닫습니다.",
   "part_combobox": "목록에서 고른 것(하나나 여럿)을 보여 주는 필드. 찾을 검색이 붙습니다.",
   "example_combobox_combobox": "콤보박스",
@@ -708,5 +710,8 @@
   "example_shimmer_shimmer": "반짝임",
   "example_shimmer_shimmer_says": "짧은 줄 위로 2초마다 빛 띠가 지나갑니다.",
   "example_shimmer_slow": "느리고 넓게",
-  "example_shimmer_slow_says": "긴 줄 위로 넓은 띠가 4초에 한 번 지나갑니다."
+  "example_shimmer_slow_says": "긴 줄 위로 넓은 띠가 4초에 한 번 지나갑니다.",
+  "part_command": "명령 팔레트. 앱의 명령을 묶음별로 검색하며 각 명령 옆에 단축키가 붙습니다. 화살표로 옮겨 다니고 Return으로 실행합니다.",
+  "example_command_palette": "팔레트",
+  "example_command_palette_says": "단축키가 붙은 편집 명령과 이동할 곳들. 이름이나 그 뜻의 다른 낱말로 찾습니다."
 }

@@ -1,0 +1,19 @@
+---
+source: src/command.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"command\", \"commands\", \"command-0-0\", \"command-1-0\"]))"
+---
+Window
+  TextInput "Commands"  on_action=Focus,SetValue placeholder="Type a command" value=""
+    TextRun  value=""
+  ListBox "Commands"
+    ListBoxOption "Open"  on_action=Click selected=true
+    ListBoxOption "Save"  on_action=Click selected=false
+    ListBoxOption "Print"  selected=false
+    ListBoxOption "Sidebar"  on_action=Click selected=false
+    ListBoxOption "Zoom in"  on_action=Click selected=false
+
+
+command      8,8 304x280
+commands     9,46 302x241
+command-0-0  13,82 294x32
+command-1-0  13,219 294x32

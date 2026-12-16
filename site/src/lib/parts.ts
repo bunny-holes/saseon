@@ -249,6 +249,18 @@ export const parts: Part[] = [
     use: messages.part_combobox,
   },
   {
+    name: "command",
+    types: [
+      { type: "Command", module: "command", file: "src/command.rs" },
+      { type: "CommandState", module: "command", file: "src/command.rs", table: false },
+      { type: "CommandGroup", module: "command", file: "src/command.rs" },
+      { type: "CommandItem", module: "command", file: "src/command.rs" },
+    ],
+    kit: "command::{Command, CommandState, CommandGroup, CommandItem}",
+    on: ["panel"],
+    use: messages.part_command,
+  },
+  {
     name: "tooltip",
     types: [
       { type: "Tooltip", module: "tooltip", file: "src/tooltip.rs" },

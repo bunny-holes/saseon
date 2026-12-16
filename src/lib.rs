@@ -45,6 +45,7 @@ pub mod clipboard;
 pub mod collapsible;
 pub mod color_picker;
 pub mod combobox;
+pub mod command;
 pub mod corner_label;
 pub mod date_picker;
 pub mod description_list;

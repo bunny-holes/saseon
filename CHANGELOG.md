@@ -50,6 +50,10 @@ says so here with how to move.
 - `history::{History, UndoHistory}`, `list::ListSettings`, and at the root `ElementExt`, `AxisExt`, `LengthExt`,
   `Edges`, `InteractiveElementExt`, `OngoingScrollExt`, `FocusTrapElement`, `GlobalState`, `Measure`, `measure` and
   `measure_if`: the behaviour layer's helpers, at the places GPUI Kit re-exports them.
+- `command::{Command, CommandState, CommandGroup, CommandItem, CommandEntry, CommandEvent}`, GPUI Kit's command
+  palette on saseon's input and list rows: a search over commands in groups, each with its icon and the key bound to
+  its action or a check; the arrows skip what cannot be chosen and go round, Return runs the action and then
+  `on_confirm`, and Escape empties the search before `on_cancel`.
 
 ## [0.6.0] - 2026-12-16
 

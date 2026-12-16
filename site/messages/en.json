@@ -552,6 +552,8 @@
   "example_select_searchable_says": "A search at the list's top narrows it as one types; a button clears the choice.",
   "key_open_list": "Opens the list on the item chosen.",
   "key_next_item": "Moves to the next or the previous item, round from the ends.",
+  "key_run_command": "Runs the command the arrows are on.",
+  "key_clear_or_let_go": "Empties the search; once it is empty, lets the palette go.",
   "key_close_list": "Closes the list with nothing new chosen.",
   "part_combobox": "A field that shows what is chosen of a list, one item or several, with a search to find them.",
   "example_combobox_combobox": "Combobox",
@@ -708,5 +710,8 @@
   "example_shimmer_shimmer": "Shimmer",
   "example_shimmer_shimmer_says": "A short line with the band sweeping across every two seconds.",
   "example_shimmer_slow": "Slow and wide",
-  "example_shimmer_slow_says": "A longer line with a wider band and a four-second sweep."
+  "example_shimmer_slow_says": "A longer line with a wider band and a four-second sweep.",
+  "part_command": "A command palette: a search over the app's commands, in groups, each with its key; the arrows move along them and Return runs one.",
+  "example_command_palette": "Palette",
+  "example_command_palette_says": "Edit commands with their keys, then places to go, found by their words or by other words they stand for."
 }

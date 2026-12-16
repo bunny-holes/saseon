@@ -21,6 +21,7 @@ mod clipboard;
 mod collapsible;
 mod color_picker;
 mod combobox;
+mod command;
 mod corner_label;
 mod date_picker;
 mod description_list;
@@ -122,6 +123,7 @@ pub(crate) enum Part {
     Rating,
     Select,
     Combobox,
+    Command,
     Tooltip,
     Popover,
     HoverCard,
@@ -175,7 +177,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 76] = [
+    pub(crate) const ALL: [Self; 77] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -203,6 +205,7 @@ impl Part {
         Self::Rating,
         Self::Select,
         Self::Combobox,
+        Self::Command,
         Self::Tooltip,
         Self::Popover,
         Self::HoverCard,
@@ -284,6 +287,7 @@ impl Part {
             Self::Rating => "rating",
             Self::Select => "select",
             Self::Combobox => "combobox",
+            Self::Command => "command",
             Self::Tooltip => "tooltip",
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
@@ -371,6 +375,7 @@ impl Part {
             Self::Rating => &rating::EXAMPLES,
             Self::Select => &select::EXAMPLES,
             Self::Combobox => &combobox::EXAMPLES,
+            Self::Command => &command::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
             Self::Popover => &popover::EXAMPLES,
             Self::HoverCard => &hover_card::EXAMPLES,
@@ -502,6 +507,7 @@ impl Render for Demo {
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
+            Part::Command => command::prepare(self.example, self, window, cx),
             Part::GridLayout => grid_layout::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
@@ -542,6 +548,7 @@ impl Render for Demo {
             Part::Rating => rating::draw(self.example, self, cx),
             Part::Select => select::draw(self.example, self, cx),
             Part::Combobox => combobox::draw(self.example, self, cx),
+            Part::Command => command::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
             Part::Popover => popover::draw(self.example, self, cx),
             Part::HoverCard => hover_card::draw(self.example, self, cx),
@@ -691,6 +698,7 @@ mod tests {
             &super::rating::KEYS[..],
             &super::select::KEYS[..],
             &super::combobox::KEYS[..],
+            &super::command::KEYS[..],
             &super::tooltip::KEYS[..],
             &super::popover::KEYS[..],
             &super::hover_card::KEYS[..],

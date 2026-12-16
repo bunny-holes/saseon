@@ -1,0 +1,17 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput "Commands"  on_action=Focus,SetValue placeholder="Type a command or search…" value=""
+    TextRun  value=""
+  ListBox "Commands"
+    ListBoxOption "Undo"  on_action=Click selected=true
+    ListBoxOption "Redo"  on_action=Click selected=false
+    ListBoxOption "Cut"  on_action=Click selected=false
+    ListBoxOption "Copy"  on_action=Click selected=false
+    ListBoxOption "Paste"  on_action=Click selected=false
+    ListBoxOption "Select all"  on_action=Click selected=false
+    ListBoxOption "Calendar"  on_action=Click selected=false
+    ListBoxOption "Settings"  on_action=Click selected=false
+    ListBoxOption "Search"  on_action=Click selected=false
