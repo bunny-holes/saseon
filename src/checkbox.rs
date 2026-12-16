@@ -90,6 +90,8 @@ pub struct Checkbox {
     disabled: bool,
     size: Size,
     change: Option<Callback<bool>>,
+    tip: Option<SharedString>,
+    children: Vec<gpui::AnyElement>,
     style: gpui::StyleRefinement,
 }
 
@@ -104,8 +106,22 @@ impl Checkbox {
             disabled: false,
             size: Size::Medium,
             change: None,
+            tip: None,
+            children: Vec::new(),
             style: gpui::StyleRefinement::default(),
         }
+    }
+    /// A tip under the pointer and the keyboard focus, as GPUI Kit's.
+    #[must_use]
+    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
+        self.tip = Some(tip.into());
+        self
+    }
+
+    /// GPUI Kit's tip delay: saseon's tips keep one delay everywhere, so it is taken and not used.
+    #[must_use]
+    pub fn tooltip_show_delay(self, _delay: std::time::Duration) -> Self {
+        self
     }
 
     /// Shows `label` after the box and names the checkbox by it.
@@ -176,6 +192,13 @@ impl gpui::Styled for Checkbox {
     }
 }
 
+/// As GPUI Kit's, what it holds is drawn after its label.
+impl gpui::ParentElement for Checkbox {
+    fn extend(&mut self, elements: impl IntoIterator<Item = gpui::AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
 impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -209,7 +232,7 @@ impl RenderOnce for Checkbox {
             keyboard,
             &theme,
         );
-        let control = base::Checkbox::new(self.id)
+        let control = base::Checkbox::new(self.id.clone())
             .track_focus(&focus)
             .checked(checked)
             .disabled(change.is_none())
@@ -224,7 +247,20 @@ impl RenderOnce for Checkbox {
             &theme,
         )
         .child(indicator)
-        .refine_style(&self.style);
+        .refine_style(&self.style)
+        .children(self.children);
+        let control = match self.tip {
+            Some(tip) => crate::tooltip::with_tooltip(
+                control,
+                self.id.clone(),
+                tip,
+                crate::tooltip::Placement::Bottom,
+                keyboard,
+                window,
+                cx,
+            ),
+            None => control,
+        };
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {
@@ -576,6 +612,65 @@ mod size_tests {
         insta::assert_snapshot!(
             "sizes",
             scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))
+        );
+    }
+
+    /// GPUI Kit's shape: a tip, and words held after the label.
+    mod kit_shape {
+        use gpui::{
+            Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _,
+            Window, div, px,
+        };
+
+        use super::super::Checkbox;
+        use crate::radio::Radio;
+        use crate::theme::ActiveTheme as _;
+
+        struct Probe;
+
+        impl Probe {
+            fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                Self
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .p(px(8.))
+                    .size_full()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .bg(cx.theme().panel())
+                    .child(
+                        Checkbox::new("terms")
+                            .label("Agree")
+                            .tooltip("Read them first")
+                            .on_click(|_, _, _| {})
+                            .child(
+                                div()
+                                    .debug_selector(|| "terms-more".into())
+                                    .child("Later too."),
+                            ),
+                    )
+                    .child(
+                        Radio::new("plan")
+                            .label("Monthly")
+                            .tooltip("Billed each month")
+                            .child(
+                                div()
+                                    .debug_selector(|| "plan-more".into())
+                                    .child("Cancel any time."),
+                            ),
+                    )
+            }
+        }
+
+        crate::test::states!(
+            Probe::new,
+            (320., 100.),
+            ["terms", "terms-more", "plan", "plan-more"]
         );
     }
 }

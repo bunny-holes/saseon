@@ -108,6 +108,7 @@ pub struct Switch {
     disabled: bool,
     size: Size,
     change: Option<Callback<bool>>,
+    tip: Option<SharedString>,
     style: gpui::StyleRefinement,
 }
 
@@ -123,8 +124,22 @@ impl Switch {
             disabled: false,
             size: Size::Medium,
             change: None,
+            tip: None,
             style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// A tip under the pointer, as GPUI Kit's.
+    #[must_use]
+    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
+        self.tip = Some(tip.into());
+        self
+    }
+
+    /// GPUI Kit's tip delay: saseon's tips keep one delay everywhere, so it is taken and not used.
+    #[must_use]
+    pub fn tooltip_show_delay(self, _delay: std::time::Duration) -> Self {
+        self
     }
 
     /// Whether the switch is on.
@@ -200,7 +215,7 @@ impl gpui::Styled for Switch {
 }
 
 impl RenderOnce for Switch {
-    fn render(mut self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let style = std::mem::take(&mut self.style);
         let checked = self.checked;
@@ -212,9 +227,22 @@ impl RenderOnce for Switch {
         // Without a callback the switch is a specimen: the behaviour layer reports it disabled and keeps it out of the Tab
         // order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
+        let id = self.id.clone();
         let control = switch(self.id, name, checked, self.disabled, measures, &theme)
             .disabled(change.is_none())
             .when(row.is_none(), |control| control.refine_style(&style));
+        let control = match self.tip {
+            Some(tip) => crate::tooltip::with_tooltip(
+                control,
+                id,
+                tip,
+                crate::tooltip::Placement::Bottom,
+                false,
+                window,
+                cx,
+            ),
+            None => control,
+        };
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         let control = match change {

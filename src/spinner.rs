@@ -35,7 +35,11 @@ pub struct Spinner {
     tone: Tone,
     size: Size,
     name: SharedString,
+    ease: Option<Easing>,
 }
+
+/// How a turn speeds and slows: the share of it done at each share of its time.
+type Easing = std::rc::Rc<dyn Fn(f32) -> f32>;
 
 impl Default for Spinner {
     fn default() -> Self {
@@ -51,6 +55,7 @@ impl Spinner {
             tone: Tone::Muted,
             size: Size::Medium,
             name: "Loading".into(),
+            ease: None,
         }
     }
 
@@ -65,6 +70,13 @@ impl Spinner {
     #[must_use]
     pub fn color(mut self, tone: Tone) -> Self {
         self.tone = tone;
+        self
+    }
+
+    /// How each turn speeds and slows, as GPUI Kit's: even unless told.
+    #[must_use]
+    pub fn ease(mut self, easing: impl Fn(f32) -> f32 + 'static) -> Self {
+        self.ease = Some(std::rc::Rc::new(easing));
         self
     }
 
@@ -97,7 +109,7 @@ impl RenderOnce for Spinner {
             .size(px(side))
             .flex_none()
             .text_color(cx.theme().tone(self.tone));
-        let drawn = turning(glyph, cx);
+        let drawn = turning(glyph, self.ease, cx);
         static_text(
             ElementId::Name(format!("spinner: {}", self.name).into()),
             self.name,
@@ -106,17 +118,20 @@ impl RenderOnce for Spinner {
     }
 }
 
-/// `glyph` turning round once in [`TURN`], or standing still with reduced motion.
-pub(crate) fn turning(glyph: gpui::Svg, cx: &App) -> gpui::AnyElement {
+/// `glyph` turning round once in [`TURN`], eased as `ease` says, or standing still with reduced motion.
+pub(crate) fn turning(glyph: gpui::Svg, ease: Option<Easing>, cx: &App) -> gpui::AnyElement {
     if cx.reduce_motion() {
         glyph.into_any_element()
     } else {
+        let turn = Animation::new(TURN).repeat();
+        let turn = match ease {
+            Some(ease) => turn.with_easing(move |delta| ease(delta)),
+            None => turn,
+        };
         glyph
-            .with_animation(
-                "spinner-turn",
-                Animation::new(TURN).repeat(),
-                |glyph, delta| glyph.with_transformation(Transformation::rotate(percentage(delta))),
-            )
+            .with_animation("spinner-turn", turn, |glyph, delta| {
+                glyph.with_transformation(Transformation::rotate(percentage(delta)))
+            })
             .into_any_element()
     }
 }

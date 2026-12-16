@@ -41,6 +41,8 @@ pub struct Radio {
     size: Size,
     position: Option<(usize, usize)>,
     change: Option<Callback<bool>>,
+    tip: Option<SharedString>,
+    children: Vec<gpui::AnyElement>,
     style: gpui::StyleRefinement,
 }
 
@@ -56,8 +58,22 @@ impl Radio {
             size: Size::Medium,
             position: None,
             change: None,
+            tip: None,
+            children: Vec::new(),
             style: gpui::StyleRefinement::default(),
         }
+    }
+    /// A tip under the pointer and the keyboard focus, as GPUI Kit's.
+    #[must_use]
+    pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
+        self.tip = Some(tip.into());
+        self
+    }
+
+    /// GPUI Kit's tip delay: saseon's tips keep one delay everywhere, so it is taken and not used.
+    #[must_use]
+    pub fn tooltip_show_delay(self, _delay: std::time::Duration) -> Self {
+        self
     }
 
     /// Shows `label` after the ring and names the radio by it.
@@ -131,6 +147,13 @@ impl gpui::Styled for Radio {
     }
 }
 
+/// As GPUI Kit's, what it holds is drawn after its label.
+impl gpui::ParentElement for Radio {
+    fn extend(&mut self, elements: impl IntoIterator<Item = gpui::AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
 impl RenderOnce for Radio {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -161,7 +184,7 @@ impl RenderOnce for Radio {
             keyboard,
             &theme,
         );
-        let control = base::Radio::new(self.id)
+        let control = base::Radio::new(self.id.clone())
             .track_focus(&focus)
             .checked(checked)
             .disabled(change.is_none())
@@ -179,7 +202,20 @@ impl RenderOnce for Radio {
             &theme,
         )
         .child(ring)
-        .refine_style(&self.style);
+        .refine_style(&self.style)
+        .children(self.children);
+        let control = match self.tip {
+            Some(tip) => crate::tooltip::with_tooltip(
+                control,
+                self.id.clone(),
+                tip,
+                crate::tooltip::Placement::Bottom,
+                keyboard,
+                window,
+                cx,
+            ),
+            None => control,
+        };
         #[cfg(feature = "test-support")]
         let control = crate::test::ControlTrace::watch(control, trace.to_string(), None, cx);
         match change {

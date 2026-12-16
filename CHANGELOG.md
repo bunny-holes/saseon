@@ -146,6 +146,10 @@ says so here with how to move.
 
 ### Added
 
+- GPUI Kit's smaller builders: `Checkbox`, `Radio` and `Switch` take a `tooltip` (and `tooltip_show_delay`, taken and
+  not used), and `Checkbox` and `Radio` hold children after their label; `Button::on_hover` hears the pointer come and
+  go; `Spinner::ease` eases each turn; `Tag::rounded` and `Tag::rounded_full` are taken and not drawn, as a tag keeps
+  its cut corner.
 - `Popover` and `HoverCard` take children, drawn in the box after what `content` makes, and are `Styled`: a width or
   the room round what they hold is laid over the box's inside, as GPUI Kit's. `Popover::boundary` keeps the box inside
   other bounds than the window's; `Popover::arrow` is taken and not drawn, as the line language draws no arrow.

@@ -142,6 +142,18 @@ impl Tag {
         self.outline = true;
         self
     }
+    /// GPUI Kit's rounded corners: a tag in the line language keeps its cut corner, so the radius is taken and not
+    /// drawn.
+    #[must_use]
+    pub fn rounded(self, _radius: impl Into<gpui::AbsoluteLength>) -> Self {
+        self
+    }
+
+    /// GPUI Kit's pill: a tag in the line language keeps its cut corner, so it is taken and not drawn.
+    #[must_use]
+    pub fn rounded_full(self) -> Self {
+        self
+    }
 
     /// What assistive technology reads: the words the tag shows.
     #[must_use]

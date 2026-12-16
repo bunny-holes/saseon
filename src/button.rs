@@ -41,6 +41,7 @@ struct Trim {
     caret: bool,
     loading: bool,
     loading_icon: Option<SharedString>,
+    hover: Option<Callback<bool>>,
 }
 
 struct Interaction {
@@ -385,6 +386,14 @@ impl Button {
     #[must_use]
     pub fn loading_icon(mut self, icon: impl IconNamed) -> Self {
         self.trim.loading_icon = Some(icon.path());
+        self
+    }
+
+    /// Hear the pointer come onto it (`true`) and leave it (`false`), as GPUI Kit's; not while it is disabled or
+    /// loading.
+    #[must_use]
+    pub fn on_hover(mut self, hover: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.trim.hover = Some(Box::new(hover));
         self
     }
 
@@ -889,7 +898,7 @@ impl RenderOnce for Button {
                     .flex_none()
                     .text_color(icon_color);
                 if loading {
-                    row.child(crate::spinner::turning(glyph, cx))
+                    row.child(crate::spinner::turning(glyph, None, cx))
                 } else {
                     let held_group = icon_group.clone();
                     row.child(
@@ -990,6 +999,9 @@ impl RenderOnce for Button {
                             cx.stop_propagation();
                         }
                     })
+            })
+            .when_some(self.trim.hover, |button, hover| {
+                button.on_hover(move |hovered, window, cx| hover(hovered, window, cx))
             })
             .cursor_pointer()
             .hover(move |style| {
@@ -2253,6 +2265,43 @@ mod tests {
         }
 
         crate::test::states!(Probe::new, (240., 200.), ["save", "add", "tip", "wide"]);
+
+        /// The pointer coming onto a button and leaving it is heard, as GPUI Kit's `on_hover` hears it.
+        #[gpui::test]
+        fn on_hover_hears_the_pointer_come_and_go(cx: &mut gpui::TestAppContext) {
+            use std::cell::RefCell;
+            use std::rc::Rc;
+
+            use gpui::{Modifiers, point};
+
+            cx.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+            });
+            let heard = Rc::new(RefCell::new(Vec::new()));
+            let log = heard.clone();
+            let (_, mut window) = crate::test::open(cx, move |_, _| Hover(log));
+            let at = window.debug_bounds("hover").expect("drawn").center();
+            window.simulate_mouse_move(at, None, Modifiers::none());
+            window.simulate_mouse_move(point(px(300.), px(300.)), None, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(*heard.borrow(), vec![true, false]);
+        }
+
+        struct Hover(std::rc::Rc<std::cell::RefCell<Vec<bool>>>);
+
+        impl Render for Hover {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let log = self.0.clone();
+                div().size_full().p(px(8.)).child(
+                    Button::new("hover")
+                        .label("Hover")
+                        .on_hover(move |hovered, _, _| log.borrow_mut().push(*hovered)),
+                )
+            }
+        }
 
         /// GPUI Kit's other variants, a loading one, a compact one and one with a caret.
         mod variants {
