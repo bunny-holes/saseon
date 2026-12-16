@@ -1,4 +1,13 @@
-//! A thing in a list: one row with its name, a line about it, and what can be done with it.
+//! Lists: [`List`], many rows drawn as they come into view, with a selection the keys move and a search, over a
+//! [`ListState`] the app's [`ListDelegate`] fills, as GPUI Kit's; and [`ListItem`], a thing in a list: one row with its
+//! name, a line about it, and what can be done with it.
+
+mod delegate;
+mod state;
+
+pub use delegate::ListDelegate;
+pub(crate) use state::init;
+pub use state::{List, ListEvent, ListState};
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement,

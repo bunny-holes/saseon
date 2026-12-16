@@ -383,6 +383,18 @@ export const parts: Part[] = [
     use: messages.part_separator,
   },
   {
+    name: "list",
+    types: [
+      { type: "List", module: "list", file: "src/list/state.rs" },
+      { type: "ListState", module: "list", file: "src/list/state.rs" },
+      { type: "ListDelegate", module: "list", file: "src/list/delegate.rs" },
+    ],
+    kit: "list::List",
+    draws: ["src/list.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_list,
+  },
+  {
     name: "list-item",
     types: [{ type: "ListItem", module: "list", file: "src/list.rs" }],
     kit: "list::ListItem",

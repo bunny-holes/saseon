@@ -144,6 +144,10 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `scroll::{ScrollableElement, Scrollable}`, GPUI Kit's scroll area taken into `saseon-kit`: `overflow_y_scrollbar`,
   `overflow_x_scrollbar` and `overflow_scrollbar` keep an element as the area that scrolls and lay the scrollbar over
   it; `vertical_scrollbar` lays one over an element that scrolls by its own handle. The bar is drawn in the theme's ink.
+- `list::{List, ListState, ListDelegate, ListEvent}`, GPUI Kit's: many rows drawn only as they come into view, counted
+  in sections with headers and footers, with a selection the keys move, Return to choose, Escape to let go, and a
+  search field over the rows when the state is `searchable`. The rows are the app's, a `ListItem` or anything
+  `Selectable`; the rows' positions are GPUI Kit's code, taken into `saseon-kit`.
 
 ## [0.5.0] - 2026-12-16
 

@@ -16,6 +16,7 @@
 
 pub mod description_list;
 pub mod kbd;
+pub mod list_rows;
 pub mod live_region;
 pub mod message_scroller;
 pub mod scroll;

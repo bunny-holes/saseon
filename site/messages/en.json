@@ -582,5 +582,12 @@
   "example_scroll_scroll": "Scroll area",
   "example_scroll_scroll_says": "Twenty rows in a column that shows six.",
   "example_scroll_both": "Both ways",
-  "example_scroll_both_says": "A grid wider and taller than its box, scrolled either way."
+  "example_scroll_both_says": "A grid wider and taller than its box, scrolled either way.",
+  "part_list": "Many rows of one kind that a person goes through and picks from: files, people, versions. Only the rows in view are drawn, so thousands are as quick as ten.",
+  "example_list_list": "List",
+  "example_list_list_says": "A hundred and twenty versions with a search over them.",
+  "example_list_sections": "Sections",
+  "example_list_sections_says": "The same versions under a header for each minor one.",
+  "key_choose_item": "Chooses the selected row.",
+  "key_let_go": "Lets go of the selection."
 }

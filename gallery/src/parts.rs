@@ -30,6 +30,7 @@ mod kbd;
 mod label;
 mod link;
 mod linked_text;
+mod list;
 mod list_item;
 mod live_region;
 mod menu;
@@ -118,6 +119,7 @@ pub(crate) enum Part {
     Collapsible,
     Accordion,
     Separator,
+    List,
     ListItem,
     DescriptionList,
     Surface,
@@ -133,7 +135,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 55] = [
+    pub(crate) const ALL: [Self; 56] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -178,6 +180,7 @@ impl Part {
         Self::Collapsible,
         Self::Accordion,
         Self::Separator,
+        Self::List,
         Self::ListItem,
         Self::DescriptionList,
         Self::Surface,
@@ -238,6 +241,7 @@ impl Part {
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
             Self::Separator => "separator",
+            Self::List => "list",
             Self::ListItem => "list-item",
             Self::DescriptionList => "description-list",
             Self::Surface => "surface",
@@ -304,6 +308,7 @@ impl Part {
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
+            Self::List => &list::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
             Self::DescriptionList => &description_list::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
@@ -391,6 +396,7 @@ impl Render for Demo {
             Part::Textarea => textarea::prepare(self.example, self, window, cx),
             Part::NumberInput => number_input::prepare(self.example, self, window, cx),
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
+            Part::List => list::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -439,6 +445,7 @@ impl Render for Demo {
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
+            Part::List => list::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::DescriptionList => description_list::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
@@ -567,6 +574,7 @@ mod tests {
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
+            &super::list::KEYS[..],
             &super::list_item::KEYS[..],
             &super::description_list::KEYS[..],
             &super::surface::KEYS[..],

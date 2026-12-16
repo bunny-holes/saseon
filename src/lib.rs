@@ -138,6 +138,7 @@ pub fn init(app: &mut App) {
     window::keep_views(app);
     window_ext::init(app);
     menu::init(app);
+    list::init(app);
 }
 
 /// Set once [`init`] has run in an app.

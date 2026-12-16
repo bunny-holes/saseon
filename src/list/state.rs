@@ -1,0 +1,745 @@
+//! The state of a list of many rows, and the element that draws it.
+
+use std::ops::Range;
+use std::time::Duration;
+
+use gpui::{
+    App, AppContext as _, AvailableSpace, ClickEvent, Context, Entity, EventEmitter, FocusHandle,
+    Focusable, InteractiveElement as _, IntoElement, KeyBinding, ParentElement as _, Render,
+    RenderOnce, Role, ScrollStrategy, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Subscription, Task, Window, div, prelude::FluentBuilder as _, size,
+};
+use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
+use gpui_base::{Scrollbar, VirtualListScrollHandle, v_virtual_list};
+use saseon_kit::list_rows::{MeasuredEntrySize, RowEntry, RowsCache};
+
+use super::ListDelegate;
+use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::icon::IconName;
+use crate::input::{Input, InputEvent, InputState};
+use crate::space::Space;
+use crate::styled::{Side, ThemeStyled as _};
+use crate::text::Step;
+use crate::theme::{ActiveTheme as _, Tone};
+use crate::{IndexPath, Selectable, Sizable, Size};
+
+/// The key context of a list.
+const CONTEXT: &str = "List";
+
+/// Binds a list's keys: Up and Down move the selection, Return chooses the selected row (with the platform's command
+/// key, as the secondary choice), Escape lets go. [`crate::init`] calls it.
+pub(crate) fn init(cx: &mut App) {
+    let secondary = if cfg!(target_os = "macos") {
+        "cmd-enter"
+    } else {
+        "ctrl-enter"
+    };
+    cx.bind_keys([
+        KeyBinding::new("escape", Cancel, Some(CONTEXT)),
+        KeyBinding::new("enter", Confirm { secondary: false }, Some(CONTEXT)),
+        KeyBinding::new(secondary, Confirm { secondary: true }, Some(CONTEXT)),
+        KeyBinding::new("up", SelectUp, Some(CONTEXT)),
+        KeyBinding::new("down", SelectDown, Some(CONTEXT)),
+    ]);
+}
+
+/// What a [`ListState`] tells those who subscribe to it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ListEvent {
+    /// The selection moved to the row, by the keys.
+    Select(IndexPath),
+    /// The row was chosen: pressed, or Return pressed on it.
+    Confirm(IndexPath),
+    /// Escape was pressed on the list.
+    Cancel,
+}
+
+/// The state of a [`List`], as GPUI Kit's `ListState`: the app's [`ListDelegate`], the selected row, the search and
+/// where the list is scrolled. The list is one stop in the tab order (its search field, when it has one), and the keys
+/// move the selection inside it.
+pub struct ListState<D: ListDelegate> {
+    focus_handle: FocusHandle,
+    query: Entity<InputState>,
+    delegate: D,
+    rows: RowsCache,
+    selected: Option<IndexPath>,
+    scroll: VirtualListScrollHandle,
+    deferred_scroll: Option<(IndexPath, ScrollStrategy)>,
+    searchable: bool,
+    selectable: bool,
+    last_query: Option<String>,
+    options: Options,
+    _search: Task<()>,
+    _query_changes: Subscription,
+}
+
+/// What the [`List`] element hands its state each time it is drawn.
+#[derive(Clone, Default)]
+struct Options {
+    size: Size,
+    scrollbar_hidden: bool,
+    search_placeholder: Option<SharedString>,
+    accessibility_label: Option<SharedString>,
+}
+
+impl<D: ListDelegate> ListState<D> {
+    /// A list of the rows `delegate` gives, with nothing selected and no search field.
+    pub fn new(delegate: D, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let query = cx.new(|cx| InputState::new(window, cx).placeholder("Search"));
+        let query_changes = cx.subscribe_in(&query, window, Self::on_query);
+        Self {
+            focus_handle: cx.focus_handle().tab_stop(true),
+            query,
+            delegate,
+            rows: RowsCache::default(),
+            selected: None,
+            scroll: VirtualListScrollHandle::new(),
+            deferred_scroll: None,
+            searchable: false,
+            selectable: true,
+            last_query: None,
+            options: Options::default(),
+            _search: Task::ready(()),
+            _query_changes: query_changes,
+        }
+    }
+
+    /// Put a search field over the rows, which asks [`ListDelegate::perform_search`] as it changes; none unless told.
+    #[must_use]
+    pub fn searchable(mut self, searchable: bool) -> Self {
+        self.searchable = searchable;
+        self
+    }
+
+    /// Put the search field over the rows, or take it away.
+    pub fn set_searchable(&mut self, searchable: bool, cx: &mut Context<Self>) {
+        if self.searchable != searchable {
+            self.searchable = searchable;
+            cx.notify();
+        }
+    }
+
+    /// Whether the keys and the pointer select a row; they do unless told.
+    #[must_use]
+    pub fn selectable(mut self, selectable: bool) -> Self {
+        self.selectable = selectable;
+        self
+    }
+
+    /// Let the keys and the pointer select a row, or not.
+    pub fn set_selectable(&mut self, selectable: bool, cx: &mut Context<Self>) {
+        self.selectable = selectable;
+        cx.notify();
+    }
+
+    /// The app's rows.
+    pub fn delegate(&self) -> &D {
+        &self.delegate
+    }
+
+    /// The app's rows, to change; call `cx.notify()` after.
+    pub fn delegate_mut(&mut self) -> &mut D {
+        &mut self.delegate
+    }
+
+    /// Move the focus to the list, or to its search field when it has one.
+    pub fn focus(&self, window: &mut Window, cx: &mut App) {
+        self.focus_handle(cx).focus(window, cx);
+    }
+
+    /// Select the row at `ix`, or none, without scrolling to it and without telling the subscribers.
+    pub fn set_selected_index(
+        &mut self,
+        ix: Option<IndexPath>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.selected = ix;
+        self.delegate.set_selected_index(ix, window, cx);
+        cx.notify();
+    }
+
+    /// The selected row.
+    pub fn selected_index(&self) -> Option<IndexPath> {
+        self.selected
+    }
+
+    /// Write `query` in the search field and search for it.
+    pub fn set_query(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.query.update(cx, |input, cx| {
+            input.set_value(query.to_owned(), window, cx)
+        });
+        self.search(query.trim().to_owned(), window, cx);
+    }
+
+    /// Scroll so that the row at `ix` shows, by `strategy`, once the list is drawn next.
+    pub fn scroll_to_item(
+        &mut self,
+        ix: IndexPath,
+        strategy: ScrollStrategy,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.deferred_scroll = Some((ix, strategy));
+        cx.notify();
+    }
+
+    /// Scroll so that the selected row shows.
+    pub fn scroll_to_selected_item(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(ix) = self.selected {
+            self.deferred_scroll = Some((ix, ScrollStrategy::Nearest));
+            cx.notify();
+        }
+    }
+
+    /// The handle the rows scroll by.
+    pub fn scroll_handle(&self) -> &VirtualListScrollHandle {
+        &self.scroll
+    }
+
+    fn on_query(
+        &mut self,
+        query: &Entity<InputState>,
+        event: &InputEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !matches!(event, InputEvent::Change) {
+            return;
+        }
+        let text = query.read(cx).value().trim().to_owned();
+        if self.last_query.as_ref() != Some(&text) {
+            self.search(text, window, cx);
+        }
+    }
+
+    /// Asks the delegate for the rows `query` keeps, selects the first of them, and scrolls to the top once the search
+    /// is done.
+    fn search(&mut self, query: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.query
+            .update(cx, |input, cx| input.set_loading(true, window, cx));
+        let search = self.delegate.perform_search(&query, window, cx);
+        let first = self.first_row(cx);
+        self.select(first, false, window, cx);
+        self._search = cx.spawn_in(window, async move |this, window| {
+            search.await;
+            _ = this.update_in(window, |this, _, _| {
+                this.scroll.scroll_to_item(0, ScrollStrategy::Top);
+                this.last_query = Some(query);
+            });
+            // A search that ends at once would blink the field's spinner.
+            window
+                .background_executor()
+                .timer(Duration::from_millis(100))
+                .await;
+            _ = this.update_in(window, |this, window, cx| {
+                this.query
+                    .update(cx, |input, cx| input.set_loading(false, window, cx));
+            });
+        });
+    }
+
+    /// The first row of the first section with rows, asked of the delegate rather than of the rows as last drawn.
+    fn first_row(&self, cx: &App) -> Option<IndexPath> {
+        (0..self.delegate.sections_count(cx).max(1))
+            .find(|&section| self.delegate.items_count(section, cx) > 0)
+            .map(|section| IndexPath::default().section(section))
+    }
+
+    /// Selects `ix` and scrolls to it, telling the subscribers when `tell`.
+    fn select(
+        &mut self,
+        ix: Option<IndexPath>,
+        tell: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.selectable {
+            return;
+        }
+        self.selected = ix;
+        self.delegate.set_selected_index(ix, window, cx);
+        self.scroll_to_selected_item(window, cx);
+        if let (true, Some(ix)) = (tell, ix) {
+            cx.emit(ListEvent::Select(ix));
+        }
+        cx.notify();
+    }
+
+    fn on_select_up(&mut self, _: &SelectUp, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.rows.is_empty() {
+            let ix = self.rows.prev(self.selected);
+            self.select(Some(ix), true, window, cx);
+        }
+    }
+
+    fn on_select_down(&mut self, _: &SelectDown, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.rows.is_empty() {
+            let ix = self.rows.next(self.selected);
+            self.select(Some(ix), true, window, cx);
+        }
+    }
+
+    fn on_confirm(&mut self, confirm: &Confirm, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(ix) = self.selected.filter(|_| !self.rows.is_empty()) else {
+            return;
+        };
+        self.delegate.set_selected_index(Some(ix), window, cx);
+        self.delegate.confirm(confirm.secondary, window, cx);
+        cx.emit(ListEvent::Confirm(ix));
+        cx.notify();
+    }
+
+    fn on_cancel(&mut self, _: &Cancel, window: &mut Window, cx: &mut Context<Self>) {
+        // A dialog or a popup around the list closes on Escape too.
+        cx.propagate();
+        self.selected = None;
+        self.delegate.set_selected_index(None, window, cx);
+        self.delegate.cancel(window, cx);
+        cx.emit(ListEvent::Cancel);
+        cx.notify();
+    }
+
+    /// Measures one row, one header and one footer, and lays the sections out again when a count or a size changed.
+    fn prepare_rows(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let sections = self.delegate.sections_count(cx).max(1);
+        let space = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
+        let mut measured = MeasuredEntrySize::default();
+        let sample = self.first_row(cx);
+        if let Some(ix) = sample {
+            measured.item_size = self
+                .row(ix, window, cx)
+                .into_any_element()
+                .layout_as_root(space, window, cx);
+        }
+        let section = sample.map_or(0, |ix| ix.section);
+        let header = self
+            .delegate
+            .render_section_header(section, window, cx)
+            .map(IntoElement::into_any_element);
+        if let Some(mut header) = header {
+            measured.section_header_size = header.layout_as_root(space, window, cx);
+        }
+        let footer = self
+            .delegate
+            .render_section_footer(section, window, cx)
+            .map(IntoElement::into_any_element);
+        if let Some(mut footer) = footer {
+            measured.section_footer_size = footer.layout_as_root(space, window, cx);
+        }
+        let delegate = &self.delegate;
+        self.rows
+            .prepare_if_needed(sections, measured, cx, |section, cx| {
+                delegate.items_count(section, cx)
+            });
+    }
+
+    /// The row at `ix` in its place: a list item to a screen reader, with where it stands, chosen by a press.
+    fn row(
+        &mut self,
+        ix: IndexPath,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let selected = self.selected.is_some_and(|at| at.eq_row(ix));
+        let label = self.delegate.item_accessibility_label(ix, cx);
+        let position = self.rows.item_position_of(&ix).unwrap_or(ix.row + 1);
+        let count = self.rows.items_count();
+        let selectable = self.selectable;
+        div()
+            .id(SharedString::from(format!("list-item-{ix}")))
+            .role(Role::ListItem)
+            .when_some(label, |row, label| row.aria_label(label))
+            .aria_position_in_set(position)
+            .aria_size_of_set(count)
+            .aria_selected(selected)
+            .w_full()
+            .relative()
+            .overflow_hidden()
+            .children(
+                self.delegate
+                    .render_item(ix, window, cx)
+                    .map(|item| item.selected(selected)),
+            )
+            .when(selectable, |row| {
+                row.cursor_pointer().on_click(cx.listener(
+                    move |this, event: &ClickEvent, window, cx| {
+                        this.selected = Some(ix);
+                        this.on_confirm(
+                            &Confirm {
+                                secondary: event.modifiers().secondary(cx),
+                            },
+                            window,
+                            cx,
+                        );
+                    },
+                ))
+            })
+    }
+
+    /// The rows in view, drawn one under another, with a scrollbar over their right edge.
+    fn rows_view(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        let rows = self.rows.clone();
+        let scroll = self.scroll.clone();
+        let scrollbar = !self.options.scrollbar_hidden;
+        div()
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .size_full()
+            .overflow_hidden()
+            .child(
+                v_virtual_list(
+                    cx.entity(),
+                    "rows",
+                    rows.entries_sizes(),
+                    move |list, range: Range<usize>, window, cx| {
+                        range
+                            .map(|at| {
+                                div().children(match rows.get(at) {
+                                    Some(RowEntry::Entry(ix)) => {
+                                        Some(list.row(ix, window, cx).into_any_element())
+                                    }
+                                    Some(RowEntry::SectionHeader(section)) => list
+                                        .delegate
+                                        .render_section_header(section, window, cx)
+                                        .map(IntoElement::into_any_element),
+                                    Some(RowEntry::SectionFooter(section)) => list
+                                        .delegate
+                                        .render_section_footer(section, window, cx)
+                                        .map(IntoElement::into_any_element),
+                                    _ => None,
+                                })
+                            })
+                            .collect::<Vec<_>>()
+                    },
+                )
+                .with_item_to_measure_index(self.rows.first_entry_position().unwrap_or(0))
+                .track_scroll(&scroll),
+            )
+            .when(scrollbar, |view| {
+                view.child(
+                    Scrollbar::vertical(&scroll)
+                        .id("scrollbar")
+                        .viewport_from_layout(),
+                )
+            })
+    }
+}
+
+impl<D: ListDelegate> Focusable for ListState<D> {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        if self.searchable {
+            self.query.focus_handle(cx)
+        } else {
+            self.focus_handle.clone()
+        }
+    }
+}
+
+impl<D: ListDelegate> EventEmitter<ListEvent> for ListState<D> {}
+
+impl<D: ListDelegate> Render for ListState<D> {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // With a search field, the field is the list's stop in the tab order.
+        let _ = self.focus_handle.clone().tab_stop(!self.searchable);
+        self.prepare_rows(window, cx);
+        if let Some((ix, strategy)) = self.deferred_scroll.take()
+            && let Some(at) = self.rows.position_of(&ix)
+        {
+            self.scroll.scroll_to_item(at, strategy);
+        }
+        let theme = *cx.theme();
+        let options = self.options.clone();
+        if let Some(placeholder) = options.search_placeholder.clone() {
+            self.query.update(cx, |input, cx| {
+                input.set_placeholder(placeholder, window, cx)
+            });
+        }
+        let keyboard = focus_visible(&self.focus_handle, window);
+        let empty = self.rows.items_count() == 0;
+        div()
+            .id("list")
+            .key_context(CONTEXT)
+            .track_focus(&self.focus_handle)
+            .role(Role::List)
+            .when_some(options.accessibility_label, |list, label| {
+                list.aria_label(label)
+            })
+            .relative()
+            .size_full()
+            .flex()
+            .flex_col()
+            .on_action(cx.listener(Self::on_select_up))
+            .on_action(cx.listener(Self::on_select_down))
+            .on_action(cx.listener(Self::on_confirm))
+            .on_action(cx.listener(Self::on_cancel))
+            .when(self.searchable, |list| {
+                list.child(
+                    div()
+                        .flex_none()
+                        .pad(Space::Tight)
+                        .rule(Side::Bottom, Tone::Hair, &theme)
+                        .child(
+                            Input::new(&self.query)
+                                .prefix(IconName::Search)
+                                .cleanable(true)
+                                .with_size(match options.size {
+                                    Size::Large => Size::Medium,
+                                    _ => Size::Small,
+                                }),
+                        ),
+                )
+            })
+            .map(|list| {
+                if empty {
+                    list.child(
+                        div()
+                            .flex_none()
+                            .pad(Space::Near)
+                            .step(Step::Body)
+                            .tone(Tone::Muted, &theme)
+                            .child(self.delegate.render_empty(window, cx).into_any_element()),
+                    )
+                } else {
+                    list.child(self.rows_view(cx))
+                }
+            })
+            .when(keyboard, |list| {
+                list.child(focus_ring(Cut::default(), theme.ring()))
+            })
+    }
+}
+
+/// A list of many rows, GPUI Kit's `List`: draws the rows of a [`ListState`] in view, one under another and each as tall
+/// as the others, so a list of thousands draws as fast as one of ten. A search field stands over the rows when the state
+/// is [`ListState::searchable`], and a scrollbar over their right edge. It fills the box it is given.
+#[derive(IntoElement)]
+pub struct List<D: ListDelegate> {
+    state: Entity<ListState<D>>,
+    options: Options,
+}
+
+impl<D: ListDelegate> List<D> {
+    /// The rows of `state`.
+    pub fn new(state: &Entity<ListState<D>>) -> Self {
+        Self {
+            state: state.clone(),
+            options: Options::default(),
+        }
+    }
+
+    /// Whether a scrollbar shows over the rows' right edge while they scroll; it does unless told.
+    #[must_use]
+    pub fn scrollbar_visible(mut self, visible: bool) -> Self {
+        self.options.scrollbar_hidden = !visible;
+        self
+    }
+
+    /// What the search field shows while it is empty; "Search" unless told.
+    #[must_use]
+    pub fn search_placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.options.search_placeholder = Some(placeholder.into());
+        self
+    }
+
+    /// What a screen reader reads for the list as a whole.
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.options.accessibility_label = Some(label.into());
+        self
+    }
+}
+
+/// The size of the search field: small unless the list is large.
+impl<D: ListDelegate> Sizable for List<D> {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.options.size = size.into();
+        self
+    }
+}
+
+impl<D: ListDelegate> RenderOnce for List<D> {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let options = self.options;
+        self.state.update(cx, |state, _| state.options = options);
+        div().size_full().child(self.state)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render,
+        Styled as _, TestAppContext, VisualTestContext, Window, div, px,
+    };
+    use saseon_kit::test::TestWindowExt as _;
+
+    use super::{List, ListEvent, ListState};
+    use crate::IndexPath;
+    use crate::list::{ListDelegate, ListItem};
+    use crate::theme::{ActiveTheme as _, Scheme, Theme, ThemeMode};
+
+    /// Forty releases, newest first, narrowed by a search.
+    struct Releases {
+        shown: Vec<usize>,
+        selected: Option<IndexPath>,
+        chosen: Option<usize>,
+    }
+
+    impl Releases {
+        fn new() -> Self {
+            Self {
+                shown: (1..=40).rev().collect(),
+                selected: None,
+                chosen: None,
+            }
+        }
+    }
+
+    impl ListDelegate for Releases {
+        type Item = ListItem;
+
+        fn perform_search(
+            &mut self,
+            query: &str,
+            _: &mut Window,
+            _: &mut Context<ListState<Self>>,
+        ) -> gpui::Task<()> {
+            self.shown = (1..=40)
+                .rev()
+                .filter(|minor| format!("0.{minor}.0").contains(query))
+                .collect();
+            gpui::Task::ready(())
+        }
+
+        fn items_count(&self, _: usize, _: &gpui::App) -> usize {
+            self.shown.len()
+        }
+
+        fn render_item(
+            &mut self,
+            ix: IndexPath,
+            _: &mut Window,
+            _: &mut Context<ListState<Self>>,
+        ) -> Option<ListItem> {
+            let minor = self.shown.get(ix.row)?;
+            Some(ListItem::new(
+                format!("item-{}", ix.row),
+                format!("Version 0.{minor}.0"),
+            ))
+        }
+
+        fn set_selected_index(
+            &mut self,
+            ix: Option<IndexPath>,
+            _: &mut Window,
+            _: &mut Context<ListState<Self>>,
+        ) {
+            self.selected = ix;
+        }
+
+        fn confirm(&mut self, _: bool, _: &mut Window, _: &mut Context<ListState<Self>>) {
+            self.chosen = self.selected.and_then(|ix| self.shown.get(ix.row).copied());
+        }
+    }
+
+    struct Probe {
+        list: Entity<ListState<Releases>>,
+        heard: Vec<ListEvent>,
+    }
+
+    impl Probe {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            let list = cx.new(|cx| ListState::new(Releases::new(), window, cx).searchable(true));
+            cx.subscribe(&list, |probe: &mut Self, _, event: &ListEvent, _| {
+                probe.heard.push(event.clone());
+            })
+            .detach();
+            Self {
+                list,
+                heard: Vec::new(),
+            }
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().p(px(8.)).bg(cx.theme().ground()).child(
+                div()
+                    .h(px(220.))
+                    .bg(cx.theme().panel())
+                    .child(List::new(&self.list).accessibility_label("Releases")),
+            )
+        }
+    }
+
+    crate::test::states!(
+        Probe::new,
+        (260., 236.),
+        ["item-0", "item-1", "item-3", "item-4"]
+    );
+
+    fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (probe, window) = crate::test::open(cx, Probe::new);
+        window.simulate_resize(gpui::size(px(260.), px(236.)));
+        window.run_until_parked();
+        (probe, window)
+    }
+
+    fn chosen(probe: &Entity<Probe>, window: &VisualTestContext) -> Option<usize> {
+        probe.read_with(window, |probe, cx| probe.list.read(cx).delegate().chosen)
+    }
+
+    #[gpui::test]
+    fn the_keys_go_along_the_rows_and_choose(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        window.update(|window, cx| window.press("tab", cx));
+        window.update(|window, cx| window.press("down", cx));
+        window.update(|window, cx| window.press("down", cx));
+        window.run_until_parked();
+        let selected = probe.read_with(&window, |probe, cx| probe.list.read(cx).selected_index());
+        assert_eq!(selected, Some(IndexPath::new(1)));
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert_eq!(chosen(&probe, &window), Some(39));
+        window.update(|window, cx| window.press("escape", cx));
+        window.run_until_parked();
+        let heard = probe.read_with(&window, |probe, _| probe.heard.clone());
+        assert_eq!(
+            heard,
+            [
+                ListEvent::Select(IndexPath::new(0)),
+                ListEvent::Select(IndexPath::new(1)),
+                ListEvent::Confirm(IndexPath::new(1)),
+                ListEvent::Cancel,
+            ]
+        );
+    }
+
+    #[gpui::test]
+    fn typing_narrows_the_rows_and_the_pointer_chooses(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        window.update(|window, cx| window.press("tab", cx));
+        window.simulate_input("0.3");
+        window.run_until_parked();
+        let shown = probe.read_with(&window, |probe, cx| {
+            probe.list.read(cx).delegate().shown.len()
+        });
+        // 0.30.0 to 0.39.0, and 0.3.0.
+        assert_eq!(shown, 11);
+        let second = window.debug_bounds("item-1").expect("drawn").center();
+        window.simulate_click(second, Modifiers::none());
+        window.run_until_parked();
+        assert_eq!(chosen(&probe, &window), Some(38));
+    }
+
+    #[gpui::test]
+    fn a_long_list_draws_only_the_rows_in_view(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        assert!(window.debug_bounds("item-0").is_some());
+        assert!(window.debug_bounds("item-30").is_none());
+    }
+}
