@@ -573,6 +573,27 @@ export const parts: Part[] = [
     use: messages.part_scroll,
   },
   {
+    name: "message",
+    types: [
+      { type: "Message", module: "message", file: "src/message.rs" },
+      { type: "MessageGroup", module: "message", file: "src/message.rs" },
+      { type: "MessageAvatar", module: "message", file: "src/message.rs" },
+      { type: "MessageHeader", module: "message", file: "src/message.rs", table: false },
+      { type: "MessageContent", module: "message", file: "src/message.rs" },
+      { type: "MessageFooter", module: "message", file: "src/message.rs", table: false },
+      { type: "Bubble", module: "bubble", file: "src/bubble.rs" },
+      { type: "BubbleContent", module: "bubble", file: "src/bubble.rs" },
+      { type: "BubbleGroup", module: "bubble", file: "src/bubble.rs" },
+      { type: "BubbleReactions", module: "bubble", file: "src/bubble.rs" },
+      { type: "Marker", module: "marker", file: "src/marker.rs" },
+      { type: "MarkerIcon", module: "marker", file: "src/marker.rs" },
+      { type: "MarkerContent", module: "marker", file: "src/marker.rs" },
+    ],
+    kit: "message::Message, bubble::Bubble, marker::Marker",
+    on: ["ground", "panel"],
+    use: messages.part_message,
+  },
+  {
     name: "message-scroller",
     types: [
       { type: "MessageScroller", module: "message_scroller", file: "src/message_scroller.rs" },

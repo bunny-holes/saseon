@@ -1,0 +1,12 @@
+---
+source: src/message.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"separator\", \"theirs\", \"mine\", \"writing\"]))"
+---
+Window
+  Label  value=Loading
+
+
+separator  8,8 304x16
+theirs     60,66 160x20
+mine       190,110 110x20
+writing    8,172 304x16

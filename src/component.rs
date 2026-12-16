@@ -14,15 +14,15 @@ pub use crate::{
     WindowExt, h_flex, h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
 };
 pub use crate::{
-    a11y, accordion, alert, assets, avatar, badge, breadcrumb, button, calendar, card, chart,
-    checkbox, chip, clipboard, collapsible, color_picker, combobox, command, corner_label,
+    a11y, accordion, alert, assets, avatar, badge, breadcrumb, bubble, button, calendar, card,
+    chart, checkbox, chip, clipboard, collapsible, color_picker, combobox, command, corner_label,
     date_picker, description_list, dialog, dock, draw, empty, form, grid_layout, group_box,
-    history, hover_card, icon, image, input, kbd, keys, label, link, linked_text, list, menu,
-    message_scroller, motion, nav_stack, notification, pagination, plot, popover, progress,
-    progress_circle, questionnaire, radio, rating, resizable, scroll, searchable_list, select,
-    separator, sheet, shimmer, sidebar, skeleton, slider, space, spinner, status_bar, stepper,
-    styled, surface, switch, tab, table, tag, text, theme, time_field, title_bar, toolbar, tooltip,
-    tree, virtual_list, window, window_border,
+    history, hover_card, icon, image, input, kbd, keys, label, link, linked_text, list, marker,
+    menu, message, message_scroller, motion, nav_stack, notification, pagination, plot, popover,
+    progress, progress_circle, questionnaire, radio, rating, resizable, scroll, searchable_list,
+    select, separator, sheet, shimmer, sidebar, skeleton, slider, space, spinner, status_bar,
+    stepper, styled, surface, switch, tab, table, tag, text, theme, time_field, title_bar, toolbar,
+    tooltip, tree, virtual_list, window, window_border,
 };
 pub use gpui_base::{Edges, Root};
 pub use saseon_kit::Size;

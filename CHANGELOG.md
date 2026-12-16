@@ -113,6 +113,13 @@ says so here with how to move.
 
 ### Added
 
+- `message`, `bubble` and `marker`, GPUI Kit's parts of a conversation, with Kit's builders: `Message` (an avatar,
+  `MessageHeader`, `MessageContent`, `MessageFooter`, at the start or the end by `MessageAlignment`) in a
+  `MessageGroup`; `Bubble` with its `BubbleContent`, `BubbleVariant`s, `BubbleReactions` on an edge and
+  `BubbleGroup`; and `Marker` (`MarkerVariant`: plain, between hair lines or over one; `MarkerIcon`, `MarkerContent`,
+  a spinner or shimmering words while `loading`). Drawn in the line language and square: one's own bubble in the
+  accent, another's a step off the panel, the header, footer and markers muted at the label's step. The gallery has a
+  page for them.
 - `DataTable`, GPUI Kit's table of many rows, over a `TableState` the app's `TableDelegate` fills, with Kit's
   methods and their defaults: `Column` (`ColumnFixed`, `ColumnSort`), `ColumnGroup` rows over the header, sorting by
   one column or many (`multi_sort`, Shift adds a column), the selection of a row, a column or a cell (with a row

@@ -1,0 +1,25 @@
+---
+source: src/message.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(260.)), | window, cx |\n{\n    cx.new(| cx |\n    (|_: &mut Window, _: &mut Context<Conversation>|\n    Conversation)(window, cx))\n})"
+---
+window 320x260
+quad  #f5f5f3  0,0 320x260
+quad  #88888e  8,15.5 126x1
+quad  #88888e  186,15.5 126x1
+quad  #ebebe9  48,58 184x36
+quad  #ebebe9  8,62 32x32
+quad  #ed5f1e  178,102 134x36
+text  #5a5a5f  142,15.5 35.5x8.5   glyphs 5
+text  #5a5a5f  60,39.5 21x8.5      glyphs 3
+text  #0d0d0f  8,74.5 9.5x11       glyphs 1
+text  #0d0d0f  60,75 159.5x10      glyphs 19
+text  #1a0b06  190,119 109x10      glyphs 13
+icon  #5a5a5f  10,174 12x12
+text  #5a5a5f  32,179.5 50x8.5     glyphs 7
+quad  #ebebe9  265,128 35x30
+quad  #f5f5f3  265,128 35x3
+quad  #f5f5f3  265,131 3x24
+quad  #f5f5f3  297,131 3x24
+quad  #f5f5f3  265,155 35x3
+text  #0d0d0f  274,142 16.5x10     glyphs 2
+text  #5a5a5f  271,155.5 28.5x8.5  glyphs 4
