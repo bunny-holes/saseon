@@ -326,7 +326,7 @@ flowchart BT
 - [x] **E2 bunny-holes `CLAUDE.md`**(`/Users/gimtaehui/IdeaProjects/bunny-holes/CLAUDE.md`)의 "하위 호환성을 지키지 않는다" 문단에 saseon 예외를 넣는다: 공개 라이브러리이므로 semver를 따른다. 이 저장소에는 그 파일 말고 다른 파일을 만들지 않는다.
 - [x] **E3 `web/README.md`(영어)**: 사용자 테마 쓰는 법.
 - [x] **E4 site**: 새 부품 페이지(영어·한국어), 크레이트 구조와 설치 페이지.
-- [ ] **E5 CHANGELOG Unreleased**: 모든 변경을 적는다. **깨지는 변경은 굵게 쓰고 옮기는 법을 붙인다.** 옛 이름 → 새 이름 표를 넣는다.
+- [x] **E5 CHANGELOG Unreleased**: 모든 변경을 적는다. **깨지는 변경은 굵게 쓰고 옮기는 법을 붙인다.** 옛 이름 → 새 이름 표를 넣는다.
 
 ## 5. 그대로 지키는 규칙 (saseon `AGENTS.md`)
 
