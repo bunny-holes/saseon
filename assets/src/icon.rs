@@ -329,12 +329,24 @@ pub enum IconName {
     WindowMinimize,
     /// GPUI Kit's name for the restore: the window's. It draws [`IconName::Restore`].
     WindowRestore,
+    /// A line climbing to the right: going up.
+    TrendingUp,
+    /// A line falling to the right: going down.
+    TrendingDown,
+    /// A disk cut at a corner: keep what was made.
+    Save,
+    /// A frame with a hill and a sun: a picture.
+    Image,
+    /// An at sign: someone named.
+    AtSign,
+    /// GPUI Kit's name for the spark. It draws [`IconName::Spark`].
+    Sparkles,
 }
 
 impl IconName {
     /// Every glyph, in the order they are declared: GPUI Kit's names for a glyph saseon already draws are not
     /// among them.
-    pub const ALL: [IconName; 128] = [
+    pub const ALL: [IconName; 133] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -463,6 +475,11 @@ impl IconName {
         IconName::ThumbsDown,
         IconName::ThumbsUp,
         IconName::WholeWord,
+        IconName::TrendingUp,
+        IconName::TrendingDown,
+        IconName::Save,
+        IconName::Image,
+        IconName::AtSign,
     ];
 
     /// The path a `svg()` element asks the asset source for: `icons/{name}.svg`.
@@ -610,6 +627,12 @@ impl IconName {
             IconName::WindowMaximize => IconName::Maximize.path(),
             IconName::WindowMinimize => IconName::Minimize.path(),
             IconName::WindowRestore => IconName::Restore.path(),
+            IconName::TrendingUp => "icons/trending-up.svg",
+            IconName::TrendingDown => "icons/trending-down.svg",
+            IconName::Save => "icons/save.svg",
+            IconName::Image => "icons/image.svg",
+            IconName::AtSign => "icons/at-sign.svg",
+            IconName::Sparkles => IconName::Spark.path(),
         }
     }
 
@@ -758,6 +781,12 @@ impl IconName {
             IconName::WindowMaximize => IconName::Maximize.bytes(),
             IconName::WindowMinimize => IconName::Minimize.bytes(),
             IconName::WindowRestore => IconName::Restore.bytes(),
+            IconName::TrendingUp => include_bytes!("../icons/trending-up.svg"),
+            IconName::TrendingDown => include_bytes!("../icons/trending-down.svg"),
+            IconName::Save => include_bytes!("../icons/save.svg"),
+            IconName::Image => include_bytes!("../icons/image.svg"),
+            IconName::AtSign => include_bytes!("../icons/at-sign.svg"),
+            IconName::Sparkles => IconName::Spark.bytes(),
         }
     }
 }

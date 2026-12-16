@@ -43,6 +43,9 @@ pub struct Textarea {
     style: StyleRefinement,
     context_menu: Option<super::MenuBuilder>,
     paste: Option<super::PasteHandler>,
+    token: Option<gpui_base::input::InlineTokenRenderer>,
+    on_token_click: Option<gpui_base::input::InlineTokenClickListener>,
+    on_token_hover: Option<gpui_base::input::InlineTokenHoverListener>,
 }
 
 impl Textarea {
@@ -57,12 +60,47 @@ impl Textarea {
             disabled: false,
             context_menu: None,
             paste: None,
+            token: None,
+            on_token_click: None,
+            on_token_hover: None,
             readonly: false,
             appearance: true,
             bordered: true,
             tab_index: 0,
             style: StyleRefinement::default(),
         }
+    }
+
+    /// Draw each inline token with `render`, in place of an [`super::InputToken`], as GPUI Kit's.
+    #[must_use]
+    pub fn token<R: IntoElement>(
+        mut self,
+        render: impl Fn(&super::InlineTokenContext, &mut Window, &mut App) -> R + 'static,
+    ) -> Self {
+        self.token = Some(std::rc::Rc::new(move |token, window, cx| {
+            render(token, window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Call `listener` when an inline token is pressed, as GPUI Kit's.
+    #[must_use]
+    pub fn on_token_click(
+        mut self,
+        listener: impl Fn(&super::InlineTokenClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_token_click = Some(std::rc::Rc::new(listener));
+        self
+    }
+
+    /// Call `listener` when the pointer comes onto an inline token or leaves it, as GPUI Kit's.
+    #[must_use]
+    pub fn on_token_hover(
+        mut self,
+        listener: impl Fn(&super::InlineTokenHoverEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_token_hover = Some(std::rc::Rc::new(listener));
+        self
     }
 
     /// The menu a right press opens, a [`NativeMenu`] the system draws: `f` builds it from an empty one, in place of
@@ -171,9 +209,15 @@ impl RenderOnce for Textarea {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
+        let token = self.token.unwrap_or_else(|| {
+            std::rc::Rc::new(|token, _, _| super::InputToken::new(token).into_any_element())
+        });
+        let (on_token_click, on_token_hover) = (self.on_token_click, self.on_token_hover);
         state.update(cx, |state, cx| {
             state.set_disabled(self.disabled, cx);
             state.set_readonly(self.readonly, cx);
+            state.install_token_presentation(Some(token), on_token_click, false);
+            state.install_token_hover_presentation(on_token_hover);
         });
         super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(

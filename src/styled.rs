@@ -109,6 +109,25 @@ pub trait ThemeStyled: Styled + Sized {
     fn pad_y(self, space: Space) -> Self {
         self.py(px(space.px()))
     }
+
+    /// GPUI Kit's look of a box that floats over the window, in saseon's: the panel, its text in the ink, a 1px ink
+    /// line and the floating shadow. The cut corner a floating part of saseon's has needs a child; a box of the app's
+    /// keeps square corners.
+    #[must_use]
+    fn popover_style(self, cx: &gpui::App) -> Self {
+        let theme = crate::theme::ActiveTheme::theme(cx);
+        self.bg(theme.panel())
+            .text_color(theme.ink())
+            .border_1()
+            .border_color(theme.ink())
+            .shadow(vec![gpui::BoxShadow {
+                color: theme.shadow(),
+                offset: gpui::point(px(0.), px(8.)),
+                blur_radius: px(24.),
+                spread_radius: px(0.),
+                inset: false,
+            }])
+    }
 }
 
 impl<E: Styled> ThemeStyled for E {}
@@ -500,4 +519,66 @@ mod kit_builders {
         );
         assert!(turned.ends_with("</g></svg>"), "{turned}");
     }
+}
+
+#[cfg(test)]
+mod kit_views {
+    use gpui::{
+        Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render, Window,
+        div,
+    };
+
+    use super::*;
+    use crate::icon::{Icon, IconName};
+    use crate::menu::DropdownMenu as _;
+    use crate::sidebar::SidebarHeader;
+    use crate::theme::ActiveTheme as _;
+
+    struct Probe {
+        arrow: Entity<Icon>,
+    }
+
+    impl Probe {
+        fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self {
+                arrow: Icon::new(IconName::ArrowRight).view(cx),
+            }
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .p(px(8.))
+                .size_full()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .bg(cx.theme().ground())
+                .child(
+                    div()
+                        .debug_selector(|| "floating".to_owned())
+                        .p(px(8.))
+                        .popover_style(cx)
+                        .child("Floats"),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "view".to_owned())
+                        .child(self.arrow.clone()),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "header".to_owned())
+                        .w(px(200.))
+                        .child(
+                            SidebarHeader::new()
+                                .child("Workspace")
+                                .dropdown_menu(|menu, _, _| menu.label("Switch")),
+                        ),
+                )
+        }
+    }
+
+    crate::test::states!(Probe::new, (240., 160.), ["floating", "view", "header"]);
 }

@@ -86,6 +86,7 @@ const SIDE_GAP: f32 = 8.;
 pub struct Tooltip {
     text: SharedString,
     placement: Placement,
+    action: Option<(Box<dyn gpui::Action>, Option<SharedString>)>,
 }
 
 impl Tooltip {
@@ -94,7 +95,25 @@ impl Tooltip {
         Self {
             text: text.into(),
             placement: Placement::Bottom,
+            action: None,
         }
+    }
+
+    /// Shows after the words the key bound to `action`, in `context` when one is given, as GPUI Kit's.
+    #[must_use]
+    pub fn action(mut self, action: &dyn gpui::Action, context: Option<&str>) -> Self {
+        self.action = Some((action.boxed_clone(), context.map(SharedString::new)));
+        self
+    }
+
+    /// The tip as a view, for GPUI's own `tooltip`, as GPUI Kit's: its box alone, where GPUI floats it.
+    pub fn build(self, window: &mut Window, cx: &mut App) -> gpui::AnyView {
+        let key = key_of(self.action.as_ref(), window, cx);
+        gpui::AppContext::new(cx, |_| TipView {
+            text: self.text,
+            key,
+        })
+        .into()
     }
 
     /// Where the tip floats beside its host.
@@ -105,9 +124,33 @@ impl Tooltip {
     }
 }
 
+/// The key bound to a tip's action, as the system writes keys.
+fn key_of(
+    action: Option<&(Box<dyn gpui::Action>, Option<SharedString>)>,
+    window: &Window,
+    cx: &App,
+) -> Option<SharedString> {
+    let (action, context) = action?;
+    let key = saseon_kit::kbd::binding_for_action(action.as_ref(), context.as_deref(), window)?;
+    Some(saseon_kit::kbd::format(&key, saseon_core::title_bar::system(cx)).into())
+}
+
+/// A tip held as a view, which [`Tooltip::build`] makes.
+struct TipView {
+    text: SharedString,
+    key: Option<SharedString>,
+}
+
+impl gpui::Render for TipView {
+    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        TooltipLabel::new(self.text.clone()).key(self.key.clone())
+    }
+}
+
 impl RenderOnce for Tooltip {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        let label = TooltipLabel::new(self.text).with_animation(
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let key = key_of(self.action.as_ref(), window, cx);
+        let label = TooltipLabel::new(self.text).key(key).with_animation(
             "tip-fade",
             Animation::new(TIP_WAIT + TIP_FADE),
             |label, progress| label.opacity(fade_in(progress)),
@@ -174,6 +217,7 @@ fn fade_in(progress: f32) -> f32 {
 #[derive(IntoElement)]
 pub struct TooltipLabel {
     text: SharedString,
+    key: Option<SharedString>,
     opacity: f32,
 }
 
@@ -182,8 +226,15 @@ impl TooltipLabel {
     pub fn new(text: impl Into<SharedString>) -> Self {
         Self {
             text: text.into(),
+            key: None,
             opacity: 1.,
         }
+    }
+
+    /// The key that does what the tip names, after its words.
+    fn key(mut self, key: Option<SharedString>) -> Self {
+        self.key = key;
+        self
     }
 
     fn opacity(mut self, opacity: f32) -> Self {
@@ -197,7 +248,10 @@ impl RenderOnce for TooltipLabel {
         let theme = *cx.theme();
         // The behaviour layer's tooltip, GPUI Kit's, holds the tooltip's role; saseon draws the box inside it.
         // GPUI puts no text of a box in the accessibility tree, so the words are told as the tip's static text.
-        let words = self.text.clone();
+        let words = match &self.key {
+            Some(key) => SharedString::from(format!("{} {key}", self.text)),
+            None => self.text.clone(),
+        };
         gpui_base::Tooltip::new("tip")
             .flex()
             .flex_none()
@@ -219,7 +273,13 @@ impl RenderOnce for TooltipLabel {
                     .line_height(px(TEXT_SIZE))
                     .text_color(theme.onplate())
                     .opacity(self.opacity)
-                    .child(spaced_line(self.text, SPACING_EM)),
+                    .flex()
+                    .gap(px(6.))
+                    .child(spaced_line(self.text, SPACING_EM))
+                    .children(
+                        self.key
+                            .map(|key| div().opacity(0.7).child(spaced_line(key, SPACING_EM))),
+                    ),
             ))
     }
 }
@@ -602,6 +662,47 @@ mod tests {
         assert!(
             f32::from(tip.center().x - host.center().x).abs() <= 0.5,
             "centred on the host: {tip:?} over {host:?}"
+        );
+    }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{Context, Render, actions};
+
+    use super::*;
+
+    actions!(tip_test, [Info]);
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let view = Tooltip::new("Info").action(&Info, None).build(window, cx);
+            div()
+                .p(px(8.))
+                .size_full()
+                .bg(cx.theme().ground())
+                .child(div().debug_selector(|| "built".to_owned()).child(view))
+        }
+    }
+
+    #[gpui::test]
+    fn an_action_shows_its_key_after_the_words(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+            cx.bind_keys([gpui::KeyBinding::new("cmd-i", Info, None)]);
+        });
+        let (_, mut window) = crate::test::open(cx, |_, _| Probe);
+        window.run_until_parked();
+        let tree = crate::test::a11y_tree(&mut window);
+        assert!(tree.contains("Info"), "{tree}");
+        assert!(
+            tree.contains("Info ⌘I") || tree.contains("Info cmd-i") || tree.contains("Info Ctrl+I"),
+            "{tree}"
         );
     }
 }

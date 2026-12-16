@@ -53,7 +53,10 @@ pub struct PopupMenuItem {
     disabled: bool,
     checked: Option<bool>,
     danger: bool,
+    draw: Option<Draw>,
 }
+
+type Draw = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -76,6 +79,22 @@ impl PopupMenuItem {
             disabled: false,
             checked: None,
             danger: false,
+            draw: None,
+        }
+    }
+
+    /// A command drawn by `builder` in place of its words, as GPUI Kit's. Name it for assistive technology with
+    /// [`Self::accessibility_label`].
+    pub fn element<F, E>(builder: F) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        Self {
+            draw: Some(Rc::new(move |window, cx| {
+                builder(window, cx).into_any_element()
+            })),
+            ..Self::new("")
         }
     }
 
@@ -191,6 +210,7 @@ pub struct PopupMenu {
     max_height: Option<Pixels>,
     scrollable: bool,
     check_side: Side,
+    external_link_icon: bool,
     /// The menu this one opens from, when it is a submenu.
     parent: Option<WeakEntity<Self>>,
     /// Where it was drawn last, for a submenu to tell a press on it from one outside.
@@ -210,6 +230,7 @@ impl PopupMenu {
             max_height: None,
             scrollable: false,
             check_side: Side::Left,
+            external_link_icon: true,
             parent: None,
             bounds: Bounds::default(),
         }
@@ -344,6 +365,91 @@ impl PopupMenu {
         action: Box<dyn Action>,
     ) -> Self {
         self.item(PopupMenuItem::new(label).checked(checked).action(action))
+    }
+
+    /// A command drawn by `builder` that sends `action`, as GPUI Kit's.
+    #[must_use]
+    pub fn menu_element<F, E>(self, action: Box<dyn Action>, builder: F) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        self.item(PopupMenuItem::element(builder).action(action))
+    }
+
+    /// A command drawn by `builder` that sends `action`, out of reach when `disabled`, as GPUI Kit's.
+    #[must_use]
+    pub fn menu_element_with_disabled<F, E>(
+        self,
+        action: Box<dyn Action>,
+        disabled: bool,
+        builder: F,
+    ) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        self.item(
+            PopupMenuItem::element(builder)
+                .action(action)
+                .disabled(disabled),
+        )
+    }
+
+    /// A command with an icon, drawn by `builder`, that sends `action`, as GPUI Kit's.
+    #[must_use]
+    pub fn menu_element_with_icon<F, E>(
+        self,
+        icon: impl IconNamed,
+        action: Box<dyn Action>,
+        builder: F,
+    ) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        self.item(PopupMenuItem::element(builder).icon(icon).action(action))
+    }
+
+    /// An option drawn by `builder` that sends `action`, checked while `checked`, as GPUI Kit's.
+    #[must_use]
+    pub fn menu_element_with_check<F, E>(
+        self,
+        checked: bool,
+        action: Box<dyn Action>,
+        builder: F,
+    ) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        self.item(
+            PopupMenuItem::element(builder)
+                .checked(checked)
+                .action(action),
+        )
+    }
+
+    /// Whether a link shows the arrow out of a box after its words; it does unless told, as GPUI Kit's.
+    #[must_use]
+    pub fn external_link_icon(mut self, visible: bool) -> Self {
+        self.external_link_icon = visible;
+        self
+    }
+
+    /// Makes the menu again with `f`, from no rows, keeping how it is set up, as GPUI Kit's: for a menu that is open
+    /// while what it offers changes.
+    pub fn rebuild(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self,
+    ) {
+        let mut menu = std::mem::replace(self, Self::new(cx));
+        menu.items.clear();
+        menu.selected = None;
+        *self = f(menu, window, cx);
+        cx.notify();
     }
 
     /// A link, opened by the system's browser.
@@ -573,7 +679,7 @@ impl PopupMenu {
         ix: usize,
         checks: bool,
         theme: &Theme,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let item = &self.items[ix];
@@ -603,6 +709,7 @@ impl PopupMenu {
                     theme.ink()
                 };
                 let shortcut = self.shortcut(item, window, cx);
+                let drawn = item.draw.clone().map(|draw| draw(window, cx));
                 let mark = |icon: SharedString, color| {
                     svg()
                         .path(icon)
@@ -651,15 +758,19 @@ impl PopupMenu {
                     .when(selected && reachable, |row| row.bg(theme.panel2()))
                     .when(!reachable, |row| row.opacity(0.45))
                     .when(checks && !check_end, |row| row.child(check()))
-                    .when_some(item.icon.clone(), |row, icon| {
-                        row.child(mark(icon, theme.muted()))
-                    })
+                    .when_some(
+                        item.icon.clone().filter(|_| {
+                            self.external_link_icon || !matches!(item.run, Run::Link(_))
+                        }),
+                        |row, icon| row.child(mark(icon, theme.muted())),
+                    )
                     .child(
                         div()
                             .flex_1()
+                            .min_w_0()
                             .overflow_hidden()
                             .whitespace_nowrap()
-                            .child(item.label.clone()),
+                            .child(drawn.unwrap_or_else(|| item.label.clone().into_any_element())),
                     )
                     .when_some(shortcut, |row, key| {
                         row.child(
@@ -902,6 +1013,81 @@ mod tests {
     }
 
     /// A menu whose second row opens another, open, and whose options are checked at the end.
+    mod kit_elements {
+        use super::super::*;
+        use super::{Copy, Paste};
+
+        struct Probe {
+            menu: Entity<PopupMenu>,
+        }
+
+        impl Probe {
+            fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                let menu = PopupMenu::build(window, cx, |menu, _, _| {
+                    menu.accessibility_label("Kit")
+                        .external_link_icon(false)
+                        .item(
+                            PopupMenuItem::element(|_, _| {
+                                div().flex().gap(px(4.)).child("Drawn").child("row")
+                            })
+                            .accessibility_label("Drawn row"),
+                        )
+                        .menu_element_with_check(true, Box::new(Copy), |_, _| {
+                            div().child("Checked")
+                        })
+                        .menu_element_with_icon(IconName::Info, Box::new(Paste), |_, _| {
+                            div().child("With icon")
+                        })
+                        .link("Site", "https://saseon.xiyo.dev")
+                });
+                Self { menu }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .p(px(8.))
+                    .size_full()
+                    .flex()
+                    .items_start()
+                    .bg(cx.theme().ground())
+                    .child(self.menu.clone())
+            }
+        }
+
+        crate::test::states!(Probe::new, (300., 200.), ["menu"]);
+
+        #[gpui::test]
+        fn rebuild_starts_from_no_rows(cx: &mut gpui::TestAppContext) {
+            cx.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+            });
+            let (probe, mut window) = crate::test::open(cx, Probe::new);
+            let menu = probe.read_with(&window, |probe, _| probe.menu.clone());
+            window.update(|window, cx| {
+                menu.update(cx, |menu, cx| {
+                    menu.rebuild(window, cx, |menu, _, _| menu.menu("Only", Box::new(Copy)));
+                });
+            });
+            let labels = menu.read_with(&window, |menu, _| {
+                menu.items
+                    .iter()
+                    .map(|item| item.label.to_string())
+                    .collect::<Vec<_>>()
+            });
+            assert_eq!(labels, ["Only"]);
+            assert_eq!(
+                menu.read_with(&window, |menu, _| menu.name.clone()),
+                Some("Kit".into()),
+                "kept how it was set up"
+            );
+        }
+    }
+
     mod submenus {
         use gpui::{Modifiers, TestAppContext, VisualTestContext};
 

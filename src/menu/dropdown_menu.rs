@@ -31,6 +31,18 @@ mod sealed {
             self.id()
         }
     }
+
+    impl Trigger for crate::sidebar::SidebarHeader {
+        fn trigger_id(&self) -> gpui::ElementId {
+            "sidebar-header".into()
+        }
+    }
+
+    impl Trigger for crate::sidebar::SidebarFooter {
+        fn trigger_id(&self) -> gpui::ElementId {
+            "sidebar-footer".into()
+        }
+    }
 }
 
 /// GPUI Kit's `DropdownMenu`: a control, a [`Button`] for one, that opens a [`PopupMenu`] under it. The menu is made by
@@ -78,6 +90,12 @@ impl DropdownMenu for Button {}
 
 /// A button in an input group's addon opens a menu as a button does, as GPUI Kit's.
 impl DropdownMenu for crate::input::InputGroupButton {}
+
+/// A sidebar's header opens a menu, such as a switcher, as GPUI Kit's.
+impl DropdownMenu for crate::sidebar::SidebarHeader {}
+
+/// A sidebar's footer opens a menu, such as the account's, as GPUI Kit's.
+impl DropdownMenu for crate::sidebar::SidebarFooter {}
 
 /// What hears the box open and close.
 type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;

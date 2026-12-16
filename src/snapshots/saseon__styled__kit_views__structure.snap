@@ -1,0 +1,10 @@
+---
+source: src/styled.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"floating\", \"view\", \"header\"]))"
+---
+Window
+
+
+floating  8,8 224x44
+view      8,60 224x20
+header    8,88 200x36

@@ -179,6 +179,20 @@ impl gpui::Styled for Icon {
     }
 }
 
+/// An icon held as a view, for [`Icon::view`].
+impl gpui::Render for Icon {
+    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        self.clone()
+    }
+}
+
+impl Icon {
+    /// The icon as a view of its own, as GPUI Kit's: an entity a part keeps and draws again without making it.
+    pub fn view(self, cx: &mut App) -> gpui::Entity<Self> {
+        gpui::AppContext::new(cx, |_| self)
+    }
+}
+
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let named = !self.name.is_empty();

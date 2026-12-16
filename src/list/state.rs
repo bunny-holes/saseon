@@ -10,7 +10,7 @@ use gpui::{
     Styled as _, Subscription, Task, Window, div, prelude::FluentBuilder as _, size,
 };
 use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
-use gpui_base::{Scrollbar, VirtualListScrollHandle, v_virtual_list};
+use gpui_base::{Scrollbar, StyledExt as _, VirtualListScrollHandle, v_virtual_list};
 use saseon_kit::list_rows::{MeasuredEntrySize, RowEntry, RowsCache};
 
 use super::ListDelegate;
@@ -580,6 +580,7 @@ impl<D: ListDelegate> Render for ListState<D> {
 pub struct List<D: ListDelegate> {
     state: Entity<ListState<D>>,
     options: Options,
+    style: gpui::StyleRefinement,
 }
 
 impl<D: ListDelegate> List<D> {
@@ -588,6 +589,7 @@ impl<D: ListDelegate> List<D> {
         Self {
             state: state.clone(),
             options: Options::default(),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -625,7 +627,17 @@ impl<D: ListDelegate> RenderOnce for List<D> {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let options = self.options;
         self.state.update(cx, |state, _| state.options = options);
-        div().size_full().child(self.state)
+        div()
+            .size_full()
+            .refine_style(&self.style)
+            .child(self.state)
+    }
+}
+
+/// The box round the rows, refined after its own look, as GPUI Kit's.
+impl<D: ListDelegate> gpui::Styled for List<D> {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 

@@ -164,6 +164,13 @@ says so here with how to move.
 
 ### Added
 
+- More of GPUI Kit's: `PopupMenuItem::element` and `PopupMenu::menu_element`, `menu_element_with_icon`,
+  `menu_element_with_check` and `menu_element_with_disabled` draw a command's row; `PopupMenu::external_link_icon`;
+  `PopupMenu::rebuild` makes an open menu again. `Tooltip::action` shows the key after the words, and
+  `Tooltip::build` gives the tip as a view for GPUI's `tooltip`. `ThemeStyled::popover_style` gives an app's box the
+  look of a floating one. `Icon::view`; `List` is `Styled`; a `SidebarHeader` or `SidebarFooter` opens a
+  `dropdown_menu`; `Textarea::token`, `on_token_click` and `on_token_hover`.
+- Glyphs for `TrendingUp`, `TrendingDown`, `Save`, `Image` and `AtSign`, and Kit's `Sparkles` draws `Spark`.
 - More of GPUI Kit's builders: `Field::label_fn` and `Field::description_fn` draw the name and the line under it;
   `AccordionItem::title_style` and `content_style`; `SidebarMenuItem` is `Styled`, with `label_style` and
   `context_menu`; `QuestionnaireChoice::indicator_style`, `content_style`, `shortcut_style`, `render_indicator` and

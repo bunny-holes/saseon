@@ -1,0 +1,15 @@
+---
+source: src/styled.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 240x160
+quad    #0d0d0f    0,0 240x160
+shadow  #00000040  8,16 224x44      blur 24
+quad    #1a1a1e    8,8 224x44
+quad    #f5f5f3    8,8 224x1
+quad    #f5f5f3    8,9 1x42
+quad    #f5f5f3    231,9 1x42
+quad    #f5f5f3    8,51 224x1
+text    #f5f5f3    17,29.5 57.5x11  glyphs 6
+icon    #a1a1a1    8,60 20x20
+text    #f5f5f3    16,105 75.5x10   glyphs 9
