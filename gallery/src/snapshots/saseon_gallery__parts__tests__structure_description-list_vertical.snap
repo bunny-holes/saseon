@@ -1,0 +1,11 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value=Kind
+  Label  value=Library
+  Label  value=Since
+  Label  value=2026
+  Label  value=Platforms
+  Label  value="macOS, Windows, Linux, iOS, web"

@@ -1,0 +1,9 @@
+---
+source: src/collapsible.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"shown\", \"hidden\"]))"
+---
+Window
+
+
+shown   8,42 48x26
+hidden  -

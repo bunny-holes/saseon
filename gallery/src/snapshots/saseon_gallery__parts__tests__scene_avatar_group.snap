@@ -1,0 +1,76 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #f5f5f3  24,24 36x2
+quad  #f5f5f3  52,24 36x2
+quad  #f5f5f3  80,24 36x2
+quad  #f5f5f3  108,24 36x2
+quad  #f5f5f3  24,26 2x32
+quad  #88888e  26,26 32x1
+quad  #f5f5f3  52,26 2x32
+quad  #88888e  54,26 32x1
+quad  #f5f5f3  58,26 2x32
+quad  #f5f5f3  80,26 2x32
+quad  #88888e  82,26 32x1
+quad  #f5f5f3  86,26 2x32
+quad  #f5f5f3  108,26 2x32
+quad  #ebebe9  110,26 32x32
+quad  #88888e  110,26 32x1
+quad  #f5f5f3  114,26 2x32
+quad  #f5f5f3  142,26 2x32
+quad  #88888e  26,27 1x30
+quad  #ebebe9  27,27 30x30
+quad  #88888e  54,27 1x30
+quad  #ebebe9  55,27 30x30
+quad  #88888e  57,27 1x30
+quad  #88888e  82,27 1x30
+quad  #ebebe9  83,27 30x30
+quad  #88888e  85,27 1x30
+quad  #88888e  110,27 1x30
+quad  #88888e  113,27 1x30
+quad  #88888e  141,27 1x30
+quad  #f5f5f3  156,28 28x2
+quad  #f5f5f3  178,28 28x2
+quad  #f5f5f3  200,28 28x2
+quad  #f5f5f3  156,30 2x24
+quad  #88888e  158,30 24x1
+quad  #f5f5f3  178,30 2x24
+quad  #88888e  180,30 24x1
+quad  #f5f5f3  182,30 2x24
+quad  #f5f5f3  200,30 2x24
+quad  #ebebe9  202,30 24x24
+quad  #88888e  202,30 24x1
+quad  #f5f5f3  204,30 2x24
+quad  #f5f5f3  226,30 2x24
+quad  #88888e  158,31 1x22
+quad  #ebebe9  159,31 22x22
+quad  #88888e  180,31 1x22
+quad  #88888e  181,31 1x22
+quad  #ebebe9  181,31 22x22
+quad  #88888e  202,31 1x22
+quad  #88888e  203,31 1x22
+quad  #88888e  225,31 1x22
+quad  #88888e  158,53 24x1
+quad  #88888e  180,53 24x1
+quad  #88888e  202,53 24x1
+quad  #f5f5f3  156,54 28x2
+quad  #f5f5f3  178,54 28x2
+quad  #f5f5f3  200,54 28x2
+quad  #88888e  26,57 32x1
+quad  #88888e  54,57 32x1
+quad  #88888e  82,57 32x1
+quad  #88888e  110,57 32x1
+quad  #f5f5f3  24,58 36x2
+quad  #f5f5f3  52,58 36x2
+quad  #f5f5f3  80,58 36x2
+quad  #f5f5f3  108,58 36x2
+text  #0d0d0f  34.5,41.5 14x8.5   glyphs 2
+text  #0d0d0f  62.5,41.5 14x8.5   glyphs 2
+text  #0d0d0f  90.5,41.5 14x8.5   glyphs 2
+text  #5a5a5f  118.5,41.5 14x8.5  glyphs 2
+text  #0d0d0f  162.5,41.5 14x8.5  glyphs 2
+text  #0d0d0f  184.5,41.5 14x8.5  glyphs 2
+text  #5a5a5f  210,41.5 7x8.5     glyphs 1

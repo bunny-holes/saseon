@@ -1,0 +1,9 @@
+---
+source: src/collapsible.rs
+expression: "scene.draw(gpui :: size(gpui :: px(200.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 200x60
+quad  #f5f5f3  0,0 200x60
+text  #0d0d0f  8,20.5 38x11     glyphs 4
+text  #0d0d0f  72,20.5 57.5x11  glyphs 6
+text  #0d0d0f  8,54.5 47.5x5.5  glyphs 5

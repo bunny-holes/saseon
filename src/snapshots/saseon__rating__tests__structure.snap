@@ -1,0 +1,33 @@
+---
+source: src/rating.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"rating\", \"small\", \"off\"]))"
+---
+Window
+  Group "Rating"
+    Button "1 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "2 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "3 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "4 of 5"  on_action=Click,Focus selected=false toggled=False
+    Button "5 of 5"  on_action=Click,Focus selected=false toggled=False
+  Group
+    Button "1 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "2 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "3 of 5"  on_action=Click,Focus selected=false toggled=False
+    Button "4 of 5"  on_action=Click,Focus selected=false toggled=False
+    Button "5 of 5"  on_action=Click,Focus selected=false toggled=False
+  Group
+    Button "1 of 5"  selected=true toggled=True
+    Button "2 of 5"  selected=true toggled=True
+    Button "3 of 5"  selected=true toggled=True
+    Button "4 of 5"  selected=true toggled=True
+    Button "5 of 5"  selected=false toggled=False
+
+1  disabled
+2  disabled
+3  disabled
+4  disabled
+5  disabled
+
+rating  8,8 144x20
+small   8,36 144x18
+off     8,62 144x20

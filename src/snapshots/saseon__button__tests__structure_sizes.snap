@@ -6,6 +6,8 @@ Window
   Button "Keep"  on_action=Click,Focus
   Button "In three folders"  on_action=Click,Focus
   Button "Play"  on_action=Click,Focus  focused
+  Tooltip
+    Label  value=Play
 
 plate       8,8 68x36
 small       8,52 52x28

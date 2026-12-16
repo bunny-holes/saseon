@@ -1,0 +1,30 @@
+---
+source: src/sidebar.rs
+expression: "scene.draw(gpui :: size(gpui :: px(340.), gpui :: px(260.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { collapsed: false })(window, cx)) })"
+---
+window 340x260
+quad  #d4d4d2    0,0 340x260
+quad  #f5f5f3    0,0 255x260
+quad  #88888e    254,0 1x260
+quad  #f5f5f3    255,0 48x260
+quad  #88888e    302,0 1x260
+quad  #ebebe9    263,52 31x28
+quad  #0d0d0f    263,52 3x28
+quad  #ebebe9    12,88 230x28
+quad  #0d0d0f    12,88 3x28
+quad  #88888e    26,148 1x58
+text  #0d0d0f    271,25 31x10     glyphs 4
+text  #0d0d0f    20,29 75.5x10    glyphs 9
+icon  #0d0d0f    270.5,58 16x16
+text  #5a5a5f    20,73.5 50x8.5   glyphs 7
+icon  #5a5a5f    270.5,88 16x16
+icon  #0d0d0f    20,94 16x16
+text  #0d0d0f    44,101 42x10     glyphs 5
+icon  #5a5a5f    270.5,118 16x16
+icon  #5a5a5f    20,124 16x16
+icon  #5a5a5f    220,125 14x14
+text  #0d0d0f    44,131 58.5x10   glyphs 7
+text  #0d0d0f    43,161 33.5x10   glyphs 4
+text  #0d0d0f73  43,191 25x10     glyphs 3
+text  #0d0d0f    20,229 25x10     glyphs 3
+text  #0d0d0f    271,233 25x10    glyphs 3

@@ -62,7 +62,7 @@ impl TagVariant {
 /// [`Self::outline`], drawn as a 1px line with its words in the role's tone. It takes no focus and does nothing when
 /// pressed; a label a person acts on is a [`Chip`](crate::chip::Chip). It holds its words as children, as Kit's does,
 /// and is read to assistive technology by [`Self::accessibility_label`], the words it shows, since GPUI puts no text
-/// of a box in the accessibility tree. Two sizes: [`Size::Medium`], 24px high, and [`Size::Small`], 20px.
+/// of a box in the accessibility tree; two tags with the same words stand in holders with their own ids. Two sizes: [`Size::Medium`], 24px high, and [`Size::Small`], 20px.
 ///
 /// ```
 /// use gpui::{IntoElement, ParentElement as _};
@@ -209,7 +209,10 @@ impl RenderOnce for Tag {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, Context, Render, TestAppContext, VisualTestContext, size};
+    use gpui::{
+        AppContext as _, Context, InteractiveElement as _, Render, TestAppContext,
+        VisualTestContext, size,
+    };
 
     use super::*;
     use crate::assets::Assets;
@@ -230,8 +233,10 @@ mod tests {
 
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            // Tags with the same words are told apart by an id on what holds them.
             let line = |outline: bool, size: Size| {
                 div()
+                    .id(SharedString::from(format!("{outline} {size:?}")))
                     .flex()
                     .gap(px(8.))
                     .children(VARIANTS.map(|(variant, name)| {

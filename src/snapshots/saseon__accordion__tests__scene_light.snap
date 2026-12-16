@@ -1,0 +1,20 @@
+---
+source: src/accordion.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(220.)), | window, cx |\n{ cx.new(| cx | (|_, _| probe())(window, cx)) })"
+---
+window 320x220
+quad  #f5f5f3  0,0 320x220
+quad  #88888e  8,8 304x1
+quad  #88888e  8,9 1x162
+quad  #88888e  311,9 1x162
+quad  #88888e  9,89 302x1
+quad  #88888e  9,130 302x1
+quad  #88888e  8,171 304x1
+icon  #5a5a5f  25,21 16x16
+icon  #5a5a5f  279,21 16x16
+text  #0d0d0f  49,28 92.5x10   glyphs 11
+text  #5a5a5f  25,62 210x10    glyphs 25
+icon  #5a5a5f  279,102 16x16
+text  #0d0d0f  25,109 92.5x10  glyphs 11
+icon  #5a5a5f  279,143 16x16
+text  #5a5a5f  25,150 50.5x10  glyphs 6

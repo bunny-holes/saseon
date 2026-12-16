@@ -1,0 +1,13 @@
+---
+source: src/menu/popup_menu.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"menu\"]))"
+---
+Window
+  Menu "Edit"  on_action=Focus
+    MenuItem "Copy"  on_action=Click
+    MenuItem "Paste"
+    MenuItemCheckBox "Wrap lines"  on_action=Click toggled=True
+    MenuItem "Remove"  on_action=Click
+
+
+menu  9,9 160x157

@@ -1,0 +1,28 @@
+---
+source: src/sheet.rs
+expression: frame
+---
+window 480x360
+quad    #d4d4d2    0,0 480x360
+quad    #f5f5f3    0,0 480x36
+quad    #0d0d0f    0,0 480x1
+quad    #0d0d0f    0,1 1x34
+quad    #0d0d0f    479,1 1x34
+quad    #0d0d0f    0,35 480x1
+text    #0d0d0f    223,17 33.5x10    glyphs 4
+quad    #00000099  0,0 480x360
+shadow  #00000059  232,0 240x360     blur 24
+quad    #f5f5f3    240,0 240x360
+quad    #0d0d0f    240,0 1x360
+quad    #88888e    241,52 239x1
+quad    #88888e    241,299 239x1
+quad    #ed5f1e    392,312 76x36
+quad    #ed5f1e    392,312 76x1
+quad    #ed5f1e    392,313 1x34
+quad    #ed5f1e    467,313 1x34
+quad    #ed5f1e    392,347 76x1
+icon    #0d0d0f    446,18 16x16
+text    #0d0d0f    261,25 75.5x12.5  glyphs 7
+text    #0d0d0f    261,82 193x10     glyphs 23
+text    #0d0d0f    261,102 42x10     glyphs 5
+text    #1a0b06    409,329 42x10     glyphs 5

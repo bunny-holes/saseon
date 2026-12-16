@@ -1,0 +1,16 @@
+---
+source: src/status_bar.rs
+expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(96.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 360x96
+quad  #d4d4d2  0,0 360x96
+quad  #f5f5f3  0,38 360x25
+quad  #88888e  0,38 360x1
+quad  #f5f5f3  0,71 360x25
+quad  #88888e  0,71 360x1
+text  #5a5a5f  8,50.5 28.5x8.5      glyphs 4
+text  #5a5a5f  45,50.5 64.5x8.5     glyphs 9
+text  #5a5a5f  147.5,50.5 35.5x8.5  glyphs 5
+text  #5a5a5f  221,50.5 86x8.5      glyphs 12
+text  #5a5a5f  316,50.5 35.5x8.5    glyphs 5
+text  #5a5a5f  8,83.5 35.5x8.5      glyphs 5

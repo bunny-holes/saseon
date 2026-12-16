@@ -1,0 +1,9 @@
+---
+source: src/calendar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"day\", \"span\"]))"
+---
+Window
+
+
+day   8,8 250x284
+span  266,8 434x284

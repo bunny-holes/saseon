@@ -1,0 +1,167 @@
+---
+source: src/calendar.rs
+expression: "scene.draw(gpui :: size(gpui :: px(760.), gpui :: px(300.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 760x300
+quad  #0d0d0f  0,0 760x300
+quad  #1a1a1e  8,8 250x254
+quad  #88888e  8,8 250x1
+quad  #1a1a1e  266,8 434x243
+quad  #88888e  266,8 434x1
+quad  #88888e  8,9 1x252
+quad  #88888e  257,9 1x252
+quad  #88888e  266,9 1x241
+quad  #88888e  699,9 1x241
+quad  #26262a  487,98 28x28
+quad  #26262a  515,98 28x28
+quad  #26262a  543,98 28x28
+quad  #26262a  571,98 28x28
+quad  #26262a  599,98 28x28
+quad  #fd7f44  627,98 28x28
+quad  #fd7f44  213,121 32x32
+quad  #fd7f44  423,182 28x28
+quad  #26262a  451,182 28x28
+quad  #26262a  283,210 28x28
+quad  #26262a  311,210 28x28
+quad  #26262a  339,210 28x28
+quad  #26262a  367,210 28x28
+quad  #26262a  395,210 28x28
+quad  #fd7f44  423,210 28x28
+quad  #88888e  266,250 434x1
+quad  #88888e  8,261 250x1
+icon  #a1a1a1  29,29 16x16
+icon  #a1a1a1  221,29 16x16
+text  #f5f5f3  396.5,31.5 42x10   glyphs 5
+text  #f5f5f3  527.5,31.5 42x10   glyphs 5
+icon  #a1a1a1  285,35.5 16x16
+icon  #a1a1a1  665,35.5 16x16
+text  #f5f5f3  78.5,36 42x10      glyphs 5
+text  #f5f5f3  153.5,36 33.5x10   glyphs 4
+text  #f5f5f3  400.5,54 33.5x10   glyphs 4
+text  #f5f5f3  531.5,54 33.5x10   glyphs 4
+text  #a1a1a1  29.5,72.5 14x8.5   glyphs 2
+text  #a1a1a1  61.5,72.5 14x8.5   glyphs 2
+text  #a1a1a1  93.5,72.5 14x8.5   glyphs 2
+text  #a1a1a1  125.5,72.5 14x8.5  glyphs 2
+text  #a1a1a1  157.5,72.5 14x8.5  glyphs 2
+text  #a1a1a1  189.5,72.5 14x8.5  glyphs 2
+text  #a1a1a1  221.5,72.5 14x8.5  glyphs 2
+text  #a1a1a1  289.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  317.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  345.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  373.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  401.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  429.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  457.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  493.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  521.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  549.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  577.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  605.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  633.5,83.5 14x8.5  glyphs 2
+text  #a1a1a1  661.5,83.5 14x8.5  glyphs 2
+text  #f5f5f3  32.5,104 8.5x10    glyphs 1
+text  #f5f5f3  64.5,104 8.5x10    glyphs 1
+text  #f5f5f3  96.5,104 8.5x10    glyphs 1
+text  #f5f5f3  128.5,104 8.5x10   glyphs 1
+text  #f5f5f3  160.5,104 8.5x10   glyphs 1
+text  #f5f5f3  192.5,104 8.5x10   glyphs 1
+text  #f5f5f3  224.5,104 8.5x10   glyphs 1
+text  #f5f5f3  292.5,111 8.5x10   glyphs 1
+text  #f5f5f3  320.5,111 8.5x10   glyphs 1
+text  #f5f5f3  348.5,111 8.5x10   glyphs 1
+text  #f5f5f3  376.5,111 8.5x10   glyphs 1
+text  #f5f5f3  404.5,111 8.5x10   glyphs 1
+text  #f5f5f3  432.5,111 8.5x10   glyphs 1
+text  #f5f5f3  460.5,111 8.5x10   glyphs 1
+text  #f5f5f3  492.5,111 16.5x10  glyphs 2
+text  #f5f5f3  520.5,111 16.5x10  glyphs 2
+text  #f5f5f3  548.5,111 16.5x10  glyphs 2
+text  #f5f5f3  580.5,111 8.5x10   glyphs 1
+text  #f5f5f3  608.5,111 8.5x10   glyphs 1
+text  #1a0b06  636.5,111 8.5x10   glyphs 1
+text  #f5f5f3  664.5,111 8.5x10   glyphs 1
+text  #f5f5f3  32.5,136 8.5x10    glyphs 1
+text  #f5f5f3  64.5,136 8.5x10    glyphs 1
+text  #f5f5f3  92.5,136 16.5x10   glyphs 2
+text  #f5f5f3  124.5,136 16.5x10  glyphs 2
+text  #f5f5f3  156.5,136 16.5x10  glyphs 2
+text  #f5f5f3  188.5,136 16.5x10  glyphs 2
+text  #1a0b06  220.5,136 16.5x10  glyphs 2
+text  #f5f5f3  292.5,139 8.5x10   glyphs 1
+text  #f5f5f3  320.5,139 8.5x10   glyphs 1
+text  #f5f5f3  344.5,139 16.5x10  glyphs 2
+text  #f5f5f3  372.5,139 16.5x10  glyphs 2
+text  #f5f5f3  400.5,139 16.5x10  glyphs 2
+text  #f5f5f3  428.5,139 16.5x10  glyphs 2
+text  #f5f5f3  456.5,139 16.5x10  glyphs 2
+text  #f5f5f3  496.5,139 8.5x10   glyphs 1
+text  #f5f5f3  524.5,139 8.5x10   glyphs 1
+text  #f5f5f3  552.5,139 8.5x10   glyphs 1
+text  #f5f5f3  580.5,139 8.5x10   glyphs 1
+text  #f5f5f3  608.5,139 8.5x10   glyphs 1
+text  #f5f5f3  632.5,139 16.5x10  glyphs 2
+text  #f5f5f3  660.5,139 16.5x10  glyphs 2
+text  #f5f5f3  288.5,167 16.5x10  glyphs 2
+text  #f5f5f3  316.5,167 16.5x10  glyphs 2
+text  #f5f5f3  344.5,167 16.5x10  glyphs 2
+text  #f5f5f3  372.5,167 16.5x10  glyphs 2
+text  #f5f5f3  400.5,167 16.5x10  glyphs 2
+text  #f5f5f3  428.5,167 16.5x10  glyphs 2
+text  #f5f5f3  456.5,167 16.5x10  glyphs 2
+text  #f5f5f3  492.5,167 16.5x10  glyphs 2
+text  #f5f5f3  520.5,167 16.5x10  glyphs 2
+text  #f5f5f3  548.5,167 16.5x10  glyphs 2
+text  #f5f5f3  576.5,167 16.5x10  glyphs 2
+text  #f5f5f3  604.5,167 16.5x10  glyphs 2
+text  #f5f5f3  632.5,167 16.5x10  glyphs 2
+text  #f5f5f3  660.5,167 16.5x10  glyphs 2
+text  #f5f5f3  28.5,168 16.5x10   glyphs 2
+text  #f5f5f3  60.5,168 16.5x10   glyphs 2
+text  #f5f5f3  92.5,168 16.5x10   glyphs 2
+text  #f5f5f3  124.5,168 16.5x10  glyphs 2
+text  #f5f5f3  156.5,168 16.5x10  glyphs 2
+text  #f5f5f3  188.5,168 16.5x10  glyphs 2
+text  #f5f5f3  220.5,168 16.5x10  glyphs 2
+text  #f5f5f3  288.5,195 16.5x10  glyphs 2
+text  #f5f5f3  316.5,195 16.5x10  glyphs 2
+text  #f5f5f3  344.5,195 16.5x10  glyphs 2
+text  #f5f5f3  372.5,195 16.5x10  glyphs 2
+text  #f5f5f3  400.5,195 16.5x10  glyphs 2
+text  #1a0b06  428.5,195 16.5x10  glyphs 2
+text  #f5f5f3  456.5,195 16.5x10  glyphs 2
+text  #f5f5f3  492.5,195 16.5x10  glyphs 2
+text  #f5f5f3  520.5,195 16.5x10  glyphs 2
+text  #f5f5f3  548.5,195 16.5x10  glyphs 2
+text  #f5f5f3  576.5,195 16.5x10  glyphs 2
+text  #f5f5f3  604.5,195 16.5x10  glyphs 2
+text  #f5f5f3  632.5,195 16.5x10  glyphs 2
+text  #f5f5f3  660.5,195 16.5x10  glyphs 2
+text  #f5f5f3  28.5,200 16.5x10   glyphs 2
+text  #f5f5f3  60.5,200 16.5x10   glyphs 2
+text  #f5f5f3  92.5,200 16.5x10   glyphs 2
+text  #f5f5f3  124.5,200 16.5x10  glyphs 2
+text  #f5f5f3  156.5,200 16.5x10  glyphs 2
+text  #f5f5f3  188.5,200 16.5x10  glyphs 2
+text  #f5f5f3  220.5,200 16.5x10  glyphs 2
+text  #f5f5f3  288.5,223 16.5x10  glyphs 2
+text  #f5f5f3  316.5,223 16.5x10  glyphs 2
+text  #f5f5f3  344.5,223 16.5x10  glyphs 2
+text  #f5f5f3  376.5,223 8.5x10   glyphs 1
+text  #f5f5f3  404.5,223 8.5x10   glyphs 1
+text  #1a0b06  432.5,223 8.5x10   glyphs 1
+text  #a1a1a1  460.5,223 8.5x10   glyphs 1
+text  #f5f5f3  492.5,223 16.5x10  glyphs 2
+text  #f5f5f3  520.5,223 16.5x10  glyphs 2
+text  #f5f5f3  548.5,223 16.5x10  glyphs 2
+text  #f5f5f3  576.5,223 16.5x10  glyphs 2
+text  #f5f5f3  604.5,223 16.5x10  glyphs 2
+text  #a1a1a1  636.5,223 8.5x10   glyphs 1
+text  #a1a1a1  664.5,223 8.5x10   glyphs 1
+text  #f5f5f3  28.5,232 16.5x10   glyphs 2
+text  #f5f5f3  60.5,232 16.5x10   glyphs 2
+text  #f5f5f3  92.5,232 16.5x10   glyphs 2
+text  #a1a1a1  128.5,232 8.5x10   glyphs 1
+text  #a1a1a1  160.5,232 8.5x10   glyphs 1
+text  #a1a1a1  192.5,232 8.5x10   glyphs 1
+text  #a1a1a1  224.5,232 8.5x10   glyphs 1

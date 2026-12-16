@@ -1,0 +1,14 @@
+---
+source: src/tree.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"tree\"]))"
+---
+Window
+  Tree  on_action=Focus
+    TreeItem "src"  expanded=true on_action=Click selected=false
+    TreeItem "list"  expanded=false on_action=Click selected=false
+    TreeItem "lib.rs"  on_action=Click selected=false
+    TreeItem "old.rs"  selected=false
+    TreeItem "Cargo.toml"  on_action=Click selected=false
+
+
+tree  8,8 224x180

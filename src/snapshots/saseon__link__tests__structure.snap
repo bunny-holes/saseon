@@ -6,6 +6,8 @@ Window
   Link "the guide"  on_action=Click,Focus  focused
   Link "example.org"  on_action=Click,Focus
   Link "Nowhere"
+  Tooltip
+    Label  value="Opens the guide"
 
 guide  46,8 76x20
 site   8,36 80x16

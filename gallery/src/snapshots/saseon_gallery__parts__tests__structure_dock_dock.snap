@@ -1,0 +1,17 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TabList
+    Tab "Files"  on_action=Click selected=true
+  TabList
+    Tab "README.md"  on_action=Click selected=true
+      Button "Close"  on_action=Click,Focus
+    Tab "main.rs"  on_action=Click selected=false
+      Button "Close"  on_action=Click,Focus
+  TabList
+    Tab "lib.rs"  on_action=Click selected=true
+      Button "Close"  on_action=Click,Focus
+  TabList
+    Tab "Log"  on_action=Click selected=true

@@ -1,0 +1,14 @@
+---
+source: src/combobox.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"tags\", \"listbox\"]))"
+---
+Window
+  ComboBox "Tags"  expanded=true on_action=Click,Focus,Collapse,Expand value="Work, Travel"
+  ListBox "Tags"  on_action=Focus
+    ListBoxOption "Work"  on_action=Click selected=true
+    ListBoxOption "Home"  on_action=Click selected=false
+    ListBoxOption "Travel"  on_action=Click selected=true
+
+
+tags     8,8 244x36
+listbox  9,49 240x92

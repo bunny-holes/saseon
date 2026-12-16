@@ -1,0 +1,15 @@
+---
+source: src/kbd.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"kbd: ⇧⌘P\", \"kbd: ⎋\", \"kbd: ↑↓\", \"kbd: ⏎\"]))"
+---
+Window
+  Label  value="⇧⌘P"
+  Label  value="⎋"
+  Label  value="↑↓"
+  Label  value="⏎"
+
+
+kbd: ⇧⌘P  8,8 32x20
+kbd: ⎋    48,8 20x20
+kbd: ↑↓   76,8 25x20
+kbd: ⏎    109,10 8x16

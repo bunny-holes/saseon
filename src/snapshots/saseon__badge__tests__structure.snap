@@ -1,0 +1,12 @@
+---
+source: src/badge.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"badge\"]))"
+---
+Window
+  Label  value="3 unread"
+  Label  value="99+"
+  Label  value=New
+  Label  value=Kept
+  Label  value=7
+
+badge  322,10 12x12

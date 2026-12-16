@@ -1,0 +1,13 @@
+---
+source: src/input/number_input.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"copies\"]))"
+---
+Window
+  SpinButton "Copies"  max_numeric_value=10.0 min_numeric_value=0.0 numeric_value=9.0 numeric_value_step=1.0
+    Button "Decrease"  on_action=Click
+    TextInput "Copies"  on_action=Focus,SetValue value=9
+      TextRun  value=9
+    Button "Increase"  on_action=Click
+
+
+copies  8,8 204x36

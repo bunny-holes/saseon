@@ -1,0 +1,12 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Image "Ann Bell"
+  Image "Cy Dunn"
+  Image "Eve Fox"
+  Label  value="2 more"
+  Image "Kim Lee"
+  Image "Mo Nash"
+  Label  value="1 more"

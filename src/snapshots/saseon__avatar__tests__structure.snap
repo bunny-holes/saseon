@@ -1,0 +1,17 @@
+---
+source: src/avatar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"avatar\", \"avatar-group\"]))"
+---
+Window
+  Image "Ada Lovelace"
+  Image "Grace Hopper"
+  Image "Alan Turing"
+  Image
+  Image "Ann Bell"
+  Image "Cy Dunn"
+  Image "Eve Fox"
+  Label  value="2 more"
+
+
+avatar        66,62 32x32
+avatar-group  8,60 224x36

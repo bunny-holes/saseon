@@ -1,0 +1,13 @@
+---
+source: src/empty.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"empty\", \"write\"]))"
+---
+Window
+  Image "Inbox"
+  Label  value="No messages"
+  Label  value="What comes in shows here."
+  Button "Write one"
+
+
+empty  8,8 344x224
+write  125,158 110x36

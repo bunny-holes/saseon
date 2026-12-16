@@ -1,0 +1,12 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad       #d4d4d2  0,0 720x240
+underline  #b13c16  24,40.5 33.5x1  thickness 1
+icon       #5a5a5f  62,28 12x12
+icon       #5a5a5f  141,28 12x12
+text       #b13c16  24,33 33.5x10   glyphs 4
+text       #5a5a5f  78,33 58.5x10   glyphs 7
+text       #0d0d0f  157,33 33.5x10  glyphs 4

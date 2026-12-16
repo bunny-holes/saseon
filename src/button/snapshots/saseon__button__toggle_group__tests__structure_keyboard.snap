@@ -17,6 +17,8 @@ Window
     RadioButton "1.5×"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
     RadioButton "2×"  on_action=Click,Focus position_in_set=3 selected=false toggled=False
     RadioButton "3×"  on_action=Click,Focus position_in_set=4 selected=false toggled=False
+  Tooltip
+    Label  value=Large
 
 look     10,10 215x36
 look-0   11,11 79x34

@@ -1,0 +1,42 @@
+---
+source: src/dock.rs
+expression: "scene.draw(gpui :: size(gpui :: px(720.), gpui :: px(420.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 720x420
+quad  #1a1a1e  0,0 720x420
+quad  #1a1a1e  0,0 200x420
+quad  #26262a  0,0 200x32
+quad  #1a1a1e  0,0 67x31
+quad  #88888e  66,0 1x31
+quad  #88888e  199,0 1x420
+quad  #1a1a1e  200,0 260x220
+quad  #26262a  200,0 260x32
+quad  #1a1a1e  200,0 121x31
+quad  #88888e  320,0 1x31
+quad  #88888e  424,0 1x31
+quad  #1a1a1e  460,0 260x220
+quad  #26262a  460,0 260x32
+quad  #1a1a1e  460,0 96x31
+quad  #88888e  460,0 1x220
+quad  #88888e  555,0 1x31
+quad  #88888e  0,31 200x1
+quad  #88888e  200,31 260x1
+quad  #88888e  460,31 260x1
+quad  #1a1a1e  200,220 520x200
+quad  #26262a  200,220 520x32
+quad  #1a1a1e  200,220 51x31
+quad  #88888e  200,220 520x1
+quad  #88888e  250,220 1x31
+quad  #88888e  200,251 520x1
+icon  #f5f5f3  296,7.5 16x16
+icon  #f5f5f3  400,7.5 16x16
+icon  #f5f5f3  531,7.5 16x16
+text  #f5f5f3  12,14.5 42x10      glyphs 5
+text  #f5f5f3  212,14.5 75.5x10   glyphs 9
+text  #a1a1a1  333,14.5 58.5x10   glyphs 7
+text  #f5f5f3  472,14.5 50.5x10   glyphs 6
+text  #a1a1a1  12,56.5 47.5x11    glyphs 5
+text  #a1a1a1  212,56.5 86x11     glyphs 9
+text  #a1a1a1  472,56.5 57.5x11   glyphs 6
+text  #f5f5f3  212,234.5 25x10    glyphs 3
+text  #a1a1a1  212,276.5 28.5x11  glyphs 3

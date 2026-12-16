@@ -1,0 +1,50 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #f5f5f3  24,24 250x216
+quad  #88888e  24,24 250x1
+quad  #88888e  24,25 1x215
+quad  #88888e  273,25 1x215
+quad  #ed5f1e  229,137 32x32
+icon  #5a5a5f  45,45 16x16
+icon  #5a5a5f  237,45 16x16
+text  #0d0d0f  94.5,52 42x10      glyphs 5
+text  #0d0d0f  169.5,52 33.5x10   glyphs 4
+text  #5a5a5f  45.5,88.5 14x8.5   glyphs 2
+text  #5a5a5f  77.5,88.5 14x8.5   glyphs 2
+text  #5a5a5f  109.5,88.5 14x8.5  glyphs 2
+text  #5a5a5f  141.5,88.5 14x8.5  glyphs 2
+text  #5a5a5f  173.5,88.5 14x8.5  glyphs 2
+text  #5a5a5f  205.5,88.5 14x8.5  glyphs 2
+text  #5a5a5f  237.5,88.5 14x8.5  glyphs 2
+text  #0d0d0f  48.5,120 8.5x10    glyphs 1
+text  #0d0d0f  80.5,120 8.5x10    glyphs 1
+text  #0d0d0f  112.5,120 8.5x10   glyphs 1
+text  #0d0d0f  144.5,120 8.5x10   glyphs 1
+text  #0d0d0f  176.5,120 8.5x10   glyphs 1
+text  #0d0d0f  208.5,120 8.5x10   glyphs 1
+text  #0d0d0f  240.5,120 8.5x10   glyphs 1
+text  #0d0d0f  48.5,152 8.5x10    glyphs 1
+text  #0d0d0f  80.5,152 8.5x10    glyphs 1
+text  #0d0d0f  108.5,152 16.5x10  glyphs 2
+text  #0d0d0f  140.5,152 16.5x10  glyphs 2
+text  #0d0d0f  172.5,152 16.5x10  glyphs 2
+text  #0d0d0f  204.5,152 16.5x10  glyphs 2
+text  #1a0b06  236.5,152 16.5x10  glyphs 2
+text  #0d0d0f  44.5,184 16.5x10   glyphs 2
+text  #0d0d0f  76.5,184 16.5x10   glyphs 2
+text  #0d0d0f  108.5,184 16.5x10  glyphs 2
+text  #0d0d0f  140.5,184 16.5x10  glyphs 2
+text  #0d0d0f  172.5,184 16.5x10  glyphs 2
+text  #0d0d0f  204.5,184 16.5x10  glyphs 2
+text  #0d0d0f  236.5,184 16.5x10  glyphs 2
+text  #0d0d0f  44.5,216 16.5x10   glyphs 2
+text  #0d0d0f  76.5,216 16.5x10   glyphs 2
+text  #0d0d0f  108.5,216 16.5x10  glyphs 2
+text  #0d0d0f  140.5,216 16.5x10  glyphs 2
+text  #0d0d0f  172.5,216 16.5x10  glyphs 2
+text  #0d0d0f  204.5,216 16.5x10  glyphs 2
+text  #0d0d0f  236.5,216 16.5x10  glyphs 2

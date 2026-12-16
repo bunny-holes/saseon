@@ -1,0 +1,14 @@
+---
+source: src/resizable.rs
+expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 360x200
+quad  #d4d4d2  0,0 360x200
+quad  #f5f5f3  0,0 120x200
+quad  #f5f5f3  120,0 240x100
+quad  #f5f5f3  120,100 240x100
+quad  #88888e  120,100 240x1
+text  #000000  0,12.5 47.5x11     glyphs 5
+text  #000000  120,12.5 38x11     glyphs 4
+text  #000000  120,112.5 28.5x11  glyphs 3
+quad  #88888e  120,0 1x200

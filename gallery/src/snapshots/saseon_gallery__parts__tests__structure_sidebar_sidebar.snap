@@ -1,0 +1,25 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Navigation
+    Button "Toggle sidebar"  expanded=true on_action=Click,Focus
+    Group "Mail"
+      List
+        ListItem
+          Button "Inbox"  on_action=Click,Focus selected=true
+        ListItem
+          Button "Starred"  on_action=Click,Focus selected=false
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Trips"  on_action=Click,Focus selected=false
+    Group "Account"
+      List
+        ListItem
+          Button "Settings"  on_action=Click,Focus selected=false
+    Image "Signed in"

@@ -6,13 +6,12 @@ Window
   Group
     Group
       Button "Settings"  on_action=Click,Focus
-  Dialog "Remove this one?"  on_action=Focus  focused
+  AlertDialog "Remove this one?"  on_action=Focus  focused
     Heading "Remove this one?"  level=2
     Label  value="This only changes the example."
     Button "Cancel"  on_action=Click,Focus
     Button "Remove"  on_action=Click,Focus
 
-ask          modal
 window-view  hidden
 
 ask         40,101.5 400x157

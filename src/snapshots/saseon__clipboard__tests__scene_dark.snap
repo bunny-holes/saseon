@@ -1,0 +1,9 @@
+---
+source: src/clipboard.rs
+expression: "scene.draw(gpui :: size(gpui :: px(200.), gpui :: px(48.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { heard: Rc::default() })(window, cx)) })"
+---
+window 200x48
+quad  #1a1a1e  0,0 200x48
+icon  #f5f5f3  12,12 16x16
+icon  #f5f5f3  51,14 16x16
+text  #f5f5f3  73,21.5 64.5x8.5  glyphs 9

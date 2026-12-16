@@ -1,0 +1,37 @@
+---
+source: src/stepper.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { picks: Rc::default() })(window, cx)) })"
+---
+window 320x200
+quad  #f5f5f3  0,0 320x200
+quad  #ed5f1e  8,8 24x24
+quad  #ed5f1e  145.5,8 24x24
+quad  #88888e  283,8 24x1
+quad  #88888e  283,9 1x22
+quad  #88888e  306,9 1x22
+quad  #0d0d0f  67,20 70.5x1
+quad  #88888e  182.5,20 92.5x1
+quad  #88888e  283,31 24x1
+quad  #ed5f1e  8,68 18x18
+quad  #88888e  17,90 1x16
+quad  #88888e  8,102 18x1
+quad  #88888e  8,103 1x16
+quad  #88888e  25,103 1x16
+quad  #88888e  8,119 18x1
+quad  #88888e  17,124 1x16
+quad  #88888e  8,136 18x1
+quad  #88888e  8,137 1x16
+quad  #88888e  25,137 1x16
+quad  #88888e  8,153 18x1
+icon  #5a5a5f  287.5,12.5 14.5x14.5
+text  #1a0b06  16,19.5 7x8.5         glyphs 1
+text  #1a0b06  153.5,19.5 7x8.5      glyphs 1
+text  #0d0d0f  8,43.5 50x8.5         glyphs 7
+text  #0d0d0f  145.5,43.5 28.5x8.5   glyphs 4
+text  #5a5a5f  283,43.5 28.5x8.5     glyphs 4
+text  #0d0d0f  34,75.5 50x8.5        glyphs 7
+text  #1a0b06  13,76.5 7x8.5         glyphs 1
+text  #5a5a5f  34,109.5 28.5x8.5     glyphs 4
+text  #5a5a5f  13,110.5 7x8.5        glyphs 1
+icon  #5a5a5f  11.5,139.5 11x11
+text  #5a5a5f  34,143.5 28.5x8.5     glyphs 4

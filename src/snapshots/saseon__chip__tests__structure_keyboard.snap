@@ -1,5 +1,5 @@
 ---
-source: src/tag.rs
+source: src/chip.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
 ---
 Window
@@ -9,6 +9,8 @@ Window
   Button "Live"  on_action=Click,Focus
   Button "Kept"  on_action=Click,Focus toggled=True
   Button "Off"
+  Tooltip
+    Label  value=Folders
 
 star     8,8 28x28
 folders  44,8 51x28

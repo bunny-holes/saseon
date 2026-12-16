@@ -1,0 +1,13 @@
+---
+source: src/time_field.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"minute\", \"second\", \"disabled\"]))"
+---
+Window
+  TimeInput  on_action=Focus value="09:30"
+  TimeInput  on_action=Focus value="06:05:42 PM"
+  TimeInput  on_action=Focus value="00:00"
+
+
+minute    8,8 73x36
+second    89,8 106x28
+disabled  203,8 73x36

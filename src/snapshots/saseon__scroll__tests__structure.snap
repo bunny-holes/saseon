@@ -1,0 +1,11 @@
+---
+source: src/scroll.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"area\", \"row-1\", \"row-12\", \"scrollbar-overlay\"]))"
+---
+Window
+
+
+area               8,8 184x288
+row-1              8,8 184x24
+row-12             8,272 184x24
+scrollbar-overlay  8,8 184x104

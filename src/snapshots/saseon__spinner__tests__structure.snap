@@ -1,0 +1,12 @@
+---
+source: src/spinner.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"spinner\"]))"
+---
+Window
+  Label  value=Fetching
+  Label  value=Saving
+  Label  value=Loading
+  Label  value=Sending
+
+
+spinner  74,8 24x24

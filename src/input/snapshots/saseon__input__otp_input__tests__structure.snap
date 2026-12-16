@@ -1,0 +1,9 @@
+---
+source: src/input/otp_input.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"code\"]))"
+---
+Window
+  TextInput "Code"  value=123
+
+
+code  8,8 284x36

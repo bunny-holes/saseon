@@ -1,0 +1,41 @@
+---
+source: src/tab.rs
+expression: "scene.draw(size(px(256.), px(200.)), |_, cx| cx.new(|_| Sizes))"
+---
+window 256x200
+quad  #f5f5f3    8,8 224x24
+quad  #88888e    8,8 224x1
+quad  #88888e    8,9 1x22
+quad  #0d0d0f73  9,9 42x22
+quad  #88888e73  51,9 1x22
+quad  #88888e    231,9 1x22
+quad  #88888e    8,31 224x1
+quad  #f5f5f3    8,40 224x28
+quad  #88888e    8,40 224x1
+quad  #88888e    8,41 1x26
+quad  #0d0d0f73  9,41 42x26
+quad  #88888e73  51,41 1x26
+quad  #88888e    231,41 1x26
+quad  #88888e    8,67 224x1
+quad  #f5f5f3    8,76 224x36
+quad  #88888e    8,76 224x1
+quad  #88888e    8,77 1x34
+quad  #0d0d0f73  9,77 54x34
+quad  #88888e73  63,77 1x34
+quad  #88888e    231,77 1x34
+quad  #88888e    8,111 224x1
+quad  #f5f5f3    8,120 224x36
+quad  #88888e    8,120 224x1
+quad  #88888e    8,121 1x34
+quad  #0d0d0f73  9,121 54x34
+quad  #88888e73  63,121 1x34
+quad  #88888e    231,121 1x34
+quad  #88888e    8,155 224x1
+text  #f5f5f373  19,19.5 21x8.5    glyphs 3
+text  #0d0d0f73  62,19.5 28.5x8.5  glyphs 4
+text  #f5f5f373  19,53.5 21x8.5    glyphs 3
+text  #0d0d0f73  62,53.5 28.5x8.5  glyphs 4
+text  #f5f5f373  23,93 25x10       glyphs 3
+text  #0d0d0f73  78,93 33.5x10     glyphs 4
+text  #f5f5f373  23,137 25x10      glyphs 3
+text  #0d0d0f73  78,137 33.5x10    glyphs 4

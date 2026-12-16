@@ -1,0 +1,11 @@
+---
+source: src/clipboard.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"copy\", \"copy-labelled\"]))"
+---
+Window
+  Button "Copy"  on_action=Click,Focus
+  Button "Copy link"  on_action=Click,Focus
+
+
+copy           8,8 24x24
+copy-labelled  40,8 109x28

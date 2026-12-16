@@ -1,0 +1,22 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  List "Releases"  on_action=Focus
+    ListItem  on_action=Click position_in_set=1 selected=false size_of_set=120
+      Group "Version 0.30.3"
+        Label  value="Version 0.30.3"
+        Label  value=Fixes
+    ListItem  on_action=Click position_in_set=2 selected=false size_of_set=120
+      Group "Version 0.30.2"
+        Label  value="Version 0.30.2"
+        Label  value=Fixes
+    ListItem  on_action=Click position_in_set=3 selected=false size_of_set=120
+      Group "Version 0.30.1"
+        Label  value="Version 0.30.1"
+        Label  value=Fixes
+    ListItem  on_action=Click position_in_set=4 selected=false size_of_set=120
+      Group "Version 0.30.0"
+        Label  value="Version 0.30.0"
+        Label  value="New features"

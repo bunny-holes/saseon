@@ -49,6 +49,8 @@ Window
   Switch "Keep in sync"  on_action=Click,Focus toggled=True
   Switch "Ask first"  on_action=Click,Focus toggled=False
   CheckBox "Replace the old one"  on_action=Click,Focus toggled=False
+  Tooltip
+    Label  value=Settings
   Status "Copied twelve lines"
   Button "Remove"  on_action=Click,Focus
   Button "Delete"  on_action=Click,Focus
@@ -136,8 +138,8 @@ Window
   Link "0:42"  on_action=Click,Focus
   Link "1:05"  on_action=Click,Focus
   Label  value=SLIDERS
-  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
-  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.699999988079071 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
   Group "Picture"
     Label  value="Press the picture"
   Label  value=NOTICES
@@ -195,4 +197,4 @@ Window
   Label  value="DIALOG & DARK"
   Button "Open a dialog"  on_action=Click,Focus
   Button "Play"
-  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.3 numeric_value_step=0.05 on_action=Focus orientation=Horizontal
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.30000001192092896 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal

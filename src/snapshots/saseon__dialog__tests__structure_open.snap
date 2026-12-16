@@ -13,9 +13,10 @@ Window
     Switch "Keep downloads"  on_action=Click,Focus toggled=False
     Button "Cancel"  on_action=Click,Focus
     Button "Save"  on_action=Click,Focus
+  Tooltip
+    Label  value=Close
 
-behind    hidden
-settings  modal
+behind  hidden
 
 settings        80,82 320x196
 settings-title  101,97 87x24

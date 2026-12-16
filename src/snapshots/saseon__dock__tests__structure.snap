@@ -1,0 +1,24 @@
+---
+source: src/dock.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"dock-tab-Files\", \"dock-tab-README.md\", \"dock-tab-main.rs\",\n\"dock-tab-lib.rs\", \"dock-tab-Log\"]))"
+---
+Window
+  TabList
+    Tab "Files"  on_action=Click selected=true
+  TabList
+    Tab "README.md"  on_action=Click selected=true
+      Button "Close"  on_action=Click,Focus
+    Tab "main.rs"  on_action=Click selected=false
+      Button "Close"  on_action=Click,Focus
+  TabList
+    Tab "lib.rs"  on_action=Click selected=true
+      Button "Close"  on_action=Click,Focus
+  TabList
+    Tab "Log"  on_action=Click selected=true
+
+
+dock-tab-Files      0,0 67x31
+dock-tab-README.md  200,0 121x31
+dock-tab-main.rs    321,0 104x31
+dock-tab-lib.rs     460,0 96x31
+dock-tab-Log        200,220 51x31

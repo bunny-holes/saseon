@@ -1,0 +1,16 @@
+---
+source: src/date_picker.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"empty\", \"day\", \"span\", \"open\"]))"
+---
+Window
+  ComboBox "Due"  expanded=false on_action=Focus
+  ComboBox  expanded=false on_action=Focus value="2026/03/14"
+    Button "Clear"  on_action=Click,Focus
+  ComboBox  expanded=false on_action=Focus value="Mar 27 – Apr 3"
+  ComboBox "Start"  expanded=true on_action=Focus value="2026/03/14"
+
+
+empty  8,8 160x36
+day    176,8 160x36
+span   344,8 180x28
+open   532,8 160x36

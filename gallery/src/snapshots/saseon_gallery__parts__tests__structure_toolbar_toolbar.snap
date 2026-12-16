@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Toolbar  on_action=Focus orientation=Horizontal
+    Group "History"
+      Button "Undo"  on_action=Click,Focus
+      Button "Redo"  on_action=Click,Focus
+    Group "Clipboard"
+      Button "Copy"  on_action=Click,Focus
+      Button "Paste"  on_action=Click,Focus
+    Button "Find"  on_action=Click,Focus

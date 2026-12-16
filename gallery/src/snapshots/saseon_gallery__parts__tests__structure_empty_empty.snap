@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Image "Inbox"
+  Label  value="No messages"
+  Label  value="What comes in shows here."
+  Button "Write one"  on_action=Click,Focus

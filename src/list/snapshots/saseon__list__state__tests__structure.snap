@@ -1,0 +1,29 @@
+---
+source: src/list/state.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"item-0\", \"item-1\", \"item-3\", \"item-4\"]))"
+---
+Window
+  List "Releases"  on_action=Focus
+    TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+      TextRun  value=""
+    ListItem  on_action=Click position_in_set=1 selected=false size_of_set=40
+      Group "Version 0.40.0"
+        Label  value="Version 0.40.0"
+    ListItem  on_action=Click position_in_set=2 selected=false size_of_set=40
+      Group "Version 0.39.0"
+        Label  value="Version 0.39.0"
+    ListItem  on_action=Click position_in_set=3 selected=false size_of_set=40
+      Group "Version 0.38.0"
+        Label  value="Version 0.38.0"
+    ListItem  on_action=Click position_in_set=4 selected=false size_of_set=40
+      Group "Version 0.37.0"
+        Label  value="Version 0.37.0"
+    ListItem  on_action=Click position_in_set=5 selected=false size_of_set=40
+      Group "Version 0.36.0"
+        Label  value="Version 0.36.0"
+
+
+item-0  8,45 244x52
+item-1  8,97 244x52
+item-3  8,201 244x52
+item-4  8,253 244x52

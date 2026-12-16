@@ -1,0 +1,9 @@
+---
+source: src/icon.rs
+expression: "scene.draw(size(px(56.), px(120.)), |_, cx| cx.new(|_| Sizes))"
+---
+window 56x120
+icon  #5a5a5f  8,8 12x12
+icon  #5a5a5f  8,28 16x16
+icon  #5a5a5f  8,52 20x20
+icon  #5a5a5f  8,80 24x24

@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  MultilineTextInput "What changed, and why"  on_action=Focus,SetValue placeholder="What changed, and why" value=""
+    TextRun  value=""

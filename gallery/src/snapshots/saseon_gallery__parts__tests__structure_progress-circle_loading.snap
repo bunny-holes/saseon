@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  ProgressIndicator "Waiting"  max_numeric_value=100.0 min_numeric_value=0.0
+  ProgressIndicator "Waiting for the server"  max_numeric_value=100.0 min_numeric_value=0.0

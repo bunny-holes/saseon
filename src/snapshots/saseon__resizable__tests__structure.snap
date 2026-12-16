@@ -1,0 +1,10 @@
+---
+source: src/resizable.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"files\", \"page\", \"log\"]))"
+---
+Window
+
+
+files  0,0 100x200
+page   100,0 260x100
+log    100,100 260x100

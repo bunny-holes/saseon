@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Day"  on_action=Click,Focus selected=false
+  Button "Week"  on_action=Click,Focus selected=false
+  Button "Month"  on_action=Click,Focus selected=false

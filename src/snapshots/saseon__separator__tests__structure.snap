@@ -1,0 +1,9 @@
+---
+source: src/separator.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"separator\"]))"
+---
+Window
+  Label  value=Or
+
+
+separator  91,62 1x24

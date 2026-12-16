@@ -1,0 +1,7 @@
+---
+source: src/hover_card.rs
+expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 360x200
+quad  #d4d4d2  0,0 360x200
+text  #0d0d0f  80,92.5 38x11  glyphs 4

@@ -1,0 +1,22 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2    0,0 720x240
+quad  #ba1f1c    92,16 16x16
+quad  #ba1f1c    174,16 22x16
+quad  #f5f5f373  24,24 76x36
+quad  #0d0d0f73  24,24 76x1
+quad  #f5f5f373  112,24 76x36
+quad  #0d0d0f73  112,24 76x1
+quad  #0d0d0f73  24,25 1x34
+quad  #0d0d0f73  99,25 1x34
+quad  #0d0d0f73  112,25 1x34
+quad  #0d0d0f73  187,25 1x34
+quad  #0d0d0f73  24,59 76x1
+quad  #0d0d0f73  112,59 76x1
+text  #fef2f2    97,23.5 6x7    glyphs 1
+text  #fef2f2    176,23.5 18x7  glyphs 3
+text  #0d0d0f73  41,41 42x10    glyphs 5
+text  #0d0d0f73  129,41 42x10   glyphs 5

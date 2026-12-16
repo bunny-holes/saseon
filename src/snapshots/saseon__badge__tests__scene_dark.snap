@@ -1,0 +1,22 @@
+---
+source: src/badge.rs
+expression: "scene.draw(size(px(320.), px(72.)), |_, cx| cx.new(|_| Probe))"
+---
+window 320x72
+quad  #f87171  40,8 16x16
+quad  #f87171  90,8 22x16
+quad  #26262a  16,16 32x32
+quad  #26262a  72,16 32x32
+quad  #26262a  128,16 32x32
+quad  #fd7f44  154,16 6x6
+quad  #26262a  184,16 32x32
+quad  #26262a  240,16 32x32
+quad  #26262a  296,16 24x32
+quad  #48de81  196,28 20x20
+quad  #0d0d0f  196,28 20x1
+quad  #0d0d0f  196,29 1x18
+quad  #0d0d0f  215,29 1x18
+quad  #0d0d0f  196,47 20x1
+text  #460b0b  45,15.5 6x7   glyphs 1
+text  #460b0b  92,15.5 18x7  glyphs 3
+icon  #062f17  199,31 14x14

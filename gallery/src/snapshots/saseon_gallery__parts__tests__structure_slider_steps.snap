@@ -3,4 +3,4 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.7 numeric_value_step=0.1 on_action=Focus orientation=Horizontal
+  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.699999988079071 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal

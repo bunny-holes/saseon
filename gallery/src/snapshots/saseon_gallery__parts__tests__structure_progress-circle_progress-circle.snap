@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  ProgressIndicator "Queued"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=0.0
+  ProgressIndicator "Upload"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=40.0
+  ProgressIndicator "Sync"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=75.0 value="3 of 4 files"

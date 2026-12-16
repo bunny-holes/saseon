@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value=New
+  Label  value=Draft
+  Label  value=Synced
+  Label  value=Failed

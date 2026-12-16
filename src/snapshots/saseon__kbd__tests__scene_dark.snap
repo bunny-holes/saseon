@@ -1,0 +1,24 @@
+---
+source: src/kbd.rs
+expression: "scene.draw(gpui :: size(gpui :: px(220.), gpui :: px(40.)), | window, cx |\n{\n    cx.new(| cx |\n    (|_, cx: &mut Context<Probe>|\n    { crate::test::system(cx, OperatingSystem::Mac); Probe })(window, cx))\n})"
+---
+window 220x40
+quad  #1a1a1e  0,0 220x36
+quad  #26262a  8,8 32x20
+quad  #88888e  8,8 32x1
+quad  #88888e  48,8 20x1
+quad  #26262a  76,8 25x20
+quad  #88888e  76,8 25x1
+quad  #88888e  8,9 1x18
+quad  #88888e  39,9 1x18
+quad  #88888e  48,9 1x18
+quad  #88888e  67,9 1x18
+quad  #88888e  76,9 1x18
+quad  #88888e  100,9 1x18
+quad  #88888e  8,27 32x1
+quad  #88888e  48,27 20x1
+quad  #88888e  76,27 25x1
+text  #a1a1a1  13,17.5 21x8.5  glyphs 3
+text  #a1a1a1  54,17.5 7x8.5   glyphs 1
+text  #a1a1a1  81,17.5 14x8.5  glyphs 2
+text  #a1a1a1  109,17.5 7x8.5  glyphs 1

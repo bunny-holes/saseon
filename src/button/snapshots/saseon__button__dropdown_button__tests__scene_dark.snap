@@ -1,0 +1,30 @@
+---
+source: src/button/dropdown_button.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(100.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe::default())(window, cx)) })"
+---
+window 240x100
+quad  #1a1a1e  0,0 240x100
+quad  #1a1a1e  8,8 68x36
+quad  #f5f5f3  8,8 68x1
+quad  #1a1a1e  75,8 36x36
+quad  #f5f5f3  75,8 36x1
+quad  #f5f5f3  8,9 1x34
+quad  #f5f5f3  75,9 1x34
+quad  #f5f5f3  75,9 1x34
+quad  #f5f5f3  110,9 1x34
+quad  #f5f5f3  8,43 68x1
+quad  #f5f5f3  75,43 36x1
+quad  #fd7f44  8,52 93x36
+quad  #fd7f44  8,52 93x1
+quad  #fd7f44  100,52 36x36
+quad  #fd7f44  100,52 36x1
+quad  #fd7f44  8,53 1x34
+quad  #fd7f44  100,53 1x34
+quad  #fd7f44  100,53 1x34
+quad  #fd7f44  135,53 1x34
+quad  #fd7f44  8,87 93x1
+quad  #fd7f44  100,87 36x1
+icon  #f5f5f3  85,18 16x16
+text  #f5f5f3  25,25 33.5x10  glyphs 4
+icon  #1a0b06  110,62 16x16
+text  #1a0b06  25,69 58.5x10  glyphs 7

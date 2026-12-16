@@ -1,0 +1,11 @@
+---
+source: src/popover.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"share-button\", \"share-words\"]))"
+---
+Window
+  Button "Share"  expanded=true on_action=Click,Focus
+  Dialog  on_action=Focus  focused
+
+
+share-button  8,8 76x36
+share-words   25,65 269x20

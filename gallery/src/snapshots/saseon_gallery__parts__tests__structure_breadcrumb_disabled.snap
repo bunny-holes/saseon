@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Navigation "Breadcrumb"
+    Link "Home"  on_action=Click,Focus
+    Label  value=Archive
+    Label  value=2024

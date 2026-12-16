@@ -1,0 +1,13 @@
+---
+source: src/group_box.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"normal\", \"fill\", \"outline\"]))"
+---
+Window
+  Group "Notifications"
+  Group "Notifications"
+  Group "Notifications"
+
+
+normal   8,8 264x76
+fill     8,100 264x104
+outline  8,220 264x106

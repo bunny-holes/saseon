@@ -1,0 +1,13 @@
+---
+source: src/button/dropdown_button.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"save\", \"publish\"]))"
+---
+Window
+  Button "Save"  on_action=Click,Focus
+  Button "More options"  expanded=false on_action=Click,Focus
+  Button "Publish"  on_action=Click,Focus
+  Button "More options"  expanded=false on_action=Click,Focus
+
+
+save     8,8 103x36
+publish  8,52 128x36

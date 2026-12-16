@@ -1,0 +1,13 @@
+---
+source: src/accordion.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"faq\", \"faq-trigger\"]))"
+---
+Window
+  Group
+    Button "What is it?"  expanded=true on_action=Click,Focus
+    Button "Is it free?"  expanded=false on_action=Click,Focus
+    Button "Locked"  expanded=false
+
+
+faq          8,8 304x164
+faq-trigger  -

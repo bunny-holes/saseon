@@ -1,0 +1,37 @@
+---
+source: src/description_list.rs
+expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(260.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 480x260
+quad  #f5f5f3  0,0 480x260
+quad  #88888e  8,40 464x1
+quad  #88888e  8,89 464x1
+quad  #88888e  8,90 1x67
+quad  #ebebe9  9,90 80x28
+quad  #88888e  88,90 1x28
+quad  #88888e  240,90 1x28
+quad  #ebebe9  241,90 80x28
+quad  #88888e  320,90 1x28
+quad  #88888e  471,90 1x67
+quad  #88888e  9,118 462x1
+quad  #88888e  9,123 462x1
+quad  #88888e  9,128 462x1
+quad  #ebebe9  9,129 80x28
+quad  #88888e  88,129 1x28
+quad  #88888e  8,157 464x1
+text  #5a5a5f  8,15.5 28.5x8.5     glyphs 4
+text  #5a5a5f  240,15.5 50x8.5     glyphs 7
+text  #0d0d0f  128,17 50.5x10      glyphs 6
+text  #0d0d0f  360,17 42x10        glyphs 5
+text  #5a5a5f  8,60.5 50x8.5       glyphs 7
+text  #0d0d0f  128,62 142.5x10     glyphs 17
+text  #5a5a5f  17,101.5 28.5x8.5   glyphs 4
+text  #5a5a5f  249,101.5 50x8.5    glyphs 7
+text  #0d0d0f  97,103 50.5x10      glyphs 6
+text  #0d0d0f  329,103 42x10       glyphs 5
+text  #5a5a5f  17,140.5 50x8.5     glyphs 7
+text  #0d0d0f  97,142 142.5x10     glyphs 17
+text  #5a5a5f  8,181.5 28.5x8.5    glyphs 4
+text  #5a5a5f  240,181.5 35.5x8.5  glyphs 5
+text  #0d0d0f  8,199 58.5x10       glyphs 7
+text  #0d0d0f  240,199 33.5x10     glyphs 4

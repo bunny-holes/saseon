@@ -1,0 +1,26 @@
+---
+source: core/src/window/shape.rs
+expression: text
+---
+desk 1312x841 at 100%
+  8,0 1291,0 1320,29 1320,841 37,841 8,812
+desk at 125%
+  10,0 1614,0 1650,36 1650,1051 46,1051 10,1015
+desk at 150%
+  12,0 1936,0 1980,44 1980,1262 56,1262 12,1218
+desk at 175%
+  14,0 2259,0 2310,51 2310,1472 65,1472 14,1421
+desk at 200%
+  16,0 2581,0 2640,59 2640,1682 75,1682 16,1623
+desk maximised at 150%, the border past the screen on every side
+  12,12 2572,12 2572,1404 12,1404
+desk full screen at 100%, no border
+  0,0 1920,0 1920,1080 0,1080
+picture in picture at 150%
+  12,0 469,0 492,23 492,270 12,270
+pop-up at 100%, no border
+  0,0 331,0 360,29 360,120 29,120 0,91
+a window shorter than two cuts
+  8,0 69,0 88,19 88,40 27,40 8,21
+a button's cut, at the bottom right
+  8,0 208,0 208,91 199,100 8,100

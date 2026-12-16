@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Save"  on_action=Click,Focus
+  Button "More ways to save"  expanded=false on_action=Click,Focus
+  Label  value="Saved 0 times"

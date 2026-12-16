@@ -15,7 +15,6 @@ Window
     Button "Cancel"  on_action=Click,Focus
     Button "Save"  on_action=Click,Focus  focused
 
-dialog       modal
 window-view  hidden
 
 dialog        80,82 320x196

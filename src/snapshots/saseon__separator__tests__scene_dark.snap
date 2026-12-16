@@ -1,0 +1,16 @@
+---
+source: src/separator.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 240x120
+quad  #1a1a1e    0,0 240x120
+quad  #88888e    8,8 224x1
+quad  #88888e    8,28.5 96.5x1
+quad  #88888e    135.5,28.5 96.5x1
+quad  #88888e00  8,49 224x1         border 1,0,0,0 #88888e dashed
+quad  #88888e    45,62 1x24
+quad  #a1a1a100  91,62 1x24         border 0,0,0,1 #a1a1a1 dashed
+text  #a1a1a1    112.5,28.5 14x8.5  glyphs 2
+text  #000000    8,74.5 28.5x11     glyphs 3
+text  #000000    54,74.5 28.5x11    glyphs 3
+text  #000000    100,74.5 47.5x11   glyphs 5

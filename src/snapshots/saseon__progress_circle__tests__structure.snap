@@ -1,0 +1,15 @@
+---
+source: src/progress_circle.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"none\", \"third\", \"most\", \"done\"]))"
+---
+Window
+  ProgressIndicator "Queued"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=0.0
+  ProgressIndicator "Upload"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=33.0
+  ProgressIndicator "Sync"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=75.0 value="3 of 4 files"
+  ProgressIndicator "Backup"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=100.0
+
+
+none   8,16 16x16
+third  32,14 20x20
+most   60,12 24x24
+done   92,8 32x32

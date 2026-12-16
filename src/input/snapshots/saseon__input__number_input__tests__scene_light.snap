@@ -1,0 +1,14 @@
+---
+source: src/input/number_input.rs
+expression: "scene.draw(gpui :: size(gpui :: px(220.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 220x60
+quad  #d4d4d2  0,0 220x60
+quad  #f5f5f3  8,8 204x36
+quad  #88888e  8,8 204x1
+quad  #88888e  8,9 1x34
+quad  #88888e  211,9 1x34
+quad  #88888e  8,43 204x1
+icon  #0d0d0f  18,18 16x16
+icon  #0d0d0f  186,18 16x16
+text  #0d0d0f  51,25 8.5x10  glyphs 1

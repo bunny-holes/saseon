@@ -1,0 +1,23 @@
+---
+source: src/stepper.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"row\", \"column\"]))"
+---
+Window
+  List
+    ListItem  position_in_set=1 size_of_set=3
+      Button "Account"  on_action=Click,Focus selected=false
+    ListItem  position_in_set=2 size_of_set=3
+      Button "Plan"  on_action=Click,Focus selected=true
+    ListItem  position_in_set=3 size_of_set=3
+      Button "Done"  on_action=Click,Focus selected=false
+  List
+    ListItem  position_in_set=1 size_of_set=3
+      Button "Account"  on_action=Click,Focus selected=true
+    ListItem  position_in_set=2 size_of_set=3
+      Button "Plan"  on_action=Click,Focus selected=false
+    ListItem  position_in_set=3 size_of_set=3
+      Button "Done"  on_action=Click,Focus selected=false
+
+
+row     8,8 304x44
+column  8,68 304x86

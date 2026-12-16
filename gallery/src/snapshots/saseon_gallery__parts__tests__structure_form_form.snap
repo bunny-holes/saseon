@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "Name"
+    TextInput "Name"  on_action=Focus,SetValue placeholder="Ann Lee" value=""
+      TextRun  value=""
+  Group "Mail"
+    TextInput "Mail"  on_action=Focus,SetValue value="ann@"
+      TextRun  value="ann@"
+  Button "Cancel"  on_action=Click,Focus
+  Button "Save"  on_action=Click,Focus

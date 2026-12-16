@@ -1,0 +1,9 @@
+---
+source: src/hover_card.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"handle\", \"card-words\"]))"
+---
+Window
+
+
+handle      80,80 39x26
+card-words  -

@@ -1,0 +1,24 @@
+---
+source: src/pagination.rs
+expression: "scene.draw(gpui :: size(gpui :: px(720.), gpui :: px(110.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { page: 6 })(window, cx)) })"
+---
+window 720x110
+quad  #f5f5f3    0,0 720x110
+quad  #ed5f1e    252,8 43x36
+quad  #ed5f1e    252,8 43x1
+quad  #ed5f1e    252,9 1x34
+quad  #ed5f1e    294,9 1x34
+quad  #ed5f1e    252,43 43x1
+icon  #0d0d0f    25,18 16x16
+icon  #0d0d0f    440,18 16x16
+text  #0d0d0f    47,25 67x10      glyphs 8
+text  #0d0d0f    153,25 8.5x10    glyphs 1
+text  #0d0d0f    222,25 8.5x10    glyphs 1
+text  #1a0b06    269,25 8.5x10    glyphs 1
+text  #0d0d0f    316,25 8.5x10    glyphs 1
+text  #0d0d0f    385,25 16.5x10   glyphs 2
+text  #0d0d0f    462,25 33.5x10   glyphs 4
+text  #5a5a5f    187,25.5 9.5x11  glyphs 1
+text  #5a5a5f    350,25.5 9.5x11  glyphs 1
+icon  #0d0d0f73  18,66 16x16
+icon  #0d0d0f    58,66 16x16

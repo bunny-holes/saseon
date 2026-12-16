@@ -1,0 +1,108 @@
+---
+source: src/tag.rs
+expression: "scene.draw(size(px(560.), px(100.)), |_, cx| cx.new(|_| Probe))"
+---
+window 560x100
+quad  #f5f5f3  0,0 560x100
+quad  #ed5f1e  8,8 69x24
+quad  #ed5f1e  8,8 69x1
+quad  #ebebe9  85,8 83x24
+quad  #88888e  85,8 83x1
+quad  #ba1f1c  176,8 62x24
+quad  #ba1f1c  176,8 62x1
+quad  #186634  246,8 69x24
+quad  #186634  246,8 69x1
+quad  #864e10  323,8 69x24
+quad  #864e10  323,8 69x1
+quad  #0d0d0f  400,8 47x24
+quad  #0d0d0f  400,8 47x1
+quad  #ed5f1e  8,9 1x22
+quad  #ed5f1e  76,9 1x22
+quad  #88888e  85,9 1x22
+quad  #88888e  167,9 1x22
+quad  #ba1f1c  176,9 1x22
+quad  #ba1f1c  237,9 1x22
+quad  #186634  246,9 1x22
+quad  #186634  314,9 1x22
+quad  #864e10  323,9 1x22
+quad  #864e10  391,9 1x22
+quad  #0d0d0f  400,9 1x22
+quad  #0d0d0f  446,9 1x22
+quad  #ed5f1e  8,31 69x1
+quad  #88888e  85,31 83x1
+quad  #ba1f1c  176,31 62x1
+quad  #186634  246,31 69x1
+quad  #864e10  323,31 69x1
+quad  #0d0d0f  400,31 47x1
+quad  #b13c16  8,40 69x1
+quad  #5a5a5f  85,40 83x1
+quad  #ba1f1c  176,40 62x1
+quad  #186634  246,40 69x1
+quad  #864e10  323,40 69x1
+quad  #0d0d0f  400,40 47x1
+quad  #b13c16  8,41 1x22
+quad  #b13c16  76,41 1x22
+quad  #5a5a5f  85,41 1x22
+quad  #5a5a5f  167,41 1x22
+quad  #ba1f1c  176,41 1x22
+quad  #ba1f1c  237,41 1x22
+quad  #186634  246,41 1x22
+quad  #186634  314,41 1x22
+quad  #864e10  323,41 1x22
+quad  #864e10  391,41 1x22
+quad  #0d0d0f  400,41 1x22
+quad  #0d0d0f  446,41 1x22
+quad  #b13c16  8,63 69x1
+quad  #5a5a5f  85,63 83x1
+quad  #ba1f1c  176,63 62x1
+quad  #186634  246,63 69x1
+quad  #864e10  323,63 69x1
+quad  #0d0d0f  400,63 47x1
+quad  #ed5f1e  8,72 69x20
+quad  #ed5f1e  8,72 69x1
+quad  #ebebe9  85,72 83x20
+quad  #88888e  85,72 83x1
+quad  #ba1f1c  176,72 62x20
+quad  #ba1f1c  176,72 62x1
+quad  #186634  246,72 69x20
+quad  #186634  246,72 69x1
+quad  #864e10  323,72 69x20
+quad  #864e10  323,72 69x1
+quad  #0d0d0f  400,72 47x20
+quad  #0d0d0f  400,72 47x1
+quad  #ed5f1e  8,73 1x18
+quad  #ed5f1e  76,73 1x18
+quad  #88888e  85,73 1x18
+quad  #88888e  167,73 1x18
+quad  #ba1f1c  176,73 1x18
+quad  #ba1f1c  237,73 1x18
+quad  #186634  246,73 1x18
+quad  #186634  314,73 1x18
+quad  #864e10  323,73 1x18
+quad  #864e10  391,73 1x18
+quad  #0d0d0f  400,73 1x18
+quad  #0d0d0f  446,73 1x18
+quad  #ed5f1e  8,91 69x1
+quad  #88888e  85,91 83x1
+quad  #ba1f1c  176,91 62x1
+quad  #186634  246,91 69x1
+quad  #864e10  323,91 69x1
+quad  #0d0d0f  400,91 47x1
+text  #1a0b06  17,19.5 50x8.5     glyphs 7
+text  #0d0d0f  94,19.5 64.5x8.5   glyphs 9
+text  #fef2f2  185,19.5 43x8.5    glyphs 6
+text  #effcf3  255,19.5 50x8.5    glyphs 7
+text  #fffde9  332,19.5 50x8.5    glyphs 7
+text  #f5f5f3  409,19.5 28.5x8.5  glyphs 4
+text  #b13c16  17,51.5 50x8.5     glyphs 7
+text  #5a5a5f  94,51.5 64.5x8.5   glyphs 9
+text  #ba1f1c  185,51.5 43x8.5    glyphs 6
+text  #186634  255,51.5 50x8.5    glyphs 7
+text  #864e10  332,51.5 50x8.5    glyphs 7
+text  #0d0d0f  409,51.5 28.5x8.5  glyphs 4
+text  #1a0b06  17,81.5 50x8.5     glyphs 7
+text  #0d0d0f  94,81.5 64.5x8.5   glyphs 9
+text  #fef2f2  185,81.5 43x8.5    glyphs 6
+text  #effcf3  255,81.5 50x8.5    glyphs 7
+text  #fffde9  332,81.5 50x8.5    glyphs 7
+text  #f5f5f3  409,81.5 28.5x8.5  glyphs 4

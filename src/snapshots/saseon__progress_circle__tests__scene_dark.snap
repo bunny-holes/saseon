@@ -1,0 +1,13 @@
+---
+source: src/progress_circle.rs
+expression: "scene.draw(gpui :: size(gpui :: px(160.), gpui :: px(48.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 160x48
+quad  #1a1a1e  0,0 160x48
+path  #88888e  92,8 32x32         edges 19 curved
+path  #fd7f44  92,8 32x32         edges 19 curved
+path  #88888e  60,12 24x24        edges 19 curved
+path  #48de81  60,12 24x24        edges 16 curved
+path  #88888e  32,14 20x20        edges 18 curved
+path  #fd7f44  42,14 10.01x14.82  edges 12 curved
+path  #88888e  8,16 16x16         edges 21 curved

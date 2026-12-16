@@ -1,0 +1,22 @@
+---
+source: src/pagination.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"results\", \"short\"]))"
+---
+Window
+  Navigation "Pagination"
+    Button "Previous"  on_action=Click,Focus
+    Button "Page 1"  on_action=Click,Focus selected=false
+    Label  value="More pages"
+    Button "Page 5"  on_action=Click,Focus selected=false
+    Button "Page 6"  on_action=Click,Focus selected=true
+    Button "Page 7"  on_action=Click,Focus selected=false
+    Label  value="More pages"
+    Button "Page 12"  on_action=Click,Focus selected=false
+    Button "Next"  on_action=Click,Focus
+  Navigation "Pagination"
+    Button "Previous"
+    Button "Next"  on_action=Click,Focus
+
+
+results  8,8 704x36
+short    8,56 704x36

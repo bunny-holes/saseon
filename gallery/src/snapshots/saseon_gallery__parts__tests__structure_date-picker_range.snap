@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  ComboBox "Due"  expanded=false on_action=Focus value="Mar 27, 2026 – Apr 3, 2026"
+    Button "Clear"  on_action=Click,Focus

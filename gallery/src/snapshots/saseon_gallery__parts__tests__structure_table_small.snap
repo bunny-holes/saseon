@@ -1,0 +1,33 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Table "Releases"
+    RowGroup
+      Row  row_index=1
+        ColumnHeader "Version"  column_index=1
+        ColumnHeader "Date"  column_index=2
+        ColumnHeader "What came"  column_index=3
+        ColumnHeader "Size"  column_index=4
+    RowGroup
+      Row  row_index=1
+        Cell "0.6.0"  column_index=1
+        Cell "2026-12-16"  column_index=2
+        Cell "Forty parts"  column_index=3
+        Cell "1.2 MB"  column_index=4
+      Row  row_index=2
+        Cell "0.5.0"  column_index=1
+        Cell "2026-11-30"  column_index=2
+        Cell "Dialogs"  column_index=3
+        Cell "1.1 MB"  column_index=4
+      Row  row_index=3
+        Cell "0.4.0"  column_index=1
+        Cell "2026-11-02"  column_index=2
+        Cell "Notifications"  column_index=3
+        Cell "0.9 MB"  column_index=4
+      Row  row_index=4
+        Cell "0.3.0"  column_index=1
+        Cell "2026-10-11"  column_index=2
+        Cell "The window"  column_index=3
+        Cell "0.8 MB"  column_index=4

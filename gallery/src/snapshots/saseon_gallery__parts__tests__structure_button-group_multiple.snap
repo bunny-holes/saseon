@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Bold"  on_action=Click,Focus selected=false
+  Button "Italic"  on_action=Click,Focus selected=false
+  Button "Underline"  on_action=Click,Focus selected=false

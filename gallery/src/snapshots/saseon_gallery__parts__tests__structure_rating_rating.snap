@@ -1,0 +1,11 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "How was it"
+    Button "1 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "2 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "3 of 5"  on_action=Click,Focus selected=true toggled=True
+    Button "4 of 5"  on_action=Click,Focus selected=false toggled=False
+    Button "5 of 5"  on_action=Click,Focus selected=false toggled=False

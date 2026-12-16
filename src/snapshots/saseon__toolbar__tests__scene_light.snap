@@ -1,0 +1,13 @@
+---
+source: src/toolbar.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 320x60
+quad  #d4d4d2  0,0 320x60
+quad  #f5f5f3  0,0 320x40
+quad  #88888e  68,5.5 1x28
+quad  #88888e  0,39 320x1
+icon  #0d0d0f  10,11.5 16x16
+icon  #0d0d0f  42,11.5 16x16
+icon  #0d0d0f  84,11.5 16x16
+text  #0d0d0f  106,19 28.5x8.5  glyphs 4

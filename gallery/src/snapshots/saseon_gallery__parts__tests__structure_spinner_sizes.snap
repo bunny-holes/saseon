@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value="Extra small"
+  Label  value=Small
+  Label  value=Medium
+  Label  value=Large

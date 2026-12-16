@@ -1,0 +1,17 @@
+---
+source: src/form.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"vertical\", \"horizontal\"]))"
+---
+Window
+  Group "Name"
+    TextInput "Name"  on_action=Focus,SetValue placeholder="Ann Lee" value=""
+      TextRun  value=""
+  Group "Mail"
+    TextInput "Mail"  on_action=Focus,SetValue value="ann@"
+      TextRun  value="ann@"
+  Group "About"
+  Group
+
+
+vertical    8,8 344x134
+horizontal  8,166 344x78

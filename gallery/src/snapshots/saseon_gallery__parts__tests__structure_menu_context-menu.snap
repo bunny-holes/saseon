@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Quarterly report"  on_action=Click,Focus
+    Label  value="Quarterly report"
+    Label  value="The right button or Shift-F10 opens its menu"
+  Label  value="Chosen 0 times"

@@ -1,0 +1,16 @@
+---
+source: src/popover.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { open: true })(window, cx)) })"
+---
+window 320x160
+quad    #d4d4d2    0,0 320x160
+quad    #f5f5f3    8,8 76x36
+quad    #0d0d0f    8,8 76x1
+quad    #0d0d0f    8,9 1x34
+quad    #0d0d0f    83,9 1x34
+quad    #0d0d0f    8,43 76x1
+text    #0d0d0f    25,25 42x10     glyphs 5
+shadow  #00000040  8,56 303x54     blur 24
+path    #f5f5f3    8,48 303x54     corners 8,48 311,48 311,94 303,102 8,102
+path    #0d0d0f    8,48 303x54     edges 21
+text    #0d0d0f    25,74 268.5x10  glyphs 32

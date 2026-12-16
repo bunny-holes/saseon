@@ -1,0 +1,12 @@
+---
+source: src/breadcrumb.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(40.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 320x40
+quad       #f5f5f3  0,0 320x40
+underline  #b13c16  8,24.5 33.5x1  thickness 1
+icon       #5a5a5f  46,12 12x12
+icon       #5a5a5f  125,12 12x12
+text       #b13c16  8,17 33.5x10   glyphs 4
+text       #5a5a5f  62,17 58.5x10  glyphs 7
+text       #0d0d0f  141,17 67x10   glyphs 8

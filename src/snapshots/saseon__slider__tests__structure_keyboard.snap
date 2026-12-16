@@ -3,11 +3,17 @@ source: src/slider.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &BOXES))"
 ---
 Window
-  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=1.0 numeric_value_step=0.05 on_action=Focus orientation=Horizontal value="100%"
-  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.9 numeric_value_step=0.1 on_action=Focus orientation=Horizontal  focused
-  Slider "Still"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.5 numeric_value_step=0.05 orientation=Horizontal
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=1.0 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal value="100%"
+  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.9000000357627869 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal  focused
+  Slider "Still"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.5 numeric_value_step=0.05000000074505806 orientation=Horizontal
+  Slider "Span"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.699999988079071 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  Slider "Level"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.6000000238418579 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Vertical
 
-seek        10,10 200x20
-volume      10,42 100x20
-still       10,74 200x20
-focus-ring  5.5,37.5 109x29
+seek          10,10 200x20
+volume        10,42 100x20
+still         10,74 200x20
+span          10,106 200x20
+level         222,10 20x100
+slider-mark   224,48 16x4
+slider-start  48,108 4x16
+focus-ring    5.5,37.5 109x29

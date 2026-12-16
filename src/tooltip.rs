@@ -9,6 +9,7 @@ use gpui::{
     div, px, relative,
 };
 
+use crate::a11y::static_text;
 use crate::hover::Hover;
 use crate::motion;
 use crate::text::spaced_line;
@@ -195,24 +196,31 @@ impl RenderOnce for TooltipLabel {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         // The behaviour layer's tooltip, GPUI Kit's, holds the tooltip's role; saseon draws the box inside it.
-        gpui_base::Tooltip::new("tip").flex().flex_none().child(
-            div()
-                .debug_selector(|| "tip".to_owned())
-                .flex_none()
-                .whitespace_nowrap()
-                .px(px(8.))
-                .py(px(4.))
-                .border_1()
-                .border_color(theme.plate())
-                .bg(theme.plate())
-                .font_family(MONO)
-                .text_size(px(TEXT_SIZE))
-                .font_weight(FontWeight::MEDIUM)
-                .line_height(px(TEXT_SIZE))
-                .text_color(theme.onplate())
-                .opacity(self.opacity)
-                .child(spaced_line(self.text, SPACING_EM)),
-        )
+        // GPUI puts no text of a box in the accessibility tree, so the words are told as the tip's static text.
+        let words = self.text.clone();
+        gpui_base::Tooltip::new("tip")
+            .flex()
+            .flex_none()
+            .child(static_text(
+                "tip-words",
+                words,
+                div()
+                    .debug_selector(|| "tip".to_owned())
+                    .flex_none()
+                    .whitespace_nowrap()
+                    .px(px(8.))
+                    .py(px(4.))
+                    .border_1()
+                    .border_color(theme.plate())
+                    .bg(theme.plate())
+                    .font_family(MONO)
+                    .text_size(px(TEXT_SIZE))
+                    .font_weight(FontWeight::MEDIUM)
+                    .line_height(px(TEXT_SIZE))
+                    .text_color(theme.onplate())
+                    .opacity(self.opacity)
+                    .child(spaced_line(self.text, SPACING_EM)),
+            ))
     }
 }
 

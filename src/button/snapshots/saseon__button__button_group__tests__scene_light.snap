@@ -1,0 +1,48 @@
+---
+source: src/button/button_group.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(220.)), | window, cx |\n{ cx.new(| cx | (|_, _| probe())(window, cx)) })"
+---
+window 320x220
+quad  #f5f5f3    0,0 320x220
+quad  #ed5f1e    8,8 68x36
+quad  #ed5f1e    8,8 68x1
+quad  #f5f5f3    75,8 85x36
+quad  #0d0d0f    75,8 85x1
+quad  #f5f5f3    159,8 76x36
+quad  #0d0d0f    159,8 76x1
+quad  #ed5f1e    8,9 1x34
+quad  #ed5f1e    75,9 1x34
+quad  #0d0d0f    75,9 1x34
+quad  #0d0d0f    159,9 1x34
+quad  #0d0d0f    159,9 1x34
+quad  #0d0d0f    234,9 1x34
+quad  #ed5f1e    8,43 68x1
+quad  #0d0d0f    75,43 85x1
+quad  #0d0d0f    159,43 76x1
+quad  #f5f5f3    8,56 68x36
+quad  #0d0d0f    8,56 68x1
+quad  #ed5f1e    75,56 85x36
+quad  #ed5f1e    75,56 85x1
+quad  #0d0d0f    8,57 1x34
+quad  #0d0d0f    75,57 1x34
+quad  #ed5f1e    75,57 1x34
+quad  #ed5f1e    159,57 1x34
+quad  #0d0d0f    8,91 68x1
+quad  #ed5f1e    75,91 85x1
+quad  #f5f5f373  8,104 304x36
+quad  #0d0d0f73  8,104 304x1
+quad  #0d0d0f73  8,105 1x34
+quad  #0d0d0f73  311,105 1x34
+quad  #0d0d0f73  8,139 304x1
+quad  #f5f5f373  8,139 304x36
+quad  #0d0d0f73  8,139 304x1
+quad  #0d0d0f73  8,140 1x34
+quad  #0d0d0f73  311,140 1x34
+quad  #0d0d0f73  8,174 304x1
+text  #1a0b06    25,25 33.5x10      glyphs 4
+text  #0d0d0f    92,25 50.5x10      glyphs 6
+text  #0d0d0f    176,25 42x10       glyphs 5
+text  #0d0d0f    25,73 33.5x10      glyphs 4
+text  #1a0b06    92,73 50.5x10      glyphs 6
+text  #0d0d0f73  151.5,121 16.5x10  glyphs 2
+text  #0d0d0f73  143,156 33.5x10    glyphs 4

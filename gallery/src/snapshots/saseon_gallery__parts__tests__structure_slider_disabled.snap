@@ -3,4 +3,4 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.4 numeric_value_step=0.05 orientation=Horizontal
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.4000000059604645 numeric_value_step=0.05000000074505806 orientation=Horizontal

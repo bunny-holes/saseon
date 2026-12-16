@@ -1,0 +1,12 @@
+---
+source: src/breadcrumb.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"breadcrumb\"]))"
+---
+Window
+  Navigation "Breadcrumb"
+    Link "Home"  on_action=Click,Focus
+    Label  value=Library
+    Label  value=Settings
+
+
+breadcrumb  8,8 304x20

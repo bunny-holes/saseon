@@ -1,0 +1,23 @@
+---
+source: src/tag.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value=Primary
+  Label  value=Secondary
+  Label  value=Danger
+  Label  value=Success
+  Label  value=Warning
+  Label  value=Info
+  Label  value=Primary
+  Label  value=Secondary
+  Label  value=Danger
+  Label  value=Success
+  Label  value=Warning
+  Label  value=Info
+  Label  value=Primary
+  Label  value=Secondary
+  Label  value=Danger
+  Label  value=Success
+  Label  value=Warning
+  Label  value=Info

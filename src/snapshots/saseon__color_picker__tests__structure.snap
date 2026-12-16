@@ -1,0 +1,55 @@
+---
+source: src/color_picker.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"chosen\", \"empty\", \"small\", \"open\"]))"
+---
+Window
+  Button "Tag"  expanded=false on_action=Focus
+  Button "Highlight"  expanded=false on_action=Focus
+  Button  expanded=false on_action=Focus
+  Button "Open"  expanded=true on_action=Focus
+  RadioButton "#ED5F1E"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#0D0D0F"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#FDA6A5"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#FFA3B1"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#FFA275"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#FCD44E"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#FFE148"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#B8E090"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#87EEAB"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#70E9B9"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#B1F0E5"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#ADDFFF"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#93C5FE"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#E1E1E6"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#F04546"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#E35977"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#ED5F1E"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#F69E0B"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#ECB40D"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#81B444"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#1BC45E"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#19BA81"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#6DC3B6"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#58B2E6"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#3B81F5"  on_action=Click,Focus selected=true toggled=True
+  RadioButton "#868894"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#BA1F1C"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#A32F4C"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#B13C16"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#B6540B"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#A06105"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#517A15"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#17813E"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#037958"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#388379"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#2577A1"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#1B4FD9"  on_action=Click,Focus selected=false toggled=False
+  RadioButton "#424754"  on_action=Click,Focus selected=false toggled=False
+  TextInput  on_action=Focus,SetValue value=""
+    TextRun  value=""
+
+
+chosen  8,8 70x36
+empty   94,8 36x36
+small   146,8 28x28
+open    190,8 36x36

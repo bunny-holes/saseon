@@ -1,0 +1,25 @@
+---
+source: src/time_field.rs
+expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 420x60
+quad  #0d0d0f    0,0 420x60
+quad  #1a1a1e    8,8 73x36
+quad  #88888e    8,8 73x1
+quad  #1a1a1e    89,8 106x28
+quad  #88888e    89,8 106x1
+quad  #1a1a1e73  203,8 73x36
+quad  #88888e73  203,8 73x1
+quad  #88888e    8,9 1x34
+quad  #88888e    80,9 1x34
+quad  #88888e    89,9 1x26
+quad  #88888e    194,9 1x26
+quad  #88888e73  203,9 1x34
+quad  #88888e73  275,9 1x34
+quad  #88888e    89,35 106x1
+quad  #88888e    8,43 73x1
+quad  #88888e73  203,43 73x1
+text  #f5f5f3    98,21.5 68x8.5   glyphs 8
+text  #f5f5f3    171,21.5 14x8.5  glyphs 2
+text  #f5f5f3    21,25 46.5x10    glyphs 5
+text  #f5f5f373  216,25 46.5x10   glyphs 5

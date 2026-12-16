@@ -1,0 +1,20 @@
+---
+source: src/select.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"fruit\", \"empty\", \"listbox\"]))"
+---
+Window
+  ComboBox "A fruit"  expanded=true on_action=Click,Focus,Collapse,Expand value=Banana
+    Button "Clear"  on_action=Click,Focus
+  ComboBox "A fruit"  expanded=false on_action=Click,Focus,Collapse,Expand
+  ListBox "A fruit"  on_action=Focus
+    TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+      TextRun  value=""
+    ListBoxOption "Apple"  on_action=Click selected=false
+    ListBoxOption "Banana"  on_action=Click selected=true
+    ListBoxOption "Cherry"  on_action=Click selected=false
+    ListBoxOption "Grape"  on_action=Click selected=false
+
+
+fruit    8,8 224x36
+empty    8,52 224x28
+listbox  9,49 220x152

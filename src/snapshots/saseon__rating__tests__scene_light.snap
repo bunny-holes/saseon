@@ -1,0 +1,21 @@
+---
+source: src/rating.rs
+expression: "scene.draw(gpui :: size(gpui :: px(160.), gpui :: px(96.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { picks: Rc::default() })(window, cx)) })"
+---
+window 160x96
+quad  #f5f5f3    0,0 160x96
+icon  #ed5f1e    10,10 16x16
+icon  #ed5f1e    30,10 16x16
+icon  #ed5f1e    50,10 16x16
+icon  #5a5a5f    70,10 16x16
+icon  #5a5a5f    90,10 16x16
+icon  #864e10    10,38 14x14
+icon  #864e10    28,38 14x14
+icon  #5a5a5f    46,38 14x14
+icon  #5a5a5f    64,38 14x14
+icon  #5a5a5f    82,38 14x14
+icon  #ed5f1e73  10,64 16x16
+icon  #ed5f1e73  30,64 16x16
+icon  #ed5f1e73  50,64 16x16
+icon  #ed5f1e73  70,64 16x16
+icon  #5a5a5f73  90,64 16x16

@@ -1,0 +1,6 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Slider "Level"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.6000000238418579 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Vertical

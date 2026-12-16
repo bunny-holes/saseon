@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+path  #88888e  24,24 24x24  edges 17 curved
+path  #ed5f1e  36,24 12x12  edges 6 curved
+path  #88888e  60,26 20x20  edges 19 curved
+path  #ed5f1e  70,26 10x10  edges 6 curved

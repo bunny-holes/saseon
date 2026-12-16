@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Tree  on_action=Focus
+    TreeItem "src"  expanded=true on_action=Click selected=false
+    TreeItem "button"  expanded=false on_action=Click selected=false
+    TreeItem "list"  expanded=false on_action=Click selected=false
+    TreeItem "button.rs"  on_action=Click selected=false
+    TreeItem "lib.rs"  on_action=Click selected=false
+    TreeItem "tree.rs"  on_action=Click selected=false
+    TreeItem "Cargo.toml"  on_action=Click selected=false

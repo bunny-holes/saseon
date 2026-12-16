@@ -1,0 +1,35 @@
+---
+source: src/sidebar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"places-0-0-0\", \"places-0-0-1-0\", \"places-0-0-2\", \"folded-0-0-0\"]))"
+---
+Window
+  Navigation
+    Group "Library"
+      List
+        ListItem
+          Button "Inbox"  on_action=Click,Focus selected=true
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Old"  selected=false
+        ListItem
+          Button "Starred"  on_action=Click,Focus selected=false
+  Navigation
+    Group "Library"
+      List
+        ListItem
+          Button "Inbox"  on_action=Click,Focus selected=true
+        ListItem
+          Button "Folders"  on_action=Click,Focus selected=false
+        ListItem
+          Button "Starred"  on_action=Click,Focus selected=false
+
+sidebar-item  disabled
+
+places-0-0-0    12,88 230x28
+places-0-0-1-0  35,148 207x28
+places-0-0-2    12,208 230x28
+folded-0-0-0    263,52 31x28

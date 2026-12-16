@@ -1,0 +1,11 @@
+---
+source: src/input/textarea.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"note\"]))"
+---
+Window
+  MultilineTextInput "A note"  on_action=Focus,SetValue placeholder="A note" value="First line\nSecond line"
+    TextRun  value="First line\n"
+    TextRun  value="Second line"
+
+
+note  8,8 284x78

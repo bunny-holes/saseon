@@ -1,0 +1,22 @@
+---
+source: src/button/button_group.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"align\", \"Left\", \"Center\", \"Right\", \"style\", \"off\", \"up\", \"down\"]))"
+---
+Window
+  Button "Left"  on_action=Click,Focus selected=true
+  Button "Center"  on_action=Click,Focus selected=false
+  Button "Right"  on_action=Click,Focus selected=false
+  Button "Bold"  on_action=Click,Focus selected=false
+  Button "Italic"  on_action=Click,Focus selected=true
+  Button "Up"
+  Button "Down"
+
+
+align   8,8 304x36
+Left    8,8 68x36
+Center  75,8 85x36
+Right   159,8 76x36
+style   8,56 304x36
+off     8,104 304x71
+up      8,104 304x36
+down    8,139 304x36

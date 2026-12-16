@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group
+    Button "What is saseon?"  expanded=true on_action=Click,Focus
+    Button "Which systems does it run on?"  expanded=false on_action=Click,Focus
+    Button "Can I bring my own colours?"  expanded=false on_action=Click,Focus

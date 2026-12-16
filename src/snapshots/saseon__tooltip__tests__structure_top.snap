@@ -3,6 +3,8 @@ source: src/tooltip.rs
 expression: "structure_of(cx, TopProbe)"
 ---
 Window
+  Tooltip
+    Label  value=Ignore
 
 host  100,100 28x28
 tip   83,73 62x21

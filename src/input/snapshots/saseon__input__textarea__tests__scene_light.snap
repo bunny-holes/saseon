@@ -1,0 +1,13 @@
+---
+source: src/input/textarea.rs
+expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 300x120
+quad  #d4d4d2  0,0 300x120
+quad  #f5f5f3  8,8 284x78
+quad  #88888e  8,8 284x1
+quad  #88888e  8,9 1x76
+quad  #88888e  291,9 1x76
+quad  #88888e  8,85 284x1
+text  #0d0d0f  21,26 84x10    glyphs 10
+text  #0d0d0f  21,46 92.5x10  glyphs 11

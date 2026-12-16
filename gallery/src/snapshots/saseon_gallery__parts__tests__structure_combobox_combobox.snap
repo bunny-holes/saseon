@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  ComboBox "Labels"  expanded=false on_action=Click,Focus,Collapse,Expand value=Design
+    Button "Clear"  on_action=Click,Focus

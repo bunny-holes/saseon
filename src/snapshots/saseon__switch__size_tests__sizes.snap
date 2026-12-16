@@ -1,0 +1,39 @@
+---
+source: src/switch.rs
+expression: "scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))"
+---
+window 216x160
+quad  #ed5f1e  164,8 28x16
+quad  #0d0d0f  164,8 28x1
+quad  #0d0d0f  164,9 1x14
+quad  #0d0d0f  191,9 1x14
+quad  #1a0b06  181,12 8x8
+quad  #0d0d0f  164,23 28x1
+quad  #f5f5f3  158,32 34x18
+quad  #88888e  158,32 34x1
+quad  #88888e  158,33 1x16
+quad  #88888e  191,33 1x16
+quad  #88888e  162,36 10x1
+quad  #88888e  162,37 1x8
+quad  #88888e  171,37 1x8
+quad  #88888e  162,45 10x1
+quad  #88888e  158,49 34x1
+quad  #ed5f1e  150,58 42x22
+quad  #0d0d0f  150,58 42x1
+quad  #0d0d0f  150,59 1x20
+quad  #0d0d0f  191,59 1x20
+quad  #1a0b06  176,63 12x12
+quad  #0d0d0f  150,79 42x1
+quad  #f5f5f3  142,88 50x26
+quad  #88888e  142,88 50x1
+quad  #88888e  142,89 1x24
+quad  #88888e  191,89 1x24
+quad  #88888e  148,94 14x1
+quad  #88888e  148,95 1x12
+quad  #88888e  161,95 1x12
+quad  #88888e  148,107 14x1
+quad  #88888e  142,113 50x1
+text  #0d0d0f  8,15 35.5x8.5  glyphs 5
+text  #0d0d0f  8,40.5 39x9    glyphs 5
+text  #0d0d0f  8,68 45x10.5   glyphs 5
+text  #0d0d0f  8,100 50.5x12  glyphs 5

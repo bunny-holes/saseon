@@ -1,0 +1,70 @@
+---
+source: src/avatar.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(110.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 240x110
+quad  #f5f5f3  0,0 240x110
+quad  #88888e  108,8 40x1
+quad  #88888e  108,9 1x38
+quad  #ebebe9  109,9 38x38
+quad  #88888e  147,9 1x38
+quad  #88888e  68,12 32x1
+quad  #88888e  68,13 1x30
+quad  #ebebe9  69,13 30x30
+quad  #88888e  99,13 1x30
+quad  #88888e  36,16 24x1
+quad  #88888e  36,17 1x22
+quad  #ebebe9  37,17 22x22
+quad  #88888e  59,17 1x22
+quad  #88888e  8,18 20x1
+quad  #88888e  8,19 1x18
+quad  #ebebe9  9,19 18x18
+quad  #88888e  27,19 1x18
+quad  #88888e  8,37 20x1
+quad  #88888e  36,39 24x1
+quad  #88888e  68,43 32x1
+quad  #88888e  108,47 40x1
+quad  #f5f5f3  8,60 36x2
+quad  #f5f5f3  36,60 36x2
+quad  #f5f5f3  64,60 36x2
+quad  #f5f5f3  92,60 36x2
+quad  #f5f5f3  8,62 2x32
+quad  #88888e  10,62 32x1
+quad  #f5f5f3  36,62 2x32
+quad  #88888e  38,62 32x1
+quad  #f5f5f3  42,62 2x32
+quad  #f5f5f3  64,62 2x32
+quad  #88888e  66,62 32x1
+quad  #f5f5f3  70,62 2x32
+quad  #f5f5f3  92,62 2x32
+quad  #ebebe9  94,62 32x32
+quad  #88888e  94,62 32x1
+quad  #f5f5f3  98,62 2x32
+quad  #f5f5f3  126,62 2x32
+quad  #88888e  10,63 1x30
+quad  #ebebe9  11,63 30x30
+quad  #88888e  38,63 1x30
+quad  #ebebe9  39,63 30x30
+quad  #88888e  41,63 1x30
+quad  #88888e  66,63 1x30
+quad  #ebebe9  67,63 30x30
+quad  #88888e  69,63 1x30
+quad  #88888e  94,63 1x30
+quad  #88888e  97,63 1x30
+quad  #88888e  125,63 1x30
+quad  #88888e  10,93 32x1
+quad  #88888e  38,93 32x1
+quad  #88888e  66,93 32x1
+quad  #88888e  94,93 32x1
+quad  #f5f5f3  8,94 36x2
+quad  #f5f5f3  36,94 36x2
+quad  #f5f5f3  64,94 36x2
+quad  #f5f5f3  92,94 36x2
+icon  #5a5a5f  116,16 24x24
+text  #0d0d0f  10.5,27.5 14x8.5   glyphs 2
+text  #0d0d0f  40.5,27.5 14x8.5   glyphs 2
+text  #0d0d0f  76.5,27.5 14x8.5   glyphs 2
+text  #0d0d0f  18.5,77.5 14x8.5   glyphs 2
+text  #0d0d0f  46.5,77.5 14x8.5   glyphs 2
+text  #0d0d0f  74.5,77.5 14x8.5   glyphs 2
+text  #5a5a5f  102.5,77.5 14x8.5  glyphs 2

@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Image "Ada Lovelace"
+  Image "Grace Hopper"
+  Image "Alan Turing"
+  Image "Edsger Dijkstra"
+  Image

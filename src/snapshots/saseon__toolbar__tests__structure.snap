@@ -1,0 +1,17 @@
+---
+source: src/toolbar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"editor\", \"history\", \"undo\", \"redo\", \"copy\"]))"
+---
+Window
+  Toolbar  on_action=Focus orientation=Horizontal
+    Group "History"
+      Button "Undo"  on_action=Click,Focus
+      Button "Redo"  on_action=Click,Focus
+    Button "Copy"  on_action=Click,Focus
+
+
+editor   0,0 320x40
+history  4,5.5 65x28
+undo     4,5.5 28x28
+redo     36,5.5 28x28
+copy     73,5.5 73x28

@@ -1,0 +1,9 @@
+---
+source: src/status_bar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"both\", \"children\"]))"
+---
+Window
+
+
+both      0,38 360x25
+children  0,71 360x25

@@ -1,0 +1,22 @@
+---
+source: src/combobox.rs
+expression: "scene.draw(gpui :: size(gpui :: px(260.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|window, cx| Probe::new(true, window, cx))(window, cx)) })"
+---
+window 260x200
+quad    #d4d4d2    0,0 260x200
+quad    #f5f5f3    8,8 244x36
+quad    #0d0d0f    8,8 244x1
+quad    #0d0d0f    8,9 1x34
+quad    #0d0d0f    251,9 1x34
+quad    #0d0d0f    8,43 244x1
+icon    #5a5a5f    227,18 16x16
+text    #0d0d0f    21,25 100.5x10  glyphs 12
+shadow  #00000040  8,56 242x94     blur 24
+path    #f5f5f3    8,48 242x94     corners 8,48 250,48 250,134 242,142 8,142
+path    #0d0d0f    8,48 242x94     edges 21
+text    #0d0d0f    45,94 33.5x10   glyphs 4
+icon    #0d0d0f    21,115 16x16
+text    #0d0d0f    45,122 50.5x10  glyphs 6
+quad    #ebebe9    13,53 232x28
+icon    #0d0d0f    21,59 16x16
+text    #0d0d0f    45,66 33.5x10   glyphs 4
