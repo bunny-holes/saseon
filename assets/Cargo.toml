@@ -11,7 +11,7 @@ documentation = "https://docs.rs/saseon-assets"
 readme = "README.md"
 keywords = ["gpui", "icons", "fonts"]
 categories = ["gui"]
-include = ["src/**", "fonts/**", "icons/**", "LICENSE-*", "README.md", "Cargo.toml"]
+include = ["/src/**", "/fonts/**", "/icons/**", "/LICENSE-*", "/README.md", "/Cargo.toml"]
 
 [dependencies]
 gpui.workspace = true
