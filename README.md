@@ -41,7 +41,7 @@ where everything is. The look is saseon's own.
 | `tab` | `TabBar` of `Tab`s, GPUI Kit's tabs that show pages (`selected_index`, `on_click` with the tab's place; medium or small by `Sizable`), drawn as a `ToggleGroup` is |
 | `tag` | `Tag` (counted, toned, with a status dot) |
 | `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
-| `input` | `Input`, GPUI Kit's one line to type into, drawn from the behaviour layer's `InputState` the app holds (input methods, the text keys, undo, the clipboard, masking, a clear button, a prefix icon); `InputEvent`, `MaskPattern` |
+| `input` | `Input`, GPUI Kit's one line to type into, drawn from the behaviour layer's `InputState` the app holds (input methods, the text keys, undo, the clipboard, masking with a key that shows the text, a clear button, an icon before and after the text); `InputEvent`, `MaskPattern` |
 | `slider` | `Slider` (seek and volume, with a kept part hatched past it) |
 | `tooltip` | `Tooltip`, `with_tooltip` (a tooltip on any element, gone when the pointer leaves or presses and when the window goes to the back) and `Placement` |
 | `notification` | `Notification` |

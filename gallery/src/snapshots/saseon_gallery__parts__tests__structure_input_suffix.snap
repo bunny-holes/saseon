@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput "Host"  on_action=Focus,SetValue placeholder="host.local" value=""
+    TextRun  value=""

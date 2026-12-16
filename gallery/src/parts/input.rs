@@ -11,14 +11,19 @@ use saseon::input::{Input, InputState};
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["input", "masked", "disabled"];
+pub(super) const EXAMPLES: [&str; 5] = ["input", "masked", "shown", "suffix", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "the site reads it out of this file")
 )]
-pub(super) const KEYS: [(&str, &str); 2] = [("Tab", "focus_field"), ("Escape", "clear")];
+pub(super) const KEYS: [(&str, &str); 4] = [
+    ("Tab", "focus_field"),
+    ("Escape", "clear"),
+    ("Space", "show_hide"),
+    ("Return", "show_hide"),
+];
 
 /// The text the example holds, made the first time it is drawn: an input's state needs the window.
 pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &mut Context<Demo>) {
@@ -29,9 +34,17 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
         "masked" => cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder("Token")
+                .default_value("s3cr3t")
                 .masked(true)
                 .clean_on_escape()
         }),
+        "shown" => cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder("Token")
+                .default_value("s3cr3t")
+                .clean_on_escape()
+        }),
+        "suffix" => cx.new(|cx| InputState::new(window, cx).placeholder("host.local")),
         "disabled" => cx.new(|cx| InputState::new(window, cx).default_value("Read only here")),
         _ => cx.new(|cx| {
             InputState::new(window, cx)
@@ -47,6 +60,8 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
     };
     match example {
         "masked" => masked(field).into_any_element(),
+        "shown" => shown(field).into_any_element(),
+        "suffix" => suffix(field).into_any_element(),
         "disabled" => disabled(field).into_any_element(),
         _ => input(field).into_any_element(),
     }
@@ -66,8 +81,28 @@ fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
     div().w(px(320.)).child(
         Input::new(token)
             .id("token")
+            .mask_toggle()
+            .mask_toggle_label("Show the token")
             .cleanable(true)
             .clear_label("Clear the token"),
+    )
+}
+
+fn shown(token: &gpui::Entity<InputState>) -> impl IntoElement {
+    div().w(px(320.)).child(
+        Input::new(token)
+            .id("token")
+            .mask_toggle()
+            .mask_toggle_label("Show the token"),
+    )
+}
+
+fn suffix(host: &gpui::Entity<InputState>) -> impl IntoElement {
+    div().w(px(320.)).child(
+        Input::new(host)
+            .id("host")
+            .aria_label("Host")
+            .suffix(IconName::Lock),
     )
 }
 
@@ -103,6 +138,46 @@ mod tests {
         // Escape
         window.simulate_keystrokes("escape");
         assert_eq!(text(&mut window), "");
+    }
+
+    /// Tab goes on from the text to the show key, and Space and Return on it show the token and hide it again.
+    #[gpui::test]
+    fn space_and_return_show_and_hide_the_token(cx: &mut TestAppContext) {
+        let (demo, mut window) = open(cx, Part::Input, "masked");
+        let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));
+        let masked = |window: &mut gpui::VisualTestContext| {
+            field.read_with(window, |field, _| field.presentation().is_masked())
+        };
+        // Tab
+        window.simulate_keystrokes("tab tab");
+        let key = window.update(|window, _| window.find("token-mask"));
+        assert_eq!(key.focused(), Some(true));
+        assert_eq!(key.label(), Some("Show the token"));
+        // Space
+        window.update(|window, cx| window.press("space", cx));
+        window.run_until_parked();
+        assert!(!masked(&mut window));
+        let key = window.update(|window, _| window.find("token-mask"));
+        assert_eq!(key.label(), Some("Show the token"));
+        assert_eq!(key.checked(), Some(true));
+        // Return
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert!(masked(&mut window));
+    }
+
+    /// The token shown starts with its text in sight, and its key hides it.
+    #[gpui::test]
+    fn the_shown_token_hides_from_its_key(cx: &mut TestAppContext) {
+        let (demo, mut window) = open(cx, Part::Input, "shown");
+        let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));
+        assert_eq!(
+            window.update(|window, _| window.find("token")).value(),
+            Some("s3cr3t")
+        );
+        window.update(|window, cx| window.click("token-mask", cx));
+        window.run_until_parked();
+        assert!(field.read_with(&window, |field, _| field.presentation().is_masked()));
     }
 
     /// Tab and Shift-Tab pass a disabled input by, and what is typed then does not reach it.

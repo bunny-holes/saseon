@@ -130,6 +130,7 @@ Window
   TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
     TextRun  value=""
   PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
+  Button "Show the token"  on_action=Click,Focus toggled=False
   Label  value=Read
   Link "the guide"  on_action=Click,Focus
   Label  value="The turn at 0:42, the end at 1:05"

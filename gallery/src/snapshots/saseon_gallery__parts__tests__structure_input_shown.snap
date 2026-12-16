@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput "Token"  on_action=Focus,SetValue placeholder=Token value=s3cr3t
+    TextRun  value=s3cr3t
+  Button "Show the token"  on_action=Click,Focus toggled=True

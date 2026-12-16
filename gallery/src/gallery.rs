@@ -893,7 +893,7 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         )
 }
 
-/// Inputs, one searching and one masked, and a link.
+/// Inputs, one searching and one masked with the key that shows it, and a link.
 fn typing(fields: [Entity<InputState>; 2]) -> impl IntoElement {
     let [search, token] = fields;
     div()
@@ -910,6 +910,8 @@ fn typing(fields: [Entity<InputState>; 2]) -> impl IntoElement {
         .child(
             Input::new(&token)
                 .id("field-token")
+                .mask_toggle()
+                .mask_toggle_label("Show the token")
                 .cleanable(true)
                 .clear_label("Clear the token"),
         )
