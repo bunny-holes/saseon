@@ -7,6 +7,8 @@ says so here with how to move.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
 saseon is now a workspace of crates published together on crates.io, at one version, with `web/` on npm as `saseon`.
 An app still depends on `saseon` alone; the others are what it is made of.
 
@@ -1158,7 +1160,8 @@ Old names and their new ones, all of which break:
   - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
 - GPUI from crates.io, pinned exactly at `=0.3.0`.
 
-[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/bunny-holes/saseon/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/bunny-holes/saseon/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/bunny-holes/saseon/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/bunny-holes/saseon/compare/v0.3.0...v0.3.1

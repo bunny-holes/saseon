@@ -91,7 +91,7 @@ They are published together, at one version. An app depends on `saseon` and `sas
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
 | `saseon-os` | The calls to the system Rust cannot make safe, the one crate with `unsafe` |
 
-Beside them: `web/`, the line language for the web (`npm i saseon`, [web/README.md](web/README.md)); `gallery/`, every
+Beside them: `web/`, the line language for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
 part in one window on macOS, Windows, Linux, iOS and the web, the smallest whole app on saseon (not published); `site/`,
 the homepage.
 

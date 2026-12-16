@@ -107,7 +107,7 @@ members = ["assets", "core", "gallery", "gpui", "kit", "os", "test", "theme", "x
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
 [workspace.package]
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
@@ -127,13 +127,13 @@ gpui_platform_ios = "=0.3.0"
 # new GPUI. Pinned exactly too (#56).
 gpui-base = "=1.0.0"
 # saseon's own crates, at the one version they are released at.
-saseon = { path = ".", version = "0.5.0" }
-saseon-assets = { path = "assets", version = "0.5.0" }
-saseon-core = { path = "core", version = "0.5.0" }
-saseon-kit = { path = "kit", version = "0.5.0" }
-saseon-os = { path = "os", version = "0.5.0" }
-saseon-test = { path = "test", version = "0.5.0" }
-saseon-theme = { path = "theme", version = "0.5.0" }
+saseon = { path = ".", version = "0.6.0" }
+saseon-assets = { path = "assets", version = "0.6.0" }
+saseon-core = { path = "core", version = "0.6.0" }
+saseon-kit = { path = "kit", version = "0.6.0" }
+saseon-os = { path = "os", version = "0.6.0" }
+saseon-test = { path = "test", version = "0.6.0" }
+saseon-theme = { path = "theme", version = "0.6.0" }
 
 [workspace.lints.rust]
 unreachable_pub = "warn"
