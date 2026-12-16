@@ -1625,7 +1625,7 @@ mod tests {
         "onplate on plate: tips and toasts, a window control's sign under the pointer";
     const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
     const HAIR: &str = "hair on panel: a switch's line and knob while off";
-    const ACCENT: &str = "accent on panel: the new ring";
+    const ACCENT: &str = "accent on panel: the new ring, a line chart's line";
     const RING: &str = "ring on panel: the focus ring";
     const RING_HOVER: &str =
         "ring on panel2: the focus ring round a control under the pointer or chosen";

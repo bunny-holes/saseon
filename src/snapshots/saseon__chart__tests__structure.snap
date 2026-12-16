@@ -1,0 +1,13 @@
+---
+source: src/chart.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"full\", \"short\", \"fitted\", \"alone\"]))"
+---
+Window
+  Image "Latency, last 3 ms"
+  Image "Latency, last 6 ms"
+  Image "Latency, measuring"
+
+full    10,10 96x20
+short   10,40 96x20
+fitted  10,70 96x20
+alone   10,100 96x20

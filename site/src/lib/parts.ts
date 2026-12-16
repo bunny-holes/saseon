@@ -157,6 +157,14 @@ export const parts: Part[] = [
     use: messages.part_progress,
   },
   {
+    name: "line-chart",
+    types: [{ type: "LineChart", module: "chart", file: "src/chart.rs" }],
+    kit: "chart::LineChart",
+    // Its line is made to stand on the panel, as the draft draws it.
+    on: ["panel"],
+    use: messages.part_line_chart,
+  },
+  {
     name: "skeleton",
     types: [{ type: "Skeleton", module: "skeleton", file: "src/skeleton.rs" }],
     kit: "skeleton::Skeleton",
