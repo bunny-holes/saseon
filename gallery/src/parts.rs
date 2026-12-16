@@ -55,6 +55,7 @@ mod skeleton;
 mod slider;
 mod spinner;
 mod status_bar;
+mod stepper;
 mod surface;
 mod switch;
 mod table;
@@ -99,6 +100,7 @@ pub(crate) enum Part {
     LinkedText,
     Breadcrumb,
     Pagination,
+    Stepper,
     Input,
     Textarea,
     NumberInput,
@@ -149,7 +151,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 63] = [
+    pub(crate) const ALL: [Self; 64] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -167,6 +169,7 @@ impl Part {
         Self::LinkedText,
         Self::Breadcrumb,
         Self::Pagination,
+        Self::Stepper,
         Self::Input,
         Self::Textarea,
         Self::NumberInput,
@@ -235,6 +238,7 @@ impl Part {
             Self::LinkedText => "linked-text",
             Self::Breadcrumb => "breadcrumb",
             Self::Pagination => "pagination",
+            Self::Stepper => "stepper",
             Self::Input => "input",
             Self::Textarea => "textarea",
             Self::NumberInput => "number-input",
@@ -309,6 +313,7 @@ impl Part {
             Self::LinkedText => &linked_text::EXAMPLES,
             Self::Breadcrumb => &breadcrumb::EXAMPLES,
             Self::Pagination => &pagination::EXAMPLES,
+            Self::Stepper => &stepper::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Textarea => &textarea::EXAMPLES,
             Self::NumberInput => &number_input::EXAMPLES,
@@ -434,6 +439,7 @@ impl Render for Demo {
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
+            Part::Stepper => stepper::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -455,6 +461,7 @@ impl Render for Demo {
             Part::LinkedText => linked_text::draw(self.example, self, cx),
             Part::Breadcrumb => breadcrumb::draw(self.example, self, cx),
             Part::Pagination => pagination::draw(self.example, self, cx),
+            Part::Stepper => stepper::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Textarea => textarea::draw(self.example, self, cx),
             Part::NumberInput => number_input::draw(self.example, self, cx),
@@ -591,6 +598,7 @@ mod tests {
             &super::linked_text::KEYS[..],
             &super::breadcrumb::KEYS[..],
             &super::pagination::KEYS[..],
+            &super::stepper::KEYS[..],
             &super::input::KEYS[..],
             &super::textarea::KEYS[..],
             &super::number_input::KEYS[..],

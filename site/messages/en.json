@@ -629,5 +629,12 @@
   "example_form_horizontal": "Names beside",
   "example_form_horizontal_says": "The same fields with their names in a column beside them.",
   "key_next_field": "Moves to the next field.",
-  "key_previous_field": "Moves back to the field before."
+  "key_previous_field": "Moves back to the field before.",
+  "part_stepper": "The steps of a task done in order, the ones done and the one at hand filled: checking out, setting up an account.",
+  "example_stepper_stepper": "Stepper",
+  "example_stepper_stepper_says": "Four steps of a checkout, the second at hand; a press goes to a step.",
+  "example_stepper_vertical": "Vertical",
+  "example_stepper_vertical_says": "The same steps in a column, small.",
+  "key_next_step": "Moves to the next step.",
+  "key_go_to_step": "Goes to the step."
 }

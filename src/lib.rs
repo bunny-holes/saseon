@@ -83,6 +83,7 @@ pub mod slider;
 pub mod space;
 pub mod spinner;
 pub mod status_bar;
+pub mod stepper;
 pub mod styled;
 pub mod surface;
 pub mod switch;

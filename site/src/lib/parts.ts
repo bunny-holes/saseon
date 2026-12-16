@@ -166,6 +166,16 @@ export const parts: Part[] = [
     use: messages.part_pagination,
   },
   {
+    name: "stepper",
+    types: [
+      { type: "Stepper", module: "stepper", file: "src/stepper.rs" },
+      { type: "StepperItem", module: "stepper", file: "src/stepper.rs" },
+    ],
+    kit: "stepper::Stepper",
+    on: ["ground", "panel"],
+    use: messages.part_stepper,
+  },
+  {
     name: "input",
     types: [{ type: "Input", module: "input", file: "src/input.rs" }],
     kit: "input::Input",

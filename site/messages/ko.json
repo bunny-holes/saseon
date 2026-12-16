@@ -629,5 +629,12 @@
   "example_form_horizontal": "옆에 이름",
   "example_form_horizontal_says": "같은 칸의 이름을 옆 열에 둡니다.",
   "key_next_field": "다음 칸으로 갑니다.",
-  "key_previous_field": "앞 칸으로 돌아갑니다."
+  "key_previous_field": "앞 칸으로 돌아갑니다.",
+  "part_stepper": "순서대로 하는 일의 단계. 끝낸 단계와 지금 단계를 채웁니다(결제, 계정 만들기).",
+  "example_stepper_stepper": "스테퍼",
+  "example_stepper_stepper_says": "결제의 네 단계 중 두 번째. 누르면 그 단계로 갑니다.",
+  "example_stepper_vertical": "세로",
+  "example_stepper_vertical_says": "같은 단계를 작게, 세로로.",
+  "key_next_step": "다음 단계로 갑니다.",
+  "key_go_to_step": "그 단계로 갑니다."
 }

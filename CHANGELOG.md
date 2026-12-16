@@ -166,6 +166,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `form::{Form, Field, v_form, h_form, field}`, GPUI Kit's: fields in a grid of columns, each control under or beside
   its name (a star when required), a muted line or the error under it, and a footer row of buttons; each field is read
   as a group named by its name.
+- `stepper::{Stepper, StepperItem}`, GPUI Kit's: the steps of a task in a row or a column, squares with their number
+  or an icon joined by a line, filled with the accent up to the step at hand; each step is a button that tells
+  `on_click` its place. Read as a list; a step's words reach a screen reader by its `accessibility_label`.
 
 ## [0.5.0] - 2026-12-16
 
