@@ -13,7 +13,7 @@ use gpui_base as base;
 use crate::button::{Toggle, height};
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconName;
+
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, Size};
@@ -331,7 +331,7 @@ pub(crate) type Go = Rc<dyn Fn(Move, &mut Window, &mut App)>;
 pub(crate) struct Face {
     pub(crate) id: ElementId,
     pub(crate) label: Option<SharedString>,
-    pub(crate) icon: Option<IconName>,
+    pub(crate) icon: Option<SharedString>,
     pub(crate) tip: Option<SharedString>,
     pub(crate) spoken: SharedString,
 }
@@ -342,7 +342,7 @@ impl Face {
         Self {
             id: toggle.id.clone(),
             label: toggle.label.clone(),
-            icon: toggle.icon,
+            icon: toggle.icon.clone(),
             tip: toggle.tip.clone(),
             spoken: toggle.spoken(),
         }
@@ -411,7 +411,7 @@ impl Cell {
         let cell = if chosen { cell.bg(theme.plate()) } else { cell };
         let cell = cell.text_color(fore);
         let cell = match face.icon {
-            Some(icon) => cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore)),
+            Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
             None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
         };
         let Some(select) = select else {
@@ -456,6 +456,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

@@ -12,7 +12,7 @@ use gpui::ElementId;
 use saseon_kit::window_layers::NotificationId;
 
 use crate::draw::{Cut, plate};
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, MONO, Theme};
 
 /// The draft's toast: a short answer to what the user just did, floating over the window for a moment. An icon, then
@@ -24,7 +24,7 @@ use crate::theme::{ActiveTheme as _, MONO, Theme};
 /// where it goes away by itself unless told not to.
 #[derive(IntoElement, Clone)]
 pub struct Notification {
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     parts: Vec<SharedString>,
     say: SharedString,
     id: Option<NotificationId>,
@@ -77,8 +77,8 @@ impl Notification {
 
     /// The icon at its start, in the accent's box.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -161,7 +161,7 @@ impl RenderOnce for Notification {
     }
 }
 
-fn icon_box(icon: IconName, theme: &Theme) -> impl IntoElement {
+fn icon_box(icon: SharedString, theme: &Theme) -> impl IntoElement {
     div()
         .debug_selector(|| "toast-icon".to_owned())
         .size(px(ICON_BOX))
@@ -172,7 +172,7 @@ fn icon_box(icon: IconName, theme: &Theme) -> impl IntoElement {
         .bg(theme.accent())
         .child(
             svg()
-                .path(icon.path())
+                .path(icon)
                 .size(px(ICON))
                 .flex_none()
                 .text_color(theme.onaccent()),
@@ -210,6 +210,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

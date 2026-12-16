@@ -3,7 +3,7 @@
 use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
 
 use crate::callback::Callback;
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::tag::Tag;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
@@ -22,7 +22,7 @@ use crate::{Disableable, Sizable, Size};
 pub struct Toggle {
     pub(super) id: ElementId,
     pub(super) label: Option<SharedString>,
-    pub(super) icon: Option<IconName>,
+    pub(super) icon: Option<SharedString>,
     pub(super) name: Option<SharedString>,
     pub(super) tip: Option<SharedString>,
     tip_at: Option<Placement>,
@@ -64,8 +64,8 @@ impl Toggle {
 
     /// Draw `icon`: before the label, or alone in a square toggle without one.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -208,6 +208,7 @@ mod tests {
     };
 
     use super::*;
+    use crate::icon::IconName;
     use crate::test::{self, ElementSnapshot, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

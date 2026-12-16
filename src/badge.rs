@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::draw::Corner;
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -26,7 +26,7 @@ pub struct Badge {
     id: ElementId,
     name: SharedString,
     words: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     fill: Fill,
     corner: Corner,
 }
@@ -53,14 +53,14 @@ impl Badge {
     /// A badge showing only `icon`, read as `name`.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: IconName,
+        icon: impl IconNamed,
         name: impl Into<SharedString>,
     ) -> Self {
         Self {
             id: id.into(),
             name: name.into(),
             words: None,
-            icon: Some(icon),
+            icon: Some(icon.path()),
             fill: Fill::Veil,
             corner: Corner::TopLeft,
         }
@@ -68,8 +68,8 @@ impl Badge {
 
     /// Shows `icon` before the words.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -110,7 +110,7 @@ impl RenderOnce for Badge {
             .step(Step::Label)
             .tabular()
             .when_some(self.icon, |label, icon| {
-                label.child(svg().path(icon.path()).size(px(ICON)).text_color(ink))
+                label.child(svg().path(icon).size(px(ICON)).text_color(ink))
             })
             .when_some(self.words, ParentElement::child);
         let selector = self.id.to_string();
@@ -133,6 +133,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

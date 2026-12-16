@@ -11,7 +11,7 @@ use gpui_base as base;
 use crate::button::height;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, Size};
@@ -28,7 +28,7 @@ pub struct Tag {
     id: ElementId,
     label: SharedString,
     name: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     icon_only: bool,
     dot: Option<Tone>,
     count: Option<usize>,
@@ -67,11 +67,11 @@ impl Tag {
     /// A square tag that shows only `icon`, and a count when it has one. `name` is its accessible name and its tooltip.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: IconName,
+        icon: impl IconNamed,
         name: impl Into<SharedString>,
     ) -> Self {
         let mut chip = Self::new(id, name);
-        chip.icon = Some(icon);
+        chip.icon = Some(icon.path());
         chip.icon_only = true;
         chip.tip = Some(chip.label.clone());
         chip
@@ -79,8 +79,8 @@ impl Tag {
 
     /// Draw `icon` before the label.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -294,7 +294,7 @@ impl Tag {
                         }))
                     })
                     .when_some(self.icon, |part, icon| {
-                        part.child(svg().path(icon.path()).size(px(16.)).text_color(fore))
+                        part.child(svg().path(icon).size(px(16.)).text_color(fore))
                     })
                     .when(!self.icon_only, |part| part.child(self.label.clone())),
             )
@@ -365,6 +365,7 @@ mod tests {
     use super::*;
     use crate::assets::Assets;
     use crate::button::Toggle;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

@@ -12,7 +12,7 @@ use gpui_base as base;
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Face, Look, Select, tab_focus};
 use crate::callback::Callback;
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::theme::ActiveTheme as _;
 use crate::{Selectable, Sizable, Size};
 
@@ -21,7 +21,7 @@ use crate::{Selectable, Sizable, Size};
 #[derive(Default)]
 pub struct Tab {
     label: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     name: Option<SharedString>,
     tip: Option<SharedString>,
     selected: bool,
@@ -43,8 +43,8 @@ impl Tab {
 
     /// Show `icon` alone in a square tab, named by [`Self::tooltip`] or [`Self::aria_label`].
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -183,7 +183,7 @@ impl RenderOnce for TabBar {
                 let face = Face {
                     id: id.clone(),
                     label: tab.label.clone(),
-                    icon: tab.icon,
+                    icon: tab.icon.clone(),
                     tip: tab.tip.clone(),
                     spoken: tab.spoken(),
                 };
@@ -225,6 +225,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 

@@ -18,7 +18,7 @@ use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconName;
+use crate::icon::{IconName, IconNamed};
 use crate::theme::{ActiveTheme as _, Danger, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, Size};
@@ -154,7 +154,7 @@ pub struct Button {
     variant: ButtonVariant,
     outline: bool,
     size: Size,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     display: Label,
     tip: Option<SharedString>,
     tip_at: Placement,
@@ -198,7 +198,7 @@ impl Button {
     /// A square button. Its name is both its accessible label and its default tip.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: IconName,
+        icon: impl IconNamed,
         name: impl Into<SharedString>,
     ) -> Self {
         let mut button = Self::new(id, name).icon(icon);
@@ -286,8 +286,8 @@ impl Button {
 
     /// Draw an icon before the label.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -562,14 +562,14 @@ impl RenderOnce for Button {
             .text_color(theme.ink())
             .when_some(
                 if armed {
-                    Some(IconName::Warn)
+                    Some(IconName::Warn.path().into())
                 } else {
                     self.icon
                 },
                 |row, icon| {
                     row.child(
                         svg()
-                            .path(icon.path())
+                            .path(icon)
                             .id(icon_id)
                             .size(px(16.))
                             .text_color(icon_color)

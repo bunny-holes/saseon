@@ -14,7 +14,7 @@ use crate::a11y::{disabled, modal, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
 use crate::callback::Callback;
 use crate::draw::{Cut, plate};
-use crate::icon::IconName;
+use crate::icon::{IconName, IconNamed};
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 
@@ -34,7 +34,7 @@ use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 /// keyboard `ClickEvent`, and Space presses the focused button.
 #[derive(IntoElement)]
 pub struct AlertDialog {
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     title: SharedString,
     description: Option<SharedString>,
     ok_text: SharedString,
@@ -80,8 +80,8 @@ impl AlertDialog {
 
     /// The glyph beside the title.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -225,7 +225,7 @@ impl RenderOnce for AlertDialog {
             self.ok.is_some() == self.cancel.is_some() || self.close.is_some(),
             "an ask dialog given one answer is closed by its on_close"
         );
-        let icon = self.icon.unwrap_or(IconName::Info);
+        let icon = self.icon.unwrap_or_else(|| IconName::Info.path().into());
         let (title, detail, yes) = (self.title, self.description, self.ok_text);
         let answer =
             (self.ok.is_some() || self.cancel.is_some() || self.close.is_some()).then(|| Answers {
@@ -268,7 +268,7 @@ impl RenderOnce for AlertDialog {
                 Some(theme.panel()),
                 Some(theme.ink()),
             ))
-            .child(body(icon, title, detail, self.danger, &theme))
+            .child(body(icon.clone(), title, detail, self.danger, &theme))
             .child(footer(
                 icon,
                 (yes, self.cancel_text),
@@ -289,7 +289,7 @@ impl RenderOnce for AlertDialog {
 }
 
 fn body(
-    icon: IconName,
+    icon: SharedString,
     title: SharedString,
     detail: Option<SharedString>,
     danger: bool,
@@ -317,7 +317,7 @@ fn body(
                 .bg(fill)
                 .child(
                     svg()
-                        .path(icon.path())
+                        .path(icon)
                         .size(px(ICON))
                         .flex_none()
                         .text_color(glyph),
@@ -363,7 +363,7 @@ fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
 
 /// The two buttons, Cancel and the go-ahead, each with its words: `(yes, no)`.
 fn footer(
-    icon: IconName,
+    icon: SharedString,
     (yes, no): (SharedString, SharedString),
     danger: bool,
     theme: &Theme,
@@ -398,7 +398,7 @@ fn footer(
     }
     row.child(command(
         "ask-cancel",
-        IconName::Close,
+        IconName::Close.path().into(),
         no,
         theme.ink(),
         None,
@@ -421,7 +421,7 @@ fn footer(
 /// reader is told it is disabled.
 fn command(
     id: &'static str,
-    icon: IconName,
+    icon: SharedString,
     label: SharedString,
     color: Hsla,
     fill: Option<Hsla>,
@@ -457,7 +457,7 @@ fn command(
             })
             .child(
                 svg()
-                    .path(icon.path())
+                    .path(icon)
                     .size(px(COMMAND_ICON))
                     .flex_none()
                     .text_color(color),
@@ -1117,7 +1117,7 @@ mod tests {
 
             command(
                 id,
-                IconName::Port,
+                IconName::Port.path().into(),
                 name.into(),
                 Theme::new(&Scheme::SASEON, ThemeMode::Light).ink(),
                 fill,

@@ -40,7 +40,7 @@ pub use gpui_base::input::Undo;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, focus_ring, focus_visible};
-use crate::icon::IconName;
+use crate::icon::{IconName, IconNamed};
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, Size};
 
@@ -61,7 +61,7 @@ pub struct Input {
     state: Entity<InputState>,
     id: Option<ElementId>,
     size: Size,
-    prefix: Option<IconName>,
+    prefix: Option<SharedString>,
     cleanable: bool,
     clear_label: SharedString,
     aria_label: Option<SharedString>,
@@ -100,8 +100,8 @@ impl Input {
 
     /// Draw `icon` before the text, in the quieter ink, such as [`IconName::Search`].
     #[must_use]
-    pub fn prefix(mut self, icon: IconName) -> Self {
-        self.prefix = Some(icon);
+    pub fn prefix(mut self, icon: impl IconNamed) -> Self {
+        self.prefix = Some(icon.path());
         self
     }
 
@@ -250,7 +250,7 @@ impl RenderOnce for Input {
                 input.child(
                     svg()
                         .flex_none()
-                        .path(icon.path())
+                        .path(icon)
                         .size(px(16.))
                         .text_color(theme.muted()),
                 )

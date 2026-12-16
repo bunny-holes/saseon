@@ -1,6 +1,8 @@
 //! The icons of the line language: [`IconName`], each glyph by its name, and [`Icon`], a glyph drawn as a status with
-//! its name, which a screen reader says and a tooltip shows. A control draws its own icon from an `IconName` (a button's,
-//! a tag's); `Icon` is for a glyph that stands alone. The glyphs are compiled into [`Assets`](crate::assets::Assets), from `saseon-assets`.
+//! its name, which a screen reader says and a tooltip shows. A control draws its own icon from an [`IconNamed`] (a
+//! button's, a tag's): one of saseon's `IconName`s, or an app's own glyph, an enum of its own that implements the trait
+//! with the path of an SVG its asset source holds, given to saseon's behind it with `Assets::with`. `Icon` is for a glyph
+//! that stands alone. The glyphs are compiled into [`Assets`](crate::assets::Assets), from `saseon-assets`.
 
 use gpui::{
     App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
@@ -22,18 +24,27 @@ pub use saseon_assets::{IconName, IconNamed};
 #[derive(IntoElement)]
 pub struct Icon {
     id: ElementId,
-    glyph: IconName,
+    glyph: SharedString,
     name: SharedString,
 }
 
 impl Icon {
-    /// `icon`, with a stable id that keeps its tooltip apart from others'.
-    pub fn new(id: impl Into<ElementId>, icon: IconName) -> Self {
+    /// `icon`, with a stable id that keeps its tooltip apart from others': one of saseon's [`IconName`]s or an app's
+    /// own [`IconNamed`] glyph, which its asset source holds (`Assets::with`).
+    pub fn new(id: impl Into<ElementId>, icon: impl IconNamed) -> Self {
         Self {
             id: id.into(),
-            glyph: icon,
+            glyph: icon.path(),
             name: SharedString::default(),
         }
+    }
+
+    /// Draws the SVG at `path` in the app's asset source in place of the glyph it was given, as GPUI Kit's
+    /// `Icon::path` does.
+    #[must_use]
+    pub fn path(mut self, path: impl Into<SharedString>) -> Self {
+        self.glyph = path.into();
+        self
     }
 
     /// The name assistive technology says and the tooltip shows: the state the glyph stands for.
@@ -61,7 +72,7 @@ impl RenderOnce for Icon {
             .child(
                 svg()
                     .size_full()
-                    .path(self.glyph.path())
+                    .path(self.glyph)
                     .text_color(cx.theme().muted()),
             );
         #[cfg(feature = "test-support")]

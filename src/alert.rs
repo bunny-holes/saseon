@@ -8,7 +8,7 @@ use gpui::{
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::callback::Callback;
-use crate::icon::IconName;
+use crate::icon::{IconName, IconNamed};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
@@ -66,7 +66,7 @@ pub struct Alert {
     id: ElementId,
     text: SharedString,
     variant: AlertVariant,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     actions: Vec<AnyElement>,
     close: Option<Callback<ClickEvent>>,
     close_label: SharedString,
@@ -95,8 +95,8 @@ impl Alert {
 
     /// Another icon than the one of its variant.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -153,7 +153,10 @@ impl RenderOnce for Alert {
             .child(
                 svg()
                     .flex_none()
-                    .path(self.icon.unwrap_or(self.variant.icon()).path())
+                    .path(
+                        self.icon
+                            .unwrap_or_else(|| self.variant.icon().path().into()),
+                    )
                     .size(px(16.))
                     .text_color(tone),
             )

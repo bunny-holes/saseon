@@ -9,7 +9,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::callback::Callback;
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 
 const WIDTH: f32 = 42.;
@@ -51,7 +51,7 @@ pub struct Switch {
     id: ElementId,
     name: Option<SharedString>,
     label: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     checked: bool,
     disabled: bool,
     change: Option<Callback<bool>>,
@@ -87,8 +87,8 @@ impl Switch {
 
     /// Draws `icon` before the label. A switch with no label shows none.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -178,7 +178,7 @@ impl RenderOnce for Switch {
                 row.child(
                     svg()
                         .debug_selector(|| "option-icon".to_owned())
-                        .path(icon.path())
+                        .path(icon)
                         .size(px(ROW_ICON))
                         .flex_none()
                         .text_color(if checked { theme.ink() } else { theme.muted() }),
@@ -455,6 +455,7 @@ mod label_tests {
     use super::*;
     use crate::Disableable as _;
     use crate::assets::Assets;
+    use crate::icon::IconName;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, ThemeMode};
 
