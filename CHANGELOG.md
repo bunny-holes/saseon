@@ -164,6 +164,10 @@ says so here with how to move.
 
 ### Added
 
+- `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
+  `input::AnyInputState`, as GPUI Kit's; each input files itself as it is drawn. An app's own type that implements
+  `WindowExt` adds the two methods. `TabBar::context_menu` opens a menu for a tab from its place, and
+  `PopupMenu::link_with_icon` a link with its own icon.
 - More of GPUI Kit's: `PopupMenuItem::element` and `PopupMenu::menu_element`, `menu_element_with_icon`,
   `menu_element_with_check` and `menu_element_with_disabled` draw a command's row; `PopupMenu::external_link_icon`;
   `PopupMenu::rebuild` makes an open menu again. `Tooltip::action` shows the key after the words, and

@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, Axis, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Window,
+    App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
 };
 use gpui_base as base;
 
@@ -231,7 +231,17 @@ pub struct TabBar {
     suffix: Option<gpui::AnyElement>,
     scroll: Option<gpui::ScrollHandle>,
     style: gpui::StyleRefinement,
+    context_menu: Option<TabMenu>,
 }
+
+type TabMenu = Rc<
+    dyn Fn(
+        usize,
+        crate::menu::PopupMenu,
+        &mut Window,
+        &mut gpui::Context<crate::menu::PopupMenu>,
+    ) -> crate::menu::PopupMenu,
+>;
 
 impl TabBar {
     /// Kit's pills, taken: the line language draws one kind of tab.
@@ -284,6 +294,7 @@ impl TabBar {
             suffix: None,
             scroll: None,
             style: gpui::StyleRefinement::default(),
+            context_menu: None,
         }
     }
 
@@ -319,6 +330,22 @@ impl TabBar {
     #[must_use]
     pub fn suffix(mut self, suffix: impl IntoElement) -> Self {
         self.suffix = Some(suffix.into_any_element());
+        self
+    }
+
+    /// Opens the menu `f` makes for a tab, from its place, on a press of the right button on it, as GPUI Kit's.
+    #[must_use]
+    pub fn context_menu<F>(mut self, f: F) -> Self
+    where
+        F: Fn(
+                usize,
+                crate::menu::PopupMenu,
+                &mut Window,
+                &mut gpui::Context<crate::menu::PopupMenu>,
+            ) -> crate::menu::PopupMenu
+            + 'static,
+    {
+        self.context_menu = Some(Rc::new(f));
         self
     }
 
@@ -396,6 +423,7 @@ impl RenderOnce for TabBar {
             wrap: false,
         };
         let bar = self.id.clone();
+        let menu = self.context_menu;
         let cells = self
             .tabs
             .into_iter()
@@ -432,7 +460,23 @@ impl RenderOnce for TabBar {
                     .selected(chosen)
                     .accessibility_label(cell.face.spoken.clone())
                     .set_position(at + 1, count);
-                cell.draw(tab, &look, &theme, window, cx)
+                let drawn = cell.draw(tab, &look, &theme, window, cx);
+                match &menu {
+                    Some(menu) => {
+                        use crate::menu::ContextMenuExt as _;
+                        let menu = Rc::clone(menu);
+                        div()
+                            .id(ElementId::NamedInteger(
+                                format!("{bar}-menu").into(),
+                                at as u64,
+                            ))
+                            .flex()
+                            .child(drawn)
+                            .context_menu(move |popup, window, cx| menu(at, popup, window, cx))
+                            .into_any_element()
+                    }
+                    None => drawn,
+                }
             })
             .collect::<Vec<_>>();
         let list = base::Tabs::new(self.id.clone())
@@ -454,7 +498,7 @@ impl RenderOnce for TabBar {
 mod tests {
     use gpui::{
         AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, Role,
-        Styled as _, TestAppContext, VisualTestContext, div, point, px, size,
+        TestAppContext, VisualTestContext, div, point, px, size,
     };
 
     use super::*;
@@ -745,7 +789,10 @@ mod size_tests {
                         .child(Tab::new().label("Account").suffix(div().child("3")))
                         .child(Tab::new().label("Profile").disabled(true))
                         .child(Tab::new().label("Billing").px(px(24.)))
-                        .suffix(Button::new("add-page").label("Add")),
+                        .suffix(Button::new("add-page").label("Add"))
+                        .context_menu(|ix, menu, _, _| {
+                            menu.item(crate::menu::PopupMenuItem::new(format!("Close tab {ix}")))
+                        }),
                 )
             }
         }
@@ -761,5 +808,23 @@ mod size_tests {
                 "add-page"
             ]
         );
+
+        #[gpui::test]
+        fn the_right_button_opens_the_tabs_menu(cx: &mut gpui::TestAppContext) {
+            cx.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+                crate::menu::init(cx);
+            });
+            let (_, mut window) = crate::test::open(cx, Probe::new);
+            let tab = window.debug_bounds("pages-tab-2").expect("drawn").center();
+            window.simulate_mouse_down(tab, gpui::MouseButton::Right, gpui::Modifiers::none());
+            window.simulate_mouse_up(tab, gpui::MouseButton::Right, gpui::Modifiers::none());
+            window.run_until_parked();
+            let tree = crate::test::a11y_tree(&mut window);
+            assert!(tree.contains("Close tab 2"), "{tree}");
+        }
     }
 }

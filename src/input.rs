@@ -34,6 +34,7 @@ use gpui_base::input::{
 };
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
 use gpui_base::{InputBase, RoleOverride, Selectable, StyledExt as _};
+pub use saseon_kit::any_input::AnyInputState;
 
 use crate::native_menu::NativeMenu;
 pub use group::{
@@ -410,6 +411,7 @@ impl RenderOnce for Input {
             state.install_token_presentation(Some(token), on_token_click, secret);
             state.install_token_hover_presentation(on_token_hover);
         });
+        saseon_kit::any_input::sync(state.clone(), window, cx);
         open_context_menu(&state, self.context_menu, cx);
         pass_over(&focus_of(&state, cx), self.disabled, cx);
         let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {

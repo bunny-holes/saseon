@@ -515,9 +515,23 @@ pub trait WindowExt: Sized {
 
     /// Takes away every notification.
     fn clear_notifications(&mut self, cx: &mut App);
+
+    /// The input that has the focus in the window, whichever kind it is, as GPUI Kit's.
+    fn focused_input(&mut self, cx: &mut App) -> Option<crate::input::AnyInputState>;
+
+    /// Whether an input has the focus in the window, as GPUI Kit's.
+    fn has_focused_input(&mut self, cx: &mut App) -> bool;
 }
 
 impl WindowExt for Window {
+    fn focused_input(&mut self, cx: &mut App) -> Option<crate::input::AnyInputState> {
+        saseon_kit::any_input::focused(self, cx)
+    }
+
+    fn has_focused_input(&mut self, cx: &mut App) -> bool {
+        self.focused_input(cx).is_some()
+    }
+
     fn open_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
     where
         F: Fn(Dialog, &mut Window, &mut App) -> Dialog + 'static,

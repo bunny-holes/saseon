@@ -152,6 +152,7 @@ impl RenderOnce for Editor {
             state.set_disabled(self.disabled, cx);
             state.set_readonly(self.readonly, cx);
         });
+        saseon_kit::any_input::sync(state.clone(), window, cx);
         super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(
             &state,

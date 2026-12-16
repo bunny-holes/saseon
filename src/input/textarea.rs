@@ -219,6 +219,7 @@ impl RenderOnce for Textarea {
             state.install_token_presentation(Some(token), on_token_click, false);
             state.install_token_hover_presentation(on_token_hover);
         });
+        saseon_kit::any_input::sync(state.clone(), window, cx);
         super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(
             &state,
@@ -376,5 +377,26 @@ mod tests {
                     true
                 })
         }
+    }
+
+    #[gpui::test]
+    fn the_window_knows_the_focused_text_area(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        let (probe, mut window) = crate::test::open(cx, Probe::new);
+        let nothing = window.update(crate::WindowExt::has_focused_input);
+        assert!(!nothing, "nothing has the focus yet");
+        window.update(|window, cx| window.press("tab", cx));
+        window.run_until_parked();
+        let note = probe.read_with(&window, |probe, _| probe.note.clone());
+        let focused = window.update(crate::WindowExt::focused_input);
+        let focused = focused.expect("the text area has the focus");
+        assert_eq!(focused.as_textarea(), Some(&note));
+        let value = window.update(|_, cx| focused.value(cx).to_string());
+        assert_eq!(value, "First line\nSecond line");
     }
 }

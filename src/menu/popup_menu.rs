@@ -458,6 +458,17 @@ impl PopupMenu {
         self.item(PopupMenuItem::link(label, href))
     }
 
+    /// A link with `icon` in place of the arrow out of a box, opened by the system's browser, as GPUI Kit's.
+    #[must_use]
+    pub fn link_with_icon(
+        self,
+        label: impl Into<SharedString>,
+        icon: impl IconNamed,
+        href: impl Into<SharedString>,
+    ) -> Self {
+        self.item(PopupMenuItem::link(label, href).icon(icon))
+    }
+
     /// A group's name.
     #[must_use]
     pub fn label(self, label: impl Into<SharedString>) -> Self {
@@ -759,8 +770,9 @@ impl PopupMenu {
                     .when(!reachable, |row| row.opacity(0.45))
                     .when(checks && !check_end, |row| row.child(check()))
                     .when_some(
-                        item.icon.clone().filter(|_| {
-                            self.external_link_icon || !matches!(item.run, Run::Link(_))
+                        item.icon.clone().filter(|icon| {
+                            self.external_link_icon
+                                || *icon != IconNamed::path(IconName::ExternalLink)
                         }),
                         |row, icon| row.child(mark(icon, theme.muted())),
                     )
@@ -1039,6 +1051,7 @@ mod tests {
                             div().child("With icon")
                         })
                         .link("Site", "https://saseon.xiyo.dev")
+                        .link_with_icon("Code", IconName::Github, "https://github.com")
                 });
                 Self { menu }
             }

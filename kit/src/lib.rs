@@ -15,6 +15,7 @@
 #![forbid(unsafe_code)]
 
 /// A carousel's behaviour: its state, its frame, its track and its keys.
+pub mod any_input;
 pub mod carousel;
 /// The charts: line, area, bar, pie, radar, candlestick and Sankey, drawn on the plot.
 pub mod chart;

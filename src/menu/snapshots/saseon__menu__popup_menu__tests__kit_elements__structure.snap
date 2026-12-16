@@ -8,6 +8,7 @@ Window
     MenuItemCheckBox ""  on_action=Click toggled=True
     MenuItem ""  on_action=Click
     MenuItem "Site"  on_action=Click
+    MenuItem "Code"  on_action=Click
 
 
-menu  9,9 160x120
+menu  9,9 160x148

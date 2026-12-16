@@ -69,6 +69,7 @@ impl Disableable for OtpInput {
 
 impl RenderOnce for OtpInput {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        saseon_kit::any_input::sync(self.state.clone(), window, cx);
         let theme = *cx.theme();
         let (value, length, masked, caret, focus) = {
             let state = self.state.read(cx);
