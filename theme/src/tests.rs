@@ -406,15 +406,29 @@ fn a_held_look_is_kept_until_it_is_let_go(cx: &mut gpui::TestAppContext) {
     window.update(|window, cx| {
         Theme::sync_system_appearance(&Scheme::GWANGSEON, None, window, cx);
     });
-    window.update(|window, cx| Theme::change(Some(ThemeMode::Dark), window, cx));
+    window.update(|window, cx| Theme::change(ThemeMode::Dark, Some(window), cx));
     assert_eq!(
         theme(window),
         Theme::new(&Scheme::GWANGSEON, ThemeMode::Dark)
     );
-    window.update(|window, cx| Theme::change(None, window, cx));
+    window.update(|window, cx| Theme::change(None, Some(window), cx));
     assert_eq!(
         theme(window),
         Theme::new(&Scheme::GWANGSEON, ThemeMode::Light)
+    );
+}
+
+/// GPUI Kit's call: a look held with no window at hand, as from a menu or a setting.
+#[gpui::test]
+fn a_look_is_held_without_a_window(cx: &mut gpui::TestAppContext) {
+    let window = cx.add_empty_window();
+    window.update(|window, cx| {
+        Theme::sync_system_appearance(&Scheme::SASEON, None, window, cx);
+    });
+    cx.update(|cx| Theme::change(ThemeMode::Dark, None, cx));
+    assert_eq!(
+        cx.update(|cx| *cx.theme()),
+        Theme::new(&Scheme::SASEON, ThemeMode::Dark)
     );
 }
 
@@ -430,7 +444,7 @@ fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAp
     // What the observer does when the system's look changes: GPUI 0.3.0 keeps the change it can simulate to itself.
     window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
     assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Dark));
-    window.update(|window, cx| Theme::change(None, window, cx));
+    window.update(|window, cx| Theme::change(None, Some(window), cx));
     window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
     assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Light));
 }

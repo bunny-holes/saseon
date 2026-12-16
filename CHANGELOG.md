@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- **`Theme::change` takes GPUI Kit's arguments: `(mode, window: Option<&mut Window>, cx)`, the mode a `ThemeMode`
+  or `None` to follow the system again.** To move: `Theme::change(Some(mode), window, cx)` becomes
+  `Theme::change(mode, Some(window), cx)`, and `Theme::change(None, window, cx)` becomes
+  `Theme::change(None, Some(window), cx)`. With no window it follows the app's look.
 - Every part's `icon` (and `check_icon`, `loading_icon`, `Avatar::placeholder`, `Chip::new`, `CornerLabel::new`,
   `Button::icon_only`) takes `impl Into<Icon>`, as GPUI Kit's: an `IconName`, an app's `IconNamed`, or an `Icon`,
   one made from SVG bytes (`Icon::data`) too, which the part draws in its own ink. Code that passed a name still

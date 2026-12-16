@@ -624,7 +624,7 @@ mod tests {
         window
             .update(|window, cx| Theme::sync_system_appearance(&Scheme::SILSEON, None, window, cx));
         assert_eq!(now(window), base_in(&Scheme::SILSEON, ThemeMode::Light));
-        window.update(|window, cx| Theme::change(Some(ThemeMode::Dark), window, cx));
+        window.update(|window, cx| Theme::change(ThemeMode::Dark, Some(window), cx));
         assert_eq!(now(window), base_in(&Scheme::SILSEON, ThemeMode::Dark));
         // An app, or its test, that sets a theme itself.
         window.update(|_, cx| cx.set_global(Theme::new(&Scheme::GWANGSEON, ThemeMode::Light)));

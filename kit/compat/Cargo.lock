@@ -5410,6 +5410,7 @@ dependencies = [
  "saseon-kit",
  "saseon-test",
  "saseon-theme",
+ "serde",
 ]
 
 [[package]]
@@ -5448,6 +5449,7 @@ dependencies = [
  "anyhow",
  "gpui",
  "gpui-base",
+ "serde",
  "similar",
  "smallvec",
  "unicode-bidi",

@@ -357,7 +357,7 @@ fn appearance(theme: &Theme) -> Div {
                             } else {
                                 ThemeMode::Dark
                             };
-                            Theme::change(Some(mode), window, cx);
+                            Theme::change(mode, Some(window), cx);
                         }),
                 )
                 .child(
@@ -365,7 +365,7 @@ fn appearance(theme: &Theme) -> Div {
                         .label("System")
                         .ghost()
                         .icon(IconName::Undo)
-                        .on_click(|_, window, cx| Theme::change(None, window, cx)),
+                        .on_click(|_, window, cx| Theme::change(None, Some(window), cx)),
                 ),
         )
         .child(note(

@@ -279,10 +279,15 @@ impl Global for Held {}
 
 /// Sets `scheme`'s theme for the look held, or for the window's when none is.
 pub(crate) fn set_theme(scheme: &'static Scheme, window: &Window, cx: &mut App) {
+    set_theme_in(scheme, window.appearance(), cx);
+}
+
+/// Sets `scheme`'s theme for the look held, or else for `appearance`, the system's.
+fn set_theme_in(scheme: &'static Scheme, appearance: gpui::WindowAppearance, cx: &mut App) {
     let mode = cx
         .try_global::<Held>()
         .and_then(|held| held.0)
-        .unwrap_or_else(|| window.appearance().into());
+        .unwrap_or_else(|| appearance.into());
     let notification = cx
         .try_global::<Theme>()
         .map_or_default(|theme| theme.notification);
@@ -313,17 +318,20 @@ impl Theme {
             .detach();
     }
 
-    /// Holds `mode` whatever the system's, or with `None` lets go so the theme follows the window's look again, and
-    /// draws every window again. It keeps the scheme [`Theme::sync_system_appearance`] set, for an app that lets its
-    /// people choose light, dark or the system's look while it runs.
+    /// Holds `mode` whatever the system's, as GPUI Kit's `Theme::change(mode, window, cx)`, or with `None` lets go so
+    /// the theme follows the system's look again (the look of `window` when given, else the app's), and draws every
+    /// window again. It keeps the scheme [`Theme::sync_system_appearance`] set, for an app that lets its people choose
+    /// light, dark or the system's look while it runs.
     ///
     /// # Panics
     ///
     /// Before a theme has been set.
-    pub fn change(mode: Option<ThemeMode>, window: &mut Window, cx: &mut App) {
+    pub fn change(mode: impl Into<Option<ThemeMode>>, window: Option<&mut Window>, cx: &mut App) {
         let scheme = cx.theme().scheme;
-        cx.set_global(Held(mode));
-        set_theme(scheme, window, cx);
+        cx.set_global(Held(mode.into()));
+        let appearance =
+            window.map_or_else(|| cx.window_appearance(), |window| window.appearance());
+        set_theme_in(scheme, appearance, cx);
         cx.refresh_windows();
     }
 }

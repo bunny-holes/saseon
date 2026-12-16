@@ -563,20 +563,20 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .gap(px(10.))
                 .child(Button::new("look-light").label("Light").primary().on_click(
                     |_, window, cx| {
-                        Theme::change(Some(ThemeMode::Light), window, cx);
+                        Theme::change(ThemeMode::Light, Some(window), cx);
                     },
                 ))
                 .child(
                     Button::new("look-dark")
                         .label("Dark")
-                        .on_click(|_, window, cx| Theme::change(Some(ThemeMode::Dark), window, cx)),
+                        .on_click(|_, window, cx| Theme::change(ThemeMode::Dark, Some(window), cx)),
                 )
                 .child(
                     Button::new("look-auto")
                         .label("System")
                         .ghost()
                         .icon(IconName::Undo)
-                        .on_click(|_, window, cx| Theme::change(None, window, cx)),
+                        .on_click(|_, window, cx| Theme::change(None, Some(window), cx)),
                 )
                 .child(Button::new("locked").label("Locked").disabled(true)),
         )
