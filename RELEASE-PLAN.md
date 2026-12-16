@@ -210,7 +210,7 @@ flowchart BT
   - `Theme`(24개): 토큰별 접근자를 두고 `tone(Tone)`, `fill(Fill)`은 유지한다.
   - `Words`(28개): 빌더 메서드로.
   - `test::Pair`, `image::Held`, `slider::Slide`도 같은 식으로.
-- [ ] **B3 사용자 `Scheme`**
+- [x] **B3 사용자 `Scheme`**
   - `Palette::new`와 `Scheme::new`를 `const fn`으로 공개한다. 각 Role마다 OKLCH 11단계와 그 위 글자색을 받는다.
   - 그러면 `static MY: Scheme = Scheme::new(…)`처럼 쓸 수 있고, `Theme::new(&'static Scheme, ThemeMode)`와 `Theme`의 `Copy`가 그대로 유지된다. 실행 중에 색을 읽어 오는 앱은 `Box::leak`을 쓴다고 문서에 적는다.
   - 대비 검사 도우미(`saseon-test`의 표)를 사용자 Scheme에도 쓸 수 있게 한다.
@@ -294,38 +294,38 @@ flowchart BT
 
 ### D. 출시 기반 (아무 때나)
 
-- [ ] **D1 GitHub Actions** (`.github/workflows/`)
+- [x] **D1 GitHub Actions** (`.github/workflows/`)
   - macOS, Ubuntu, Windows에서 `cargo xtask check`를 돌린다. 필요한 도구는 cargo-nextest, cargo-deny, Vite+(`vp`)다. Ubuntu에는 GPUI의 Linux 빌드 패키지(xkbcommon, wayland, x11, fontconfig, vulkan 등)를 설치한다.
   - iOS 시뮬레이터 타깃 빌드와 wasm 빌드(`cargo xtask web`)도 돌린다.
-- [ ] **D2 `cargo-semver-checks` 작업.** 0.6.0을 게시한 뒤부터 그걸 기준으로 켠다. 워크플로는 지금 만들어 둔다.
-- [ ] **D3 docs.rs**: 게시하는 크레이트마다 `[package.metadata.docs.rs]`를 둔다. Linux에서 `cargo doc`이 되는지 확인한다.
-- [ ] **D4 `cargo xtask publish`**
+- [x] **D2 `cargo-semver-checks` 작업.** 0.6.0을 게시한 뒤부터 그걸 기준으로 켠다. 워크플로는 지금 만들어 둔다.
+- [x] **D3 docs.rs**: 게시하는 크레이트마다 `[package.metadata.docs.rs]`를 둔다. Linux에서 `cargo doc`이 되는지 확인한다.
+- [x] **D4 `cargo xtask publish`**
   - 의존 순서대로 `cargo publish`(먼저 `--dry-run`): saseon-gpui → saseon-kit → saseon-os → saseon-theme → saseon-assets → saseon-test → saseon-core → saseon.
   - 크레이트마다 `description`, `homepage = "https://saseon.xiyo.dev"`, `documentation`, `readme`, `keywords`, `categories`를 채운다.
-- [ ] **D5** `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
-- [ ] **D6 README(영어)를 다시 쓴다.**
+- [x] **D5** `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
+- [x] **D6 README(영어)를 다시 쓴다.**
   - crates.io로 설치하는 법: `saseon`과 `gpui = { package = "saseon-gpui", … }`
   - 크레이트 구조
   - 패치를 넣는 법과, 패치가 없을 때의 증상 세 가지
   - MSRV 정책
   - 사용자 Scheme과 아이콘을 쓰는 예
-- [ ] **D7 패치 없이 빌드 확인**
+- [x] **D7 패치 없이 빌드 확인**
   - 임시로 `[patch.crates-io]`를 빼고 `cargo check --workspace`를 돌린다.
   - 포크에만 있는 API를 쓰고 있으면 대신할 방법을 찾는다. 끝나면 패치를 되돌린다(저장소는 계속 패치로 빌드한다).
-- [ ] **D8 `web/` npm 준비**: `package.json`의 `files`, `exports`, `license`, `repository`를 채우고, README에 `npm i saseon`을 적는다.
+- [x] **D8 `web/` npm 준비**: `package.json`의 `files`, `exports`, `license`, `repository`를 채우고, README에 `npm i saseon`을 적는다.
 
 ### E. 규칙과 문서 (끝 무렵)
 
-- [ ] **E1 saseon `AGENTS.md` 고치기**
+- [x] **E1 saseon `AGENTS.md` 고치기**
   - "made for one owner's apps, as a backend-for-frontend"와 "an app draws nothing saseon lacks" → 범용 공개 라이브러리 기준으로 다시 쓴다.
   - "No code for a later need" → "부품은 로드맵에 있거나 사용자가 요청할 때 온다"로 바꾼다.
   - "The look follows the Svelte draft in Burrow's design/" → saseon의 갤러리와 `web/`이 기준이라고 바꾼다.
   - 크레이트 구조(3장)와 경계 규칙을 적는다.
   - semver 정책을 적는다: 0.x에서 깨지는 변경은 minor, CI의 `cargo-semver-checks`.
   - **"이슈에서 시작해 PR로 main에"는 그대로 둔다.** 이번 작업만 예외다.
-- [ ] **E2 bunny-holes `CLAUDE.md`**(`/Users/gimtaehui/IdeaProjects/bunny-holes/CLAUDE.md`)의 "하위 호환성을 지키지 않는다" 문단에 saseon 예외를 넣는다: 공개 라이브러리이므로 semver를 따른다. 이 저장소에는 그 파일 말고 다른 파일을 만들지 않는다.
-- [ ] **E3 `web/README.md`(영어)**: 사용자 테마 쓰는 법.
-- [ ] **E4 site**: 새 부품 페이지(영어·한국어), 크레이트 구조와 설치 페이지.
+- [x] **E2 bunny-holes `CLAUDE.md`**(`/Users/gimtaehui/IdeaProjects/bunny-holes/CLAUDE.md`)의 "하위 호환성을 지키지 않는다" 문단에 saseon 예외를 넣는다: 공개 라이브러리이므로 semver를 따른다. 이 저장소에는 그 파일 말고 다른 파일을 만들지 않는다.
+- [x] **E3 `web/README.md`(영어)**: 사용자 테마 쓰는 법.
+- [x] **E4 site**: 새 부품 페이지(영어·한국어), 크레이트 구조와 설치 페이지.
 - [ ] **E5 CHANGELOG Unreleased**: 모든 변경을 적는다. **깨지는 변경은 굵게 쓰고 옮기는 법을 붙인다.** 옛 이름 → 새 이름 표를 넣는다.
 
 ## 5. 그대로 지키는 규칙 (saseon `AGENTS.md`)
@@ -423,3 +423,12 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - C2: ColorPicker의 기본 팔레트는 saseon-theme의 팔레트 열두 개(빨강에서 회색까지)를 300·500·700 세 shade로 늘어놓은 것이다(색은 테마에서만). Kit의 HSLA 슬라이더 판(`HslaSliders`)과 아이콘 트리거는 쓰는 앱이 없어 뺐다. 열면 16진 칸에 포커스를 두고, 칸은 팔레트의 마지막 정지점이다.
 - C2: Dock은 base `DockArea`에 saseon의 `DockSkin`(두 렌더러 트레이트)을 입힌다. 패널 제목은 saseon의 `Panel: BasePanel` 트레이트와 `panel_handle`이 주는 구체 핸들로 되찾는다(Kit의 `PanelHandle`과 같은 개념, 코드는 saseon이 따로 썼다). 탭은 포인터로만 고르고 끌며 키보드 정지점이 아니다. Kit의 PanelStyle(패널 하나면 제목만), 확대(zoom)·도구막대·메뉴·접힌 탭 막대 설정은 쓰는 앱이 없어 뺐다. `DockSkin::dock_area`는 설정할 것이 없어 Kit처럼 `(area, skin)` 짝이 아니라 area만 돌려준다. 도크 가장자리 끌기는 GPUI의 `on_drag_move`로 따라가고 놓을 때(`on_drop`) `end_resize`를 부른다.
 - 갤러리의 Badge·Tag 테스트는 B5 때 돌리지 않은 채 들어갔다. 접근성 트리의 정적 글자 줄(`Label  value=…`)을 보도록 고쳤다.
+- C2: DatePicker·ColorPicker의 base 뿌리는 Dialog 문맥에서만 묶인 Confirm으로 열린다. 그래서 saseon이 뿌리에 포커스가 있을 때 Enter·Space를 `on_key_down`으로 직접 받아 연다. DatePicker의 팝업은 select 모양 트리거 아래 떠 있는 Calendar다. ColorPicker는 12색 × 3단계(S300·S500·S700) 견본과 hex 입력칸이고, 열면 hex 칸에 포커스가 간다.
+- C2: Dock은 base의 `DockAreaRenderer`·`TabGroupRenderer`로 탭 띠와 가장자리 크기 조절을 saseon이 그린다. 패널은 base `Panel`에 `title`을 더한 saseon `Panel` 트레이트를 구현한다. `DockSkin::dock_area`가 그 렌더러를 끼운 `DockArea`를 만든다.
+- D3: 크레이트마다 `[package.metadata.docs.rs]`가 이미 있었다. `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked`가 macOS와 Linux(able-tei WSL, Ubuntu 24.04)에서 통과한다. 깨진 문서 링크 몇 개를 고쳤다.
+- D4: `cargo xtask publish --dry-run`은 여덟 크레이트를 한 번의 `cargo publish --dry-run -p …`로 검사한다(아직 올라가지 않은 서로를 찾을 수 있도록). 실제 게시는 순서대로 하나씩 한다. 루트 `saseon`의 `include`는 `src/**/*.rs`로 좁혀 스냅숏을 싣지 않는다.
+- D2: semver 워크플로(`.github/workflows/semver.yml`)는 만들어 두었고, 0.6.0이 crates.io에 오른 뒤부터 그걸 기준으로 비교한다.
+- D7: `[patch.crates-io]`를 빼고 crates.io의 gpui 0.3.0으로 `cargo check --workspace --all-targets`가 통과했다. 포크에만 있는 API는 쓰지 않는다.
+- E1: AGENTS.md에서 Burrow의 `AGENTS.md`를 가리키는 깨끗한 코드 규칙은 그대로 두었다(규칙 자체가 그 줄에 다 적혀 있다).
+- E2: bunny-holes `CLAUDE.md`의 커밋은 그 저장소 관례대로 한국어 `docs:` 메시지로 로컬에만 했다.
+- E4: 사이트의 추출기는 새 경로(`theme/src/`, `assets/src/`, `core/src/`)를 읽는다. 부품 예시는 예시별 함수가 없으면 `prepare`와 `draw` 전체를 보인다. 메시지 파일에 겹쳐 있던 키(`colour_success` 등)는 뒤의 값으로 하나가 되었다.

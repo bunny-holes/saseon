@@ -1,16 +1,40 @@
 # saseon
 
-A line language for GPUI, taken out of Burrow (bunny-holes/burrow, `crates/burrow-ui/src/shared`) on 2026-12-11 so other
-apps can use it. Burrow is its first user and the reference for how it looks.
+A line language for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
+taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon's own.
+
+- The workspace is these crates, published in lockstep at one version (`[workspace.package]`):
+
+  | Crate | Folder | Holds |
+  | --- | --- | --- |
+  | `saseon` | `src/` | the design: `draw`, `styled`, `text`, `label`, `icon`, every part, the window's frame and strip, `init`; it re-exports the others at the paths an app uses |
+  | `saseon-core` | `core/` | behaviour added to `gpui-base`: `a11y`, `app`, `keys`, `hover`, `image`, `platform`, `window` (frame off, region, resize strips), `surface`, reduce motion, `guard`, `message_scroller`'s state, the window keys |
+  | `saseon-theme` | `theme/` | colour: `Oklch`, `Palette`, `Scheme`, `Role`, `Shade`, `Token`, `Pairing`, `Tone`, `Fill`, `Space`, `Step`; with the feature `gpui` (default) `Theme` and `ActiveTheme` |
+  | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs, `IconName`, `IconNamed`, `Assets` |
+  | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
+  | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
+  | `saseon-os` | `os/` | calls to the system Rust cannot make safe |
+  | `saseon-gpui` | `gpui/` | GPUI, re-exported |
+
+  `saseon-gallery` (`gallery/`) and `xtask` are not published.
+- The boundary: a module that knows a colour, a size or a shape is in `saseon`; one that knows none is in
+  `saseon-core`. `saseon-core` depends on neither `saseon` nor `saseon-theme`, so the compiler keeps the line; a shape
+  the window needs (its cut corners) reaches core as a value from `saseon`. `saseon-test` does not depend on `saseon`,
+  which takes it under the feature `test-support`.
+- saseon follows semver from 0.6.0. In 0.x a breaking change raises the minor version and a fix or an addition the
+  patch; raising the supported Rust (the latest stable, `rust-version`) is a minor change. CI runs
+  `cargo-semver-checks` against the last release. Public enums and structs that may grow are `#[non_exhaustive]`, and
+  public structs keep their fields private behind accessors and builders.
 
 - Nothing here knows what an app is about: no business words in names, fields, types or default text. An app's own parts
   (Burrow's logo, for one) stay in the app.
-- Colours are made only in `src/theme.rs`. Every other file reads `Theme` tokens. Colour is Skeleton's colour system as it
+- Colours are made only in `saseon-theme` (`theme/`). Every other file reads `Theme` tokens. Colour is Skeleton's colour system as it
   is: a `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface) of eleven OKLCH shades
   with their contrast colours, and light and dark are two pairings of one scheme, not two schemes. The built-in schemes
-  are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app.
-- The look follows the Svelte draft in Burrow's `design/`. The last comparison before a release puts the two side by
-  side there (`node scripts/ui-compare.mjs` in Burrow, headless), not every change.
+  are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app. An app brings its
+  own colours as a `Scheme` of its own (`Scheme::new`, `const`), and checks it with `saseon::test::pairs`.
+- The look is saseon's own: the line language's tokens, the `draw` primitives, the gallery and `web/`. A new part
+  is drawn from those; Burrow's draft is no longer the reference.
 - GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
   (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
   GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here
@@ -42,33 +66,36 @@ apps can use it. Burrow is its first user and the reference for how it looks.
      app holds for a part Kit draws from one (`input::{InputState, InputEvent, MaskPattern}`), the behaviour layer's
      actions the Edit menu sends (`input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`) and a dialog answers
      (`keys::{Confirm, Cancel}`), and test helpers, at the names
-     and places Kit gives them, the root among them; an app depends on no Kit crate.
+     and places Kit gives them, the root among them; an app depends on no Kit crate. A part drawn on a `gpui-base`
+     part also re-exports the state, events and types an app holds for it, at the part's module: `calendar`
+     (`CalendarState`, `CalendarEvent`, `Date`, `Matcher`, `civil`), `time_field`, `color_picker`, `slider`, `tree`,
+     `resizable`, `dock`, `scroll`, `input` (`NumberInputEvent`, `TextareaState`, `OtpState`), and at the root
+     `IndexPath`, `Side`, `Collapsible`, `ChildElement`.
+  5. Wrapping is one layer: a saseon part wraps the `gpui-base` part itself, never a layer over it.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
   only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`. A call to the system that Rust cannot make safe
   goes in `os/` (`saseon-os`, a crate of the workspace) with its reason, and nowhere else.
-- saseon does all of its apps' UI. It is made for one owner's apps, as a backend-for-frontend is: every control, the
-  window with its frame, strip and keys, its behaviour, the colours, the drawing and the text an app shows come from
-  here, and an app draws nothing saseon lacks. When an app needs something new, it is made here first, generic and
-  with its tests, and the app then uses it. An app keeps only what is its own (its logo, its words, its data) and how
-  it lays saseon's parts out.
-- No code for a later need: a part comes here when an app uses it.
+- saseon is a general library for any GPUI app: its controls, the window with its frame, strip and keys, their
+  behaviour, the colours and the drawing. An app may draw its own parts beside them, with saseon's tokens. What a part
+  needs is made here generic and with its tests; what is an app's own (its logo, its words, its data) stays in the app.
+- A part comes here when it is on the roadmap (Kit's parts saseon lacks) or someone asks for it in an issue; no code
+  for a need nobody has named.
 - MIT OR Apache-2.0; fonts OFL-1.1. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
 - `web/` is the line language for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
   2026-12-11 with its owner's leave; the draft now uses it. Its schemes (`web/themes/`) are the `Scheme`s of
-  `src/theme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Theme::new` does: a change of colour is
-  made in both, and a test there fails when they differ. A change here changes the draft, so it is in the draft's last
-  comparison too.
+  `theme/src/scheme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Token::pairing` does: a change of colour is
+  made in both, and a test there fails when they differ. It is published to npm as `saseon`.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
   It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
   draws saseon's frame, as an app does.
   Its pictures on the homepage are retaken at a release: `cargo xtask shots <macos|ios|linux|windows>` on each
   platform, then `cargo xtask webp` puts them on the site.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
-  drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme.rs`, the palettes and pairs of
+  drawn with `web/`; colours come from the tokens, never written in a page. It reads `theme/src/`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
   the page's address and Korean adds `/ko/`. The address alone picks the language. The site's words are in those two
@@ -79,7 +106,8 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   `site/tests`, after `vp build`), `vp run types` runs svelte-check and `vp check` formats, lints and checks types with
   Oxc. No package manager is named: Vite+ (`vp install`, `vp dev`, `vp build`, `vp test`, `vp check`, `vp run`, `vpx`)
   runs it. The page's Svelte is runes only.
-- A change is done when `cargo xtask check` passes (the crate, the gallery, xtask and the site). saseon's own work is
+- A change is done when `cargo xtask check` passes (the crates, the gallery, xtask and the site); CI runs it on macOS,
+  Linux and Windows, with the iOS and web builds. saseon's own work is
   Rust in `xtask/`, the same command on every system; it keeps no shell scripts. It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
   `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.
@@ -93,6 +121,7 @@ apps can use it. Burrow is its first user and the reference for how it looks.
   pictures that changed to the pull request itself (`gh pr edit --attach`), never kept in the repository or in a branch
   of it. The other platforms' pictures (iOS, Linux, Windows, the web) are taken at a release.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
-  `Cargo.toml`, `web/package.json` and both READMEs. It reaches `main` through a pull request like any change; the tag
-  `vX.Y.Z` is made on `main` once that is merged. Burrow follows `main`, in Cargo and in the draft's `package.json`, and
-  its locks keep the commit; another app may pin a tag. So `main` is always ready for an app to take.
+  `Cargo.toml` (`[workspace.package]` and `[workspace.dependencies]`), `web/package.json` and both READMEs. It reaches
+  `main` through a pull request like any change; the tag `vX.Y.Z` is made on `main` once that is merged, then
+  `cargo xtask publish` sends the crates in their order, `npm publish` in `web/` sends the CSS and `vp run deploy` in
+  `site/` the homepage. `main` is always ready for an app to take.
