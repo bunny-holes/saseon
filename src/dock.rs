@@ -11,10 +11,10 @@
 //! `panel_name`.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, Window};
-//! use saseon::dock::{DockArea, DockLayout, DockSkin};
+//! use gpui::{Context, Entity, Window};
+//! use saseon::dock::{DockArea, DockSkin};
 //!
-//! fn area(window: &mut Window, cx: &mut Context<impl 'static>) -> Entity<DockArea> {
+//! fn area<V: 'static>(window: &mut Window, cx: &mut Context<V>) -> Entity<DockArea> {
 //!     DockSkin::dock_area("workspace", Some(1), window, cx)
 //! }
 //! ```

@@ -156,6 +156,8 @@ fn check() -> Outcome {
         "warnings",
     ]))?;
     run(cargo().args(["nextest", "run", "--workspace", "--locked"]))?;
+    // nextest runs no doc tests: the examples in the docs are run here.
+    run(cargo().args(["test", "--doc", "--workspace", "--locked"]))?;
     run(cargo().args(["deny", "--locked", "check"]))?;
     // The page alone: the gallery's web build is a release build, and the draft comes from Burrow. The tests read the
     // built site, so the build comes first.

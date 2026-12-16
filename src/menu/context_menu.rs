@@ -25,7 +25,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 /// menu without moving.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, actions, div};
+/// use gpui::{InteractiveElement as _, IntoElement, ParentElement as _, actions, div};
 /// use saseon::menu::ContextMenuExt as _;
 ///
 /// actions!(app, [Copy]);

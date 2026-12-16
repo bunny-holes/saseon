@@ -123,7 +123,7 @@ pub struct Modal<E>(E);
 /// ```
 /// # use gpui::{InteractiveElement as _, IntoElement, ParentElement as _, Role, div};
 /// # use gpui::StatefulInteractiveElement as _;
-/// use saseon::a11y::{hidden_when, modal};
+/// use saseon_core::a11y::{hidden_when, modal};
 ///
 /// # fn view(open: bool) -> impl IntoElement {
 /// div()
@@ -222,12 +222,11 @@ pub struct StaticText<E> {
 ///
 /// ```
 /// # use gpui::{IntoElement, ParentElement as _, div};
-/// use saseon::a11y::static_text;
-/// use saseon::label::Label;
+/// use saseon_core::a11y::static_text;
 ///
 /// # fn view() -> impl IntoElement {
 /// div()
-///     .child(static_text("port-name", "Port", Label::micro("PORT")))
+///     .child(static_text("port-name", "Port", div().child("PORT")))
 ///     .child(static_text("no-devices", "No devices yet.", div().child("No devices yet.")))
 /// # }
 /// ```
