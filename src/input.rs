@@ -16,6 +16,7 @@
 //! Input::new(&self.search).prefix(IconName::Search).cleanable(true).clear_label("Clear the search")
 //! ```
 
+pub use editor::{Editor, EditorState};
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
     Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
@@ -28,6 +29,7 @@ pub use number_input::{NumberInput, NumberInputEvent, NumberStep};
 pub use otp_input::{OtpEvent, OtpInput, OtpState};
 pub use textarea::{Textarea, TextareaState};
 
+mod editor;
 mod number_input;
 mod otp_input;
 mod textarea;
@@ -352,6 +354,19 @@ fn focus_of(state: &Entity<InputState>, cx: &App) -> gpui::FocusHandle {
     state.read(cx).presentation().focus_handle().clone()
 }
 
+/// The colours a field's text is drawn in: the ink on the panel, chosen text on the selection, the caret in the ink.
+pub(crate) fn editor_style(theme: &crate::theme::Theme) -> InputEditorStyle {
+    InputEditorStyle {
+        foreground: theme.ink(),
+        muted_foreground: theme.muted(),
+        background: theme.panel(),
+        border: theme.hair(),
+        selection: theme.selection(),
+        caret: theme.ink(),
+        ..InputEditorStyle::default()
+    }
+}
+
 /// Give `state` saseon's colours and its name for assistive technology, as `role`: its label, or its placeholder. The
 /// handle that takes its focus.
 pub(crate) fn dress<M: gpui_base::input::InputModeKind>(
@@ -371,15 +386,7 @@ pub(crate) fn dress<M: gpui_base::input::InputModeKind>(
     let label = label.or_else(|| Some(placeholder.clone()).filter(|text| !text.is_empty()));
     let theme = *theme;
     state.update(cx, |state, _| {
-        state.set_editor_style(InputEditorStyle {
-            foreground: theme.ink(),
-            muted_foreground: theme.muted(),
-            background: theme.panel(),
-            border: theme.hair(),
-            selection: theme.selection(),
-            caret: theme.ink(),
-            ..InputEditorStyle::default()
-        });
+        state.set_editor_style(editor_style(&theme));
         state.set_accessibility(
             InputAccessibility::new(Some(role))
                 .with_label(label)

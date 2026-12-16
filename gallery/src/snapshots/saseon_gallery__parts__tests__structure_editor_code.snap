@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  MultilineTextInput  on_action=Focus,SetValue value="fn greet(name: &str) -> String {\n    format!(\"Hello, {name}!\")\n}\n"
+    TextRun  value="fn greet(name: &str) -> String {\n"
+    TextRun  value="    format!(\"Hello, {name}!\")\n"
+    TextRun  value="}\n"
+    TextRun  value=""

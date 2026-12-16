@@ -188,6 +188,16 @@ export const parts: Part[] = [
     use: messages.part_textarea,
   },
   {
+    name: "editor",
+    types: [
+      { type: "Editor", module: "input", file: "src/input/editor.rs" },
+      { type: "EditorState", module: "input", file: "src/input/editor.rs", table: false },
+    ],
+    kit: "input::{Editor, EditorState}",
+    on: ["ground"],
+    use: messages.part_editor,
+  },
+  {
     name: "number-input",
     types: [{ type: "NumberInput", module: "input", file: "src/input/number_input.rs" }],
     kit: "input::NumberInput",

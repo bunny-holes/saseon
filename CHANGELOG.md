@@ -65,6 +65,8 @@ says so here with how to move.
   `QuestionnaireSkip`, `QuestionnaireNext` and `QuestionnaireSubmit`, with the state and its types: questions one at a
   time, each choice a card with the checkbox's box or the radio's ring and its letter, chosen in the ink, under an
   error in the danger colour.
+- `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
+  numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
 
 ## [0.6.0] - 2026-12-16
 

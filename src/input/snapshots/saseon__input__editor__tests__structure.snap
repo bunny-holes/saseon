@@ -1,0 +1,13 @@
+---
+source: src/input/editor.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"code\"]))"
+---
+Window
+  MultilineTextInput  on_action=Focus,SetValue value="fn main() {\n    println!(\"hello\");\n}\n"
+    TextRun  value="fn main() {\n"
+    TextRun  value="    println!(\"hello\");\n"
+    TextRun  value="}\n"
+    TextRun  value=""
+
+
+code  8,8 344x120

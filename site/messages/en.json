@@ -732,5 +732,8 @@
   "example_chart_candlestick_says": "A price's open, high, low and close for each month, rising candles apart from falling ones.",
   "part_questionnaire": "Questions one at a time, as in a survey or a setup: each answered by choosing among cards, each with its letter, or by writing; a required one waits for its answer.",
   "example_questionnaire_survey": "Survey",
-  "example_questionnaire_survey_says": "One required question with one answer, one with several and a field of its own, and a last one to write in."
+  "example_questionnaire_survey_says": "One required question with one answer, one with several and a field of its own, and a last one to write in.",
+  "part_editor": "Source code to write in: the monospace face, line numbers in a gutter, the line the caret is on a shade darker, framed as a field.",
+  "example_editor_code": "Code",
+  "example_editor_code_says": "A short function with its line numbers."
 }

@@ -29,6 +29,7 @@ mod description_list;
 mod dialog;
 mod dock;
 mod dropdown_button;
+mod editor;
 mod empty;
 mod form;
 mod grid_layout;
@@ -118,6 +119,7 @@ pub(crate) enum Part {
     Stepper,
     Input,
     Textarea,
+    Editor,
     NumberInput,
     OtpInput,
     Form,
@@ -181,7 +183,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 79] = [
+    pub(crate) const ALL: [Self; 80] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -202,6 +204,7 @@ impl Part {
         Self::Stepper,
         Self::Input,
         Self::Textarea,
+        Self::Editor,
         Self::NumberInput,
         Self::OtpInput,
         Self::Form,
@@ -286,6 +289,7 @@ impl Part {
             Self::Stepper => "stepper",
             Self::Input => "input",
             Self::Textarea => "textarea",
+            Self::Editor => "editor",
             Self::NumberInput => "number-input",
             Self::OtpInput => "otp-input",
             Self::Form => "form",
@@ -376,6 +380,7 @@ impl Part {
             Self::Stepper => &stepper::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Textarea => &textarea::EXAMPLES,
+            Self::Editor => &editor::EXAMPLES,
             Self::NumberInput => &number_input::EXAMPLES,
             Self::OtpInput => &otp_input::EXAMPLES,
             Self::Form => &form::EXAMPLES,
@@ -521,6 +526,7 @@ impl Render for Demo {
             Part::GridLayout => grid_layout::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Questionnaire => questionnaire::prepare(self.example, self, window, cx),
+            Part::Editor => editor::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
             Part::Calendar => calendar::prepare(self.example, self, window, cx),
             Part::DatePicker => date_picker::prepare(self.example, self, window, cx),
@@ -552,6 +558,7 @@ impl Render for Demo {
             Part::Stepper => stepper::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Textarea => textarea::draw(self.example, self, cx),
+            Part::Editor => editor::draw(self.example, self, cx),
             Part::NumberInput => number_input::draw(self.example, self, cx),
             Part::OtpInput => otp_input::draw(self.example, self, cx),
             Part::Form => form::draw(self.example, self, cx),
@@ -704,6 +711,7 @@ mod tests {
             &super::stepper::KEYS[..],
             &super::input::KEYS[..],
             &super::textarea::KEYS[..],
+            &super::editor::KEYS[..],
             &super::number_input::KEYS[..],
             &super::otp_input::KEYS[..],
             &super::form::KEYS[..],

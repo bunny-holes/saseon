@@ -732,5 +732,8 @@
   "example_chart_candlestick_says": "달마다 가격의 시가·고가·저가·종가를 그리고, 오른 캔들과 내린 캔들을 다른 색으로 나눕니다.",
   "part_questionnaire": "설문이나 첫 설정처럼 질문을 하나씩 보여 줍니다. 글자가 붙은 카드 중에 고르거나 직접 써서 답하고, 꼭 답해야 하는 질문은 답할 때까지 기다립니다.",
   "example_questionnaire_survey": "설문",
-  "example_questionnaire_survey_says": "답 하나를 고르는 필수 질문, 여럿을 고르고 직접 쓸 칸도 있는 질문, 마지막으로 직접 쓰는 질문."
+  "example_questionnaire_survey_says": "답 하나를 고르는 필수 질문, 여럿을 고르고 직접 쓸 칸도 있는 질문, 마지막으로 직접 쓰는 질문.",
+  "part_editor": "소스 코드를 쓰는 칸. 고정폭 글꼴에 줄 번호가 여백에 붙고, 커서가 있는 줄은 한 단계 어둡게 칠하며, 입력란처럼 테두리를 두릅니다.",
+  "example_editor_code": "코드",
+  "example_editor_code_says": "줄 번호가 붙은 짧은 함수."
 }

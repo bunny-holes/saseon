@@ -1,0 +1,178 @@
+//! Source code a person writes: the behaviour layer's code editor, with its line numbers, its indents and its
+//! languages' colours, framed as saseon frames a field.
+
+use gpui::{
+    App, ElementId, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _,
+    Pixels, RenderOnce, Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _,
+};
+use gpui_base::InputBase;
+pub use gpui_base::input::EditorState;
+
+use super::dress;
+use crate::Disableable;
+use crate::draw::{self, focus_ring, focus_visible};
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::ActiveTheme as _;
+
+/// GPUI Kit's `Editor` in saseon's lines: source code in the monospace face, the line numbers in a gutter, the line the
+/// caret is on a shade darker, framed as an [`super::Input`] is, a hair line round it that turns ink while it has the
+/// focus, drawn from an [`EditorState`] the app holds. The state says the language, how long a tab is, whether lines
+/// wrap and whether line numbers show; it is read as a multi-line text input named by its placeholder unless told.
+///
+/// ```ignore
+/// let code = cx.new(|cx| EditorState::new(window, cx).language("rust").line_number(true));
+/// // In `render`:
+/// Editor::new(&code).h(px(240.))
+/// ```
+#[derive(IntoElement)]
+pub struct Editor {
+    state: Entity<EditorState>,
+    id: Option<ElementId>,
+    height: Option<Pixels>,
+    aria_label: Option<SharedString>,
+    bordered: bool,
+    disabled: bool,
+}
+
+impl Editor {
+    /// The editor that draws `state`.
+    pub fn new(state: &Entity<EditorState>) -> Self {
+        Self {
+            state: state.clone(),
+            id: None,
+            height: None,
+            aria_label: None,
+            bordered: true,
+            disabled: false,
+        }
+    }
+
+    /// A stable id for the frame. Without one it is the state's.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    /// How tall it is; without a height it takes the state's rows.
+    #[must_use]
+    pub fn h(mut self, height: impl Into<Pixels>) -> Self {
+        self.height = Some(height.into());
+        self
+    }
+
+    /// Whether it is drawn with its line round it; off where something round it draws one already.
+    #[must_use]
+    pub fn bordered(mut self, bordered: bool) -> Self {
+        self.bordered = bordered;
+        self
+    }
+
+    /// Name it for assistive technology. Without one the placeholder names it.
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+}
+
+impl Disableable for Editor {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl RenderOnce for Editor {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let state = self.state;
+        state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        let focus = dress(
+            &state,
+            Role::MultilineTextInput,
+            self.aria_label,
+            &theme,
+            cx,
+        );
+        state.update(cx, |state, _| {
+            state.set_editor_style(gpui_base::input::InputEditorStyle {
+                editor_active_line: Some(theme.panel2()),
+                editor_gutter_background: Some(theme.panel()),
+                ..super::editor_style(&theme)
+            });
+        });
+        let focused = focus.is_focused(window);
+        let keyboard = focus_visible(&focus, window);
+        let id = self
+            .id
+            .unwrap_or_else(|| ("editor", state.entity_id()).into());
+        let selector = id.clone();
+        let disabled = self.disabled;
+        InputBase::new(id)
+            .semantic_owner(state.entity_id())
+            .debug_selector(move || selector.to_string())
+            .relative()
+            .flex()
+            .w_full()
+            .when_some(self.height, gpui::Styled::h)
+            .bg(theme.panel())
+            .when(self.bordered, |frame| {
+                frame
+                    .border_1()
+                    .border_color(if focused { theme.ink() } else { theme.hair() })
+            })
+            .step(Step::Mono)
+            .text_color(theme.ink())
+            .cursor_text()
+            .when(disabled, |frame| frame.opacity(0.45))
+            .when(keyboard, |frame| {
+                frame.child(focus_ring(draw::Cut::default(), theme.ring()))
+            })
+            .when(!disabled, |frame| {
+                let state = state.clone();
+                frame.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    state.update(cx, |state, cx| state.focus(window, cx));
+                })
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(gpui_base::input::Editor::new(&state)),
+            )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{AppContext as _, Context, Render, px};
+
+    use super::*;
+
+    struct Probe {
+        code: Entity<EditorState>,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .p(px(8.))
+                .size_full()
+                .bg(cx.theme().ground())
+                .child(Editor::new(&self.code).id("code").h(px(120.)))
+        }
+    }
+
+    fn probe(window: &mut Window, cx: &mut Context<Probe>) -> Probe {
+        let code = cx.new(|cx| {
+            EditorState::new(window, cx)
+                .line_number(true)
+                .default_value("fn main() {\n    println!(\"hello\");\n}\n")
+        });
+        Probe { code }
+    }
+
+    crate::test::states!(probe, (360., 140.), ["code"]);
+}
