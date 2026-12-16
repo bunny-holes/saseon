@@ -5168,6 +5168,7 @@ dependencies = [
  "gpui-base",
  "gpui_platform_apple",
  "insta",
+ "jiff 1.1.1",
  "saseon-assets",
  "saseon-core",
  "saseon-kit",

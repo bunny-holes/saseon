@@ -567,6 +567,35 @@ export const parts: Part[] = [
     use: messages.part_resizable,
   },
   {
+    name: "calendar",
+    types: [
+      { type: "Calendar", module: "calendar", file: "src/calendar.rs" },
+      { type: "CalendarState", module: "calendar", file: "src/calendar.rs" },
+    ],
+    kit: "calendar::Calendar",
+    on: ["ground"],
+    use: messages.part_calendar,
+  },
+  {
+    name: "date-picker",
+    types: [
+      { type: "DatePicker", module: "date_picker", file: "src/date_picker.rs" },
+      { type: "DatePickerState", module: "date_picker", file: "src/date_picker.rs" },
+    ],
+    kit: "date_picker::DatePicker",
+    on: ["ground"],
+    use: messages.part_date_picker,
+  },
+  {
+    name: "time-field",
+    types: [
+      { type: "TimeField", module: "time_field", file: "src/time_field.rs" },
+    ],
+    kit: "time_field::TimeField",
+    on: ["ground"],
+    use: messages.part_time_field,
+  },
+  {
     name: "window-border",
     types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
     kit: "window_border::WindowBorder",

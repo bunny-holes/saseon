@@ -40,6 +40,9 @@ saseon-theme.workspace = true
 saseon-core.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
+# The dates and times of the calendar, the date picker and the time field, which the behaviour layer works in;
+# re-exported as `calendar::civil`. The version gpui-base uses.
+jiff = "1"
 # `test`, with `test-support`: the tables, the accessibility tree and the scene as text.
 saseon-test = { workspace = true, optional = true }
 

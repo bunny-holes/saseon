@@ -177,6 +177,16 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `resizable::{h_resizable, v_resizable, resizable_panel, resize_handle, resize_handle_appearance}`, GPUI Kit's, on
   the behaviour layer's groups and panels (`ResizablePanelGroup`, `ResizablePanel`, `ResizableState`, re-exported):
   dividers drawn as a hair line, with an ink mark across them while the pointer has them.
+- `calendar::{Calendar, CalendarState, CalendarEvent, CalendarView, Date, Matcher, civil}`, GPUI Kit's, on the
+  behaviour layer's calendar: a month of days, or several side by side, to choose a day or a span from, on the panel
+  with a hair rule; the chosen day in the accent, a span on panel2 and today underlined. Its keys are the behaviour
+  layer's (the arrows, Page Up and Page Down, Home, End, Return and Space). `civil` is jiff's, which its dates are in.
+- `date_picker::{DatePicker, DatePickerState, DatePickerEvent}`, GPUI Kit's, on the behaviour layer's date picker:
+  a field drawn as a select's, showing a day or a span in a `strftime` format, that opens a `Calendar` under it.
+  Return or Space opens it, choosing closes it and sends `DatePickerEvent::Change`, Escape closes it.
+- `time_field::{TimeField, TimeFieldState, TimeFieldEvent, TimePrecision, HourCycle, TimeSegment}`, on the behaviour
+  layer's time field: a time of day drawn as an input is, the part the keys edit as the text field's selection. Digits
+  type a part, Up and Down step it, Left, Right and Tab go between the parts, Backspace empties one.
 
 ## [0.5.0] - 2026-12-16
 

@@ -13,6 +13,7 @@ mod badge;
 mod breadcrumb;
 mod button;
 mod button_group;
+mod calendar;
 mod card;
 mod checkbox;
 mod chip;
@@ -20,6 +21,7 @@ mod clipboard;
 mod collapsible;
 mod combobox;
 mod corner_label;
+mod date_picker;
 mod description_list;
 mod dialog;
 mod dropdown_button;
@@ -64,6 +66,7 @@ mod table;
 mod tabs;
 mod tag;
 mod textarea;
+mod time_field;
 mod title_bar;
 mod toggle;
 mod toggle_group;
@@ -150,12 +153,15 @@ pub(crate) enum Part {
     StatusBar,
     Sidebar,
     Resizable,
+    Calendar,
+    DatePicker,
+    TimeField,
     WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 66] = [
+    pub(crate) const ALL: [Self; 69] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -221,6 +227,9 @@ impl Part {
         Self::StatusBar,
         Self::Sidebar,
         Self::Resizable,
+        Self::Calendar,
+        Self::DatePicker,
+        Self::TimeField,
         Self::WindowBorder,
     ];
 
@@ -292,6 +301,9 @@ impl Part {
             Self::StatusBar => "status-bar",
             Self::Sidebar => "sidebar",
             Self::Resizable => "resizable",
+            Self::Calendar => "calendar",
+            Self::DatePicker => "date-picker",
+            Self::TimeField => "time-field",
             Self::WindowBorder => "window-border",
         }
     }
@@ -369,6 +381,9 @@ impl Part {
             Self::StatusBar => &status_bar::EXAMPLES,
             Self::Sidebar => &sidebar::EXAMPLES,
             Self::Resizable => &resizable::EXAMPLES,
+            Self::Calendar => &calendar::EXAMPLES,
+            Self::DatePicker => &date_picker::EXAMPLES,
+            Self::TimeField => &time_field::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
@@ -450,6 +465,9 @@ impl Render for Demo {
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
+            Part::Calendar => calendar::prepare(self.example, self, window, cx),
+            Part::DatePicker => date_picker::prepare(self.example, self, window, cx),
+            Part::TimeField => time_field::prepare(self.example, self, window, cx),
             Part::Sidebar => sidebar::prepare(self.example, self, window, cx),
             _ => {}
         }
@@ -520,6 +538,9 @@ impl Render for Demo {
             Part::StatusBar => status_bar::draw(self.example, self, cx),
             Part::Sidebar => sidebar::draw(self.example, self, cx),
             Part::Resizable => resizable::draw(self.example, self, cx),
+            Part::Calendar => calendar::draw(self.example, self, cx),
+            Part::DatePicker => date_picker::draw(self.example, self, cx),
+            Part::TimeField => time_field::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
@@ -659,6 +680,9 @@ mod tests {
             &super::status_bar::KEYS[..],
             &super::sidebar::KEYS[..],
             &super::resizable::KEYS[..],
+            &super::calendar::KEYS[..],
+            &super::date_picker::KEYS[..],
+            &super::time_field::KEYS[..],
             &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {
