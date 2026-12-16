@@ -77,7 +77,7 @@ export const parts: Part[] = [
       { type: "Tab", module: "tab", file: "src/tab.rs" },
     ],
     kit: "tab::{TabBar, Tab}",
-    // A bar is drawn as a toggle group is.
+    // A bar along a row is drawn as a toggle group is; a bar down the side, in its own file.
     draws: ["src/button/toggle_group.rs"],
     use: messages.part_tabs,
   },

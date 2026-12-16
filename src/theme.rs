@@ -1618,20 +1618,23 @@ mod tests {
     }
 
     const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
-    const INK_HOVER: &str = "ink on panel2: a control under the pointer";
+    const INK_HOVER: &str =
+        "ink on panel2: a control under the pointer, the chosen side tab's icon";
     const INK_PAGE: &str = "ink on ground: the page";
-    const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off";
+    const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off, a side tab's icon while not chosen";
     const ONPLATE: &str =
         "onplate on plate: tips and toasts, a window control's sign under the pointer";
     const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
-    const HAIR: &str = "hair on panel: a switch's line and knob while off";
-    const ACCENT: &str = "accent on panel: the new ring";
+    const HAIR: &str =
+        "hair on panel: a switch's line and knob while off, the line down a side tab bar";
+    const ACCENT: &str = "accent on panel: the new ring, a side tab's dot";
     const RING: &str = "ring on panel: the focus ring";
     const RING_HOVER: &str =
         "ring on panel2: the focus ring round a control under the pointer or chosen";
     const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
     const SIGNAL: &str = "signal on panel: a link, what is under way";
-    const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer";
+    const SIGNAL_HOVER: &str =
+        "signal on panel2: a link or a chosen mark under the pointer, the chosen side tab's bar";
     const SUCCESS: &str = "success on panel: what went well";
     const WARNING: &str = "warning on panel: what asks for a look";
     const ERROR: &str = "error on panel: what failed";

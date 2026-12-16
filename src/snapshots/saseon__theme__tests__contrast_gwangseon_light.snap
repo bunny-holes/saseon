@@ -3,18 +3,18 @@ source: src/theme.rs
 expression: "test::contrast_table(&pairs)"
 ---
 ink on panel: text, the switch's line while on, the live ring, a window control's line and sign                                         #0b0b0c    on #f8f8f7  18.58  text >= 4.5   ok
-ink on panel2: a control under the pointer                                                                                              #0b0b0c    on #ebece6  16.52  text >= 4.5   ok
+ink on panel2: a control under the pointer, the chosen side tab's icon                                                                  #0b0b0c    on #ebece6  16.52  text >= 4.5   ok
 ink on ground: the page                                                                                                                 #0b0b0c    on #e0e2db  15.09  text >= 4.5   ok
-muted on panel: details, micro lines, an option's icon while off                                                                        #545656    on #f8f8f7   7.02  text >= 4.5   ok
+muted on panel: details, micro lines, an option's icon while off, a side tab's icon while not chosen                                    #545656    on #f8f8f7   7.02  text >= 4.5   ok
 onplate on plate: tips and toasts, a window control's sign under the pointer                                                            #f8f8f7    on #0b0b0c  18.58  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down  #0b0b0c    on #c68102   6.16  text >= 4.5   ok
-hair on panel: a switch's line and knob while off                                                                                       #737576    on #f8f8f7   4.39  graphic >= 3  ok
-accent on panel: the new ring                                                                                                           #c68102    on #f8f8f7   3.02  graphic >= 3  ok
+hair on panel: a switch's line and knob while off, the line down a side tab bar                                                         #737576    on #f8f8f7   4.39  graphic >= 3  ok
+accent on panel: the new ring, a side tab's dot                                                                                         #c68102    on #f8f8f7   3.02  graphic >= 3  ok
 ring on panel: the focus ring                                                                                                           #a76c01    on #f8f8f7   4.15  graphic >= 3  ok
 ring on panel2: the focus ring round a control under the pointer or chosen                                                              #a76c01    on #ebece6   3.69  graphic >= 3  ok
 muted at 75% on panel: the offline and empty rings                                                                                      #545656bf  on #f8f8f7   3.83  graphic >= 3  ok
 signal on panel: a link, what is under way                                                                                              #885700    on #f8f8f7   5.79  text >= 4.5   ok
-signal on panel2: a link or a chosen mark under the pointer                                                                             #885700    on #ebece6   5.15  text >= 4.5   ok
+signal on panel2: a link or a chosen mark under the pointer, the chosen side tab's bar                                                  #885700    on #ebece6   5.15  text >= 4.5   ok
 success on panel: what went well                                                                                                        #3d5e08    on #f8f8f7   7.07  text >= 4.5   ok
 warning on panel: what asks for a look                                                                                                  #6b480a    on #f8f8f7   7.77  text >= 4.5   ok
 error on panel: what failed                                                                                                             #a32f4c    on #f8f8f7   6.43  text >= 4.5   ok

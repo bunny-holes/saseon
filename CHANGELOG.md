@@ -9,6 +9,14 @@ says so here with how to move.
 
 ### Added
 
+- `TabBar::axis(Axis::Vertical)` runs a bar's tabs down the side of a window, as Burrow's draft draws its sections
+  (#116): a 64px column on the panel with a hair down its right edge, each tab a 48px square showing its icon alone and
+  its name in a tooltip at its right (its tooltip, else what assistive technology reads), the chosen one on `panel2`
+  with a bar of the signal colour down its left edge. It is the behaviour layer's `Tabs::axis`: Up and Down move the
+  focus between the tabs, round from either end, Home and End go to the ends, Space or Return chooses, and assistive
+  technology hears a vertical tab list. `Tab::dot` marks a tab down the side with the accent's square in its top right
+  corner, the draft's badge, while another tab is chosen. GPUI Kit's `TabBar` runs along a row only, so the name and
+  its shape are the behaviour layer's. The Tabs page on the homepage shows it, and lists ↓ and ↑ beside → and ←.
 - `saseon::test::system(cx, os)`, with `test-support`: lays every `TitleBar` out as on `os`, whatever system the test
   runs on, in a window or in a `SceneTest` (#108).
 - A page for each part on the homepage, `/parts/` and `/parts/<part>/` in English and Korean, built as shadcn/ui's and
