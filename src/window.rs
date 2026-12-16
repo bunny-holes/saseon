@@ -153,16 +153,16 @@ pub(crate) fn rooted<V: 'static + Render>(
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<gpui_base::Root> {
-    cx.new(|cx| root(view, window, cx))
+    cx.new(|cx| root(view.into(), window, cx))
 }
 
 /// The root [`rooted`] makes, for a window that makes its root itself.
-pub(crate) fn root<V: 'static + Render>(
-    view: Entity<V>,
+pub(crate) fn root(
+    view: gpui::AnyView,
     window: &mut Window,
     cx: &mut gpui::Context<gpui_base::Root>,
 ) -> gpui_base::Root {
-    let behind = cx.new(|_| Behind { view: view.into() });
+    let behind = cx.new(|_| Behind { view });
     gpui_base::Root::new(behind, window, cx)
 }
 

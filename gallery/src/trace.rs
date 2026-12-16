@@ -128,6 +128,8 @@ fn attach(window: &Window, cx: &mut App, log: Entity<Log>) {
                 );
             }
             ControlEvent::Activate(name) => log.record("ACTION", name, cx),
+            // What a later saseon reports, which the log does not show yet.
+            _ => {}
         });
     }));
 }

@@ -1,0 +1,29 @@
+[package]
+name = "saseon-test"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Tests that keep text instead of pictures: colour and contrast tables, the accessibility tree, boxes, and the scene drawn with no GPU and no window."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+keywords = ["gpui", "testing", "snapshot", "accessibility"]
+categories = ["gui", "development-tools::testing"]
+
+[dependencies]
+# GPUI's own test support, for `#[gpui::test]`, its test and headless platforms and the accessibility dump.
+gpui = { workspace = true, features = ["test-support"] }
+# The root a bare harness puts a view under.
+gpui-base = { workspace = true, features = ["test-support"] }
+# GPUI Kit's UI test helpers, re-exported.
+saseon-kit = { path = "../kit", version = "0.5.0", features = ["test-support"] }
+# The schemes and themes the tables are made of.
+saseon-theme = { path = "../theme", version = "0.5.0" }
+# The marks a UI's wrappers write on a node. The version GPUI uses.
+accesskit = "0.24"
+# Reads the accessibility tree GPUI dumps as JSON.
+serde_json = "1"
+# The picture GPUI's headless renderer hands back, which the scene recorder leaves empty. The version GPUI uses.
+image = { version = "0.25", default-features = false }
+
+[lints]
+workspace = true
