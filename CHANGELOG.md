@@ -168,6 +168,12 @@ says so here with how to move.
 
 ### Added
 
+- `Toolbar::child` takes a `ToolbarGroup`, which is `Sizable` and an element of its own, as GPUI Kit's; a group given
+  so is the toolbar's group, as with `Toolbar::group`.
+- `TabBar::child` and `children` take a tab's words or its glyph (`&str`, `String`, `SharedString`, `Icon`,
+  `IconName` are `Into<Tab>`), as GPUI Kit's.
+- `CommandItem` and `CommandGroup` are `Into<CommandEntry>`, as GPUI Kit's.
+- `Size` and `DialogEntrance` are read and written with serde, as GPUI Kit's, for an action that carries one.
 - `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
   `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an

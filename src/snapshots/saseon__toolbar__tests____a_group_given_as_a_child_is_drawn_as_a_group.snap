@@ -1,0 +1,20 @@
+---
+source: src/toolbar.rs
+expression: "seen[0]"
+---
+Window
+  Toolbar  on_action=Focus orientation=Horizontal
+    Group "History"
+      Button "Undo"  on_action=Click,Focus
+      Button "Redo"  on_action=Click,Focus
+    Button "Copy"  on_action=Click,Focus
+  Group "Alone"
+    Button "Cut"  on_action=Click,Focus
+
+editor   0,0 1920x40
+history  4,5.5 65x28
+undo     4,5.5 28x28
+redo     36,5.5 28x28
+copy     73,5.5 51x28
+alone    0,40 1920x28
+cut      0,40 44x28

@@ -86,6 +86,41 @@ pub trait TabVariants: Sized {
     }
 }
 
+/// A tab of these words, as GPUI Kit's.
+impl From<&'static str> for Tab {
+    fn from(label: &'static str) -> Self {
+        Self::new().label(label)
+    }
+}
+
+/// A tab of these words, as GPUI Kit's.
+impl From<String> for Tab {
+    fn from(label: String) -> Self {
+        Self::new().label(label)
+    }
+}
+
+/// A tab of these words, as GPUI Kit's.
+impl From<SharedString> for Tab {
+    fn from(label: SharedString) -> Self {
+        Self::new().label(label)
+    }
+}
+
+/// A tab of this icon alone, as GPUI Kit's.
+impl From<crate::icon::Icon> for Tab {
+    fn from(icon: crate::icon::Icon) -> Self {
+        Self::new().icon(icon)
+    }
+}
+
+/// A tab of this glyph alone, as GPUI Kit's.
+impl From<crate::icon::IconName> for Tab {
+    fn from(icon: crate::icon::IconName) -> Self {
+        Self::new().icon(icon)
+    }
+}
+
 impl TabVariants for Tab {
     fn with_variant(self, _variant: TabVariant) -> Self {
         self
@@ -306,15 +341,15 @@ impl TabBar {
 
     /// Add a tab.
     #[must_use]
-    pub fn child(mut self, tab: Tab) -> Self {
-        self.tabs.push(tab);
+    pub fn child(mut self, tab: impl Into<Tab>) -> Self {
+        self.tabs.push(tab.into());
         self
     }
 
-    /// Add tabs.
+    /// Add tabs: [`Tab`]s, or their labels or icons, as GPUI Kit's.
     #[must_use]
-    pub fn children(mut self, tabs: impl IntoIterator<Item = Tab>) -> Self {
-        self.tabs.extend(tabs);
+    pub fn children(mut self, tabs: impl IntoIterator<Item = impl Into<Tab>>) -> Self {
+        self.tabs.extend(tabs.into_iter().map(Into::into));
         self
     }
 
@@ -807,6 +842,26 @@ mod size_tests {
                 "add-page"
             ]
         );
+
+        /// As GPUI Kit's, a tab bar takes the words or the glyph of a tab in place of the tab.
+        #[test]
+        fn words_and_glyphs_are_tabs() {
+            let bar = TabBar::new("bar")
+                .children(vec!["Appearance", "About"])
+                .child(String::from("License"))
+                .child(crate::icon::IconName::Copy);
+            let labels: Vec<_> = bar.tabs.iter().map(|tab| tab.label.clone()).collect();
+            assert_eq!(
+                labels,
+                [
+                    Some("Appearance".into()),
+                    Some("About".into()),
+                    Some("License".into()),
+                    None
+                ]
+            );
+            assert!(bar.tabs[3].icon.is_some());
+        }
 
         #[gpui::test]
         fn the_right_button_opens_the_tabs_menu(cx: &mut gpui::TestAppContext) {

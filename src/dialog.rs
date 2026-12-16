@@ -58,7 +58,7 @@ pub(crate) const MARGIN: f32 = 16.;
 
 /// GPUI Kit's `DialogEntrance`: how a dialog comes onto the window. saseon's dialog is there at once, as with reduced
 /// motion: the entrance is kept for GPUI Kit's call.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[non_exhaustive]
 pub enum DialogEntrance {
     /// Slides down from the window's top as it fades in.
@@ -787,6 +787,21 @@ mod tests {
     use crate::switch::Switch;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// As GPUI Kit's, an action can carry how a dialog comes in, and a size, read from JSON by their names.
+    #[test]
+    fn an_entrance_and_a_size_are_read_by_name() {
+        let entrance: DialogEntrance =
+            serde_json::from_str("\"FadeSlide\"").expect("a variant's name is read");
+        assert_eq!(entrance, DialogEntrance::FadeSlide);
+        let size: crate::component::Size =
+            serde_json::from_str("\"Small\"").expect("a variant's name is read");
+        assert_eq!(size, crate::component::Size::Small);
+        assert_eq!(
+            serde_json::to_string(&DialogEntrance::None).expect("an enum is written"),
+            "\"None\""
+        );
+    }
 
     struct Probe {
         open: bool,

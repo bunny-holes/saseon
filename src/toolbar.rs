@@ -34,10 +34,14 @@ impl Item {
 }
 
 /// GPUI Kit's `ToolbarGroup`: controls of a [`Toolbar`] that belong together, named for assistive technology by
-/// [`Self::label`], parted from the next group by a hair line. Its controls take the toolbar's size.
+/// [`Self::label`], parted from the next group by a hair line. Its controls take the toolbar's size. Given to
+/// [`Toolbar::child`] it is a group of the toolbar, as given to [`Toolbar::group`]; drawn alone, its controls are
+/// [`Size::Small`] unless sized.
+#[derive(IntoElement)]
 pub struct ToolbarGroup {
     id: ElementId,
     label: Option<SharedString>,
+    size: Size,
     items: Vec<Item>,
     style: gpui::StyleRefinement,
 }
@@ -48,9 +52,36 @@ impl ToolbarGroup {
         Self {
             id: id.into(),
             label: None,
+            size: Size::Small,
             items: Vec::new(),
             style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// The group drawn in a toolbar running along `horizontal` or down, ruled off from the next unless `last`.
+    fn draw(
+        self,
+        size: Size,
+        horizontal: bool,
+        last: bool,
+        theme: &crate::theme::Theme,
+    ) -> AnyElement {
+        let selector = self.id.to_string();
+        base::ToolbarGroup::new(self.id)
+            .debug_selector(move || selector)
+            .when_some(self.label, base::ToolbarGroup::label)
+            .when(!horizontal, gpui::Styled::flex_col)
+            .gap_by(Space::Tight)
+            .when(!last, |group| {
+                if horizontal {
+                    group.pr(px(4.)).rule(Side::Right, Tone::Hair, theme)
+                } else {
+                    group.pb(px(4.)).rule(Side::Bottom, Tone::Hair, theme)
+                }
+            })
+            .refine_style(&self.style)
+            .children(self.items.into_iter().map(|item| item.draw(size)))
+            .into_any_element()
     }
 
     /// What assistive technology names the group, such as "History".
@@ -116,6 +147,40 @@ enum Entry {
     Item(Item),
     Group(Box<ToolbarGroup>),
 }
+
+impl Entry {
+    /// A child given to the toolbar: a group if it is one, else a control that takes the toolbar's size.
+    fn of(child: impl Sizable + IntoElement + 'static) -> Self {
+        let mut child = Some(child);
+        if let Some(group) = (&mut child as &mut dyn std::any::Any)
+            .downcast_mut::<Option<ToolbarGroup>>()
+            .and_then(Option::take)
+        {
+            return Self::Group(Box::new(group));
+        }
+        match child {
+            Some(child) => Self::Item(Item::sized(child)),
+            None => Self::Item(Item::Content(gpui::Empty.into_any_element())),
+        }
+    }
+}
+/// The size of its controls when it is drawn alone; in a toolbar they take the toolbar's.
+impl Sizable for ToolbarGroup {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
+/// A group drawn alone, as GPUI Kit's: its controls in a row, with no rule after them.
+impl RenderOnce for ToolbarGroup {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let size = self.size;
+        self.draw(size, true, true, &theme)
+    }
+}
+
 /// As GPUI Kit's, what the app styles is laid over how it is drawn.
 impl gpui::Styled for ToolbarGroup {
     fn style(&mut self) -> &mut gpui::StyleRefinement {
@@ -150,24 +215,20 @@ impl Toolbar {
         self
     }
 
-    /// Adds a control, which takes the toolbar's size.
+    /// Adds a control, which takes the toolbar's size, or a [`ToolbarGroup`], as GPUI Kit's.
     #[must_use]
     pub fn child(mut self, child: impl Sizable + IntoElement + 'static) -> Self {
-        self.items.push(Entry::Item(Item::sized(child)));
+        self.items.push(Entry::of(child));
         self
     }
 
-    /// Adds controls, which take the toolbar's size.
+    /// Adds controls, which take the toolbar's size, or groups.
     #[must_use]
     pub fn children<T: Sizable + IntoElement + 'static>(
         mut self,
         children: impl IntoIterator<Item = T>,
     ) -> Self {
-        self.items.extend(
-            children
-                .into_iter()
-                .map(|child| Entry::Item(Item::sized(child))),
-        );
+        self.items.extend(children.into_iter().map(Entry::of));
         self
     }
 
@@ -257,22 +318,7 @@ impl RenderOnce for Toolbar {
                     .map(move |(ix, entry)| match entry {
                         Entry::Item(item) => item.draw(size),
                         Entry::Group(group) => {
-                            let selector = group.id.to_string();
-                            base::ToolbarGroup::new(group.id)
-                                .debug_selector(move || selector)
-                                .when_some(group.label, base::ToolbarGroup::label)
-                                .when(!horizontal, gpui::Styled::flex_col)
-                                .gap_by(Space::Tight)
-                                .when(ix + 1 < count, |group| {
-                                    if horizontal {
-                                        group.pr(px(4.)).rule(Side::Right, Tone::Hair, &theme)
-                                    } else {
-                                        group.pb(px(4.)).rule(Side::Bottom, Tone::Hair, &theme)
-                                    }
-                                })
-                                .refine_style(&group.style)
-                                .children(group.items.into_iter().map(|item| item.draw(size)))
-                                .into_any_element()
+                            group.draw(size, horizontal, ix + 1 == count, &theme)
                         }
                     }),
             )
@@ -325,6 +371,61 @@ mod tests {
         (320., 60.),
         ["editor", "history", "undo", "redo", "copy"]
     );
+
+    /// GPUI Kit's shape: the toolbar's groups given as children, and a group drawn alone.
+    struct Kit {
+        as_child: bool,
+    }
+
+    impl Render for Kit {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let history = || {
+                ToolbarGroup::new("history")
+                    .label("History")
+                    .child(Button::icon_only("undo", IconName::Undo, "Undo").ghost())
+                    .child(Button::icon_only("redo", IconName::Refresh, "Redo").ghost())
+            };
+            let copy = Button::new("copy").label("Copy").ghost();
+            let toolbar = Toolbar::new("editor");
+            let toolbar = if self.as_child {
+                toolbar.child(history()).child(copy)
+            } else {
+                toolbar.group(history()).child(copy)
+            };
+            div()
+                .size_full()
+                .bg(cx.theme().ground())
+                .child(toolbar)
+                .child(
+                    ToolbarGroup::new("alone")
+                        .label("Alone")
+                        .child(Button::new("cut").label("Cut").ghost()),
+                )
+        }
+    }
+
+    #[gpui::test]
+    fn a_group_given_as_a_child_is_drawn_as_a_group(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        let selectors = ["editor", "history", "undo", "redo", "copy", "alone", "cut"];
+        let mut seen = Vec::new();
+        for as_child in [false, true] {
+            let (_, mut window) = crate::test::open(cx, move |_, _| Kit { as_child });
+            seen.push(format!(
+                "{}\n{}",
+                crate::test::a11y_tree(&mut window),
+                crate::test::boxes(&mut window, &selectors)
+            ));
+        }
+        assert_eq!(seen[0], seen[1]);
+        assert!(seen[0].contains("Group \"Alone\""), "{}", seen[0]);
+        insta::assert_snapshot!(seen[0]);
+    }
 
     #[gpui::test]
     fn the_arrows_go_along_and_round(cx: &mut TestAppContext) {

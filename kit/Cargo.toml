@@ -24,6 +24,7 @@ test-support = ["gpui/test-support", "gpui-base/test-support"]
 anyhow.workspace = true
 gpui.workspace = true
 gpui-base.workspace = true
+serde.workspace = true
 similar.workspace = true
 smallvec.workspace = true
 unicode-bidi.workspace = true

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/sizing.rs.
-// Changed by saseon: no serde derives (saseon does not depend on serde); `list_px` and `DROPDOWN_LIST_PADDING` are
+// Changed by saseon: `list_px` and `DROPDOWN_LIST_PADDING` are
 // public for saseon's lists; `Sizable::with_size` has no `mut` in its signature; documented for `missing_docs`, with
 // `#[must_use]` on the builders. Kit's sizes in pixels are kept for an app that moves from Kit; saseon's own parts take
 // their sizes from their tokens.
@@ -13,7 +13,7 @@
 use gpui::{Edges, Pixels, Styled, px};
 
 /// A size for elements.
-#[derive(Clone, Default, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Default, Copy, PartialEq, Eq, Debug, serde::Deserialize, serde::Serialize)]
 pub enum Size {
     /// A size in pixels of the app's own.
     Size(Pixels),

@@ -197,6 +197,20 @@ pub enum CommandEntry {
     Separator,
 }
 
+/// A command outside any group, as GPUI Kit's.
+impl From<CommandItem> for CommandEntry {
+    fn from(item: CommandItem) -> Self {
+        Self::Item(item)
+    }
+}
+
+/// Commands under a heading, as GPUI Kit's.
+impl From<CommandGroup> for CommandEntry {
+    fn from(group: CommandGroup) -> Self {
+        Self::Group(group)
+    }
+}
+
 /// What [`CommandState`] tells the app.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
