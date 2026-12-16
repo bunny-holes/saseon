@@ -564,5 +564,18 @@
   "example_sheet_bottom_says": "The same sheet, from the window's bottom edge.",
   "key_open_sheet": "Opens the sheet and moves the focus into it.",
   "key_round_the_sheet": "Goes round the sheet's controls, never out of it.",
-  "key_close_sheet": "Closes the sheet and gives the focus back."
+  "key_close_sheet": "Closes the sheet and gives the focus back.",
+  "part_textarea": "Several lines a person types into: a note, a message, a description, growing with what is typed.",
+  "example_textarea_textarea": "Textarea",
+  "example_textarea_textarea_says": "Three lines that grow to eight as one types.",
+  "key_new_line": "Starts a new line.",
+  "part_number_input": "A number a person types, or steps up and down by its minus and plus, kept in its range.",
+  "example_number_input_number_input": "Number input",
+  "example_number_input_number_input_says": "Copies, from one to twelve, a step at a time.",
+  "part_otp_input": "A one-time code a person types, a digit to a cell, which says when the last is filled.",
+  "example_otp_input_otp_input": "Code",
+  "example_otp_input_otp_input_says": "Six cells in two groups, four filled.",
+  "example_otp_input_masked": "Masked",
+  "example_otp_input_masked_says": "The same code with a dot for each digit.",
+  "key_take_the_last": "Takes the last digit away."
 }

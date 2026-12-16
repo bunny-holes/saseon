@@ -564,5 +564,18 @@
   "example_sheet_bottom_says": "같은 시트를 창의 아래 가장자리에서.",
   "key_open_sheet": "시트를 열고 포커스를 그 안으로 옮깁니다.",
   "key_round_the_sheet": "시트의 컨트롤을 돌며, 밖으로 나가지 않습니다.",
-  "key_close_sheet": "시트를 닫고 포커스를 돌려줍니다."
+  "key_close_sheet": "시트를 닫고 포커스를 돌려줍니다.",
+  "part_textarea": "여러 줄을 입력하는 칸(메모, 메시지, 설명). 입력한 만큼 자랍니다.",
+  "example_textarea_textarea": "텍스트 영역",
+  "example_textarea_textarea_says": "세 줄에서 시작해 입력하는 대로 여덟 줄까지 자랍니다.",
+  "key_new_line": "새 줄을 시작합니다.",
+  "part_number_input": "입력하거나 빼기·더하기로 한 단계씩 올리고 내리는 수. 범위 안에 머뭅니다.",
+  "example_number_input_number_input": "숫자 입력",
+  "example_number_input_number_input_says": "한 부에서 열두 부까지, 한 단계씩.",
+  "part_otp_input": "한 칸에 한 자리씩 입력하는 일회용 코드. 마지막 칸이 차면 알립니다.",
+  "example_otp_input_otp_input": "코드",
+  "example_otp_input_otp_input_says": "두 묶음의 여섯 칸, 네 칸이 찼습니다.",
+  "example_otp_input_masked": "가림",
+  "example_otp_input_masked_says": "같은 코드를 자리마다 점으로.",
+  "key_take_the_last": "마지막 자리를 지웁니다."
 }

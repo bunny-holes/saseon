@@ -164,6 +164,27 @@ export const parts: Part[] = [
     use: messages.part_input,
   },
   {
+    name: "textarea",
+    types: [{ type: "Textarea", module: "input", file: "src/input/textarea.rs" }],
+    kit: "input::{Textarea, TextareaState}",
+    on: ["ground", "panel"],
+    use: messages.part_textarea,
+  },
+  {
+    name: "number-input",
+    types: [{ type: "NumberInput", module: "input", file: "src/input/number_input.rs" }],
+    kit: "input::NumberInput",
+    on: ["ground", "panel"],
+    use: messages.part_number_input,
+  },
+  {
+    name: "otp-input",
+    types: [{ type: "OtpInput", module: "input", file: "src/input/otp_input.rs" }],
+    kit: "input::{OtpInput, OtpState}",
+    on: ["ground", "panel"],
+    use: messages.part_otp_input,
+  },
+  {
     name: "slider",
     types: [
       { type: "Slider", module: "slider", file: "src/slider.rs" },

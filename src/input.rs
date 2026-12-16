@@ -24,6 +24,13 @@ use gpui::{ElementId, FocusHandle, FontWeight, Global, Subscription, WeakFocusHa
 use gpui_base::InputBase;
 use gpui_base::input::{InputAccessibility, InputEditorStyle};
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
+pub use number_input::{NumberInput, NumberInputEvent, NumberStep};
+pub use otp_input::{OtpEvent, OtpInput, OtpState};
+pub use textarea::{Textarea, TextareaState};
+
+mod number_input;
+mod otp_input;
+mod textarea;
 
 /// Copies the selection: ⌘C, Control-C elsewhere.
 pub use gpui_base::input::Copy;
@@ -343,6 +350,43 @@ fn pass_over(focus: &FocusHandle, disabled: bool, cx: &mut App) {
 /// The focus of the input `state` draws.
 fn focus_of(state: &Entity<InputState>, cx: &App) -> gpui::FocusHandle {
     state.read(cx).presentation().focus_handle().clone()
+}
+
+/// Give `state` saseon's colours and its name for assistive technology, as `role`: its label, or its placeholder. The
+/// handle that takes its focus.
+pub(crate) fn dress<M: gpui_base::input::InputModeKind>(
+    state: &Entity<gpui_base::input::InputBaseState<M>>,
+    role: Role,
+    label: Option<SharedString>,
+    theme: &crate::theme::Theme,
+    cx: &mut App,
+) -> gpui::FocusHandle {
+    let (focus, placeholder) = {
+        let presentation = state.read(cx).presentation();
+        (
+            presentation.focus_handle().clone(),
+            presentation.placeholder().clone(),
+        )
+    };
+    let label = label.or_else(|| Some(placeholder.clone()).filter(|text| !text.is_empty()));
+    let theme = *theme;
+    state.update(cx, |state, _| {
+        state.set_editor_style(InputEditorStyle {
+            foreground: theme.ink(),
+            muted_foreground: theme.muted(),
+            background: theme.panel(),
+            border: theme.hair(),
+            selection: theme.selection(),
+            caret: theme.ink(),
+            ..InputEditorStyle::default()
+        });
+        state.set_accessibility(
+            InputAccessibility::new(Some(role))
+                .with_label(label)
+                .with_placeholder(Some(placeholder).filter(|text| !text.is_empty())),
+        );
+    });
+    focus
 }
 
 #[cfg(test)]

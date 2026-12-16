@@ -135,6 +135,12 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `sheet::Sheet` and `WindowExt::{open_sheet, open_sheet_at, has_active_sheet, close_sheet}`, GPUI Kit's, on the
   behaviour layer's sheet host: a panel along an edge of the window over the veil, its title, close button, body and
   footer, read as a dialog. Its title takes words, not any element as Kit's does; Kit's `resizable` is not here yet.
+- `input::{Textarea, TextareaState}`, GPUI Kit's, on the behaviour layer's multi-line state: several lines framed
+  as an input is, by the state's rows or growing between two counts.
+- `input::{NumberInput, NumberInputEvent, NumberStep}`, GPUI Kit's, on the behaviour layer's spin button: a number
+  with a minus and a plus, stepped by Up and Down too, kept between the state's `min` and `max`.
+- `input::{OtpInput, OtpState, OtpEvent}`, GPUI Kit's, on the behaviour layer's: a one-time code in square cells,
+  in groups, masked when the state is, read as a text input named "Code".
 
 ## [0.5.0] - 2026-12-16
 

@@ -35,6 +35,8 @@ mod live_region;
 mod menu;
 mod message_scroller;
 mod notification;
+mod number_input;
+mod otp_input;
 mod pagination;
 mod popover;
 mod progress;
@@ -50,6 +52,7 @@ mod surface;
 mod switch;
 mod tabs;
 mod tag;
+mod textarea;
 mod title_bar;
 mod toggle;
 mod toggle_group;
@@ -87,6 +90,9 @@ pub(crate) enum Part {
     Breadcrumb,
     Pagination,
     Input,
+    Textarea,
+    NumberInput,
+    OtpInput,
     Slider,
     Select,
     Combobox,
@@ -125,7 +131,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 51] = [
+    pub(crate) const ALL: [Self; 54] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -143,6 +149,9 @@ impl Part {
         Self::Breadcrumb,
         Self::Pagination,
         Self::Input,
+        Self::Textarea,
+        Self::NumberInput,
+        Self::OtpInput,
         Self::Slider,
         Self::Select,
         Self::Combobox,
@@ -199,6 +208,9 @@ impl Part {
             Self::Breadcrumb => "breadcrumb",
             Self::Pagination => "pagination",
             Self::Input => "input",
+            Self::Textarea => "textarea",
+            Self::NumberInput => "number-input",
+            Self::OtpInput => "otp-input",
             Self::Slider => "slider",
             Self::Select => "select",
             Self::Combobox => "combobox",
@@ -261,6 +273,9 @@ impl Part {
             Self::Breadcrumb => &breadcrumb::EXAMPLES,
             Self::Pagination => &pagination::EXAMPLES,
             Self::Input => &input::EXAMPLES,
+            Self::Textarea => &textarea::EXAMPLES,
+            Self::NumberInput => &number_input::EXAMPLES,
+            Self::OtpInput => &otp_input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Select => &select::EXAMPLES,
             Self::Combobox => &combobox::EXAMPLES,
@@ -368,6 +383,9 @@ impl Render for Demo {
             Part::Slider => slider::prepare(self.example, self, cx),
             Part::Select => select::prepare(self.example, self, window, cx),
             Part::Combobox => combobox::prepare(self.example, self, window, cx),
+            Part::Textarea => textarea::prepare(self.example, self, window, cx),
+            Part::NumberInput => number_input::prepare(self.example, self, window, cx),
+            Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -389,6 +407,9 @@ impl Render for Demo {
             Part::Breadcrumb => breadcrumb::draw(self.example, self, cx),
             Part::Pagination => pagination::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
+            Part::Textarea => textarea::draw(self.example, self, cx),
+            Part::NumberInput => number_input::draw(self.example, self, cx),
+            Part::OtpInput => otp_input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Select => select::draw(self.example, self, cx),
             Part::Combobox => combobox::draw(self.example, self, cx),
@@ -513,6 +534,9 @@ mod tests {
             &super::breadcrumb::KEYS[..],
             &super::pagination::KEYS[..],
             &super::input::KEYS[..],
+            &super::textarea::KEYS[..],
+            &super::number_input::KEYS[..],
+            &super::otp_input::KEYS[..],
             &super::slider::KEYS[..],
             &super::select::KEYS[..],
             &super::combobox::KEYS[..],
