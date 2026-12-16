@@ -72,6 +72,16 @@ says so here with how to move.
 - **A `Button` without `on_click` is live, as GPUI Kit's**: it takes the pointer, the keys and the focus, and only
   `.disabled(true)` dims it. That is what lets a plain button in `DialogClose`, `DialogAction` or a trigger answer.
   Move: a button meant to be unusable says `.disabled(true)`.
+- **`Notification` is GPUI Kit's**: `info`, `success`, `warning` and `error` with their message, `NotificationType`
+  (its icon in the success, warning or error fill), `title` over `message`, `action` (a button built with the
+  notification's own `Context`, which `dismiss` closes from), `content`, `on_click` (a press closes it), `on_close`
+  (once it has gone), `placement`, `delivery` (`NotificationDelivery`: the system's notification centre too, or
+  alone, through `system` and `in_app_and_system`) and `Styled`; words alone push one (`push_notification("Saved",
+  cx)`), and `(NotificationType, words)`. The window's layers hold each as a view of its own, stack them at each
+  place, show as many as `theme.notification.max_items`, and give each a close button under the pointer. `Theme` has
+  Kit's `notification: NotificationSettings` (`placement`, `margins`, `max_items`, `width`, `delivery`), which a new
+  look keeps, and `Theme::update`. saseon's `icon`, `part` and `accessibility_label` stay. Move: a notification no
+  longer needs an icon or a sentence; one without a sentence is read by its title and message, or its parts.
 - `ListDelegate` has GPUI Kit's `render_initial`, `loading` and `render_loading`, `set_right_clicked_index`,
   `has_more`, `load_more_threshold` and `load_more`: a list asks for more rows as it nears its end, shows three muted
   bars while its rows are coming, and keeps the row a right press is on (`ListState::right_clicked_index`).

@@ -1,0 +1,14 @@
+---
+source: src/notification.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"toast\", \"toast-icon\", \"toast-part-0\", \"toast-rule\", \"toast-part-1\",\n\"toast-title\", \"toast-message\"]))"
+---
+Window
+  Alert "Request failed. Check your connection and try again."
+
+toast          100,100 377x62
+toast-icon     109,115 32x32
+toast-part-0   -
+toast-rule     -
+toast-part-1   -
+toast-title    153,109 303x21
+toast-message  153,132 303x21

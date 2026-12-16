@@ -6,4 +6,6 @@ Window
   Group
     Button "Settings"  on_action=Click,Focus
   Alert "Saved"
+    Button "Close"  on_action=Click,Focus
   Alert "Copied 3 lines"
+    Button "Close"  on_action=Click,Focus

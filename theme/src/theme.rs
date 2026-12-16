@@ -3,6 +3,7 @@
 
 use gpui::{App, Global, Hsla, Window};
 
+use crate::notification::NotificationSettings;
 use crate::scheme::{Role, Scheme, Shade};
 use crate::token::{ThemeMode, Token};
 use crate::tone::{Fill, Tone};
@@ -15,6 +16,8 @@ pub struct Theme {
     scheme: &'static Scheme,
     mode: ThemeMode,
     tokens: [Hsla; Token::ALL.len()],
+    /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
+    pub notification: NotificationSettings,
 }
 
 impl Global for Theme {}
@@ -121,7 +124,15 @@ impl Theme {
             scheme,
             mode,
             tokens: Token::ALL.map(|token| scheme.token(token, mode).to_hsla()),
+            notification: NotificationSettings::default(),
         }
+    }
+
+    /// Changes the app's theme with `edit`, as GPUI Kit's `Theme::update`, and draws every window again.
+    pub fn update<R>(cx: &mut App, edit: impl FnOnce(&mut Theme) -> R) -> R {
+        let result = edit(cx.global_mut::<Theme>());
+        cx.refresh_windows();
+        result
     }
 
     /// The scheme the tokens are paired out of.
@@ -272,7 +283,13 @@ pub(crate) fn set_theme(scheme: &'static Scheme, window: &Window, cx: &mut App) 
         .try_global::<Held>()
         .and_then(|held| held.0)
         .unwrap_or_else(|| window.appearance().into());
-    cx.set_global(Theme::new(scheme, mode));
+    let notification = cx
+        .try_global::<Theme>()
+        .map_or_default(|theme| theme.notification);
+    cx.set_global(Theme {
+        notification,
+        ..Theme::new(scheme, mode)
+    });
 }
 
 /// Setting the theme, by GPUI Kit's names: from the system's look and as it changes, or held in a look of the app's.

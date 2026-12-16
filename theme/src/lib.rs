@@ -21,6 +21,8 @@
 
 mod color;
 pub mod kit;
+#[cfg(feature = "gpui")]
+mod notification;
 pub mod palettes;
 mod scheme;
 pub mod space;
@@ -31,6 +33,8 @@ mod token;
 mod tone;
 
 pub use color::{Oklch, oklch};
+#[cfg(feature = "gpui")]
+pub use notification::{NotificationDelivery, NotificationSettings};
 pub use scheme::{Palette, Role, Scheme, Shade};
 pub use space::Space;
 pub use step::{DISPLAY, MONO, SANS, Step};

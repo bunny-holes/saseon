@@ -1,0 +1,16 @@
+---
+source: src/window_ext.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"toast-title\", \"toast-message\"]))"
+---
+Window
+  Group
+    Button "Settings"  on_action=Click,Focus
+  Alert "This is a notification."
+    Button "Close"  on_action=Click,Focus
+  Alert "Payment received."
+    Button "Close"  on_action=Click,Focus
+  Alert "Request failed. Check your connection."
+    Button "Close"  on_action=Click,Focus
+
+toast-title    69,291.5 286x21
+toast-message  69,314.5 286x21

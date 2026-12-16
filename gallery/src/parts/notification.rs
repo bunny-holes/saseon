@@ -1,6 +1,6 @@
 //! The examples of [`Notification`].
 
-use gpui::{AnyElement, Context, IntoElement};
+use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::WindowExt as _;
 use saseon::button::Button;
 use saseon::icon::IconName;
@@ -9,7 +9,7 @@ use saseon::notification::Notification;
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 2] = ["notification", "shown"];
+pub(super) const EXAMPLES: [&str; 3] = ["notification", "shown", "titled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -21,6 +21,7 @@ pub(super) const KEYS: [(&str, &str); 2] = [("Tab", "focus"), ("Space", "push_no
 pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     match example {
         "shown" => shown().into_any_element(),
+        "titled" => titled().into_any_element(),
         _ => notification().into_any_element(),
     }
 }
@@ -46,6 +47,13 @@ fn shown() -> impl IntoElement {
         .accessibility_label("Copied twelve lines")
         .part("Copied")
         .part("12 lines")
+}
+
+/// GPUI Kit's notification: its type's icon, a title over a message.
+fn titled() -> impl IntoElement {
+    div()
+        .w(px(360.))
+        .child(Notification::error("Check your connection and try again.").title("Request failed"))
 }
 
 #[cfg(test)]

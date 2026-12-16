@@ -1,0 +1,11 @@
+---
+source: src/notification.rs
+expression: "scene.draw(size(px(320.), px(200.)), |_, cx| cx.new(|_| Probe { make }))"
+---
+window 320x200
+shadow  #00000040  100,110 377x62      blur 24
+path    #0d0d0f    100,100 220x62      corners 100,100 477,100 477,153 468,162 100,162
+text    #f5f5f3    153,118.5 117.5x10  glyphs 14
+text    #f5f5f3    153,141.5 167x10    glyphs 20
+quad    #ba1f1c    109,115 32x32
+icon    #fef2f2    116,122 18x18

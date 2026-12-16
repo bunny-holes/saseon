@@ -328,6 +328,8 @@
   "example_notification_notification_says": "A button that shows a note at the window's top right.",
   "example_notification_shown": "Shown",
   "example_notification_shown_says": "The note itself: an icon and its parts, split by a line, read as one sentence.",
+  "example_notification_titled": "Titled",
+  "example_notification_titled_says": "GPUI Kit's notification: its kind's icon in the kind's fill, a title over its message.",
   "example_dialog_dialog": "Dialog",
   "example_dialog_dialog_says": "A dialog over the window: a title, a note, a body and its commands. Return saves, Escape closes.",
   "example_alert_dialog_alert_dialog": "Alert dialog",

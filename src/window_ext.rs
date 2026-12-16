@@ -9,10 +9,10 @@ use std::any::TypeId;
 use std::rc::Rc;
 use std::time::Duration;
 
-use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    Anchor, App, AppContext as _, Context, ElementId, Entity, FocusHandle, InteractiveElement as _,
-    IntoElement, ParentElement as _, Render, Styled as _, Subscription, Window, deferred, div, px,
+    Anchor, App, AppContext as _, ClickEvent, Context, ElementId, Entity, FocusHandle,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Subscription,
+    Window, deferred, div, px,
 };
 use gpui_base::{
     ToastManager, ToastMotion, ToastOptions, ToastStack, ToastStackState, ToastTransitionStatus,
@@ -21,16 +21,13 @@ use saseon_kit::window_layers::{DialogId, NotificationId, WindowLayers, WindowSt
 
 use crate::Placement;
 use crate::dialog::{AlertDialog, Close, Dialog};
-use crate::notification::Notification;
+use crate::notification::{DismissRequest, Notification};
 use crate::sheet::Sheet;
 
 /// How long a notification that hides by itself stays, as GPUI Kit's.
 const AUTOHIDE: Duration = Duration::from_secs(5);
-/// How far the notifications stand from the window's top right corner, and from each other.
-const NOTIFICATION_MARGIN: f32 = 16.;
+/// How far the notifications stand from each other.
 const NOTIFICATION_GAP: f32 = 8.;
-/// How wide the stack is, and each toast in it.
-const NOTIFICATION_WIDTH: f32 = 360.;
 /// How often the toasts' clock is read while one is coming, going or counting down, as in GPUI Kit.
 const ADVANCE: Duration = Duration::from_millis(50);
 
@@ -117,10 +114,12 @@ impl gpui_base::RootPlugin for LayersHost {
 struct Layers {
     dialogs: WindowLayers<Layer>,
     /// The toasts shown, the newest last, with where each is in its coming and going.
-    toasts: ToastManager<NotificationId, Notification>,
-    /// What the stack keeps between frames: each toast's height, and whether the pointer or the focus opened it.
-    stack: ToastStackState,
-    stack_focus: FocusHandle,
+    toasts: ToastManager<NotificationId, Entity<Notification>>,
+    /// What each place's stack keeps between frames: each toast's height, whether the pointer or the focus opened it,
+    /// and its focus.
+    stacks: Vec<(Anchor, ToastStackState, FocusHandle)>,
+    /// What closes each toast when it asks to.
+    asks: Vec<(NotificationId, Subscription)>,
     /// Whether the toasts' clock runs; it stops itself when no toast has time to keep.
     advancing: bool,
     /// The key of the next toast given no id.
@@ -135,8 +134,8 @@ impl Layers {
         Self {
             dialogs: WindowLayers::new(),
             toasts: ToastManager::new(motion()),
-            stack: ToastStackState::default(),
-            stack_focus: cx.focus_handle(),
+            stacks: Vec::new(),
+            asks: Vec::new(),
             advancing: false,
             next_unnamed: 0,
             _focus_lost: cx.on_focus_lost(window, |this, window, cx| {
@@ -175,9 +174,51 @@ impl Layers {
                 ElementId::Integer(self.next_unnamed),
             )
         });
+        let note = note.filed(id.clone());
+        let settings = notification_settings(cx);
+        let delivery = note.delivery_in(&settings);
+        if delivery.includes_system()
+            && let Some((title, body)) = note.system_words()
+        {
+            let (shown, click) = (id.clone(), note.click());
+            saseon_kit::system_notification::post(
+                id.clone(),
+                title,
+                body,
+                Rc::new(move |window, cx| {
+                    let shown = shown.clone();
+                    Layers::update(window, cx, |layers, window, cx| {
+                        layers.dismiss(|id| *id == shown, window, cx);
+                    });
+                    if let Some(click) = &click {
+                        click(&ClickEvent::default(), window, cx);
+                    }
+                }),
+                window,
+                cx,
+            );
+        }
+        if !delivery.includes_in_app() {
+            return;
+        }
         let options = ToastOptions {
             timeout: note.hides_by_itself().then_some(AUTOHIDE),
         };
+        let note = cx.new(|_| note);
+        note.update(cx, |note, _| {
+            note.set_phase(ToastTransitionStatus::Starting);
+        });
+        let asked = id.clone();
+        let ask = cx.subscribe_in(
+            &note,
+            window,
+            move |layers, _, _: &DismissRequest, window, cx| {
+                let asked = asked.clone();
+                layers.dismiss(move |id| *id == asked, window, cx);
+            },
+        );
+        self.asks.retain(|(shown, _)| *shown != id);
+        self.asks.push((id.clone(), ask));
         let now = cx.background_executor().now();
         self.toasts.push(id, note, options, now);
         self.advance_from_now(window, cx);
@@ -198,9 +239,18 @@ impl Layers {
             .map(|(id, _, _)| id.clone())
             .filter(|id| matches(id))
             .collect();
+        saseon_kit::system_notification::dismiss(window.window_handle().window_id(), &matches, cx);
         let mut changed = false;
         for id in ids {
-            changed |= self.toasts.dismiss(&id, now);
+            if self.toasts.dismiss(&id, now) {
+                changed = true;
+                if let Some(note) = self.toasts.get(&id) {
+                    note.update(cx, |note, cx| {
+                        note.set_phase(ToastTransitionStatus::Ending);
+                        cx.notify();
+                    });
+                }
+            }
         }
         if changed {
             self.advance_from_now(window, cx);
@@ -218,14 +268,35 @@ impl Layers {
         cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor().timer(ADVANCE).await;
-                let running = this.update(cx, |this, cx| {
+                let running = this.update_in(cx, |this, window, cx| {
                     let now = cx.background_executor().now();
-                    let changes = this.toasts.advance(now, this.stack.is_expanded());
+                    let expanded = this.stacks.iter().any(|(_, stack, _)| stack.is_expanded());
+                    let changes = this.toasts.advance(now, expanded);
+                    for (ids, phase) in [
+                        (&changes.presented, ToastTransitionStatus::Present),
+                        (&changes.ending, ToastTransitionStatus::Ending),
+                    ] {
+                        for id in ids {
+                            if let Some(note) = this.toasts.get(id) {
+                                note.update(cx, |note, cx| {
+                                    note.set_phase(phase);
+                                    cx.notify();
+                                });
+                            }
+                        }
+                    }
+                    for (id, note) in changes.removed {
+                        this.asks.retain(|(shown, _)| *shown != id);
+                        // `on_close` may push or take away notifications itself, so it runs once this is done.
+                        if let Some(closed) = note.read(cx).closed() {
+                            window.defer(cx, move |window, cx| closed(window, cx));
+                        }
+                    }
                     if changes.changed {
                         cx.notify();
                     }
                     this.advancing = this.toasts.iter().any(|(_, note, status)| {
-                        status != ToastTransitionStatus::Present || note.hides_by_itself()
+                        status != ToastTransitionStatus::Present || note.read(cx).hides_by_itself()
                     });
                     this.advancing
                 });
@@ -242,11 +313,7 @@ impl Render for Layers {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let this = cx.entity();
         let dialogs = self.dialogs.dialogs().to_vec();
-        let notes: Vec<(NotificationId, Notification, ToastTransitionStatus)> = self
-            .toasts
-            .iter()
-            .map(|(id, note, status)| (id.clone(), note.clone(), status))
-            .collect();
+        let stacks = self.stacks(window, cx);
         let count = dialogs.len();
         div()
             .absolute()
@@ -287,27 +354,92 @@ impl Render for Layers {
                     .inset_0()
                     .child(drawn)
             }))
-            .when(!notes.is_empty(), |layer| {
+            .children(stacks.into_iter().map(|stack| {
                 // Drawn after the dialogs, which the behaviour layer's host defers, so a toast stays over the scrim.
-                let stack = notes.into_iter().fold(
-                    ToastStack::new("notifications", self.stack.clone()),
-                    |stack, (id, note, status)| stack.item(format!("{id:?}"), note.stacked(status)),
-                );
-                layer.child(
-                    deferred(
-                        stack
-                            .motion(motion())
-                            .placement(Anchor::TopRight)
-                            .focus_handle(self.stack_focus.clone())
-                            .absolute()
-                            .top(px(NOTIFICATION_MARGIN))
-                            .right(px(NOTIFICATION_MARGIN))
-                            .w(px(NOTIFICATION_WIDTH)),
-                    )
-                    .with_priority(NOTIFICATION_PRIORITY),
-                )
-            })
+                deferred(stack).with_priority(NOTIFICATION_PRIORITY)
+            }))
     }
+}
+
+/// The notifications that stand at one place.
+type Group = (Anchor, Vec<(NotificationId, Entity<Notification>)>);
+
+impl Layers {
+    /// The stack of each place a notification shown stands at, with the newest the theme's settings let show.
+    fn stacks(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        if self.toasts.is_empty() {
+            return Vec::new();
+        }
+        let settings = notification_settings(cx);
+        let mut groups: Vec<Group> = Vec::new();
+        for (id, note, _) in self.toasts.visible(settings.max_items) {
+            let anchor = note.read(cx).placement_in(&settings);
+            match groups.iter_mut().find(|(at, _)| *at == anchor) {
+                Some((_, notes)) => notes.push((id.clone(), note.clone())),
+                None => groups.push((anchor, vec![(id.clone(), note.clone())])),
+            }
+        }
+        let viewport = window.viewport_size();
+        let margins = settings.margins;
+        let width = settings.width;
+        groups
+            .into_iter()
+            .map(|(anchor, notes)| {
+                let (state, focus) = if let Some((_, state, focus)) =
+                    self.stacks.iter().find(|(at, _, _)| *at == anchor)
+                {
+                    (state.clone(), focus.clone())
+                } else {
+                    let (state, focus) = (ToastStackState::default(), cx.focus_handle());
+                    self.stacks.push((anchor, state.clone(), focus.clone()));
+                    (state, focus)
+                };
+                let stack = notes.into_iter().fold(
+                    ToastStack::new(stack_id(anchor), state),
+                    |stack, (id, note)| stack.item(format!("{id:?}"), note),
+                );
+                let centre_x = (viewport.width - width) / 2.;
+                let stack = stack
+                    .motion(motion())
+                    .placement(anchor)
+                    .focus_handle(focus)
+                    .absolute()
+                    .w(width);
+                let stack = match anchor {
+                    Anchor::TopLeft => stack.top(margins.top).left(margins.left),
+                    Anchor::TopCenter => stack.top(margins.top).left(centre_x),
+                    Anchor::BottomLeft => stack.bottom(margins.bottom).left(margins.left),
+                    Anchor::BottomCenter => stack.bottom(margins.bottom).left(centre_x),
+                    Anchor::BottomRight => stack.bottom(margins.bottom).right(margins.right),
+                    Anchor::LeftCenter => stack.top(viewport.height / 2.).left(margins.left),
+                    Anchor::RightCenter => stack.top(viewport.height / 2.).right(margins.right),
+                    Anchor::TopRight => stack.top(margins.top).right(margins.right),
+                };
+                stack.into_any_element()
+            })
+            .collect()
+    }
+}
+
+/// The theme's notification settings, or the default ones in an app that set no theme.
+fn notification_settings(cx: &App) -> crate::notification::NotificationSettings {
+    cx.try_global::<crate::theme::Theme>()
+        .map_or_default(|theme| theme.notification)
+}
+
+/// The id a place's stack is drawn under, the same while the place has notifications, so none comes in again.
+fn stack_id(anchor: Anchor) -> ElementId {
+    let index = match anchor {
+        Anchor::TopLeft => 0,
+        Anchor::TopCenter => 1,
+        Anchor::BottomLeft => 3,
+        Anchor::BottomCenter => 4,
+        Anchor::BottomRight => 5,
+        Anchor::LeftCenter => 6,
+        Anchor::RightCenter => 7,
+        Anchor::TopRight => return "notifications".into(),
+    };
+    ElementId::NamedInteger("notifications".into(), index)
 }
 
 /// Whether a dialog is open over `window`; false for a window with no layers.
@@ -511,10 +643,12 @@ mod tests {
     use crate::assets::Assets;
     use crate::button::{Button, ButtonVariant, ButtonVariants as _};
     use crate::icon::IconName;
+    use crate::notification::NotificationType;
     use crate::styled::ThemeStyled as _;
     use crate::switch::Switch;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{ActiveTheme as _, Fill, Scheme, Theme, ThemeMode};
+    use gpui::prelude::FluentBuilder as _;
 
     /// The window behind the layers: the ground and a button that opens what the test asks, which it keeps the
     /// focus handle of.
@@ -846,6 +980,124 @@ mod tests {
         window.update(WindowExt::clear_notifications);
         pass(&mut window, going());
         assert!(!test::a11y_tree(&mut window).contains("Saved"));
+    }
+
+    /// GPUI Kit's notifications: words alone, a type with its words, a title over a message; each read by its words,
+    /// at its place, as many as the theme lets show.
+    #[gpui::test]
+    fn kits_notifications_are_read_by_their_words_where_the_theme_puts_them(
+        cx: &mut TestAppContext,
+    ) {
+        let (_, mut window) = opened(cx);
+        window.update(|window, cx| {
+            window.push_notification("This is a notification.", cx);
+            window.push_notification((NotificationType::Success, "Payment received."), cx);
+            window.push_notification(
+                Notification::error("Check your connection.")
+                    .title("Request failed")
+                    .placement(Anchor::BottomLeft),
+                cx,
+            );
+        });
+        pass(&mut window, motion().duration + ADVANCE);
+        insta::assert_snapshot!(
+            "kit_notifications",
+            format!(
+                "{}\n{}",
+                test::a11y_tree(&mut window),
+                test::boxes(&mut window, &["toast-title", "toast-message"])
+            )
+        );
+        let failed = window
+            .debug_bounds("toast-title")
+            .expect("the error's title is drawn");
+        assert!(
+            f32::from(failed.origin.x) < 100. && f32::from(failed.origin.y) > 200.,
+            "the error stands at the bottom left: {failed:?}"
+        );
+        // One shown at a time: the newest.
+        window.update(|_, cx| Theme::update(cx, |theme| theme.notification.max_items = 1));
+        window.update(|window, cx| window.push_notification("The newest.", cx));
+        pass(&mut window, motion().duration + ADVANCE);
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            tree.contains("The newest.") && !tree.contains("Payment"),
+            "{tree}"
+        );
+    }
+
+    /// A press on a notification runs `on_click` and closes it; its action closes it with `dismiss`; `on_close` runs
+    /// once each has gone.
+    #[gpui::test]
+    fn a_notification_answers_its_press_and_its_action(cx: &mut TestAppContext) {
+        struct Pressed;
+        struct Acted;
+        let (_, mut window) = opened(cx);
+        let ran: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+        let (click, closed, acted, gone) = (ran.clone(), ran.clone(), ran.clone(), ran.clone());
+        window.update(|window, cx| {
+            window.push_notification(
+                Notification::info("Press me.")
+                    .id::<Pressed>()
+                    .on_click(move |_, _, _| click.borrow_mut().push("click"))
+                    .on_close(move |_, _| closed.borrow_mut().push("closed")),
+                cx,
+            );
+        });
+        pass(&mut window, motion().duration + ADVANCE);
+        let toast = window.debug_bounds("toast").expect("the toast is drawn");
+        window.simulate_click(toast.center(), gpui::Modifiers::none());
+        pass(&mut window, going());
+        assert_eq!(*ran.borrow(), ["click", "closed"]);
+        window.update(|window, cx| {
+            let acted = acted.clone();
+            window.push_notification(
+                Notification::new()
+                    .id::<Acted>()
+                    .title("Something went wrong.")
+                    .action(move |_, _, cx| {
+                        let acted = acted.clone();
+                        Button::new("retry", "Retry").on_click(cx.listener(
+                            move |this, _, window, cx| {
+                                acted.borrow_mut().push("retry");
+                                this.dismiss(window, cx);
+                            },
+                        ))
+                    })
+                    .on_close(move |_, _| gone.borrow_mut().push("gone")),
+                cx,
+            );
+        });
+        // An action keeps it until it is closed.
+        pass(&mut window, AUTOHIDE + going());
+        let retry = window.debug_bounds("retry").expect("the action is drawn");
+        window.simulate_click(retry.center(), gpui::Modifiers::none());
+        pass(&mut window, going());
+        assert_eq!(*ran.borrow(), ["click", "closed", "retry", "gone"]);
+        assert!(!test::a11y_tree(&mut window).contains("Something"));
+    }
+
+    /// Delivered to the system, a notification is posted with its title and message, and no toast is shown.
+    #[gpui::test]
+    fn a_notification_for_the_system_is_posted_there(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        cx.update(|cx| cx.set_app_identity("dev.saseon.test", "saseon"));
+        window.update(|window, cx| {
+            window.push_notification(
+                Notification::info("Delivered.")
+                    .title("Build finished")
+                    .system(),
+                cx,
+            );
+        });
+        pass(&mut window, motion().duration + ADVANCE);
+        let posted = cx.shown_system_notifications();
+        assert_eq!(posted.len(), 1);
+        assert_eq!(
+            (posted[0].title.as_ref(), posted[0].body.as_ref()),
+            ("Build finished", "Delivered.")
+        );
+        assert!(!test::a11y_tree(&mut window).contains("Build finished"));
     }
 
     /// While the pointer is over the stack, a toast that hides by itself waits: its time runs only while the stack is

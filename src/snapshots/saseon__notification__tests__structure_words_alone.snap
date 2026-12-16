@@ -1,0 +1,14 @@
+---
+source: src/notification.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"toast\", \"toast-icon\", \"toast-part-0\", \"toast-rule\", \"toast-part-1\",\n\"toast-title\", \"toast-message\"]))"
+---
+Window
+  Alert "Saved."
+
+toast          100,100 81x39
+toast-icon     -
+toast-part-0   -
+toast-rule     -
+toast-part-1   -
+toast-title    -
+toast-message  109,109 51x21

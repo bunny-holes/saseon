@@ -29,6 +29,7 @@ pub mod scroll;
 pub mod searchable_list;
 pub mod shimmer;
 mod sizing;
+pub mod system_notification;
 #[cfg(feature = "test-support")]
 pub mod test;
 pub mod window_border;

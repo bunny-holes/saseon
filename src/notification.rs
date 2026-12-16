@@ -1,56 +1,198 @@
-//! The draft's `Toast` (`design/src/lib/components/Toast.svelte`): the short answer to what the user just did.
+//! The draft's `Toast` (`design/src/lib/components/Toast.svelte`): the short answer to what the user just did, as GPUI
+//! Kit's `Notification`.
+
+use std::any::TypeId;
+use std::borrow::Cow;
+use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    App, BoxShadow, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, point, px,
-    svg,
+    AnyElement, App, BoxShadow, ClickEvent, Context, ElementId, EventEmitter, FontWeight,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render, RenderOnce, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point, px, svg,
 };
-
-use std::any::TypeId;
-
-use gpui::ElementId;
-use gpui_base::{Toast as BaseToast, ToastTransitionStatus};
+use gpui_base::{StyledExt as _, Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
+use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Cut, plate};
-use crate::icon::IconNamed;
-use crate::theme::{ActiveTheme as _, MONO, Theme};
+use crate::icon::{IconName, IconNamed};
+use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
+use crate::{Sizable as _, component::Size};
 
-/// The draft's toast: a short answer to what the user just did, floating over the window for a moment. An icon, then
-/// a few short parts such as a cell and a name, split by lines. It cannot be pressed.
+pub use saseon_theme::{NotificationDelivery, NotificationSettings};
+
+/// What a notification says, as GPUI Kit's `NotificationType`: it picks the icon and the fill of its box.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum NotificationType {
+    /// Something to know: the accent's box.
+    #[default]
+    Info,
+    /// What went well: the success fill.
+    Success,
+    /// What asks for a look: the warning fill.
+    Warning,
+    /// What failed: the error fill.
+    Error,
+}
+
+impl NotificationType {
+    const fn icon(self) -> IconName {
+        match self {
+            Self::Info => IconName::Info,
+            Self::Success => IconName::Check,
+            Self::Warning | Self::Error => IconName::Warn,
+        }
+    }
+
+    const fn fill(self) -> Fill {
+        match self {
+            Self::Info => Fill::Accent,
+            Self::Success => Fill::Success,
+            Self::Warning => Fill::Warning,
+            Self::Error => Fill::Error,
+        }
+    }
+}
+
+/// What a notification asks of the window's layers when it is to go: [`Notification::dismiss`] emits it.
+pub(crate) struct DismissRequest;
+
+/// What a press on a notification runs.
+pub(crate) type OnClick = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+/// What runs once a notification has gone.
+pub(crate) type OnClose = Rc<dyn Fn(&mut Window, &mut App)>;
+
+/// What builds the notification's action button or its content, each time it is drawn.
+type Builder<T> = Rc<dyn Fn(&mut Notification, &mut Window, &mut Context<Notification>) -> T>;
+
+/// The draft's toast as GPUI Kit's `Notification`: a short answer to what the user just did, floating over the window
+/// for a moment. On the plate, its icon in a box, then a title over a message, or saseon's [`Self::part`]s in a row split
+/// by lines, then content and an action button of the app's.
 ///
-/// Built as GPUI Kit's `Notification` is, from `new()` and its `icon`; what it shows are its parts in a row, not Kit's
-/// title over a message, and a screen reader says its [`Self::accessibility_label`]. It always has an icon. An app shows
-/// it over the window with [`WindowExt::push_notification`](crate::WindowExt::push_notification), at the top right,
-/// where it goes away by itself unless told not to.
+/// Built as Kit's is: from `new()`, or `info`, `success`, `warning` and `error` with its message, or from words alone
+/// (`window.push_notification("Saved", cx)`), and `(NotificationType, words)`. An app shows it over the window with
+/// [`WindowExt::push_notification`](crate::WindowExt::push_notification), where it stands as the theme's
+/// [`NotificationSettings`] say, the top right unless told, and goes away by itself after five seconds unless told
+/// not to or given an action. A press on it runs [`Self::on_click`] and closes it; its close button, shown under the
+/// pointer, closes it; [`Self::on_close`] runs once it has gone. A screen reader is told it as an alert, by its
+/// [`Self::accessibility_label`], or its title and message, or its parts.
+///
+/// Drawn in a view instead, as a specimen, it shows its icon, words and parts; its action and content need the window's
+/// layers, which hold it as a view of its own.
 #[derive(IntoElement, Clone)]
 pub struct Notification {
+    id: Option<NotificationId>,
+    style: StyleRefinement,
+    type_: Option<NotificationType>,
+    title: Option<SharedString>,
+    message: Option<SharedString>,
     icon: Option<SharedString>,
     parts: Vec<SharedString>,
-    say: SharedString,
-    id: Option<NotificationId>,
+    say: Option<SharedString>,
+    placement: Option<gpui::Anchor>,
+    delivery: Option<NotificationDelivery>,
     autohide: bool,
+    action_builder: Option<Builder<Button>>,
+    content_builder: Option<Builder<AnyElement>>,
+    on_click: Option<OnClick>,
+    on_close: Option<OnClose>,
     phase: ToastTransitionStatus,
     /// Whether it fills the width it is given, as it does in the window's stack.
     fills: bool,
 }
 
+impl From<String> for Notification {
+    fn from(message: String) -> Self {
+        Self::new().message(message)
+    }
+}
+
+impl From<SharedString> for Notification {
+    fn from(message: SharedString) -> Self {
+        Self::new().message(message)
+    }
+}
+
+impl From<&str> for Notification {
+    fn from(message: &str) -> Self {
+        Self::new().message(SharedString::from(message.to_owned()))
+    }
+}
+
+impl<'a> From<Cow<'a, str>> for Notification {
+    fn from(message: Cow<'a, str>) -> Self {
+        Self::new().message(SharedString::from(message.into_owned()))
+    }
+}
+
+impl<T: Into<SharedString>> From<(NotificationType, T)> for Notification {
+    fn from((type_, message): (NotificationType, T)) -> Self {
+        Self::new().message(message).with_type(type_)
+    }
+}
+
 impl Notification {
-    /// A toast with nothing in it yet: give it an [`Self::icon`], its parts and its name.
+    /// A notification with nothing in it yet: give it its words.
     pub fn new() -> Self {
         Self {
+            id: None,
+            style: StyleRefinement::default(),
+            type_: None,
+            title: None,
+            message: None,
             icon: None,
             parts: Vec::new(),
-            say: SharedString::default(),
-            id: None,
+            say: None,
+            placement: None,
+            delivery: None,
             autohide: true,
+            action_builder: None,
+            content_builder: None,
+            on_click: None,
+            on_close: None,
             phase: ToastTransitionStatus::Starting,
             fills: false,
         }
     }
 
-    /// Files the toast under the type `T`, as GPUI Kit's: a push of another under it takes this one's place, and
+    /// The message, under the title.
+    #[must_use]
+    pub fn message(mut self, message: impl Into<SharedString>) -> Self {
+        self.message = Some(message.into());
+        self
+    }
+
+    /// Something to know: `message` with the info icon.
+    pub fn info(message: impl Into<SharedString>) -> Self {
+        Self::new()
+            .message(message)
+            .with_type(NotificationType::Info)
+    }
+
+    /// What went well: `message` with the success icon.
+    pub fn success(message: impl Into<SharedString>) -> Self {
+        Self::new()
+            .message(message)
+            .with_type(NotificationType::Success)
+    }
+
+    /// What asks for a look: `message` with the warning icon.
+    pub fn warning(message: impl Into<SharedString>) -> Self {
+        Self::new()
+            .message(message)
+            .with_type(NotificationType::Warning)
+    }
+
+    /// What failed: `message` with the error icon.
+    pub fn error(message: impl Into<SharedString>) -> Self {
+        Self::new()
+            .message(message)
+            .with_type(NotificationType::Error)
+    }
+
+    /// Files the notification under the type `T`, as GPUI Kit's: a push of another under it takes this one's place, and
     /// [`WindowExt::remove_notification`](crate::WindowExt::remove_notification) takes it away.
     #[must_use]
     pub fn id<T: Sized + 'static>(mut self) -> Self {
@@ -58,17 +200,125 @@ impl Notification {
         self
     }
 
-    /// Files the toast under the type `T` and `key`, one of several of that type, as GPUI Kit's.
+    /// Files the notification under the type `T` and `key`, one of several of that type, as GPUI Kit's.
     #[must_use]
     pub fn id1<T: Sized + 'static>(mut self, key: impl Into<ElementId>) -> Self {
         self.id = Some((TypeId::of::<T>(), key.into()));
         self
     }
 
-    /// Whether the toast goes away by itself, five seconds after it is pushed, as GPUI Kit's does; it does unless told.
+    /// The title, in bold over the message.
+    #[must_use]
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    /// The icon at its start, in the accent's box, in place of its type's.
+    #[must_use]
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
+        self
+    }
+
+    /// What it says, which picks its icon and the fill of the icon's box.
+    #[must_use]
+    pub fn with_type(mut self, type_: NotificationType) -> Self {
+        self.type_ = Some(type_);
+        self
+    }
+
+    /// Where it stands, in place of the theme's [`NotificationSettings::placement`]. Each place has a stack of its own.
+    #[must_use]
+    pub fn placement(mut self, placement: gpui::Anchor) -> Self {
+        self.placement = Some(placement);
+        self
+    }
+
+    /// Where it is delivered, in place of the theme's [`NotificationSettings::delivery`]. Delivered to the system, its
+    /// title and message are posted to the notification centre (one with neither is not), where a press brings the
+    /// window forward, closes the toast and runs [`Self::on_click`]. macOS shows them only for an app run from its
+    /// bundle; Windows needs `App::set_app_identity`.
+    #[must_use]
+    pub fn delivery(mut self, delivery: NotificationDelivery) -> Self {
+        self.delivery = Some(delivery);
+        self
+    }
+
+    /// Delivered to the system's notification centre alone.
+    #[must_use]
+    pub fn system(self) -> Self {
+        self.delivery(NotificationDelivery::System)
+    }
+
+    /// Delivered as a toast and to the system's notification centre.
+    #[must_use]
+    pub fn in_app_and_system(self) -> Self {
+        self.delivery(NotificationDelivery::InAppAndSystem)
+    }
+
+    /// Whether it goes away by itself, five seconds after it is pushed, as GPUI Kit's does; it does unless told.
     #[must_use]
     pub fn autohide(mut self, autohide: bool) -> Self {
         self.autohide = autohide;
+        self
+    }
+
+    /// What a press on it runs, as it closes.
+    #[must_use]
+    pub fn on_click(
+        mut self,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(on_click));
+        self
+    }
+
+    /// What runs once it has gone, however it was closed.
+    #[must_use]
+    pub fn on_close(mut self, on_close: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_close = Some(Rc::new(on_close));
+        self
+    }
+
+    /// The button at its end, built each time it is drawn; [`Self::dismiss`] closes it from there. A notification with
+    /// an action stays until it is closed.
+    #[must_use]
+    pub fn action<F>(mut self, action: F) -> Self
+    where
+        F: Fn(&mut Self, &mut Window, &mut Context<Self>) -> Button + 'static,
+    {
+        self.action_builder = Some(Rc::new(action));
+        self.autohide = false;
+        self
+    }
+
+    /// What it draws under its words, built each time it is drawn.
+    #[must_use]
+    pub fn content(
+        mut self,
+        content: impl Fn(&mut Self, &mut Window, &mut Context<Self>) -> AnyElement + 'static,
+    ) -> Self {
+        self.content_builder = Some(Rc::new(content));
+        self
+    }
+
+    /// Closes it, from its action or its content.
+    pub fn dismiss(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        cx.emit(DismissRequest);
+    }
+
+    /// What it says as a sentence, for a screen reader, in place of its title and message, or its parts.
+    #[must_use]
+    pub fn accessibility_label(mut self, say: impl Into<SharedString>) -> Self {
+        self.say = Some(say.into());
+        self
+    }
+
+    /// Adds a part after the ones before it, split from them by a line, in the mono face: saseon's own toast.
+    #[must_use]
+    pub fn part(mut self, part: impl Into<SharedString>) -> Self {
+        self.parts.push(part.into());
         self
     }
 
@@ -77,38 +327,172 @@ impl Notification {
         self.id.clone()
     }
 
+    /// Files it under `id`, when it was given none.
+    pub(crate) fn filed(mut self, id: NotificationId) -> Self {
+        self.id = Some(id);
+        self
+    }
+
     /// Whether it goes away by itself.
     pub(crate) fn hides_by_itself(&self) -> bool {
         self.autohide
     }
 
-    /// The same toast in the window's stack, at `phase` of its coming and going: as wide as the stack, so the toasts
-    /// under it show only their edge.
-    pub(crate) fn stacked(mut self, phase: ToastTransitionStatus) -> Self {
+    /// Where it stands, given the theme's settings.
+    pub(crate) fn placement_in(&self, settings: &NotificationSettings) -> gpui::Anchor {
+        self.placement.unwrap_or(settings.placement)
+    }
+
+    /// Where it is delivered, given the theme's settings.
+    pub(crate) fn delivery_in(&self, settings: &NotificationSettings) -> NotificationDelivery {
+        self.delivery.unwrap_or(settings.delivery)
+    }
+
+    /// The title and body it is posted to the system with: none when it has no words.
+    pub(crate) fn system_words(&self) -> Option<(SharedString, SharedString)> {
+        match (&self.title, &self.message) {
+            (Some(title), message) => Some((title.clone(), message.clone().unwrap_or_default())),
+            (None, Some(message)) => Some((message.clone(), SharedString::default())),
+            (None, None) => None,
+        }
+    }
+
+    /// What a press on it runs.
+    pub(crate) fn click(&self) -> Option<OnClick> {
+        self.on_click.clone()
+    }
+
+    /// What runs once it has gone.
+    pub(crate) fn closed(&self) -> Option<OnClose> {
+        self.on_close.clone()
+    }
+
+    /// Moves it to `phase` of its coming and going, in the window's stack: as wide as the stack, so the toasts under it
+    /// show only their edge.
+    pub(crate) fn set_phase(&mut self, phase: ToastTransitionStatus) {
         self.phase = phase;
         self.fills = true;
-        self
     }
 
-    /// The icon at its start, in the accent's box.
-    #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
-        self
+    /// The sentence a screen reader is told.
+    fn sentence(&self) -> SharedString {
+        if let Some(say) = &self.say {
+            return say.clone();
+        }
+        let words: Vec<&str> = match (&self.title, &self.message) {
+            (None, None) => self.parts.iter().map(SharedString::as_ref).collect(),
+            (title, message) => title
+                .iter()
+                .chain(message)
+                .map(SharedString::as_ref)
+                .collect(),
+        };
+        words.join(". ").into()
     }
 
-    /// What the toast says as a sentence, for a screen reader: the parts and the icon are not read.
-    #[must_use]
-    pub fn accessibility_label(mut self, say: impl Into<SharedString>) -> Self {
-        self.say = say.into();
-        self
+    /// The toast, with what only the window's layers give it: its content, its action and its close button.
+    fn draw(
+        &self,
+        content: Option<AnyElement>,
+        action: Option<AnyElement>,
+        close: Option<AnyElement>,
+        theme: &Theme,
+    ) -> BaseToast {
+        let icon = self
+            .icon
+            .clone()
+            .map(|icon| (icon, Fill::Accent))
+            .or_else(|| {
+                self.type_
+                    .map(|type_| (type_.icon().path().into(), type_.fill()))
+            });
+        let words =
+            (self.title.is_some() || self.message.is_some() || content.is_some()).then(|| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .font_family(SANS)
+                    .text_size(px(TEXT_SIZE))
+                    .line_height(px(TEXT_LINE_HEIGHT))
+                    .when_some(self.title.clone(), |words, title| {
+                        words.child(
+                            div()
+                                .debug_selector(|| "toast-title".to_owned())
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(title),
+                        )
+                    })
+                    .when_some(self.message.clone(), |words, message| {
+                        words.child(
+                            div()
+                                .debug_selector(|| "toast-message".to_owned())
+                                .font_weight(FontWeight::NORMAL)
+                                .child(message),
+                        )
+                    })
+                    .children(content)
+            });
+        let mut row = BaseToast::new("toast")
+            .transition_status(self.phase)
+            .when(self.fills, gpui::Styled::w_full)
+            .aria_label(self.sentence())
+            .debug_selector(|| "toast".to_owned())
+            .group("toast")
+            .relative()
+            .flex()
+            .items_center()
+            .gap(px(GAP))
+            .py(px(BORDER + PADDING_Y))
+            .pl(px(BORDER + PADDING_LEFT))
+            .pr(px(BORDER + PADDING_RIGHT))
+            .text_color(theme.onplate())
+            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
+            .shadow(vec![BoxShadow {
+                color: theme.shadow(),
+                offset: point(px(0.), px(10.)),
+                blur_radius: px(24.),
+                spread_radius: px(0.),
+                inset: false,
+            }])
+            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
+            .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
+            .children(words);
+        for (index, part) in self.parts.iter().enumerate() {
+            if index > 0 {
+                row = row.child(rule(theme));
+            }
+            row = row.child(text(index, part.clone()));
+        }
+        row.children(action)
+            .when_some(close, |row, close| {
+                row.child(
+                    div()
+                        .absolute()
+                        .top(px(2.))
+                        .right(px(2.))
+                        .invisible()
+                        .group_hover("toast", gpui::StyleRefinement::visible)
+                        .child(close),
+                )
+            })
+            .refine_style(&self.style)
     }
+}
 
-    /// Adds a part after the ones before it, split from them by a line.
-    #[must_use]
-    pub fn part(mut self, part: impl Into<SharedString>) -> Self {
-        self.parts.push(part.into());
-        self
+impl Default for Notification {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl EventEmitter<DismissRequest> for Notification {}
+
+impl Styled for Notification {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -129,55 +513,48 @@ const RULE_HEIGHT: f32 = 16.;
 /// The draft's `bg-onplate/30`.
 const RULE_OPACITY: f32 = 0.3;
 
-impl Default for Notification {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
+/// Drawn in place, as a specimen: its icon, words and parts.
 impl RenderOnce for Notification {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        debug_assert!(self.icon.is_some(), "a toast is drawn with its icon");
-        debug_assert!(
-            !self.say.is_empty(),
-            "a toast is read by its accessibility_label"
-        );
-        // The behaviour layer's toast, an alert to assistive technology, as GPUI Kit's notification is.
-        let mut row = BaseToast::new("toast")
-            .transition_status(self.phase)
-            .when(self.fills, gpui::Styled::w_full)
-            .aria_label(self.say)
-            .debug_selector(|| "toast".to_owned())
-            .relative()
-            .flex()
-            .items_center()
-            .gap(px(GAP))
-            .py(px(BORDER + PADDING_Y))
-            .pl(px(BORDER + PADDING_LEFT))
-            .pr(px(BORDER + PADDING_RIGHT))
-            .text_color(theme.onplate())
-            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
-            .shadow(vec![BoxShadow {
-                color: theme.shadow(),
-                offset: point(px(0.), px(10.)),
-                blur_radius: px(24.),
-                spread_radius: px(0.),
-                inset: false,
-            }])
-            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
-            .children(self.icon.map(|icon| icon_box(icon, &theme)));
-        for (index, part) in self.parts.into_iter().enumerate() {
-            if index > 0 {
-                row = row.child(rule(&theme));
-            }
-            row = row.child(text(index, part));
-        }
-        row
+        self.draw(None, None, None, &theme)
     }
 }
 
-fn icon_box(icon: SharedString, theme: &Theme) -> impl IntoElement {
+/// Drawn by the window's layers: with its content, its action, its close button and its press.
+impl Render for Notification {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = *cx.theme();
+        let content = self
+            .content_builder
+            .clone()
+            .map(|build| build(self, window, cx));
+        let action = self.action_builder.clone().map(|build| {
+            build(self, window, cx)
+                .with_size(Size::Small)
+                .into_any_element()
+        });
+        let close = Button::icon_only("toast-close", IconName::Close, "Close")
+            .ghost()
+            .with_size(Size::XSmall)
+            .on_click(cx.listener(|this, _, window, cx| {
+                cx.stop_propagation();
+                this.dismiss(window, cx);
+            }))
+            .into_any_element();
+        let click = self.on_click.clone();
+        self.draw(content, action, Some(close), &theme)
+            .when_some(click, |toast, click| {
+                toast.on_click(cx.listener(move |this, event, window, cx| {
+                    this.dismiss(window, cx);
+                    click(event, window, cx);
+                }))
+            })
+    }
+}
+
+fn icon_box(icon: SharedString, fill: Fill, theme: &Theme) -> impl IntoElement {
+    let (back, fore) = theme.fill(fill);
     div()
         .debug_selector(|| "toast-icon".to_owned())
         .size(px(ICON_BOX))
@@ -185,14 +562,8 @@ fn icon_box(icon: SharedString, theme: &Theme) -> impl IntoElement {
         .flex()
         .items_center()
         .justify_center()
-        .bg(theme.accent())
-        .child(
-            svg()
-                .path(icon)
-                .size(px(ICON))
-                .flex_none()
-                .text_color(theme.onaccent()),
-        )
+        .bg(back)
+        .child(svg().path(icon).size(px(ICON)).flex_none().text_color(fore))
 }
 
 fn text(index: usize, part: SharedString) -> impl IntoElement {
@@ -269,10 +640,26 @@ mod tests {
     /// Makes the toast of one state.
     type Make = fn() -> Notification;
 
-    /// Each state by its name: one part, or two split by a line.
-    const STATES: [(&str, Make); 2] = [
+    fn titled_error() -> Notification {
+        Notification::error("Check your connection and try again.").title("Request failed")
+    }
+
+    fn success_message() -> Notification {
+        Notification::success("Payment received.")
+    }
+
+    fn words_alone() -> Notification {
+        Notification::from("Saved.")
+    }
+
+    /// Each state by its name: one part, or two split by a line; GPUI Kit's error with its title, success with its
+    /// message, and words with no icon.
+    const STATES: [(&str, Make); 5] = [
         ("one_part", port_is_automatic),
         ("two_parts", port_is_automatic_on_auto),
+        ("titled_error", titled_error),
+        ("success_message", success_message),
+        ("words_alone", words_alone),
     ];
 
     #[gpui::test]
@@ -291,7 +678,9 @@ mod tests {
                             "toast-icon",
                             "toast-part-0",
                             "toast-rule",
-                            "toast-part-1"
+                            "toast-part-1",
+                            "toast-title",
+                            "toast-message"
                         ]
                     )
                 )
@@ -430,7 +819,7 @@ mod tests {
         assert_eq!(said[0]["aria"]["label"], "Port is now automatic.");
     }
 
-    /// A toast given no name: a status assistive technology cannot read, so a debug build stops at it.
+    /// A toast given no sentence of its own.
     struct Unnamed;
 
     impl Render for Unnamed {
@@ -439,12 +828,13 @@ mod tests {
         }
     }
 
-    #[cfg(debug_assertions)]
+    /// A toast given no sentence is read by its parts.
     #[gpui::test]
-    #[should_panic(expected = "a toast is read by its accessibility_label")]
-    fn a_toast_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+    fn a_toast_without_its_sentence_is_read_by_its_parts(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
+        assert!(test::a11y_tree(&mut window).contains("Alert \"Saved\""));
     }
 }

@@ -185,6 +185,7 @@ pub fn init(app: &mut App) {
     theme::keep_base_in_theme(app);
     window::keep_views(app);
     window_ext::init(app);
+    saseon_kit::system_notification::init(app);
     menu::init(app);
     list::init(app);
 }
