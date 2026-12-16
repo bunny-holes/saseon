@@ -24,6 +24,20 @@ says so here with how to move.
   has a button that closes it. Move: `fn title(&self, cx) -> SharedString` becomes `fn tab_name(&self, cx) ->
   Option<SharedString>` (the words) and, if it draws more, `fn title(&mut self, window, cx) -> impl IntoElement`;
   take the area from `dock_area`'s pair.
+- **`Input` is GPUI Kit's**, with all its builders: `prefix` and `suffix` take any element (`IconName` draws itself
+  as a 16px glyph in the text's colour, so `.prefix(IconName::Search)` still works), `appearance`, `bordered`,
+  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text),
+  `content_type` (`InputContentType`: the system's autofill and a password's secure role), `role`,
+  `accessibility_id`, `aria_label`, `tab_index`, `on_paste`, `token`, `on_token_click`, `on_token_hover`,
+  `context_menu`, with `Styled`, `Selectable` and `FocusableExt`. Read-only is now the input's to say, as in Kit: it
+  writes `readonly` to its state on every draw. Move: an app that called `InputState::set_readonly` passes
+  `.readonly(true)` to the `Input`. `context_menu` is kept but not yet shown, until `native_menu` comes.
+- `InputGroup` with `InputGroupAddon` (`InputGroupAddonAlignment`), `InputGroupButton`, `InputGroupText`,
+  `InputGroupInput` and `InputGroupTextarea`, as GPUI Kit has them: one hair-line frame round a text control and the
+  icons, words and buttons beside it, ink while it has the focus and the error's line when `invalid`. `InputToken`
+  draws a token in the text. `Textarea` has Kit's `appearance`, `bordered`, `readonly`, `aria_label`, `tab_index` and
+  `Styled`; `Editor` takes a `GutterStyle`; `input` re-exports `StepAction`, `InputContentType`,
+  `default_context_menu` and `spelling_context_menu`. `IconName::EyeOff` is new.
 - Every module re-exports what GPUI Kit's re-exports of the behaviour layer: `input` its editor's decorations,
   completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
   `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and

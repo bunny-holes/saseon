@@ -19,20 +19,41 @@
 pub use editor::{Editor, EditorState};
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
-    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui::{ElementId, FocusHandle, FontWeight, Global, Subscription, WeakFocusHandle};
-use gpui_base::InputBase;
-use gpui_base::input::{InputAccessibility, InputEditorStyle};
+use std::rc::Rc;
+
+use gpui::{
+    AnyElement, DefiniteLength, ElementId, FocusHandle, FontWeight, Global, StyleRefinement,
+    Subscription, WeakFocusHandle,
+};
+pub use gpui_base::StepAction;
+use gpui_base::input::{
+    InlineTokenClickListener, InlineTokenHoverListener, InlineTokenRenderer, InputAccessibility,
+    InputEditorStyle, NativeMenu,
+};
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
+use gpui_base::{InputBase, RoleOverride, Selectable, StyledExt as _};
+pub use group::{
+    InputGroup, InputGroupAddon, InputGroupAddonAlignment, InputGroupButton, InputGroupControl,
+    InputGroupInput, InputGroupText, InputGroupTextarea,
+};
 pub use number_input::{NumberInput, NumberInputEvent, NumberStep};
 pub use otp_input::{OtpEvent, OtpInput, OtpState};
+pub use saseon_kit::gutter_style::GutterStyle;
+pub use saseon_kit::input::{InputContentType, default_context_menu, spelling_context_menu};
+use saseon_kit::input::{
+    accessibility_role, exposes_accessibility_value, sync_native_content_type,
+};
 pub use textarea::{Textarea, TextareaState};
+pub use token::InputToken;
 
 mod editor;
+mod group;
 mod number_input;
 mod otp_input;
 mod textarea;
+mod token;
 
 /// Copies the selection: ⌘C, Control-C elsewhere.
 pub use gpui_base::input::Copy;
@@ -49,7 +70,7 @@ pub use gpui_base::input::Undo;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, focus_ring, focus_visible};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -65,17 +86,44 @@ use crate::{Disableable, Sizable, component::Size};
 /// `clean_on_escape()`, and goes on to [`crate::keys::Cancel`] otherwise. On iOS GPUI gives the return key, the
 /// software keyboard's and a hardware keyboard's, as an Enter key press, so it sends [`InputEvent::PressEnter`] there
 /// too and leaves the text and the selection as they are. It does not lower the keyboard.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "GPUI Kit's builder keeps each switch as a field of its own"
+)]
 #[derive(IntoElement)]
 pub struct Input {
     state: Entity<InputState>,
     id: Option<ElementId>,
     size: Size,
-    prefix: Option<SharedString>,
+    style: StyleRefinement,
+    prefix: Option<AnyElement>,
+    suffix: Option<AnyElement>,
+    height: Option<DefiniteLength>,
+    appearance: bool,
+    bordered: bool,
+    focus_bordered: bool,
     cleanable: bool,
     clear_label: SharedString,
+    mask_toggle: bool,
+    content_type: Option<InputContentType>,
+    role: RoleOverride,
+    accessibility_id: Option<SharedString>,
     aria_label: Option<SharedString>,
     disabled: bool,
+    readonly: bool,
+    tab_index: isize,
+    selected: bool,
+    context_menu: Option<MenuBuilder>,
+    on_paste: Option<PasteHandler>,
+    token: Option<InlineTokenRenderer>,
+    on_token_click: Option<InlineTokenClickListener>,
+    on_token_hover: Option<InlineTokenHoverListener>,
 }
+
+/// What builds an input's context menu.
+type MenuBuilder = Rc<dyn Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu>;
+/// What sees a paste first, and says whether it took it.
+type PasteHandler = Rc<dyn Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool>;
 
 impl Input {
     /// The input that draws `state`.
@@ -84,11 +132,29 @@ impl Input {
             state: state.clone(),
             id: None,
             size: Size::Medium,
+            style: StyleRefinement::default(),
             prefix: None,
+            suffix: None,
+            height: None,
+            appearance: true,
+            bordered: true,
+            focus_bordered: true,
             cleanable: false,
             clear_label: SharedString::new_static("Clear"),
+            mask_toggle: false,
+            content_type: None,
+            role: RoleOverride::default(),
+            accessibility_id: None,
             aria_label: None,
             disabled: false,
+            readonly: false,
+            tab_index: 0,
+            selected: false,
+            context_menu: None,
+            on_paste: None,
+            token: None,
+            on_token_click: None,
+            on_token_hover: None,
         }
     }
 
@@ -107,10 +173,65 @@ impl Input {
         self
     }
 
-    /// Draw `icon` before the text, in the quieter ink, such as [`IconName::Search`].
+    /// [`Self::accessibility_label`], by GPUI Kit's name.
     #[must_use]
-    pub fn prefix(mut self, icon: impl IconNamed) -> Self {
-        self.prefix = Some(icon.path());
+    pub fn aria_label(self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label(label)
+    }
+
+    /// The id assistive technology and UI tests find the input by.
+    #[must_use]
+    pub fn accessibility_id(mut self, id: impl Into<SharedString>) -> Self {
+        self.accessibility_id = Some(id.into());
+        self
+    }
+
+    /// Draw `prefix` before the text, in the quieter ink: an icon such as [`IconName::Search`], or any element.
+    #[must_use]
+    pub fn prefix(mut self, prefix: impl IntoElement) -> Self {
+        self.prefix = Some(prefix.into_any_element());
+        self
+    }
+
+    /// Draw `suffix` after the text, before the clear and reveal buttons: a unit, a shortcut, a button.
+    #[must_use]
+    pub fn suffix(mut self, suffix: impl IntoElement) -> Self {
+        self.suffix = Some(suffix.into_any_element());
+        self
+    }
+
+    /// As tall as its parent.
+    #[must_use]
+    pub fn h_full(mut self) -> Self {
+        self.height = Some(gpui::relative(1.));
+        self
+    }
+
+    /// `height` tall, in place of its size's.
+    #[must_use]
+    pub fn h(mut self, height: impl Into<DefiniteLength>) -> Self {
+        self.height = Some(height.into());
+        self
+    }
+
+    /// With no frame at all, neither ground nor line, for an input inside another part's frame. On by default.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
+        self
+    }
+
+    /// Whether the frame draws its hair line. On by default.
+    #[must_use]
+    pub fn bordered(mut self, bordered: bool) -> Self {
+        self.bordered = bordered;
+        self
+    }
+
+    /// Whether the line turns ink while the input has the focus. On by default.
+    #[must_use]
+    pub fn focus_bordered(mut self, bordered: bool) -> Self {
+        self.focus_bordered = bordered;
         self
     }
 
@@ -128,6 +249,125 @@ impl Input {
     pub fn clear_label(mut self, label: impl Into<SharedString>) -> Self {
         self.clear_label = label.into();
         self
+    }
+
+    /// Show a button at the end that reveals a masked input's text and hides it again.
+    #[must_use]
+    pub fn mask_toggle(mut self) -> Self {
+        self.mask_toggle = true;
+        self
+    }
+
+    /// What the input holds, so the system offers what fits (saved names, one-time codes, passwords) and assistive
+    /// technology reads it as that kind of field.
+    #[must_use]
+    pub fn content_type(mut self, content_type: InputContentType) -> Self {
+        self.content_type = Some(content_type);
+        self
+    }
+
+    /// The role assistive technology reads the input by, in place of the one its content type gives.
+    #[must_use]
+    pub fn role(mut self, role: impl Into<RoleOverride>) -> Self {
+        self.role = role.into();
+        self
+    }
+
+    /// Keep the text from being edited; it can still be chosen and copied.
+    #[must_use]
+    pub fn readonly(mut self, readonly: bool) -> Self {
+        self.readonly = readonly;
+        self
+    }
+
+    /// Where the input stands in the tab order.
+    #[must_use]
+    pub fn tab_index(mut self, index: isize) -> Self {
+        self.tab_index = index;
+        self
+    }
+
+    /// The menu a right press opens: `f` builds it from an empty one. [`default_context_menu`] adds the usual items.
+    ///
+    /// Kept, not yet shown: saseon has no menu of the system's to open it in until `native_menu` comes.
+    #[must_use]
+    pub fn context_menu(
+        mut self,
+        f: impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static,
+    ) -> Self {
+        self.context_menu = Some(Rc::new(f));
+        self
+    }
+
+    /// See a paste first: `handler` gets the clipboard and returns whether it took the paste, which the input then
+    /// leaves alone.
+    #[must_use]
+    pub fn on_paste(
+        mut self,
+        handler: impl Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.on_paste = Some(Rc::new(handler));
+        self
+    }
+
+    /// Draw each inline token with `render`, in place of an [`InputToken`].
+    #[must_use]
+    pub fn token<R: IntoElement>(
+        mut self,
+        render: impl Fn(&InlineTokenContext, &mut Window, &mut App) -> R + 'static,
+    ) -> Self {
+        self.token = Some(Rc::new(move |token, window, cx| {
+            render(token, window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Call `listener` when an inline token is pressed.
+    #[must_use]
+    pub fn on_token_click(
+        mut self,
+        listener: impl Fn(&InlineTokenClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_token_click = Some(Rc::new(listener));
+        self
+    }
+
+    /// Call `listener` when the pointer comes onto an inline token or leaves it.
+    #[must_use]
+    pub fn on_token_hover(
+        mut self,
+        listener: impl Fn(&InlineTokenHoverEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_token_hover = Some(Rc::new(listener));
+        self
+    }
+}
+
+impl gpui::Styled for Input {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl Selectable for Input {
+    fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    fn is_selected(&self) -> bool {
+        self.selected
+    }
+}
+
+impl gpui_base::FocusableExt for Input {
+    fn focus_ring(mut self, enabled: bool) -> Self {
+        self.focus_bordered = enabled;
+        self
+    }
+
+    fn is_focus_ring_enabled(&self) -> bool {
+        self.focus_bordered
     }
 }
 
@@ -153,7 +393,20 @@ impl RenderOnce for Input {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
-        state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        let secret = matches!(
+            self.content_type,
+            Some(InputContentType::Password | InputContentType::NewPassword)
+        );
+        let token = self
+            .token
+            .unwrap_or_else(|| Rc::new(|token, _, _| InputToken::new(token).into_any_element()));
+        let (on_token_click, on_token_hover) = (self.on_token_click, self.on_token_hover);
+        state.update(cx, |state, cx| {
+            state.set_disabled(self.disabled, cx);
+            state.set_readonly(self.readonly, cx);
+            state.install_token_presentation(Some(token), on_token_click, secret);
+            state.install_token_hover_presentation(on_token_hover);
+        });
         pass_over(&focus_of(&state, cx), self.disabled, cx);
         let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {
             let read = state.read(cx);
@@ -174,6 +427,12 @@ impl RenderOnce for Input {
                 !placeholder.is_empty() && Some(placeholder) != mask_placeholder.as_ref()
             })
         });
+        // A masked input with no content type is a password to assistive technology.
+        let content_type = self
+            .content_type
+            .or(masked.then_some(InputContentType::Password));
+        let role = accessibility_role(false, content_type, self.role);
+        let accessibility_id = self.accessibility_id;
         state.update(cx, |state, _| {
             state.set_editor_style(InputEditorStyle {
                 foreground: theme.ink(),
@@ -184,25 +443,28 @@ impl RenderOnce for Input {
                 caret: theme.ink(),
                 ..InputEditorStyle::default()
             });
-            // A masked input is a password to assistive technology, and the state tells it none of the text.
             state.set_accessibility(
-                InputAccessibility::new(Some(if masked {
-                    Role::PasswordInput
-                } else {
-                    Role::TextInput
-                }))
-                .with_label(label)
-                .with_placeholder(Some(placeholder).filter(|placeholder| !placeholder.is_empty())),
+                InputAccessibility::new(role)
+                    .with_label(label)
+                    .with_placeholder(
+                        Some(placeholder).filter(|placeholder| !placeholder.is_empty()),
+                    )
+                    .with_accessibility_id(accessibility_id)
+                    .with_value_exposed(exposes_accessibility_value(content_type)),
             );
         });
         let height = height(self.size);
         let small = height < 36.;
         let focused = focus.is_focused(window);
+        if focused && !disabled {
+            sync_native_content_type(window, self.content_type, editable);
+        }
         let keyboard = focus_visible(&focus, window);
         let id = self
             .id
             .unwrap_or_else(|| ("input", state.entity_id()).into());
         let selector = id.clone();
+        let button_size = if small { Size::XSmall } else { Size::Small };
         // Cleaning writes over a read-only state too, so an input that can't be edited shows no clear button.
         let clear = (self.cleanable && editable && !empty).then(|| {
             let clear_id = ElementId::Name(format!("{id}-clear").into());
@@ -210,12 +472,38 @@ impl RenderOnce for Input {
             Button::icon_only(clear_id, IconName::Close, self.clear_label)
                 .ghost()
                 .tab_stop(false)
-                .with_size(if small { Size::XSmall } else { Size::Small })
+                .with_size(button_size)
                 // The press on it has put the focus in the input already, as a press on the frame does.
                 .on_click(move |_, window, cx| {
                     state.update(cx, |state, cx| state.clean(window, cx));
                 })
         });
+        let reveal = self.mask_toggle.then(|| {
+            let reveal_id = ElementId::Name(format!("{id}-reveal").into());
+            let state = state.clone();
+            Button::icon_only(
+                reveal_id,
+                if masked {
+                    IconName::Eye
+                } else {
+                    IconName::EyeOff
+                },
+                if masked {
+                    "Show password"
+                } else {
+                    "Hide password"
+                },
+            )
+            .ghost()
+            .tab_stop(false)
+            .with_size(button_size)
+            .on_click(move |_, window, cx| {
+                state.update(cx, |state, cx| state.toggle_masked(window, cx));
+            })
+        });
+        let ends_in_button = clear.is_some() || reveal.is_some();
+        let paste = self.on_paste.filter(|_| editable);
+        let ring = self.appearance && self.bordered && self.focus_bordered;
         let padding = |wide: f32, narrow: f32| px(if small { narrow } else { wide });
         InputBase::new(id)
             // The state's own element is the text input assistive technology reads; the frame round it is only drawn.
@@ -226,23 +514,30 @@ impl RenderOnce for Input {
             .items_center()
             .gap(px(8.))
             .w_full()
-            .h(px(height))
+            .h(self.height.unwrap_or_else(|| px(height).into()))
             .pl(padding(12., 8.))
-            .pr(if clear.is_some() {
+            .pr(if ends_in_button {
                 px(3.)
             } else {
                 padding(12., 8.)
             })
-            .bg(theme.panel())
-            .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
+            .when(self.appearance, |input| {
+                input.bg(theme.panel()).when(self.bordered, |input| {
+                    input.border_1().border_color(if focused && ring {
+                        theme.ink()
+                    } else {
+                        theme.hair()
+                    })
+                })
+            })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(padding(14., 12.))
             .line_height(padding(20., 16.))
             .text_color(theme.ink())
             .cursor_text()
-            .when(keyboard, |input| {
+            .refine_style(&self.style)
+            .when(keyboard && ring, |input| {
                 input.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
@@ -255,13 +550,14 @@ impl RenderOnce for Input {
                     }
                 })
             })
-            .when_some(self.prefix, |input, icon| {
+            .when_some(self.prefix, |input, prefix| {
                 input.child(
-                    svg()
+                    div()
                         .flex_none()
-                        .path(icon)
-                        .size(px(16.))
-                        .text_color(theme.muted()),
+                        .flex()
+                        .items_center()
+                        .text_color(theme.muted())
+                        .child(prefix),
                 )
             })
             .child(
@@ -273,7 +569,27 @@ impl RenderOnce for Input {
                     .items_center()
                     .child(state),
             )
+            .when_some(self.suffix, |input, suffix| {
+                input.child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .text_color(theme.muted())
+                        .child(suffix),
+                )
+            })
+            .children(reveal)
             .children(clear)
+            .when_some(paste, |input, handler| {
+                input.capture_action(move |_: &Paste, window, cx| {
+                    if let Some(clipboard) = cx.read_from_clipboard()
+                        && handler(&clipboard, window, cx)
+                    {
+                        cx.stop_propagation();
+                    }
+                })
+            })
     }
 }
 
@@ -455,6 +771,8 @@ mod tests {
         sent: Rc<RefCell<Vec<Sent>>>,
         /// Whether the search is drawn disabled.
         off: bool,
+        /// Whether the search and the port are read-only.
+        locked: bool,
     }
 
     impl Probe {
@@ -489,6 +807,7 @@ mod tests {
                 port,
                 sent,
                 off: false,
+                locked: false,
             }
         }
 
@@ -517,15 +836,26 @@ mod tests {
                         .prefix(IconName::Search)
                         .cleanable(true)
                         .clear_label("Clear the search")
-                        .disabled(self.off),
+                        .disabled(self.off)
+                        .readonly(self.locked),
                 )
                 .child(Input::new(&self.token).id("token").small())
                 .child(
                     Input::new(&self.port)
                         .id("port")
-                        .accessibility_label("Port"),
+                        .accessibility_label("Port")
+                        .readonly(self.locked),
                 )
         }
+    }
+
+    /// Makes the search and the port read-only, or editable again, through their inputs.
+    fn lock(probe: &Entity<Probe>, window: &mut VisualTestContext, locked: bool) {
+        probe.update(window, |probe, cx| {
+            probe.locked = locked;
+            cx.notify();
+        });
+        window.run_until_parked();
     }
 
     const BOXES: [&str; 5] = ["search", "search-clear", "token", "port", "focus-ring"];
@@ -736,9 +1066,9 @@ mod tests {
         window.simulate_keystrokes("escape");
         assert_eq!(value(&mut window, &port), "one two three");
         // A read-only input offers only to copy and choose, and forgets what it could undo.
-        port.update(&mut window, |state, cx| state.set_readonly(true, cx));
+        lock(&probe, &mut window, true);
         assert_eq!(offers(&mut window), ["copy", "select all"]);
-        port.update(&mut window, |state, cx| state.set_readonly(false, cx));
+        lock(&probe, &mut window, false);
         window.simulate_keystrokes("cmd-z");
         assert_eq!(value(&mut window, &port), "one two three");
     }
@@ -859,10 +1189,10 @@ mod tests {
         });
         window.run_until_parked();
         assert!(clear(&mut window).is_some());
-        search.update(&mut window, |state, cx| state.set_readonly(true, cx));
-        window.run_until_parked();
+        // Read-only by the input, as GPUI Kit's is.
+        lock(&probe, &mut window, true);
         assert_eq!(clear(&mut window), None);
-        search.update(&mut window, |state, cx| state.set_readonly(false, cx));
+        lock(&probe, &mut window, false);
         // Disabled by the input, as GPUI Kit's is: it writes it to the state it draws.
         probe.update(&mut window, |probe, cx| {
             probe.off = true;

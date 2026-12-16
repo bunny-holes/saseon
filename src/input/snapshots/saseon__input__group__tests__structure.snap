@@ -1,0 +1,19 @@
+---
+source: src/input/group.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"search-group\", \"search-icon\", \"go\", \"note-group\", \"note-count\"]))"
+---
+Window
+  Group
+    TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+      TextRun  value=""
+    Button "Go"  selected=false
+  Group
+    MultilineTextInput "Note"  on_action=Focus,SetValue placeholder="A note" value=""
+      TextRun  value=""
+
+
+search-group  8,8 284x36
+search-icon   9,18 24x16
+go            263,14 24x24
+note-group    8,52 284x96.5
+note-count    9,117 282x30.5

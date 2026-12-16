@@ -1,12 +1,12 @@
 //! Several lines a person types into: a note, a message, a description.
 
 use gpui::{
-    App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Pixels,
-    RenderOnce, Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
+    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui::{ElementId, FontWeight};
-use gpui_base::InputBase;
+use gpui::{DefiniteLength, ElementId, FontWeight, StyleRefinement};
 pub use gpui_base::input::TextareaState;
+use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
 use crate::draw::{self, focus_ring, focus_visible};
@@ -23,14 +23,23 @@ use crate::{Disableable, Sizable, component::Size};
 /// // In `render`:
 /// Textarea::new(&note)
 /// ```
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "GPUI Kit's builder keeps each switch as a field of its own"
+)]
 #[derive(IntoElement)]
 pub struct Textarea {
-    state: Entity<TextareaState>,
+    pub(super) state: Entity<TextareaState>,
     id: Option<ElementId>,
     size: Size,
-    height: Option<Pixels>,
+    height: Option<DefiniteLength>,
     aria_label: Option<SharedString>,
-    disabled: bool,
+    pub(super) disabled: bool,
+    pub(super) readonly: bool,
+    appearance: bool,
+    bordered: bool,
+    tab_index: isize,
+    style: StyleRefinement,
 }
 
 impl Textarea {
@@ -43,6 +52,11 @@ impl Textarea {
             height: None,
             aria_label: None,
             disabled: false,
+            readonly: false,
+            appearance: true,
+            bordered: true,
+            tab_index: 0,
+            style: StyleRefinement::default(),
         }
     }
 
@@ -55,7 +69,7 @@ impl Textarea {
 
     /// A height of its own, rather than the state's rows.
     #[must_use]
-    pub fn h(mut self, height: impl Into<Pixels>) -> Self {
+    pub fn h(mut self, height: impl Into<DefiniteLength>) -> Self {
         self.height = Some(height.into());
         self
     }
@@ -65,6 +79,48 @@ impl Textarea {
     pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.aria_label = Some(label.into());
         self
+    }
+}
+
+impl Textarea {
+    /// The name assistive technology reads, as [`Textarea::accessibility_label`] does: GPUI Kit's name for it.
+    #[must_use]
+    pub fn aria_label(self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label(label)
+    }
+
+    /// Whether the frame is drawn: its panel and its line. An [`super::InputGroup`] draws its own round it.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
+        self
+    }
+
+    /// Whether the frame's line is drawn.
+    #[must_use]
+    pub fn bordered(mut self, bordered: bool) -> Self {
+        self.bordered = bordered;
+        self
+    }
+
+    /// Text that can be chosen and copied, not changed.
+    #[must_use]
+    pub fn readonly(mut self, readonly: bool) -> Self {
+        self.readonly = readonly;
+        self
+    }
+
+    /// Where the text area stands in the tab order.
+    #[must_use]
+    pub fn tab_index(mut self, index: isize) -> Self {
+        self.tab_index = index;
+        self
+    }
+}
+
+impl gpui::Styled for Textarea {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -86,7 +142,10 @@ impl RenderOnce for Textarea {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
-        state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        state.update(cx, |state, cx| {
+            state.set_disabled(self.disabled, cx);
+            state.set_readonly(self.readonly, cx);
+        });
         let focus = dress(
             &state,
             Role::MultilineTextInput,
@@ -111,9 +170,13 @@ impl RenderOnce for Textarea {
             .when_some(self.height, gpui::Styled::h)
             .px(px(if small { 8. } else { 12. }))
             .py(px(if small { 4. } else { 8. }))
-            .bg(theme.panel())
-            .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
+            .when(self.appearance, |frame| {
+                frame.bg(theme.panel()).when(self.bordered, |frame| {
+                    frame
+                        .border_1()
+                        .border_color(if focused { theme.ink() } else { theme.hair() })
+                })
+            })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
@@ -121,7 +184,8 @@ impl RenderOnce for Textarea {
             .text_color(theme.ink())
             .cursor_text()
             .when(disabled, |frame| frame.opacity(0.45))
-            .when(keyboard, |frame| {
+            .refine_style(&self.style)
+            .when(keyboard && self.appearance, |frame| {
                 frame.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
             .when(!disabled, |frame| {

@@ -18,6 +18,8 @@
 pub mod chart;
 pub mod child_element;
 pub mod description_list;
+pub mod gutter_style;
+pub mod input;
 pub mod kbd;
 pub mod list_rows;
 pub mod live_region;

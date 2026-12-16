@@ -133,6 +133,8 @@ pub enum IconName {
     Check,
     /// An eye: seen.
     Eye,
+    /// An eye struck through: hidden.
+    EyeOff,
     /// An asterisk: every one.
     Asterisk,
     /// Two waves: alike.
@@ -181,7 +183,7 @@ pub enum IconName {
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 67] = [
+    pub const ALL: [IconName; 68] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -227,6 +229,7 @@ impl IconName {
         IconName::Download,
         IconName::Check,
         IconName::Eye,
+        IconName::EyeOff,
         IconName::Asterisk,
         IconName::Similar,
         IconName::Spark,
@@ -299,6 +302,7 @@ impl IconName {
             IconName::Download => "icons/download.svg",
             IconName::Check => "icons/check.svg",
             IconName::Eye => "icons/eye.svg",
+            IconName::EyeOff => "icons/eye-off.svg",
             IconName::Asterisk => "icons/asterisk.svg",
             IconName::Similar => "icons/similar.svg",
             IconName::Spark => "icons/spark.svg",
@@ -372,6 +376,7 @@ impl IconName {
             IconName::Download => include_bytes!("../icons/download.svg"),
             IconName::Check => include_bytes!("../icons/check.svg"),
             IconName::Eye => include_bytes!("../icons/eye.svg"),
+            IconName::EyeOff => include_bytes!("../icons/eye-off.svg"),
             IconName::Asterisk => include_bytes!("../icons/asterisk.svg"),
             IconName::Similar => include_bytes!("../icons/similar.svg"),
             IconName::Spark => include_bytes!("../icons/spark.svg"),
@@ -401,5 +406,28 @@ impl IconName {
 impl IconNamed for IconName {
     fn path(self) -> SharedString {
         SharedString::new_static(IconName::path(self))
+    }
+}
+
+/// A name drawn as it stands, as GPUI Kit's `IconName` is: a 16px glyph in the colour of the text round it, so
+/// `.prefix(IconName::Search)` or `.child(IconName::Check)` draws the icon. A part that sizes or colours its icon itself
+/// takes the name and draws it so.
+impl gpui::IntoElement for IconName {
+    type Element = gpui::ViewElement<Self>;
+
+    fn into_element(self) -> Self::Element {
+        gpui::ViewElement::new(self)
+    }
+}
+
+impl gpui::RenderOnce for IconName {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl gpui::IntoElement {
+        use gpui::Styled as _;
+        // An SVG takes no colour from its parent, so it is given the colour of the text it is drawn in.
+        gpui::svg()
+            .flex_none()
+            .size(gpui::px(16.))
+            .text_color(window.text_style().color)
+            .path(self.path())
     }
 }

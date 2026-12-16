@@ -8,7 +8,7 @@ use gpui::{
 use gpui_base::InputBase;
 pub use gpui_base::input::EditorState;
 
-use super::dress;
+use super::{GutterStyle, dress};
 use crate::Disableable;
 use crate::draw::{self, focus_ring, focus_visible};
 use crate::styled::ThemeStyled as _;
@@ -33,6 +33,7 @@ pub struct Editor {
     aria_label: Option<SharedString>,
     bordered: bool,
     disabled: bool,
+    gutter: Option<GutterStyle>,
 }
 
 impl Editor {
@@ -45,6 +46,7 @@ impl Editor {
             aria_label: None,
             bordered: true,
             disabled: false,
+            gutter: None,
         }
     }
 
@@ -73,6 +75,16 @@ impl Editor {
     #[must_use]
     pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.aria_label = Some(label.into());
+        self
+    }
+}
+
+impl Editor {
+    /// How the line numbers are drawn: what `style` sets of their gap, colours, face and size, over saseon's muted
+    /// numbers and the current line's in ink. Given again, it adds to what was given before.
+    #[must_use]
+    pub fn gutter_style(mut self, style: GutterStyle) -> Self {
+        self.gutter.get_or_insert_default().apply_overrides(style);
         self
     }
 }
@@ -136,12 +148,18 @@ impl RenderOnce for Editor {
                     state.update(cx, |state, cx| state.focus(window, cx));
                 })
             })
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(gpui_base::input::Editor::new(&state)),
-            )
+            .child(div().flex_1().min_w_0().child(match self.gutter {
+                Some(style) => {
+                    let mut gutter = GutterStyle::default()
+                        .with_line_number_color(theme.muted())
+                        .with_active_line_number_color(theme.ink());
+                    gutter.apply_overrides(style);
+                    gpui_base::input::Editor::new(&state)
+                        .with_line_number_renderer(gutter)
+                        .into_any_element()
+                }
+                None => gpui_base::input::Editor::new(&state).into_any_element(),
+            }))
     }
 }
 
