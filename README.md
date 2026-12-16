@@ -38,7 +38,7 @@ where everything is. The look is saseon's own.
 | `checkbox` | `Checkbox` (`checked`, `on_click` with the state asked for, a label beside it that turns it too; `Selectable` is checked) |
 | `radio` | `Radio` and `RadioGroup` (one stop in the Tab order, the arrows choose; `selected_index`, `on_click` with the place chosen; down a column or `horizontal`) |
 | `switch` | `Switch` (`on_change`, or `on_click`), and with `.label` and `.icon` a row with an icon and a title |
-| `tab` | `TabBar` of `Tab`s, GPUI Kit's tabs that show pages (`selected_index`, `on_click` with the tab's place; medium or small by `Sizable`), drawn as a `ToggleGroup` is |
+| `tab` | `TabBar` of `Tab`s, GPUI Kit's tabs that show pages (`selected_index`, `on_click` with the tab's place; medium or small by `Sizable`), drawn as a `ToggleGroup` is; or, with `axis(Axis::Vertical)`, a column of icon tabs down the side of a window, each named in a tooltip at its right, Up and Down between them, and a `dot` on a tab whose page has something new |
 | `tag` | `Tag` (counted, toned, with a status dot) |
 | `link`, `linked_text` | `Link`; `LinkedText` (text with parts that act, each a link the keyboard reaches) |
 | `input` | `Input`, GPUI Kit's one line to type into, drawn from the behaviour layer's `InputState` the app holds (input methods, the text keys, undo, the clipboard, masking, a clear button, a prefix icon); `InputEvent`, `MaskPattern` |
