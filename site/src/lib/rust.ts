@@ -96,7 +96,7 @@ function blocks(source: string, head: RegExp): { head: string; lines: string[] }
 function functions(lines: string[], publicOnly: boolean) {
   const found = [];
   for (let at = 0; at < lines.length; at += 1) {
-    const match = /^ {4}(pub )?fn (\w+)(<[^(]*>)?\(/.exec(lines[at]);
+    const match = /^ {4}(pub )?(?:(?:const|async|unsafe) )*fn (\w+)(<[^(]*>)?\(/.exec(lines[at]);
     if (!match || (publicOnly && !match[1])) continue;
     let signature = lines[at];
     let end = at;
@@ -120,6 +120,20 @@ function functions(lines: string[], publicOnly: boolean) {
     found.push({ name: match[2], takes, doc: firstSentence(doc), body: body.join("\n") });
   }
   return found;
+}
+
+/** The inherent public functions and public trait functions declared in a module. */
+export function associatedFunctions(source: string): string[] {
+  const inherent = /^impl(?:<[^>]*>)? (\w+)(?:<[^>]*>)?(?: \{| where\b|$)/;
+  const trait = /^pub trait (\w+)(?:[ <:{]|$)/;
+  return [
+    ...blocks(source, inherent).flatMap(({ head, lines }) =>
+      functions(lines, true).map(({ name }) => `${inherent.exec(head)?.[1]}::${name}`),
+    ),
+    ...blocks(source, trait).flatMap(({ head, lines }) =>
+      functions(lines, false).map(({ name }) => `${trait.exec(head)?.[1]}::${name}`),
+    ),
+  ];
 }
 
 /** The first sentence of a doc comment, its links read as their words. */
