@@ -173,6 +173,27 @@ export const parts: Part[] = [
     use: messages.part_slider,
   },
   {
+    name: "select",
+    types: [
+      { type: "Select", module: "select", file: "src/select.rs" },
+      { type: "SelectState", module: "select", file: "src/select.rs" },
+      { type: "SearchableVec", module: "searchable_list", file: "src/searchable_list.rs" },
+    ],
+    kit: "select::{Select, SelectState, SelectEvent}",
+    on: ["ground", "panel"],
+    use: messages.part_select,
+  },
+  {
+    name: "combobox",
+    types: [
+      { type: "Combobox", module: "combobox", file: "src/combobox.rs" },
+      { type: "ComboboxState", module: "combobox", file: "src/combobox.rs" },
+    ],
+    kit: "combobox::{Combobox, ComboboxState, ComboboxEvent}",
+    on: ["ground", "panel"],
+    use: messages.part_combobox,
+  },
+  {
     name: "tooltip",
     types: [
       { type: "Tooltip", module: "tooltip", file: "src/tooltip.rs" },

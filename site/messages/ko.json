@@ -544,5 +544,17 @@
   "key_close_menu": "아무것도 고르지 않고 메뉴를 닫고 포커스를 돌려줍니다.",
   "part_dropdown_button": "늘 하는 일을 하는 버튼에, 나머지를 메뉴로 여는 갈매기표를 붙인 것.",
   "example_dropdown_button_dropdown_button": "드롭다운 버튼",
-  "example_dropdown_button_dropdown_button_says": "저장과, 다른 저장 방법의 메뉴. 채운 것은 앞으로 나아가는 하나의 명령."
+  "example_dropdown_button_dropdown_button_says": "저장과, 다른 저장 방법의 메뉴. 채운 것은 앞으로 나아가는 하나의 명령.",
+  "part_select": "목록에서 하나를 보여 주고, 목록을 열어 다른 것을 고르는 필드. 목록이 길면 검색이 붙습니다.",
+  "example_select_select": "셀렉트",
+  "example_select_select_says": "여덟 나라 중 하나. 목록에서 고른 것에 체크.",
+  "example_select_searchable": "검색",
+  "example_select_searchable_says": "목록 위의 검색이 치는 대로 목록을 좁히고, 버튼이 고른 것을 지웁니다.",
+  "key_open_list": "고른 항목에서 목록을 엽니다.",
+  "key_next_item": "다음이나 앞 항목으로, 끝에서는 반대 끝으로 옮깁니다.",
+  "key_close_list": "새로 고르지 않고 목록을 닫습니다.",
+  "part_combobox": "목록에서 고른 것(하나나 여럿)을 보여 주는 필드. 찾을 검색이 붙습니다.",
+  "example_combobox_combobox": "콤보박스",
+  "example_combobox_combobox_says": "열린 채로 있는 목록에서 여러 라벨을 고르고 놓습니다.",
+  "key_choose_or_let_go": "방향키가 있는 항목을 고르거나 놓고, 목록을 열어 둡니다."
 }

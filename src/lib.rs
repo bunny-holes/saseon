@@ -41,6 +41,7 @@ pub mod card;
 pub mod checkbox;
 pub mod chip;
 pub mod collapsible;
+pub mod combobox;
 pub mod corner_label;
 pub mod description_list;
 pub mod dialog;
@@ -66,6 +67,8 @@ pub mod popover;
 pub mod progress;
 pub mod progress_circle;
 pub mod radio;
+pub mod searchable_list;
+pub mod select;
 pub mod separator;
 #[cfg(test)]
 mod site;
@@ -92,6 +95,8 @@ mod window_ext;
 /// A part that can be disabled: dimmed, out of the Tab order, deaf to the pointer and the keys. The behaviour layer's
 /// own trait, as GPUI Kit's parts implement it.
 pub use gpui_base::Disableable;
+/// Where an item is in a list: its section, its row and its column, as GPUI Kit has it.
+pub use gpui_base::IndexPath;
 /// A part that can be selected: the choice that is current. The behaviour layer's own trait, as GPUI Kit's parts
 /// implement it.
 pub use gpui_base::Selectable;

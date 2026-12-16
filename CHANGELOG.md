@@ -125,6 +125,13 @@ An app still depends on `saseon` alone; the others are what it is made of.
   `menu_element` are not here yet.
 - `button::DropdownButton`, GPUI Kit's: a button joined to a chevron that opens a menu of the rest, both in the
   split's variant, size and state.
+- `select::{Select, SelectState, SelectEvent}` and `searchable_list::{SearchableListItem, SearchableListDelegate,
+  SearchableVec}`, GPUI Kit's, on the behaviour layer's select root: a field that opens a list of items under it,
+  searched when the state is `searchable`, read as a combo box with its value. `IndexPath`, Kit's, stands at the
+  root. Kit's sections, `title_prefix` and `menu_max_h` are not here yet, and a search is not asynchronous.
+- `combobox::{Combobox, ComboboxState, ComboboxEvent}`, GPUI Kit's: a field that shows the items chosen of a list,
+  one or several (`multiple`), the list staying open while several are chosen. Kit's `render_trigger`, `footer` and
+  chips for each item are not here yet.
 
 ## [0.5.0] - 2026-12-16
 

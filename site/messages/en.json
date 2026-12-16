@@ -544,5 +544,17 @@
   "key_close_menu": "Closes the menu with nothing chosen and gives the focus back.",
   "part_dropdown_button": "A button that does the usual thing, joined to a chevron that opens a menu of the rest.",
   "example_dropdown_button_dropdown_button": "Dropdown button",
-  "example_dropdown_button_dropdown_button_says": "Save, and a menu of the other ways to save; filled, as the one command that goes ahead."
+  "example_dropdown_button_dropdown_button_says": "Save, and a menu of the other ways to save; filled, as the one command that goes ahead.",
+  "part_select": "A field that shows one of a list of items and opens the list to choose another, with a search when the list is long.",
+  "example_select_select": "Select",
+  "example_select_select_says": "One country of eight, the chosen one checked in the list.",
+  "example_select_searchable": "Searchable",
+  "example_select_searchable_says": "A search at the list's top narrows it as one types; a button clears the choice.",
+  "key_open_list": "Opens the list on the item chosen.",
+  "key_next_item": "Moves to the next or the previous item, round from the ends.",
+  "key_close_list": "Closes the list with nothing new chosen.",
+  "part_combobox": "A field that shows what is chosen of a list, one item or several, with a search to find them.",
+  "example_combobox_combobox": "Combobox",
+  "example_combobox_combobox_says": "Several labels, chosen and let go in a list that stays open.",
+  "key_choose_or_let_go": "Chooses the item the arrows are on, or lets it go, and keeps the list open."
 }

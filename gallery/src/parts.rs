@@ -17,6 +17,7 @@ mod card;
 mod checkbox;
 mod chip;
 mod collapsible;
+mod combobox;
 mod corner_label;
 mod description_list;
 mod dialog;
@@ -39,6 +40,7 @@ mod popover;
 mod progress;
 mod progress_circle;
 mod radio;
+mod select;
 mod separator;
 mod skeleton;
 mod slider;
@@ -85,6 +87,8 @@ pub(crate) enum Part {
     Pagination,
     Input,
     Slider,
+    Select,
+    Combobox,
     Tooltip,
     Popover,
     HoverCard,
@@ -119,7 +123,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 48] = [
+    pub(crate) const ALL: [Self; 50] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -138,6 +142,8 @@ impl Part {
         Self::Pagination,
         Self::Input,
         Self::Slider,
+        Self::Select,
+        Self::Combobox,
         Self::Tooltip,
         Self::Popover,
         Self::HoverCard,
@@ -191,6 +197,8 @@ impl Part {
             Self::Pagination => "pagination",
             Self::Input => "input",
             Self::Slider => "slider",
+            Self::Select => "select",
+            Self::Combobox => "combobox",
             Self::Tooltip => "tooltip",
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
@@ -250,6 +258,8 @@ impl Part {
             Self::Pagination => &pagination::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
+            Self::Select => &select::EXAMPLES,
+            Self::Combobox => &combobox::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
             Self::Popover => &popover::EXAMPLES,
             Self::HoverCard => &hover_card::EXAMPLES,
@@ -311,6 +321,8 @@ pub(crate) struct Demo {
     pressed: Option<(f32, f32)>,
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
+    /// The state the part's view reads, made the first time it is drawn, of the part's own type.
+    held: Option<gpui::AnyEntity>,
 }
 
 impl Demo {
@@ -327,6 +339,7 @@ impl Demo {
             answer: None,
             pressed: None,
             lines: None,
+            held: None,
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),
@@ -348,6 +361,8 @@ impl Render for Demo {
             Part::Input => input::prepare(self.example, self, window, cx),
             Part::MessageScroller => message_scroller::prepare(self, cx),
             Part::Slider => slider::prepare(self.example, self, cx),
+            Part::Select => select::prepare(self.example, self, window, cx),
+            Part::Combobox => combobox::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -370,6 +385,8 @@ impl Render for Demo {
             Part::Pagination => pagination::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
+            Part::Select => select::draw(self.example, self, cx),
+            Part::Combobox => combobox::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
             Part::Popover => popover::draw(self.example, self, cx),
             Part::HoverCard => hover_card::draw(self.example, self, cx),
@@ -491,6 +508,8 @@ mod tests {
             &super::pagination::KEYS[..],
             &super::input::KEYS[..],
             &super::slider::KEYS[..],
+            &super::select::KEYS[..],
+            &super::combobox::KEYS[..],
             &super::tooltip::KEYS[..],
             &super::popover::KEYS[..],
             &super::hover_card::KEYS[..],
