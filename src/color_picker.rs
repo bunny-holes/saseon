@@ -33,7 +33,7 @@ use gpui::{
 };
 use gpui_base::{ColorSwatch, StyledExt as _};
 
-pub use gpui_base::{ColorPickerEvent, ColorPickerState};
+pub use gpui_base::{ColorPickerEvent, ColorPickerState, HslaSliders};
 
 use crate::button::height;
 use crate::draw::{Cut, focus_ring, focus_visible};

@@ -67,6 +67,7 @@ mod switch;
 mod table;
 mod tabs;
 mod tag;
+mod text_view;
 mod textarea;
 mod time_field;
 mod title_bar;
@@ -151,6 +152,7 @@ pub(crate) enum Part {
     VirtualList,
     LiveRegion,
     Label,
+    TextView,
     Kbd,
     Icon,
     TitleBar,
@@ -167,7 +169,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 72] = [
+    pub(crate) const ALL: [Self; 73] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -228,6 +230,7 @@ impl Part {
         Self::VirtualList,
         Self::LiveRegion,
         Self::Label,
+        Self::TextView,
         Self::Kbd,
         Self::Icon,
         Self::TitleBar,
@@ -305,6 +308,7 @@ impl Part {
             Self::VirtualList => "virtual-list",
             Self::LiveRegion => "live-region",
             Self::Label => "label",
+            Self::TextView => "text-view",
             Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
@@ -388,6 +392,7 @@ impl Part {
             Self::VirtualList => &virtual_list::EXAMPLES,
             Self::LiveRegion => &live_region::EXAMPLES,
             Self::Label => &label::EXAMPLES,
+            Self::TextView => &text_view::EXAMPLES,
             Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
@@ -553,6 +558,7 @@ impl Render for Demo {
             Part::VirtualList => virtual_list::draw(self.example, self, cx),
             Part::LiveRegion => live_region::draw(self.example, self, cx),
             Part::Label => label::draw(self.example, self, cx),
+            Part::TextView => text_view::draw(self.example, self, cx),
             Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
@@ -698,6 +704,7 @@ mod tests {
             &super::virtual_list::KEYS[..],
             &super::live_region::KEYS[..],
             &super::label::KEYS[..],
+            &super::text_view::KEYS[..],
             &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],

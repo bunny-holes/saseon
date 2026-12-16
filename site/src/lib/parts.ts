@@ -530,6 +530,16 @@ export const parts: Part[] = [
     use: messages.part_label,
   },
   {
+    name: "text-view",
+    types: [
+      { type: "TextView", module: "text", file: "src/text.rs", table: false },
+      { type: "SelectableText", module: "text", file: "src/text.rs", table: false },
+    ],
+    kit: "text::TextView",
+    on: ["ground", "panel"],
+    use: messages.part_text_view,
+  },
+  {
     name: "kbd",
     types: [{ type: "Kbd", module: "kbd", file: "src/kbd.rs" }],
     kit: "kbd::Kbd",

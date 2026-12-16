@@ -27,6 +27,10 @@ says so here with how to move.
 - `scroll::{Scrollbar, ScrollableMask, ScrollBounce, AutoScroll}` and their styles and motions, re-exported as GPUI
   Kit does: a scrollbar on an app's own handle, a strip that scrolls one way inside an area that scrolls the other, the
   stretch at an area's ends, and the scroll while a drag is held past an edge.
+- `text::{TextView, SelectableText}` and the rest of the behaviour layer's rich text, re-exported where GPUI Kit has
+  them: Markdown and HTML laid out in saseon's steps and tokens (installed by `init` as the default `TextViewStyle`), and
+  plain text a reader can select and copy.
+- `color_picker::HslaSliders`, the sliders `ColorPickerState::sliders` gives.
 
 ## [0.6.0] - 2026-12-16
 

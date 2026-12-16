@@ -1,0 +1,12 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Document
+    TextRun  value="Release notes\n"
+    TextRun  value="This release takes the virtual list and the rich text of the behaviour layer.\n"
+    TextRun  value="Rows made only in view\n"
+    TextRun  value="Markdown in Step::Body\n"
+    TextRun  value="See the changelog.\n"
+    TextRun  value=""

@@ -1,0 +1,16 @@
+---
+source: src/text.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"notes\", \"plain\"]))"
+---
+Window
+  Document
+    TextRun  value="Notes\n"
+    TextRun  value="A short list with code:\n"
+    TextRun  value="one\n"
+    TextRun  value="two\n"
+    TextRun  value="A link\n"
+    TextRun  value=""
+
+
+notes  8,8 304x150.5
+plain  8,158.5 304x20

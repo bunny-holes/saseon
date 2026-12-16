@@ -64,6 +64,9 @@ fn base_colors(theme: &Theme) -> gpui_base::ColorTokens {
 /// Hands `theme` to the behaviour layer, which then draws in its look and colours. It changes nothing where the layer
 /// has them already, or where [`crate::init`] has not started it.
 fn hand_to_base(theme: &Theme, cx: &mut App) {
+    gpui_base::TextViewDefaults::new()
+        .with_style(crate::text::text_view_style(theme))
+        .install(cx);
     let (appearance, colors) = (base_appearance(theme), base_colors(theme));
     let Some(base) = cx.try_global::<gpui_base::Theme>() else {
         return;

@@ -690,5 +690,10 @@
   "example_virtual_list_rows": "Ten thousand rows",
   "example_virtual_list_rows_says": "Rows of one height, of which only the dozen in view are made.",
   "example_virtual_list_columns": "Columns",
-  "example_virtual_list_columns_says": "A thousand columns side by side, scrolled across."
+  "example_virtual_list_columns_says": "A thousand columns side by side, scrolled across.",
+  "part_text_view": "Rich text from Markdown or HTML: notes, help, a message with links and code. It can be selected and copied.",
+  "example_text_view_markdown": "Markdown",
+  "example_text_view_markdown_says": "Headings, a list, code and a link, set in saseon's steps.",
+  "example_text_view_selectable": "Selectable text",
+  "example_text_view_selectable_says": "Plain lines a reader can select across and copy."
 }

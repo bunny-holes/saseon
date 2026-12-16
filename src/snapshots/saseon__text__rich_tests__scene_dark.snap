@@ -1,0 +1,22 @@
+---
+source: src/text.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(240.)), | window, cx |\n{ cx.new(| cx | (|_, _| Rich)(window, cx)) })"
+---
+window 320x240
+quad       #1a1a1e    0,0 320x240
+quad       #26262a    159,61.5 37.5x0.57       corners 3
+quad       #26262a    159,62.07 2.84x7.35      corners 3
+quad       #26262a    161.84,62.07 31.83x7.35
+quad       #26262a    193.66,62.07 2.84x7.35   corners 3
+quad       #26262a    159,69.43 37.5x0.57      corners 3
+underline  #fd7f4466  8,155 50.5x1             thickness 1
+text       #f5f5f3    8,24 77.5x18             glyphs 5
+text       #f5f5f3    8,60 151x10              glyphs 18
+text       #f5f5f3    196.5,60 8.5x10          glyphs 1
+text       #f5f5f3    163,61.5 29.5x8.5        glyphs 4
+text       #a1a1a1    13,92 8.5x10             glyphs 1
+text       #f5f5f3    27.5,92 25x10            glyphs 3
+text       #a1a1a1    13,115.5 8.5x10          glyphs 1
+text       #f5f5f3    27.5,115.5 25x10         glyphs 3
+text       #fd7f44    8,147.5 50.5x10          glyphs 6
+text       #f5f5f3    8,167.5 168x10           glyphs 20

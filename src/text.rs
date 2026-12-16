@@ -1,4 +1,19 @@
-//! Small pieces of text that more than one View sets the same way.
+//! Text: the steps a line is set in, small pieces more than one View sets the same way, and rich text.
+//!
+//! Rich text is the behaviour layer's, re-exported as GPUI Kit has it: a [`TextView`] lays out Markdown
+//! ([`TextView::markdown`]) or HTML ([`TextView::html`]), selectable and scrollable if asked, in saseon's steps and
+//! tokens (headings in the display face, code in the mono face, links in `signal`). [`SelectableText`] is a run of
+//! plain text a reader can select and copy, alone or with others in one document ([`TextSelectionHandle`]).
+//!
+//! ```
+//! use gpui::{IntoElement, Styled as _};
+//! use saseon::text::TextView;
+//!
+//! fn notes() -> impl IntoElement {
+//!     TextView::markdown("notes", "# Notes\n\nA *short* list:\n\n- one\n- two").selectable(true).w_full()
+//! }
+//! # let _ = notes;
+//! ```
 
 use std::sync::Arc;
 
@@ -12,6 +27,53 @@ use gpui::{
 /// [`ThemeStyled::step`](crate::styled::ThemeStyled::step) sets one on any element; its colour is a
 /// [`Tone`](crate::theme::Tone). The values are `saseon-theme`'s.
 pub use saseon_theme::Step;
+
+pub use gpui_base::text::{
+    CaretAffinity, InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode,
+    MarkdownParseContext, MarkdownPlugin, RangeHighlight, RangeHighlightError, RenderedText,
+    SelectionFormat, SourceHit, TableData, TaskToggleEvent, Text, TextView, TextViewDefaults,
+    TextViewMotion, TextViewPlugin, TextViewSelection, TextViewState, TextViewStyle, html,
+    markdown, markdown_ast,
+};
+pub use gpui_base::{
+    SelectableText, TextSelection, TextSelectionEvent, TextSelectionHandle, TextSelectionSnapshot,
+};
+
+/// The look every [`TextView`] starts from: the theme's ink, muted text, link, selection and lines, headings in the
+/// display steps, code in the mono step on `panel2`, and a table's head on `panel2`.
+pub(crate) fn text_view_style(theme: &crate::Theme) -> TextViewStyle {
+    use crate::styled::ThemeStyled as _;
+    use gpui::{StyleRefinement, Styled as _};
+
+    let heading = |level: u8| {
+        StyleRefinement::default().step(match level {
+            1 => Step::Heading,
+            2 => Step::Title,
+            3 => Step::Lead,
+            _ => Step::Strong,
+        })
+    };
+    TextViewStyle::default()
+        .with_foreground(theme.ink())
+        .with_muted_foreground(theme.muted())
+        .with_link(theme.signal())
+        .with_selection(theme.selection())
+        .with_code_background(theme.panel2())
+        .with_border(theme.hair())
+        .with_heading(heading)
+        .with_code_block(StyleRefinement::default().step(Step::Mono))
+        .with_inline_code(gpui::HighlightStyle {
+            background_color: Some(theme.panel2()),
+            ..Default::default()
+        })
+        .with_table_head(
+            StyleRefinement::default()
+                .bg(theme.panel2())
+                .text_color(theme.ink()),
+        )
+        .with_table_row_hover(theme.panel2())
+        .with_dark(theme.mode() == crate::ThemeMode::Dark)
+}
 
 /// What a line or a box shows for a value that is not known: the draft's dash.
 pub const NO_VALUE: &str = "\u{2014}";
@@ -496,4 +558,45 @@ mod scene_tests {
             scene.draw(size(px(120.), px(60.)), |_, cx| cx.new(|_| Lines))
         );
     }
+}
+
+#[cfg(test)]
+mod rich_tests {
+    use gpui::{
+        Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _,
+        Window, div, px,
+    };
+
+    use super::{SelectableText, TextView};
+    use crate::{ActiveTheme as _, styled::ThemeStyled as _};
+
+    const NOTES: &str =
+        "# Notes\n\nA *short* list with `code`:\n\n- one\n- two\n\n[A link](https://example.com)";
+
+    struct Rich;
+
+    impl Render for Rich {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = cx.theme();
+            div()
+                .size_full()
+                .p(px(8.))
+                .bg(theme.panel())
+                .text_color(theme.ink())
+                .step(super::Step::Body)
+                .child(
+                    div()
+                        .debug_selector(|| "notes".into())
+                        .w_full()
+                        .child(TextView::markdown("notes", NOTES).selectable(true)),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "plain".into())
+                        .child(SelectableText::new("plain", "Plain text to select")),
+                )
+        }
+    }
+
+    crate::test::states!(|_, _| Rich, (320., 240.), ["notes", "plain"]);
 }

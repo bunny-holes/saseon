@@ -690,5 +690,10 @@
   "example_virtual_list_rows": "만 줄",
   "example_virtual_list_rows_says": "높이가 같은 줄 가운데 보이는 열두어 줄만 만듭니다.",
   "example_virtual_list_columns": "열",
-  "example_virtual_list_columns_says": "천 개의 열을 나란히 두고 가로로 스크롤합니다."
+  "example_virtual_list_columns_says": "천 개의 열을 나란히 두고 가로로 스크롤합니다.",
+  "part_text_view": "Markdown이나 HTML로 쓴 서식 있는 글(메모, 도움말, 링크와 코드가 있는 메시지). 선택해 복사할 수 있습니다.",
+  "example_text_view_markdown": "Markdown",
+  "example_text_view_markdown_says": "제목, 목록, 코드, 링크를 saseon의 글자 단계로 짭니다.",
+  "example_text_view_selectable": "선택할 수 있는 글",
+  "example_text_view_selectable_says": "읽는 사람이 여러 줄에 걸쳐 선택해 복사할 수 있는 글입니다."
 }
