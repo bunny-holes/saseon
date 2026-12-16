@@ -9,9 +9,9 @@ pub use crate::title_bar::TITLE_BAR_HEIGHT;
 pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
     GlobalState, Icon, IconName, IndexPath, InteractiveElementExt, LengthExt, Measure,
-    OngoingScrollExt, Placement, Selectable, Side, Sizable, StyledExt, Theme, ThemeMode,
-    ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle, WindowBorder, WindowExt, h_flex,
-    h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
+    OngoingScrollExt, Placement, Selectable, Side, Sizable, StyleSized, StyledExt, Theme,
+    ThemeMode, ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle, WindowBorder,
+    WindowExt, h_flex, h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
 };
 pub use crate::{
     a11y, accordion, alert, assets, avatar, badge, breadcrumb, button, calendar, card, chart,

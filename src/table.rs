@@ -1,4 +1,6 @@
-//! A table: rows of cells under a header of column names, as GPUI Kit's `table::Table` composes it.
+//! Tables, as GPUI Kit's `table`: [`Table`], rows of cells under a header of column names, all drawn as given; and
+//! [`DataTable`], many rows over a [`TableState`] the app's [`TableDelegate`] fills, drawn as they come into view, with
+//! a selection, sorting and columns that resize and move.
 //!
 //! [`Table`] holds a [`TableHeader`], a [`TableBody`] and a [`TableFooter`], each of [`TableRow`]s of [`TableHead`]s or
 //! [`TableCell`]s, and a [`TableCaption`] under them. Each part tells the ones in it their place and the table's size, so a
@@ -25,6 +27,16 @@
 //! # let _ = table;
 //! ```
 
+mod data_table;
+mod delegate;
+mod state;
+
+pub use data_table::DataTable;
+pub(crate) use data_table::init;
+pub use delegate::TableDelegate;
+pub use saseon_kit::table_column::{Column, ColumnFixed, ColumnGroup, ColumnSort};
+pub use state::{TableEvent, TableSelection, TableState, TableVisibleRange};
+
 use gpui::{
     AnyElement, App, Edges, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels,
     RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, TextAlign,
@@ -47,7 +59,7 @@ fn cell_padding(size: Size) -> Edges<Pixels> {
         Size::XSmall => (2., 4.),
         Size::Small => (4., 8.),
         Size::Large => (12., 16.),
-        Size::Medium => (8., 12.),
+        Size::Medium | Size::Size(_) => (8., 12.),
     };
     Edges {
         top: px(y),

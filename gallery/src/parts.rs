@@ -520,6 +520,7 @@ impl Render for Demo {
             Part::NumberInput => number_input::prepare(self.example, self, window, cx),
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             Part::List => list::prepare(self.example, self, window, cx),
+            Part::Table => table::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Command => command::prepare(self.example, self, window, cx),

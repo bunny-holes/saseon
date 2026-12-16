@@ -1,0 +1,42 @@
+---
+source: src/table/data_table.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"table\", \"table-th-0\", \"table-th-1\", \"table-row-0\", \"table-row-2\",\n\"table-td-2-1\"]))"
+---
+Window
+  Grid "Releases"  column_count=3 on_action=Focus row_count=31
+    Row  row_index=1
+      ColumnHeader "Version"  column_index=1 on_action=Click
+      ColumnHeader "Date"  column_index=2 on_action=Click
+      ColumnHeader "Note"  column_index=3 on_action=Click
+    Row "0.30.0, 2026-07-01, Notes"  on_action=Click row_index=2 selected=false
+      Cell "0.30.0"  column_index=1
+      Cell "2026-07-01"  column_index=2
+      Cell "Notes"  column_index=3
+    Row "0.29.0, 2026-06-01, Notes"  on_action=Click row_index=3 selected=false
+      Cell "0.29.0"  column_index=1
+      Cell "2026-06-01"  column_index=2
+      Cell "Notes"  column_index=3
+    Row "0.28.0, 2026-05-01, Notes"  on_action=Click row_index=4 selected=true
+      Cell "0.28.0"  column_index=1
+      Cell "2026-05-01"  column_index=2
+      Cell "Notes"  column_index=3
+    Row "0.27.0, 2026-04-01, Notes"  on_action=Click row_index=5 selected=false
+      Cell "0.27.0"  column_index=1
+      Cell "2026-04-01"  column_index=2
+      Cell "Notes"  column_index=3
+    Row "0.26.0, 2026-03-01, Notes"  on_action=Click row_index=6 selected=false
+      Cell "0.26.0"  column_index=1
+      Cell "2026-03-01"  column_index=2
+      Cell "Notes"  column_index=3
+    Row "0.25.0, 2026-02-01, Notes"  on_action=Click row_index=7 selected=false
+      Cell "0.25.0"  column_index=1
+      Cell "2026-02-01"  column_index=2
+      Cell "Notes"  column_index=3
+
+
+table         8,8 304x220
+table-th-0    9,9 90x31
+table-th-1    100,9 110x31
+table-row-0   9,41 302x32
+table-row-2   9,105 302x32
+table-td-2-1  100,105 110x31

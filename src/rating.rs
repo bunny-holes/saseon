@@ -125,7 +125,7 @@ impl RenderOnce for Rating {
             Size::XSmall => 12.,
             Size::Small => 14.,
             Size::Large => 20.,
-            Size::Medium => 16.,
+            Size::Medium | Size::Size(_) => 16.,
         };
         let kept = window.use_keyed_state(id.clone(), cx, |_, _| Kept {
             given,

@@ -102,6 +102,10 @@ says so here with how to move.
   - `Slider::axis` is no longer public: `Slider::horizontal()` and `Slider::vertical()`, Kit's, lay it out.
 - `Select::icon`, `Combobox::icon`, `PopupMenuItem::icon` and `PopupMenu::menu_with_icon` take `impl IconNamed`, an
   app's own glyph too, as every other `.icon(…)` does. Nothing to move for an `IconName`.
+- **`component::Size` has GPUI Kit's `Size::Size(Pixels)`**, a size in pixels, with Kit's `as_str`, `from_str`,
+  `table_row_height`, `table_cell_padding`, `smaller`, `larger`, `max`, `min`, `input_px`, `input_py` and
+  `From<Pixels>`, and Kit's `StyleSized` (at the root and in `component`) styles an input, a list or a table cell at a
+  size. Move: a `match` on `Size` adds an arm for `Size::Size(_)` (saseon's parts draw it as `Medium`).
 - Notifications are the behaviour layer's toasts, kept by its `ToastManager` and stacked by its `ToastStack` as GPUI
   Kit's are: the newest at the top right over the others, which show their edge; the pointer or the focus on the stack
   opens it and stops the five seconds. A toast fills the stack's width (360px), is an alert to assistive technology
@@ -109,6 +113,17 @@ says so here with how to move.
 
 ### Added
 
+- `DataTable`, GPUI Kit's table of many rows, over a `TableState` the app's `TableDelegate` fills, with Kit's
+  methods and their defaults: `Column` (`ColumnFixed`, `ColumnSort`), `ColumnGroup` rows over the header, sorting by
+  one column or many (`multi_sort`, Shift adds a column), the selection of a row, a column or a cell (with a row
+  header) and its `TableEvent`s, columns resized by their edge (pressed twice, `fit_column` fits one), moved by
+  dragging their header, and fixed at either side; frozen rows, the delegate's context menu on the right button,
+  `load_more` near the end, `visible_rows_changed`, `visible_columns_changed`, `dump` and `dump_range` for writing it
+  out, and the keys: the arrows, Home and End, the page keys and Escape. It draws only the rows in view, on the panel
+  in the line language: the names muted over an ink rule, a hair between rows, the selection filled, a selected cell
+  ringed in the accent; a screen reader reads a table, or a grid when rows or cells are selected. The gallery's table
+  page has it. Not yet: Kit's bounce at the ends of the scroll (`scroll_bounce` is kept and does nothing), and the
+  groups over the header scroll with the columns, fixed ones too.
 - `TitleBar::title_bar_options()` and `TitleBar::window_options()`, GPUI Kit's: the options of a window that draws its
   own `TitleBar`, so `open_window` puts no strip above it. (#132)
 - `ComboboxState::add_selected_index`, `remove_selected_index`, `query` and `set_query`, GPUI Kit's. (#132)

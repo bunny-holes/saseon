@@ -155,7 +155,7 @@ impl Measures {
                 icon: 20.,
                 step: Step::Body,
             },
-            Size::Medium => Self {
+            Size::Medium | Size::Size(_) => Self {
                 height: 40.,
                 inset: 12.,
                 gap: 10.,

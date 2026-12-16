@@ -143,6 +143,8 @@ pub use saseon_core::app;
 #[cfg(not(target_os = "android"))]
 pub use saseon_core::platform;
 pub use saseon_kit::Sizable;
+/// GPUI Kit's sizes as styles: the room of an input, a list or a table cell at each [`component::Size`].
+pub use saseon_kit::StyleSized;
 pub use saseon_kit::child_element::ChildElement;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
@@ -188,6 +190,7 @@ pub fn init(app: &mut App) {
     saseon_kit::system_notification::init(app);
     menu::init(app);
     list::init(app);
+    table::init(app);
 }
 
 /// Set once [`init`] has run in an app.

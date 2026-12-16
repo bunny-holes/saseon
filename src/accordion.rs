@@ -166,7 +166,7 @@ impl RenderOnce for Accordion {
         let height = match self.size {
             Size::XSmall | Size::Small => 32.,
             Size::Large => 48.,
-            Size::Medium => 40.,
+            Size::Medium | Size::Size(_) => 40.,
         };
         let open: Vec<usize> = self
             .items

@@ -586,6 +586,8 @@
   "example_table_table_says": "합계와 설명이 붙은 릴리스 네 개.",
   "example_table_small": "작게",
   "example_table_small_says": "같은 행을 칸마다 여백을 줄여 그립니다.",
+  "example_table_data": "데이터 표",
+  "example_table_data_says": "보이는 만큼만 그리는 릴리스 예순 개: 화살표로 행을 고르고, 버전의 표시로 정렬합니다.",
   "part_tree": "폴더 안의 항목을 그 자리에서 열고 닫는 나무(파일, 장, 묶인 설정).",
   "example_tree_tree": "트리",
   "example_tree_tree_says": "소스 폴더를 연 프로젝트의 파일.",

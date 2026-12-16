@@ -30,11 +30,12 @@ pub mod searchable_list;
 pub mod shimmer;
 mod sizing;
 pub mod system_notification;
+pub mod table_column;
 #[cfg(feature = "test-support")]
 pub mod test;
 pub mod window_border;
 pub mod window_layers;
 
-pub use sizing::{Sizable, Size};
+pub use sizing::{DROPDOWN_LIST_PADDING, Sizable, Size, StyleSized};
 
 use plot::ActiveTheme;

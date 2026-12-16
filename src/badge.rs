@@ -140,7 +140,7 @@ impl RenderOnce for Badge {
         let (side, figure) = match self.size {
             Size::Large => (20., 12.),
             Size::Small | Size::XSmall => (12., 8.),
-            Size::Medium => (16., 10.),
+            Size::Medium | Size::Size(_) => (16., 10.),
         };
         let shown = match &self.mark {
             Mark::Number => (self.count > 0).then(|| {

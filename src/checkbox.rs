@@ -54,7 +54,7 @@ impl Measures {
                 label: 17.,
                 gap: 10.,
             },
-            Size::Medium => Self {
+            Size::Medium | Size::Size(_) => Self {
                 side: 18.,
                 check: 14.,
                 dot: 8.,

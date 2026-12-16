@@ -1,0 +1,52 @@
+---
+source: src/table/data_table.rs
+expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(236.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 320x236
+quad  #d4d4d2  0,0 320x236
+quad  #f5f5f3  8,8 304x220
+quad  #88888e  8,8 304x1
+quad  #88888e  8,9 1x218
+quad  #88888e  99,9 1x31
+quad  #88888e  311,9 1x218
+quad  #0d0d0f  9,40 302x1
+quad  #f5f5f3  9,41 302x32
+quad  #88888e  99,41 1x31
+quad  #88888e  9,72 302x1
+quad  #ebebe9  9,73 302x32
+quad  #88888e  99,73 1x31
+quad  #88888e  9,104 302x1
+quad  #ffc2a2  9,105 302x32
+quad  #88888e  99,105 1x31
+quad  #88888e  9,136 302x1
+quad  #ebebe9  9,137 302x32
+quad  #88888e  99,137 1x31
+quad  #88888e  9,168 302x1
+quad  #f5f5f3  9,169 302x32
+quad  #88888e  99,169 1x31
+quad  #88888e  9,200 302x1
+quad  #ebebe9  9,201 302x26
+quad  #88888e  99,201 1x26
+quad  #88888e  8,227 304x1
+icon  #5a5a5f  77,18.5 12x12
+text  #5a5a5f  17,24 50x8.5      glyphs 7
+text  #5a5a5f  108,24 28.5x8.5   glyphs 4
+text  #5a5a5f  218,24 28.5x8.5   glyphs 4
+text  #0d0d0f  17,55.5 50.5x10   glyphs 6
+text  #0d0d0f  117,55.5 84x10    glyphs 10
+text  #0d0d0f  218,55.5 42x10    glyphs 5
+text  #0d0d0f  17,87.5 50.5x10   glyphs 6
+text  #0d0d0f  117,87.5 84x10    glyphs 10
+text  #0d0d0f  218,87.5 42x10    glyphs 5
+text  #0d0d0f  17,119.5 50.5x10  glyphs 6
+text  #0d0d0f  117,119.5 84x10   glyphs 10
+text  #0d0d0f  218,119.5 42x10   glyphs 5
+text  #0d0d0f  17,151.5 50.5x10  glyphs 6
+text  #0d0d0f  117,151.5 84x10   glyphs 10
+text  #0d0d0f  218,151.5 42x10   glyphs 5
+text  #0d0d0f  17,183.5 50.5x10  glyphs 6
+text  #0d0d0f  117,183.5 84x10   glyphs 10
+text  #0d0d0f  218,183.5 42x10   glyphs 5
+text  #0d0d0f  17,215.5 50.5x10  glyphs 6
+text  #0d0d0f  117,215.5 84x10   glyphs 10
+text  #0d0d0f  218,215.5 42x10   glyphs 5

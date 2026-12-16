@@ -174,7 +174,7 @@ impl RenderOnce for Form {
         let gap = match props.size {
             Size::XSmall | Size::Small => 6.,
             Size::Large => 12.,
-            Size::Medium => 8.,
+            Size::Medium | Size::Size(_) => 8.,
         };
         let columns = u16::try_from(self.columns).unwrap_or(u16::MAX);
         div()

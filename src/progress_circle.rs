@@ -172,7 +172,7 @@ impl RenderOnce for ProgressCircle {
             Size::XSmall => (16., 2.),
             Size::Small => (20., 2.),
             Size::Large => (32., 3.),
-            Size::Medium => (24., 2.5),
+            Size::Medium | Size::Size(_) => (24., 2.5),
         };
         let ring = Ring {
             side,

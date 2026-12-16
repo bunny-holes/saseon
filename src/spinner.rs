@@ -89,7 +89,7 @@ impl RenderOnce for Spinner {
             Size::XSmall => 12.,
             Size::Small => 14.,
             Size::Large => 24.,
-            Size::Medium => 16.,
+            Size::Medium | Size::Size(_) => 16.,
         };
         let glyph = svg()
             .debug_selector(|| "spinner".to_owned())

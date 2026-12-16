@@ -52,7 +52,7 @@ enum Kind {
 /// an icon button inside a small field or a dense row. saseon has no larger control: `Large` is drawn as the default.
 pub const fn height(size: Size) -> f32 {
     match size {
-        Size::Medium | Size::Large => 36.,
+        Size::Medium | Size::Size(_) | Size::Large => 36.,
         Size::Small => 28.,
         Size::XSmall => 24.,
     }
@@ -61,7 +61,7 @@ pub const fn height(size: Size) -> f32 {
 /// The room on each side of a button's label at `size`.
 const fn padding(size: Size) -> f32 {
     match size {
-        Size::Medium | Size::Large => 16.,
+        Size::Medium | Size::Size(_) | Size::Large => 16.,
         Size::Small => 10.,
         Size::XSmall => 8.,
     }
@@ -70,7 +70,7 @@ const fn padding(size: Size) -> f32 {
 /// The size of a button's label at `size`: 14px at the default, 12px smaller. Its icon is 16px at every size.
 const fn text(size: Size) -> f32 {
     match size {
-        Size::Medium | Size::Large => 14.,
+        Size::Medium | Size::Size(_) | Size::Large => 14.,
         Size::Small | Size::XSmall => 12.,
     }
 }

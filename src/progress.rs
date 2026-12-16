@@ -17,7 +17,7 @@ const fn height(size: Size) -> f32 {
         Size::XSmall => 2.,
         Size::Small => 4.,
         Size::Large => 8.,
-        Size::Medium => 6.,
+        Size::Medium | Size::Size(_) => 6.,
     }
 }
 

@@ -236,7 +236,7 @@ impl RenderOnce for DescriptionList {
         let (gap, pad_x, pad_y) = match self.size {
             Size::XSmall | Size::Small => (2., 4., 2.),
             Size::Large => (8., 12., 6.),
-            Size::Medium => (4., 8., 4.),
+            Size::Medium | Size::Size(_) => (4., 8., 4.),
         };
         let bordered = self.bordered;
         let (pad_x, pad_y) = if bordered { (pad_x, pad_y) } else { (0., 0.) };

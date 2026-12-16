@@ -66,7 +66,7 @@ const fn cell(size: Size) -> f32 {
     match size {
         Size::XSmall | Size::Small => 28.,
         Size::Large => 40.,
-        Size::Medium => 32.,
+        Size::Medium | Size::Size(_) => 32.,
     }
 }
 

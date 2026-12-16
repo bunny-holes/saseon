@@ -266,7 +266,7 @@ impl RenderOnce for StepperItem {
             Size::XSmall => 8.,
             Size::Small => 18.,
             Size::Large => 32.,
-            Size::Medium => 24.,
+            Size::Medium | Size::Size(_) => 24.,
         };
         let disabled = self.disabled;
         let focus = window

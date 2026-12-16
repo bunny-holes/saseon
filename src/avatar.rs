@@ -19,7 +19,7 @@ const fn side(size: Size) -> f32 {
         Size::XSmall => 20.,
         Size::Small => 24.,
         Size::Large => 40.,
-        Size::Medium => 32.,
+        Size::Medium | Size::Size(_) => 32.,
     }
 }
 
