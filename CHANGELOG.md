@@ -13,6 +13,8 @@ says so here with how to move.
   numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
   folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the
   parts index and the parts' pages say it.
+- The gallery's web build is made for size (opt-level `s`, LTO, one codegen unit, no debug info or name section):
+  16 MB, down from 30 MB, under the 25 MiB a host takes for one file.
 - **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
   - `Button::expanded` is `Button::aria_expanded`.
   - `Dialog::on_confirm` is `Dialog::on_ok`, as `AlertDialog`'s already was.

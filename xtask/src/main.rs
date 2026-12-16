@@ -204,11 +204,20 @@ fn publish(dry_run: bool) -> Outcome {
 }
 
 /// Builds the gallery for the browser into `out`: the wasm module, its JavaScript and the page that runs it. Needs the
-/// wasm32-unknown-unknown target and wasm-bindgen-cli of the version in Cargo.lock.
+/// wasm32-unknown-unknown target and wasm-bindgen-cli of the version in Cargo.lock. The module is built for size, one
+/// unit linked whole, with no debug info and no name section, so it stays under the 25 MiB a host such as Cloudflare takes for one file.
 fn web(out: &Path) -> Outcome {
     run(cargo().args([
         "rustc",
         "--locked",
+        "--config",
+        "profile.release.opt-level=\"s\"",
+        "--config",
+        "profile.release.lto=true",
+        "--config",
+        "profile.release.codegen-units=1",
+        "--config",
+        "profile.release.strip=\"debuginfo\"",
         "-p",
         "saseon-gallery",
         "--lib",
@@ -223,7 +232,13 @@ fn web(out: &Path) -> Outcome {
     }
     run(tool(
         "wasm-bindgen",
-        ["--target", "web", "--no-typescript", "--out-dir"],
+        [
+            "--target",
+            "web",
+            "--no-typescript",
+            "--remove-name-section",
+            "--out-dir",
+        ],
     )
     .arg(out)
     .arg(target().join("wasm32-unknown-unknown/release/saseon_gallery.wasm")))?;
