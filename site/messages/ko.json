@@ -532,5 +532,17 @@
   "key_close_popover": "상자를 닫고 포커스를 버튼에 돌려줍니다.",
   "part_hover_card": "포인터가 머무는 동안 보이는, 무언가에 대한 상자(이름 옆의 사람). 담긴 말은 다른 길로도 닿아야 합니다.",
   "example_hover_card_hover_card": "호버 카드",
-  "example_hover_card_hover_card_says": "포인터가 머물면 누구인지 보여 주는 이름."
+  "example_hover_card_hover_card_says": "포인터가 머물면 누구인지 보여 주는 이름.",
+  "part_menu": "버튼이나 오른쪽 단추로 여는 명령 목록. 묶음 사이의 선, 체크, 실행할 것의 키가 함께 보입니다.",
+  "example_menu_dropdown_menu": "드롭다운 메뉴",
+  "example_menu_dropdown_menu_says": "버튼 아래로 명령을 엽니다: 닿지 않는 것, 켜고 끄는 것, 지우는 것이 하나씩.",
+  "example_menu_context_menu": "컨텍스트 메뉴",
+  "example_menu_context_menu_says": "오른쪽 단추로 줄을 누른 자리에, 또는 Shift-F10으로 같은 명령을 엽니다.",
+  "key_open_menu": "메뉴를 열고 포커스를 그 안으로 옮깁니다.",
+  "key_open_context_menu": "포커스가 있는 것의 메뉴를 그 모서리에 엽니다.",
+  "key_next_command": "닿지 않는 것을 건너 다음이나 앞 명령으로, 끝에서는 반대 끝으로 옮깁니다.",
+  "key_close_menu": "아무것도 고르지 않고 메뉴를 닫고 포커스를 돌려줍니다.",
+  "part_dropdown_button": "늘 하는 일을 하는 버튼에, 나머지를 메뉴로 여는 갈매기표를 붙인 것.",
+  "example_dropdown_button_dropdown_button": "드롭다운 버튼",
+  "example_dropdown_button_dropdown_button_says": "저장과, 다른 저장 방법의 메뉴. 채운 것은 앞으로 나아가는 하나의 명령."
 }

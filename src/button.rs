@@ -3,10 +3,12 @@
 //! row of choices of which one is on, as GPUI Kit's `button` module has them.
 
 mod button_group;
+mod dropdown_button;
 mod toggle;
 pub(crate) mod toggle_group;
 
 pub use button_group::ButtonGroup;
+pub use dropdown_button::DropdownButton;
 pub use toggle::Toggle;
 pub use toggle_group::ToggleGroup;
 
@@ -232,6 +234,11 @@ impl Button {
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
+    }
+
+    /// Its id, for a menu it opens.
+    pub(crate) fn id(&self) -> ElementId {
+        self.id.clone()
     }
 
     /// Report whether the content this button discloses is visible.

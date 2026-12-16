@@ -118,6 +118,13 @@ An app still depends on `saseon` alone; the others are what it is made of.
   opens a popup is pressed for it without an action of its own and says whether what it opens shows.
 - `hover_card::HoverCard`, GPUI Kit's, on the behaviour layer's: a box about its trigger that opens after the
   pointer rests on it and goes a little after it leaves, drawn as a popover's box.
+- `menu::{PopupMenu, PopupMenuItem, DropdownMenu, ContextMenuExt, ContextMenu, ShowContextMenu}`, GPUI Kit's: a
+  list of commands in a floating box, with lines, group names, icons, checks, a danger tone and the key of each
+  action, which the arrows, Home, End, Return and Space go along and choose; opened from a button
+  (`Button::dropdown_menu`) or by the right button and Shift-F10 (`context_menu`). Kit's submenus, scrolling and
+  `menu_element` are not here yet.
+- `button::DropdownButton`, GPUI Kit's: a button joined to a chevron that opens a menu of the rest, both in the
+  split's variant, size and state.
 
 ## [0.5.0] - 2026-12-16
 

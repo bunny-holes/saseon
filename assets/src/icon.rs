@@ -175,11 +175,13 @@ pub enum IconName {
     PanelLeft,
     /// Two rows of dots: what a hand takes to drag.
     Grip,
+    /// An arrow out of a box: opens outside the app.
+    ExternalLink,
 }
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 66] = [
+    pub const ALL: [IconName; 67] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -246,6 +248,7 @@ impl IconName {
         IconName::Menu,
         IconName::PanelLeft,
         IconName::Grip,
+        IconName::ExternalLink,
     ];
 
     /// The path a `svg()` element asks the asset source for: `icons/{name}.svg`.
@@ -317,6 +320,7 @@ impl IconName {
             IconName::Menu => "icons/menu.svg",
             IconName::PanelLeft => "icons/panel-left.svg",
             IconName::Grip => "icons/grip.svg",
+            IconName::ExternalLink => "icons/external-link.svg",
         }
     }
 
@@ -389,6 +393,7 @@ impl IconName {
             IconName::Menu => include_bytes!("../icons/menu.svg"),
             IconName::PanelLeft => include_bytes!("../icons/panel-left.svg"),
             IconName::Grip => include_bytes!("../icons/grip.svg"),
+            IconName::ExternalLink => include_bytes!("../icons/external-link.svg"),
         }
     }
 }

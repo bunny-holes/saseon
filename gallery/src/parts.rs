@@ -20,6 +20,7 @@ mod collapsible;
 mod corner_label;
 mod description_list;
 mod dialog;
+mod dropdown_button;
 mod empty;
 mod hover_card;
 mod icon;
@@ -30,6 +31,7 @@ mod link;
 mod linked_text;
 mod list_item;
 mod live_region;
+mod menu;
 mod message_scroller;
 mod notification;
 mod pagination;
@@ -69,6 +71,7 @@ pub(crate) enum Part {
     Toggle,
     ToggleGroup,
     ButtonGroup,
+    DropdownButton,
     Toolbar,
     Checkbox,
     Radio,
@@ -85,6 +88,7 @@ pub(crate) enum Part {
     Tooltip,
     Popover,
     HoverCard,
+    Menu,
     Notification,
     Dialog,
     AlertDialog,
@@ -115,11 +119,12 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 46] = [
+    pub(crate) const ALL: [Self; 48] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
         Self::ButtonGroup,
+        Self::DropdownButton,
         Self::Toolbar,
         Self::Checkbox,
         Self::Radio,
@@ -136,6 +141,7 @@ impl Part {
         Self::Tooltip,
         Self::Popover,
         Self::HoverCard,
+        Self::Menu,
         Self::Notification,
         Self::Dialog,
         Self::AlertDialog,
@@ -171,6 +177,7 @@ impl Part {
             Self::Toggle => "toggle",
             Self::ToggleGroup => "toggle-group",
             Self::ButtonGroup => "button-group",
+            Self::DropdownButton => "dropdown-button",
             Self::Toolbar => "toolbar",
             Self::Checkbox => "checkbox",
             Self::Radio => "radio",
@@ -187,6 +194,7 @@ impl Part {
             Self::Tooltip => "tooltip",
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
+            Self::Menu => "menu",
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
@@ -228,6 +236,7 @@ impl Part {
             Self::Toggle => &toggle::EXAMPLES,
             Self::ToggleGroup => &toggle_group::EXAMPLES,
             Self::ButtonGroup => &button_group::EXAMPLES,
+            Self::DropdownButton => &dropdown_button::EXAMPLES,
             Self::Toolbar => &toolbar::EXAMPLES,
             Self::Checkbox => &checkbox::EXAMPLES,
             Self::Radio => &radio::EXAMPLES,
@@ -244,6 +253,7 @@ impl Part {
             Self::Tooltip => &tooltip::EXAMPLES,
             Self::Popover => &popover::EXAMPLES,
             Self::HoverCard => &hover_card::EXAMPLES,
+            Self::Menu => &menu::EXAMPLES,
             Self::Notification => &notification::EXAMPLES,
             Self::Dialog => &dialog::EXAMPLES,
             Self::AlertDialog => &alert_dialog::EXAMPLES,
@@ -346,6 +356,7 @@ impl Render for Demo {
             Part::Toggle => toggle::draw(self.example, self, cx),
             Part::ToggleGroup => toggle_group::draw(self.example, self, cx),
             Part::ButtonGroup => button_group::draw(self.example, self, cx),
+            Part::DropdownButton => dropdown_button::draw(self.example, self, cx),
             Part::Toolbar => toolbar::draw(self.example, self, cx),
             Part::Checkbox => checkbox::draw(self.example, self, cx),
             Part::Radio => radio::draw(self.example, self, cx),
@@ -362,6 +373,7 @@ impl Render for Demo {
             Part::Tooltip => tooltip::draw(self.example, self, cx),
             Part::Popover => popover::draw(self.example, self, cx),
             Part::HoverCard => hover_card::draw(self.example, self, cx),
+            Part::Menu => menu::draw(self.example, self, cx),
             Part::Notification => notification::draw(self.example, self, cx),
             Part::Dialog => dialog::draw(self.example, self, cx),
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
@@ -465,6 +477,7 @@ mod tests {
             &super::toggle::KEYS[..],
             &super::toggle_group::KEYS[..],
             &super::button_group::KEYS[..],
+            &super::dropdown_button::KEYS[..],
             &super::toolbar::KEYS[..],
             &super::checkbox::KEYS[..],
             &super::radio::KEYS[..],
@@ -481,6 +494,7 @@ mod tests {
             &super::tooltip::KEYS[..],
             &super::popover::KEYS[..],
             &super::hover_card::KEYS[..],
+            &super::menu::KEYS[..],
             &super::notification::KEYS[..],
             &super::dialog::KEYS[..],
             &super::alert_dialog::KEYS[..],

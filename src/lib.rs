@@ -57,6 +57,7 @@ pub mod label;
 pub mod link;
 pub mod linked_text;
 pub mod list;
+pub mod menu;
 pub mod message_scroller;
 pub mod motion;
 pub mod notification;
@@ -129,6 +130,7 @@ pub fn init(app: &mut App) {
     theme::keep_base_in_theme(app);
     window::keep_views(app);
     window_ext::init(app);
+    menu::init(app);
 }
 
 /// Set once [`init`] has run in an app.

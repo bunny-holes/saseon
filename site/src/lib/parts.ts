@@ -58,6 +58,13 @@ export const parts: Part[] = [
     use: messages.part_button_group,
   },
   {
+    name: "dropdown-button",
+    types: [{ type: "DropdownButton", module: "button", file: "src/button/dropdown_button.rs" }],
+    kit: "button::DropdownButton",
+    on: ["ground", "panel"],
+    use: messages.part_dropdown_button,
+  },
+  {
     name: "toolbar",
     types: [
       { type: "Toolbar", module: "toolbar", file: "src/toolbar.rs" },
@@ -188,6 +195,18 @@ export const parts: Part[] = [
     kit: "hover_card::HoverCard",
     on: ["ground", "panel"],
     use: messages.part_hover_card,
+  },
+  {
+    name: "menu",
+    types: [
+      { type: "PopupMenu", module: "menu", file: "src/menu/popup_menu.rs" },
+      { type: "PopupMenuItem", module: "menu", file: "src/menu/popup_menu.rs" },
+      { type: "DropdownMenu", module: "menu", file: "src/menu/dropdown_menu.rs" },
+      { type: "ContextMenuExt", module: "menu", file: "src/menu/context_menu.rs" },
+    ],
+    kit: "menu::{PopupMenu, PopupMenuItem, DropdownMenu, ContextMenuExt}",
+    on: ["ground", "panel"],
+    use: messages.part_menu,
   },
   {
     name: "notification",

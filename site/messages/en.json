@@ -532,5 +532,17 @@
   "key_close_popover": "Closes the box and gives the focus back to its button.",
   "part_hover_card": "A box about something, a person beside their name, that shows while the pointer rests on it. What it says must be reachable another way.",
   "example_hover_card_hover_card": "Hover card",
-  "example_hover_card_hover_card_says": "A name that shows who it is when the pointer rests on it."
+  "example_hover_card_hover_card_says": "A name that shows who it is when the pointer rests on it.",
+  "part_menu": "A list of commands that opens from a button or from the right button, with lines between groups, checks and the keys of what it runs.",
+  "example_menu_dropdown_menu": "Dropdown menu",
+  "example_menu_dropdown_menu_says": "A button that opens its commands under it: one out of reach, one that is an option, one that destroys.",
+  "example_menu_context_menu": "Context menu",
+  "example_menu_context_menu_says": "The same commands where the right button presses a row, or from Shift-F10.",
+  "key_open_menu": "Opens the menu and moves the focus into it.",
+  "key_open_context_menu": "Opens the menu of what has the focus, at its corner.",
+  "key_next_command": "Moves to the next or the previous command, past those out of reach, round from the ends.",
+  "key_close_menu": "Closes the menu with nothing chosen and gives the focus back.",
+  "part_dropdown_button": "A button that does the usual thing, joined to a chevron that opens a menu of the rest.",
+  "example_dropdown_button_dropdown_button": "Dropdown button",
+  "example_dropdown_button_dropdown_button_says": "Save, and a menu of the other ways to save; filled, as the one command that goes ahead."
 }
