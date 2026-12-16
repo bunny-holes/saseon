@@ -1,0 +1,16 @@
+---
+source: src/message_scroller.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"messages\", \"row-0\", \"row-1\", \"row-2\"]))"
+---
+Window
+  List "Messages"
+    ListItem  position_in_set=1 size_of_set=3
+    ListItem  position_in_set=2 size_of_set=3
+    ListItem  position_in_set=3 size_of_set=3
+    Status
+
+
+messages  0,0 240x200
+row-0     20,84 200x24
+row-1     20,116 200x24
+row-2     20,148 200x24

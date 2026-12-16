@@ -998,7 +998,7 @@ fn message_list(
                     )
                     .into_any_element()
                 }))
-                .with_jump_button_label(|unseen| {
+                .with_jump_button_count_label(|unseen| {
                     if unseen == 0 {
                         "Newest".into()
                     } else {

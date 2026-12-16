@@ -11,25 +11,29 @@
 //! keys and the state's own moves reach the ends the same way. Each row goes by a key the app gives it, so what the row
 //! keeps (focus, its place for assistive technology) stays with it when rows come before it or go.
 //!
-//! Where it is not Kit's: the row renderer gives a [`MessageRow`], the row's key with what it shows, where Kit's gives
-//! the element alone, which GPUI's list keeps under its place; the key to the bottom comes when rows came unseen or the
+//! Where it is not Kit's: the row renderer may give a [`MessageRow`], the row's key with what it shows, where Kit's
+//! element alone is kept under its place; the key to the bottom comes when rows came unseen or the
 //! app holds newer ones ([`MessageScroller::newer`]), not whenever the list is scrolled up, and its words are made from
-//! the number of rows that came ([`MessageScroller::with_jump_button_label`]); the list is a `List` to assistive
+//! the number of rows that came ([`MessageScroller::with_jump_button_count_label`]); the list is a `List` to assistive
 //! technology, not a `Log`; it tells the rows in view ([`MessageScroller::on_visible_range_change`]); pages and the ends
 //! are keys away ([`MessageScrollerState::scroll_page_up`], [`MessageScrollerState::scroll_to_start`]), and a head can
 //! stand before the rows ([`MessageScroller::head`]). It has none of Kit's rows of one height, bounce at the ends, fade
 //! at the bottom or moving key, which are Kit's design.
 
+use std::any::Any;
 use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
-    AnyElement, App, Bounds, ElementId, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, canvas, div, list, point, prelude::FluentBuilder as _, px, size,
+    AbsoluteLength, AnyElement, App, Bounds, DefiniteLength, ElementId, Entity, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div,
+    list, point, prelude::FluentBuilder as _, px, size,
 };
 use gpui_base::Scrollbar;
+use gpui_base::StyledExt as _;
 pub use saseon_core::message_scroller::MessageScrollerState;
 use saseon_core::message_scroller::{LEAD, Lift, Shown};
 use saseon_kit::live_region::LiveRegion;
@@ -65,9 +69,29 @@ impl MessageRow {
     }
 }
 
+impl IntoElement for MessageRow {
+    type Element = gpui::Stateful<gpui::Div>;
+
+    fn into_element(self) -> Self::Element {
+        div().id(self.key).child(self.element)
+    }
+}
+
 type RenderRow = Box<dyn FnMut(usize, &mut Window, &mut App) -> MessageRow>;
 type RenderHead = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 type JumpLabel = Box<dyn Fn(usize) -> SharedString>;
+type JumpRenderer = Box<dyn FnOnce(Button) -> Button>;
+
+/// The refinements GPUI Kit's builders lay on the list's parts, each after saseon's own.
+#[derive(Default)]
+struct Looks {
+    root: StyleRefinement,
+    content: StyleRefinement,
+    list: StyleRefinement,
+    row: StyleRefinement,
+    jump: StyleRefinement,
+    jump_renderer: Option<JumpRenderer>,
+}
 
 /// A long list of rows that starts at the bottom: a conversation, a log. GPUI Kit's `MessageScroller`, in saseon's
 /// design. Rows fewer than fill it sit at its bottom. Each frame makes, lays out and draws only the rows in view, and
@@ -102,20 +126,24 @@ pub struct MessageScroller {
     reach_first: Option<Hook>,
     reach_last: Option<Hook>,
     visible_range_change: Option<RangeHook>,
+    looks: Looks,
 }
 
 impl MessageScroller {
-    /// A list of the rows `state` holds, each made by `render_row` from its place, the oldest first, with the key it goes
-    /// by ([`MessageRow`]).
-    pub fn new(
+    /// A list of the rows `state` holds, each made by `render_row` from its place, the oldest first, as GPUI Kit's. A
+    /// row made as a [`MessageRow`] goes by its key; any other element goes by its place.
+    pub fn new<E>(
         id: impl Into<ElementId>,
         state: Entity<MessageScrollerState>,
-        render_row: impl FnMut(usize, &mut Window, &mut App) -> MessageRow + 'static,
-    ) -> Self {
+        mut render_row: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
+    ) -> Self
+    where
+        E: IntoElement + 'static,
+    {
         Self {
             id: id.into(),
             state,
-            render_row: Box::new(render_row),
+            render_row: Box::new(move |ix, window, cx| keyed(ix, render_row(ix, window, cx))),
             accessibility_label: None,
             gap: px(0.),
             inset: (px(0.), px(0.)),
@@ -128,6 +156,7 @@ impl MessageScroller {
             reach_first: None,
             reach_last: None,
             visible_range_change: None,
+            looks: Looks::default(),
         }
     }
 
@@ -188,14 +217,75 @@ impl MessageScroller {
         self
     }
 
-    /// The words of the key to the bottom, which `label` makes from the number of rows that came unseen, and what
-    /// assistive technology is told when they come. "Jump to latest", GPUI Kit's, until given.
+    /// The words of the key to the bottom, and what assistive technology is told when rows come unseen, as GPUI Kit's.
+    /// "Jump to latest", Kit's, until given.
     #[must_use]
-    pub fn with_jump_button_label(
+    pub fn with_jump_button_label(mut self, label: impl Into<SharedString>) -> Self {
+        let label = label.into();
+        self.jump_button_label = Some(Box::new(move |_| label.clone()));
+        self
+    }
+
+    /// The words of the key to the bottom, which `label` makes from the number of rows that came unseen, and what
+    /// assistive technology is told when they come.
+    #[must_use]
+    pub fn with_jump_button_count_label(
         mut self,
         label: impl Fn(usize) -> SharedString + 'static,
     ) -> Self {
         self.jump_button_label = Some(Box::new(label));
+        self
+    }
+
+    /// Refines the list's viewport, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn with_content_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.content = style;
+        self
+    }
+
+    /// Refines the list of rows, as GPUI Kit's. Its padding becomes the room between the rows and the list's sides,
+    /// top and bottom, as [`Self::inset`] does, side by side, so it scrolls with the rows.
+    #[must_use]
+    pub fn with_list_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.list = style;
+        self
+    }
+
+    /// Refines what holds each row, as GPUI Kit's.
+    #[must_use]
+    pub fn with_row_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.row = style;
+        self
+    }
+
+    /// Refines the key to the bottom, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn with_jump_button_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.jump = style;
+        self
+    }
+
+    /// Hands the key to the bottom to `renderer` to change, its press kept, as GPUI Kit's.
+    #[must_use]
+    pub fn with_jump_button_renderer(
+        mut self,
+        renderer: impl FnOnce(Button) -> Button + 'static,
+    ) -> Self {
+        self.looks.jump_renderer = Some(Box::new(renderer));
+        self
+    }
+
+    /// GPUI Kit's time for the key to the bottom to come and go: taken and not drawn, as saseon's key comes at once.
+    #[must_use]
+    pub fn with_jump_button_transition(self, _duration: Duration) -> Self {
+        self
+    }
+
+    /// GPUI Kit's fade of the bottom edge into `color`: taken and not drawn, as the line language draws edges as
+    /// lines, not fades.
+    #[must_use]
+    pub fn with_bottom_fade(self, _color: impl Into<Hsla>) -> Self {
         self
     }
 
@@ -239,6 +329,32 @@ impl MessageScroller {
     }
 }
 
+impl Styled for MessageScroller {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.looks.root
+    }
+}
+
+/// The row `made` for place `ix`: a [`MessageRow`] as it is, with its key, any other element under its place.
+fn keyed<E: IntoElement + 'static>(ix: usize, made: E) -> MessageRow {
+    let mut slot = Some(made);
+    if let Some(row) = (&mut slot as &mut dyn Any)
+        .downcast_mut::<Option<MessageRow>>()
+        .and_then(Option::take)
+    {
+        return row;
+    }
+    slot.map_or_else(
+        || MessageRow::new(ix, div()),
+        |made| MessageRow::new(ix, made),
+    )
+}
+
+/// `length` in pixels, a fraction of nothing counting as none.
+fn pixels(length: Option<DefiniteLength>, rem: Pixels) -> Option<Pixels> {
+    length.map(|length| length.to_pixels(AbsoluteLength::Pixels(px(0.)), rem))
+}
+
 /// A row's mark of being drawn in view: as the list paints the row, it notes the row among those `shown` if any of it is
 /// inside what the list and what holds it let show. The list paints only the rows in view and a focused row out of it,
 /// so a frame marks no more rows than it shows, and one more. It marks when painted, not when placed: a row that asks to
@@ -273,7 +389,7 @@ fn mark(row: usize, shown: Shown, lift: Lift) -> impl IntoElement {
 }
 
 impl RenderOnce for MessageScroller {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self {
             id,
             state,
@@ -290,10 +406,25 @@ impl RenderOnce for MessageScroller {
             reach_first,
             reach_last,
             visible_range_change,
+            looks,
         } = self;
+        let Looks {
+            root,
+            content,
+            list: mut list_style,
+            row: row_style,
+            jump,
+            jump_renderer,
+        } = looks;
+        let rem = window.rem_size();
+        let padding = std::mem::take(&mut list_style.padding);
+        let start = pixels(padding.left, rem).unwrap_or(inset.0);
+        let finish = pixels(padding.right, rem).unwrap_or(inset.0);
+        let top = pixels(padding.top, rem).unwrap_or(inset.1);
+        let bottom = pixels(padding.bottom, rem).unwrap_or(inset.1);
         let (list_state, count, unseen, scrolled_up, lift) = {
             let state = state.read(cx);
-            state.lead(head.is_some(), inset.1.max(gap / 2.));
+            state.lead(head.is_some(), top.max(gap / 2.));
             (
                 state.list_state().clone(),
                 state.item_count(),
@@ -313,7 +444,8 @@ impl RenderOnce for MessageScroller {
         let theme = cx.theme();
         let (thumb, thumb_held) = (theme.tone(Tone::Muted), theme.tone(Tone::Ink));
         let half = gap / 2.;
-        let end = inset.1.max(half);
+        let end = top.max(half);
+        let foot = bottom.max(half);
         let shown: Shown = Rc::new(Cell::new(None));
         let marks = Rc::clone(&shown);
         // The inset rides on the first item, which is no row, and on the last, the gap on every one, so both scroll with
@@ -330,7 +462,8 @@ impl RenderOnce for MessageScroller {
             } else {
                 let row = ix - LEAD;
                 let MessageRow { key, element } = render_row(row, window, cx);
-                div()
+                // The insets stand outside what holds the row, so the app's look of the row adds to them.
+                let held = div()
                     .id(key)
                     .role(Role::ListItem)
                     .aria_position_in_set(row + 1)
@@ -339,12 +472,21 @@ impl RenderOnce for MessageScroller {
                     .pt(half)
                     .child(element)
                     .child(mark(row, Rc::clone(&marks), Rc::clone(&lift)))
+                    .refine_style(&row_style);
+                return div()
+                    .pl(start)
+                    .pr(finish)
+                    .pb(if last { foot } else { half })
+                    .child(held)
+                    .into_any_element();
             };
-            item.px(inset.0)
-                .pb(if last { end } else { half })
+            item.pl(start)
+                .pr(finish)
+                .pb(if last { foot } else { half })
                 .into_any_element()
         })
-        .size_full();
+        .size_full()
+        .refine_style(&list_style);
         // Where the view is and which rows it shows, read after the list has laid out and painted this frame's rows. The
         // hooks go with this frame. A scroll that changed whether the list is scrolled up, and that no one told the
         // state of, as the scrollbar's or a row's asking to be shown, is told now.
@@ -394,6 +536,8 @@ impl RenderOnce for MessageScroller {
             .flex_1()
             .min_h_0()
             .min_w_0()
+            .refine_style(&root)
+            .refine_style(&content)
             .child(rows)
             .child(ends)
             .when(scrollbar, |this| {
@@ -430,15 +574,22 @@ impl RenderOnce for MessageScroller {
                         .right_0()
                         .flex()
                         .justify_center()
-                        .child(Button::new(key).label(label(unseen)).small().on_click(
-                            move |_, window, cx| {
-                                to_bottom.update(cx, MessageScrollerState::scroll_to_end);
-                                if let Some(pressed) = &jump_to_latest {
-                                    pressed(window, cx);
-                                }
-                                window.refresh();
-                            },
-                        )),
+                        .child({
+                            let button = Button::new(key).label(label(unseen)).small().on_click(
+                                move |_, window, cx| {
+                                    to_bottom.update(cx, MessageScrollerState::scroll_to_end);
+                                    if let Some(pressed) = &jump_to_latest {
+                                        pressed(window, cx);
+                                    }
+                                    window.refresh();
+                                },
+                            );
+                            match jump_renderer {
+                                Some(renderer) => renderer(button),
+                                None => button,
+                            }
+                            .refine_style(&jump)
+                        }),
                 )
             })
     }
@@ -643,7 +794,7 @@ mod tests {
             .inset(px(0.), self.inset)
             .gap(self.gap)
             .head(head)
-            .with_jump_button_label(|unseen| {
+            .with_jump_button_count_label(|unseen| {
                 if unseen == 0 {
                     "Newest".into()
                 } else {
@@ -1765,4 +1916,54 @@ mod tests {
             insta::assert_snapshot!(format!("scene_{name}"), drawn);
         }
     }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{AppContext as _, Context, Render};
+
+    use super::*;
+
+    /// A list made as a GPUI Kit app makes it: rows as plain elements, the list's padding and the rows' room as styles.
+    struct Probe {
+        state: Entity<MessageScrollerState>,
+    }
+
+    impl Probe {
+        fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self {
+                state: cx.new(|cx| MessageScrollerState::new(3, cx)),
+            }
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let ground = cx.theme().ground();
+            div().size_full().bg(ground).child(
+                MessageScroller::new("messages", self.state.clone(), |ix, _, _| {
+                    div()
+                        .debug_selector(move || format!("row-{ix}"))
+                        .h(px(24.))
+                        .into_any_element()
+                })
+                .accessibility_label("Messages")
+                .with_content_style(StyleRefinement::default().p(px(4.)))
+                .with_list_style(StyleRefinement::default().p(px(16.)))
+                .with_row_style(StyleRefinement::default().pb(px(8.)))
+                .with_jump_button_label("Back to the latest")
+                .with_jump_button_renderer(|button| button.label("Latest"))
+                .with_jump_button_style(StyleRefinement::default())
+                .with_jump_button_transition(Duration::from_millis(350))
+                .with_bottom_fade(ground)
+                .size_full(),
+            )
+        }
+    }
+
+    crate::test::states!(
+        Probe::new,
+        (240., 200.),
+        ["messages", "row-0", "row-1", "row-2"]
+    );
 }

@@ -1,0 +1,6 @@
+---
+source: src/message_scroller.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 240x200
+quad  #0d0d0f  0,0 240x200

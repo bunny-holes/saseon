@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Changed
 
+- **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
+  that came are `with_jump_button_count_label`.** Move: `.with_jump_button_label(|unseen| …)` becomes
+  `.with_jump_button_count_label(|unseen| …)`.
+- `MessageScroller::new` takes a renderer that makes any element, as GPUI Kit's: a row made as a `MessageRow` still
+  goes by its key, any other by its place.
 - The enums GPUI Kit leaves open to an exhaustive `match` are no longer `#[non_exhaustive]`: the events of `ListState`,
   `DatePickerState` and the variants and entries (`ButtonVariant`, `TabVariant`, `TagVariant`, `AlertVariant`,
   `CommandEntry`, `NotificationType`, `PanelStyle`, …), so a Kit app's `match` without a `_` arm builds.
@@ -157,6 +162,9 @@ says so here with how to move.
 
 ### Added
 
+- GPUI Kit's `MessageScroller` builders: it is `Styled`, and `with_content_style`, `with_list_style` (its padding is
+  the room around the rows, as `inset`), `with_row_style`, `with_jump_button_style` and `with_jump_button_renderer`
+  refine its parts; `with_jump_button_transition` and `with_bottom_fade` are taken and not drawn.
 - GPUI Kit's input builders: `NumberInput::suffix` holds an element after the value and `NumberInput::appearance(false)`
   draws it without its field; `Editor::readonly`, `Editor::on_paste` and `Editor` is `Styled`; `Textarea::on_paste`
   takes a paste before the text does when its handler answers true; `InputGroupButton::dropdown_caret`, and an
