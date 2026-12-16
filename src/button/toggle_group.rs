@@ -461,6 +461,16 @@ pub(crate) struct Face {
     pub(crate) icon: Option<SharedString>,
     pub(crate) tip: Option<SharedString>,
     pub(crate) spoken: SharedString,
+    /// What stands before and after its words, and the style the app lays over it: a tab's.
+    pub(crate) extra: Extra,
+}
+
+/// A tab's own: what stands before and after its words, and the style the app lays over it.
+#[derive(Default)]
+pub(crate) struct Extra {
+    pub(crate) prefix: Option<AnyElement>,
+    pub(crate) suffix: Option<AnyElement>,
+    pub(crate) style: gpui::StyleRefinement,
 }
 
 impl Face {
@@ -472,6 +482,7 @@ impl Face {
             icon: toggle.icon.clone(),
             tip: toggle.tip.clone(),
             spoken: toggle.spoken(),
+            extra: Extra::default(),
         }
     }
 }
@@ -537,10 +548,17 @@ impl Cell {
         };
         let cell = if chosen { cell.bg(theme.plate()) } else { cell };
         let cell = cell.text_color(fore);
+        let Extra {
+            prefix,
+            suffix,
+            style,
+        } = face.extra;
+        let cell = cell.refine_style(&style).children(prefix);
         let cell = match face.icon {
             Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
             None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
         };
+        let cell = cell.children(suffix);
         let Some(select) = select else {
             return cell.opacity(0.45).off();
         };

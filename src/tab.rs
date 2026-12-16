@@ -10,7 +10,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::button::height;
-use crate::button::toggle_group::{Cell, Face, Look, Select, tab_focus};
+use crate::button::toggle_group::{Cell, Extra, Face, Look, Select, tab_focus};
 use crate::callback::Callback;
 use crate::icon::IconNamed;
 use crate::styled::StyledExt as _;
@@ -26,7 +26,85 @@ pub struct Tab {
     name: Option<SharedString>,
     tip: Option<SharedString>,
     selected: bool,
+    disabled: bool,
     size: Option<Size>,
+    extra: Extra,
+}
+
+/// GPUI Kit's looks of a tab bar. saseon draws tabs in one look, the line language's box with the chosen tab filled, so
+/// a bar takes them and draws that look.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum TabVariant {
+    /// Kit's default.
+    #[default]
+    Tab,
+    /// Kit's outlined tabs.
+    Outline,
+    /// Kit's pills.
+    Pill,
+    /// Kit's segmented control.
+    Segmented,
+    /// Kit's underlined tabs.
+    Underline,
+    /// Kit's folder tabs.
+    Folder,
+}
+
+/// GPUI Kit's builders for a [`TabVariant`], on a [`Tab`] and a [`TabBar`]; saseon draws its one look whatever is given.
+pub trait TabVariants: Sized {
+    /// Takes `variant`.
+    #[must_use]
+    fn with_variant(self, variant: TabVariant) -> Self;
+
+    /// Kit's pills.
+    #[must_use]
+    fn pill(self) -> Self {
+        self.with_variant(TabVariant::Pill)
+    }
+
+    /// Kit's outlined tabs.
+    #[must_use]
+    fn outline(self) -> Self {
+        self.with_variant(TabVariant::Outline)
+    }
+
+    /// Kit's segmented control.
+    #[must_use]
+    fn segmented(self) -> Self {
+        self.with_variant(TabVariant::Segmented)
+    }
+
+    /// Kit's underlined tabs.
+    #[must_use]
+    fn underline(self) -> Self {
+        self.with_variant(TabVariant::Underline)
+    }
+
+    /// Kit's folder tabs.
+    #[must_use]
+    fn folder(self) -> Self {
+        self.with_variant(TabVariant::Folder)
+    }
+}
+
+impl TabVariants for Tab {
+    fn with_variant(self, _variant: TabVariant) -> Self {
+        self
+    }
+}
+
+impl TabVariants for TabBar {
+    fn with_variant(self, _variant: TabVariant) -> Self {
+        self
+    }
+}
+
+/// As GPUI Kit's, what the app styles is laid over the tab: its room, or a share of the bar's width.
+impl gpui::Styled for Tab {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.extra.style
+    }
 }
 
 impl Tab {
@@ -61,6 +139,27 @@ impl Tab {
     #[must_use]
     pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
         self.tip = Some(tip.into());
+        self
+    }
+
+    /// A tab that cannot be chosen, drawn faint, as GPUI Kit's.
+    #[must_use]
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// What stands before its words, as GPUI Kit's.
+    #[must_use]
+    pub fn prefix(mut self, prefix: impl IntoElement) -> Self {
+        self.extra.prefix = Some(prefix.into_any_element());
+        self
+    }
+
+    /// What stands after its words, such as a count or a close button, as GPUI Kit's.
+    #[must_use]
+    pub fn suffix(mut self, suffix: impl IntoElement) -> Self {
+        self.extra.suffix = Some(suffix.into_any_element());
         self
     }
 
@@ -99,6 +198,9 @@ pub struct TabBar {
     selected: Option<usize>,
     size: Size,
     select: Option<Callback<usize>>,
+    prefix: Option<gpui::AnyElement>,
+    suffix: Option<gpui::AnyElement>,
+    scroll: Option<gpui::ScrollHandle>,
     style: gpui::StyleRefinement,
 }
 
@@ -112,6 +214,9 @@ impl TabBar {
             selected: None,
             size: Size::Medium,
             select: None,
+            prefix: None,
+            suffix: None,
+            scroll: None,
             style: gpui::StyleRefinement::default(),
         }
     }
@@ -134,6 +239,33 @@ impl TabBar {
     #[must_use]
     pub fn children(mut self, tabs: impl IntoIterator<Item = Tab>) -> Self {
         self.tabs.extend(tabs);
+        self
+    }
+
+    /// What stands before the tabs, as GPUI Kit's.
+    #[must_use]
+    pub fn prefix(mut self, prefix: impl IntoElement) -> Self {
+        self.prefix = Some(prefix.into_any_element());
+        self
+    }
+
+    /// What stands after the tabs, such as a button that adds one, as GPUI Kit's.
+    #[must_use]
+    pub fn suffix(mut self, suffix: impl IntoElement) -> Self {
+        self.suffix = Some(suffix.into_any_element());
+        self
+    }
+
+    /// Scroll the tabs across with `handle`, which the app holds to bring a tab into view, as GPUI Kit's.
+    #[must_use]
+    pub fn track_scroll(mut self, handle: &gpui::ScrollHandle) -> Self {
+        self.scroll = Some(handle.clone());
+        self
+    }
+
+    /// GPUI Kit's menu of the tabs that do not fit: saseon's bar scrolls them instead, so it is taken and not drawn.
+    #[must_use]
+    pub fn menu(self, _menu: bool) -> Self {
         self
     }
 
@@ -205,12 +337,15 @@ impl RenderOnce for TabBar {
             .map(|(at, tab)| {
                 let chosen = selected == Some(at);
                 let id = ElementId::NamedInteger(format!("{bar}-tab").into(), at as u64);
+                let disabled = tab.disabled;
+                let spoken = tab.spoken();
                 let face = Face {
                     id: id.clone(),
-                    label: tab.label.clone(),
-                    icon: tab.icon.clone(),
-                    tip: tab.tip.clone(),
-                    spoken: tab.spoken(),
+                    label: tab.label,
+                    icon: tab.icon,
+                    tip: tab.tip,
+                    spoken,
+                    extra: tab.extra,
                 };
                 debug_assert!(
                     !face.spoken.is_empty(),
@@ -224,7 +359,7 @@ impl RenderOnce for TabBar {
                     chosen,
                     handle: tab_focus(&bar, &id, window, cx),
                     face,
-                    select: select.clone(),
+                    select: select.clone().filter(|_| !disabled),
                     go: None,
                 };
                 let tab = base::Tab::new(id)
@@ -237,9 +372,15 @@ impl RenderOnce for TabBar {
         let list = base::Tabs::new(self.id.clone())
             .axis(Axis::Horizontal)
             .aria_label(self.name);
+        let list = match self.scroll {
+            Some(handle) => list.overflow_x_scroll().track_scroll(&handle),
+            None => list,
+        };
         look.group(list, &theme, bar)
             .refine_style(&self.style)
+            .children(self.prefix)
             .children(cells)
+            .children(self.suffix)
     }
 }
 
@@ -504,6 +645,55 @@ mod size_tests {
         insta::assert_snapshot!(
             "sizes",
             scene.draw(size(px(256.), px(200.)), |_, cx| cx.new(|_| Sizes))
+        );
+    }
+
+    /// GPUI Kit's shape: a segmented bar with a tab that cannot be chosen, a count after a tab's words, and a button
+    /// after the tabs.
+    mod kit_shape {
+        use gpui::{
+            Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+        };
+
+        use super::super::{Tab, TabBar, TabVariants as _};
+        use crate::button::Button;
+        use crate::theme::ActiveTheme as _;
+
+        struct Probe;
+
+        impl Probe {
+            fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                Self
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div().p(px(8.)).size_full().bg(cx.theme().ground()).child(
+                    TabBar::new("pages")
+                        .accessibility_label("Pages")
+                        .segmented()
+                        .menu(true)
+                        .selected_index(0)
+                        .on_click(|_, _, _| {})
+                        .child(Tab::new().label("Account").suffix(div().child("3")))
+                        .child(Tab::new().label("Profile").disabled(true))
+                        .child(Tab::new().label("Billing").px(px(24.)))
+                        .suffix(Button::new("add-page").label("Add")),
+                )
+            }
+        }
+
+        crate::test::states!(
+            Probe::new,
+            (420., 60.),
+            [
+                "pages",
+                "pages-tab-0",
+                "pages-tab-1",
+                "pages-tab-2",
+                "add-page"
+            ]
         );
     }
 }

@@ -146,6 +146,10 @@ says so here with how to move.
 
 ### Added
 
+- `Tab` has GPUI Kit's `disabled`, `prefix` and `suffix` and is `Styled`; `TabBar` has `prefix`, `suffix`,
+  `track_scroll` (the tabs scroll across) and `menu`, taken and not drawn, as the bar scrolls. `tab::TabVariant` and
+  `tab::TabVariants` give both Kit's `pill`, `outline`, `segmented`, `underline` and `folder`, which saseon takes and
+  draws in its one look: the line language's box with the chosen tab filled.
 - GPUI Kit's smaller builders: `Checkbox`, `Radio` and `Switch` take a `tooltip` (and `tooltip_show_delay`, taken and
   not used), and `Checkbox` and `Radio` hold children after their label; `Button::on_hover` hears the pointer come and
   go; `Spinner::ease` eases each turn; `Tag::rounded` and `Tag::rounded_full` are taken and not drawn, as a tag keeps

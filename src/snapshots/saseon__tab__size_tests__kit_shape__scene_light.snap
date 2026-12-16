@@ -1,0 +1,24 @@
+---
+source: src/tab.rs
+expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 420x60
+quad  #d4d4d2    0,0 420x60
+quad  #f5f5f3    8,8 404x36
+quad  #88888e    8,8 404x1
+quad  #88888e    8,9 1x34
+quad  #0d0d0f    9,9 102x34
+quad  #88888e73  111,9 1x34
+quad  #88888e    199,9 1x34
+quad  #f5f5f3    307,9 60x36
+quad  #0d0d0f    307,9 60x1
+quad  #88888e    411,9 1x34
+quad  #0d0d0f    307,10 1x34
+quad  #0d0d0f    366,10 1x34
+quad  #88888e    8,43 404x1
+quad  #0d0d0f    307,44 60x1
+text  #f5f5f3    23,25 58.5x10   glyphs 7
+text  #f5f5f3    88,25 8.5x10    glyphs 1
+text  #0d0d0f73  126,25 58.5x10  glyphs 7
+text  #0d0d0f    224,25 58.5x10  glyphs 7
+text  #0d0d0f    324,26 25x10    glyphs 3
