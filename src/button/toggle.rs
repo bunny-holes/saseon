@@ -1,6 +1,12 @@
 //! A chip a person turns on and off: a filter, a star.
 
-use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
+use std::time::Duration;
+
+use gpui::{
+    App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString, StyleRefinement,
+    Styled, Window, div,
+};
+use gpui_base::StyledExt as _;
 
 use crate::callback::Callback;
 use crate::chip::Chip;
@@ -8,6 +14,37 @@ use crate::icon::IconNamed;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
 use crate::{Disableable, Sizable, component::Size};
+
+/// How a toggle is drawn, as GPUI Kit names it. The line language draws a toggle in its hair line either way, as it
+/// draws an outlined button: the variant is kept for an app written for Kit.
+#[derive(Default, Copy, Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ToggleVariant {
+    /// No line of its own, in Kit.
+    #[default]
+    Ghost,
+    /// A line round it, in Kit.
+    Outline,
+}
+
+/// GPUI Kit's builders for a toggle's variant.
+pub trait ToggleVariants: Sized {
+    /// Set the variant of the toggle.
+    #[must_use]
+    fn with_variant(self, variant: ToggleVariant) -> Self;
+
+    /// Set the variant to ghost.
+    #[must_use]
+    fn ghost(self) -> Self {
+        self.with_variant(ToggleVariant::Ghost)
+    }
+
+    /// Set the variant to outline.
+    #[must_use]
+    fn outline(self) -> Self {
+        self.with_variant(ToggleVariant::Outline)
+    }
+}
 
 /// A [`Chip`](crate::chip::Chip) that is on or off: filled with the plate when [`Self::checked`], and saying so to assistive technology.
 /// Built as GPUI Kit's `Toggle` is: an id, then [`Self::label`] and [`Self::icon`]. With a label it says the label,
@@ -33,6 +70,8 @@ pub struct Toggle {
     size: Option<Size>,
     disabled: bool,
     change: Option<Callback<bool>>,
+    pub(super) variant: ToggleVariant,
+    style: StyleRefinement,
 }
 
 impl Toggle {
@@ -52,7 +91,16 @@ impl Toggle {
             size: None,
             disabled: false,
             change: None,
+            variant: ToggleVariant::default(),
+            style: StyleRefinement::default(),
         }
+    }
+
+    /// Wait `delay` before the tooltip shows, as GPUI Kit's toggle takes it. saseon's tooltips keep their own delay,
+    /// the platform's, so the toggle keeps that one.
+    #[must_use]
+    pub fn tooltip_show_delay(self, _delay: Duration) -> Self {
+        self
     }
 
     /// Say `label`. It is also the toggle's accessible name.
@@ -135,6 +183,20 @@ impl Toggle {
     }
 }
 
+impl ToggleVariants for Toggle {
+    fn with_variant(mut self, variant: ToggleVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+}
+
+/// Style the box the toggle stands in, as a div is styled.
+impl Styled for Toggle {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 /// Draw the toggle at a size, as a [`Chip`](crate::chip::Chip) of that size.
 impl Sizable for Toggle {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
@@ -193,19 +255,17 @@ impl RenderOnce for Toggle {
             tag = tag.with_size(size);
         }
         let tag = tag.disabled(self.disabled).chosen(checked);
-        match self.change {
+        let tag = match self.change {
             Some(change) => tag.on_click(move |_, window, cx| change(&!checked, window, cx)),
             None => tag,
-        }
+        };
+        div().flex().refine_style(&self.style).child(tag)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{
-        Context, Entity, ParentElement as _, Render, Role, Styled as _, TestAppContext,
-        VisualTestContext, div, px,
-    };
+    use gpui::{Context, Entity, Render, Role, TestAppContext, VisualTestContext, div, px};
 
     use super::*;
     use crate::icon::IconName;

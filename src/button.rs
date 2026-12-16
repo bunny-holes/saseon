@@ -9,7 +9,7 @@ pub(crate) mod toggle_group;
 
 pub use button_group::ButtonGroup;
 pub use dropdown_button::DropdownButton;
-pub use toggle::Toggle;
+pub use toggle::{Toggle, ToggleVariant, ToggleVariants};
 pub use toggle_group::ToggleGroup;
 
 use gpui::{

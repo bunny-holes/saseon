@@ -1,0 +1,15 @@
+---
+source: src/button/toggle_group.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"filters\", \"open\", \"closed\", \"draft\"]))"
+---
+Window
+  Toolbar "Filters"  orientation=Horizontal
+    Button "Open"  on_action=Click,Focus toggled=True
+    Button "Closed"  on_action=Click,Focus toggled=False
+    Button "Draft"  on_action=Click,Focus toggled=True
+
+
+filters  10,10 280x28
+open     10,10 51x28
+closed   65,10 66x28
+draft    135,10 58x28

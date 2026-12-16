@@ -803,6 +803,8 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 .gap(px(10.))
                 .child(
                     ToggleGroup::new("choice-look")
+                        .segmented()
+                        .single()
                         .accessibility_label("Look")
                         .children(["System", "Light", "Dark"].into_iter().enumerate().map(
                             |(at, label)| {
@@ -818,6 +820,8 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
                 )
                 .child(
                     ToggleGroup::new("choice-view")
+                        .segmented()
+                        .single()
                         .accessibility_label("View")
                         .with_size(saseon::component::Size::Small)
                         .children(
@@ -845,6 +849,7 @@ fn choosing(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
             // A long choice set apart, so that it runs onto more lines in a narrow column.
             div().max_w(px(240.)).child(
                 ToggleGroup::new("choice-speed")
+                    .single()
                     .accessibility_label("Speed")
                     .with_size(saseon::component::Size::Small)
                     .wrap()

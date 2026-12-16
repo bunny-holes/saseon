@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- **`ToggleGroup` is GPUI Kit's: any number of cells on at once, each apart, unless `single()` and `segmented()`**,
+  which make it a choice of one drawn as one box, as it was. `Toggle` and `ToggleGroup` take Kit's `ToggleVariants`
+  (`ghost`, `outline`, `with_variant`; the line language draws a toggle in its hair line either way) and a style
+  (`Styled`), `Toggle` Kit's `tooltip_show_delay` (saseon's tooltips keep the platform's delay), and a group's `child`
+  and `children` take anything into a `Toggle`. Move: a group that chose one writes `.segmented().single()`; one with
+  `.wrap()` writes `.single()`.
 - **`ListItem` is GPUI Kit's: `ListItem::new(id)` takes no title**, and draws its children, styled as a div is
   (`Styled`, the pointer's handlers), with Kit's `separator`, `check_icon` and `confirmed`, `secondary_selected`,
   `accessibility_label`, `suffix`, `on_mouse_down` and `on_mouse_enter`. saseon's name in one line is `title`, beside

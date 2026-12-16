@@ -40,6 +40,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 fn toggle_group(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     ToggleGroup::new("look")
+        .segmented()
+        .single()
         .accessibility_label("Look")
         .children(
             ["System", "Light", "Dark"]
@@ -59,6 +61,8 @@ fn toggle_group(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 fn icons(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     ToggleGroup::new("view")
+        .segmented()
+        .single()
         .accessibility_label("View")
         .with_size(Size::Small)
         .children(
@@ -85,6 +89,7 @@ fn icons(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 fn wrap(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     div().max_w(px(240.)).child(
         ToggleGroup::new("speed")
+            .single()
             .accessibility_label("Speed")
             .with_size(Size::Small)
             .wrap()
@@ -107,6 +112,8 @@ fn wrap(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 fn disabled() -> impl IntoElement {
     ToggleGroup::new("look-disabled")
+        .segmented()
+        .single()
         .accessibility_label("Look")
         .children(
             ["System", "Light", "Dark"]
@@ -124,6 +131,7 @@ fn disabled() -> impl IntoElement {
 /// Marks of a text, any of them on at once: the cells the demo's bits say are on.
 fn multiple(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     ToggleGroup::new("marks")
+        .segmented()
         .accessibility_label("Marks")
         .multiple(true)
         .children(

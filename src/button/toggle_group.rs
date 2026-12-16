@@ -5,12 +5,13 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Axis, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
-    Window, px, svg,
+    KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement,
+    StyleRefinement, Styled, Window, px, svg,
 };
 use gpui_base as base;
+use gpui_base::StyledExt as _;
 
-use crate::button::{Toggle, height};
+use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 
@@ -18,8 +19,9 @@ use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
-/// A choice of one among a few, drawn as one box with a hair line round it and between its cells, the chosen cell
-/// filled with the plate: GPUI Kit's `ToggleGroup` made `segmented` and `single`, which saseon's always is. Each cell is
+/// Toggles that belong together, as GPUI Kit's `ToggleGroup`: by itself any number of them on at once, each cell
+/// standing apart in its own hair box. [`Self::single`] makes it a choice of one, and [`Self::segmented`] draws it as one
+/// box with a hair line round it and between its cells, the chosen cell filled with the plate. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
@@ -33,8 +35,11 @@ pub struct ToggleGroup {
     name: SharedString,
     items: Vec<Toggle>,
     size: Size,
-    wrap: bool,
+    /// Each cell in its own hair box, running onto more lines; else one box.
+    apart: bool,
     multiple: bool,
+    variant: ToggleVariant,
+    style: StyleRefinement,
     disabled: bool,
     select: Option<Callback<Vec<bool>>>,
 }
@@ -47,8 +52,10 @@ impl ToggleGroup {
             name: SharedString::default(),
             items: Vec::new(),
             size: Size::Medium,
-            wrap: false,
-            multiple: false,
+            apart: true,
+            multiple: true,
+            variant: ToggleVariant::default(),
+            style: StyleRefinement::default(),
             disabled: false,
             select: None,
         }
@@ -63,27 +70,41 @@ impl ToggleGroup {
 
     /// Add a cell. The first that is [`Toggle::checked`] is the choice.
     #[must_use]
-    pub fn child(mut self, toggle: Toggle) -> Self {
-        self.items.push(toggle);
+    pub fn child(mut self, toggle: impl Into<Toggle>) -> Self {
+        self.items.push(toggle.into());
         self
     }
 
     /// Add cells.
     #[must_use]
-    pub fn children(mut self, toggles: impl IntoIterator<Item = Toggle>) -> Self {
-        self.items.extend(toggles);
+    pub fn children(mut self, toggles: impl IntoIterator<Item = impl Into<Toggle>>) -> Self {
+        self.items.extend(toggles.into_iter().map(Into::into));
+        self
+    }
+
+    /// Draw the group as one box with a hair line round it and between its cells, as GPUI Kit's `segmented` does.
+    #[must_use]
+    pub fn segmented(mut self) -> Self {
+        self.apart = false;
+        self
+    }
+
+    /// Make the group a choice of one, as GPUI Kit's `single` does: a radio group, see [`ToggleGroup`].
+    #[must_use]
+    pub fn single(mut self) -> Self {
+        self.multiple = false;
         self
     }
 
     /// Set the cells apart, each in its own hair box, 4px between them, so that a long choice runs onto more lines
-    /// in a narrow row instead of overflowing it.
+    /// in a narrow row instead of overflowing it: the group as it is unless [`Self::segmented`], which this undoes.
     #[must_use]
     pub fn wrap(mut self) -> Self {
-        self.wrap = true;
+        self.apart = true;
         self
     }
 
-    /// Let any number of cells be on at once, as GPUI Kit's group is unless made `single`: each cell is the behaviour
+    /// Let any number of cells be on at once, as the group is unless made [`Self::single`]: each cell is the behaviour
     /// layer's `Toggle`, in its `ToggleGroup`, a toolbar to assistive technology, and every cell [`Toggle::checked`] is
     /// on. A press turns its cell on or off, and [`Self::on_click`] reports every cell's state after it. Each cell is a
     /// stop in the tab order.
@@ -103,6 +124,21 @@ impl ToggleGroup {
     ) -> Self {
         self.select = Some(Box::new(select));
         self
+    }
+}
+
+/// The variant of every cell, as GPUI Kit's group passes it on; see [`ToggleVariant`].
+impl ToggleVariants for ToggleGroup {
+    fn with_variant(mut self, variant: ToggleVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+}
+
+/// Style the group's box, as a div is styled.
+impl Styled for ToggleGroup {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -194,7 +230,7 @@ impl RenderOnce for ToggleGroup {
         let height = height(self.size);
         let look = Look {
             height,
-            wrap: self.wrap,
+            wrap: self.apart,
         };
         let group_id = self.id.clone();
         let cells = self
@@ -242,6 +278,7 @@ impl RenderOnce for ToggleGroup {
             .axis(Axis::Horizontal)
             .aria_label(self.name);
         look.group(group, &theme, group_id)
+            .refine_style(&self.style)
             .children(cells)
             .into_any_element()
     }
@@ -259,7 +296,7 @@ impl ToggleGroup {
         let theme = *cx.theme();
         let look = Look {
             height: height(self.size),
-            wrap: self.wrap,
+            wrap: self.apart,
         };
         let group_id = self.id.clone();
         let cells = self
@@ -293,6 +330,7 @@ impl ToggleGroup {
             .axis(Axis::Horizontal)
             .aria_label(self.name);
         look.group(group, &theme, group_id)
+            .refine_style(&self.style)
             .children(cells)
             .into_any_element()
     }
@@ -567,6 +605,8 @@ mod tests {
                 .p(px(10.))
                 .child(
                     ToggleGroup::new("look")
+                        .segmented()
+                        .single()
                         .accessibility_label("Look")
                         .children(["System", "Light", "Dark"].into_iter().enumerate().map(
                             |(at, label)| {
@@ -583,6 +623,8 @@ mod tests {
                 )
                 .child(
                     ToggleGroup::new("view")
+                        .segmented()
+                        .single()
                         .accessibility_label("View")
                         .with_size(Size::Small)
                         .children(
@@ -608,6 +650,7 @@ mod tests {
                 .child(
                     div().w(px(150.)).child(
                         ToggleGroup::new("speed")
+                            .single()
                             .accessibility_label("Speed")
                             .with_size(Size::Small)
                             .wrap()
@@ -764,7 +807,10 @@ mod tests {
     impl Render for UnnamedGroup {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div().child(
-                ToggleGroup::new("unnamed").child(Toggle::new("one").label("One").checked(true)),
+                ToggleGroup::new("unnamed")
+                    .segmented()
+                    .single()
+                    .child(Toggle::new("one").label("One").checked(true)),
             )
         }
     }
@@ -785,6 +831,8 @@ mod tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div().child(
                 ToggleGroup::new("group")
+                    .segmented()
+                    .single()
                     .accessibility_label("Look")
                     .child(Toggle::new("bare").icon(IconName::Pulse).checked(true)),
             )
@@ -822,6 +870,40 @@ mod tests {
         window.run_until_parked();
     }
 
+    /// A group as GPUI Kit makes it by default: any number on at once, each cell apart, here outlined and sized.
+    mod kit_default {
+        use gpui::{
+            Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+        };
+
+        use super::super::{Toggle, ToggleGroup};
+        use crate::Sizable as _;
+        use crate::button::ToggleVariants as _;
+
+        struct Filters;
+
+        impl Render for Filters {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                div().p(px(10.)).child(
+                    ToggleGroup::new("filters")
+                        .accessibility_label("Filters")
+                        .outline()
+                        .small()
+                        .child(Toggle::new("open").label("Open").checked(true))
+                        .child(Toggle::new("closed").label("Closed"))
+                        .child(Toggle::new("draft").label("Draft").checked(true))
+                        .on_click(|_, _, _| {}),
+                )
+            }
+        }
+
+        crate::test::states!(
+            |_, _| Filters,
+            (300., 60.),
+            ["filters", "open", "closed", "draft"]
+        );
+    }
+
     /// A group of [`ToggleGroup::multiple`]: each cell on or off by itself.
     mod multiple {
         use gpui::{
@@ -840,6 +922,7 @@ mod tests {
             fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 div().p(px(10.)).child(
                     ToggleGroup::new("marks")
+                        .segmented()
                         .accessibility_label("Marks")
                         .multiple(true)
                         .children(["Bold", "Italic", "Underline"].into_iter().enumerate().map(
