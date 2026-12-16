@@ -51,6 +51,27 @@ says so here with how to move.
   still goes in). `Combobox` has the same with `check_icon`, `render_trigger` (`ComboboxTriggerContext`) and
   `footer`; `ComboboxState::selection` gives the items chosen with where they are, and `ComboboxChange` is a
   `SearchableListChange`.
+- **`Dialog` is GPUI Kit's**: `Dialog::new(cx)` (an `id` builder for a view that draws more than one), `title` takes
+  any element (plain words still name it), `trigger` opens it over the window and `content` draws its body from
+  `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription` and `DialogFooter`, with `DialogClose` (cancels)
+  and `DialogAction` (runs OK) round any button; `footer`, `button_props` (`DialogButtonProps`), `close_button`,
+  `margin_top`, `centered`, `w`, `max_w`, `overlay`, `overlay_closable`, `keyboard`, `entrance` (`DialogEntrance`,
+  kept: saseon's dialog is there at once), `ParentElement` and `Styled`. `on_ok` and `on_cancel` take the
+  `&ClickEvent` and return whether the dialog closes; `on_close` runs once it has. The close button is drawn unless
+  `close_button(false)`, and the description is read by assistive technology. Move: `Dialog::new(id, title)` becomes
+  `Dialog::new(cx).id(id).title(title)`; `.on_ok(|(), window, cx| { …; window.close_dialog(cx) })` becomes
+  `.on_ok(|_, window, cx| { …; true })`; `.on_close("Close", f)` becomes `.on_close(f)` with `f` taking a
+  `&ClickEvent`; `width(320.)` takes pixels as before. `note`, `detail`, `action`, `focus_on_open` and `track_scroll`
+  stay, saseon's own.
+- **`AlertDialog` is GPUI Kit's**: `AlertDialog::new(cx)` asks with OK alone, and `confirm()` (or `show_cancel(true)`)
+  adds Cancel; `icon`, `title` and `description` take any element (an `IconName` is drawn in its box and on the
+  go-ahead, as before), and it has `trigger`, `content`, `footer`, `button_props`, `cancel_variant`, `width`,
+  `close_button`, `keyboard`, `margin_top`, `centered`, `entrance`, `ParentElement` and `Styled`. `on_ok` and
+  `on_cancel` return whether it closes. Move: add `.confirm()` where Cancel was drawn, write `AlertDialog::new(cx)`,
+  and end `on_ok` and `on_cancel` with `true`.
+- **A `Button` without `on_click` is live, as GPUI Kit's**: it takes the pointer, the keys and the focus, and only
+  `.disabled(true)` dims it. That is what lets a plain button in `DialogClose`, `DialogAction` or a trigger answer.
+  Move: a button meant to be unusable says `.disabled(true)`.
 - `ListDelegate` has GPUI Kit's `render_initial`, `loading` and `render_loading`, `set_right_clicked_index`,
   `has_more`, `load_more_threshold` and `load_more`: a list asks for more rows as it nears its end, shows three muted
   bars while its rows are coming, and keeps the row a right press is on (`ListState::right_clicked_index`).

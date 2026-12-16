@@ -25,14 +25,14 @@ pub(super) const KEYS: [(&str, &str); 3] = [
     ("Escape", "answer_no"),
 ];
 
-pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+pub(super) fn draw(example: &str, demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
     match example {
         "over-the-window" => over_the_window().into_any_element(),
         _ => alert_dialog(demo, cx),
     }
 }
 
-fn alert_dialog(demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+fn alert_dialog(demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
     if let Some(removed) = demo.answer {
         let said = if removed { "Removed" } else { "Cancelled" };
         return row()
@@ -47,23 +47,34 @@ fn alert_dialog(demo: &Demo, cx: &Context<Demo>) -> AnyElement {
             )
             .into_any_element();
     }
+    let (ok, cancel) = (
+        cx.listener(|demo, _: &ClickEvent, _, cx| {
+            demo.answer = Some(true);
+            cx.notify();
+        }),
+        cx.listener(|demo, _: &ClickEvent, _, cx| {
+            demo.answer = Some(false);
+            cx.notify();
+        }),
+    );
     div()
         .w(px(420.))
         .child(
-            AlertDialog::new()
+            AlertDialog::new(cx)
                 .icon(IconName::Trash)
                 .title("Remove this one?")
                 .description("It can be added again later.")
+                .confirm()
                 .ok_text("Remove")
                 .ok_variant(ButtonVariant::Danger)
-                .on_ok(cx.listener(|demo, _: &ClickEvent, _, cx| {
-                    demo.answer = Some(true);
-                    cx.notify();
-                }))
-                .on_cancel(cx.listener(|demo, _: &ClickEvent, _, cx| {
-                    demo.answer = Some(false);
-                    cx.notify();
-                })),
+                .on_ok(move |event, window, cx| {
+                    ok(event, window, cx);
+                    true
+                })
+                .on_cancel(move |event, window, cx| {
+                    cancel(event, window, cx);
+                    true
+                }),
         )
         .into_any_element()
 }
@@ -80,8 +91,9 @@ fn over_the_window() -> impl IntoElement {
                     .title("Remove this one?")
                     .description("It can be added again later.")
                     .ok_text("Remove")
+                    .confirm()
                     .ok_variant(ButtonVariant::Danger)
-                    .on_ok(|_, _, _| {})
+                    .on_ok(|_, _, _| true)
             });
         })
 }

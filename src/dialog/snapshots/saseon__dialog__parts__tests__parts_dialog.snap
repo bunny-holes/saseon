@@ -1,0 +1,15 @@
+---
+source: src/dialog/parts.rs
+expression: "format!(\"{}\\n{}\", snap::a11y_tree(&mut window),\nsnap::boxes(&mut window, &[\"open\", \"keep\", \"discard\"]))"
+---
+Window
+  Group
+    Button "Discard draft"  on_action=Click,Focus
+  Dialog  on_action=Focus  focused
+    Button "Close"  on_action=Click,Focus
+    Button "Keep"  on_action=Click,Focus
+    Button "Discard"  on_action=Click,Focus
+
+open     10,10 460x36
+keep     260,218.5 68x36
+discard  336,218.5 93x36

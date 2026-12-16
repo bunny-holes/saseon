@@ -3,5 +3,5 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Button "Folder"
+  Button "Folder"  on_action=Click,Focus
   Label  value=Kept

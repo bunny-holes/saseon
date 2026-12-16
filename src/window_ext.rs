@@ -266,12 +266,12 @@ impl Render for Layers {
                 });
                 let drawn = match active.builder() {
                     Layer::Dialog(build) => {
-                        let dialog = Dialog::new("dialog", "").on_close("Close", |(), _, _| {});
+                        let dialog = Dialog::new(cx);
                         build(dialog, window, cx)
                             .hosted(focus, first, close, layer)
                             .into_any_element()
                     }
-                    Layer::Alert(build) => build(AlertDialog::new(), window, cx)
+                    Layer::Alert(build) => build(AlertDialog::new(cx), window, cx)
                         .hosted(focus, close, layer)
                         .into_any_element(),
                     Layer::Sheet(build, placement) => {
@@ -324,16 +324,16 @@ pub trait WindowExt: Sized {
     /// commands. It runs each time the layer is drawn while the dialog is open, so it creates nothing that should last:
     /// make an input's state before and capture it.
     ///
-    /// The dialog has a close button named "Close" until `build` gives [`Dialog::on_close`] another; the close button,
-    /// Escape and a press on the scrim run that callback, then close the dialog. A command closes it with
-    /// [`Self::close_dialog`]. When it closes, the focus goes back to what had it.
+    /// The close button, Escape and a press on the scrim run [`Dialog::on_cancel`], Return [`Dialog::on_ok`]; each
+    /// closes the dialog when it returns true, as it does unless told, then runs [`Dialog::on_close`]. A command closes
+    /// it with [`Self::close_dialog`]. When it closes, the focus goes back to what had it.
     fn open_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
     where
         F: Fn(Dialog, &mut Window, &mut App) -> Dialog + 'static;
 
     /// Opens an [`AlertDialog`] over the window, on the scrim, and gives it the focus. `build` is handed a new one, as
-    /// for [`Self::open_dialog`]. Either answer runs its callbacks, then closes the dialog; a press on the scrim does
-    /// not.
+    /// for [`Self::open_dialog`]. Either answer runs its callback, which says whether the dialog closes; a press on the
+    /// scrim does not answer it.
     fn open_alert_dialog<F>(&mut self, cx: &mut App, build: F) -> DialogId
     where
         F: Fn(AlertDialog, &mut Window, &mut App) -> AlertDialog + 'static;
@@ -554,7 +554,7 @@ mod tests {
                     ),
                 )
                 .when_some(self.inline, |root, inline| {
-                    root.child(inline(Dialog::new("dialog", "")))
+                    root.child(inline(Dialog::new(cx)))
                 })
         }
     }
@@ -567,9 +567,9 @@ mod tests {
             .note("1.2.0")
             .detail("For this computer")
             .width(320.)
-            .on_ok(move |(), window, cx| {
+            .on_ok(move |_, _, _| {
                 confirm.borrow_mut().push("confirm");
-                window.close_dialog(cx);
+                true
             })
             .child(Switch::new("Keep downloads").on_change(|_, _, _| {}))
             .action(
@@ -684,7 +684,7 @@ mod tests {
                         let mut behind = Behind::new(cx);
                         if !hosted {
                             behind.inline = Some(|dialog| {
-                                settings(dialog, &Rc::default()).on_close("Close", |(), _, _| {})
+                                settings(dialog, &Rc::default()).on_close(|_, _, _| {})
                             });
                         }
                         behind
@@ -716,8 +716,15 @@ mod tests {
                         .description("This only changes the example.")
                         .ok_text("Remove")
                         .ok_variant(ButtonVariant::Danger)
-                        .on_ok(move |_: &ClickEvent, _, _| ok.borrow_mut().push("ok"))
-                        .on_cancel(move |_: &ClickEvent, _, _| cancel.borrow_mut().push("cancel"))
+                        .confirm()
+                        .on_ok(move |_: &ClickEvent, _, _| {
+                            ok.borrow_mut().push("ok");
+                            true
+                        })
+                        .on_cancel(move |_: &ClickEvent, _, _| {
+                            cancel.borrow_mut().push("cancel");
+                            true
+                        })
                 });
             });
             window.run_until_parked();
@@ -765,7 +772,8 @@ mod tests {
                             .description("This only changes the example.")
                             .ok_text("Remove")
                             .ok_variant(ButtonVariant::Danger)
-                            .on_ok(|_: &ClickEvent, _, _| {})
+                            .confirm()
+                            .on_ok(|_: &ClickEvent, _, _| true)
                     });
                 },
             );

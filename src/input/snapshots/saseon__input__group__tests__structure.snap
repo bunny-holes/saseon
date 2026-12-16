@@ -6,7 +6,7 @@ Window
   Group
     TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
       TextRun  value=""
-    Button "Go"  selected=false
+    Button "Go"  on_action=Click,Focus selected=false
   Group
     MultilineTextInput "Note"  on_action=Focus,SetValue placeholder="A note" value=""
       TextRun  value=""

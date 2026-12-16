@@ -12,13 +12,13 @@ quad  #88888e    160,46 40x1
 quad  #88888e    160,47 1x38
 quad  #88888e    199,47 1x38
 quad  #88888e    160,85 40x1
-quad  #f5f5f373  125,158 110x36
-quad  #0d0d0f73  125,158 110x1
-quad  #0d0d0f73  125,159 1x34
-quad  #0d0d0f73  234,159 1x34
-quad  #0d0d0f73  125,193 110x1
+quad  #f5f5f3    125,158 110x36
+quad  #0d0d0f    125,158 110x1
+quad  #0d0d0f    125,159 1x34
+quad  #0d0d0f    234,159 1x34
+quad  #0d0d0f    125,193 110x1
 quad  #88888e00  8,230.5 344x1.5    border 1 #88888e dashed
 icon  #5a5a5f    170,56 20x20
 text  #0d0d0f    133.5,107 92.5x10  glyphs 11
 text  #5a5a5f    75,131 210x10      glyphs 25
-text  #0d0d0f73  142,175 75.5x10    glyphs 9
+text  #0d0d0f    142,175 75.5x10    glyphs 9

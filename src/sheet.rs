@@ -240,7 +240,7 @@ impl RenderOnce for HostedSheet {
             .overlay_closable(sheet.overlay_closable)
             .overlay_interactive(sheet.overlay)
             .request_close(move |window, cx| closing(window, cx))
-            .when(sheet.overlay, |host| host.overlay(veil(None, cx)))
+            .when(sheet.overlay, |host| host.overlay(veil(None, true, cx)))
             .surface(surface)
     }
 }

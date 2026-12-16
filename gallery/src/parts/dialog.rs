@@ -45,22 +45,28 @@ fn dialog(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 let view = view.clone();
                 window.open_dialog(cx, move |dialog, _, _| {
                     // Save, by its button or by Return: count it, then close.
-                    let save = {
+                    let count = {
                         let view = view.clone();
-                        move |window: &mut Window, cx: &mut App| {
+                        move |cx: &mut App| {
                             view.update(cx, |demo, cx| {
                                 demo.presses += 1;
                                 cx.notify();
                             });
-                            window.close_dialog(cx);
                         }
                     };
-                    let confirm = save.clone();
+                    let confirm = count.clone();
+                    let save = move |window: &mut Window, cx: &mut App| {
+                        count(cx);
+                        window.close_dialog(cx);
+                    };
                     dialog
                         .title("Settings")
                         .note("0.4.0")
                         .detail("Return saves, Escape closes")
-                        .on_ok(move |(), window, cx| confirm(window, cx))
+                        .on_ok(move |_, _, cx| {
+                            confirm(cx);
+                            true
+                        })
                         .child(static_text(
                             "body",
                             "A dialog holds any body and any commands.",

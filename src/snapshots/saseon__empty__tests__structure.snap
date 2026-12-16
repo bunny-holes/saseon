@@ -6,7 +6,7 @@ Window
   Image "Inbox"
   Label  value="No messages"
   Label  value="What comes in shows here."
-  Button "Write one"
+  Button "Write one"  on_action=Click,Focus
 
 
 empty  8,8 344x224

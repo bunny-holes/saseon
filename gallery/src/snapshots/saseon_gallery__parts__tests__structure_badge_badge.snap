@@ -3,7 +3,7 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Button "Inbox"
+  Button "Inbox"  on_action=Click,Focus
   Label  value="3 unread"
-  Button "Queue"
+  Button "Queue"  on_action=Click,Focus
   Label  value="More than 99 waiting"

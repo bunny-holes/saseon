@@ -1,187 +1,319 @@
 //! The draft's ask dialog (`design/src/lib/components/AskDialog.svelte`): a question before a risky action.
 
-use std::rc::Rc;
-
-use gpui::FocusHandle;
 use gpui::{
-    App, BoxShadow, ClickEvent, FontWeight, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, point, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, BoxShadow, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point,
+    prelude::FluentBuilder as _, px, svg,
 };
+use gpui_base::StyledExt as _;
 
+use super::{
+    Close, Closed, ContentBuilder, DialogButtonProps, DialogContent, DialogEntrance, DialogProps,
+    Layer, answers, plain_text, veil,
+};
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::callback::Callback;
 use crate::draw::{Cut, plate};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
+use crate::window_ext::WindowExt as _;
+use crate::{Disableable as _, Sizable as _, component::Size};
 
-/// A question with two answers, as the draft's ask dialog: a glyph in its box beside a title, a line under it when
-/// going ahead needs explaining, then Cancel and the go-ahead button. Without [`Self::on_ok`], [`Self::on_cancel`] or
-/// [`Self::on_close`] the dialog is a disabled specimen.
+/// GPUI Kit's `AlertDialog` in the draft's lines: a question with its answers, a glyph in its box beside a title, a line
+/// under it when going ahead needs explaining, then the go-ahead button, with Cancel before it after [`Self::confirm`].
 ///
-/// Built as GPUI Kit's `AlertDialog` is, from `new()`: [`Self::icon`], [`Self::title`], [`Self::description`],
-/// [`Self::ok_text`], [`Self::cancel_text`], [`Self::ok_variant`]. An app opens it over the window with
-/// [`WindowExt::open_alert_dialog`](crate::WindowExt::open_alert_dialog), as Kit's, where either answer closes it and
-/// gives the focus back; Kit's `on_ok` and `on_cancel` say whether it closes, saseon's always close it. As in Kit,
-/// [`Self::on_close`] runs after either answer, and alone for an answer the app leaves out. Drawn where the app puts
-/// it instead, as a specimen, the app closes it in [`Self::on_close`]. It always has its icon and its title.
+/// Built as GPUI Kit's is, from `new(cx)`: [`Self::icon`], [`Self::title`], [`Self::description`], [`Self::ok_text`],
+/// [`Self::ok_variant`], [`Self::confirm`] and the rest. An app opens it over the window with
+/// [`WindowExt::open_alert_dialog`](crate::WindowExt::open_alert_dialog), or gives it a [`Self::trigger`] that opens it,
+/// and draws that one's body from [`Self::content`]. [`Self::on_ok`] and [`Self::on_cancel`] say whether it closes, as
+/// they do unless told, and [`Self::on_close`] runs once it has. A press on the scrim never answers it.
 ///
 /// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return runs
 /// [`Self::on_ok`] and Escape [`Self::on_cancel`] ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), with a
-/// keyboard `ClickEvent`, and Space presses the focused button.
+/// keyboard `ClickEvent`, and Space presses the focused button. Drawn where the app puts it instead, it is a specimen:
+/// with none of the three callbacks its buttons are disabled, and with any it answers in place, closing nothing.
 #[derive(IntoElement)]
 pub struct AlertDialog {
-    icon: Option<SharedString>,
-    title: SharedString,
-    description: Option<SharedString>,
-    ok_text: SharedString,
-    cancel_text: SharedString,
-    danger: bool,
-    ok: Option<Callback<ClickEvent>>,
-    cancel: Option<Callback<ClickEvent>>,
-    close: Option<Callback<ClickEvent>>,
-    /// The handle the dialog's host tracks and its layer, when the window's layers hold it.
-    hosted: Option<(FocusHandle, super::Layer)>,
+    style: StyleRefinement,
+    trigger: Option<AnyElement>,
+    content: Option<ContentBuilder>,
+    footer: Option<AnyElement>,
+    icon: Option<Glyph>,
+    title: Option<AnyElement>,
+    accessible_title: Option<SharedString>,
+    description: Option<AnyElement>,
+    accessible_description: Option<SharedString>,
+    children: Vec<AnyElement>,
+    props: DialogProps,
+    button_props: DialogButtonProps,
+    /// The handle the dialog's host tracks, what takes it away and its layer, when the window's layers hold it.
+    hosted: Option<(FocusHandle, Close, Layer)>,
+}
+
+/// The glyph beside the title: one of saseon's icons, drawn in the box and on the go-ahead, or any element, drawn in
+/// the box alone.
+enum Glyph {
+    Named(SharedString),
+    Drawn(AnyElement),
 }
 
 impl AlertDialog {
-    /// A dialog that asks nothing yet: give it its icon, its title and its words.
-    pub fn new() -> Self {
+    /// A dialog that asks nothing yet, with an OK button and no Cancel: give it its title and its words.
+    pub fn new(_: &mut App) -> Self {
         Self {
+            style: StyleRefinement::default(),
+            trigger: None,
+            content: None,
+            footer: None,
             icon: None,
-            title: SharedString::default(),
+            title: None,
+            accessible_title: None,
             description: None,
-            ok_text: "OK".into(),
-            cancel_text: "Cancel".into(),
-            danger: false,
-            ok: None,
-            cancel: None,
-            close: None,
+            accessible_description: None,
+            children: Vec::new(),
+            props: DialogProps {
+                width: px(WIDTH),
+                overlay_closable: false,
+                close_button: false,
+                ..DialogProps::default()
+            },
+            button_props: DialogButtonProps::default(),
             hosted: None,
         }
     }
 
     /// The dialog as the window's layers draw it, at `layer`, on the behaviour layer's alert dialog host: the host
-    /// tracks `focus`, which the layers gave the focus as it opened, and keeps Tab and Shift-Tab inside; either answer
-    /// runs what the app gave, then `close`, which takes it away.
-    pub(crate) fn hosted(
-        mut self,
-        focus: FocusHandle,
-        close: super::Close,
-        layer: super::Layer,
-    ) -> Self {
-        let then = self.close.take();
-        self.close = Some(Box::new(move |event, window, cx| {
-            if let Some(then) = &then {
-                then(event, window, cx);
-            }
-            close(window, cx);
-        }));
-        self.hosted = Some((focus, layer));
+    /// tracks `focus`, which the layers gave the focus as it opened, and keeps Tab and Shift-Tab inside; an answer that
+    /// closes it runs `close`, which takes it away.
+    pub(crate) fn hosted(mut self, focus: FocusHandle, close: Close, layer: Layer) -> Self {
+        self.hosted = Some((focus, close, layer));
         self
     }
 
-    /// The glyph beside the title.
+    /// Asks with two answers: a Cancel button before the go-ahead.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn confirm(mut self) -> Self {
+        self.button_props.show_cancel = Some(true);
         self
     }
 
-    /// The question itself, in the display font. It names the dialog for assistive technology too.
+    /// Draw `trigger` in its place instead, which opens the dialog over the window when pressed. Such a dialog draws
+    /// its body from [`Self::content`].
     #[must_use]
-    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
-        self.title = title.into();
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
         self
     }
 
-    /// A line under the title that says what going ahead does, when it needs saying.
+    /// Draw the body from a [`DialogContent`], with `DialogHeader`, `DialogFooter`, `DialogClose`, `DialogAction` and
+    /// the rest, in place of the glyph, the title and the buttons.
     #[must_use]
-    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
-        self.description = Some(description.into());
+    pub fn content<F>(mut self, builder: F) -> Self
+    where
+        F: Fn(DialogContent, &mut Window, &mut App) -> DialogContent + 'static,
+    {
+        self.content = Some(std::rc::Rc::new(builder));
+        self
+    }
+
+    /// The row at the bottom, usually a `DialogFooter`, in place of OK and Cancel.
+    #[must_use]
+    pub fn footer(mut self, footer: impl IntoElement) -> Self {
+        self.footer = Some(footer.into_any_element());
+        self
+    }
+
+    /// The glyph beside the title. One of saseon's icons ([`IconName`]) is drawn in its box in the go-ahead's fill and
+    /// on the go-ahead too; any other element is drawn in the box as it is.
+    #[must_use]
+    pub fn icon(mut self, icon: impl IntoElement + 'static) -> Self {
+        let named = (&icon as &dyn std::any::Any)
+            .downcast_ref::<IconName>()
+            .map(|name| SharedString::from(name.path()));
+        self.icon = Some(match named {
+            Some(path) => Glyph::Named(path),
+            None => Glyph::Drawn(icon.into_any_element()),
+        });
+        self
+    }
+
+    /// The question itself, in the display font. Plain words (`&str`, `String` or `SharedString`) name the dialog for
+    /// assistive technology too.
+    #[must_use]
+    pub fn title(mut self, title: impl IntoElement + 'static) -> Self {
+        self.accessible_title = plain_text(&title);
+        self.title = Some(title.into_any_element());
+        self
+    }
+
+    /// A line under the title that says what going ahead does. Plain words describe the dialog to assistive technology
+    /// too.
+    #[must_use]
+    pub fn description(mut self, description: impl IntoElement + 'static) -> Self {
+        self.accessible_description = plain_text(&description);
+        self.description = Some(description.into_any_element());
+        self
+    }
+
+    /// The words, looks and callbacks of OK and Cancel in one value: only what `button_props` sets.
+    #[must_use]
+    pub fn button_props(mut self, button_props: DialogButtonProps) -> Self {
+        self.button_props.merge(button_props);
         self
     }
 
     /// The word on the button that goes ahead, such as "Remove": "OK" unless told.
     #[must_use]
     pub fn ok_text(mut self, text: impl Into<SharedString>) -> Self {
-        self.ok_text = text.into();
+        self.button_props.ok_text = Some(text.into());
         self
     }
 
-    /// The word on the button that cancels: "Cancel" unless told, as in GPUI Kit.
-    #[must_use]
-    pub fn cancel_text(mut self, text: impl Into<SharedString>) -> Self {
-        self.cancel_text = text.into();
-        self
-    }
-
-    /// How the go-ahead button is drawn. [`ButtonVariant::Danger`] asks before something that destroys: the button is
-    /// filled red as a danger button is, and the glyph's box takes the error fill instead of the accent. Any other is
-    /// drawn as the line language draws a dialog's go-ahead, filled with the accent.
+    /// How the go-ahead button is drawn: [`ButtonVariant::Primary`] unless told. [`ButtonVariant::Danger`] asks
+    /// before something that destroys: the button is filled red as a danger button is, and the glyph's box takes the
+    /// error fill instead of the accent.
     #[must_use]
     pub fn ok_variant(mut self, variant: ButtonVariant) -> Self {
-        self.danger = variant == ButtonVariant::Danger;
+        self.button_props.ok_variant = Some(variant);
         self
     }
 
-    /// Run `ok` for the affirmative answer: the go-ahead button, or Return. [`Self::on_close`] runs after it.
+    /// The word on the button that cancels: "Cancel" unless told.
     #[must_use]
-    pub fn on_ok(mut self, ok: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
-        self.ok = Some(Box::new(ok));
+    pub fn cancel_text(mut self, text: impl Into<SharedString>) -> Self {
+        self.button_props.cancel_text = Some(text.into());
         self
     }
 
-    /// Run `cancel` for the other answer: Cancel, or Escape. [`Self::on_close`] runs after it.
+    /// How the Cancel button is drawn: [`ButtonVariant::Ghost`] unless told.
     #[must_use]
-    pub fn on_cancel(
-        mut self,
-        cancel: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.cancel = Some(Box::new(cancel));
+    pub fn cancel_variant(mut self, variant: ButtonVariant) -> Self {
+        self.button_props.cancel_variant = Some(variant);
         self
     }
 
-    /// Run `close` when the dialog is answered: after [`Self::on_ok`] or [`Self::on_cancel`], as GPUI Kit's
-    /// `on_close` is, and alone for an answer the app leaves out, as Kit closes its dialog then. The app takes the
-    /// dialog away here, with whatever it draws behind it. A dialog given one answer needs it: without it, a debug
-    /// build stops, since nothing would close the dialog on the other.
+    /// How wide the dialog is, 400px unless told. It never passes the window.
+    #[must_use]
+    pub fn width(mut self, width: impl Into<Pixels>) -> Self {
+        self.props.width = width.into();
+        self
+    }
+
+    /// Whether there is a Cancel button: there is not unless told, or [`Self::confirm`].
+    #[must_use]
+    pub fn show_cancel(mut self, show_cancel: bool) -> Self {
+        self.button_props.show_cancel = Some(show_cancel);
+        self
+    }
+
+    /// A press on the scrim never answers an alert dialog: kept for GPUI Kit's call.
+    #[deprecated(note = "an alert dialog never closes from a press on the scrim")]
+    #[must_use]
+    pub fn overlay_closable(self, _: bool) -> Self {
+        self
+    }
+
+    /// Whether a close button is drawn in the corner, which cancels: it is not unless told.
+    #[must_use]
+    pub fn close_button(mut self, close_button: bool) -> Self {
+        self.props.close_button = close_button;
+        self
+    }
+
+    /// Whether Escape cancels the dialog: it does unless told.
+    #[must_use]
+    pub fn keyboard(mut self, keyboard: bool) -> Self {
+        self.props.keyboard = keyboard;
+        self
+    }
+
+    /// How far below the window's top the dialog stands, in place of the middle.
+    #[must_use]
+    pub fn margin_top(mut self, margin_top: impl Into<Pixels>) -> Self {
+        self.props.margin_top = Some(margin_top.into());
+        self
+    }
+
+    /// Stands the dialog in the window's middle, whatever its height: where it stands unless [`Self::margin_top`].
+    #[must_use]
+    pub fn centered(mut self) -> Self {
+        self.props.centered = true;
+        self.props.margin_top = None;
+        self
+    }
+
+    /// How the dialog comes onto the window. saseon's is there at once: kept for GPUI Kit's call.
+    #[must_use]
+    pub fn entrance(mut self, entrance: DialogEntrance) -> Self {
+        self.props.entrance = entrance;
+        self
+    }
+
+    /// What runs once the dialog has closed, after [`Self::on_ok`] or [`Self::on_cancel`].
     #[must_use]
     pub fn on_close(
         mut self,
         close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.close = Some(Box::new(close));
+        self.button_props.on_close = Some(std::rc::Rc::new(close));
         self
     }
-}
 
-impl Default for AlertDialog {
-    fn default() -> Self {
-        Self::new()
+    /// What the go-ahead button, or Return, does: true closes the dialog, as it does unless told.
+    #[must_use]
+    pub fn on_ok(
+        mut self,
+        ok: impl Fn(&ClickEvent, &mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.button_props = self.button_props.on_ok(ok);
+        self
+    }
+
+    /// What Cancel, or Escape, does: true closes the dialog, as it does unless told.
+    #[must_use]
+    pub fn on_cancel(
+        mut self,
+        cancel: impl Fn(&ClickEvent, &mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.button_props = self.button_props.on_cancel(cancel);
+        self
+    }
+
+    /// The dialog a trigger opens: its content, style, props and callbacks, opened over the window.
+    fn render_trigger(self, trigger: AnyElement) -> AnyElement {
+        let (content, style, props, button_props) =
+            (self.content, self.style, self.props, self.button_props);
+        gpui_base::AlertDialogTrigger::new(trigger)
+            .on_open(move |window, cx| {
+                let (content, style, props, button_props) = (
+                    content.clone(),
+                    style.clone(),
+                    props.clone(),
+                    button_props.clone(),
+                );
+                window.open_alert_dialog(cx, move |mut alert, _, _| {
+                    alert.style = style.clone();
+                    alert.props = props.clone();
+                    alert.button_props = button_props.clone();
+                    alert.content.clone_from(&content);
+                    alert
+                });
+            })
+            .into_any_element()
     }
 }
 
-/// The dialog's two answers and its close, run by its buttons and its keys.
-#[derive(Clone)]
-struct Answers {
-    ok: Option<Rc<Callback<ClickEvent>>>,
-    cancel: Option<Rc<Callback<ClickEvent>>>,
-    close: Option<Rc<Callback<ClickEvent>>>,
+impl ParentElement for AlertDialog {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
 }
 
-impl Answers {
-    /// The answer the app gave, if it gave this one, then the close, as GPUI Kit's dialog runs them.
-    fn answer(&self, yes: bool, event: &ClickEvent, window: &mut Window, cx: &mut App) {
-        let answer = if yes { &self.ok } else { &self.cancel };
-        if let Some(answer) = answer {
-            answer(event, window, cx);
-        }
-        if let Some(close) = &self.close {
-            close(event, window, cx);
-        }
+impl Styled for AlertDialog {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -219,30 +351,63 @@ const COMMAND_ICON: f32 = 16.;
 /// The go-ahead button sits in the dialog's cut corner, so it takes the draft's `cut-br-9`.
 const COMMAND_CUT: f32 = 9.;
 
+/// What the go-ahead and Cancel run, `(confirm, cancel)`, when the dialog answers at all.
+type Answers = Option<(Closed, Closed)>;
+
 impl RenderOnce for AlertDialog {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    #[expect(clippy::too_many_lines, reason = "one dialog, drawn top to bottom")]
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        if let Some(trigger) = self.trigger.take() {
+            return self.render_trigger(trigger);
+        }
         let theme = *cx.theme();
-        debug_assert!(
-            self.icon.is_some() && !self.title.is_empty(),
-            "an ask dialog is drawn with its icon and its title"
-        );
-        debug_assert!(
-            self.ok.is_some() == self.cancel.is_some() || self.close.is_some(),
-            "an ask dialog given one answer is closed by its on_close"
-        );
-        let icon = self.icon.unwrap_or_else(|| IconName::Info.path().into());
-        let (title, detail, yes) = (self.title, self.description, self.ok_text);
-        let answer =
-            (self.ok.is_some() || self.cancel.is_some() || self.close.is_some()).then(|| Answers {
-                ok: self.ok.map(Rc::new),
-                cancel: self.cancel.map(Rc::new),
-                close: self.close.map(Rc::new),
-            });
+        let props = self.props;
+        let buttons = self.button_props;
+        let danger = buttons.ok_variant == Some(ButtonVariant::Danger);
+        let (host, take_away) = match self.hosted {
+            Some((focus, close, layer)) => (Some((focus, layer)), Some(close)),
+            None => (None, None),
+        };
+        let live = host.is_some()
+            || buttons.on_ok.is_some()
+            || buttons.on_cancel.is_some()
+            || buttons.on_close.is_some();
+        let answer: Answers = live.then(|| answers(&buttons, take_away));
+        let named = match &self.icon {
+            Some(Glyph::Named(path)) => Some(path.clone()),
+            _ => None,
+        };
+        let content = self.content.map(|build| {
+            div()
+                .p(px(BODY_PADDING))
+                .child(build(DialogContent::new(), window, cx))
+        });
+        let words = content.is_none().then(|| {
+            body(
+                self.icon,
+                self.title,
+                self.accessible_title.clone(),
+                self.description,
+                self.accessible_description.clone(),
+                self.children,
+                danger,
+                &theme,
+            )
+        });
+        let footer = match self.footer {
+            Some(footer) => Some(rule(&theme).child(footer)),
+            None if words.is_some() => {
+                Some(commands(named, &buttons, danger, &theme, answer.clone()))
+            }
+            None => None,
+        };
         let dialog = div()
             .id("ask")
             .debug_selector(|| "ask".to_owned())
             .relative()
-            .w(px(WIDTH))
+            .w(props.width)
+            .max_w_full()
+            .when_some(props.max_width, gpui::Styled::max_w)
             .flex()
             .flex_col()
             .p(px(BORDER))
@@ -260,72 +425,92 @@ impl RenderOnce for AlertDialog {
                 Some(theme.panel()),
                 Some(theme.ink()),
             ))
-            .child(body(
-                icon.clone(),
-                title.clone(),
-                detail,
-                self.danger,
-                &theme,
-            ))
-            .child(footer(
-                icon,
-                (yes, self.cancel_text),
-                self.danger,
-                &theme,
-                answer.clone(),
-            ));
-        match self.hosted {
+            .refine_style(&self.style)
+            .children(words)
+            .children(content)
+            .children(footer)
+            .when(props.close_button, |dialog| {
+                let cancel = answer.as_ref().map(|(_, cancel)| cancel.clone());
+                dialog.child(
+                    div().absolute().top(px(8.)).right(px(8.)).child(
+                        Button::icon_only("ask-close", IconName::Close, "Close")
+                            .ghost()
+                            .with_size(Size::Small)
+                            .disabled(cancel.is_none())
+                            .when_some(cancel, |button, cancel| {
+                                button.on_click(move |event, window, cx| cancel(event, window, cx))
+                            }),
+                    ),
+                )
+            });
+        match host {
             // Over the window, the behaviour layer's alert dialog host holds it: it lays it on the scrim, keeps Tab and
             // Shift-Tab going round its buttons (the window's root keeps the focus inside the trap), sets
             // [`keys::DIALOG`] and names it, modal to assistive technology while it is the topmost one. A press on the
             // scrim does not answer it, as GPUI Kit's does not.
             Some((focus, (index, topmost))) => {
-                let cancel = answer.clone();
+                let (confirm, cancel) = answer.expect("a dialog the window's layers hold answers");
                 gpui_base::AlertDialog::new(cx)
                     .layer(index, topmost)
                     .focus_handle(focus)
-                    .accessibility_label(title)
+                    .when_some(
+                        self.accessible_title,
+                        gpui_base::AlertDialog::accessibility_label,
+                    )
+                    .when_some(
+                        self.accessible_description,
+                        gpui_base::AlertDialog::accessibility_description,
+                    )
+                    .close_on_escape(props.keyboard)
                     .on_ok(move |event, window, cx| {
-                        if let Some(answer) = &answer {
-                            answer.answer(true, event, window, cx);
-                        }
+                        confirm(event, window, cx);
                         false
                     })
                     .on_cancel(move |event, window, cx| {
-                        if let Some(cancel) = &cancel {
-                            cancel.answer(false, event, window, cx);
-                        }
+                        cancel(event, window, cx);
                         false
                     })
-                    .backdrop(super::veil(None, cx))
+                    .backdrop(veil(None, props.overlay, cx))
                     .popup(dialog)
                     .p(px(super::MARGIN))
+                    .when_some(props.margin_top, gpui::Styled::pt)
                     .into_any_element()
             }
             // Drawn where the app puts it, it takes the same keys itself.
             None => dialog
                 .key_context(keys::DIALOG)
-                .when_some(answer, |dialog, answer| {
-                    let cancel = answer.clone();
+                .when_some(answer, |dialog, (confirm, cancel)| {
                     dialog
                         .on_action(move |_: &keys::Confirm, window, cx| {
-                            answer.answer(true, &ClickEvent::default(), window, cx);
+                            confirm(&ClickEvent::default(), window, cx);
                         })
-                        .on_action(move |_: &keys::Cancel, window, cx| {
-                            cancel.answer(false, &ClickEvent::default(), window, cx);
+                        .when(props.keyboard, |dialog| {
+                            dialog.on_action(move |_: &keys::Cancel, window, cx| {
+                                cancel(&ClickEvent::default(), window, cx);
+                            })
                         })
                 })
                 .role(Role::Dialog)
-                .aria_label(title)
+                .when_some(self.accessible_title, |dialog, name| {
+                    dialog.aria_label(name)
+                })
                 .into_any_element(),
         }
     }
 }
 
+/// The glyph in its box beside the title and the line under it, then what the app added below.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each part of the question, as GPUI Kit's builders give it"
+)]
 fn body(
-    icon: SharedString,
-    title: SharedString,
-    detail: Option<SharedString>,
+    icon: Option<Glyph>,
+    title: Option<AnyElement>,
+    name: Option<SharedString>,
+    detail: Option<AnyElement>,
+    description: Option<SharedString>,
+    children: Vec<AnyElement>,
     danger: bool,
     theme: &Theme,
 ) -> impl IntoElement {
@@ -340,39 +525,47 @@ fn body(
         .items_start()
         .gap(px(BODY_GAP))
         .p(px(BODY_PADDING))
-        .child(
-            div()
-                .debug_selector(|| "ask-icon".to_owned())
-                .size(px(ICON_BOX))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(fill)
-                .child(
-                    svg()
-                        .path(icon)
-                        .size(px(ICON))
-                        .flex_none()
-                        .text_color(glyph),
-                ),
-        )
+        .when_some(icon, |row, icon| {
+            row.child(
+                div()
+                    .debug_selector(|| "ask-icon".to_owned())
+                    .size(px(ICON_BOX))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(fill)
+                    .text_color(glyph)
+                    .child(match icon {
+                        Glyph::Named(path) => svg()
+                            .path(path)
+                            .size(px(ICON))
+                            .flex_none()
+                            .text_color(glyph)
+                            .into_any_element(),
+                        Glyph::Drawn(element) => element,
+                    }),
+            )
+        })
         .child(
             div()
                 .flex_1()
                 .min_w_0()
                 .pt(px(TEXT_TOP))
-                .child(heading(title))
-                .when_some(detail, |words, detail| words.child(sentence(detail, theme))),
+                .when_some(title, |words, title| words.child(heading(title, name)))
+                .when_some(detail, |words, detail| {
+                    words.child(sentence(detail, description, theme))
+                })
+                .children(children),
         )
 }
 
-fn heading(title: SharedString) -> impl IntoElement {
+fn heading(title: AnyElement, name: Option<SharedString>) -> impl IntoElement {
     div()
         .id("ask-title")
         .role(Role::Heading)
         .aria_level(2)
-        .aria_label(title.clone())
+        .when_some(name, gpui::StatefulInteractiveElement::aria_label)
         .debug_selector(|| "ask-title".to_owned())
         .font_family(DISPLAY)
         .font_weight(FontWeight::SEMIBOLD)
@@ -381,8 +574,8 @@ fn heading(title: SharedString) -> impl IntoElement {
         .child(title)
 }
 
-/// The detail under the title, read as the static text it is, as the draft's paragraph is.
-fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
+/// The detail under the title, read as the static text it is, as the draft's paragraph is, when it is plain words.
+fn sentence(detail: AnyElement, words: Option<SharedString>, theme: &Theme) -> AnyElement {
     let text = div()
         .debug_selector(|| "ask-detail".to_owned())
         .mt(px(DETAIL_TOP))
@@ -391,52 +584,65 @@ fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
         .text_size(px(DETAIL_SIZE))
         .line_height(px(DETAIL_LINE_HEIGHT))
         .text_color(theme.muted())
-        .child(detail.clone());
-    static_text("ask-detail", detail, text)
+        .child(detail);
+    match words {
+        Some(words) => static_text("ask-detail", words, text).into_any_element(),
+        None => text.into_any_element(),
+    }
 }
 
-/// The two buttons, Cancel and the go-ahead, each with its words: `(yes, no)`.
-fn footer(
-    icon: SharedString,
-    (yes, no): (SharedString, SharedString),
-    danger: bool,
-    theme: &Theme,
-    answer: Option<Answers>,
-) -> impl IntoElement {
-    let row = div()
+/// The row at the bottom, under its rule.
+fn rule(theme: &Theme) -> gpui::Div {
+    div()
         .flex()
         .justify_end()
         .gap(px(FOOTER_GAP))
         .p(px(FOOTER_PADDING))
         .border_t_1()
-        .border_color(theme.hair());
-    if let Some(confirm) = answer {
-        let cancel = confirm.clone();
+        .border_color(theme.hair())
+}
+
+/// The go-ahead, with Cancel before it when asked for, each with its words; disabled without an answer.
+fn commands(
+    icon: Option<SharedString>,
+    buttons: &DialogButtonProps,
+    danger: bool,
+    theme: &Theme,
+    answer: Answers,
+) -> gpui::Div {
+    let yes = buttons.ok_text.clone().unwrap_or_else(|| "OK".into());
+    let no = buttons
+        .cancel_text
+        .clone()
+        .unwrap_or_else(|| "Cancel".into());
+    let show_cancel = buttons.show_cancel.unwrap_or(false);
+    let row = rule(theme);
+    if let Some((confirm, cancel)) = answer {
         return row
-            .child(
-                Button::new("ask-cancel", no)
-                    .ghost()
-                    .icon(IconName::Close)
-                    .on_click(move |event, window, cx| cancel.answer(false, event, window, cx)),
-            )
+            .when(show_cancel, |row| {
+                row.child(
+                    Button::new("ask-cancel", no)
+                        .with_variant(buttons.cancel_variant.unwrap_or(ButtonVariant::Ghost))
+                        .icon(IconName::Close)
+                        .on_click(move |event, window, cx| cancel(event, window, cx)),
+                )
+            })
             .child(
                 Button::new("ask-yes", yes)
-                    .with_variant(if danger {
-                        ButtonVariant::Danger
-                    } else {
-                        ButtonVariant::Primary
-                    })
-                    .icon(icon)
-                    .on_click(move |event, window, cx| confirm.answer(true, event, window, cx)),
+                    .with_variant(buttons.ok_variant.unwrap_or(ButtonVariant::Primary))
+                    .when_some(icon, Button::icon)
+                    .on_click(move |event, window, cx| confirm(event, window, cx)),
             );
     }
-    row.child(command(
-        "ask-cancel",
-        IconName::Close.path().into(),
-        no,
-        theme.ink(),
-        None,
-    ))
+    row.when(show_cancel, |row| {
+        row.child(command(
+            "ask-cancel",
+            Some(IconName::Close.path().into()),
+            no,
+            theme.ink(),
+            None,
+        ))
+    })
     .child(if danger {
         command(
             "ask-yes",
@@ -455,14 +661,14 @@ fn footer(
 /// reader is told it is disabled.
 fn command(
     id: &'static str,
-    icon: SharedString,
+    icon: Option<SharedString>,
     label: SharedString,
     color: Hsla,
     fill: Option<Hsla>,
 ) -> impl IntoElement {
     disabled(
         div()
-            .id(id)
+            .id(ElementId::from(id))
             .role(Role::Button)
             .aria_label(label.clone())
             .debug_selector(|| id.to_owned())
@@ -489,13 +695,15 @@ fn command(
                     Some(fill),
                 ))
             })
-            .child(
-                svg()
-                    .path(icon)
-                    .size(px(COMMAND_ICON))
-                    .flex_none()
-                    .text_color(color),
-            )
+            .when_some(icon, |button, icon| {
+                button.child(
+                    svg()
+                        .path(icon)
+                        .size(px(COMMAND_ICON))
+                        .flex_none()
+                        .text_color(color),
+                )
+            })
             .child(label),
     )
 }
@@ -510,27 +718,28 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::dialog::closing;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, ThemeMode};
 
     /// Draws the dialog every time it is asked to, since a render consumes it.
     struct Probe {
-        make: fn() -> AlertDialog,
+        make: fn(&mut App) -> AlertDialog,
     }
 
     impl Render for Probe {
-        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             div()
                 .absolute()
                 .left(px(100.))
                 .top(px(100.))
                 .flex()
                 .items_start()
-                .child((self.make)())
+                .child((self.make)(cx))
         }
     }
 
-    fn drawn(cx: &mut TestAppContext, make: fn() -> AlertDialog) -> VisualTestContext {
+    fn drawn(cx: &mut TestAppContext, make: fn(&mut App) -> AlertDialog) -> VisualTestContext {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_probe, window) = cx.add_window_view(|_, _| Probe { make });
         let window: VisualTestContext = window.clone();
@@ -538,20 +747,21 @@ mod tests {
         window
     }
 
-    fn change_the_port() -> AlertDialog {
-        without_detail()
+    fn change_the_port(cx: &mut App) -> AlertDialog {
+        without_detail(cx)
             .description("Connected computers drop for a moment and come back on the new port.")
     }
 
-    fn without_detail() -> AlertDialog {
-        AlertDialog::new()
+    fn without_detail(cx: &mut App) -> AlertDialog {
+        AlertDialog::new(cx)
+            .confirm()
             .icon(IconName::Port)
             .title("Change the port?")
             .ok_text("Change")
     }
 
     /// Makes the dialog of one state.
-    type Make = fn() -> AlertDialog;
+    type Make = fn(&mut App) -> AlertDialog;
 
     /// Each state by its name: with a line of detail under the title, or the title alone.
     const STATES: [(&str, Make); 2] = [
@@ -598,8 +808,9 @@ mod tests {
         }
     }
 
-    fn remove_the_sample() -> AlertDialog {
-        AlertDialog::new()
+    fn remove_the_sample(cx: &mut App) -> AlertDialog {
+        AlertDialog::new(cx)
+            .confirm()
             .icon(IconName::Trash)
             .title("Remove the sample?")
             .description("It goes from the list.")
@@ -613,8 +824,8 @@ mod tests {
     }
 
     impl Render for DangerProbe {
-        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let dialog = remove_the_sample();
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let dialog = remove_the_sample(cx);
             let dialog = if self.danger {
                 dialog.ok_variant(ButtonVariant::Danger)
             } else {
@@ -627,7 +838,7 @@ mod tests {
                 .flex()
                 .items_start()
                 .child(if self.answers {
-                    dialog.on_ok(|_, _, _| {}).on_cancel(|_, _, _| {})
+                    dialog.on_ok(|_, _, _| true).on_cancel(|_, _, _| true)
                 } else {
                     dialog
                 })
@@ -778,9 +989,13 @@ mod tests {
     impl Render for Answering {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             div().child(
-                change_the_port()
-                    .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.answers.push(true)))
-                    .on_cancel(cx.listener(|this, _: &ClickEvent, _, _| this.answers.push(false))),
+                change_the_port(cx)
+                    .on_ok(closing(cx.listener(|this, _: &ClickEvent, _, _| {
+                        this.answers.push(true);
+                    })))
+                    .on_cancel(closing(
+                        cx.listener(|this, _: &ClickEvent, _, _| this.answers.push(false)),
+                    )),
             )
         }
     }
@@ -829,14 +1044,16 @@ mod tests {
     impl Render for Asked {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let (ok, cancel) = self.gives;
-            let dialog = change_the_port()
+            let dialog = change_the_port(cx)
                 .when(ok, |dialog| {
-                    dialog.on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("ok")))
+                    dialog.on_ok(closing(
+                        cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("ok")),
+                    ))
                 })
                 .when(cancel, |dialog| {
-                    dialog.on_cancel(
+                    dialog.on_cancel(closing(
                         cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("cancel")),
-                    )
+                    ))
                 })
                 .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.ran.push("close");
@@ -947,8 +1164,10 @@ mod tests {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let dialog = match self.asking {
                 Some(1) => Some(
-                    change_the_port()
-                        .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("first ok")))
+                    change_the_port(cx)
+                        .on_ok(closing(cx.listener(|this, _: &ClickEvent, _, _| {
+                            this.ran.push("first ok");
+                        })))
                         .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ran.push("first close");
                             this.asking = Some(2);
@@ -956,11 +1175,13 @@ mod tests {
                         })),
                 ),
                 Some(_) => Some(
-                    remove_the_sample()
-                        .on_ok(cx.listener(|this, _: &ClickEvent, _, _| this.ran.push("second ok")))
-                        .on_cancel(cx.listener(|this, _: &ClickEvent, _, _| {
+                    remove_the_sample(cx)
+                        .on_ok(closing(cx.listener(|this, _: &ClickEvent, _, _| {
+                            this.ran.push("second ok");
+                        })))
+                        .on_cancel(closing(cx.listener(|this, _: &ClickEvent, _, _| {
                             this.ran.push("second cancel");
-                        }))
+                        })))
                         .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ran.push("second close");
                             this.asking = None;
@@ -1008,14 +1229,6 @@ mod tests {
             ["first close", "second cancel", "second close"]
         );
         assert!(window.debug_bounds("ask").is_none());
-    }
-
-    /// A dialog given one answer and no `on_close` could not be closed on the other, so a debug build stops at it.
-    #[cfg(debug_assertions)]
-    #[gpui::test]
-    #[should_panic(expected = "an ask dialog given one answer is closed by its on_close")]
-    fn one_answer_without_on_close_stops_a_debug_build(cx: &mut TestAppContext) {
-        drawn(cx, || change_the_port().on_ok(|_, _, _| {}));
     }
 
     fn the_dialog(window: &mut VisualTestContext) -> Bounds<Pixels> {
@@ -1117,8 +1330,8 @@ mod tests {
         assert!(named(&nodes, "Heading", "Change the port?").is_some());
     }
 
-    fn in_korean() -> AlertDialog {
-        without_detail().ok_text("바꾸기").cancel_text("취소")
+    fn in_korean(cx: &mut App) -> AlertDialog {
+        without_detail(cx).ok_text("바꾸기").cancel_text("취소")
     }
 
     #[gpui::test]
@@ -1151,7 +1364,7 @@ mod tests {
 
             command(
                 id,
-                IconName::Port.path().into(),
+                Some(IconName::Port.path().into()),
                 name.into(),
                 Theme::new(&Scheme::SASEON, ThemeMode::Light).ink(),
                 fill,

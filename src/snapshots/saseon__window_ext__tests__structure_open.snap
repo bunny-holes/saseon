@@ -6,7 +6,7 @@ Window
   Group
     Group
       Button "Settings"  on_action=Click,Focus
-  Dialog "Settings"  on_action=Focus
+  Dialog "Settings"  description="For this computer" on_action=Focus
     Heading "Settings"  level=2
     Label  value="1.2.0"
     Label  value="For this computer"

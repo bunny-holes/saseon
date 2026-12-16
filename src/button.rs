@@ -143,8 +143,8 @@ struct Focusing {
     autofocus: bool,
 }
 
-/// A labelled command. Supply an action with [`Self::on_click`] to enable it.
-/// Enabled buttons respond to the pointer, Enter and Space and take part in tab order.
+/// A labelled command. As GPUI Kit's, it is live unless [`Disableable::disabled`]: it responds to the pointer, Enter
+/// and Space and takes part in tab order, running [`Self::on_click`] when it has one.
 ///
 /// Under it is the behaviour layer's `Button`, which takes the pointer, Enter and Space, the focus and the Tab order, and
 /// tells assistive technology its role, its name and whether it is disabled. saseon draws it, names it by its words (or
@@ -168,7 +168,6 @@ pub struct Button {
     confirm: Option<SharedString>,
     area: Option<WindowControlArea>,
     disabled: bool,
-    opener: bool,
     action: Option<Callback<ClickEvent>>,
 }
 
@@ -196,7 +195,6 @@ impl Button {
             confirm: None,
             area: None,
             disabled: false,
-            opener: false,
             action: None,
         }
     }
@@ -333,11 +331,9 @@ impl Selectable for Button {
     }
 
     /// A popover, a menu or a select puts this on the button that opens it, for as long as what it opens shows: the
-    /// button says whether that is shown, as [`Button::expanded`] does, and is pressed for its opener, so it takes the
-    /// pointer, Enter and Space without an action of its own.
+    /// button says whether that is shown, as [`Button::aria_expanded`] does.
     fn open(mut self, open: bool) -> Self {
         self.expanded = Some(open);
-        self.opener = true;
         self
     }
 
@@ -471,14 +467,12 @@ impl RenderOnce for Button {
         let theme = *cx.theme();
         let (kind, is_danger) = self.kind();
         let id = self.id;
-        // A button that opens a popup is pressed for it: the popup takes the press as it passes the button by.
-        let action = self
-            .action
-            .or_else(|| {
-                self.opener
-                    .then(|| Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}) as _)
-            })
-            .filter(|_| !self.disabled);
+        // As GPUI Kit's, a button is live unless disabled, with an action or without: one without is pressed for what
+        // holds it, such as a dialog's `DialogAction` or a popup that takes the press as it passes the button by.
+        let action = (!self.disabled).then(|| {
+            self.action
+                .unwrap_or_else(|| Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}))
+        });
         let tab_stop = self.focus.tab_stop;
         let state = window.use_keyed_state(id.clone(), cx, |window, cx| {
             let focus = self
@@ -1377,7 +1371,11 @@ mod tests {
                         .disabled(true)
                         .on_click(|_, _, _| {}),
                 )
-                .child(Button::new("inert-filled", "Delete").danger())
+                .child(
+                    Button::new("inert-filled", "Delete")
+                        .danger()
+                        .disabled(true),
+                )
         }
     }
 

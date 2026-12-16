@@ -1232,7 +1232,8 @@ impl gpui::RenderOnce for DarkStrip {
             .child(
                 Button::icon_only("dark-play", IconName::Play, "Play")
                     .small()
-                    .plate(),
+                    .plate()
+                    .disabled(true),
             )
             .child(
                 div().flex_1().child(
@@ -1252,7 +1253,7 @@ fn settings(dialog: Dialog) -> Dialog {
         .note("0.4.0")
         .detail("Only the example changes")
         // Return is Save, the plate button.
-        .on_ok(|(), window, cx| window.close_dialog(cx))
+        .on_ok(|_, _, _| true)
         .child(static_text(
             "dialog-body",
             "A dialog holds any body and any commands.",
@@ -1270,7 +1271,7 @@ fn settings(dialog: Dialog) -> Dialog {
         )
 }
 
-fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
+fn ask(answer: Option<bool>, cx: &mut Context<Gallery>) -> impl IntoElement {
     if let Some(confirmed) = answer {
         let message = if confirmed {
             "Example removed"
@@ -1299,20 +1300,31 @@ fn ask(answer: Option<bool>, cx: &Context<Gallery>) -> impl IntoElement {
             )
             .into_any_element();
     }
-    AlertDialog::new()
+    let (ok, cancel) = (
+        cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(true);
+            cx.notify();
+        }),
+        cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.answer = Some(false);
+            cx.notify();
+        }),
+    );
+    AlertDialog::new(cx)
         .icon(IconName::Trash)
         .title("Remove this one?")
         .description("This only changes the example.")
+        .confirm()
         .ok_text("Remove")
         .ok_variant(ButtonVariant::Danger)
-        .on_ok(cx.listener(|this, _: &ClickEvent, _, cx| {
-            this.answer = Some(true);
-            cx.notify();
-        }))
-        .on_cancel(cx.listener(|this, _: &ClickEvent, _, cx| {
-            this.answer = Some(false);
-            cx.notify();
-        }))
+        .on_ok(move |event, window, cx| {
+            ok(event, window, cx);
+            true
+        })
+        .on_cancel(move |event, window, cx| {
+            cancel(event, window, cx);
+            true
+        })
         .into_any_element()
 }
 
