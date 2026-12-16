@@ -1,16 +1,17 @@
 //! A notice strip across a view: what happened, what is under way, what asks for a look.
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement,
+    AnyElement, App, ClickEvent, ElementId, FontWeight, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    StyleRefinement, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::callback::Callback;
 use crate::icon::{IconName, IconNamed};
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
-use crate::text::Step;
+use crate::text::{Step, Text};
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -56,15 +57,21 @@ impl AlertVariant {
 }
 
 /// A strip across a view on the panel, edged in the colour of what it says, with that colour's icon, the words in ink,
-/// commands at its end and a close button when it can be closed. Assistive technology reads it as a status, or as
-/// an alert for a warning or an error, named by its words.
+/// commands at its end and a close button when it can be closed. A title ([`Self::title`]) stands over the words, which
+/// may be rich text (`text::markdown`); a banner ([`Self::banner`]) runs edge to edge, lined only below, and shows no
+/// title. Assistive technology reads it as a status, or as an alert for a warning or an error, named by its title and
+/// its words.
 ///
 /// It is [`Sizable`], as GPUI Kit's alert is: Medium, the default, is the draft's 40px strip; Small is 32px with its icon
 /// at 14px, and Large 48px in the body step with its icon at 20px.
 #[derive(IntoElement)]
 pub struct Alert {
     id: ElementId,
-    text: SharedString,
+    text: Text,
+    title: Option<SharedString>,
+    banner: bool,
+    visible: bool,
+    style: StyleRefinement,
     variant: AlertVariant,
     icon: Option<SharedString>,
     actions: Vec<AnyElement>,
@@ -74,11 +81,15 @@ pub struct Alert {
 }
 
 impl Alert {
-    /// An alert with a stable id that says `text`.
-    pub fn new(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Self {
+    /// An alert with a stable id that says `text`: words, or rich text such as `text::markdown`'s.
+    pub fn new(id: impl Into<ElementId>, text: impl Into<Text>) -> Self {
         Self {
             id: id.into(),
             text: text.into(),
+            title: None,
+            banner: false,
+            visible: true,
+            style: StyleRefinement::default(),
             variant: AlertVariant::Info,
             icon: None,
             actions: Vec::new(),
@@ -86,6 +97,47 @@ impl Alert {
             close_label: SharedString::new_static("Dismiss"),
             size: Size::Medium,
         }
+    }
+
+    /// An alert of [`AlertVariant::Info`], as GPUI Kit's `Alert::info`.
+    pub fn info(id: impl Into<ElementId>, text: impl Into<Text>) -> Self {
+        Self::new(id, text).with_variant(AlertVariant::Info)
+    }
+
+    /// An alert of [`AlertVariant::Success`].
+    pub fn success(id: impl Into<ElementId>, text: impl Into<Text>) -> Self {
+        Self::new(id, text).with_variant(AlertVariant::Success)
+    }
+
+    /// An alert of [`AlertVariant::Warning`].
+    pub fn warning(id: impl Into<ElementId>, text: impl Into<Text>) -> Self {
+        Self::new(id, text).with_variant(AlertVariant::Warning)
+    }
+
+    /// An alert of [`AlertVariant::Error`].
+    pub fn error(id: impl Into<ElementId>, text: impl Into<Text>) -> Self {
+        Self::new(id, text).with_variant(AlertVariant::Error)
+    }
+
+    /// A title over the words, in the body step. A banner shows none.
+    #[must_use]
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    /// A banner: the strip runs the container's width, lined only below, and shows no title.
+    #[must_use]
+    pub fn banner(mut self) -> Self {
+        self.banner = true;
+        self
+    }
+
+    /// Whether it is drawn: an alert that is not visible takes no room.
+    #[must_use]
+    pub fn visible(mut self, visible: bool) -> Self {
+        self.visible = visible;
+        self
     }
 
     /// What the alert says: information by default.
@@ -174,20 +226,50 @@ impl Sizable for Alert {
     }
 }
 
+impl gpui::Styled for Alert {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Alert {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        if !self.visible {
+            return div().into_any_element();
+        }
         let theme = *cx.theme();
         let measures = Measures::of(self.size);
         let tone = theme.tone(self.variant.tone());
         let id = self.id;
         let selector = id.clone();
+        let words = self.text.get_text(cx);
+        let title = self.title.filter(|_| !self.banner);
+        let name: SharedString = match &title {
+            Some(title) if !words.is_empty() => format!("{title}: {words}").into(),
+            Some(title) => title.clone(),
+            None => words,
+        };
+        let tall = title.is_some() || matches!(self.text, Text::TextView(_));
+        // The icon stands level with the first line: the title's, or the words'.
+        let first = if title.is_some() {
+            Step::Body
+        } else {
+            measures.step
+        };
+        let lead = (first.font().2 - measures.icon).max(0.) / 2.;
         div()
             .id(id.clone())
             .role(self.variant.role())
-            .aria_label(self.text.clone())
+            .aria_label(name)
             .debug_selector(move || selector.to_string())
             .flex()
-            .items_center()
+            .map(|strip| {
+                if tall {
+                    strip.items_start()
+                } else {
+                    strip.items_center()
+                }
+            })
             .gap(px(measures.gap))
             .w_full()
             .min_h(px(measures.height))
@@ -199,7 +281,13 @@ impl RenderOnce for Alert {
             }))
             .py(px(measures.inset / 2.))
             .bg(theme.panel())
-            .border_1()
+            .map(|strip| {
+                if self.banner {
+                    strip.border_b_1()
+                } else {
+                    strip.border_1()
+                }
+            })
             .border_color(tone)
             .step(measures.step)
             .tone(Tone::Ink, &theme)
@@ -211,9 +299,26 @@ impl RenderOnce for Alert {
                             .unwrap_or_else(|| self.variant.icon().path().into()),
                     )
                     .size(px(measures.icon))
+                    .when(tall, |icon| icon.mt(px(lead)))
                     .text_color(tone),
             )
-            .child(div().flex_1().min_w_0().child(self.text))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.))
+                    .when_some(title, |words, title| {
+                        words.child(
+                            div()
+                                .step(Step::Body)
+                                .font_weight(FontWeight::MEDIUM)
+                                .child(title),
+                        )
+                    })
+                    .child(self.text),
+            )
             .children(self.actions)
             .when_some(self.close, |banner, close| {
                 banner.child(
@@ -227,6 +332,8 @@ impl RenderOnce for Alert {
                     .on_click(move |event, window, cx| close(event, window, cx)),
                 )
             })
+            .refine_style(&self.style)
+            .into_any_element()
     }
 }
 
@@ -407,4 +514,52 @@ mod size_tests {
             scene.draw(size(px(336.), px(200.)), |_, cx| cx.new(|_| Sizes))
         );
     }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px};
+
+    use super::Alert;
+    use crate::text::markdown;
+
+    /// GPUI Kit's alerts: a title over rich words, the variants' constructors, a banner, one not visible.
+    struct Probe;
+
+    impl Probe {
+        fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+            Self
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(360.))
+                .child(
+                    Alert::error(
+                        "titled",
+                        markdown("Check the card.\n- Ensure the funds\n- Verify the address"),
+                    )
+                    .title("Payment failed"),
+                )
+                .child(Alert::success("plain", "Transfer submitted").title("Done"))
+                .child(
+                    Alert::warning("banner", "Key expires soon")
+                        .banner()
+                        .title("Not shown"),
+                )
+                .child(Alert::info("hidden", "Not drawn").visible(false))
+        }
+    }
+
+    crate::test::states!(
+        Probe::new,
+        (376., 260.),
+        ["titled", "plain", "banner", "hidden"]
+    );
 }

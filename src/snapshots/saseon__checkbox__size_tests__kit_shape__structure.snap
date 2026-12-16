@@ -1,13 +1,15 @@
 ---
 source: src/checkbox.rs
-expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"terms\", \"terms-more\", \"plan\", \"plan-more\"]))"
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"terms\", \"terms-more\", \"plan\", \"plan-more\", \"all-mark\"]))"
 ---
 Window
   CheckBox "Agree"  on_action=Click,Focus toggled=False
   RadioButton "Monthly"  selected=false toggled=False
+  CheckBox "All files"  on_action=Click,Focus toggled=Mixed
 
 
 terms       8,8 304x22
 terms-more  87,6 96x26
 plan        8,38 304x22
 plan-more   105,36 154x26
+all-mark    10,72 14x14

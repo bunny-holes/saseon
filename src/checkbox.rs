@@ -87,6 +87,7 @@ pub struct Checkbox {
     name: Option<SharedString>,
     label: Option<SharedString>,
     checked: bool,
+    indeterminate: bool,
     disabled: bool,
     size: Size,
     change: Option<Callback<bool>>,
@@ -103,6 +104,7 @@ impl Checkbox {
             name: None,
             label: None,
             checked: false,
+            indeterminate: false,
             disabled: false,
             size: Size::Medium,
             change: None,
@@ -135,6 +137,14 @@ impl Checkbox {
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
+        self
+    }
+
+    /// Whether the box stands between checked and not, as a group's does while only some of it is checked, as GPUI
+    /// Kit's: a dash on the accent, read as mixed. Pressed, it asks to be checked.
+    #[must_use]
+    pub fn indeterminate(mut self, indeterminate: bool) -> Self {
+        self.indeterminate = indeterminate;
         self
     }
 
@@ -226,8 +236,12 @@ impl RenderOnce for Checkbox {
             &selector,
             group.clone(),
             measures,
-            Mark::Check,
-            checked,
+            if self.indeterminate {
+                Mark::Dash
+            } else {
+                Mark::Check
+            },
+            checked || self.indeterminate,
             change.is_some(),
             keyboard,
             &theme,
@@ -235,6 +249,7 @@ impl RenderOnce for Checkbox {
         let control = base::Checkbox::new(self.id.clone())
             .track_focus(&focus)
             .checked(checked)
+            .indeterminate(self.indeterminate)
             .disabled(change.is_none())
             .accessibility_label(name)
             .group(group);
@@ -278,10 +293,11 @@ impl RenderOnce for Checkbox {
     }
 }
 
-/// What a checked indicator shows: a checkbox's check or a radio's dot.
+/// What a checked indicator shows: a checkbox's check or dash, or a radio's dot.
 #[derive(Clone, Copy)]
 pub(crate) enum Mark {
     Check,
+    Dash,
     Dot,
 }
 
@@ -333,9 +349,13 @@ pub(crate) fn indicator(
         })
         .when(checked, |indicator| {
             indicator.child(match mark {
-                Mark::Check => svg()
+                Mark::Check | Mark::Dash => svg()
                     .debug_selector(move || mark_selector)
-                    .path(IconName::Check.path())
+                    .path(if matches!(mark, Mark::Dash) {
+                        IconName::Minus.path()
+                    } else {
+                        IconName::Check.path()
+                    })
                     .size(px(measures.check))
                     .text_color(theme.onaccent())
                     .into_any_element(),
@@ -664,13 +684,51 @@ mod size_tests {
                                     .child("Cancel any time."),
                             ),
                     )
+                    .child(
+                        Checkbox::new("all")
+                            .label("All files")
+                            .indeterminate(true)
+                            .on_change(|_, _, _| {}),
+                    )
             }
         }
 
         crate::test::states!(
             Probe::new,
-            (320., 100.),
-            ["terms", "terms-more", "plan", "plan-more"]
+            (320., 130.),
+            ["terms", "terms-more", "plan", "plan-more", "all-mark"]
         );
+
+        /// A box between checked and not asks to be checked when pressed.
+        #[gpui::test]
+        fn an_indeterminate_box_asks_to_be_checked(cx: &mut gpui::TestAppContext) {
+            cx.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+            });
+            let asked = std::rc::Rc::new(std::cell::Cell::new(None));
+            let heard = asked.clone();
+            let (_, window) = cx.add_window_view(move |_, _| Mixed(heard));
+            window.run_until_parked();
+            let at = window.debug_bounds("mixed-box").expect("drawn").center();
+            window.simulate_click(at, gpui::Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(asked.get(), Some(true));
+        }
+
+        struct Mixed(std::rc::Rc<std::cell::Cell<Option<bool>>>);
+
+        impl Render for Mixed {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let asked = self.0.clone();
+                div().p(px(8.)).child(
+                    Checkbox::new("mixed")
+                        .indeterminate(true)
+                        .on_change(move |checked, _, _| asked.set(Some(*checked))),
+                )
+            }
+        }
     }
 }

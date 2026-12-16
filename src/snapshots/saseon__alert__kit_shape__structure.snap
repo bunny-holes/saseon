@@ -1,0 +1,19 @@
+---
+source: src/alert.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"titled\", \"plain\", \"banner\", \"hidden\"]))"
+---
+Window
+  Alert "Payment failed"
+    Document
+      TextRun  value="Check the card.\n"
+      TextRun  value="Ensure the funds\n"
+      TextRun  value="Verify the address\n"
+      TextRun  value=""
+  Status "Done: Transfer submitted"
+  Alert "Key expires soon"
+
+
+titled  8,8 344x99
+plain   8,115 344x52
+banner  8,175 344x40
+hidden  -

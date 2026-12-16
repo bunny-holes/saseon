@@ -152,6 +152,11 @@ says so here with how to move.
 
 ### Added
 
+- `Alert::info`, `Alert::success`, `Alert::warning` and `Alert::error`, `Alert::title`, `Alert::banner` and
+  `Alert::visible`, as GPUI Kit's: a title over the words, read with them; a banner runs edge to edge, lined only below,
+  without its title. An alert's words may be rich text (`text::markdown`), as `Alert::new` takes a `text::Text`, and
+  `Alert` is `Styled`.
+- `Checkbox::indeterminate`, as GPUI Kit's: a dash on the accent, read as mixed, which asks to be checked when pressed.
 - `PopupMenu::submenu`, `PopupMenu::submenu_with_icon` and `PopupMenuItem::submenu`, as GPUI Kit's: a row that opens a
   menu of its own beside it, under the pointer or by Right, Return or Space, Left coming back; a command chosen there
   goes where the first menu's would and closes every menu. `PopupMenu::scrollable` and `PopupMenu::max_h` let the rows
