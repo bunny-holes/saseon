@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Changed
 
+- **`Icon::new` takes only the glyph, as GPUI Kit's, and an icon with no `accessibility_label` is a picture beside
+  words, which assistive technology passes by, where it stopped a debug build.** Its id is its glyph's path unless
+  `Icon::id` gives another. `Icon` is `Styled`: a size or a colour the app sets is laid over it, the colour on the
+  glyph too. Move: `Icon::new(id, IconName::Inbox)` becomes `Icon::new(IconName::Inbox).id(id)`, or
+  `Icon::new(IconName::Inbox)` where one icon of that glyph is named in the window.
 - **`ButtonVariant` has GPUI Kit's other variants: `Secondary`, `Info`, `Success`, `Warning`, `Link`, `Text` and
   `Custom(ButtonCustomVariant)`.** Move: a `match` on it names them or ends in `_`.
 - **`Button::new` takes only the id, as GPUI Kit's, and the words come with `Button::label`.** A button with an icon and

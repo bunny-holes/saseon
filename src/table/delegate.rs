@@ -184,7 +184,8 @@ pub trait TableDelegate: Sized + 'static {
             .size_full()
             .justify_center()
             .child(
-                Icon::new("table-empty", IconName::Inbox)
+                Icon::new(IconName::Inbox)
+                    .id("table-empty")
                     .accessibility_label("No rows")
                     .large(),
             )

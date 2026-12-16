@@ -28,7 +28,7 @@ use crate::theme::{ActiveTheme as _, Fill, Tone};
 ///             .media(
 ///                 EmptyMedia::new()
 ///                     .with_variant(EmptyMediaVariant::Icon)
-///                     .child(Icon::new("inbox", IconName::Inbox).accessibility_label("Inbox")),
+///                     .child(Icon::new(IconName::Inbox).id("inbox").accessibility_label("Inbox")),
 ///             )
 ///             .title(EmptyTitle::new().accessibility_label("No messages").child("No messages")),
 ///     )
@@ -324,7 +324,8 @@ mod tests {
                                     EmptyMedia::new()
                                         .with_variant(EmptyMediaVariant::Icon)
                                         .child(
-                                            Icon::new("inbox", IconName::Inbox)
+                                            Icon::new(IconName::Inbox)
+                                                .id("inbox")
                                                 .accessibility_label("Inbox"),
                                         ),
                                 )

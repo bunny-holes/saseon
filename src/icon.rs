@@ -8,22 +8,24 @@ use std::sync::Arc;
 
 use gpui::{
     App, ElementId, Image, ImageFormat, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, img,
-    prelude::FluentBuilder as _, px, svg,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _,
+    Window, div, img, prelude::FluentBuilder as _, px, svg,
 };
 
+use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::tooltip;
 use crate::{Sizable, component::Size};
 
 pub use saseon_assets::{IconName, IconNamed};
 
-/// A glyph that stands alone as a status, 20px unless sized, in the muted ink: not interactive, read by the name
-/// [`Self::accessibility_label`] gives it, which a tooltip shows under the pointer.
+/// A glyph, 20px unless sized, in the muted ink, as GPUI Kit's `Icon::new(icon)`. Given a name
+/// ([`Self::accessibility_label`]) it stands alone as a status: an image read by that name, which a tooltip shows under
+/// the pointer. Without one it is a picture beside words that say it, and assistive technology passes it by.
 ///
-/// GPUI Kit's `Icon::new(icon)` takes no id: Kit's is a glyph alone. saseon's is in the accessibility tree and keeps a
-/// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do. It
-/// is [`Sizable`], as Kit's is: 12, 16, 20 (the default) and 24px.
+/// It is [`Sizable`], as Kit's is: 12, 16, 20 (the default) and 24px, and `Styled`: a size or a colour the app sets is
+/// laid over it, the colour on the glyph too. Its id is its glyph's path unless [`Self::id`] gives another, as two named
+/// icons of one glyph in a window need.
 #[derive(Clone, IntoElement)]
 pub struct Icon {
     id: ElementId,
@@ -31,34 +33,43 @@ pub struct Icon {
     data: Option<Arc<[u8]>>,
     name: SharedString,
     size: Size,
+    style: StyleRefinement,
 }
 
 /// An icon with no glyph yet, for [`Icon::path`] or [`Icon::data`] to give it one, as GPUI Kit's `Icon::default()`.
 impl Default for Icon {
     fn default() -> Self {
-        Self::new("icon", SharedString::default())
+        Self::new(SharedString::default()).id("icon")
     }
 }
 
 /// A glyph by its name, its id its path, as GPUI Kit's `Icon` is made from an `IconName`.
 impl<T: IconNamed> From<T> for Icon {
     fn from(icon: T) -> Self {
-        let glyph = icon.path();
-        Self::new(ElementId::Name(glyph.clone()), glyph)
+        Self::new(icon)
     }
 }
 
 impl Icon {
-    /// `icon`, with a stable id that keeps its tooltip apart from others': one of saseon's [`IconName`]s or an app's
-    /// own [`IconNamed`] glyph, which its asset source holds (`Assets::with`).
-    pub fn new(id: impl Into<ElementId>, icon: impl IconNamed) -> Self {
+    /// `icon`: one of saseon's [`IconName`]s or an app's own [`IconNamed`] glyph, which its asset source holds
+    /// (`Assets::with`).
+    pub fn new(icon: impl IconNamed) -> Self {
+        let glyph = icon.path();
         Self {
-            id: id.into(),
-            glyph: icon.path(),
+            id: ElementId::Name(glyph.clone()),
+            glyph,
             data: None,
             name: SharedString::default(),
             size: Size::Medium,
+            style: StyleRefinement::default(),
         }
+    }
+
+    /// A stable id that keeps its tooltip apart from another icon's of the same glyph.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = id.into();
+        self
     }
 
     /// Draws the SVG at `path` in the app's asset source in place of the glyph it was given, as GPUI Kit's
@@ -114,33 +125,37 @@ impl Sizable for Icon {
     }
 }
 
+impl gpui::Styled for Icon {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        debug_assert!(
-            !self.name.is_empty(),
-            "an icon that stands alone is read by its accessibility_label"
-        );
+        let named = !self.name.is_empty();
+        let color = self.style.text.color.unwrap_or(cx.theme().muted());
         let host = div()
             .id(self.id.clone())
-            .role(Role::Image)
-            .aria_label(self.name.clone())
+            .when(named, |host| {
+                host.role(Role::Image).aria_label(self.name.clone())
+            })
             .size(px(side(self.size)))
             .flex_none()
             .text_color(cx.theme().muted())
+            .refine_style(&self.style)
             // GPUI draws an icon only in the colour set on the icon itself.
             .map(|host| match self.data {
                 Some(data) => host.child(
                     img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec()))).size_full(),
                 ),
-                None => host.child(
-                    svg()
-                        .size_full()
-                        .path(self.glyph)
-                        .text_color(cx.theme().muted()),
-                ),
+                None => host.child(svg().size_full().path(self.glyph).text_color(color)),
             });
         #[cfg(feature = "test-support")]
         let host = crate::test::ControlTrace::watch(host, self.id.to_string(), None, cx);
+        if !named {
+            return host.into_any_element();
+        }
         tooltip::with_tooltip(
             host,
             self.id,
@@ -150,6 +165,7 @@ impl RenderOnce for Icon {
             window,
             cx,
         )
+        .into_any_element()
     }
 }
 
@@ -160,22 +176,52 @@ mod tests {
     use super::*;
     use crate::theme::{Scheme, Theme, ThemeMode};
 
-    /// An icon given no name: an image assistive technology cannot read, so a debug build stops at it.
-    struct Unnamed;
+    /// GPUI Kit's shape: an icon with no name beside its words, which assistive technology passes by, and one sized
+    /// and coloured by the app's style.
+    struct Kit;
 
-    impl Render for Unnamed {
-        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div().child(Icon::new("unnamed", IconName::Pulse))
+    impl Kit {
+        fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+            Self
         }
     }
 
-    #[cfg(debug_assertions)]
+    impl Render for Kit {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .p(px(8.))
+                .flex()
+                .gap(px(8.))
+                .bg(cx.theme().panel())
+                .child(
+                    div()
+                        .debug_selector(|| "beside".into())
+                        .flex()
+                        .gap(px(4.))
+                        .child(Icon::new(IconName::Check))
+                        .child("Saved"),
+                )
+                .child(
+                    div().debug_selector(|| "styled".into()).child(
+                        Icon::new(IconName::Pulse)
+                            .accessibility_label("Live")
+                            .size_4()
+                            .text_color(cx.theme().signal()),
+                    ),
+                )
+        }
+    }
+
+    crate::test::states!(Kit::new, (200., 60.), ["beside", "styled"]);
+
     #[gpui::test]
-    #[should_panic(expected = "an icon that stands alone is read by its accessibility_label")]
-    fn an_icon_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+    fn an_icon_without_a_name_is_passed_by(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        let (_, mut window) = crate::test::open(cx, Kit::new);
         window.run_until_parked();
+        let tree = crate::test::a11y_tree(&mut window);
+        assert!(tree.contains("Image \"Live\""), "{tree}");
+        assert_eq!(tree.matches("Image").count(), 1, "{tree}");
     }
 }
 
@@ -208,7 +254,8 @@ mod size_tests {
                         .into_iter()
                         .enumerate()
                         .map(|(at, size)| {
-                            Icon::new(("size", at), IconName::Check)
+                            Icon::new(IconName::Check)
+                                .id(("size", at))
                                 .accessibility_label("Done")
                                 .with_size(size)
                         }),

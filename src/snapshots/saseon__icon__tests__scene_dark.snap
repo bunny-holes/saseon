@@ -1,0 +1,9 @@
+---
+source: src/icon.rs
+expression: "scene.draw(gpui :: size(gpui :: px(200.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Kit::new)(window, cx)) })"
+---
+window 200x60
+quad  #1a1a1e  0,0 200x42
+icon  #a1a1a1  8,8 20x20
+icon  #fd7f44  88,8 16x16
+text  #000000  32,20.5 47.5x11  glyphs 5

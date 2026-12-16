@@ -148,7 +148,8 @@ impl Examples {
                 .maximized(large)
                 .labels("Close", "Minimize", "Maximize", "Restore")
                 .child(
-                    Icon::new("preview-status", IconName::Pulse)
+                    Icon::new(IconName::Pulse)
+                        .id("preview-status")
                         .accessibility_label("Preview active"),
                 )
                 .child(static_text(

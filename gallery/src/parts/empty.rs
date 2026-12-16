@@ -33,7 +33,11 @@ fn empty() -> impl IntoElement {
                 .media(
                     EmptyMedia::new()
                         .with_variant(EmptyMediaVariant::Icon)
-                        .child(Icon::new("inbox", IconName::Inbox).accessibility_label("Inbox")),
+                        .child(
+                            Icon::new(IconName::Inbox)
+                                .id("inbox")
+                                .accessibility_label("Inbox"),
+                        ),
                 )
                 .title(
                     EmptyTitle::new()

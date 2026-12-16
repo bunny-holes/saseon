@@ -619,16 +619,14 @@ impl RenderOnce for AttachmentMedia {
         let failed = |retry: Option<Control>| -> AnyElement {
             match retry {
                 Some((id, on_retry)) => retry_button(id, on_retry).into_any_element(),
-                None => crate::icon::Icon::new(
-                    match id.clone() {
+                None => crate::icon::Icon::new(IconName::Warn)
+                    .id(match id.clone() {
                         Some(id) => ElementId::from((id, "failed")),
                         None => "attachment-failed".into(),
-                    },
-                    IconName::Warn,
-                )
-                .accessibility_label("Failed")
-                .small()
-                .into_any_element(),
+                    })
+                    .accessibility_label("Failed")
+                    .small()
+                    .into_any_element(),
             }
         };
         let (glyph, veil) = if has_source {

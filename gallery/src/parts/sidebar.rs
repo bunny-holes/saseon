@@ -123,7 +123,8 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         .footer(
             SidebarFooter::new()
                 .child(
-                    Icon::new("ann", IconName::User)
+                    Icon::new(IconName::User)
+                        .id("ann")
                         .accessibility_label("Signed in")
                         .small(),
                 )

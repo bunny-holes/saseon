@@ -26,9 +26,21 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 fn icon() -> impl IntoElement {
     row()
         .gap(px(16.))
-        .child(Icon::new("info", IconName::Info).accessibility_label("Information"))
-        .child(Icon::new("warn", IconName::Warn).accessibility_label("Warning"))
-        .child(Icon::new("off", IconName::Off).accessibility_label("Offline"))
+        .child(
+            Icon::new(IconName::Info)
+                .id("info")
+                .accessibility_label("Information"),
+        )
+        .child(
+            Icon::new(IconName::Warn)
+                .id("warn")
+                .accessibility_label("Warning"),
+        )
+        .child(
+            Icon::new(IconName::Off)
+                .id("off")
+                .accessibility_label("Offline"),
+        )
 }
 
 fn all(cx: &Context<Demo>) -> impl IntoElement {

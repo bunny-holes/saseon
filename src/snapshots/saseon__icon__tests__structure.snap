@@ -1,0 +1,10 @@
+---
+source: src/icon.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"beside\", \"styled\"]))"
+---
+Window
+  Image "Live"
+
+
+beside  8,8 72x26
+styled  88,8 16x26
