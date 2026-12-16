@@ -118,6 +118,12 @@ says so here with how to move.
 
 ### Added
 
+- `speech`, GPUI Kit's speech input: `SpeechState` (taken into `saseon-kit` with `SpeechRecognizer`,
+  `RecognitionSession`, `SpeechSink`, `AudioInput`, `AudioSink`, `AudioFormat`, `SpeechError`, `SpeechEvent` and
+  `SpeechStatus`) captures from the app's input, recognizes with its recognizer and reports the text; `SpeechButton`
+  starts and stops it, `SpeechIndicator` moves with the voice inside it and `SpeechWaveform` draws the levels as bars or,
+  `liquid`, a water surface, in the accent while it listens. saseon has no microphone or system recognizer yet, as Kit
+  without its `speech` feature: the app gives both. `IconName::Mic` and `IconName::Square` are new.
 - `setting`, GPUI Kit's settings, with Kit's builders: `Settings` (a sidebar of `SettingPage`s, under the headings of
   `SettingSection`s, with a search, beside the page on display), `SettingPage`, `SettingGroup`, `SettingItem` and
   `SettingField` (`switch`, `checkbox`, `number_input` with `NumberFieldOptions`, `input`, `dropdown`,

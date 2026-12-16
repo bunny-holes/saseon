@@ -1,0 +1,13 @@
+---
+source: src/speech/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"rest\", \"listening\", \"unsupported\"]))"
+---
+Window
+  Button "Start dictation"  on_action=Click,Focus selected=false
+  Button "Stop dictation"  on_action=Click,Focus selected=true
+  Button "Dictation unavailable"  selected=false
+
+
+rest         24,24 312x36
+listening    24,76 312x28
+unsupported  24,120 312x36

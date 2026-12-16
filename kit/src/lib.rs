@@ -31,6 +31,7 @@ pub mod scroll;
 pub mod searchable_list;
 pub mod shimmer;
 mod sizing;
+pub mod speech;
 pub mod system_notification;
 pub mod table_column;
 #[cfg(feature = "test-support")]

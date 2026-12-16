@@ -415,6 +415,17 @@ export const parts: Part[] = [
     use: messages.part_chart,
   },
   {
+    name: "speech",
+    types: [
+      { type: "SpeechButton", module: "speech", file: "src/speech.rs" },
+      { type: "SpeechWaveform", module: "speech", file: "src/speech.rs" },
+      { type: "SpeechIndicator", module: "speech", file: "src/speech.rs" },
+    ],
+    kit: "speech::{SpeechButton, SpeechWaveform, SpeechState}",
+    on: ["ground", "panel"],
+    use: messages.part_speech,
+  },
+  {
     name: "spinner",
     types: [{ type: "Spinner", module: "spinner", file: "src/spinner.rs" }],
     kit: "spinner::Spinner",

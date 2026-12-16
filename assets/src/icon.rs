@@ -105,6 +105,10 @@ pub enum IconName {
     Play,
     /// Pause.
     Pause,
+    /// A microphone: speak.
+    Mic,
+    /// A square: stop.
+    Square,
     /// A small picture in a larger one: picture in picture.
     Pip,
     /// Fill the screen.
@@ -183,7 +187,7 @@ pub enum IconName {
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 68] = [
+    pub const ALL: [IconName; 70] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -215,6 +219,8 @@ impl IconName {
         IconName::Folder,
         IconName::Play,
         IconName::Pause,
+        IconName::Mic,
+        IconName::Square,
         IconName::Pip,
         IconName::Fullscreen,
         IconName::ExitFullscreen,
@@ -288,6 +294,8 @@ impl IconName {
             IconName::Folder => "icons/folder.svg",
             IconName::Play => "icons/play.svg",
             IconName::Pause => "icons/pause.svg",
+            IconName::Mic => "icons/mic.svg",
+            IconName::Square => "icons/square.svg",
             IconName::Pip => "icons/pip.svg",
             IconName::Fullscreen => "icons/fullscreen.svg",
             IconName::ExitFullscreen => "icons/exit-fullscreen.svg",
@@ -362,6 +370,8 @@ impl IconName {
             IconName::Folder => include_bytes!("../icons/folder.svg"),
             IconName::Play => include_bytes!("../icons/play.svg"),
             IconName::Pause => include_bytes!("../icons/pause.svg"),
+            IconName::Mic => include_bytes!("../icons/mic.svg"),
+            IconName::Square => include_bytes!("../icons/square.svg"),
             IconName::Pip => include_bytes!("../icons/pip.svg"),
             IconName::Fullscreen => include_bytes!("../icons/fullscreen.svg"),
             IconName::ExitFullscreen => include_bytes!("../icons/exit-fullscreen.svg"),

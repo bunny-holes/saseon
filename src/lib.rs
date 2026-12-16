@@ -101,6 +101,7 @@ mod site;
 pub mod skeleton;
 pub mod slider;
 pub mod space;
+pub mod speech;
 pub mod spinner;
 pub mod status_bar;
 pub mod stepper;

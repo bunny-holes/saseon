@@ -71,6 +71,7 @@ mod shimmer;
 mod sidebar;
 mod skeleton;
 mod slider;
+mod speech;
 mod spinner;
 mod status_bar;
 mod stepper;
@@ -147,6 +148,7 @@ pub(crate) enum Part {
     Progress,
     ProgressCircle,
     Chart,
+    Speech,
     Spinner,
     Skeleton,
     Shimmer,
@@ -193,7 +195,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 85] = [
+    pub(crate) const ALL: [Self; 86] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -237,6 +239,7 @@ impl Part {
         Self::Progress,
         Self::ProgressCircle,
         Self::Chart,
+        Self::Speech,
         Self::Spinner,
         Self::Skeleton,
         Self::Shimmer,
@@ -327,6 +330,7 @@ impl Part {
             Self::Progress => "progress",
             Self::ProgressCircle => "progress-circle",
             Self::Chart => "chart",
+            Self::Speech => "speech",
             Self::Spinner => "spinner",
             Self::Skeleton => "skeleton",
             Self::Shimmer => "shimmer",
@@ -423,6 +427,7 @@ impl Part {
             Self::Progress => &progress::EXAMPLES,
             Self::ProgressCircle => &progress_circle::EXAMPLES,
             Self::Chart => &chart::EXAMPLES,
+            Self::Speech => &speech::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Shimmer => &shimmer::EXAMPLES,
@@ -538,6 +543,7 @@ impl Render for Demo {
         match self.part {
             Part::Input => input::prepare(self.example, self, window, cx),
             Part::MessageScroller => message_scroller::prepare(self, cx),
+            Part::Speech => speech::prepare(self.example, self, cx),
             Part::Slider => slider::prepare(self.example, self, cx),
             Part::Select => select::prepare(self.example, self, window, cx),
             Part::Combobox => combobox::prepare(self.example, self, window, cx),
@@ -609,6 +615,7 @@ impl Render for Demo {
             Part::Progress => progress::draw(self.example, self, cx),
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
             Part::Chart => chart::draw(self.example, self, cx),
+            Part::Speech => speech::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Shimmer => shimmer::draw(self.example, self, cx),
@@ -767,6 +774,7 @@ mod tests {
             &super::progress::KEYS[..],
             &super::progress_circle::KEYS[..],
             &super::chart::KEYS[..],
+            &super::speech::KEYS[..],
             &super::spinner::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::shimmer::KEYS[..],

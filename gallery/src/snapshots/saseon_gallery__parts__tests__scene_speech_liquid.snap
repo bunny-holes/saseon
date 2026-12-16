@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2                                                                                                                                                                                                                                     0,0 720x240
+path  #5a5a5f                                                                                                                                                                                                                                     68,40.8 320x2.4   edges 128 curved
+path  LinearGradient(180, LinearColorStop { color: Hsla { h: 0.66634876, s: 0.027119888, l: 0.36349148, a: 0.16 }, percentage: 0.0 }, LinearColorStop { color: Hsla { h: 0.66634876, s: 0.027119888, l: 0.36349148, a: 0.0 }, percentage: 1.0 })  68,42 320x12      edges 66 curved
+icon  #0d0d0f                                                                                                                                                                                                                                     34,34 16x16
+text  #5a5a5f                                                                                                                                                                                                                                     24,84.5 297.5x11  glyphs 31
