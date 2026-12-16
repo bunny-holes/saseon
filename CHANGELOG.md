@@ -99,6 +99,20 @@ An app still depends on `saseon` alone; the others are what it is made of.
   `accessibility_label`.
 - `description_list::{DescriptionList, DescriptionItem, DescriptionText}`, GPUI Kit's: names and values in rows of
   `columns`, beside or over each other, `bordered`, with separators and `Sizable`.
+- `avatar::{Avatar, AvatarGroup}`, GPUI Kit's, on the behaviour layer's avatar: a square picture, initials or a glyph,
+  read as an image by its name; a group overlaps them and counts what its `limit` leaves out.
+- `progress_circle::ProgressCircle`, GPUI Kit's, on the behaviour layer's progress: a ring filled from the top by its
+  `value` (0 to 100), a quarter going round while `loading`, at four sizes, with `value_text`.
+- `collapsible::Collapsible`, GPUI Kit's, on the behaviour layer's: children always, its `content` while `open`.
+- `accordion::{Accordion, AccordionItem}`, GPUI Kit's, on the behaviour layer's: titled sections, `multiple` or one
+  open at a time, `bordered`, at three heights; the app holds what is open and hears `on_toggle_click`. A title takes
+  words, which name it, where Kit's takes any element.
+- `button::ButtonGroup`, GPUI Kit's: `Button`s joined edge to edge across or down, `multiple`, `outline`,
+  `compact`, `with_variant`, `Sizable` and `Disableable`, telling `on_click` which buttons are pressed.
+- `pagination::Pagination`, GPUI Kit's, on the behaviour layer's: Previous, pages with ellipses, Next, as ghost buttons,
+  `compact`, `visible_pages`, `Sizable` and `Disableable`, telling `on_click` the page to go to.
+- `toolbar::{Toolbar, ToolbarGroup}`, GPUI Kit's, on the behaviour layer's: controls in a row or a column that the
+  arrow keys go along, in named groups, sized by the toolbar.
 
 ## [0.5.0] - 2026-12-16
 

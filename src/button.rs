@@ -2,9 +2,11 @@
 //! that destroys: [`Button`], drawn as [`ButtonVariants`] says. A [`Toggle`] stays on or off, and a [`ToggleGroup`] is a
 //! row of choices of which one is on, as GPUI Kit's `button` module has them.
 
+mod button_group;
 mod toggle;
 pub(crate) mod toggle_group;
 
+pub use button_group::ButtonGroup;
 pub use toggle::Toggle;
 pub use toggle_group::ToggleGroup;
 

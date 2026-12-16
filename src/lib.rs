@@ -29,8 +29,10 @@
 use gpui::{App, Global};
 
 pub mod a11y;
+pub mod accordion;
 pub mod alert;
 pub mod assets;
+pub mod avatar;
 pub mod badge;
 pub mod breadcrumb;
 pub mod button;
@@ -38,6 +40,7 @@ mod callback;
 pub mod card;
 pub mod checkbox;
 pub mod chip;
+pub mod collapsible;
 pub mod corner_label;
 pub mod description_list;
 pub mod dialog;
@@ -56,7 +59,9 @@ pub mod list;
 pub mod message_scroller;
 pub mod motion;
 pub mod notification;
+pub mod pagination;
 pub mod progress;
+pub mod progress_circle;
 pub mod radio;
 pub mod separator;
 #[cfg(test)]
@@ -75,6 +80,7 @@ pub mod test;
 pub mod text;
 pub mod theme;
 pub mod title_bar;
+pub mod toolbar;
 pub mod tooltip;
 pub mod window;
 pub mod window_border;

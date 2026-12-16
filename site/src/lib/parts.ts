@@ -48,6 +48,26 @@ export const parts: Part[] = [
     use: messages.part_toggle_group,
   },
   {
+    name: "button-group",
+    types: [
+      { type: "ButtonGroup", module: "button", file: "src/button/button_group.rs" },
+    ],
+    kit: "button::ButtonGroup",
+    draws: ["src/button.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_button_group,
+  },
+  {
+    name: "toolbar",
+    types: [
+      { type: "Toolbar", module: "toolbar", file: "src/toolbar.rs" },
+      { type: "ToolbarGroup", module: "toolbar", file: "src/toolbar.rs" },
+    ],
+    kit: "toolbar::{Toolbar, ToolbarGroup}",
+    on: ["ground"],
+    use: messages.part_toolbar,
+  },
+  {
     name: "checkbox",
     types: [{ type: "Checkbox", module: "checkbox", file: "src/checkbox.rs" }],
     kit: "checkbox::Checkbox",
@@ -121,6 +141,16 @@ export const parts: Part[] = [
     use: messages.part_breadcrumb,
   },
   {
+    name: "pagination",
+    types: [
+      { type: "Pagination", module: "pagination", file: "src/pagination.rs" },
+    ],
+    kit: "pagination::Pagination",
+    draws: ["src/button.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_pagination,
+  },
+  {
     name: "input",
     types: [{ type: "Input", module: "input", file: "src/input.rs" }],
     kit: "input::Input",
@@ -180,6 +210,15 @@ export const parts: Part[] = [
     use: messages.part_progress,
   },
   {
+    name: "progress-circle",
+    types: [
+      { type: "ProgressCircle", module: "progress_circle", file: "src/progress_circle.rs" },
+    ],
+    kit: "progress::ProgressCircle",
+    on: ["ground", "panel"],
+    use: messages.part_progress_circle,
+  },
+  {
     name: "spinner",
     types: [{ type: "Spinner", module: "spinner", file: "src/spinner.rs" }],
     kit: "spinner::Spinner",
@@ -220,10 +259,39 @@ export const parts: Part[] = [
     use: messages.part_corner_label,
   },
   {
+    name: "avatar",
+    types: [
+      { type: "Avatar", module: "avatar", file: "src/avatar.rs" },
+      { type: "AvatarGroup", module: "avatar", file: "src/avatar.rs" },
+    ],
+    kit: "avatar::{Avatar, AvatarGroup}",
+    on: ["ground", "panel"],
+    use: messages.part_avatar,
+  },
+  {
     name: "card",
     types: [{ type: "Card", module: "card", file: "src/card.rs" }],
     on: ["ground"],
     use: messages.part_card,
+  },
+  {
+    name: "collapsible",
+    types: [
+      { type: "Collapsible", module: "collapsible", file: "src/collapsible.rs" },
+    ],
+    kit: "collapsible::Collapsible",
+    on: ["ground", "panel"],
+    use: messages.part_collapsible,
+  },
+  {
+    name: "accordion",
+    types: [
+      { type: "Accordion", module: "accordion", file: "src/accordion.rs" },
+      { type: "AccordionItem", module: "accordion", file: "src/accordion.rs" },
+    ],
+    kit: "accordion::{Accordion, AccordionItem}",
+    on: ["ground", "panel"],
+    use: messages.part_accordion,
   },
   {
     name: "separator",

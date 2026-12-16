@@ -1,0 +1,312 @@
+//! Buttons joined in a row or a column, one choice among them or several.
+
+use std::rc::Rc;
+
+use gpui::{
+    App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+};
+
+use super::{Button, ButtonVariant};
+use crate::{Disableable, Size};
+
+type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
+
+/// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
+/// column ([`Self::layout`]). A selected button is drawn as one; [`Self::on_click`] gives the app which buttons are
+/// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
+/// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
+///
+/// ```
+/// use gpui::IntoElement;
+/// use saseon::button::{Button, ButtonGroup};
+/// use saseon::Selectable as _;
+///
+/// # fn view(left: bool) -> impl IntoElement {
+/// ButtonGroup::new("align")
+///     .child(Button::new("left", "Left").selected(left))
+///     .child(Button::new("right", "Right").selected(!left))
+///     .on_click(|pressed, _, _| { let _ = pressed; })
+/// # }
+/// ```
+#[derive(IntoElement)]
+pub struct ButtonGroup {
+    id: ElementId,
+    children: Vec<Button>,
+    multiple: bool,
+    disabled: bool,
+    layout: Axis,
+    compact: bool,
+    outline: bool,
+    variant: Option<ButtonVariant>,
+    size: Option<Size>,
+    on_click: Option<Clicks>,
+}
+
+impl ButtonGroup {
+    /// A group with a stable id and no buttons yet.
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            children: Vec::new(),
+            multiple: false,
+            disabled: false,
+            layout: Axis::Horizontal,
+            compact: false,
+            outline: false,
+            variant: None,
+            size: None,
+            on_click: None,
+        }
+    }
+
+    /// Adds a button at the end.
+    #[must_use]
+    pub fn child(mut self, child: Button) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    /// Adds buttons at the end, in order.
+    #[must_use]
+    pub fn children(mut self, children: impl IntoIterator<Item = Button>) -> Self {
+        self.children.extend(children);
+        self
+    }
+
+    /// Whether several buttons may be selected at once.
+    #[must_use]
+    pub fn multiple(mut self, multiple: bool) -> Self {
+        self.multiple = multiple;
+        self
+    }
+
+    /// Whether the buttons run across (the default) or down.
+    #[must_use]
+    pub fn layout(mut self, layout: Axis) -> Self {
+        self.layout = layout;
+        self
+    }
+
+    /// Draws the buttons a size smaller than the group's.
+    #[must_use]
+    pub fn compact(mut self) -> Self {
+        self.compact = true;
+        self
+    }
+
+    /// Draws every button outlined.
+    #[must_use]
+    pub fn outline(mut self) -> Self {
+        self.outline = true;
+        self
+    }
+
+    /// Draws every button as `variant`.
+    #[must_use]
+    pub fn with_variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = Some(variant);
+        self
+    }
+
+    /// Run `clicks` with the indices of the pressed buttons after a button is pressed.
+    #[must_use]
+    pub fn on_click(
+        mut self,
+        clicks: impl Fn(&Vec<usize>, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(clicks));
+        self
+    }
+}
+
+impl Disableable for ButtonGroup {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
+impl crate::Sizable for ButtonGroup {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = Some(size.into());
+        self
+    }
+}
+
+impl RenderOnce for ButtonGroup {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let selected: Vec<usize> = self
+            .children
+            .iter()
+            .enumerate()
+            .filter_map(|(ix, button)| (button.selected == Some(true)).then_some(ix))
+            .collect();
+        let size = self.size.map(|size| {
+            if self.compact {
+                match size {
+                    Size::Large => Size::Medium,
+                    Size::Medium => Size::Small,
+                    _ => Size::XSmall,
+                }
+            } else {
+                size
+            }
+        });
+        let horizontal = self.layout == Axis::Horizontal;
+        let selector = self.id.to_string();
+        div()
+            .id(self.id)
+            .debug_selector(move || selector)
+            .flex()
+            .when(!horizontal, |group| group.flex_col())
+            .children(
+                self.children
+                    .into_iter()
+                    .enumerate()
+                    .map(|(ix, mut button)| {
+                        if self.outline {
+                            button.outline = true;
+                        }
+                        if let Some(variant) = self.variant {
+                            button.variant = variant;
+                        }
+                        if let Some(size) = size {
+                            button.size = size;
+                        }
+                        button.disabled |= self.disabled;
+                        if let Some(clicks) = self.on_click.clone() {
+                            let own = button.action.take();
+                            let (multiple, selected) = (self.multiple, selected.clone());
+                            button.action = Some(Box::new(move |event, window, cx| {
+                                if let Some(own) = &own {
+                                    own(event, window, cx);
+                                }
+                                let pressed = if multiple {
+                                    let mut now = selected.clone();
+                                    if let Some(at) = now.iter().position(|&it| it == ix) {
+                                        now.remove(at);
+                                    } else {
+                                        now.push(ix);
+                                        now.sort_unstable();
+                                    }
+                                    now
+                                } else {
+                                    vec![ix]
+                                };
+                                clicks(&pressed, window, cx);
+                            }));
+                        }
+                        // Each button after the first lies over the line of the one before, so the lines are shared.
+                        div()
+                            .when(ix > 0 && horizontal, |joined| joined.ml(px(-1.)))
+                            .when(ix > 0 && !horizontal, |joined| joined.mt(px(-1.)))
+                            .child(button)
+                    }),
+            )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+
+    use gpui::{Context, Modifiers, Render, TestAppContext};
+
+    use super::*;
+    use crate::Selectable as _;
+    use crate::theme::ActiveTheme as _;
+
+    struct Probe {
+        align: usize,
+        styles: Vec<usize>,
+        log: Rc<RefCell<Vec<Vec<usize>>>>,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let view = cx.entity().downgrade();
+            let log = self.log.clone();
+            let styles = self.styles.clone();
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .p(px(8.))
+                .size_full()
+                .bg(cx.theme().panel())
+                .child(
+                    ButtonGroup::new("align")
+                        .children(
+                            ["Left", "Center", "Right"].into_iter().enumerate().map(
+                                |(ix, name)| Button::new(name, name).selected(self.align == ix),
+                            ),
+                        )
+                        .on_click(move |pressed, _, cx| {
+                            log.borrow_mut().push(pressed.clone());
+                            let align = pressed[0];
+                            let _ = view.update(cx, |probe, cx| {
+                                probe.align = align;
+                                cx.notify();
+                            });
+                        }),
+                )
+                .child(
+                    ButtonGroup::new("style")
+                        .multiple(true)
+                        .outline()
+                        .children(
+                            ["Bold", "Italic"]
+                                .into_iter()
+                                .enumerate()
+                                .map(|(ix, name)| {
+                                    Button::new(name, name).selected(styles.contains(&ix))
+                                }),
+                        )
+                        .on_click(|_, _, _| {}),
+                )
+                .child(
+                    ButtonGroup::new("off")
+                        .disabled(true)
+                        .layout(Axis::Vertical)
+                        .child(Button::new("up", "Up").on_click(|_, _, _| {}))
+                        .child(Button::new("down", "Down").on_click(|_, _, _| {})),
+                )
+        }
+    }
+
+    fn probe() -> Probe {
+        Probe {
+            align: 0,
+            styles: vec![1],
+            log: Rc::default(),
+        }
+    }
+
+    crate::test::states!(
+        |_, _| probe(),
+        (320., 220.),
+        [
+            "align", "Left", "Center", "Right", "style", "off", "up", "down"
+        ]
+    );
+
+    #[gpui::test]
+    fn pressing_a_button_chooses_it(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ))
+        });
+        let (probe, mut window) = crate::test::open(cx, |_, _| probe());
+        let right = window.debug_bounds("Right").expect("drawn").center();
+        window.simulate_click(right, Modifiers::none());
+        window.run_until_parked();
+        assert_eq!(probe.read_with(&window, |p, _| p.align), 2);
+        assert_eq!(
+            probe.read_with(&window, |p, _| p.log.borrow().clone()),
+            vec![vec![2]]
+        );
+    }
+}

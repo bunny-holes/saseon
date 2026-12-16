@@ -5,14 +5,18 @@
 //! as it is written here, read out of this folder when the site is built, beside the frame that draws it. Each part's
 //! module also says which keys its page lists, in `KEYS`, and its tests press each of them.
 
+mod accordion;
 mod alert;
 mod alert_dialog;
+mod avatar;
 mod badge;
 mod breadcrumb;
 mod button;
+mod button_group;
 mod card;
 mod checkbox;
 mod chip;
+mod collapsible;
 mod corner_label;
 mod description_list;
 mod dialog;
@@ -27,7 +31,9 @@ mod list_item;
 mod live_region;
 mod message_scroller;
 mod notification;
+mod pagination;
 mod progress;
+mod progress_circle;
 mod radio;
 mod separator;
 mod skeleton;
@@ -40,6 +46,7 @@ mod tag;
 mod title_bar;
 mod toggle;
 mod toggle_group;
+mod toolbar;
 mod tooltip;
 mod window_border;
 
@@ -59,6 +66,8 @@ pub(crate) enum Part {
     Button,
     Toggle,
     ToggleGroup,
+    ButtonGroup,
+    Toolbar,
     Checkbox,
     Radio,
     Switch,
@@ -68,6 +77,7 @@ pub(crate) enum Part {
     Link,
     LinkedText,
     Breadcrumb,
+    Pagination,
     Input,
     Slider,
     Tooltip,
@@ -76,12 +86,16 @@ pub(crate) enum Part {
     AlertDialog,
     Alert,
     Progress,
+    ProgressCircle,
     Spinner,
     Skeleton,
     Empty,
     Badge,
     CornerLabel,
+    Avatar,
     Card,
+    Collapsible,
+    Accordion,
     Separator,
     ListItem,
     DescriptionList,
@@ -97,10 +111,12 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 37] = [
+    pub(crate) const ALL: [Self; 44] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
+        Self::ButtonGroup,
+        Self::Toolbar,
         Self::Checkbox,
         Self::Radio,
         Self::Switch,
@@ -110,6 +126,7 @@ impl Part {
         Self::Link,
         Self::LinkedText,
         Self::Breadcrumb,
+        Self::Pagination,
         Self::Input,
         Self::Slider,
         Self::Tooltip,
@@ -118,12 +135,16 @@ impl Part {
         Self::AlertDialog,
         Self::Alert,
         Self::Progress,
+        Self::ProgressCircle,
         Self::Spinner,
         Self::Skeleton,
         Self::Empty,
         Self::Badge,
         Self::CornerLabel,
+        Self::Avatar,
         Self::Card,
+        Self::Collapsible,
+        Self::Accordion,
         Self::Separator,
         Self::ListItem,
         Self::DescriptionList,
@@ -143,6 +164,8 @@ impl Part {
             Self::Button => "button",
             Self::Toggle => "toggle",
             Self::ToggleGroup => "toggle-group",
+            Self::ButtonGroup => "button-group",
+            Self::Toolbar => "toolbar",
             Self::Checkbox => "checkbox",
             Self::Radio => "radio",
             Self::Switch => "switch",
@@ -152,6 +175,7 @@ impl Part {
             Self::Link => "link",
             Self::LinkedText => "linked-text",
             Self::Breadcrumb => "breadcrumb",
+            Self::Pagination => "pagination",
             Self::Input => "input",
             Self::Slider => "slider",
             Self::Tooltip => "tooltip",
@@ -160,12 +184,16 @@ impl Part {
             Self::AlertDialog => "alert-dialog",
             Self::Alert => "alert",
             Self::Progress => "progress",
+            Self::ProgressCircle => "progress-circle",
             Self::Spinner => "spinner",
             Self::Skeleton => "skeleton",
             Self::Empty => "empty",
             Self::Badge => "badge",
             Self::CornerLabel => "corner-label",
+            Self::Avatar => "avatar",
             Self::Card => "card",
+            Self::Collapsible => "collapsible",
+            Self::Accordion => "accordion",
             Self::Separator => "separator",
             Self::ListItem => "list-item",
             Self::DescriptionList => "description-list",
@@ -191,6 +219,8 @@ impl Part {
             Self::Button => &button::EXAMPLES,
             Self::Toggle => &toggle::EXAMPLES,
             Self::ToggleGroup => &toggle_group::EXAMPLES,
+            Self::ButtonGroup => &button_group::EXAMPLES,
+            Self::Toolbar => &toolbar::EXAMPLES,
             Self::Checkbox => &checkbox::EXAMPLES,
             Self::Radio => &radio::EXAMPLES,
             Self::Switch => &switch::EXAMPLES,
@@ -200,6 +230,7 @@ impl Part {
             Self::Link => &link::EXAMPLES,
             Self::LinkedText => &linked_text::EXAMPLES,
             Self::Breadcrumb => &breadcrumb::EXAMPLES,
+            Self::Pagination => &pagination::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
@@ -208,12 +239,16 @@ impl Part {
             Self::AlertDialog => &alert_dialog::EXAMPLES,
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
+            Self::ProgressCircle => &progress_circle::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Empty => &empty::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
             Self::CornerLabel => &corner_label::EXAMPLES,
+            Self::Avatar => &avatar::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::Collapsible => &collapsible::EXAMPLES,
+            Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
             Self::DescriptionList => &description_list::EXAMPLES,
@@ -279,6 +314,8 @@ impl Demo {
             Part::Switch => switch::start(example, &mut demo),
             Part::ToggleGroup => toggle_group::start(example, &mut demo),
             Part::Alert => alert::start(example, &mut demo),
+            Part::Accordion => accordion::start(example, &mut demo),
+            Part::Pagination => pagination::start(example, &mut demo),
             _ => {}
         }
         demo
@@ -298,6 +335,8 @@ impl Render for Demo {
             Part::Button => button::draw(self.example, self, cx),
             Part::Toggle => toggle::draw(self.example, self, cx),
             Part::ToggleGroup => toggle_group::draw(self.example, self, cx),
+            Part::ButtonGroup => button_group::draw(self.example, self, cx),
+            Part::Toolbar => toolbar::draw(self.example, self, cx),
             Part::Checkbox => checkbox::draw(self.example, self, cx),
             Part::Radio => radio::draw(self.example, self, cx),
             Part::Switch => switch::draw(self.example, self, cx),
@@ -307,6 +346,7 @@ impl Render for Demo {
             Part::Link => link::draw(self.example, self, cx),
             Part::LinkedText => linked_text::draw(self.example, self, cx),
             Part::Breadcrumb => breadcrumb::draw(self.example, self, cx),
+            Part::Pagination => pagination::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
@@ -315,12 +355,16 @@ impl Render for Demo {
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
+            Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Empty => empty::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
+            Part::Avatar => avatar::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::Collapsible => collapsible::draw(self.example, self, cx),
+            Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::DescriptionList => description_list::draw(self.example, self, cx),
@@ -408,6 +452,8 @@ mod tests {
             &super::button::KEYS[..],
             &super::toggle::KEYS[..],
             &super::toggle_group::KEYS[..],
+            &super::button_group::KEYS[..],
+            &super::toolbar::KEYS[..],
             &super::checkbox::KEYS[..],
             &super::radio::KEYS[..],
             &super::switch::KEYS[..],
@@ -417,6 +463,7 @@ mod tests {
             &super::link::KEYS[..],
             &super::linked_text::KEYS[..],
             &super::breadcrumb::KEYS[..],
+            &super::pagination::KEYS[..],
             &super::input::KEYS[..],
             &super::slider::KEYS[..],
             &super::tooltip::KEYS[..],
@@ -425,12 +472,16 @@ mod tests {
             &super::alert_dialog::KEYS[..],
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
+            &super::progress_circle::KEYS[..],
             &super::spinner::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::empty::KEYS[..],
             &super::badge::KEYS[..],
             &super::corner_label::KEYS[..],
+            &super::avatar::KEYS[..],
             &super::card::KEYS[..],
+            &super::collapsible::KEYS[..],
+            &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
             &super::list_item::KEYS[..],
             &super::description_list::KEYS[..],
