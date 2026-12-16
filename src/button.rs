@@ -397,7 +397,7 @@ impl Steps {
         let filled = |fill, line| Paint {
             fill: Some(fill),
             line,
-            words: theme.onplate,
+            words: theme.onplate(),
         };
         let outlined = |fill, line| Paint {
             fill,
@@ -407,32 +407,32 @@ impl Steps {
         if armed {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(fill, theme.ink),
+                hover: filled(fill, theme.ink()),
                 held: filled(held, held),
             };
         }
         if matches!(kind, Kind::Primary | Kind::Plate) && !off {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(theme.danger(Danger::Lit), theme.ink),
+                hover: filled(theme.danger(Danger::Lit), theme.ink()),
                 held: filled(held, held),
             };
         }
         let rest = if matches!(kind, Kind::Ghost) {
-            outlined(None, theme.panel.opacity(0.))
+            outlined(None, theme.panel().opacity(0.))
         } else {
-            outlined(Some(theme.panel), tone)
+            outlined(Some(theme.panel()), tone)
         };
         if off {
             Self {
                 rest,
-                hover: outlined(Some(theme.panel2), tone),
-                held: outlined(Some(theme.ground), tone),
+                hover: outlined(Some(theme.panel2()), tone),
+                held: outlined(Some(theme.ground()), tone),
             }
         } else {
             Self {
                 rest,
-                hover: filled(fill, theme.ink),
+                hover: filled(fill, theme.ink()),
                 held: filled(held, held),
             }
         }
@@ -487,8 +487,8 @@ impl RenderOnce for Button {
         // on the fill, and the danger tone where it is not; the ink on any other.
         let edge = match steps {
             Some(steps) => steps.rest.words,
-            None if armed => theme.onplate,
-            None => theme.ink,
+            None if armed => theme.onplate(),
+            None => theme.ink(),
         };
         let label = self
             .confirm
@@ -503,18 +503,18 @@ impl RenderOnce for Button {
             (steps.rest.words, steps.hover.words, steps.held.words)
         } else {
             let rest = if armed || matches!(kind, Kind::Plate) {
-                theme.onplate
+                theme.onplate()
             } else if matches!(kind, Kind::Primary) {
-                theme.onaccent
+                theme.onaccent()
             } else {
-                theme.ink
+                theme.ink()
             };
             let hover = if close || armed || matches!(kind, Kind::Primary | Kind::Plate) {
-                theme.onplate
+                theme.onplate()
             } else {
                 rest
             };
-            (rest, hover, theme.onplate)
+            (rest, hover, theme.onplate())
         };
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
@@ -555,7 +555,7 @@ impl RenderOnce for Button {
             .text_size(px(text(self.size)))
             .line_height(px(text(self.size)))
             .whitespace_nowrap()
-            .text_color(theme.ink)
+            .text_color(theme.ink())
             .when_some(
                 if armed {
                     Some(IconName::Warn)
@@ -581,16 +581,16 @@ impl RenderOnce for Button {
             steps.rest.on(button)
         } else {
             match kind {
-                Kind::Line => button.border_color(theme.ink).bg(theme.panel),
+                Kind::Line => button.border_color(theme.ink()).bg(theme.panel()),
                 Kind::Primary => button
-                    .border_color(theme.accent)
-                    .bg(theme.accent)
-                    .text_color(theme.onaccent),
+                    .border_color(theme.accent())
+                    .bg(theme.accent())
+                    .text_color(theme.onaccent()),
                 Kind::Plate => button
-                    .border_color(theme.plate)
-                    .bg(theme.plate)
-                    .text_color(theme.onplate),
-                Kind::Ghost => button.border_color(theme.panel.opacity(0.)),
+                    .border_color(theme.plate())
+                    .bg(theme.plate())
+                    .text_color(theme.onplate()),
+                Kind::Ghost => button.border_color(theme.panel().opacity(0.)),
             }
         };
         #[cfg(feature = "test-support")]
@@ -604,7 +604,7 @@ impl RenderOnce for Button {
         let keyboard = focus_visible(&focus, window);
         let button = button.when(keyboard, |b| {
             b.relative()
-                .child(focus_ring(Cut::bottom_right(0.), theme.ring))
+                .child(focus_ring(Cut::bottom_right(0.), theme.ring()))
         });
         let button = if let Some(text) = self.tip.filter(|_| !armed) {
             with_tooltip(button, id, text, self.tip_at, keyboard, window, cx)
@@ -621,7 +621,7 @@ impl RenderOnce for Button {
                 let escape = state.clone();
                 b.bg(danger)
                     .border_color(danger)
-                    .text_color(theme.onplate)
+                    .text_color(theme.onplate())
                     .on_mouse_down_out(move |_, _, cx| {
                         outside.update(cx, |s, cx| {
                             s.armed = None;
@@ -645,19 +645,19 @@ impl RenderOnce for Button {
                 } else if close || armed {
                     style
                         .bg(danger)
-                        .text_color(theme.onplate)
-                        .border_color(theme.ink)
+                        .text_color(theme.onplate())
+                        .border_color(theme.ink())
                 } else {
                     match kind {
-                        Kind::Line => style.bg(theme.panel2),
-                        Kind::Ghost => style.border_color(theme.ink),
+                        Kind::Line => style.bg(theme.panel2()),
+                        Kind::Ghost => style.border_color(theme.ink()),
                         Kind::Primary => style
-                            .bg(theme.hover(theme.plate))
-                            .border_color(theme.ink)
-                            .text_color(theme.onplate),
+                            .bg(theme.hover(theme.plate()))
+                            .border_color(theme.ink())
+                            .text_color(theme.onplate()),
                         Kind::Plate => style
-                            .bg(theme.hover(theme.plate))
-                            .border_color(theme.hover(theme.plate)),
+                            .bg(theme.hover(theme.plate()))
+                            .border_color(theme.hover(theme.plate())),
                     }
                 }
             })
@@ -665,9 +665,9 @@ impl RenderOnce for Button {
             .active(move |style| match steps {
                 Some(steps) => steps.held.on(style),
                 None => style
-                    .bg(theme.plate)
-                    .border_color(theme.plate)
-                    .text_color(theme.onplate),
+                    .bg(theme.plate())
+                    .border_color(theme.plate())
+                    .text_color(theme.onplate()),
             })
             .on_click(move |event, window, cx| {
                 if self.confirm.is_some() {
@@ -1068,10 +1068,10 @@ mod tests {
             );
             assert_eq!(
                 at_corner("x1"),
-                Some(test::hex(theme.onplate)),
+                Some(test::hex(theme.onplate())),
                 "{name}: the line takes the words' colour\n{frame}"
             );
-            assert!(test::contrast(theme.onplate, fill) >= 3., "{name}");
+            assert!(test::contrast(theme.onplate(), fill) >= 3., "{name}");
             insta::assert_snapshot!(format!("guard_keyboard_{name}"), frame);
         }
     }
@@ -1601,11 +1601,11 @@ mod tests {
                 hex(theme.danger(Danger::Held)),
             );
             let (panel, panel2, ground, ink, onplate) = (
-                hex(theme.panel),
-                hex(theme.panel2),
-                hex(theme.ground),
-                hex(theme.ink),
-                hex(theme.onplate),
+                hex(theme.panel()),
+                hex(theme.panel2()),
+                hex(theme.ground()),
+                hex(theme.ink()),
+                hex(theme.onplate()),
             );
             let frames: std::collections::BTreeMap<_, _> =
                 danger_frames(look).into_iter().collect();
@@ -1692,7 +1692,7 @@ mod tests {
                 Some(&onplate),
                 "{look:?}: the armed line shows"
             );
-            assert!(test::contrast(theme.onplate, theme.danger(Danger::Fill)) >= 3.);
+            assert!(test::contrast(theme.onplate(), theme.danger(Danger::Fill)) >= 3.);
             assert_eq!(at("guarded armed", "guarded").fill.as_ref(), Some(&fill));
             // Disabled, no red at rest or under the pointer.
             for state in ["idle", "dimmed hover"] {
@@ -1764,13 +1764,16 @@ mod tests {
             for (at, id) in [(0, "off-filled"), (3, "inert-filled")] {
                 let filled = row(at);
                 assert!(
-                    starts(&filled.fill, theme.plate),
+                    starts(&filled.fill, theme.plate()),
                     "{look:?} {id}: {filled:?}"
                 );
-                assert!(!starts(&filled.fill, theme.accent), "{look:?} {id}");
+                assert!(!starts(&filled.fill, theme.accent()), "{look:?} {id}");
             }
             let outlined = row(1);
-            assert!(starts(&outlined.line, theme.ink), "{look:?}: {outlined:?}");
+            assert!(
+                starts(&outlined.line, theme.ink()),
+                "{look:?}: {outlined:?}"
+            );
             assert_eq!(row(2).fill, None, "{look:?}: the ghost has no fill");
             let reds = [Danger::Tone, Danger::Fill, Danger::Lit, Danger::Held]
                 .map(|red| hex(theme.danger(red)));

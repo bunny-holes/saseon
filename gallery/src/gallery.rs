@@ -153,8 +153,8 @@ impl Render for Gallery {
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme.ground)
-            .text_color(theme.ink)
+            .bg(theme.ground())
+            .text_color(theme.ink())
             .font_family(SANS)
             .child(
                 header(theme, self, cx)
@@ -222,7 +222,7 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                         .relative()
                         .px(px(14.))
                         .py(px(4.))
-                        .child(plate(Cut::bottom_right(10.), Some(theme.accent), None))
+                        .child(plate(Cut::bottom_right(10.), Some(theme.accent()), None))
                         .child(static_text(
                             "name",
                             "Saseon",
@@ -231,14 +231,14 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(26.))
                                 .line_height(px(34.))
-                                .text_color(theme.onaccent)
+                                .text_color(theme.onaccent())
                                 .child("SASEON"),
                         )),
                 )
                 .child(static_text(
                     "tagline",
                     "A line language for GPUI",
-                    Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink),
+                    Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink()),
                 )),
         )
         .child(
@@ -260,9 +260,9 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 .child(static_text(
                     "platform",
                     platform,
-                    Label::micro(platform).text_color(theme.ink),
+                    Label::micro(platform).text_color(theme.ink()),
                 ))
-                .child(live_ring(20., theme.ink)),
+                .child(live_ring(20., theme.ink())),
         )
 }
 
@@ -279,29 +279,29 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .p(px(CARD_PADDING))
         .child(plate(
             Cut::bottom_right(CARD_CUT),
-            Some(theme.panel),
-            Some(theme.hair),
+            Some(theme.panel()),
+            Some(theme.hair()),
         ))
         .child(static_text(
             format!("card-{title}"),
             title.to_owned(),
-            Label::micro(title).text_color(theme.muted),
+            Label::micro(title).text_color(theme.muted()),
         ))
         .child(body)
 }
 
 fn tokens(theme: &Theme) -> impl IntoElement {
     let swatches = [
-        ("GROUND", theme.ground),
-        ("PANEL", theme.panel),
-        ("PANEL2", theme.panel2),
-        ("INK", theme.ink),
-        ("MUTED", theme.muted),
-        ("HAIR", theme.hair),
-        ("FAINT", theme.faint),
-        ("ACCENT", theme.accent),
-        ("PLATE", theme.plate),
-        ("ONACCENT", theme.onaccent),
+        ("GROUND", theme.ground()),
+        ("PANEL", theme.panel()),
+        ("PANEL2", theme.panel2()),
+        ("INK", theme.ink()),
+        ("MUTED", theme.muted()),
+        ("HAIR", theme.hair()),
+        ("FAINT", theme.faint()),
+        ("ACCENT", theme.accent()),
+        ("PLATE", theme.plate()),
+        ("ONACCENT", theme.onaccent()),
     ];
     div()
         .flex()
@@ -322,7 +322,7 @@ fn swatch(name: &str, color: Hsla, theme: &Theme) -> impl IntoElement {
                 .h(px(height))
                 .bg(color)
                 .border_1()
-                .border_color(theme.hair),
+                .border_color(theme.hair()),
         )
         .child(said_name("swatch", name, theme))
 }
@@ -353,12 +353,12 @@ fn type_specimen(theme: &Theme) -> impl IntoElement {
                 .font_family(MONO)
                 .text_size(px(13.))
                 .line_height(px(20.))
-                .text_color(theme.muted),
+                .text_color(theme.muted()),
         ))
         .child(static_text(
             "micro",
             "Micro: small, spaced, mono",
-            Label::micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted),
+            Label::micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted()),
         ))
 }
 
@@ -376,7 +376,11 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "PLATE",
             width,
-            plate(Cut::bottom_right(14.), Some(theme.panel2), Some(theme.ink)),
+            plate(
+                Cut::bottom_right(14.),
+                Some(theme.panel2()),
+                Some(theme.ink()),
+            ),
             theme,
         ))
         .child(tile(
@@ -385,14 +389,14 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             edged_plate(
                 Cut::top_right_and_bottom_left(12.),
                 None,
-                Some(Border::Dashed(theme.muted)),
+                Some(Border::Dashed(theme.muted())),
             ),
             theme,
         ))
         .child(tile(
             "HATCH",
             width,
-            hatch(Cut::bottom_right(14.), theme.hair, theme.panel),
+            hatch(Cut::bottom_right(14.), theme.hair(), theme.panel()),
             theme,
         ))
         .child(tile(
@@ -400,10 +404,10 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             width,
             div()
                 .size_full()
-                .child(plate(Cut::top_right(12.), None, Some(theme.hair)))
+                .child(plate(Cut::top_right(12.), None, Some(theme.hair())))
                 .child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight, Corner::BottomLeft],
-                    theme.ink,
+                    theme.ink(),
                 )),
             theme,
         ))
@@ -433,7 +437,7 @@ fn small_window_sample(theme: &Theme) -> impl IntoElement {
                 TitleBar::new()
                     .on_close_window(|_, _, _| {})
                     .keys([WindowKey::Close])
-                    .child(Label::micro("PICTURE").text_color(theme.ink)),
+                    .child(Label::micro("PICTURE").text_color(theme.ink())),
             ),
     )
 }
@@ -455,7 +459,7 @@ fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
     static_text(
         format!("{kind}-{name}"),
         name.to_owned(),
-        Label::micro(name).text_color(theme.muted),
+        Label::micro(name).text_color(theme.muted()),
     )
 }
 
@@ -465,7 +469,7 @@ fn window_sample(theme: &Theme) -> impl IntoElement {
     WindowBorder::new().child(
         TitleBar::new()
             .on_close_window(|_, _, _| {})
-            .child(Label::micro("TITLE").text_color(theme.ink)),
+            .child(Label::micro("TITLE").text_color(theme.ink())),
     )
 }
 
@@ -508,7 +512,7 @@ fn spacing(theme: &Theme) -> impl IntoElement {
                                     div().child(format!("{name} {}", space.px())),
                                 )),
                         )
-                        .child(div().w(px(space.px())).h(px(8.)).bg(theme.accent))
+                        .child(div().w(px(space.px())).h(px(8.)).bg(theme.accent()))
                 })),
         )
         .child(
@@ -526,10 +530,10 @@ fn rings(theme: &Theme) -> impl IntoElement {
         .flex()
         .items_center()
         .justify_around()
-        .child(NewRing::new(RING, theme.accent))
-        .child(live_ring(RING, theme.ink))
-        .child(offline_ring(RING, theme.muted))
-        .child(empty_ring(RING, theme.muted))
+        .child(NewRing::new(RING, theme.accent()))
+        .child(live_ring(RING, theme.ink()))
+        .child(offline_ring(RING, theme.muted()))
+        .child(empty_ring(RING, theme.muted()))
 }
 
 fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
@@ -671,7 +675,7 @@ fn icons(theme: &Theme) -> impl IntoElement {
                 .path(icon.path())
                 .size(px(ICON))
                 .flex_none()
-                .text_color(theme.ink)
+                .text_color(theme.ink())
         }))
 }
 
@@ -944,7 +948,7 @@ fn message_list(
     theme: &Theme,
     cx: &Context<Gallery>,
 ) -> impl IntoElement {
-    let muted = theme.muted;
+    let muted = theme.muted();
     let add = lines.clone();
     div()
         .flex()
@@ -1085,7 +1089,7 @@ fn notices() -> impl IntoElement {
 
 /// A card of each state, and rows.
 fn things(theme: &Theme) -> impl IntoElement {
-    let picture = || div().h(px(54.)).bg(theme.panel2);
+    let picture = || div().h(px(54.)).bg(theme.panel2());
     div()
         .flex()
         .flex_col()
@@ -1383,9 +1387,9 @@ mod tests {
             window.run_until_parked();
         };
         click(window, "look-dark");
-        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Dark);
+        assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
         click(window, "look-light");
-        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Light);
+        assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Light);
         // Centres of the six switches in the gallery scene at WINDOW, including both dimmed switches.
         for (x, y) in [
             (531., 427.),
@@ -1489,18 +1493,18 @@ mod tests {
         window.run_until_parked();
         let mut trace = String::new();
         for (step, x, y, expected) in [
-            ("outside", 480., 80., theme.panel),
-            ("blank", 480., 35., theme.panel2),
-            ("label", 280., 35., theme.panel2),
-            ("leave", 480., 80., theme.panel),
-            ("padding", 500., 63., theme.panel2),
-            ("tab", 600., 35., theme.panel2),
-            ("blank again", 480., 35., theme.panel2),
-            ("outside again", 480., 80., theme.panel),
-            ("top edge", 480., 1., theme.panel2),
-            ("exit above", 480., -1., theme.panel),
-            ("return", 480., 1., theme.panel2),
-            ("exit at boundary", 480., 0., theme.panel),
+            ("outside", 480., 80., theme.panel()),
+            ("blank", 480., 35., theme.panel2()),
+            ("label", 280., 35., theme.panel2()),
+            ("leave", 480., 80., theme.panel()),
+            ("padding", 500., 63., theme.panel2()),
+            ("tab", 600., 35., theme.panel2()),
+            ("blank again", 480., 35., theme.panel2()),
+            ("outside again", 480., 80., theme.panel()),
+            ("top edge", 480., 1., theme.panel2()),
+            ("exit above", 480., -1., theme.panel()),
+            ("return", 480., 1., theme.panel2()),
+            ("exit at boundary", 480., 0., theme.panel()),
         ] {
             let position = gpui::point(px(x), px(y));
             if y <= 0. {
@@ -1538,43 +1542,43 @@ mod tests {
         [
             Pair {
                 what: LINE,
-                fore: theme.ink,
-                back: theme.panel,
+                fore: theme.ink(),
+                back: theme.panel(),
                 need: Need::Text,
             },
             Pair {
                 what: RING,
-                fore: theme.ink,
-                back: theme.panel,
+                fore: theme.ink(),
+                back: theme.panel(),
                 need: Need::Graphic,
             },
             Pair {
                 what: HOVER,
-                fore: theme.ink,
-                back: theme.panel2,
+                fore: theme.ink(),
+                back: theme.panel2(),
                 need: Need::Text,
             },
             Pair {
                 what: "onplate on hovered plate: primary button",
-                fore: theme.onplate,
-                back: theme.hover(theme.plate),
+                fore: theme.onplate(),
+                back: theme.hover(theme.plate()),
                 need: Need::Text,
             },
             Pair {
                 what: "onaccent on hovered accent: switch knob",
-                fore: theme.onaccent,
-                back: theme.hover(theme.accent),
+                fore: theme.onaccent(),
+                back: theme.hover(theme.accent()),
                 need: Need::Graphic,
             },
             Pair {
                 what: "muted on hovered panel: status mark and text",
-                fore: theme.muted,
-                back: theme.panel2,
+                fore: theme.muted(),
+                back: theme.panel2(),
                 need: Need::Text,
             },
             Pair {
                 what: "onplate on error: close and confirmation",
-                fore: theme.onplate,
+                fore: theme.onplate(),
                 back: theme.pair(
                     saseon::theme::Role::Error,
                     saseon::theme::Shade::S800,
@@ -1584,8 +1588,8 @@ mod tests {
             },
             Pair {
                 what: NAME,
-                fore: theme.onaccent,
-                back: theme.accent,
+                fore: theme.onaccent(),
+                back: theme.accent(),
                 need: Need::LargeText,
             },
         ]

@@ -33,7 +33,7 @@ fn picture(cx: &Context<Demo>) -> gpui::Div {
         .relative()
         .w(px(180.))
         .h(px(100.))
-        .bg(cx.theme().panel2)
+        .bg(cx.theme().panel2())
 }
 
 fn badge(cx: &Context<Demo>) -> impl IntoElement {

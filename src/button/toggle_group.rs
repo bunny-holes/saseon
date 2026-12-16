@@ -272,15 +272,15 @@ impl Look {
                 .flex_none()
                 .h(px(self.height))
                 .border_1()
-                .border_color(theme.hair)
-                .bg(theme.panel)
+                .border_color(theme.hair())
+                .bg(theme.panel())
         };
         group
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(if self.height < 36. { 12. } else { 14. }))
             .line_height(px(14.))
-            .text_color(theme.ink)
+            .text_color(theme.ink())
     }
 }
 
@@ -381,7 +381,7 @@ impl Cell {
         let height = look.height;
         let id = face.id.clone();
         let selector = id.to_string();
-        let fore = if chosen { theme.onplate } else { theme.ink };
+        let fore = if chosen { theme.onplate() } else { theme.ink() };
         let cell = cell
             .debug_selector(move || selector)
             .relative()
@@ -393,8 +393,8 @@ impl Cell {
         let cell = if look.wrap {
             cell.h(px(height))
                 .border_1()
-                .border_color(theme.hair)
-                .bg(theme.panel)
+                .border_color(theme.hair())
+                .bg(theme.panel())
         } else {
             cell.h_full()
         };
@@ -404,11 +404,11 @@ impl Cell {
             cell.px(px(if height < 36. { 10. } else { 14. }))
         };
         let cell = if at > 0 && !look.wrap {
-            cell.border_l_1().border_color(theme.hair)
+            cell.border_l_1().border_color(theme.hair())
         } else {
             cell
         };
-        let cell = if chosen { cell.bg(theme.plate) } else { cell };
+        let cell = if chosen { cell.bg(theme.plate()) } else { cell };
         let cell = cell.text_color(fore);
         let cell = match face.icon {
             Some(icon) => cell.child(svg().path(icon.path()).size(px(16.)).text_color(fore)),
@@ -422,10 +422,10 @@ impl Cell {
         let cell = if chosen {
             cell
         } else {
-            cell.hover(move |style| style.bg(theme.panel2))
+            cell.hover(move |style| style.bg(theme.panel2()))
         };
         let cell = if keyboard {
-            cell.child(focus_ring(Cut::default(), theme.ring))
+            cell.child(focus_ring(Cut::default(), theme.ring()))
         } else {
             cell
         };

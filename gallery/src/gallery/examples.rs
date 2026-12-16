@@ -60,7 +60,7 @@ fn note(id: &'static str, text: &'static str, theme: &Theme) -> impl IntoElement
         div()
             .text_size(px(14.))
             .line_height(px(20.))
-            .text_color(theme.muted)
+            .text_color(theme.muted())
             .child(text),
     )
 }
@@ -159,7 +159,7 @@ impl Examples {
             div()
                 .relative()
                 .h(px(DESK))
-                .child(hatch(Cut::bottom_right(0.), theme.hair, theme.ground))
+                .child(hatch(Cut::bottom_right(0.), theme.hair(), theme.ground()))
                 .child(
                     div()
                         .absolute()
@@ -226,7 +226,7 @@ impl Examples {
                     .on_click(change_to(cx, |s, at| s.choices.columns = at + 1)),
             )
             .child(div().flex().gap(px(6.)).children(
-                (0..self.choices.columns).map(|_| div().flex_1().h(px(18.)).bg(theme.accent)),
+                (0..self.choices.columns).map(|_| div().flex_1().h(px(18.)).bg(theme.accent())),
             ))
             .child(
                 row()
@@ -342,7 +342,7 @@ fn appearance(theme: &Theme) -> Div {
                         .accessibility_label("Look")
                         .child(Radio::new("day").label("Light"))
                         .child(Radio::new("night").label("Dark"))
-                        .selected_index(Some(usize::from(theme.mode == ThemeMode::Dark)))
+                        .selected_index(Some(usize::from(theme.mode() == ThemeMode::Dark)))
                         .on_click(|at, window, cx| {
                             let mode = if *at == 0 {
                                 ThemeMode::Light
@@ -470,7 +470,7 @@ mod tests {
         click(window, "undo");
         assert!(!view.read_with(window, |g, _| g.examples.removed));
         click(window, "night");
-        assert_eq!(window.update(|_, cx| cx.theme().mode), ThemeMode::Dark);
+        assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
         click(window, "pages-tab-1");
         assert!(window.debug_bounds("look-light").is_some());
         click(window, "pages-tab-0");

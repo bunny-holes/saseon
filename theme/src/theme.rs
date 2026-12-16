@@ -1,0 +1,329 @@
+//! The tokens as GPUI draws them: [`Theme`], one scheme's tokens in one look, set as the app's global, and set again as
+//! the system's look changes.
+
+use gpui::{App, Global, Hsla, Window};
+
+use crate::scheme::{Role, Scheme, Shade};
+use crate::token::{ThemeMode, Token};
+use crate::tone::{Fill, Tone};
+
+/// The colours every part draws with: one scheme's tokens in one look. Set one as a GPUI global, and a new one when the
+/// look changes. Each token is read by its accessor ([`Theme::ink`]) or by what it does ([`Theme::tone`],
+/// [`Theme::fill`]); [`Theme::pair`] gives the rest of the scheme.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Theme {
+    scheme: &'static Scheme,
+    mode: ThemeMode,
+    tokens: [Hsla; Token::ALL.len()],
+}
+
+impl Global for Theme {}
+
+/// One accessor for each token, reading its place in the theme's table.
+macro_rules! accessors {
+    ($($(#[$doc:meta])* $name:ident => $token:ident,)*) => {
+        impl Theme {
+            $(
+                $(#[$doc])*
+                pub const fn $name(&self) -> Hsla {
+                    self.tokens[Token::$token as usize]
+                }
+            )*
+        }
+    };
+}
+
+accessors! {
+    /// What lies under the window: the page around it.
+    ground => Ground,
+    /// The surface of a window and its boxes.
+    panel => Panel,
+    /// A step off the panel: what a control on the panel fills with under the pointer.
+    panel2 => Panel2,
+    /// Text and lines that matter: the strongest colour on the panel.
+    ink => Ink,
+    /// The draft's `--muted` (surface 600 in light, 400 in dark): icons and the text that matters less.
+    muted => Muted,
+    /// A thin line that divides or edges a box, and a control's line while it is off: surface 500 in both looks, so it
+    /// stands 3:1 off the panel in every scheme.
+    hair => Hair,
+    /// The draft's `--faint`: the line of a box that only says something, quieter than `hair`.
+    faint => Faint,
+    /// The one colour that calls the eye: what is on, chosen or new.
+    accent => Accent,
+    /// The filled surface of a notice: the ink colour, so it stands out from the panel.
+    plate => Plate,
+    /// Text and lines on the plate.
+    onplate => OnPlate,
+    /// Text and lines on the accent.
+    onaccent => OnAccent,
+    /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
+    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
+    /// the pointer.
+    signal => Signal,
+    /// The focus ring, the keyboard's mark round the control it is on: the accent, a step darker in light, so it stands
+    /// 3:1 on `panel2` as well as on the panel in every scheme.
+    ring => Ring,
+    /// What went well, as text or a line on the panel, and the fill of a notice that says so.
+    success => Success,
+    /// Text and lines on `success`.
+    onsuccess => OnSuccess,
+    /// What asks for a look, as text or a line on the panel, and the fill of a notice that says so.
+    warning => Warning,
+    /// Text and lines on `warning`.
+    onwarning => OnWarning,
+    /// What failed, as text or a line on the panel, and the fill of a notice that says so.
+    error => Error,
+    /// Text and lines on `error`.
+    onerror => OnError,
+    /// What is chosen in a text field, behind the ink.
+    selection => Selection,
+}
+
+impl Theme {
+    /// What covers a filled cell under the pointer while something is being placed, and the scrim under a dialog: black
+    /// at 60%, the same in both looks.
+    pub const VEIL: Hsla = Hsla {
+        h: 0.,
+        s: 0.,
+        l: 0.,
+        a: 0.6,
+    };
+
+    /// The cross drawn on the veil: white, the same in both looks.
+    pub const ON_VEIL: Hsla = Hsla {
+        h: 0.,
+        s: 0.,
+        l: 1.,
+        a: 1.,
+    };
+
+    /// What a floating notice casts under it: black at 25%, the same in both looks.
+    const SHADOW: Hsla = Hsla {
+        h: 0.,
+        s: 0.,
+        l: 0.,
+        a: 0.25,
+    };
+
+    /// What a dialog casts under it: black at 35%, the same in both looks.
+    const DEEP_SHADOW: Hsla = Hsla {
+        h: 0.,
+        s: 0.,
+        l: 0.,
+        a: 0.35,
+    };
+
+    /// The tokens of `scheme` in `mode`, paired the way `web/line.css` pairs them: each takes its first shade in light
+    /// and its second in dark ([`Token::pairing`]).
+    pub fn new(scheme: &'static Scheme, mode: ThemeMode) -> Self {
+        Self {
+            scheme,
+            mode,
+            tokens: Token::ALL.map(|token| scheme.token(token, mode).to_hsla()),
+        }
+    }
+
+    /// The scheme the tokens are paired out of.
+    pub const fn scheme(&self) -> &'static Scheme {
+        self.scheme
+    }
+
+    /// Which shade of each pair the tokens took.
+    pub const fn mode(&self) -> ThemeMode {
+        self.mode
+    }
+
+    /// The colour of `token` in this theme.
+    pub const fn token(&self, token: Token) -> Hsla {
+        self.tokens[token as usize]
+    }
+
+    /// What a floating notice casts under it: black at 25%, the same in both looks.
+    pub const fn shadow(&self) -> Hsla {
+        Self::SHADOW
+    }
+
+    /// What a dialog casts under it: black at 35%, the same in both looks.
+    pub const fn deep_shadow(&self) -> Hsla {
+        Self::DEEP_SHADOW
+    }
+
+    /// Every colour of the theme by name, in the order of [`Token::ALL`], then the four that are the same in every
+    /// theme: `shadow`, `deep_shadow`, `veil` and `on_veil`. What a table of the theme lists.
+    pub fn tokens(&self) -> [(&'static str, Hsla); Token::ALL.len() + 4] {
+        let mut all = [("", Self::VEIL); Token::ALL.len() + 4];
+        for (slot, token) in all.iter_mut().zip(Token::ALL) {
+            *slot = (token.name(), self.token(token));
+        }
+        let extra = [
+            ("shadow", Self::SHADOW),
+            ("deep_shadow", Self::DEEP_SHADOW),
+            ("veil", Self::VEIL),
+            ("on_veil", Self::ON_VEIL),
+        ];
+        all[Token::ALL.len()..].copy_from_slice(&extra);
+        all
+    }
+
+    /// A colour that follows the look, Skeleton's pairing `--color-{role}-{light}-{dark}`: the `light` shade in light
+    /// and the `dark` shade in dark. It is for what no token names, a status for one:
+    /// `theme.pair(Role::Error, Shade::S600, Shade::S400)`.
+    pub fn pair(&self, role: Role, light: Shade, dark: Shade) -> Hsla {
+        self.scheme.color(role, self.pick(light, dark))
+    }
+
+    /// The colour of text on [`Theme::pair`] of the same shades: Skeleton's `--color-{role}-contrast-{shade}` for the
+    /// shade the look takes.
+    pub fn on_pair(&self, role: Role, light: Shade, dark: Shade) -> Hsla {
+        self.scheme.contrast(role, self.pick(light, dark))
+    }
+
+    const fn pick(&self, light: Shade, dark: Shade) -> Shade {
+        match self.mode {
+            ThemeMode::Light => light,
+            ThemeMode::Dark => dark,
+        }
+    }
+
+    /// The hover colour of a filled control: a clear step, not a hint. Colour moves toward the ink (darker in light,
+    /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
+    pub fn hover(&self, color: Hsla) -> Hsla {
+        if color == self.plate() {
+            color.blend(self.panel().opacity(0.22))
+        } else {
+            color.blend(self.ink().opacity(0.18))
+        }
+    }
+
+    /// The colour `tone` names in this theme.
+    pub const fn tone(&self, tone: Tone) -> Hsla {
+        match tone {
+            Tone::Ink => self.ink(),
+            Tone::Muted => self.muted(),
+            Tone::Hair => self.hair(),
+            Tone::Faint => self.faint(),
+            Tone::Accent => self.accent(),
+            Tone::Signal => self.signal(),
+            Tone::Success => self.success(),
+            Tone::Warning => self.warning(),
+            Tone::Error => self.error(),
+            Tone::OnPlate => self.onplate(),
+            Tone::OnAccent => self.onaccent(),
+            Tone::OnVeil => Self::ON_VEIL,
+        }
+    }
+
+    /// The colour of `fill` in this theme, and the colour of text on it.
+    pub const fn fill(&self, fill: Fill) -> (Hsla, Hsla) {
+        match fill {
+            Fill::Ground => (self.ground(), self.ink()),
+            Fill::Panel => (self.panel(), self.ink()),
+            Fill::Panel2 => (self.panel2(), self.ink()),
+            Fill::Plate => (self.plate(), self.onplate()),
+            Fill::Accent => (self.accent(), self.onaccent()),
+            Fill::Success => (self.success(), self.onsuccess()),
+            Fill::Warning => (self.warning(), self.onwarning()),
+            Fill::Error => (self.error(), self.onerror()),
+            Fill::Selection => (self.selection(), self.ink()),
+            Fill::Veil => (Self::VEIL, Self::ON_VEIL),
+        }
+    }
+}
+
+/// The colours of a command that destroys, as saseon's danger button draws it: shades of the error role that follow the
+/// look, read with [`Theme::danger`]. The words on a fill are `onplate`.
+#[non_exhaustive]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Danger {
+    /// The words, icon and line of one that is not filled: error 800 in light and 400 in dark, so they read on the panel,
+    /// `panel2` and the ground alike, where `error` (700) is too light on the ground.
+    Tone,
+    /// The fill: error 800 and 200. An outlined one fills with it under the pointer, a filled one or one that is on at
+    /// rest; a guard armed and a close key under the pointer too.
+    Fill,
+    /// The fill under the pointer, a step toward the panel as the plate's is: error 700 and 400.
+    Lit,
+    /// The fill held down, toward the ink as a held button's plate is: error 950 and 50.
+    Held,
+}
+
+impl Theme {
+    /// The colour `danger` names in this theme.
+    pub fn danger(&self, danger: Danger) -> Hsla {
+        match danger {
+            Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
+            Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
+            Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),
+            Danger::Held => self.pair(Role::Error, Shade::S950, Shade::S50),
+        }
+    }
+}
+
+/// The look the app holds whatever the system's, set by [`Theme::sync_system_appearance`] and [`Theme::change`]; `None`
+/// follows the system.
+struct Held(Option<ThemeMode>);
+
+impl Global for Held {}
+
+/// Sets `scheme`'s theme for the look held, or for the window's when none is.
+pub(crate) fn set_theme(scheme: &'static Scheme, window: &Window, cx: &mut App) {
+    let mode = cx
+        .try_global::<Held>()
+        .and_then(|held| held.0)
+        .unwrap_or_else(|| window.appearance().into());
+    cx.set_global(Theme::new(scheme, mode));
+}
+
+/// Setting the theme, by GPUI Kit's names: from the system's look and as it changes, or held in a look of the app's.
+impl Theme {
+    /// Sets `scheme`'s theme for the window's look now, and again each time the system's look changes, drawing the
+    /// window again. `hold` is the look the app holds whatever the system's, `None` to follow the system;
+    /// [`Theme::change`] changes it later.
+    pub fn sync_system_appearance(
+        scheme: &'static Scheme,
+        hold: Option<ThemeMode>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        cx.set_global(Held(hold));
+        set_theme(scheme, window, cx);
+        window
+            .observe_window_appearance(move |window, cx| {
+                set_theme(scheme, window, cx);
+                window.refresh();
+            })
+            .detach();
+    }
+
+    /// Holds `mode` whatever the system's, or with `None` lets go so the theme follows the window's look again, and
+    /// draws every window again. It keeps the scheme [`Theme::sync_system_appearance`] set, for an app that lets its
+    /// people choose light, dark or the system's look while it runs.
+    ///
+    /// # Panics
+    ///
+    /// Before a theme has been set.
+    pub fn change(mode: Option<ThemeMode>, window: &mut Window, cx: &mut App) {
+        let scheme = cx.theme().scheme;
+        cx.set_global(Held(mode));
+        set_theme(scheme, window, cx);
+        cx.refresh_windows();
+    }
+}
+
+/// The theme the app has set, read from anywhere the app is: `cx.theme()`. GPUI Kit's name for reading it.
+pub trait ActiveTheme {
+    /// The theme set as the app's global.
+    ///
+    /// # Panics
+    ///
+    /// Before the app has set a theme.
+    fn theme(&self) -> &Theme;
+}
+
+impl ActiveTheme for App {
+    #[inline]
+    fn theme(&self) -> &Theme {
+        self.global::<Theme>()
+    }
+}

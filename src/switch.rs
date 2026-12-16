@@ -149,13 +149,13 @@ impl RenderOnce for Switch {
             Some(change) => control
                 .cursor_pointer()
                 .hover(|style| {
-                    style.border_color(theme.ink).bg(if checked {
-                        theme.hover(theme.accent)
+                    style.border_color(theme.ink()).bg(if checked {
+                        theme.hover(theme.accent())
                     } else {
-                        theme.panel2
+                        theme.panel2()
                     })
                 })
-                .focus_visible(|style| style.border_color(theme.ink).shadow_sm())
+                .focus_visible(|style| style.border_color(theme.ink()).shadow_sm())
                 .active(|style| style.opacity(0.75))
                 .on_change(move |checked, _, window, cx| {
                     #[cfg(feature = "test-support")]
@@ -181,7 +181,7 @@ impl RenderOnce for Switch {
                         .path(icon.path())
                         .size(px(ROW_ICON))
                         .flex_none()
-                        .text_color(if checked { theme.ink } else { theme.muted }),
+                        .text_color(if checked { theme.ink() } else { theme.muted() }),
                 )
             })
             .child(
@@ -192,7 +192,7 @@ impl RenderOnce for Switch {
                     .text_size(px(ROW_TITLE_SIZE))
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(px(ROW_TITLE_LINE_HEIGHT))
-                    .text_color(theme.ink)
+                    .text_color(theme.ink())
                     .child(label),
             )
             .child(control)
@@ -216,17 +216,17 @@ fn switch(
         .size(px(KNOB));
     let (line, fill, knob) = if checked {
         (
-            theme.ink,
-            theme.accent,
-            knob.left(px(KNOB_LEFT_ON)).bg(theme.onaccent),
+            theme.ink(),
+            theme.accent(),
+            knob.left(px(KNOB_LEFT_ON)).bg(theme.onaccent()),
         )
     } else {
         (
-            theme.hair,
-            theme.panel,
+            theme.hair(),
+            theme.panel(),
             knob.left(px(KNOB_LEFT_OFF))
                 .border_1()
-                .border_color(theme.hair),
+                .border_color(theme.hair()),
         )
     };
     base::Switch::new(id)

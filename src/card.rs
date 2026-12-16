@@ -253,7 +253,11 @@ impl Disableable for Card {
 
 /// The colour of the line round a card or a row in `state`.
 pub(crate) fn edge(state: State, theme: &Theme) -> Hsla {
-    if state.chosen { theme.ink } else { theme.hair }
+    if state.chosen {
+        theme.ink()
+    } else {
+        theme.hair()
+    }
 }
 
 impl RenderOnce for Card {
@@ -277,7 +281,7 @@ impl RenderOnce for Card {
             .flex_col()
             .min_w_0()
             .h_full()
-            .child(edged_plate(cut, Some(theme.panel), None))
+            .child(edged_plate(cut, Some(theme.panel()), None))
             .when_some(self.media, |card, media| {
                 card.child(
                     div()
@@ -320,7 +324,7 @@ impl RenderOnce for Card {
             .when(state.chosen, |card| {
                 card.child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight],
-                    theme.ink,
+                    theme.ink(),
                 ))
             })
             .when(state.new, |card| {
@@ -330,13 +334,13 @@ impl RenderOnce for Card {
                         .top(px(6.))
                         .left(px(6.))
                         .size(px(NEW))
-                        .bg(theme.accent),
+                        .bg(theme.accent()),
                 )
             })
             .when(interactive, |card| {
-                card.hover(move |style| style.bg(theme.panel2))
+                card.hover(move |style| style.bg(theme.panel2()))
             })
-            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring)));
+            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring())));
         dimmed(card, off)
     }
 }
@@ -360,7 +364,7 @@ mod tests {
     }
 
     fn picture(theme: &Theme) -> impl IntoElement {
-        div().h(px(60.)).bg(theme.muted)
+        div().h(px(60.)).bg(theme.muted())
     }
 
     impl Render for Probe {

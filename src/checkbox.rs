@@ -189,9 +189,9 @@ pub(crate) fn indicator(
     theme: &Theme,
 ) -> Div {
     let (line, fill) = if checked {
-        (theme.ink, theme.accent)
+        (theme.ink(), theme.accent())
     } else {
-        (theme.hair, theme.panel)
+        (theme.hair(), theme.panel())
     };
     let box_selector = format!("{selector}-box");
     let mark_selector = format!("{selector}-mark");
@@ -210,10 +210,10 @@ pub(crate) fn indicator(
         .when(matches!(mark, Mark::Dot), Styled::rounded_full)
         .when(interactive, |indicator| {
             indicator.group_hover(group, move |style| {
-                style.border_color(theme.ink).bg(if checked {
-                    theme.hover(theme.accent)
+                style.border_color(theme.ink()).bg(if checked {
+                    theme.hover(theme.accent())
                 } else {
-                    theme.panel2
+                    theme.panel2()
                 })
             })
         })
@@ -223,18 +223,18 @@ pub(crate) fn indicator(
                     .debug_selector(move || mark_selector)
                     .path(IconName::Check.path())
                     .size(px(CHECK))
-                    .text_color(theme.onaccent)
+                    .text_color(theme.onaccent())
                     .into_any_element(),
                 Mark::Dot => div()
                     .debug_selector(move || mark_selector)
                     .size(px(DOT))
                     .rounded_full()
-                    .bg(theme.onaccent)
+                    .bg(theme.onaccent())
                     .into_any_element(),
             })
         })
         .when(keyboard, |indicator| {
-            indicator.child(focus_ring(Cut::default(), theme.ring))
+            indicator.child(focus_ring(Cut::default(), theme.ring()))
         })
 }
 
@@ -249,7 +249,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
 ) -> RowWith<E> {
     let row_selector = selector.to_owned();
     let label_selector = format!("{selector}-label");
-    let ink = theme.ink;
+    let ink = theme.ink();
     RowWith {
         control: control
             .debug_selector(move || row_selector)

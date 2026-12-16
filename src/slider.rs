@@ -170,7 +170,7 @@ impl RenderOnce for Slider {
             .right_0()
             .top(px((HEIGHT - TRACK) / 2.))
             .h(px(TRACK))
-            .bg(theme.hair)
+            .bg(theme.hair())
             .when_some(reach, |track, reach| {
                 track.child(
                     div()
@@ -179,7 +179,7 @@ impl RenderOnce for Slider {
                         .bottom_0()
                         .left(relative(reach))
                         .right_0()
-                        .child(hatch(Cut::default(), theme.hair, theme.panel)),
+                        .child(hatch(Cut::default(), theme.hair(), theme.panel())),
                 )
             })
             .child(
@@ -189,7 +189,7 @@ impl RenderOnce for Slider {
                     .bottom_0()
                     .left_0()
                     .w(relative(value))
-                    .bg(theme.ink),
+                    .bg(theme.ink()),
             );
         let mark = div()
             .absolute()
@@ -204,7 +204,7 @@ impl RenderOnce for Slider {
                     .left(px(-MARK.0 / 2.))
                     .w(px(MARK.0))
                     .h_full()
-                    .bg(theme.accent),
+                    .bg(theme.accent()),
             );
         let slider = div()
             .id(id)
@@ -281,7 +281,7 @@ impl RenderOnce for Slider {
             .track_focus(&focus)
             .cursor_pointer()
             .when(keyboard, |slider| {
-                slider.child(focus_ring(Cut::default(), theme.ring))
+                slider.child(focus_ring(Cut::default(), theme.ring()))
             })
             .on_mouse_down(MouseButton::Left, {
                 let change = change.clone();

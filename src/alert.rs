@@ -144,7 +144,7 @@ impl RenderOnce for Alert {
             .pl(px(12.))
             .pr(px(if self.close.is_some() { 6. } else { 12. }))
             .py(px(6.))
-            .bg(theme.panel)
+            .bg(theme.panel())
             .border_1()
             .border_color(tone)
             .step(Step::Small)

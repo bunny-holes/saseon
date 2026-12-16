@@ -1,0 +1,43 @@
+//! saseon's colours and steps, the only place they are made: [Skeleton](https://www.skeleton.dev)'s colour system as
+//! it is, in OKLCH.
+//!
+//! - A [`Scheme`] is Skeleton's theme: for each of seven [`Role`]s a [`Palette`] of eleven [`Shade`]s and the colour
+//!   text takes on each. The schemes saseon gives are few and named after lines ([`Scheme::SASEON`], the default,
+//!   [`Scheme::SILSEON`], [`Scheme::GWANGSEON`]); an app makes its own with [`Scheme::new`] from palettes of its own or
+//!   from [`palettes`]. `web/themes/` writes saseon's in the same numbers, and a test fails when the two differ.
+//! - A [`Token`] is a colour every part draws with, named by what it does, and its [`Pairing`] says which shade it takes
+//!   in light and in dark, the way `web/line.css` pairs it, so light and dark are two looks ([`ThemeMode`]) of one
+//!   scheme, not two schemes. [`Tone`] and [`Fill`] name a line and a box by what they say.
+//! - [`Space`] is the scale of gaps and paddings, [`Step`] the steps of text.
+//! - [`kit`] writes a scheme as a GPUI Kit theme, for an app drawn with Kit's parts.
+//!
+//! With the `gpui` feature, on by default, the tokens are GPUI colours: [`Theme`] is one scheme's tokens in one look,
+//! set as the app's global and read with [`ActiveTheme`] (`cx.theme()`), and set again as the system's look changes
+//! ([`Theme::sync_system_appearance`]). Without it the crate is the numbers alone.
+//!
+//! saseon re-exports all of it where an app reads it: `saseon::theme`, `saseon::space` and `saseon::text::Step`.
+
+#![forbid(unsafe_code)]
+
+mod color;
+pub mod kit;
+pub mod palettes;
+mod scheme;
+pub mod space;
+mod step;
+#[cfg(feature = "gpui")]
+mod theme;
+mod token;
+mod tone;
+
+pub use color::{Oklch, oklch};
+pub use scheme::{Palette, Role, Scheme, Shade};
+pub use space::Space;
+pub use step::{DISPLAY, MONO, SANS, Step};
+#[cfg(feature = "gpui")]
+pub use theme::{ActiveTheme, Danger, Theme};
+pub use token::{Pairing, ThemeMode, Token};
+pub use tone::{Fill, Tone};
+
+#[cfg(test)]
+mod tests;

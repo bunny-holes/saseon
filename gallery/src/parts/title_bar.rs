@@ -34,7 +34,7 @@ fn title_bar(cx: &Context<Demo>) -> impl IntoElement {
         WindowBorder::new().child(
             TitleBar::new()
                 .on_close_window(|_, _, _| {})
-                .child(Label::micro("TITLE").text_color(cx.theme().ink)),
+                .child(Label::micro("TITLE").text_color(cx.theme().ink())),
         ),
     )
 }
@@ -48,7 +48,7 @@ fn close_only(cx: &Context<Demo>) -> impl IntoElement {
                 TitleBar::new()
                     .on_close_window(|_, _, _| {})
                     .keys([WindowKey::Close])
-                    .child(Label::micro("PICTURE").text_color(cx.theme().ink)),
+                    .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
             ),
     )
 }

@@ -29,7 +29,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 /// A picture a card shows.
 fn picture(cx: &Context<Demo>) -> gpui::Div {
-    div().h(px(64.)).bg(cx.theme().panel2)
+    div().h(px(64.)).bg(cx.theme().panel2())
 }
 
 fn card(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {

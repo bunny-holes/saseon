@@ -32,7 +32,7 @@ fn icon() -> impl IntoElement {
 }
 
 fn all(cx: &Context<Demo>) -> impl IntoElement {
-    let ink = cx.theme().ink;
+    let ink = cx.theme().ink();
     div()
         .w(px(640.))
         .flex()

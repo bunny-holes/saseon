@@ -92,9 +92,9 @@ impl RenderOnce for Skeleton {
             .overflow_hidden()
             .map(|place| {
                 if self.still {
-                    place.child(plate(self.cut, Some(theme.panel), None))
+                    place.child(plate(self.cut, Some(theme.panel()), None))
                 } else {
-                    place.child(hatch(self.cut, theme.faint, theme.panel))
+                    place.child(hatch(self.cut, theme.faint(), theme.panel()))
                 }
             })
             .when_some(self.words, |place, words| {
@@ -106,7 +106,7 @@ impl RenderOnce for Skeleton {
                         .px(gpui::px(6.))
                         .step(Step::Small)
                         .tone(Tone::Muted, &theme)
-                        .bg(theme.panel)
+                        .bg(theme.panel())
                         .child(words),
                 ))
             })

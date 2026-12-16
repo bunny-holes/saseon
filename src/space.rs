@@ -15,60 +15,7 @@
 //! A bar of controls is as tall as the controls with [`Space::Near`] over and under them ([`bar`]). An element takes a
 //! step by [`ThemeStyled`](crate::styled::ThemeStyled)'s `gap_by`, `pad`, `pad_x` and `pad_y`.
 
-/// A step of space.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Space {
-    /// 2px: a mark against what it marks.
-    Hair,
-    /// 4px: an icon and its words; a line and the line it explains.
-    Tight,
-    /// 8px: controls in a row; the lines of a group.
-    Near,
-    /// 12px: the cards of a grid; a heading and what it heads.
-    Gap,
-    /// 16px: inside a box; groups in a row.
-    Inset,
-    /// 20px: the page's edge, where the window bar starts its own.
-    Margin,
-    /// 24px: the sections of a page.
-    Section,
-    /// 32px: round what stands alone, such as an empty page's words.
-    Wide,
-}
-
-impl Space {
-    /// Every step, from the smallest.
-    pub const ALL: [Self; 8] = [
-        Self::Hair,
-        Self::Tight,
-        Self::Near,
-        Self::Gap,
-        Self::Inset,
-        Self::Margin,
-        Self::Section,
-        Self::Wide,
-    ];
-
-    /// The step in pixels.
-    pub const fn px(self) -> f32 {
-        match self {
-            Self::Hair => 2.,
-            Self::Tight => 4.,
-            Self::Near => 8.,
-            Self::Gap => 12.,
-            Self::Inset => 16.,
-            Self::Margin => 20.,
-            Self::Section => 24.,
-            Self::Wide => 32.,
-        }
-    }
-}
-
-/// The height of a bar that holds controls `control` pixels tall: [`Space::Near`] over and under them, and a 1px rule.
-/// A bar of regular buttons is 53px, of small ones 45px, of a line of small text 33px.
-pub const fn bar(control: f32) -> f32 {
-    control + 2. * Space::Near.px() + 1.
-}
+pub use saseon_theme::space::{Space, bar};
 
 #[cfg(test)]
 mod tests {

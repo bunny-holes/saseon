@@ -317,7 +317,7 @@ impl RenderOnce for Dialog {
             .p(px(BORDER))
             // The box shadow is a rectangle, so it ignores the cut corner.
             .shadow(vec![BoxShadow {
-                color: theme.deep_shadow,
+                color: theme.deep_shadow(),
                 offset: point(px(0.), px(SHADOW_DROP)),
                 blur_radius: px(SHADOW_BLUR),
                 spread_radius: px(0.),
@@ -325,8 +325,8 @@ impl RenderOnce for Dialog {
             }])
             .child(plate(
                 Cut::bottom_right(CUT),
-                Some(theme.panel),
-                Some(theme.ink),
+                Some(theme.panel()),
+                Some(theme.ink()),
             ))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

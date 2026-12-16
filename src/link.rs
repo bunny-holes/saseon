@@ -98,7 +98,7 @@ impl RenderOnce for Link {
             .relative()
             .flex_none()
             .whitespace_nowrap()
-            .text_color(theme.signal)
+            .text_color(theme.signal())
             .underline()
             .child(self.text);
         #[cfg(feature = "test-support")]
@@ -107,7 +107,7 @@ impl RenderOnce for Link {
             _ if self.disabled => {
                 return link
                     .disabled(true)
-                    .text_color(theme.muted)
+                    .text_color(theme.muted())
                     .into_any_element();
             }
             (Some(action), _) => (link, Some(action)),
@@ -119,7 +119,7 @@ impl RenderOnce for Link {
             (None, None) => {
                 return link
                     .disabled(true)
-                    .text_color(theme.muted)
+                    .text_color(theme.muted())
                     .into_any_element();
             }
         };
@@ -137,9 +137,9 @@ impl RenderOnce for Link {
         let keyboard = focus_visible(&focus, window);
         let link = link
             .cursor_pointer()
-            .hover(move |style| style.text_color(theme.ink))
+            .hover(move |style| style.text_color(theme.ink()))
             .when(keyboard, |link| {
-                link.child(focus_ring(Cut::default(), theme.ring))
+                link.child(focus_ring(Cut::default(), theme.ring()))
             });
         match self.tip {
             Some(tip) => with_tooltip(link, id, tip, Placement::Bottom, keyboard, window, cx)

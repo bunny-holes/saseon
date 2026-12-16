@@ -147,7 +147,7 @@ mod tests {
                     .relative()
                     .w(px(240.))
                     .h(px(135.))
-                    .bg(theme.panel2)
+                    .bg(theme.panel2())
                     .child(Badge::new("state", "Waiting").fill(Fill::Warning))
                     .child(
                         Badge::icon_only("seen", IconName::Check, "Seen").corner(Corner::TopRight),

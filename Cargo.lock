@@ -5179,6 +5179,7 @@ dependencies = [
  "raw-window-handle",
  "saseon-kit",
  "saseon-os",
+ "saseon-theme",
  "serde_json",
  "skrifa 0.44.0",
 ]
@@ -5220,6 +5221,14 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-ui-kit",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "saseon-theme"
+version = "0.5.0"
+dependencies = [
+ "gpui",
+ "insta",
 ]
 
 [[package]]

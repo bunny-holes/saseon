@@ -195,7 +195,7 @@ fn follow_status_bar(cx: &mut App) {
     use saseon::ActiveTheme as _;
 
     fn take(cx: &mut App) {
-        saseon::platform::set_status_bar_style(match cx.theme().mode {
+        saseon::platform::set_status_bar_style(match cx.theme().mode() {
             ThemeMode::Dark => saseon::platform::StatusBarContentStyle::Light,
             ThemeMode::Light => saseon::platform::StatusBarContentStyle::Dark,
         });

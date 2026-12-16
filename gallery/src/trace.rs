@@ -294,8 +294,8 @@ impl Render for Log {
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme.ground)
-            .text_color(theme.ink)
+            .bg(theme.ground())
+            .text_color(theme.ink())
             .font_family(MONO)
             .text_size(px(12.))
             .line_height(px(20.))
@@ -306,7 +306,7 @@ impl Render for Log {
                     .flex_col()
                     .gap(px(8.))
                     .p(px(14.))
-                    .bg(theme.panel)
+                    .bg(theme.panel())
                     .child(
                         div()
                             .flex()
@@ -525,7 +525,7 @@ mod tests {
         });
         window.run_until_parked();
         log.read_with(window, |log, _| {
-            assert_eq!(log.fills["header"], Some(theme.panel));
+            assert_eq!(log.fills["header"], Some(theme.panel()));
             assert!(log.lines.iter().any(|line| line.contains("EXIT ")));
             assert!(log.lines.iter().any(|line| line.contains("LEAVE   header")));
         });
@@ -548,12 +548,12 @@ mod tests {
             scene.app().update(|cx| cx.set_global(theme));
             let frame = scene.draw(size(px(424.), px(620.)), |_, cx| {
                 cx.new(|_| Log {
-                    fills: BTreeMap::from([("header".into(), Some(theme.panel2))]),
+                    fills: BTreeMap::from([("header".into(), Some(theme.panel2()))]),
                     lines: VecDeque::from([
                         format!(
                             "12:34:56.789 0003 FILL    header {} > {}",
-                            hex(theme.panel),
-                            hex(theme.panel2)
+                            hex(theme.panel()),
+                            hex(theme.panel2())
                         ),
                         "12:34:56.789 0002 PAINT   header".into(),
                         "12:34:56.789 0001 ENTER   header".into(),

@@ -1,0 +1,26 @@
+[package]
+name = "saseon-theme"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.100"
+description = "saseon's colours and steps: Skeleton's colour system in OKLCH, its light and dark tokens, space and text steps, with GPUI's side behind a feature."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+keywords = ["gpui", "theme", "oklch", "design-system"]
+categories = ["gui"]
+
+[features]
+default = ["gpui"]
+# The tokens as GPUI colours: `Theme`, the app's global, and setting it from the system's look. Without it the crate is
+# the numbers alone, for a build script, a web tool or another toolkit.
+gpui = ["dep:gpui"]
+
+[dependencies]
+gpui = { workspace = true, optional = true }
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+insta = "1"
+
+[lints]
+workspace = true

@@ -163,7 +163,7 @@ impl RenderOnce for WindowBorder {
             .relative()
             .size_full()
             .p(px(1.))
-            .child(plate(drawn, Some(theme.panel), Some(theme.ink)))
+            .child(plate(drawn, Some(theme.panel()), Some(theme.ink())))
             // Only where the system cuts a window by a region, and never in a picture of a window. The window is told
             // the cut it has when it does not fill its screen, so it takes it back at once when it stops filling it.
             .when(cfg!(windows) && self.maximized.is_none(), |frame| {
@@ -190,8 +190,8 @@ impl RenderOnce for WindowBorder {
                     .children(self.rows)
                     // Over the rows, so a fill in a row, such as a title strip under the pointer, never hides them.
                     .when(self.marks, |rows| {
-                        rows.child(mark(Corner::TopLeft, theme.hair))
-                            .child(mark(Corner::BottomRight, theme.hair))
+                        rows.child(mark(Corner::TopLeft, theme.hair()))
+                            .child(mark(Corner::BottomRight, theme.hair()))
                     }),
             )
             .children(self.over)
@@ -323,8 +323,8 @@ mod tests {
                 let frame = scene.draw(size(px(320.), px(200.)), move |_, cx| {
                     cx.new(|_| Probe(state))
                 });
-                assert!(frame.contains(&test::hex(theme.panel)), "{name}: {frame}");
-                assert!(frame.contains(&test::hex(theme.ink)), "{name}: {frame}");
+                assert!(frame.contains(&test::hex(theme.panel())), "{name}: {frame}");
+                assert!(frame.contains(&test::hex(theme.ink())), "{name}: {frame}");
                 frames.push_str(name);
                 frames.push('\n');
                 frames.push_str(&frame);

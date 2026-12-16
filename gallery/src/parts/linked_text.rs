@@ -51,7 +51,7 @@ fn linked_text(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
             said.clone(),
             div()
                 .step(Step::Small)
-                .text_color(cx.theme().muted)
+                .text_color(cx.theme().muted())
                 .child(said),
         ))
 }

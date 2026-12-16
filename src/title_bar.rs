@@ -354,7 +354,7 @@ impl RenderOnce for TitleBar {
                         .flex_none()
                         .w(px(1.))
                         .h_full()
-                        .bg(theme.ink)
+                        .bg(theme.ink())
                         .into_any_element(),
                 );
             }
@@ -372,8 +372,8 @@ impl RenderOnce for TitleBar {
                 .p(px(1.))
                 .child(plate(
                     Cut::top_right_and_bottom_left(BANK_CUT),
-                    Some(theme.panel),
-                    Some(theme.ink),
+                    Some(theme.panel()),
+                    Some(theme.ink()),
                 ))
                 .children(bank_keys)
         });
@@ -403,7 +403,7 @@ impl RenderOnce for TitleBar {
             .pl(px(START))
             .pr(px(END))
             .gap(px(16.))
-            .text_color(theme.ink);
+            .text_color(theme.ink());
         let strip = match side {
             Side::Start => strip.children(controls).child(handle),
             Side::End => strip.child(handle).children(controls),
@@ -421,7 +421,7 @@ impl RenderOnce for TitleBar {
             .w_full()
             .h(px(HEIGHT))
             .border_b_1()
-            .border_color(theme.hair);
+            .border_color(theme.hair());
         hover
             .listen(bar)
             .when(lit, |bar| {
@@ -435,7 +435,7 @@ impl RenderOnce for TitleBar {
                         .debug_selector(|| "window-bar-lit".to_owned())
                         .absolute()
                         .inset_0()
-                        .child(plate(cut, Some(theme.panel2), None)),
+                        .child(plate(cut, Some(theme.panel2()), None)),
                 )
             })
             // Off Windows the whole strip but the controls is the handle, its ends too. Pressed, it moves the window;
@@ -546,22 +546,22 @@ fn key_of(
                     .debug_selector(move || format!("window-bar-{name}-lit"))
                     .absolute()
                     .inset_0()
-                    .child(plate(place.cut(), Some(theme.plate), None)),
+                    .child(plate(place.cut(), Some(theme.plate()), None)),
             )
         })
         .when(is_held, |key| {
-            key.child(plate(place.cut(), Some(theme.accent), None))
+            key.child(plate(place.cut(), Some(theme.accent()), None))
         })
         .child(
             svg()
                 .path(sign.path())
                 .size(px(SIGN))
                 .text_color(if is_held {
-                    theme.onaccent
+                    theme.onaccent()
                 } else if lit {
-                    theme.onplate
+                    theme.onplate()
                 } else {
-                    theme.ink
+                    theme.ink()
                 }),
         );
     tooltip_on(hover.listen(key), label, Placement::Bottom, resting)
@@ -623,10 +623,10 @@ impl Strip {
             .flex_none()
             .flex()
             .items_center()
-            .bg(theme.panel.opacity(self.opacity))
-            .text_color(theme.ink)
-            .when(self.rule, |bar| bar.border_b_1().border_color(theme.hair))
-            .hover(|style| style.bg(theme.panel2.opacity(self.opacity)))
+            .bg(theme.panel().opacity(self.opacity))
+            .text_color(theme.ink())
+            .when(self.rule, |bar| bar.border_b_1().border_color(theme.hair()))
+            .hover(|style| style.bg(theme.panel2().opacity(self.opacity)))
     }
 }
 
@@ -1026,7 +1026,11 @@ mod tests {
                         }
                     },
                 );
-                let strip = if y < 40. { theme.panel2 } else { theme.panel };
+                let strip = if y < 40. {
+                    theme.panel2()
+                } else {
+                    theme.panel()
+                };
                 assert!(frame.contains(&test::hex(strip)), "{step}: {frame}");
                 // The key under the pointer lights in ink, and the key held down takes the accent; the strip does
                 // neither. A press on a key stays the key's, or the test window, which cannot move, would fail.
@@ -1038,16 +1042,16 @@ mod tests {
                 };
                 let (minimize, close) = ("53,10 30x22", "22,10 30x22");
                 assert_eq!(
-                    filled(theme.plate, minimize),
+                    filled(theme.plate(), minimize),
                     matches!(step, "minimize" | "held"),
                     "{step}: {frame}"
                 );
                 assert_eq!(
-                    filled(theme.plate, close),
+                    filled(theme.plate(), close),
                     step == "close",
                     "{step}: {frame}"
                 );
-                assert_eq!(filled(theme.accent, minimize), held, "{step}: {frame}");
+                assert_eq!(filled(theme.accent(), minimize), held, "{step}: {frame}");
                 frames.push_str(step);
                 frames.push('\n');
                 frames.push_str(&frame);
@@ -1127,7 +1131,7 @@ mod tests {
                 );
             },
         );
-        let fill = format!("path  {} ", test::hex(theme.panel2));
+        let fill = format!("path  {} ", test::hex(theme.panel2()));
         let strip = frame
             .lines()
             .find(|line| line.starts_with(&fill))
@@ -1208,7 +1212,11 @@ mod strip_tests {
                         );
                     },
                 );
-                let fill = if y < 40. { theme.panel2 } else { theme.panel };
+                let fill = if y < 40. {
+                    theme.panel2()
+                } else {
+                    theme.panel()
+                };
                 assert!(frame.contains(&test::hex(fill)), "{state}: {frame}");
                 frames.push_str(state);
                 frames.push('\n');

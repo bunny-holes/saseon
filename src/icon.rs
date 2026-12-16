@@ -331,13 +331,13 @@ impl RenderOnce for Icon {
             .aria_label(self.name.clone())
             .size(px(20.))
             .flex_none()
-            .text_color(cx.theme().muted)
+            .text_color(cx.theme().muted())
             // GPUI draws an icon only in the colour set on the icon itself.
             .child(
                 svg()
                     .size_full()
                     .path(self.glyph.path())
-                    .text_color(cx.theme().muted),
+                    .text_color(cx.theme().muted()),
             );
         #[cfg(feature = "test-support")]
         let host = crate::test::ControlTrace::watch(host, self.id.to_string(), None, cx);

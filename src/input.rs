@@ -167,12 +167,12 @@ impl RenderOnce for Input {
         });
         state.update(cx, |state, _| {
             state.set_editor_style(InputEditorStyle {
-                foreground: theme.ink,
-                muted_foreground: theme.muted,
-                background: theme.panel,
-                border: theme.hair,
-                selection: theme.selection,
-                caret: theme.ink,
+                foreground: theme.ink(),
+                muted_foreground: theme.muted(),
+                background: theme.panel(),
+                border: theme.hair(),
+                selection: theme.selection(),
+                caret: theme.ink(),
                 ..InputEditorStyle::default()
             });
             // A masked input is a password to assistive technology, and the state tells it none of the text.
@@ -224,17 +224,17 @@ impl RenderOnce for Input {
             } else {
                 padding(12., 8.)
             })
-            .bg(theme.panel)
+            .bg(theme.panel())
             .border_1()
-            .border_color(if focused { theme.ink } else { theme.hair })
+            .border_color(if focused { theme.ink() } else { theme.hair() })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(padding(14., 12.))
             .line_height(padding(20., 16.))
-            .text_color(theme.ink)
+            .text_color(theme.ink())
             .cursor_text()
             .when(keyboard, |input| {
-                input.child(focus_ring(draw::Cut::default(), theme.ring))
+                input.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
             // `focus` doesn't ask.
@@ -252,7 +252,7 @@ impl RenderOnce for Input {
                         .flex_none()
                         .path(icon.path())
                         .size(px(16.))
-                        .text_color(theme.muted),
+                        .text_color(theme.muted()),
                 )
             })
             .child(

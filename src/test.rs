@@ -30,7 +30,7 @@ use gpui::{
 use image::RgbaImage;
 use serde_json::Value;
 
-use crate::theme::{Role, Scheme, Shade, Theme, ThemeMode};
+use crate::theme::{Role, Scheme, Shade, Theme};
 
 pub use saseon_kit::test::{
     ClickOptions, ElementSnapshot, ScopedWindow, TestAppContextExt, TestEventExt, TestInput,
@@ -69,32 +69,6 @@ pub fn open<V: Render + 'static>(
 pub fn system(cx: &mut App, os: gpui::OperatingSystem) {
     cx.set_global(crate::title_bar::LaidOutFor(os));
 }
-
-/// Skeleton's roles in its order, with the names its stylesheets give them.
-pub(crate) const ROLES: [(Role, &str); 7] = [
-    (Role::Primary, "primary"),
-    (Role::Secondary, "secondary"),
-    (Role::Tertiary, "tertiary"),
-    (Role::Success, "success"),
-    (Role::Warning, "warning"),
-    (Role::Error, "error"),
-    (Role::Surface, "surface"),
-];
-
-/// Skeleton's shades from the lightest, with the numbers its stylesheets give them.
-pub(crate) const SHADES: [(Shade, u16); 11] = [
-    (Shade::S50, 50),
-    (Shade::S100, 100),
-    (Shade::S200, 200),
-    (Shade::S300, 300),
-    (Shade::S400, 400),
-    (Shade::S500, 500),
-    (Shade::S600, 600),
-    (Shade::S700, 700),
-    (Shade::S800, 800),
-    (Shade::S900, 900),
-    (Shade::S950, 950),
-];
 
 /// A colour as the screen shows it: `#rrggbb`, or `#rrggbbaa` when it is not opaque, each channel rounded to the nearest
 /// of its 256 steps.
@@ -147,12 +121,12 @@ fn columns(rows: &[Vec<String>]) -> String {
 /// primary-100    #fde1d3  on #1a0b06
 /// ```
 pub fn palette_table(scheme: &Scheme) -> String {
-    let rows: Vec<Vec<String>> = ROLES
+    let rows: Vec<Vec<String>> = Role::ALL
         .into_iter()
-        .flat_map(|(role, role_name)| {
-            SHADES.into_iter().map(move |(shade, number)| {
+        .flat_map(|role| {
+            Shade::ALL.into_iter().map(move |shade| {
                 vec![
-                    format!("{role_name}-{number}"),
+                    format!("{}-{}", role.name(), shade.number()),
                     hex(scheme.color(role, shade)),
                     format!("on {}", hex(scheme.contrast(role, shade))),
                 ]
@@ -160,63 +134,6 @@ pub fn palette_table(scheme: &Scheme) -> String {
         })
         .collect();
     format!("{}\n{}", scheme.name(), columns(&rows))
-}
-
-/// Every token of a theme by the name its field has, in the order of the fields, then the two that are the same in every
-/// theme. Built by taking the theme apart, so a new field does not build until it is here.
-pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 24] {
-    let Theme {
-        scheme: _,
-        mode: _,
-        ground,
-        panel,
-        panel2,
-        ink,
-        muted,
-        hair,
-        faint,
-        accent,
-        plate,
-        onplate,
-        onaccent,
-        signal,
-        ring,
-        success,
-        onsuccess,
-        warning,
-        onwarning,
-        error,
-        onerror,
-        selection,
-        shadow,
-        deep_shadow,
-    } = *theme;
-    [
-        ("ground", ground),
-        ("panel", panel),
-        ("panel2", panel2),
-        ("ink", ink),
-        ("muted", muted),
-        ("hair", hair),
-        ("faint", faint),
-        ("accent", accent),
-        ("plate", plate),
-        ("onplate", onplate),
-        ("onaccent", onaccent),
-        ("signal", signal),
-        ("ring", ring),
-        ("success", success),
-        ("onsuccess", onsuccess),
-        ("warning", warning),
-        ("onwarning", onwarning),
-        ("error", error),
-        ("onerror", onerror),
-        ("selection", selection),
-        ("shadow", shadow),
-        ("deep_shadow", deep_shadow),
-        ("veil", Theme::VEIL),
-        ("on_veil", Theme::ON_VEIL),
-    ]
 }
 
 /// Every token of `theme`: the scheme and the look, then a line for each token, by the name of its field in the order of
@@ -228,15 +145,13 @@ pub(crate) fn tokens(theme: &Theme) -> [(&'static str, Hsla); 24] {
 /// panel        #f5f5f3
 /// ```
 pub fn token_table(theme: &Theme) -> String {
-    let look = match theme.mode {
-        ThemeMode::Light => "light",
-        ThemeMode::Dark => "dark",
-    };
-    let rows: Vec<Vec<String>> = tokens(theme)
+    let look = theme.mode().name();
+    let rows: Vec<Vec<String>> = theme
+        .tokens()
         .into_iter()
         .map(|(name, color)| vec![name.to_owned(), hex(color)])
         .collect();
-    format!("{} {look}\n{}", theme.scheme.name(), columns(&rows))
+    format!("{} {look}\n{}", theme.scheme().name(), columns(&rows))
 }
 
 /// WCAG's contrast ratio of `fore` drawn on `back`, from 1 to 21. `fore` is laid over `back` by its alpha first, in sRGB as a

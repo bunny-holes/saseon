@@ -140,16 +140,16 @@ impl RenderOnce for Notification {
             .py(px(BORDER + PADDING_Y))
             .pl(px(BORDER + PADDING_LEFT))
             .pr(px(BORDER + PADDING_RIGHT))
-            .text_color(theme.onplate)
+            .text_color(theme.onplate())
             // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
             .shadow(vec![BoxShadow {
-                color: theme.shadow,
+                color: theme.shadow(),
                 offset: point(px(0.), px(10.)),
                 blur_radius: px(24.),
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(Cut::bottom_right(CUT), Some(theme.plate), None))
+            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
             .children(self.icon.map(|icon| icon_box(icon, &theme)));
         for (index, part) in self.parts.into_iter().enumerate() {
             if index > 0 {
@@ -169,13 +169,13 @@ fn icon_box(icon: IconName, theme: &Theme) -> impl IntoElement {
         .flex()
         .items_center()
         .justify_center()
-        .bg(theme.accent)
+        .bg(theme.accent())
         .child(
             svg()
                 .path(icon.path())
                 .size(px(ICON))
                 .flex_none()
-                .text_color(theme.onaccent),
+                .text_color(theme.onaccent()),
         )
 }
 
@@ -198,7 +198,7 @@ fn rule(theme: &Theme) -> impl IntoElement {
         .w(px(1.))
         .h(px(RULE_HEIGHT))
         .flex_none()
-        .bg(theme.onplate.opacity(RULE_OPACITY))
+        .bg(theme.onplate().opacity(RULE_OPACITY))
 }
 
 #[cfg(test)]

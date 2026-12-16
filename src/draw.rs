@@ -642,36 +642,42 @@ mod tests {
                 .size_full()
                 .child(at(10., 10., 80., 40.).child(plate(
                     Cut::bottom_right(9.),
-                    Some(theme.panel),
-                    Some(theme.ink),
+                    Some(theme.panel()),
+                    Some(theme.ink()),
                 )))
                 .child(at(100., 10., 80., 40.).child(edged_plate(
                     Cut::top_right(12.),
                     None,
-                    Some(Border::Dashed(theme.muted)),
+                    Some(Border::Dashed(theme.muted())),
                 )))
                 .child(at(190., 10., 60., 40.).child(hatch(
                     Cut::bottom_right(14.),
-                    theme.hair,
-                    theme.panel,
+                    theme.hair(),
+                    theme.panel(),
                 )))
                 .child(
                     at(10., 60., 60., 60.)
-                        .child(plate(Cut::default(), Some(theme.panel), Some(theme.hair)))
+                        .child(plate(
+                            Cut::default(),
+                            Some(theme.panel()),
+                            Some(theme.hair()),
+                        ))
                         .child(marks_inside_plate(
                             &[Corner::TopLeft, Corner::BottomRight],
-                            theme.hair,
+                            theme.hair(),
                         )),
                 )
-                .child(at(90., 70., 40., 24.).child(focus_ring(Cut::bottom_right(6.), theme.ring)))
+                .child(
+                    at(90., 70., 40., 24.).child(focus_ring(Cut::bottom_right(6.), theme.ring())),
+                )
                 .child(
                     at(150., 70., 120., 22.)
                         .flex()
                         .gap(px(8.))
-                        .child(NewRing::new(22., theme.accent))
-                        .child(live_ring(22., theme.ink))
-                        .child(offline_ring(22., theme.muted))
-                        .child(empty_ring(22., theme.muted)),
+                        .child(NewRing::new(22., theme.accent()))
+                        .child(live_ring(22., theme.ink()))
+                        .child(offline_ring(22., theme.muted()))
+                        .child(empty_ring(22., theme.muted())),
                 )
         }
     }
@@ -697,8 +703,12 @@ mod tests {
                     .debug_selector(|| "box".to_owned())
                     .relative()
                     .size(px(100.))
-                    .child(plate(Cut::default(), Some(theme.panel), Some(theme.ink)))
-                    .child(marks_inside_plate(&[Corner::TopLeft], theme.hair)),
+                    .child(plate(
+                        Cut::default(),
+                        Some(theme.panel()),
+                        Some(theme.ink()),
+                    ))
+                    .child(marks_inside_plate(&[Corner::TopLeft], theme.hair())),
             )
         }
     }
@@ -707,7 +717,7 @@ mod tests {
 
     impl Render for OneNewRing {
         fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            NewRing::new(22., Theme::new(&Scheme::SASEON, ThemeMode::Light).accent)
+            NewRing::new(22., Theme::new(&Scheme::SASEON, ThemeMode::Light).accent())
         }
     }
 

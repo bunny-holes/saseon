@@ -254,10 +254,10 @@ impl RenderOnce for AlertDialog {
             .flex()
             .flex_col()
             .p(px(BORDER))
-            .text_color(theme.ink)
+            .text_color(theme.ink())
             // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
             .shadow(vec![BoxShadow {
-                color: theme.deep_shadow,
+                color: theme.deep_shadow(),
                 offset: point(px(0.), px(SHADOW_DROP)),
                 blur_radius: px(SHADOW_BLUR),
                 spread_radius: px(0.),
@@ -265,8 +265,8 @@ impl RenderOnce for AlertDialog {
             }])
             .child(plate(
                 Cut::bottom_right(CUT),
-                Some(theme.panel),
-                Some(theme.ink),
+                Some(theme.panel()),
+                Some(theme.ink()),
             ))
             .child(body(icon, title, detail, self.danger, &theme))
             .child(footer(
@@ -297,9 +297,9 @@ fn body(
 ) -> impl IntoElement {
     // The glyph's box takes the go-ahead's fill, so a question before something that destroys is red in both.
     let (fill, glyph) = if danger {
-        (theme.danger(Danger::Fill), theme.onplate)
+        (theme.danger(Danger::Fill), theme.onplate())
     } else {
-        (theme.accent, theme.onaccent)
+        (theme.accent(), theme.onaccent())
     };
     div()
         .flex()
@@ -356,7 +356,7 @@ fn sentence(detail: SharedString, theme: &Theme) -> impl IntoElement {
         .font_weight(FontWeight::NORMAL)
         .text_size(px(DETAIL_SIZE))
         .line_height(px(DETAIL_LINE_HEIGHT))
-        .text_color(theme.muted)
+        .text_color(theme.muted())
         .child(detail.clone());
     static_text("ask-detail", detail, text)
 }
@@ -375,7 +375,7 @@ fn footer(
         .gap(px(FOOTER_GAP))
         .p(px(FOOTER_PADDING))
         .border_t_1()
-        .border_color(theme.hair);
+        .border_color(theme.hair());
     if let Some(confirm) = answer {
         let cancel = confirm.clone();
         return row
@@ -396,18 +396,24 @@ fn footer(
                     .on_click(move |event, window, cx| confirm.answer(true, event, window, cx)),
             );
     }
-    row.child(command("ask-cancel", IconName::Close, no, theme.ink, None))
-        .child(if danger {
-            command(
-                "ask-yes",
-                icon,
-                yes,
-                theme.onplate,
-                Some(theme.danger(Danger::Fill)),
-            )
-        } else {
-            command("ask-yes", icon, yes, theme.onaccent, Some(theme.accent))
-        })
+    row.child(command(
+        "ask-cancel",
+        IconName::Close,
+        no,
+        theme.ink(),
+        None,
+    ))
+    .child(if danger {
+        command(
+            "ask-yes",
+            icon,
+            yes,
+            theme.onplate(),
+            Some(theme.danger(Danger::Fill)),
+        )
+    } else {
+        command("ask-yes", icon, yes, theme.onaccent(), Some(theme.accent()))
+    })
 }
 
 /// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,
@@ -707,7 +713,7 @@ mod tests {
                 );
                 assert_eq!(
                     colour_at(frame, "icon", "133,133", "24x24"),
-                    Some(hex(theme.onplate).as_str()),
+                    Some(hex(theme.onplate()).as_str()),
                     "{name} {state}: the glyph"
                 );
                 let (yes, expected) = match *state {
@@ -1104,7 +1110,7 @@ mod tests {
             (
                 "ask-yes",
                 "Change",
-                Some(Theme::new(&Scheme::SASEON, ThemeMode::Light).accent),
+                Some(Theme::new(&Scheme::SASEON, ThemeMode::Light).accent()),
             ),
         ] {
             let mut node = accesskit::Node::new(Role::Button);
@@ -1113,7 +1119,7 @@ mod tests {
                 id,
                 IconName::Port,
                 name.into(),
-                Theme::new(&Scheme::SASEON, ThemeMode::Light).ink,
+                Theme::new(&Scheme::SASEON, ThemeMode::Light).ink(),
                 fill,
             )
             .into_element()

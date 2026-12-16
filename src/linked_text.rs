@@ -69,7 +69,7 @@ impl RenderOnce for LinkedText {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let style = HighlightStyle {
-            color: Some(theme.signal),
+            color: Some(theme.signal()),
             font_weight: Some(FontWeight::SEMIBOLD),
             ..HighlightStyle::default()
         };
@@ -95,11 +95,11 @@ impl RenderOnce for LinkedText {
             let style = if Some(at) == on {
                 // Ink on the selection colour, a pair the theme's contrast table holds.
                 HighlightStyle {
-                    color: Some(theme.ink),
-                    background_color: Some(theme.selection),
+                    color: Some(theme.ink()),
+                    background_color: Some(theme.selection()),
                     underline: Some(UnderlineStyle {
                         thickness: px(FOCUS_LINE),
-                        color: Some(theme.ink),
+                        color: Some(theme.ink()),
                         wavy: false,
                     }),
                     ..style

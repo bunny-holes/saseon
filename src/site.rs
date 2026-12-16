@@ -7,8 +7,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use crate::test::{self, Need, Pair, ROLES};
-use crate::theme::{Scheme, Theme, ThemeMode};
+use crate::test::{self, Need, Pair};
+use crate::theme::{Role, Scheme, Theme, ThemeMode};
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
@@ -167,11 +167,12 @@ fn utility(word: &str) -> &str {
 /// (`primary-500`). The other `text-` utilities set a size or an alignment.
 fn is_colour(name: &str) -> bool {
     let base = name.split_once('/').map_or(name, |(base, _)| base);
-    test::tokens(&Theme::new(&Scheme::SASEON, ThemeMode::Light))
+    Theme::new(&Scheme::SASEON, ThemeMode::Light)
+        .tokens()
         .iter()
         .any(|(token, _)| *token == base)
-        || ROLES.iter().any(|(_, role)| {
-            base.strip_prefix(role)
+        || Role::ALL.iter().any(|role| {
+            base.strip_prefix(role.name())
                 .is_some_and(|shade| shade.starts_with('-'))
         })
 }
@@ -206,10 +207,7 @@ fn fore(what: &str) -> &'static str {
 }
 
 fn token(theme: &Theme, name: &str) -> gpui::Hsla {
-    let Some((_, color)) = test::tokens(theme)
-        .into_iter()
-        .find(|(token, _)| *token == name)
-    else {
+    let Some((_, color)) = theme.tokens().into_iter().find(|(token, _)| *token == name) else {
         panic!("the theme has a token named {name}")
     };
     color

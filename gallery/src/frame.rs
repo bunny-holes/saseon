@@ -34,7 +34,7 @@ impl Render for Framed {
                     .flex_none()
                     .h(px(WINDOW_CUT))
                     .border_t_1()
-                    .border_color(theme.hair),
+                    .border_color(theme.hair()),
             )
     }
 }

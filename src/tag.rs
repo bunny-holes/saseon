@@ -240,16 +240,16 @@ impl Tag {
         let toned = self.tone.is_some();
         let tone = self.tone.unwrap_or(Tone::Ink);
         let (back, fore, line) = if chosen {
-            (theme.plate, theme.onplate, theme.plate)
+            (theme.plate(), theme.onplate(), theme.plate())
         } else {
             let fore = theme.tone(tone);
             (
-                theme.panel,
+                theme.panel(),
                 fore,
                 if self.tone.is_some() {
                     fore
                 } else {
-                    theme.hair
+                    theme.hair()
                 },
             )
         };
@@ -288,7 +288,7 @@ impl Tag {
                     })
                     .when_some(self.dot, |part, dot| {
                         part.child(div().flex_none().size(px(DOT)).bg(if chosen {
-                            theme.onplate
+                            theme.onplate()
                         } else {
                             theme.tone(dot)
                         }))
@@ -325,17 +325,17 @@ impl Tag {
             .hover(move |style| {
                 if chosen {
                     style
-                        .bg(theme.hover(theme.plate))
-                        .border_color(theme.hover(theme.plate))
+                        .bg(theme.hover(theme.plate()))
+                        .border_color(theme.hover(theme.plate()))
                 } else {
                     // A chip in a tone keeps its line; a plain one darkens it to ink.
                     style
-                        .bg(theme.panel2)
-                        .border_color(if toned { line } else { theme.ink })
+                        .bg(theme.panel2())
+                        .border_color(if toned { line } else { theme.ink() })
                 }
             })
             .when(keyboard, |chip| {
-                chip.child(focus_ring(Cut::default(), theme.ring))
+                chip.child(focus_ring(Cut::default(), theme.ring()))
             })
             .acting({
                 #[cfg(feature = "test-support")]

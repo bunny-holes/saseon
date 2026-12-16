@@ -34,7 +34,7 @@ fn title() -> impl IntoElement {
 }
 
 fn micro(cx: &Context<Demo>) -> impl IntoElement {
-    Label::micro("SMALL, SPACED, MONO").text_color(cx.theme().ink)
+    Label::micro("SMALL, SPACED, MONO").text_color(cx.theme().ink())
 }
 
 fn spaced() -> impl IntoElement {

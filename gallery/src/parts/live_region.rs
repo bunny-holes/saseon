@@ -34,7 +34,7 @@ fn live_region(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 cx.notify();
             })),
         )
-        .child(LiveRegion::new("status", said).text_color(cx.theme().muted))
+        .child(LiveRegion::new("status", said).text_color(cx.theme().muted()))
 }
 
 #[cfg(test)]

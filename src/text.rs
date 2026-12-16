@@ -3,67 +3,15 @@
 use std::sync::Arc;
 
 use gpui::{
-    App, AvailableSpace, Bounds, Element, ElementId, FontId, FontWeight, GlobalElementId, GlyphId,
-    Hsla, InspectorElementId, IntoElement, LayoutId, Pixels, SharedString, Size, Style,
-    TextOverflow, Window, point, size,
+    App, AvailableSpace, Bounds, Element, ElementId, FontId, GlobalElementId, GlyphId, Hsla,
+    InspectorElementId, IntoElement, LayoutId, Pixels, SharedString, Size, Style, TextOverflow,
+    Window, point, size,
 };
-
-use crate::theme::{DISPLAY, MONO, SANS};
 
 /// A named step of text: its font, size, weight and line height, so an app names what a line is and never sets a size.
 /// [`ThemeStyled::step`](crate::styled::ThemeStyled::step) sets one on any element; its colour is a
-/// [`Tone`](crate::theme::Tone).
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Step {
-    /// 12px on 16px, regular: notes and details under a line.
-    Small,
-    /// 12px on 16px, semibold: a field's name, a chip, a short label.
-    Label,
-    /// 14px on 20px, regular: what a window says.
-    Body,
-    /// 14px on 20px, semibold: a name in a list, a word that matters.
-    Strong,
-    /// 16px on 24px, medium: the first line of a box.
-    Lead,
-    /// 18px on 24px, semibold: the title of a section or a dialog.
-    Title,
-    /// 26px on 34px in the display face: the name of a screen.
-    Heading,
-    /// 34px on 40px in the display face: a figure read from afar, such as a code.
-    Figure,
-    /// 12px on 16px in the mono face: a value, an address, a line of facts.
-    Mono,
-}
-
-impl Step {
-    /// The family, the size and the line height in pixels, and the weight of the step.
-    pub const fn font(self) -> (&'static str, f32, f32, FontWeight) {
-        match self {
-            Self::Small => (SANS, 12., 16., FontWeight::NORMAL),
-            Self::Label => (SANS, 12., 16., FontWeight::SEMIBOLD),
-            Self::Body => (SANS, 14., 20., FontWeight::NORMAL),
-            Self::Strong => (SANS, 14., 20., FontWeight::SEMIBOLD),
-            Self::Lead => (SANS, 16., 24., FontWeight::MEDIUM),
-            Self::Title => (SANS, 18., 24., FontWeight::SEMIBOLD),
-            Self::Heading => (DISPLAY, 26., 34., FontWeight::SEMIBOLD),
-            Self::Figure => (DISPLAY, 34., 40., FontWeight::SEMIBOLD),
-            Self::Mono => (MONO, 12., 16., FontWeight::NORMAL),
-        }
-    }
-
-    /// Every step, from the smallest.
-    pub const ALL: [Self; 9] = [
-        Self::Small,
-        Self::Label,
-        Self::Body,
-        Self::Strong,
-        Self::Lead,
-        Self::Title,
-        Self::Heading,
-        Self::Figure,
-        Self::Mono,
-    ];
-}
+/// [`Tone`](crate::theme::Tone). The values are `saseon-theme`'s.
+pub use saseon_theme::Step;
 
 /// What a line or a box shows for a value that is not known: the draft's dash.
 pub const NO_VALUE: &str = "\u{2014}";
@@ -528,13 +476,13 @@ mod scene_tests {
                 .flex_col()
                 .items_start()
                 .gap(px(8.))
-                .child(Label::micro("PORT").text_color(theme.muted))
+                .child(Label::micro("PORT").text_color(theme.muted()))
                 .child(
                     div()
-                        .font_family(MONO)
+                        .font_family(crate::theme::MONO)
                         .text_size(px(11.))
                         .line_height(px(11.))
-                        .text_color(theme.ink)
+                        .text_color(theme.ink())
                         .child(spaced_line("Latency", 0.06)),
                 )
         }

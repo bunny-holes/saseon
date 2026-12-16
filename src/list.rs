@@ -138,11 +138,11 @@ impl RenderOnce for ListItem {
                         .top_0()
                         .bottom_0()
                         .w(px(3.))
-                        .bg(theme.ink),
+                        .bg(theme.ink()),
                 )
             })
             .when(state.new, |row| {
-                row.child(div().flex_none().size(px(NEW)).bg(theme.accent))
+                row.child(div().flex_none().size(px(NEW)).bg(theme.accent()))
             })
             .children(self.leading.map(|leading| div().flex_none().child(leading)))
             .child(div().flex_1().min_w_0().child(words).children(children))
@@ -157,10 +157,10 @@ impl RenderOnce for ListItem {
                 )
             })
             .when(interactive && !state.chosen, |row| {
-                row.hover(move |style| style.bg(theme.panel2))
+                row.hover(move |style| style.bg(theme.panel2()))
             })
             .when(keyboard, |row| {
-                row.child(focus_ring(Cut::default(), theme.ring))
+                row.child(focus_ring(Cut::default(), theme.ring()))
             });
         dimmed(row, off)
     }

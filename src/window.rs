@@ -233,7 +233,7 @@ impl Bar {
 
     /// The strip, its title in capitals as the line language's micro labels are, read as the app wrote it.
     fn draw(&self, cx: &App) -> TitleBar {
-        let ink = cx.theme().ink;
+        let ink = cx.theme().ink();
         TitleBar::new()
             .keys(self.keys.iter().copied())
             .children(self.title.clone().map(|title| {

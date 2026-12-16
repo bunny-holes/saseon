@@ -98,7 +98,7 @@ impl RenderOnce for Progress {
             .w_full()
             .h(px(HEIGHT))
             .flex_none()
-            .child(hatch(Cut::default(), theme.hair, theme.panel))
+            .child(hatch(Cut::default(), theme.hair(), theme.panel()))
             .child(
                 div()
                     .absolute()
@@ -122,7 +122,7 @@ impl RenderOnce for Progress {
                     .left(relative(at))
                     .w(px(2.))
                     .ml(px(-1.))
-                    .bg(theme.panel)
+                    .bg(theme.panel())
             }))
     }
 }

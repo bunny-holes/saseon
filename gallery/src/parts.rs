@@ -290,8 +290,8 @@ impl Render for Demo {
             .flex_col()
             .items_start()
             .p(px(PADDING))
-            .bg(theme.ground)
-            .text_color(theme.ink)
+            .bg(theme.ground())
+            .text_color(theme.ink())
             .font_family(SANS)
             .child(example)
     }

@@ -30,6 +30,8 @@ gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
 saseon-kit = { path = "kit", version = "0.5.0" }
+# Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
+saseon-theme = { path = "theme", version = "0.5.0" }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
@@ -118,7 +120,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["gallery", "gpui", "kit", "os", "xtask"]
+members = ["gallery", "gpui", "kit", "os", "theme", "xtask"]
 
 # The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
 # from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.
