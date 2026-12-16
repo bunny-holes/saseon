@@ -210,6 +210,31 @@ impl RenderOnce for Form {
     }
 }
 
+type Draw = std::rc::Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
+
+/// A field's name or description: words, or what the app draws in their place.
+#[derive(Clone)]
+enum Words {
+    Text(SharedString),
+    Drawn(Draw),
+}
+
+impl Words {
+    fn text(&self) -> Option<SharedString> {
+        match self {
+            Self::Text(text) => Some(text.clone()),
+            Self::Drawn(_) => None,
+        }
+    }
+
+    fn draw(self, window: &mut Window, cx: &mut App) -> AnyElement {
+        match self {
+            Self::Text(text) => text.into_any_element(),
+            Self::Drawn(draw) => draw(window, cx),
+        }
+    }
+}
+
 /// A field of a [`Form`], GPUI Kit's `Field`: its control (its children) with its name, a star when it is required, and
 /// under it a muted line about it, or the error in its place. A screen reader reads it as a group named by its name.
 #[derive(IntoElement)]
@@ -217,9 +242,9 @@ pub struct Field {
     ix: usize,
     props: FieldProps,
     style: StyleRefinement,
-    label: Option<SharedString>,
+    label: Option<Words>,
     label_indent: bool,
-    description: Option<SharedString>,
+    description: Option<Words>,
     error: Option<SharedString>,
     children: Vec<AnyElement>,
     visible: bool,
@@ -251,7 +276,21 @@ impl Field {
     /// Its name.
     #[must_use]
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
-        self.label = Some(label.into());
+        self.label = Some(Words::Text(label.into()));
+        self
+    }
+
+    /// Names the field with what `label` draws, as GPUI Kit's. Assistive technology reads the group without a name;
+    /// give it words with [`Self::label`] where they can be.
+    #[must_use]
+    pub fn label_fn<F, E>(mut self, label: F) -> Self
+    where
+        E: IntoElement,
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+    {
+        self.label = Some(Words::Drawn(std::rc::Rc::new(move |window, cx| {
+            label(window, cx).into_any_element()
+        })));
         self
     }
 
@@ -266,7 +305,20 @@ impl Field {
     /// A muted line under the control about what to give.
     #[must_use]
     pub fn description(mut self, description: impl Into<SharedString>) -> Self {
-        self.description = Some(description.into());
+        self.description = Some(Words::Text(description.into()));
+        self
+    }
+
+    /// Says more of the field with what `description` draws, in the muted tone, as GPUI Kit's.
+    #[must_use]
+    pub fn description_fn<F, E>(mut self, description: F) -> Self
+    where
+        E: IntoElement,
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+    {
+        self.description = Some(Words::Drawn(std::rc::Rc::new(move |window, cx| {
+            description(window, cx).into_any_element()
+        })));
         self
     }
 
@@ -340,7 +392,7 @@ impl Styled for Field {
 }
 
 impl RenderOnce for Field {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let layout = self.props.layout;
         let beside = layout == Axis::Horizontal;
@@ -360,6 +412,8 @@ impl RenderOnce for Field {
         };
         let label_column =
             move || div().when_some(label_width, |column, width| column.w(width).flex_shrink_0());
+        let name = self.label.as_ref().and_then(Words::text);
+        let label = self.label.map(|label| label.draw(window, cx));
         let below = match (self.error, self.description) {
             (Some(error), _) => Some(
                 div()
@@ -373,17 +427,14 @@ impl RenderOnce for Field {
                     .min_w_0()
                     .step(Step::Small)
                     .tone(Tone::Muted, &theme)
-                    .child(description),
+                    .child(description.draw(window, cx)),
             ),
             (None, None) => None,
         };
         div()
             .id(("field", self.ix))
             .role(Role::Group)
-            .when_some(
-                self.label.clone(),
-                gpui::StatefulInteractiveElement::aria_label,
-            )
+            .when_some(name, gpui::StatefulInteractiveElement::aria_label)
             .flex()
             .flex_col()
             .flex_1()
@@ -399,7 +450,7 @@ impl RenderOnce for Field {
                         _ => row.items_start(),
                     })
                     .when(has_label, |row| {
-                        row.child(label_column().when_some(self.label, |column, label| {
+                        row.child(label_column().when_some(label, |column, label| {
                             column.child(
                                 div()
                                     .flex_row_dir(cx)
@@ -492,4 +543,30 @@ mod tests {
     }
 
     crate::test::states!(Probe::new, (360., 300.), ["vertical", "horizontal"]);
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{Context, Render};
+
+    use super::*;
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().p(px(8.)).bg(cx.theme().panel()).child(
+                div().debug_selector(|| "drawn".into()).child(
+                    v_form().id("drawn").child(
+                        field()
+                            .label_fn(|_, _| div().child("Drawn name"))
+                            .description_fn(|_, _| div().child("A drawn line under it."))
+                            .child("Its control"),
+                    ),
+                ),
+            )
+        }
+    }
+
+    crate::test::states!(|_, _| Probe, (300., 120.), ["drawn"]);
 }

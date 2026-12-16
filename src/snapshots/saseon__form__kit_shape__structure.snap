@@ -1,0 +1,9 @@
+---
+source: src/form.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"drawn\"]))"
+---
+Window
+  Group
+
+
+drawn  8,8 284x62

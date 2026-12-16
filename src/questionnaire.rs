@@ -10,6 +10,8 @@
 //! [`QuestionnairePrevious`], [`QuestionnaireSkip`], [`QuestionnaireNext`] and [`QuestionnaireSubmit`] go where the
 //! app wants them. A part of a question that is not the current one draws nothing.
 
+use std::rc::Rc;
+
 use gpui::{
     AnyElement, App, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement,
     RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
@@ -54,12 +56,13 @@ fn current(state: &QuestionnaireState, item: &str) -> bool {
 /// The fields every part holds: the state, the style the app adds, and the children it puts in place of what is drawn
 /// by default.
 macro_rules! part {
-    ($(#[$doc:meta])* $name:ident { $($field:ident: $ty:ty),* } new($($arg:ident: $arg_ty:ty => $init:expr),*)) => {
+    ($(#[$doc:meta])* $name:ident { $($field:ident: $ty:ty),* } new($($arg:ident: $arg_ty:ty => $init:expr),*) $(; $($own:ident: $own_ty:ty = $own_init:expr),*)?) => {
         $(#[$doc])*
         #[derive(IntoElement)]
         pub struct $name {
             state: Entity<QuestionnaireState>,
             $($field: $ty,)*
+            $($($own: $own_ty,)*)?
             style: StyleRefinement,
             children: Vec<AnyElement>,
         }
@@ -70,6 +73,7 @@ macro_rules! part {
                 Self {
                     state: state.clone(),
                     $($field: $init,)*
+                    $($($own: $own_init,)*)?
                     style: StyleRefinement::default(),
                     children: Vec::new(),
                 }
@@ -341,8 +345,64 @@ part!(
     /// description, or what the app puts in, then its key. A chosen card is drawn in the ink, one under an error in the
     /// danger colour.
     QuestionnaireChoice { item: SharedString, value: SharedString }
-    new(item: impl Into<SharedString> => item.into(), value: impl Into<SharedString> => value.into())
+    new(item: impl Into<SharedString> => item.into(), value: impl Into<SharedString> => value.into());
+    looks: ChoiceLooks = ChoiceLooks::default()
 );
+
+type ChoiceRenderer = Rc<dyn Fn(&QuestionnaireChoiceState, &mut Window, &mut App) -> AnyElement>;
+
+/// What GPUI Kit's builders lay on a choice's parts.
+#[derive(Default)]
+struct ChoiceLooks {
+    indicator: StyleRefinement,
+    content: StyleRefinement,
+    shortcut: StyleRefinement,
+    render_indicator: Option<ChoiceRenderer>,
+    render_shortcut: Option<ChoiceRenderer>,
+}
+
+impl QuestionnaireChoice {
+    /// Refines the check box or radio ring, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn indicator_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.indicator = style;
+        self
+    }
+
+    /// Refines the words and description, or what the app put in, after their own look, as GPUI Kit's.
+    #[must_use]
+    pub fn content_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.content = style;
+        self
+    }
+
+    /// Refines the key, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn shortcut_style(mut self, style: StyleRefinement) -> Self {
+        self.looks.shortcut = style;
+        self
+    }
+
+    /// Draws the check box or radio ring with `renderer`, from the choice's state, as GPUI Kit's.
+    #[must_use]
+    pub fn render_indicator(
+        mut self,
+        renderer: impl Fn(&QuestionnaireChoiceState, &mut Window, &mut App) -> AnyElement + 'static,
+    ) -> Self {
+        self.looks.render_indicator = Some(Rc::new(renderer));
+        self
+    }
+
+    /// Draws the key with `renderer`, from the choice's state, as GPUI Kit's.
+    #[must_use]
+    pub fn render_shortcut(
+        mut self,
+        renderer: impl Fn(&QuestionnaireChoiceState, &mut Window, &mut App) -> AnyElement + 'static,
+    ) -> Self {
+        self.looks.render_shortcut = Some(Rc::new(renderer));
+        self
+    }
+}
 
 impl RenderOnce for QuestionnaireChoice {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -366,25 +426,28 @@ impl RenderOnce for QuestionnaireChoice {
             choice.is_invalid(),
         );
         let key = choice.shortcut().cloned();
+        let multiple = item.is_multiple();
         let keyboard = state
             .choice_focus_handle(&self.item, &self.value)
             .is_some_and(|focus| focus_visible(focus, window));
         let selector = format!("questionnaire-choice-{}-{}", self.item, self.value);
         let group: SharedString = selector.clone().into();
-        let mark = indicator(
-            &selector,
-            group.clone(),
-            Measures::of(Size::Medium),
-            if item.is_multiple() {
-                Mark::Check
-            } else {
-                Mark::Dot
-            },
-            selected,
-            !disabled,
-            false,
-            &theme,
-        );
+        let looks = self.looks;
+        let mark = match &looks.render_indicator {
+            Some(render) => render(&choice, window, cx),
+            None => indicator(
+                &selector,
+                group.clone(),
+                Measures::of(Size::Medium),
+                if multiple { Mark::Check } else { Mark::Dot },
+                selected,
+                !disabled,
+                false,
+                &theme,
+            )
+            .into_any_element(),
+        };
+        let mark = div().flex_none().child(mark).refine_style(&looks.indicator);
         let empty = self.children.is_empty();
         let content = div()
             .flex()
@@ -402,7 +465,8 @@ impl RenderOnce for QuestionnaireChoice {
                             .child(description)
                     }))
             })
-            .children(self.children);
+            .children(self.children)
+            .refine_style(&looks.content);
         let key = key.map(|key| {
             div()
                 .flex_none()
@@ -415,7 +479,13 @@ impl RenderOnce for QuestionnaireChoice {
                 .step(Step::Small)
                 .tone(Tone::Muted, &theme)
                 .child(key.to_uppercase())
+                .into_any_element()
         });
+        let key = match &looks.render_shortcut {
+            Some(render) => Some(render(&choice, window, cx)),
+            None => key,
+        }
+        .map(|key| div().flex_none().child(key).refine_style(&looks.shortcut));
         let line = if invalid {
             theme.danger(Danger::Tone)
         } else if selected {
@@ -885,5 +955,74 @@ mod tests {
         }
 
         crate::test::states!(Probe::new, (360., 200.), ["composed"]);
+    }
+
+    mod kit_shape {
+        use super::*;
+
+        struct Probe {
+            state: Entity<QuestionnaireState>,
+        }
+
+        impl Probe {
+            fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+                let state = cx.new(|cx| {
+                    QuestionnaireState::new(
+                        vec![
+                            QuestionnaireItemDefinition::new("density", "How dense?").with_choices(
+                                [
+                                    QuestionnaireChoiceDefinition::new("compact", "Compact"),
+                                    QuestionnaireChoiceDefinition::new("roomy", "Roomy"),
+                                ],
+                            ),
+                        ],
+                        cx,
+                    )
+                    .expect("the schema names each question and choice once")
+                });
+                Self { state }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let state = &self.state;
+                div().p(px(8.)).size_full().bg(cx.theme().ground()).child(
+                    Questionnaire::new(state).child(
+                        QuestionnaireItem::new(state, "density").child(
+                            QuestionnaireChoices::new(state, "density")
+                                .child(
+                                    QuestionnaireChoice::new(state, "density", "compact")
+                                        .content_style(StyleRefinement::default().pl(px(8.)))
+                                        .render_indicator(|choice, _, _| {
+                                            div()
+                                                .size(px(12.))
+                                                .border_1()
+                                                .when(choice.is_selected(), |mark| mark.p(px(2.)))
+                                                .into_any_element()
+                                        })
+                                        .render_shortcut(|_, _, _| {
+                                            div().child("C").into_any_element()
+                                        }),
+                                )
+                                .child(
+                                    QuestionnaireChoice::new(state, "density", "roomy")
+                                        .indicator_style(StyleRefinement::default().opacity(0.65))
+                                        .shortcut_style(StyleRefinement::default().opacity(0.65)),
+                                ),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        crate::test::states!(
+            Probe::new,
+            (360., 200.),
+            [
+                "questionnaire-choice-density-compact",
+                "questionnaire-choice-density-roomy"
+            ]
+        );
     }
 }

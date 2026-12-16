@@ -584,7 +584,18 @@ pub struct SidebarMenuItem {
     on_click: Option<OnClick>,
     suffix: Option<Suffix>,
     children: Vec<SidebarMenuItem>,
+    style: StyleRefinement,
+    label_style: StyleRefinement,
+    context_menu: Option<MenuBuilder>,
 }
+
+type MenuBuilder = Rc<
+    dyn Fn(
+        crate::menu::PopupMenu,
+        &mut Window,
+        &mut gpui::Context<crate::menu::PopupMenu>,
+    ) -> crate::menu::PopupMenu,
+>;
 
 impl SidebarMenuItem {
     /// A row named `label`.
@@ -604,7 +615,32 @@ impl SidebarMenuItem {
             on_click: None,
             suffix: None,
             children: Vec::new(),
+            style: StyleRefinement::default(),
+            label_style: StyleRefinement::default(),
+            context_menu: None,
         }
+    }
+
+    /// Refines its label, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn label_style(mut self, style: StyleRefinement) -> Self {
+        self.label_style = style;
+        self
+    }
+
+    /// Opens the menu `f` makes on a press of the right button on the row, as GPUI Kit's.
+    #[must_use]
+    pub fn context_menu(
+        mut self,
+        f: impl Fn(
+            crate::menu::PopupMenu,
+            &mut Window,
+            &mut gpui::Context<crate::menu::PopupMenu>,
+        ) -> crate::menu::PopupMenu
+        + 'static,
+    ) -> Self {
+        self.context_menu = Some(Rc::new(f));
+        self
     }
 
     /// Its own id, in place of its place in its menu (`{menu}-{n}`, the menu's `{sidebar}-{n}`, from 0), so its focus
@@ -805,7 +841,8 @@ impl SidebarMenuItem {
                         .overflow_hidden()
                         .whitespace_nowrap()
                         .text_ellipsis()
-                        .child(label.clone()),
+                        .child(label.clone())
+                        .refine_style(&self.label_style),
                 )
                 .children(suffix)
                 .when_some(open_state.clone(), |row, open_state| {
@@ -815,6 +852,7 @@ impl SidebarMenuItem {
             .when(keyboard, |row| {
                 row.child(focus_ring(Cut::default(), theme.ring()))
             })
+            .refine_style(&self.style)
             .when(!self.disabled, |row| {
                 let on_click = self.on_click.clone();
                 let open_state = open_state.clone();
@@ -855,6 +893,10 @@ impl SidebarMenuItem {
         };
         let row = if self.disabled {
             crate::a11y::disabled(row.opacity(0.45)).into_any_element()
+        } else if let Some(menu) = self.context_menu.clone() {
+            use crate::menu::ContextMenuExt as _;
+            row.context_menu(move |popup, window, cx| menu(popup, window, cx))
+                .into_any_element()
         } else {
             row.into_any_element()
         };
@@ -898,6 +940,13 @@ impl SidebarMenuItem {
 
 /// `when` and `map` while it is built, as GPUI Kit's.
 impl gpui::prelude::FluentBuilder for SidebarMenuItem {}
+
+/// Its row's look, refined after its own, as GPUI Kit's.
+impl Styled for SidebarMenuItem {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
 
 impl Collapsible for SidebarMenuItem {
     fn collapsed(mut self, collapsed: bool) -> Self {
@@ -1197,4 +1246,34 @@ mod tests {
             "the closed submenu's rows are passed by"
         );
     }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{Context, Render};
+
+    use super::*;
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().flex().bg(cx.theme().ground()).child(
+                Sidebar::new("kit").child(
+                    SidebarGroup::new("Library").child(
+                        SidebarMenu::new()
+                            .child(
+                                SidebarMenuItem::new("Styled")
+                                    .h(px(40.))
+                                    .label_style(StyleRefinement::default().pl(px(8.)))
+                                    .context_menu(|menu, _, _| menu.label("About")),
+                            )
+                            .child(SidebarMenuItem::new("Plain")),
+                    ),
+                ),
+            )
+        }
+    }
+
+    crate::test::states!(|_, _| Probe, (300., 200.), ["kit-0-0-0", "kit-0-0-1"]);
 }

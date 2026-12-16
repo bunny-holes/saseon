@@ -4,10 +4,11 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base as base;
+use gpui_base::StyledExt as _;
 
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::{IconName, IconNamed};
@@ -24,7 +25,10 @@ type Toggle = Rc<dyn Fn(&[usize], &mut Window, &mut App)>;
 #[derive(Default)]
 pub struct AccordionItem {
     icon: Option<SharedString>,
-    title: SharedString,
+    title: Option<AnyElement>,
+    name: SharedString,
+    title_style: StyleRefinement,
+    content_style: StyleRefinement,
     open: bool,
     disabled: bool,
     children: Vec<AnyElement>,
@@ -43,11 +47,35 @@ impl AccordionItem {
         self
     }
 
-    /// The title, which opens and closes the section and names it for assistive technology. GPUI Kit's takes any
-    /// element; saseon's takes words, which it draws and reads.
+    /// The title, which opens and closes the section, any element as GPUI Kit's. Words name the section for assistive
+    /// technology too; a title drawn otherwise is named with [`Self::accessibility_label`].
     #[must_use]
-    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
-        self.title = title.into();
+    pub fn title<E: IntoElement + 'static>(mut self, title: E) -> Self {
+        if let Some(words) = crate::dialog::plain_text(&title) {
+            self.name = words;
+        }
+        self.title = Some(title.into_any_element());
+        self
+    }
+
+    /// The name assistive technology reads for the section's title.
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.name = label.into();
+        self
+    }
+
+    /// Refines the title, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn title_style(mut self, style: StyleRefinement) -> Self {
+        self.title_style = style;
+        self
+    }
+
+    /// Refines what the section holds, after its own look, as GPUI Kit's.
+    #[must_use]
+    pub fn content_style(mut self, style: StyleRefinement) -> Self {
+        self.content_style = style;
         self
     }
 
@@ -205,7 +233,7 @@ impl RenderOnce for Accordion {
                 .open(item.open)
                 .disabled(disabled)
                 .debug_selector(move || selector)
-                .aria_label(item.title.clone())
+                .aria_label(item.name.clone())
                 .when(!disabled, |trigger| {
                     trigger
                         .track_focus(&focus)
@@ -244,7 +272,7 @@ impl RenderOnce for Accordion {
                             .text_color(theme.muted()),
                     )
                 })
-                .child(div().flex_1().min_w_0().truncate().child(item.title))
+                .child(div().flex_1().min_w_0().truncate().children(item.title))
                 .child(
                     svg()
                         .path(if item.open {
@@ -258,13 +286,15 @@ impl RenderOnce for Accordion {
                 )
                 .when(keyboard, |trigger| {
                     trigger.child(focus_ring(Cut::default(), theme.ring()))
-                });
+                })
+                .refine_style(&item.title_style);
             let mut panel = base::AccordionPanel::new()
                 .open(item.open)
                 .pad(Space::Inset)
                 .pt(px(4.))
                 .step(Step::Body)
-                .tone(Tone::Muted, &theme);
+                .tone(Tone::Muted, &theme)
+                .refine_style(&item.content_style);
             panel.extend(item.children);
             let section = base::AccordionItem::new()
                 .open(item.open)
@@ -370,4 +400,32 @@ mod tests {
             before
         );
     }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{Context, Render, StyleRefinement};
+
+    use super::*;
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().p(px(8.)).size_full().bg(cx.theme().panel()).child(
+                Accordion::new("drawn")
+                    .item(|item| {
+                        item.title(div().flex().gap(px(4.)).child("Drawn").child("title"))
+                            .accessibility_label("Drawn title")
+                            .title_style(StyleRefinement::default().h(px(56.)))
+                            .content_style(StyleRefinement::default().pl(px(40.)))
+                            .open(true)
+                            .child("Held under it.")
+                    })
+                    .item(|item| item.title("Words").child("Named by its words.")),
+            )
+        }
+    }
+
+    crate::test::states!(|_, _| Probe, (320., 200.), ["drawn"]);
 }

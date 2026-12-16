@@ -1,0 +1,16 @@
+---
+source: src/sidebar.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"kit-0-0-0\", \"kit-0-0-1\"]))"
+---
+Window
+  Navigation
+    Group "Library"
+      List
+        ListItem
+          Button "Styled"  on_action=Click,Focus selected=false
+        ListItem
+          Button "Plain"  on_action=Click,Focus selected=false
+
+
+kit-0-0-0  12,40 230x40
+kit-0-0-1  12,82 230x28

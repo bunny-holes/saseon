@@ -1,0 +1,11 @@
+---
+source: src/accordion.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"drawn\"]))"
+---
+Window
+  Group
+    Button "Drawn title"  expanded=true on_action=Focus
+    Button "Words"  expanded=false on_action=Focus
+
+
+drawn  8,8 304x139

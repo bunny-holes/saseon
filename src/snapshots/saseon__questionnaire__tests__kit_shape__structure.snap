@@ -1,0 +1,14 @@
+---
+source: src/questionnaire.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"questionnaire-choice-density-compact\",\n\"questionnaire-choice-density-roomy\"]))"
+---
+Window
+  Form  on_action=Focus
+    Group "How dense?"  on_action=Focus
+      RadioGroup  orientation=Vertical size_of_set=2
+        RadioButton "Compact"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Roomy"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+
+
+questionnaire-choice-density-compact  8,8 344x44
+questionnaire-choice-density-roomy    8,60 344x44

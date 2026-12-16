@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Changed
 
+- `AccordionItem::title` takes any element, as GPUI Kit's; words still name the section, and a title drawn otherwise
+  is named with `AccordionItem::accessibility_label`.
 - **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
   that came are `with_jump_button_count_label`.** Move: `.with_jump_button_label(|unseen| …)` becomes
   `.with_jump_button_count_label(|unseen| …)`.
@@ -162,6 +164,10 @@ says so here with how to move.
 
 ### Added
 
+- More of GPUI Kit's builders: `Field::label_fn` and `Field::description_fn` draw the name and the line under it;
+  `AccordionItem::title_style` and `content_style`; `SidebarMenuItem` is `Styled`, with `label_style` and
+  `context_menu`; `QuestionnaireChoice::indicator_style`, `content_style`, `shortcut_style`, `render_indicator` and
+  `render_shortcut`.
 - GPUI Kit's `MessageScroller` builders: it is `Styled`, and `with_content_style`, `with_list_style` (its padding is
   the room around the rows, as `inset`), `with_row_style`, `with_jump_button_style` and `with_jump_button_renderer`
   refine its parts; `with_jump_button_transition` and `with_bottom_fade` are taken and not drawn.
