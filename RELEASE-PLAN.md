@@ -276,6 +276,8 @@ flowchart BT
 | Scroll 영역 | `scrollbar`, `scrollable_mask` | `scroll/` |
 | Spinner, Kbd, Separator, Breadcrumb, Empty, DescriptionList | 없음 | 같은 이름의 `.rs` |
 
+- [x] 1단계 부품 모두 (2026-12-16)
+
 **2단계**
 
 | 부품 | gpui-base | Kit 참고 |
@@ -285,6 +287,8 @@ flowchart BT
 | Resizable | `resizable` | `resizable.rs` |
 | Dock | `dock` | `dock/` |
 | Sidebar, Rating, Stepper, Form, GroupBox, StatusBar, Clipboard | 없음 | 같은 이름의 파일·폴더 |
+
+- [ ] 2단계 부품 모두
 
 **3단계 (이번 범위 밖)**: chart, plot, editor(코드 에디터), diff, highlighter, speech, questionnaire, attachment, message, bubble, carousel, setting, marker, history, native_menu. 메뉴는 `app::install`이 맡는다.
 
@@ -401,4 +405,13 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - B6: Tab의 크기는 막대 전체의 높이를 정한다(막대는 한 높이로 그린다). 탭에 준 크기 중 가장 큰 것이 막대의 `with_size`보다 앞선다. 기존 부품의 Medium 모양은 그대로이고, 새 크기는 각 부품의 `size_tests` 스냅숏(밝은 모양)으로 남긴다.
 - B7: Slider는 base의 `Slider`(뿌리: 역할·키·보조 기술 동작)·`SliderTrack`(포인터)·`SliderIndicator`(선, 값 위치 계산)·`SliderThumb`(표식 끌기)로 그린다. `value_text`는 base 뿌리 노드에 쓸 방법이 없어 base 슬라이더를 그 자리에서 render해 나온 요소를 core의 새 `a11y::value_text` 감싸개로 감쌌다. `Slide`와 `on_change`는 없애고 Kit처럼 `SliderEvent`를 구독하게 했다(B2의 `Slide`는 이것으로 끝). 보조 기술의 step 값은 base가 f32를 f64로 넓혀 `0.05000000074505806`처럼 보인다. `reach`는 매핑 없이 선형으로 놓는다.
 - B8: Dialog는 늘(창의 층이 들든 뷰에 그리든) base `Dialog` 호스트 위에 그린다. 호스트가 포커스 추적·포커스 가둠·`Dialog` 키 문맥·Return/Escape·modal(맨 위 층만)·층 순서(deferred, 우선순위 10+층)를 맡고, saseon은 scrim을 backdrop으로, 틀을 popup으로 넘긴다. base의 backdrop은 뒤를 포인터에서 가리지 않아(occlude 없음) saseon scrim이 occlude를 지키고 눌림도 스스로 받는다(`close_on_backdrop_press(false)`): occlude가 부모 backdrop의 hitbox를 막기 때문이다. AlertDialog는 창의 층이 들 때만 base `AlertDialog` 호스트(역할 AlertDialog)를 쓰고, 앱이 제자리에 그리는 견본은 호스트 없이 지금처럼 그 자리에 그리며 같은 키를 스스로 받는다(base 호스트는 창 전체를 덮어 견본의 그림이 바뀌기 때문). 호스트가 deferred라 알림이 대화상자 밑으로 가지 않게 알림 묶음을 우선순위 1000으로 deferred 했다. Tooltip은 base `TooltipOverlay`·`TooltipDefaults`(500ms 지연)를 쓰지 않고(초안의 150ms 대기·페이드를 지키려고) 라벨 상자를 base `Tooltip`(역할 Tooltip)으로 감쌌다. 접근성 트리와 상자 스냅숏은 바뀌고, 장면은 7장에서 같음을 확인한다.
+- C: Spinner·ProgressCircle·Separator의 `color`는 Kit의 `Hsla` 대신 `Tone`을 받는다(색은 테마에서만). `Kbd::format`은 OS를 인자로 받는다(시험이 한 OS의 키를 어디서나 쓰도록). Accordion의 제목은 글자이고, Empty는 접근성을 위해 라벨을 받아야 한다. DescriptionText에는 Kit의 `Text` 변형이 없다. ProgressCircle 값은 0..100, Collapsible에는 `motion_id`가 없다. Avatar는 선 언어대로 네모다. Toolbar는 `group()`과 `axis()`로 묶는다.
+- C: Button은 Popover 등의 트리거가 되면(`Selectable::open`) 동작 없이도 눌리는 여는 단추가 된다. 동작 없는 Button은 원래 꺼진 단추로 그려지기 때문이다.
+- C: PopupMenu에는 하위 메뉴, 스크롤, `menu_element`가 없다(쓰는 앱이 없다). Select의 검색은 동기(`SearchableListDelegate::perform_search`)이고, 섹션·`title_prefix`·`menu_max_h`가 없다. `IndexPath`는 루트에 재수출했다. Combobox에는 `render_trigger`·footer·칩이 없다.
+- C: Sheet의 제목은 글자이고 크기 조절이 없다. `close_dialog`는 맨 위 층이 시트면 시트를 닫는다. HoverCard가 열린 장면은 Popover와 같은 표면이라 따로 스냅숏하지 않았다.
+- C: OtpInput은 칸을 감싼 노드 하나(TextInput)로 읽힌다. NumberInput은 base대로 SpinButton 안에 TextInput이 있다.
+- C: Scroll 영역은 Kit의 `scroll/scrollable.rs`를 `kit/src/scroll.rs`로 복사했다(인스펙터 검사와 base 시험 감싸개 impl은 뺐다). `saseon::scroll`이 `ScrollableElement`·`Scrollable`과 base의 `ScrollbarAxis`·`ScrollbarHandle`(이 API의 시그니처에 나오는 타입)을 재수출한다. 막대 색은 base가 saseon의 ink에서 얻는다.
+- C: List의 `ListState`·`ListDelegate`·`List`는 saseon이 직접 썼다. Kit의 `list/list.rs`는 Kit의 Input·아이콘·테마로 그려 `kit/`에 옮길 수 없기 때문이다. 행 위치 계산(`list/cache.rs`)만 `kit/src/list_rows.rs`로 복사했다. Kit의 loading·`render_loading`·`render_initial`·`has_more`·`load_more`·오른쪽 클릭·`scroll_bounce`·`hold_items_height`는 쓰는 앱이 없어 뺐다. 행은 saseon의 `ListItem`(id와 제목을 받는 기존 행)을 쓴다. 검색칸이 있으면 그 칸이 탭 정지점이다. `ListEvent`는 `#[non_exhaustive]`다.
+- C: Table은 Kit의 `table/table.rs`(정적 표)만 만들었다. DataTable(`TableState`·`TableDelegate`, 약 5000줄)은 쓰는 앱이 없어 이번 범위에서 뺐다. GPUI가 상자 안 글자를 접근성 트리에 넣지 않으므로 `TableHead`·`TableCell`에 `text`(칸의 글자이자 읽히는 이름)를 더했다(Kit에 없다). Kit의 `ChildElement`·`AnyChildElement`를 `kit/src/child_element.rs`로 복사하고 `ChildElement`를 루트에 재수출했다.
+- C: Tree는 Kit의 `tree(state, render_item)`(ListItem을 돌려받는 콜백), `context_menu`, `scroll_bounce` 없이 `Tree::new(&state)`가 saseon의 행(깊이만큼 들여 쓰고, 폴더 앞에 꺾쇠, 고른 행은 ListItem처럼)을 그린다. `TreeState`·`TreeItem`·`TreeEntry`·`TreeEvent`는 base 것을 재수출한다. base의 트리 포커스는 탭 정지점이 아니어서 그릴 때 `tab_stop(true)`로 켠다.
 - 갤러리의 Badge·Tag 테스트는 B5 때 돌리지 않은 채 들어갔다. 접근성 트리의 정적 글자 줄(`Label  value=…`)을 보도록 고쳤다.
