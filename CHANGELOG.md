@@ -155,6 +155,8 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `tree::{Tree, TreeState, TreeItem, TreeEntry, TreeEvent}`, GPUI Kit's, on the behaviour layer's tree: items in
   folders drawn as rows set in by depth with a chevron before a folder, the selected one as a chosen `ListItem`; Up and
   Down move, Right and Left open and close, Return toggles. Only the rows in view are drawn.
+- `rating::Rating`, GPUI Kit's: a row of stars, the first so many filled in the accent (or the tone given to
+  `color`), each a toggle a press or Return sets the rating to; a press on the last filled one takes one away.
 
 ## [0.5.0] - 2026-12-16
 

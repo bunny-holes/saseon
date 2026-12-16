@@ -194,6 +194,13 @@ export const parts: Part[] = [
     use: messages.part_slider,
   },
   {
+    name: "rating",
+    types: [{ type: "Rating", module: "rating", file: "src/rating.rs" }],
+    kit: "rating::Rating",
+    on: ["ground", "panel"],
+    use: messages.part_rating,
+  },
+  {
     name: "select",
     types: [
       { type: "Select", module: "select", file: "src/select.rs" },

@@ -599,5 +599,12 @@
   "example_tree_tree": "트리",
   "example_tree_tree_says": "소스 폴더를 연 프로젝트의 파일.",
   "key_open_folder": "폴더를 열거나, 열린 폴더 안으로 들어갑니다.",
-  "key_close_folder": "폴더를 닫거나, 그 폴더를 담은 폴더로 올라갑니다."
+  "key_close_folder": "폴더를 닫거나, 그 폴더를 담은 폴더로 올라갑니다.",
+  "part_rating": "별 몇 개 중 몇 개로 누르는 점수(리뷰, 일이 얼마나 잘 됐는지).",
+  "example_rating_rating": "별점",
+  "example_rating_rating_says": "다섯 개 중 세 개. 마지막으로 채운 별을 누르면 하나 줄어듭니다.",
+  "example_rating_sizes": "크기",
+  "example_rating_sizes_says": "작게, 경고 톤의 보통, 크게, 그리고 꺼짐.",
+  "key_next_star": "다음 별로 갑니다.",
+  "key_set_rating": "그 별까지로 점수를 정합니다. 마지막으로 채운 별에서는 하나 줄입니다."
 }

@@ -43,6 +43,7 @@ mod popover;
 mod progress;
 mod progress_circle;
 mod radio;
+mod rating;
 mod scroll;
 mod select;
 mod separator;
@@ -98,6 +99,7 @@ pub(crate) enum Part {
     NumberInput,
     OtpInput,
     Slider,
+    Rating,
     Select,
     Combobox,
     Tooltip,
@@ -139,7 +141,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 58] = [
+    pub(crate) const ALL: [Self; 59] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -161,6 +163,7 @@ impl Part {
         Self::NumberInput,
         Self::OtpInput,
         Self::Slider,
+        Self::Rating,
         Self::Select,
         Self::Combobox,
         Self::Tooltip,
@@ -224,6 +227,7 @@ impl Part {
             Self::NumberInput => "number-input",
             Self::OtpInput => "otp-input",
             Self::Slider => "slider",
+            Self::Rating => "rating",
             Self::Select => "select",
             Self::Combobox => "combobox",
             Self::Tooltip => "tooltip",
@@ -293,6 +297,7 @@ impl Part {
             Self::NumberInput => &number_input::EXAMPLES,
             Self::OtpInput => &otp_input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
+            Self::Rating => &rating::EXAMPLES,
             Self::Select => &select::EXAMPLES,
             Self::Combobox => &combobox::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
@@ -433,6 +438,7 @@ impl Render for Demo {
             Part::NumberInput => number_input::draw(self.example, self, cx),
             Part::OtpInput => otp_input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
+            Part::Rating => rating::draw(self.example, self, cx),
             Part::Select => select::draw(self.example, self, cx),
             Part::Combobox => combobox::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
@@ -564,6 +570,7 @@ mod tests {
             &super::number_input::KEYS[..],
             &super::otp_input::KEYS[..],
             &super::slider::KEYS[..],
+            &super::rating::KEYS[..],
             &super::select::KEYS[..],
             &super::combobox::KEYS[..],
             &super::tooltip::KEYS[..],
