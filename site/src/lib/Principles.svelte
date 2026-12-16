@@ -1,7 +1,8 @@
 <script lang="ts">
   import { m } from "#lib/paraglide/messages.js";
-  import Panel from "./Panel.svelte";
   import Section from "./Section.svelte";
+
+  let { numeral }: { numeral: string } = $props();
 
   const principles = [
     [m.lines(), m.lines_note()],
@@ -12,13 +13,14 @@
   ];
 </script>
 
-<Section id="principles" title={m.principles()}>
-  <div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
-    {#each principles as [title, text] (title)}
-      <Panel as="article" marks class="px-6 py-5.5">
-        <h3 class="mt-1.5 mb-2 font-display text-[22px] leading-tight font-semibold">{title}</h3>
-        <p class="text-[15px] text-muted">{text}</p>
-      </Panel>
+<Section id="principles" {numeral} title={m.principles()} lede={m.principles_lede()}>
+  <ol class="mt-10 grid border-t border-faint">
+    {#each principles as [title, text], index (title)}
+      <li class="grid gap-x-8 gap-y-1.5 border-b border-faint py-6 sm:grid-cols-[3rem_12rem_minmax(0,1fr)]">
+        <span class="micro tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        <h3 class="font-display text-[19px] leading-snug font-semibold">{title}</h3>
+        <p class="max-w-[60ch] text-[16px] leading-[1.65] text-muted">{text}</p>
+      </li>
     {/each}
-  </div>
+  </ol>
 </Section>

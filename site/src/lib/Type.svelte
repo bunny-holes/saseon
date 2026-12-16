@@ -5,9 +5,11 @@
   import Note from "./Note.svelte";
   import Panel from "./Panel.svelte";
   import Section from "./Section.svelte";
+
+  let { numeral }: { numeral: string } = $props();
 </script>
 
-<Section id="type" title={m.type_heading()}>
+<Section id="type" {numeral} title={m.type_heading()}>
   <Panel class="grid gap-5.5 px-6 py-5.5">
     <div class="grid gap-1.5">
       <p class="micro">{m.display()}</p>

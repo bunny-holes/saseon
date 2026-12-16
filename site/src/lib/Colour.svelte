@@ -7,7 +7,7 @@
   import Panel from "./Panel.svelte";
   import Section from "./Section.svelte";
 
-  let { schemes, pairings, tokens }: { schemes: Scheme[]; pairings: Pairing[]; tokens: Pairing[] } = $props();
+  let { numeral, schemes, pairings, tokens }: { numeral: string; schemes: Scheme[]; pairings: Pairing[]; tokens: Pairing[] } = $props();
 
   const looks: Record<string, string> = {
     saseon: m.colour_saseon(),
@@ -76,7 +76,7 @@
   </span>
 {/snippet}
 
-<Section id="colour" title={m.colour()}>
+<Section id="colour" {numeral} title={m.colour()}>
   <Note>
     <ParaglideMessage message={m.schemes} {term} />
   </Note>
@@ -114,10 +114,15 @@
     {/each}
   </div>
 
+  <details class="group mt-8 border-y border-faint">
+    <summary class="flex cursor-pointer list-none items-baseline justify-between gap-6 py-4 text-[15px] text-ink [&::-webkit-details-marker]:hidden">
+      {m.colour_details({ count: paired.length })}
+      <span class="micro transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+    </summary>
   <Note>
     <ParaglideMessage message={m.pairings} {term} />
   </Note>
-  <Panel class="mt-4 overflow-x-auto px-6 py-3">
+  <Panel class="mt-4 mb-6 overflow-x-auto px-6 py-3">
     <table class="w-full min-w-170 text-sm whitespace-nowrap">
       <thead>
         <tr class="text-left [&>th]:micro [&>th]:py-2.5 [&>th]:font-medium">
@@ -148,4 +153,5 @@
       </tbody>
     </table>
   </Panel>
+  </details>
 </Section>

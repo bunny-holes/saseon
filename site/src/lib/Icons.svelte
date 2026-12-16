@@ -7,10 +7,10 @@
   import Panel from "./Panel.svelte";
   import Section from "./Section.svelte";
 
-  let { glyphs }: { glyphs: Glyph[] } = $props();
+  let { numeral, glyphs }: { numeral: string; glyphs: Glyph[] } = $props();
 </script>
 
-<Section id="icons" title={m.icons()}>
+<Section id="icons" {numeral} title={m.icons()}>
   <Note>
     <ParaglideMessage message={m.icons_note} {term} />
   </Note>

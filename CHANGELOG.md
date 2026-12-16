@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
+  numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
+  folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the
+  parts index and the parts' pages say it.
 - **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
   - `Button::expanded` is `Button::aria_expanded`.
   - `Dialog::on_confirm` is `Dialog::on_ok`, as `AlertDialog`'s already was.

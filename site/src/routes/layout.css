@@ -109,3 +109,16 @@
     }
   }
 }
+
+/* Korean breaks between words, not inside them; headings balance their lines and running text avoids a lone word. */
+:lang(ko) {
+  word-break: keep-all;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}

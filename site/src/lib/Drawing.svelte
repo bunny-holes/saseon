@@ -4,6 +4,8 @@
   import Section from "./Section.svelte";
 
   const shape = "relative h-21 w-30";
+
+  let { numeral }: { numeral: string } = $props();
 </script>
 
 {#snippet tile(name: string, what: string, art: import("svelte").Snippet)}
@@ -43,7 +45,7 @@
   </div>
 {/snippet}
 
-<Section id="draw" title={m.drawing()}>
+<Section id="draw" {numeral} title={m.drawing()}>
   <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
     {@render tile("draw::plate", m.draw_plate(), plate)}
     {@render tile("draw::edged_plate", m.draw_edged_plate(), dashed)}

@@ -9,8 +9,10 @@
   import Step from "./Step.svelte";
 
   let {
+    numeral,
     code,
   }: {
+    numeral: string;
     code: {
       dependencies: string;
       run: string;
@@ -28,7 +30,7 @@
     "sudo apt install build-essential pkg-config clang cmake libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1 mesa-vulkan-drivers";
 </script>
 
-<Section id="use" title={m.use()}>
+<Section id="use" {numeral} title={m.use()}>
   <Note>
     <ParaglideMessage message={m.use_note} {term} />
   </Note>
