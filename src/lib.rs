@@ -67,6 +67,7 @@ pub mod popover;
 pub mod progress;
 pub mod progress_circle;
 pub mod radio;
+pub mod scroll;
 pub mod searchable_list;
 pub mod select;
 pub mod separator;

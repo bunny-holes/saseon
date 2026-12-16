@@ -18,6 +18,7 @@ pub mod description_list;
 pub mod kbd;
 pub mod live_region;
 pub mod message_scroller;
+pub mod scroll;
 mod sizing;
 #[cfg(feature = "test-support")]
 pub mod test;

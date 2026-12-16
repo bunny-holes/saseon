@@ -577,5 +577,10 @@
   "example_otp_input_otp_input_says": "두 묶음의 여섯 칸, 네 칸이 찼습니다.",
   "example_otp_input_masked": "가림",
   "example_otp_input_masked_says": "같은 코드를 자리마다 점으로.",
-  "key_take_the_last": "마지막 자리를 지웁니다."
+  "key_take_the_last": "마지막 자리를 지웁니다.",
+  "part_scroll": "내용이 상자보다 길거나 넓을 때(긴 글, 목록, 격자). 움직이는 동안 가장자리에 스크롤바가 나타납니다.",
+  "example_scroll_scroll": "스크롤 영역",
+  "example_scroll_scroll_says": "여섯 줄이 보이는 칸에 스무 줄이 있습니다.",
+  "example_scroll_both": "두 방향",
+  "example_scroll_both_says": "상자보다 넓고 긴 격자를 가로세로로 스크롤합니다."
 }

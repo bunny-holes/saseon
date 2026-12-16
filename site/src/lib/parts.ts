@@ -408,6 +408,16 @@ export const parts: Part[] = [
     use: messages.part_surface,
   },
   {
+    name: "scroll",
+    types: [
+      { type: "ScrollableElement", module: "scroll", file: "kit/src/scroll.rs" },
+      { type: "Scrollable", module: "scroll", file: "kit/src/scroll.rs" },
+    ],
+    kit: "scroll::ScrollableElement",
+    on: ["ground", "panel"],
+    use: messages.part_scroll,
+  },
+  {
     name: "message-scroller",
     types: [
       { type: "MessageScroller", module: "message_scroller", file: "src/message_scroller.rs" },

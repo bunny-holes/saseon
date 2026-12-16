@@ -42,6 +42,7 @@ mod popover;
 mod progress;
 mod progress_circle;
 mod radio;
+mod scroll;
 mod select;
 mod separator;
 mod sheet;
@@ -120,6 +121,7 @@ pub(crate) enum Part {
     ListItem,
     DescriptionList,
     Surface,
+    Scroll,
     MessageScroller,
     LiveRegion,
     Label,
@@ -131,7 +133,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 54] = [
+    pub(crate) const ALL: [Self; 55] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -179,6 +181,7 @@ impl Part {
         Self::ListItem,
         Self::DescriptionList,
         Self::Surface,
+        Self::Scroll,
         Self::MessageScroller,
         Self::LiveRegion,
         Self::Label,
@@ -238,6 +241,7 @@ impl Part {
             Self::ListItem => "list-item",
             Self::DescriptionList => "description-list",
             Self::Surface => "surface",
+            Self::Scroll => "scroll",
             Self::MessageScroller => "message-scroller",
             Self::LiveRegion => "live-region",
             Self::Label => "label",
@@ -303,6 +307,7 @@ impl Part {
             Self::ListItem => &list_item::EXAMPLES,
             Self::DescriptionList => &description_list::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
+            Self::Scroll => &scroll::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
             Self::LiveRegion => &live_region::EXAMPLES,
             Self::Label => &label::EXAMPLES,
@@ -437,6 +442,7 @@ impl Render for Demo {
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::DescriptionList => description_list::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
+            Part::Scroll => scroll::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
             Part::LiveRegion => live_region::draw(self.example, self, cx),
             Part::Label => label::draw(self.example, self, cx),
@@ -564,6 +570,7 @@ mod tests {
             &super::list_item::KEYS[..],
             &super::description_list::KEYS[..],
             &super::surface::KEYS[..],
+            &super::scroll::KEYS[..],
             &super::message_scroller::KEYS[..],
             &super::live_region::KEYS[..],
             &super::label::KEYS[..],

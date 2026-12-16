@@ -141,6 +141,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
   with a minus and a plus, stepped by Up and Down too, kept between the state's `min` and `max`.
 - `input::{OtpInput, OtpState, OtpEvent}`, GPUI Kit's, on the behaviour layer's: a one-time code in square cells,
   in groups, masked when the state is, read as a text input named "Code".
+- `scroll::{ScrollableElement, Scrollable}`, GPUI Kit's scroll area taken into `saseon-kit`: `overflow_y_scrollbar`,
+  `overflow_x_scrollbar` and `overflow_scrollbar` keep an element as the area that scrolls and lay the scrollbar over
+  it; `vertical_scrollbar` lays one over an element that scrolls by its own handle. The bar is drawn in the theme's ink.
 
 ## [0.5.0] - 2026-12-16
 

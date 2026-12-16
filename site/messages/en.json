@@ -577,5 +577,10 @@
   "example_otp_input_otp_input_says": "Six cells in two groups, four filled.",
   "example_otp_input_masked": "Masked",
   "example_otp_input_masked_says": "The same code with a dot for each digit.",
-  "key_take_the_last": "Takes the last digit away."
+  "key_take_the_last": "Takes the last digit away.",
+  "part_scroll": "A box whose content is longer or wider than it: a long text, a list, a grid. A scrollbar shows over its edge while it moves.",
+  "example_scroll_scroll": "Scroll area",
+  "example_scroll_scroll_says": "Twenty rows in a column that shows six.",
+  "example_scroll_both": "Both ways",
+  "example_scroll_both_says": "A grid wider and taller than its box, scrolled either way."
 }

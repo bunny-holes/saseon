@@ -3,7 +3,7 @@ name = "saseon-kit"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "Code saseon takes from GPUI Kit, under GPUI Kit's own licence: the size trait its parts share, the bookkeeping of its message list and of its window's dialogs and notifications, where a window that draws its frame is resized from, its live region and its UI test helpers."
+description = "Code saseon takes from GPUI Kit, under GPUI Kit's own licence: the size trait its parts share, the bookkeeping of its message list and of its window's dialogs and notifications, where a window that draws its frame is resized from, its live region, its scroll area and its UI test helpers."
 # GPUI Kit's licence. saseon gives its own code under MIT OR Apache-2.0, but has no right to give GPUI Kit's under MIT, so
 # what it takes stays in this crate, whose licence is Kit's alone (bunny-holes/saseon#56).
 license = "Apache-2.0"
