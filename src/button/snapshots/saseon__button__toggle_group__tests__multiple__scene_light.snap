@@ -1,0 +1,17 @@
+---
+source: src/button/toggle_group.rs
+expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Marks { on: vec![true, false, true] })(window, cx)) })"
+---
+window 300x60
+quad  #f5f5f3  10,10 280x36
+quad  #88888e  10,10 280x1
+quad  #88888e  10,11 1x34
+quad  #0d0d0f  11,11 62x34
+quad  #88888e  73,11 1x34
+quad  #0d0d0f  153,11 105x34
+quad  #88888e  153,11 1x34
+quad  #88888e  289,11 1x34
+quad  #88888e  10,45 280x1
+text  #f5f5f3  25,27 33.5x10   glyphs 4
+text  #0d0d0f  88,27 50.5x10   glyphs 6
+text  #f5f5f3  168,27 75.5x10  glyphs 9

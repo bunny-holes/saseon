@@ -8,7 +8,7 @@ use saseon::{Disableable as _, Sizable as _, Size};
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 4] = ["toggle-group", "icons", "wrap", "disabled"];
+pub(super) const EXAMPLES: [&str; 5] = ["toggle-group", "icons", "wrap", "multiple", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -32,6 +32,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     match example {
         "icons" => icons(demo, cx).into_any_element(),
         "wrap" => wrap(demo, cx).into_any_element(),
+        "multiple" => multiple(demo, cx).into_any_element(),
         "disabled" => disabled().into_any_element(),
         _ => toggle_group(demo, cx).into_any_element(),
     }
@@ -118,6 +119,31 @@ fn disabled() -> impl IntoElement {
                 }),
         )
         .disabled(true)
+}
+
+/// Marks of a text, any of them on at once: the cells the demo's bits say are on.
+fn multiple(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+    ToggleGroup::new("marks")
+        .accessibility_label("Marks")
+        .multiple(true)
+        .children(
+            ["Bold", "Italic", "Underline"]
+                .into_iter()
+                .enumerate()
+                .map(|(at, label)| {
+                    Toggle::new(("marks", at))
+                        .label(label)
+                        .checked(demo.chosen & (1 << at) != 0)
+                }),
+        )
+        .on_click(cx.listener(|demo, cells: &Vec<bool>, _, cx| {
+            demo.chosen = cells
+                .iter()
+                .enumerate()
+                .filter(|(_, on)| **on)
+                .fold(0, |bits, (at, _)| bits | (1 << at));
+            cx.notify();
+        }))
 }
 
 #[cfg(test)]

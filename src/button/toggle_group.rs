@@ -34,6 +34,7 @@ pub struct ToggleGroup {
     items: Vec<Toggle>,
     size: Size,
     wrap: bool,
+    multiple: bool,
     disabled: bool,
     select: Option<Callback<Vec<bool>>>,
 }
@@ -47,6 +48,7 @@ impl ToggleGroup {
             items: Vec::new(),
             size: Size::Medium,
             wrap: false,
+            multiple: false,
             disabled: false,
             select: None,
         }
@@ -78,6 +80,16 @@ impl ToggleGroup {
     #[must_use]
     pub fn wrap(mut self) -> Self {
         self.wrap = true;
+        self
+    }
+
+    /// Let any number of cells be on at once, as GPUI Kit's group is unless made `single`: each cell is the behaviour
+    /// layer's `Toggle`, in its `ToggleGroup`, a toolbar to assistive technology, and every cell [`Toggle::checked`] is
+    /// on. A press turns its cell on or off, and [`Self::on_click`] reports every cell's state after it. Each cell is a
+    /// stop in the tab order.
+    #[must_use]
+    pub fn multiple(mut self, multiple: bool) -> Self {
+        self.multiple = multiple;
         self
     }
 
@@ -140,7 +152,7 @@ impl Move {
 }
 
 impl RenderOnce for ToggleGroup {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         debug_assert!(
             !self.name.is_empty(),
             "a toggle group is read by its accessibility_label"
@@ -158,12 +170,26 @@ impl RenderOnce for ToggleGroup {
             }
             handles[..count].to_vec()
         });
-        let select: Option<Select> = self.select.filter(|_| !self.disabled).map(|select| {
+        let on: Vec<bool> = self.items.iter().map(|item| item.checked).collect();
+        let multiple = self.multiple;
+        let disabled = self.disabled;
+        let select: Option<Select> = self.select.take().filter(|_| !disabled).map(|select| {
             Rc::new(move |at: &usize, window: &mut Window, cx: &mut App| {
-                let cells: Vec<bool> = (0..count).map(|each| each == *at).collect();
+                let cells: Vec<bool> = if multiple {
+                    // The pressed cell turns over; the others stay as they are.
+                    on.iter()
+                        .enumerate()
+                        .map(|(each, &was)| if each == *at { !was } else { was })
+                        .collect()
+                } else {
+                    (0..count).map(|each| each == *at).collect()
+                };
                 select(&cells, window, cx);
             }) as Select
         });
+        if multiple {
+            return self.draw_multiple(&focus, select.as_ref(), window, cx);
+        }
         let selected = self.items.iter().position(|item| item.checked);
         let height = height(self.size);
         let look = Look {
@@ -215,7 +241,60 @@ impl RenderOnce for ToggleGroup {
         let group = base::RadioGroup::new(self.id.clone())
             .axis(Axis::Horizontal)
             .aria_label(self.name);
-        look.group(group, &theme, group_id).children(cells)
+        look.group(group, &theme, group_id)
+            .children(cells)
+            .into_any_element()
+    }
+}
+
+impl ToggleGroup {
+    /// The group of [`Self::multiple`]: the behaviour layer's toolbar of toggles, each on or off by itself.
+    fn draw_multiple(
+        self,
+        focus: &[FocusHandle],
+        select: Option<&Select>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let theme = *cx.theme();
+        let look = Look {
+            height: height(self.size),
+            wrap: self.wrap,
+        };
+        let group_id = self.id.clone();
+        let cells = self
+            .items
+            .into_iter()
+            .enumerate()
+            .map(|(at, choice)| {
+                let on = choice.checked;
+                let face = Face::of(&choice);
+                debug_assert!(
+                    !face.spoken.is_empty(),
+                    "each toggle of a group is read by its accessibility_label, its label or its tooltip"
+                );
+                let handle = focus[at].clone();
+                let toggle = base::Toggle::new(choice.id)
+                    .pressed(on)
+                    .accessibility_label(face.spoken.clone())
+                    .track_focus(&handle);
+                Cell {
+                    at,
+                    chosen: on,
+                    face,
+                    handle,
+                    select: select.cloned(),
+                    go: None,
+                }
+                .draw(toggle, &look, &theme, window, cx)
+            })
+            .collect::<Vec<_>>();
+        let group = base::ToggleGroup::new(self.id.clone())
+            .axis(Axis::Horizontal)
+            .aria_label(self.name);
+        look.group(group, &theme, group_id)
+            .children(cells)
+            .into_any_element()
     }
 }
 
@@ -299,6 +378,16 @@ pub(crate) trait Host:
 impl Host for base::Tab {
     fn acting(self, select: Select, at: usize, _chosen: bool) -> Self {
         self.on_click(move |_, window, cx| select(&at, window, cx))
+    }
+
+    fn off(self) -> AnyElement {
+        self.disabled(true).into_any_element()
+    }
+}
+
+impl Host for base::Toggle {
+    fn acting(self, select: Select, at: usize, _chosen: bool) -> Self {
+        self.on_change(move |_, _, window, cx| select(&at, window, cx))
     }
 
     fn off(self) -> AnyElement {
@@ -731,5 +820,69 @@ mod tests {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = cx.add_window_view(|_, _| UnnamedToggle);
         window.run_until_parked();
+    }
+
+    /// A group of [`ToggleGroup::multiple`]: each cell on or off by itself.
+    mod multiple {
+        use gpui::{
+            Context, IntoElement, Modifiers, ParentElement as _, Render, Styled as _,
+            TestAppContext, Window, div, px,
+        };
+
+        use super::super::{Toggle, ToggleGroup};
+        use crate::theme::{Scheme, Theme, ThemeMode};
+
+        struct Marks {
+            on: Vec<bool>,
+        }
+
+        impl Render for Marks {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div().p(px(10.)).child(
+                    ToggleGroup::new("marks")
+                        .accessibility_label("Marks")
+                        .multiple(true)
+                        .children(["Bold", "Italic", "Underline"].into_iter().enumerate().map(
+                            |(at, label)| Toggle::new(label).label(label).checked(self.on[at]),
+                        ))
+                        .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                            this.on.clone_from(cells);
+                            cx.notify();
+                        })),
+                )
+            }
+        }
+
+        crate::test::states!(
+            |_, _| Marks {
+                on: vec![true, false, true]
+            },
+            (300., 60.),
+            ["marks", "Bold", "Italic", "Underline"]
+        );
+
+        /// A press turns its cell over and leaves the others as they were.
+        #[gpui::test]
+        fn a_press_turns_only_its_cell(cx: &mut TestAppContext) {
+            cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            let (marks, mut window) = crate::test::open(cx, |_, _| Marks {
+                on: vec![true, false, true],
+            });
+            window.run_until_parked();
+            let italic = window.debug_bounds("Italic").expect("drawn").center();
+            window.simulate_click(italic, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(
+                marks.read_with(&window, |marks, _| marks.on.clone()),
+                vec![true, true, true]
+            );
+            let bold = window.debug_bounds("Bold").expect("drawn").center();
+            window.simulate_click(bold, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(
+                marks.read_with(&window, |marks, _| marks.on.clone()),
+                vec![false, true, true]
+            );
+        }
     }
 }

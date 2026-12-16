@@ -45,6 +45,8 @@ says so here with how to move.
 - `shimmer::{ShimmerText, ShimmerStyle, ShimmerSpread}`, GPUI Kit's shimmering text taken into `saseon-kit`: words
   that say something is under way, with the page's ground or ink sweeping across them; still while the system reduces
   motion.
+- `ToggleGroup::multiple`, GPUI Kit's group that is not `single`: any number of cells on at once, drawn on the
+  behaviour layer's `ToggleGroup` (a toolbar) of `Toggle`s; `on_click` reports every cell's state after a press.
 
 ## [0.6.0] - 2026-12-16
 

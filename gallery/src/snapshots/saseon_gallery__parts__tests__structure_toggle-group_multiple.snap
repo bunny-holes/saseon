@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Toolbar "Marks"  orientation=Horizontal
+    Button "Bold"  on_action=Click,Focus toggled=True
+    Button "Italic"  on_action=Click,Focus toggled=False
+    Button "Underline"  on_action=Click,Focus toggled=False

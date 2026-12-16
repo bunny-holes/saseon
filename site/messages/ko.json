@@ -279,6 +279,8 @@
   "example_toggle_group_icons_says": "아이콘 칸을 작은 크기로 놓고, 칸마다 툴팁으로 이름을 붙입니다.",
   "example_toggle_group_wrap": "줄 바꿈",
   "example_toggle_group_wrap_says": "떨어져 놓인 칸이 자리가 끝나면 다음 줄로 넘어갑니다. 화살표도 따라 넘어갑니다.",
+  "example_toggle_group_multiple": "여러 개 켜기",
+  "example_toggle_group_multiple_says": "글의 꾸밈을 하나씩 켜고 끕니다. 토글이 모인 툴바이며 칸마다 Tab으로 멈춥니다.",
   "example_toggle_group_disabled": "비활성",
   "example_toggle_group_disabled_says": "묶음 전체가 흐려지고, 비활성으로 읽히며 Tab 순서에서 빠집니다.",
   "example_tabs_tabs": "탭",

@@ -279,6 +279,8 @@
   "example_toggle_group_icons_says": "Cells that are icons, each named by its tooltip, in the small size.",
   "example_toggle_group_wrap": "Wrapping",
   "example_toggle_group_wrap_says": "Cells set apart that run onto the next line where the room ends; the arrows run with them.",
+  "example_toggle_group_multiple": "Several on",
+  "example_toggle_group_multiple_says": "Marks of a text, each on or off by itself: a toolbar of toggles, each a stop.",
   "example_toggle_group_disabled": "Disabled",
   "example_toggle_group_disabled_says": "The whole group dimmed, read as disabled and out of the Tab order.",
   "example_tabs_tabs": "Tabs",

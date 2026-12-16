@@ -1,0 +1,15 @@
+---
+source: src/button/toggle_group.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"marks\", \"Bold\", \"Italic\", \"Underline\"]))"
+---
+Window
+  Toolbar "Marks"  orientation=Horizontal
+    Button "Bold"  on_action=Click,Focus toggled=True
+    Button "Italic"  on_action=Click,Focus toggled=False
+    Button "Underline"  on_action=Click,Focus toggled=True
+
+
+marks      10,10 280x36
+Bold       11,11 62x34
+Italic     73,11 80x34
+Underline  153,11 105x34
