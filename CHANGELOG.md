@@ -155,6 +155,12 @@ says so here with how to move.
 
 ### Added
 
+- More of GPUI Kit's builders: `CommandItem::child`, a row drawn by the app, its words still naming and finding it;
+  `Command` is `Styled` and `Sizable` (a large palette has a medium search field), and `Command::rounded` is taken and
+  not drawn. `Slider::reverse` fills from the mark to the far end; `TimeField::invalid` lines the field in the danger
+  tone; `Icon::rotate` turns a glyph or a picture; `ProgressCircle` holds children at its centre; `TabBar::max_width`.
+  `Radio::disabled`, `Rating::disabled`, `ListItem::selected` and the tab variants (`pill`, `outline`, `segmented`,
+  `underline`, `folder`, taken) work without their traits in scope, as Kit's.
 - Every name of GPUI Kit's `IconName`: 56 glyphs drawn in saseon's lines (`Bell`, `Globe`, `File`, `CircleCheck`,
   `SortAscending`, the panels, the batteries and the rest), and Kit's names for 15 glyphs saseon already drew
   (`TriangleAlert` draws `Warn`, `StarFill` `StarFilled`, `RotateCw` `Refresh`, `WindowClose` `Close`, …), which

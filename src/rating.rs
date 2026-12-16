@@ -115,6 +115,15 @@ impl Sizable for Rating {
     }
 }
 
+impl Rating {
+    /// Out of reach, as GPUI Kit's, without [`Disableable`] in scope.
+    #[must_use]
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 impl Disableable for Rating {
     fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;

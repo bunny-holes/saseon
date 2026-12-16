@@ -43,6 +43,7 @@ pub struct TimeField {
     state: Entity<TimeFieldState>,
     size: Size,
     disabled: bool,
+    invalid: bool,
     style: StyleRefinement,
 }
 
@@ -54,8 +55,18 @@ impl TimeField {
             state: state.clone(),
             size: Size::default(),
             disabled: false,
+            invalid: false,
             style: StyleRefinement::default(),
         }
+    }
+}
+
+impl TimeField {
+    /// Whether the time is wrong, as GPUI Kit's: the field is lined in the danger tone.
+    #[must_use]
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
     }
 }
 
@@ -104,7 +115,13 @@ impl RenderOnce for TimeField {
             .px(px(if small { 6. } else { 10. }))
             .bg(theme.panel())
             .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
+            .border_color(if self.invalid {
+                theme.danger(crate::theme::Danger::Tone)
+            } else if focused {
+                theme.ink()
+            } else {
+                theme.hair()
+            })
             .text_color(theme.ink())
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)

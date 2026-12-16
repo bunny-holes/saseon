@@ -1,8 +1,8 @@
 //! The examples of [`ListItem`].
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use saseon::Disableable as _;
 use saseon::list::ListItem;
-use saseon::{Disableable as _, Selectable as _};
 
 use super::Demo;
 

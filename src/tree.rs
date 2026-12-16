@@ -125,7 +125,7 @@ fn app_row(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    use crate::{Disableable as _, Selectable as _};
+    use crate::Disableable as _;
 
     let item = render_item(ix, entry, entry_state.is_selected(), window, cx)
         .disabled(entry.is_disabled())

@@ -370,3 +370,135 @@ mod kit_styled {
         ]
     );
 }
+
+/// GPUI Kit's builders on parts drawn elsewhere: a custom command row, a large palette set to a width, a reversed
+/// slider, a wrong time, a turned glyph and a picture, a ring with its words at its centre.
+#[cfg(test)]
+mod kit_builders {
+    use gpui::InteractiveElement as _;
+    use gpui::{
+        AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
+        Window, div, px, radians,
+    };
+
+    use crate::Sizable as _;
+    use crate::command::{Command, CommandItem, CommandState};
+    use crate::icon::{Icon, IconName};
+    use crate::progress_circle::ProgressCircle;
+    use crate::slider::{Slider, SliderState};
+    use crate::theme::ActiveTheme as _;
+    use crate::time_field::{TimeField, TimeFieldState};
+
+    /// An arrow, drawn as a picture of its own.
+    const ARROW: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12h14" stroke="#000" /></svg>"##;
+
+    struct Probe {
+        command: Entity<CommandState>,
+        slider: Entity<SliderState>,
+        time: Entity<TimeFieldState>,
+    }
+
+    impl Probe {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self {
+                command: cx.new(|cx| CommandState::new(window, cx)),
+                slider: cx.new(|_| {
+                    SliderState::new()
+                        .min(0.)
+                        .max(100.)
+                        .step(1.)
+                        .default_value(30.)
+                }),
+                time: cx.new(|cx| TimeFieldState::new(window, cx)),
+            }
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(8.))
+                .p(px(8.))
+                .bg(cx.theme().ground())
+                .child(
+                    Command::new(&self.command)
+                        .large()
+                        .w(px(300.))
+                        .rounded(px(8.))
+                        .item(CommandItem::new().label("Open").icon(IconName::Folder))
+                        .item(CommandItem::new().label("Custom").child(|_, _| {
+                            div()
+                                .debug_selector(|| "custom-row".into())
+                                .h(px(40.))
+                                .child("A row of its own")
+                        })),
+                )
+                .child(
+                    div().debug_selector(|| "slider".into()).w(px(200.)).child(
+                        Slider::new(&self.slider)
+                            .accessibility_label("Left")
+                            .reverse(),
+                    ),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "time".into())
+                        .child(TimeField::new(&self.time).invalid(true)),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "icons".into())
+                        .flex()
+                        .gap(px(8.))
+                        .child(
+                            Icon::new(IconName::ArrowUp)
+                                .rotate(radians(std::f32::consts::FRAC_PI_2)),
+                        )
+                        .child(
+                            Icon::default()
+                                .data(ARROW)
+                                .rotate(radians(std::f32::consts::FRAC_PI_2)),
+                        ),
+                )
+                .child(
+                    ProgressCircle::new("ring")
+                        .accessibility_label("Upload")
+                        .value(40.)
+                        .size(px(48.))
+                        .child(div().debug_selector(|| "ring-words".into()).child("40")),
+                )
+        }
+    }
+
+    crate::test::states!(
+        Probe::new,
+        (340., 420.),
+        [
+            "command",
+            "custom-row",
+            "slider",
+            "time",
+            "icons",
+            "ring",
+            "ring-words"
+        ]
+    );
+
+    #[test]
+    fn a_picture_is_turned_about_its_view_box() {
+        let turned = String::from_utf8(super::super::icon::turned_for_test(
+            ARROW,
+            std::f32::consts::FRAC_PI_2,
+        ))
+        .expect("an svg is text");
+        assert!(
+            turned.contains(r#"<g transform="rotate(90 12 12)">"#),
+            "{turned}"
+        );
+        assert!(turned.ends_with("</g></svg>"), "{turned}");
+    }
+}

@@ -108,6 +108,36 @@ impl gpui::Styled for Tab {
 }
 
 impl Tab {
+    /// Kit's pills, taken: the line language draws one kind of tab.
+    #[must_use]
+    pub fn pill(self) -> Self {
+        TabVariants::pill(self)
+    }
+
+    /// Kit's outlined tabs, taken.
+    #[must_use]
+    pub fn outline(self) -> Self {
+        TabVariants::outline(self)
+    }
+
+    /// Kit's segmented control, taken.
+    #[must_use]
+    pub fn segmented(self) -> Self {
+        TabVariants::segmented(self)
+    }
+
+    /// Kit's underlined tabs, taken.
+    #[must_use]
+    pub fn underline(self) -> Self {
+        TabVariants::underline(self)
+    }
+
+    /// Kit's folder tabs, taken.
+    #[must_use]
+    pub fn folder(self) -> Self {
+        TabVariants::folder(self)
+    }
+
     /// A tab with nothing on it yet: give it a [`Self::label`], or an [`Self::icon`] and a [`Self::tooltip`].
     #[must_use]
     pub fn new() -> Self {
@@ -205,6 +235,43 @@ pub struct TabBar {
 }
 
 impl TabBar {
+    /// Kit's pills, taken: the line language draws one kind of tab.
+    #[must_use]
+    pub fn pill(self) -> Self {
+        TabVariants::pill(self)
+    }
+
+    /// Kit's outlined tabs, taken.
+    #[must_use]
+    pub fn outline(self) -> Self {
+        TabVariants::outline(self)
+    }
+
+    /// Kit's segmented control, taken.
+    #[must_use]
+    pub fn segmented(self) -> Self {
+        TabVariants::segmented(self)
+    }
+
+    /// Kit's underlined tabs, taken.
+    #[must_use]
+    pub fn underline(self) -> Self {
+        TabVariants::underline(self)
+    }
+
+    /// Kit's folder tabs, taken.
+    #[must_use]
+    pub fn folder(self) -> Self {
+        TabVariants::folder(self)
+    }
+
+    /// The width the bar takes at most, its tabs scrolling past it, as GPUI Kit's.
+    #[must_use]
+    pub fn max_width(mut self, width: impl Into<gpui::Pixels>) -> Self {
+        gpui::Styled::style(&mut self).max_size.width = Some(width.into().into());
+        self
+    }
+
     /// A bar with a stable id. Name it with [`Self::accessibility_label`].
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
@@ -655,7 +722,7 @@ mod size_tests {
             Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
         };
 
-        use super::super::{Tab, TabBar, TabVariants as _};
+        use super::super::{Tab, TabBar};
         use crate::button::Button;
         use crate::theme::ActiveTheme as _;
 

@@ -1,0 +1,22 @@
+---
+source: src/styled.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"command\", \"custom-row\", \"slider\", \"time\", \"icons\", \"ring\", \"ring-words\"]))"
+---
+Window
+  TextInput "Commands"  on_action=Focus,SetValue placeholder=Search value=""
+    TextRun  value=""
+  ListBox "Commands"
+    ListBoxOption "Open"  on_action=Click selected=true
+    ListBoxOption "Custom"  on_action=Click selected=false
+  Slider "Left"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=30.0 numeric_value_step=1.0 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  TimeInput  on_action=Focus value="00:00"
+  ProgressIndicator "Upload"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=40.0
+
+
+command     8,8 300x127
+custom-row  21,90 274x40
+slider      8,143 200x20
+time        8,171 73x36
+icons       8,215 48x20
+ring        8,243 48x48
+ring-words  22,254 20x26

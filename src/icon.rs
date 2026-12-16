@@ -34,6 +34,7 @@ pub struct Icon {
     name: SharedString,
     size: Size,
     style: StyleRefinement,
+    rotation: Option<gpui::Radians>,
 }
 
 /// An icon with no glyph yet, for [`Icon::path`] or [`Icon::data`] to give it one, as GPUI Kit's `Icon::default()`.
@@ -62,6 +63,7 @@ impl Icon {
             name: SharedString::default(),
             size: Size::Medium,
             style: StyleRefinement::default(),
+            rotation: None,
         }
     }
 
@@ -89,6 +91,13 @@ impl Icon {
         self
     }
 
+    /// Turns the glyph by `rotation` about its centre, as GPUI Kit's.
+    #[must_use]
+    pub fn rotate(mut self, rotation: impl Into<gpui::Radians>) -> Self {
+        self.rotation = Some(rotation.into());
+        self
+    }
+
     /// The SVG it draws: its own bytes, or the path of the glyph in the app's asset source.
     pub(crate) fn source(&self) -> Result<&[u8], &SharedString> {
         self.data.as_deref().ok_or(&self.glyph)
@@ -105,6 +114,45 @@ impl Icon {
         self.name = name.into();
         self
     }
+}
+
+/// The SVG `data`, turned by `rotation` about the centre of its view box: GPUI draws a picture as it is, so the turn
+/// is written into it.
+fn turned(data: &[u8], rotation: Option<gpui::Radians>) -> Vec<u8> {
+    let Some(rotation) = rotation else {
+        return data.to_vec();
+    };
+    let Ok(text) = std::str::from_utf8(data) else {
+        return data.to_vec();
+    };
+    let (Some(open), Some(close)) = (text.find("<svg"), text.rfind("</svg>")) else {
+        return data.to_vec();
+    };
+    let Some(end) = text[open..].find('>').map(|end| open + end + 1) else {
+        return data.to_vec();
+    };
+    let tag = &text[open..end];
+    let numbers: Vec<f32> = tag
+        .split("viewBox=\"")
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .map_or_else(Vec::new, |view| {
+            view.split([' ', ','])
+                .filter_map(|n| n.parse().ok())
+                .collect()
+        });
+    let (x, y) = match numbers[..] {
+        [left, top, width, height] => (left + width / 2., top + height / 2.),
+        _ => (12., 12.),
+    };
+    let degrees = rotation.0.to_degrees();
+    format!(
+        "{}<g transform=\"rotate({degrees} {x} {y})\">{}</g>{}",
+        &text[..end],
+        &text[end..close],
+        &text[close..]
+    )
+    .into_bytes()
 }
 
 /// The side of the glyph at `size`.
@@ -147,9 +195,21 @@ impl RenderOnce for Icon {
             // GPUI draws an icon only in the colour set on the icon itself.
             .map(|host| match self.data {
                 Some(data) => host.child(
-                    img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec()))).size_full(),
+                    img(Arc::new(Image::from_bytes(
+                        ImageFormat::Svg,
+                        turned(&data, self.rotation),
+                    )))
+                    .size_full(),
                 ),
-                None => host.child(svg().size_full().path(self.glyph).text_color(color)),
+                None => host.child(
+                    svg()
+                        .size_full()
+                        .path(self.glyph)
+                        .text_color(color)
+                        .when_some(self.rotation, |glyph, rotation| {
+                            glyph.with_transformation(gpui::Transformation::rotate(rotation))
+                        }),
+                ),
             });
         #[cfg(feature = "test-support")]
         let host = crate::test::ControlTrace::watch(host, self.id.to_string(), None, cx);
@@ -274,4 +334,10 @@ mod size_tests {
             scene.draw(size(px(56.), px(120.)), |_, cx| cx.new(|_| Sizes))
         );
     }
+}
+
+/// [`turned`], for the tests of other modules.
+#[cfg(test)]
+pub(crate) fn turned_for_test(data: &[u8], radians: f32) -> Vec<u8> {
+    turned(data, Some(gpui::radians(radians)))
 }

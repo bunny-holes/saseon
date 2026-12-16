@@ -1,0 +1,37 @@
+---
+source: src/styled.rs
+expression: "scene.draw(gpui :: size(gpui :: px(340.), gpui :: px(420.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 340x420
+quad   #d4d4d2  0,0 340x420
+quad   #f5f5f3  8,8 300x127
+quad   #88888e  8,8 300x1
+quad   #88888e  8,9 1x125
+quad   #88888e  307,9 1x125
+quad   #f5f5f3  13,13 290x36
+quad   #88888e  13,13 290x1
+quad   #88888e  13,14 1x34
+quad   #88888e  302,14 1x34
+quad   #88888e  13,48 290x1
+quad   #88888e  9,53 298x1
+quad   #ebebe9  13,58 290x32
+quad   #88888e  8,134 300x1
+quad   #ed5f1e  66,145 4x16
+quad   #88888e  8,150 200x6
+quad   #0d0d0f  68,150 140x6
+quad   #f5f5f3  8,171 73x36
+quad   #981a1a  8,171 73x1
+quad   #981a1a  8,172 1x34
+quad   #981a1a  80,172 1x34
+quad   #981a1a  8,206 73x1
+path   #88888e  8,243 24x24         edges 18 curved
+path   #ed5f1e  20,243 12.02x21.71  edges 13 curved
+icon   #5a5a5f  26,23 16x16
+text   #5a5a5f  50,30 50.5x10       glyphs 6
+icon   #5a5a5f  21,66 16x16
+text   #0d0d0f  45,73 33.5x10       glyphs 4
+text   #0d0d0f  21,99 134.5x10      glyphs 16
+text   #0d0d0f  21,188 46.5x10      glyphs 5
+icon   #5a5a5f  8,215 20x20         transformed
+text   #000000  22,266.5 19x11      glyphs 2
+image  -        36,215 20x20

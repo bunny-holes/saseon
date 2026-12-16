@@ -43,6 +43,7 @@ pub struct Slider {
     reach: Option<f32>,
     value_text: Option<SharedString>,
     disabled: bool,
+    reverse: bool,
 }
 
 impl Slider {
@@ -54,6 +55,7 @@ impl Slider {
             name: SharedString::default(),
             axis: Axis::Horizontal,
             reach: None,
+            reverse: false,
             value_text: None,
             disabled: false,
         }
@@ -98,6 +100,14 @@ impl Slider {
     #[must_use]
     pub fn reach(mut self, reach: f32) -> Self {
         self.reach = Some(reach);
+        self
+    }
+
+    /// Fill from the mark to the far end, as GPUI Kit's: what is left rather than what is used. A range is filled
+    /// between its marks still.
+    #[must_use]
+    pub fn reverse(mut self) -> Self {
+        self.reverse = true;
         self
     }
 
@@ -151,6 +161,11 @@ impl RenderOnce for Slider {
         });
         let vertical = self.axis == Axis::Vertical;
         let disabled = self.disabled;
+        let filled = if self.reverse && !range {
+            shown.end..1.
+        } else {
+            shown.clone()
+        };
         let keyboard = !disabled && focus_visible(&focus, window);
         // The line along the axis, as the behaviour layer's indicator: the pointer's place on it is the value.
         let across = px((HEIGHT - TRACK) / 2.);
@@ -175,16 +190,16 @@ impl RenderOnce for Slider {
                 line.child(beyond.child(hatch(Cut::default(), theme.hair(), theme.panel())))
             })
             .child(div().absolute().bg(theme.ink()).map(|done| {
-                let length = relative(shown.end - shown.start);
+                let length = relative(filled.end - filled.start);
                 if vertical {
                     done.left_0()
                         .right_0()
-                        .bottom(relative(shown.start))
+                        .bottom(relative(filled.start))
                         .h(length)
                 } else {
                     done.top_0()
                         .bottom_0()
-                        .left(relative(shown.start))
+                        .left(relative(filled.start))
                         .w(length)
                 }
             }));

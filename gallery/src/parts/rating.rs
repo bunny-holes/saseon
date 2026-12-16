@@ -1,9 +1,9 @@
 //! The examples of [`Rating`].
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use saseon::Sizable as _;
 use saseon::rating::Rating;
 use saseon::theme::Tone;
-use saseon::{Disableable as _, Sizable as _};
 
 use super::Demo;
 

@@ -41,6 +41,7 @@ pub struct ProgressCircle {
     value_text: Option<SharedString>,
     size: Size,
     style: gpui::StyleRefinement,
+    children: Vec<gpui::AnyElement>,
 }
 
 impl ProgressCircle {
@@ -55,6 +56,7 @@ impl ProgressCircle {
             value_text: None,
             size: Size::Medium,
             style: gpui::StyleRefinement::default(),
+            children: Vec::new(),
         }
     }
 
@@ -222,7 +224,26 @@ impl RenderOnce for ProgressCircle {
             .flex_none()
             .size(px(side))
             .refine_style(&self.style)
+            .relative()
             .child(drawn)
+            .when(!self.children.is_empty(), |circle| {
+                circle.child(
+                    gpui::div()
+                        .absolute()
+                        .inset_0()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .children(self.children),
+                )
+            })
+    }
+}
+
+/// What it holds is drawn at its centre, over the ring, as GPUI Kit's: a percentage, an icon.
+impl gpui::ParentElement for ProgressCircle {
+    fn extend(&mut self, elements: impl IntoIterator<Item = gpui::AnyElement>) {
+        self.children.extend(elements);
     }
 }
 

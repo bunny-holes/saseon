@@ -111,6 +111,15 @@ impl Radio {
     }
 }
 
+impl Radio {
+    /// Dimmed, out of the Tab order and deaf, as GPUI Kit's, without [`Disableable`] in scope.
+    #[must_use]
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 /// Dimmed, out of the Tab order and deaf.
 impl Disableable for Radio {
     fn disabled(mut self, disabled: bool) -> Self {

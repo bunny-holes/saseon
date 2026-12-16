@@ -238,6 +238,15 @@ impl InteractiveElement for ListItem {
 
 impl StatefulInteractiveElement for ListItem {}
 
+impl ListItem {
+    /// Mark the thing chosen, as GPUI Kit's, without [`Selectable`] in scope.
+    #[must_use]
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.parts.state.chosen = selected;
+        self
+    }
+}
+
 /// Mark the thing chosen.
 impl Selectable for ListItem {
     fn selected(mut self, selected: bool) -> Self {

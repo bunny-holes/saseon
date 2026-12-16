@@ -18,6 +18,7 @@ use crate::icon::{IconName, IconNamed};
 use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
 use crate::spinner::Spinner;
+use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
@@ -40,6 +41,8 @@ type OnCancel = Rc<dyn Fn(&mut Window, &mut App)>;
 type Runs = (IndexPath, Option<Box<dyn Action>>);
 /// What a [`Command`] draws from its state: its heading, its foot or what it shows when nothing is found.
 type Slot = Box<dyn Fn(&CommandState, &mut Window, &mut App) -> AnyElement>;
+/// What a [`CommandItem`] draws in place of its icon and words.
+type Draw = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
 /// GPUI Kit's `CommandItem`: one command, with its words, its icon, the action it runs and the key that runs it.
 #[derive(Default)]
@@ -50,6 +53,7 @@ pub struct CommandItem {
     checked: bool,
     keywords: Vec<SharedString>,
     disabled: bool,
+    draw: Option<Draw>,
 }
 
 impl Clone for CommandItem {
@@ -61,6 +65,7 @@ impl Clone for CommandItem {
             checked: self.checked,
             keywords: self.keywords.clone(),
             disabled: self.disabled,
+            draw: self.draw.clone(),
         }
     }
 }
@@ -108,6 +113,19 @@ impl CommandItem {
         S: Into<SharedString>,
     {
         self.keywords = keywords.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// What the row draws in place of its icon and words, as GPUI Kit's: its words still name it and are searched,
+    /// and the row takes the height of what it draws, at least a row's.
+    #[must_use]
+    pub fn child<E: IntoElement>(
+        mut self,
+        draw: impl Fn(&mut Window, &mut App) -> E + 'static,
+    ) -> Self {
+        self.draw = Some(Rc::new(move |window, cx| {
+            draw(window, cx).into_any_element()
+        }));
         self
     }
 
@@ -344,6 +362,8 @@ pub struct Command {
     empty: Option<Slot>,
     header: Option<Slot>,
     footer: Option<Slot>,
+    size: Size,
+    style: gpui::StyleRefinement,
 }
 
 impl Command {
@@ -365,7 +385,15 @@ impl Command {
             empty: None,
             header: None,
             footer: None,
+            size: Size::Medium,
+            style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// Taken, as GPUI Kit's: the line language draws cut corners, never round ones.
+    #[must_use]
+    pub fn rounded(self, _radius: impl Into<gpui::Pixels>) -> Self {
+        self
     }
 
     /// One more command, outside any group.
@@ -582,6 +610,21 @@ fn confirm(
     }
 }
 
+/// The search field's size: a large palette has a medium field, any other a small one.
+impl crate::Sizable for Command {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
+/// A width, a margin or a colour the app sets is laid over the palette.
+impl gpui::Styled for Command {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Command {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -601,6 +644,8 @@ impl RenderOnce for Command {
             empty,
             header,
             footer,
+            size,
+            style,
         } = self;
         let (input, query, loading) = {
             let read = state.read(cx);
@@ -652,6 +697,14 @@ impl RenderOnce for Command {
             let key = saseon_kit::kbd::binding_for_action_in(action, &focus, window)?;
             Some(saseon_kit::kbd::format(&key, saseon_core::title_bar::system(cx)).into())
         };
+        let mut drawn: Vec<Option<AnyElement>> = rows
+            .iter()
+            .map(|row| match row {
+                Row::Item(_, item) => item.draw.clone(),
+                _ => None,
+            })
+            .map(|draw| draw.map(|draw| draw(window, cx)))
+            .collect();
         let options: Vec<AnyElement> = rows
             .iter()
             .enumerate()
@@ -685,6 +738,7 @@ impl RenderOnce for Command {
                         &state,
                         on_select.clone(),
                         on_confirm.clone(),
+                        drawn[at].take(),
                     )
                 }
             })
@@ -781,7 +835,11 @@ impl RenderOnce for Command {
                                     .accessibility_label(label.clone())
                                     .prefix(IconName::Search)
                                     .cleanable(true)
-                                    .with_size(Size::Small),
+                                    .with_size(if size == Size::Large {
+                                        Size::Medium
+                                    } else {
+                                        Size::Small
+                                    }),
                             ),
                         )
                         .when(loading, |search| search.child(Spinner::new())),
@@ -811,6 +869,7 @@ impl RenderOnce for Command {
                     })),
             )
             .children(footer)
+            .refine_style(&style)
     }
 }
 
@@ -829,6 +888,7 @@ fn option(
     state: &Entity<CommandState>,
     on_select: Option<OnPath>,
     on_confirm: Option<OnPath>,
+    drawn: Option<AnyElement>,
 ) -> AnyElement {
     let disabled = item.disabled;
     let hover = state.clone();
@@ -850,7 +910,7 @@ fn option(
             selected,
             gpui::StatefulInteractiveElement::aria_active_descendant,
         )
-        .h(px(ROW))
+        .min_h(px(ROW))
         .flex_none()
         .flex()
         .items_center()
@@ -860,17 +920,21 @@ fn option(
         .tone(Tone::Ink, theme)
         .when(selected && !disabled, |row| row.bg(theme.panel2()))
         .when(disabled, |row| row.opacity(0.45))
-        .when_some(item.icon.clone(), |row, icon| {
-            row.child(mark(icon, theme.muted()))
+        .map(|row| match drawn {
+            Some(drawn) => row.child(div().flex_1().min_w_0().child(drawn)),
+            None => row
+                .when_some(item.icon.clone(), |row, icon| {
+                    row.child(mark(icon, theme.muted()))
+                })
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .child(item.label.clone()),
+                ),
         })
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .overflow_hidden()
-                .whitespace_nowrap()
-                .child(item.label.clone()),
-        )
         .map(|row| match key {
             Some(key) => row.child(
                 div()
