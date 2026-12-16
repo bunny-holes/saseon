@@ -288,7 +288,7 @@ flowchart BT
 | Dock | `dock` | `dock/` |
 | Sidebar, Rating, Stepper, Form, GroupBox, StatusBar, Clipboard | 없음 | 같은 이름의 파일·폴더 |
 
-- [ ] 2단계 부품 모두
+- [x] 2단계 부품 모두 (2026-12-16)
 
 **3단계 (이번 범위 밖)**: chart, plot, editor(코드 에디터), diff, highlighter, speech, questionnaire, attachment, message, bubble, carousel, setting, marker, history, native_menu. 메뉴는 `app::install`이 맡는다.
 
@@ -414,4 +414,12 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - C: List의 `ListState`·`ListDelegate`·`List`는 saseon이 직접 썼다. Kit의 `list/list.rs`는 Kit의 Input·아이콘·테마로 그려 `kit/`에 옮길 수 없기 때문이다. 행 위치 계산(`list/cache.rs`)만 `kit/src/list_rows.rs`로 복사했다. Kit의 loading·`render_loading`·`render_initial`·`has_more`·`load_more`·오른쪽 클릭·`scroll_bounce`·`hold_items_height`는 쓰는 앱이 없어 뺐다. 행은 saseon의 `ListItem`(id와 제목을 받는 기존 행)을 쓴다. 검색칸이 있으면 그 칸이 탭 정지점이다. `ListEvent`는 `#[non_exhaustive]`다.
 - C: Table은 Kit의 `table/table.rs`(정적 표)만 만들었다. DataTable(`TableState`·`TableDelegate`, 약 5000줄)은 쓰는 앱이 없어 이번 범위에서 뺐다. GPUI가 상자 안 글자를 접근성 트리에 넣지 않으므로 `TableHead`·`TableCell`에 `text`(칸의 글자이자 읽히는 이름)를 더했다(Kit에 없다). Kit의 `ChildElement`·`AnyChildElement`를 `kit/src/child_element.rs`로 복사하고 `ChildElement`를 루트에 재수출했다.
 - C: Tree는 Kit의 `tree(state, render_item)`(ListItem을 돌려받는 콜백), `context_menu`, `scroll_bounce` 없이 `Tree::new(&state)`가 saseon의 행(깊이만큼 들여 쓰고, 폴더 앞에 꺾쇠, 고른 행은 ListItem처럼)을 그린다. `TreeState`·`TreeItem`·`TreeEntry`·`TreeEvent`는 base 것을 재수출한다. base의 트리 포커스는 탭 정지점이 아니어서 그릴 때 `tab_stop(true)`로 켠다.
+- C2: Rating의 기본 색은 Accent이고 각 별은 "n of max"로 읽힌다. GroupBox에는 Kit의 `from_str`·`as_str`(변형 이름 변환)이 없다. Form은 Kit의 일부 빌더(라벨 폭 등 쓰는 앱이 없는 것)를 빼고 id를 받는다. Stepper는 단계마다 `accessibility_label`을 받고 점은 선 언어대로 네모다.
+- C2: Sidebar의 행은 Kit의 한 정지점(roving)과 달리 행마다 Tab 정지점이고, 위·아래·Home·End가 사이드바 안을 오가며 오른쪽·왼쪽이 하위 메뉴를 연다. 접힘은 애니메이션 없이 한 프레임에 바뀐다. 문맥 메뉴와 `label_style`은 쓰는 앱이 없어 뺐다. 토글은 양쪽 모두 PanelLeft 아이콘이다. base의 `Collapsible`(트레이트)과 `Side`를 Kit처럼 루트에 재수출했다.
+- C2: Resizable은 애니메이션이 없다. 시험 스냅숏에서 `size(120)`·`size(80)`을 준 판이 100으로 그려진다(base가 첫 프레임에 크기를 고르게 나누는 듯하다). 7장 스냅숏 검토에서 다시 본다.
+- C2: Calendar의 달·요일 이름은 영어만이다. base가 키보드로 옮겨 다니는 날을 공개하지 않아 날 하나에 포커스 링을 그리지 못하고 달력 전체에 그린다. base 달력은 탭 정지점이 아니어서 그릴 때 포커스 핸들을 `tab_stop(true)`로 켠다. 날짜 타입은 jiff의 것이라 `calendar::civil`로 재수출했다. GPUI 시험 창의 Enter는 문자가 없어 base가 입력기 키로 여기므로 시험은 Space로 고른다(실제 키보드는 문자가 있다).
+- C2: DatePicker는 base `DatePicker` 뿌리 위에 Select와 같은 모양의 칸을 그린다. 대화상자 밖에서는 Return이 `Confirm`에 묶이지 않아 칸이 포커스일 때 Return·Space를 직접 받아 연다. Kit의 presets는 쓰는 앱이 없어 뺐다. 날짜 형식 기본값은 Kit과 같은 `%Y/%m/%d`.
+- C2: TimeField는 Kit에 짝이 없는 base 부품이라 base 이름을 쓴다. 편집 중인 부분은 글 선택색(Selection)으로 칠한다.
+- C2: ColorPicker의 기본 팔레트는 saseon-theme의 팔레트 열두 개(빨강에서 회색까지)를 300·500·700 세 shade로 늘어놓은 것이다(색은 테마에서만). Kit의 HSLA 슬라이더 판(`HslaSliders`)과 아이콘 트리거는 쓰는 앱이 없어 뺐다. 열면 16진 칸에 포커스를 두고, 칸은 팔레트의 마지막 정지점이다.
+- C2: Dock은 base `DockArea`에 saseon의 `DockSkin`(두 렌더러 트레이트)을 입힌다. 패널 제목은 saseon의 `Panel: BasePanel` 트레이트와 `panel_handle`이 주는 구체 핸들로 되찾는다(Kit의 `PanelHandle`과 같은 개념, 코드는 saseon이 따로 썼다). 탭은 포인터로만 고르고 끌며 키보드 정지점이 아니다. Kit의 PanelStyle(패널 하나면 제목만), 확대(zoom)·도구막대·메뉴·접힌 탭 막대 설정은 쓰는 앱이 없어 뺐다. `DockSkin::dock_area`는 설정할 것이 없어 Kit처럼 `(area, skin)` 짝이 아니라 area만 돌려준다. 도크 가장자리 끌기는 GPUI의 `on_drag_move`로 따라가고 놓을 때(`on_drop`) `end_resize`를 부른다.
 - 갤러리의 Badge·Tag 테스트는 B5 때 돌리지 않은 채 들어갔다. 접근성 트리의 정적 글자 줄(`Label  value=…`)을 보도록 고쳤다.
