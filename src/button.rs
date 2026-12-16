@@ -13,9 +13,9 @@ pub use toggle::Toggle;
 pub use toggle_group::ToggleGroup;
 
 use gpui::{
-    App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _,
-    Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled,
+    Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
 use saseon_core::guard::Guard;
@@ -169,6 +169,7 @@ pub struct Button {
     area: Option<WindowControlArea>,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
+    children: Vec<AnyElement>,
 }
 
 impl Button {
@@ -196,6 +197,7 @@ impl Button {
             area: None,
             disabled: false,
             action: None,
+            children: Vec::new(),
         }
     }
 
@@ -312,6 +314,13 @@ impl Button {
 }
 
 /// Draws the button at a size: 36px high at the default, 28px small, 24px extra small (see [`height`]).
+/// As GPUI Kit's, what a button holds is drawn in place of its words, which stay its accessible name.
+impl ParentElement for Button {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
 impl Sizable for Button {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -605,7 +614,13 @@ impl RenderOnce for Button {
                     )
                 },
             )
-            .when(self.display == Label::Visible || armed, |b| b.child(label));
+            .map(|b| {
+                if armed || (self.display == Label::Visible && self.children.is_empty()) {
+                    b.child(label)
+                } else {
+                    b.children(self.children)
+                }
+            });
         let button = if let Some(steps) = steps {
             steps.rest.on(button)
         } else {

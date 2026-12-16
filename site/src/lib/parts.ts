@@ -573,6 +573,19 @@ export const parts: Part[] = [
     use: messages.part_scroll,
   },
   {
+    name: "carousel",
+    types: [
+      { type: "Carousel", module: "carousel", file: "src/carousel.rs" },
+      { type: "CarouselPrevious", module: "carousel", file: "src/carousel.rs" },
+      { type: "CarouselNext", module: "carousel", file: "src/carousel.rs" },
+      { type: "CarouselPagination", module: "carousel", file: "src/carousel.rs" },
+      { type: "CarouselPaginationItem", module: "carousel", file: "src/carousel.rs" },
+    ],
+    kit: "carousel::Carousel",
+    on: ["ground", "panel"],
+    use: messages.part_carousel,
+  },
+  {
     name: "attachment",
     types: [
       { type: "Attachment", module: "attachment", file: "src/attachment.rs" },

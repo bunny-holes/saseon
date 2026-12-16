@@ -1,0 +1,53 @@
+---
+source: src/carousel.rs
+expression: "scene.draw(gpui :: size(gpui :: px(560.), gpui :: px(640.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 560x640
+quad  #0d0d0f    0,0 560x640
+quad  #1a1a1e    76,82 28x28
+quad  #f5f5f3    76,82 28x1
+quad  #1a1a1e    376,82 28x28
+quad  #f5f5f3    376,82 28x1
+quad  #f5f5f3    76,83 1x26
+quad  #f5f5f3    103,83 1x26
+quad  #f5f5f3    376,83 1x26
+quad  #f5f5f3    403,83 1x26
+quad  #f5f5f3    76,109 28x1
+quad  #f5f5f3    376,109 28x1
+quad  #fd7f44    227,152 26x24
+quad  #fd7f44    227,152 26x1
+quad  #fd7f44    227,153 1x22
+quad  #fd7f44    252,153 1x22
+quad  #fd7f44    227,175 26x1
+quad  #1a1a1e73  188,192 24x24
+quad  #f5f5f373  188,192 24x1
+quad  #f5f5f373  188,193 1x22
+quad  #f5f5f373  211,193 1x22
+quad  #f5f5f373  188,215 24x1
+quad  #1a1a1e    188,344 24x24
+quad  #f5f5f3    188,344 24x1
+quad  #f5f5f3    188,345 1x22
+quad  #f5f5f3    211,345 1x22
+quad  #f5f5f3    188,367 24x1
+quad  #1a1a1e    36,406 68x36
+quad  #f5f5f3    36,406 68x1
+quad  #1a1a1e    376,406 93x36
+quad  #f5f5f3    376,406 93x1
+quad  #f5f5f3    36,407 1x34
+quad  #f5f5f3    103,407 1x34
+quad  #f5f5f3    376,407 1x34
+quad  #f5f5f3    468,407 1x34
+quad  #f5f5f3    36,441 68x1
+quad  #f5f5f3    376,441 93x1
+icon  #f5f5f3    82,88 16x16
+icon  #f5f5f3    382,88 16x16
+text  #f5f5f3    235,95.5 9.5x11   glyphs 1
+text  #f5f5f3    202,163.5 7x8.5   glyphs 1
+text  #1a0b06    236,163.5 7x8.5   glyphs 1
+text  #f5f5f3    270,163.5 7x8.5   glyphs 1
+icon  #f5f5f373  192,196 16x16
+text  #f5f5f3    195,271.5 9.5x11  glyphs 1
+icon  #f5f5f3    192,348 16x16
+text  #f5f5f3    53,423 33.5x10    glyphs 4
+text  #f5f5f3    393,423 58.5x10   glyphs 7
+text  #f5f5f3    235,423.5 9.5x11  glyphs 1

@@ -113,6 +113,16 @@ says so here with how to move.
 
 ### Added
 
+- `carousel`, GPUI Kit's slides shown one at a time, with Kit's builders: `Carousel` on a `CarouselState`
+  (`with_axis`, `with_looping`, `with_selected_index`; `CarouselEvent::Change`), a `CarouselContent` of
+  `CarouselItem`s, `CarouselPrevious` and `CarouselNext` outside the frame's edges, and a `CarouselPagination` of
+  `CarouselPaginationItem`s. The frame, its track, the drag, the wheel, the trackpad's swipe and the loop are Kit's
+  (`saseon_kit::carousel`); the arrows of its axis, Home and End move it. saseon draws the controls on its own
+  `Button` (a chevron, or what the control holds), a number for each slide filled with the accent while it shows, and
+  its cut ring round the frame while the keyboard holds the focus. `CarouselContent::snap_spring` sets the spring a
+  slide snaps with, Kit's `spring_move` unless set.
+- `Button` holds children, as GPUI Kit's does: what it holds is drawn in place of its words, which stay its accessible
+  name.
 - `attachment`, GPUI Kit's attached file, with Kit's builders: `Attachment` (a chip across or a card that stands;
   `on_click`, `on_remove`, `on_retry`, `progress`, `tooltip`, `status`) of `AttachmentMedia`, `AttachmentContent`
   (`AttachmentTitle`, `AttachmentDescription`) and `AttachmentActions`, in an `AttachmentStatus`, and

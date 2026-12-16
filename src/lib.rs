@@ -39,6 +39,7 @@ pub mod button;
 pub mod calendar;
 mod callback;
 pub mod card;
+pub mod carousel;
 pub mod chart;
 pub mod checkbox;
 pub mod chip;
@@ -195,6 +196,7 @@ pub fn init(app: &mut App) {
     menu::init(app);
     list::init(app);
     table::init(app);
+    carousel::init(app);
 }
 
 /// Set once [`init`] has run in an app.

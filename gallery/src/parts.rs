@@ -16,6 +16,7 @@ mod button;
 mod button_group;
 mod calendar;
 mod card;
+mod carousel;
 mod chart;
 mod checkbox;
 mod chip;
@@ -162,6 +163,7 @@ pub(crate) enum Part {
     Table,
     Surface,
     Scroll,
+    Carousel,
     Attachment,
     Message,
     MessageScroller,
@@ -187,7 +189,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 82] = [
+    pub(crate) const ALL: [Self; 83] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -249,6 +251,7 @@ impl Part {
         Self::Table,
         Self::Surface,
         Self::Scroll,
+        Self::Carousel,
         Self::Attachment,
         Self::Message,
         Self::MessageScroller,
@@ -336,6 +339,7 @@ impl Part {
             Self::Table => "table",
             Self::Surface => "surface",
             Self::Scroll => "scroll",
+            Self::Carousel => "carousel",
             Self::Attachment => "attachment",
             Self::Message => "message",
             Self::MessageScroller => "message-scroller",
@@ -429,6 +433,7 @@ impl Part {
             Self::Table => &table::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
             Self::Scroll => &scroll::EXAMPLES,
+            Self::Carousel => &carousel::EXAMPLES,
             Self::Attachment => &attachment::EXAMPLES,
             Self::Message => &message::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
@@ -531,6 +536,7 @@ impl Render for Demo {
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Table => table::prepare(self.example, self, window, cx),
+            Part::Carousel => carousel::prepare(self.example, self, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Command => command::prepare(self.example, self, window, cx),
@@ -610,6 +616,7 @@ impl Render for Demo {
             Part::Table => table::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
             Part::Scroll => scroll::draw(self.example, self, cx),
+            Part::Carousel => carousel::draw(self.example, self, cx),
             Part::Attachment => attachment::draw(self.example, self, cx),
             Part::Message => message::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
@@ -765,6 +772,7 @@ mod tests {
             &super::table::KEYS[..],
             &super::surface::KEYS[..],
             &super::scroll::KEYS[..],
+            &super::carousel::KEYS[..],
             &super::attachment::KEYS[..],
             &super::message::KEYS[..],
             &super::message_scroller::KEYS[..],
