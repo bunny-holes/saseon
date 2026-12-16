@@ -83,6 +83,11 @@ impl Icon {
         self.data.as_deref().ok_or(&self.glyph)
     }
 
+    /// Whether it has a name to be read by.
+    pub(crate) fn is_named(&self) -> bool {
+        !self.name.is_empty()
+    }
+
     /// The name assistive technology says and the tooltip shows: the state the glyph stands for.
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {

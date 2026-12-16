@@ -1181,12 +1181,14 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .flex()
                 .flex_col()
                 .child(
-                    ListItem::new("row-new", "A new row")
+                    ListItem::new("row-new")
+                        .title("A new row")
                         .meta("Today")
                         .new_mark(true),
                 )
                 .child(
-                    ListItem::new("row-chosen", "A chosen row")
+                    ListItem::new("row-chosen")
+                        .title("A chosen row")
                         .meta("Yesterday")
                         .selected(true),
                 ),

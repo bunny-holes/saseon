@@ -82,7 +82,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
                     .id("note")
                     .w(px(320.))
                     .child(
-                        ListItem::new("report", "Quarterly report")
+                        ListItem::new("report")
+                            .title("Quarterly report")
                             .meta("The right button or Shift-F10 opens its menu")
                             .on_click(|_, _, _| {}),
                     )

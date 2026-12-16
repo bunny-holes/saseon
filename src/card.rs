@@ -98,17 +98,32 @@ impl Parts {
         window: &mut Window,
         cx: &mut App,
     ) -> (gpui::Stateful<gpui::Div>, bool) {
+        let base = div().id(self.id.clone());
+        self.host_on(base, window, cx)
+    }
+
+    /// [`Self::host`] made on `base`, a box that already has the id and may hold the caller's handlers. It is named by
+    /// its title, unless it has none; one with neither a title nor an action has no role.
+    pub(crate) fn host_on(
+        &mut self,
+        base: gpui::Stateful<gpui::Div>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (gpui::Stateful<gpui::Div>, bool) {
         let id = self.id.clone();
         let selector = id.clone();
-        let host = div()
-            .id(id.clone())
+        // A box with neither a name nor an action is only a box: what it holds is read in its place.
+        let role = if self.click.is_some() {
+            Some(Role::Button)
+        } else {
+            (!self.title.is_empty()).then_some(Role::Group)
+        };
+        let host = base
             .debug_selector(move || selector.to_string())
-            .role(if self.click.is_some() {
-                Role::Button
-            } else {
-                Role::Group
+            .when_some(role, gpui::StatefulInteractiveElement::role)
+            .when(!self.title.is_empty(), |host| {
+                host.aria_label(self.title.clone())
             })
-            .aria_label(self.title.clone())
             .when(self.state.chosen, |host| host.aria_selected(true))
             .relative();
         let Some(click) = self.click.take().filter(|_| !self.disabled) else {
@@ -420,20 +435,26 @@ mod tests {
                         .flex()
                         .flex_col()
                         .child(
-                            ListItem::new("row-new", "A new row")
+                            ListItem::new("row-new")
+                                .title("A new row")
                                 .meta("Today")
                                 .new_mark(true)
                                 .on_click(play("row-new")),
                         )
                         .child(
-                            ListItem::new("row-chosen", "A chosen row")
+                            ListItem::new("row-chosen")
+                                .title("A chosen row")
                                 .meta("Yesterday")
                                 .selected(true)
                                 .action(
                                     Chip::new("row-chosen-play", "Play").on_click(|_, _, _| {}),
                                 ),
                         )
-                        .child(ListItem::new("row-far", "A row out of reach").offline(true)),
+                        .child(
+                            ListItem::new("row-far")
+                                .title("A row out of reach")
+                                .offline(true),
+                        ),
                 )
         }
     }
@@ -498,11 +519,16 @@ mod tests {
                         .on_click(play("card-off")),
                 )
                 .child(
-                    ListItem::new("row-off", "A row")
+                    ListItem::new("row-off")
+                        .title("A row")
                         .disabled(true)
                         .on_click(play("row-off")),
                 )
-                .child(ListItem::new("row-on", "A row").on_click(play("row-on")))
+                .child(
+                    ListItem::new("row-on")
+                        .title("A row")
+                        .on_click(play("row-on")),
+                )
         }
     }
 

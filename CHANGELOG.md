@@ -9,6 +9,14 @@ says so here with how to move.
 
 ### Changed
 
+- **`ListItem` is GPUI Kit's: `ListItem::new(id)` takes no title**, and draws its children, styled as a div is
+  (`Styled`, the pointer's handlers), with Kit's `separator`, `check_icon` and `confirmed`, `secondary_selected`,
+  `accessibility_label`, `suffix`, `on_mouse_down` and `on_mouse_enter`. saseon's name in one line is `title`, beside
+  `leading`, `meta`, `new_mark`, `offline` and `action`. A row with neither a title nor an action is read by what it
+  holds. Move: `ListItem::new(id, title)` becomes `ListItem::new(id).title(title)`.
+- **`Tree::new` is GPUI Kit's: `Tree::new(state, render_item)`**, with `tree::tree`, `context_menu` and
+  `scroll_bounce`: each entry is the app's `ListItem`, which the tree marks selected, disabled or right-clicked.
+  saseon's rows of labels are `Tree::labels`. Move: `Tree::new(&state)` becomes `Tree::labels(&state)`.
 - **`Input`, `Textarea` and `Editor` open a menu at a right press**, as GPUI Kit's do: the spelling guesses, Cut, Copy,
   Paste and Select All, or what their `context_menu` builds (`Textarea` and `Editor` have it now too). Its builder takes
   saseon's `native_menu::NativeMenu`, and `default_context_menu` and `spelling_context_menu` take any

@@ -90,10 +90,8 @@ impl ListDelegate for Releases {
         _: &mut Context<ListState<Self>>,
     ) -> Option<ListItem> {
         let (minor, patch) = *self.shown.get(ix.section)?.get(ix.row)?;
-        let item = ListItem::new(
-            format!("release-{minor}-{patch}"),
-            format!("Version 0.{minor}.{patch}"),
-        );
+        let item = ListItem::new(format!("release-{minor}-{patch}"))
+            .title(format!("Version 0.{minor}.{patch}"));
         Some(if patch == 0 {
             item.meta("New features")
         } else {

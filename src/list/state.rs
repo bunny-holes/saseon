@@ -687,10 +687,7 @@ mod tests {
             _: &mut Context<ListState<Self>>,
         ) -> Option<ListItem> {
             let minor = self.shown.get(ix.row)?;
-            Some(ListItem::new(
-                format!("item-{}", ix.row),
-                format!("Version 0.{minor}.0"),
-            ))
+            Some(ListItem::new(format!("item-{}", ix.row)).title(format!("Version 0.{minor}.0")))
         }
 
         fn set_selected_index(

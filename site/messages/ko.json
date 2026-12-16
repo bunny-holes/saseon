@@ -629,6 +629,8 @@
   "part_tree": "폴더 안의 항목을 그 자리에서 열고 닫는 나무(파일, 장, 묶인 설정).",
   "example_tree_tree": "트리",
   "example_tree_tree_says": "소스 폴더를 연 프로젝트의 파일.",
+  "example_tree_rows": "행",
+  "example_tree_rows_says": "같은 파일을 앱이 그리는 행으로: 폴더마다 담긴 것의 수를 붙인다.",
   "key_open_folder": "폴더를 열거나, 열린 폴더 안으로 들어갑니다.",
   "key_close_folder": "폴더를 닫거나, 그 폴더를 담은 폴더로 올라갑니다.",
   "part_rating": "별 몇 개 중 몇 개로 누르는 점수(리뷰, 일이 얼마나 잘 됐는지).",

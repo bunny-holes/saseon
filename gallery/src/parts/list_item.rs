@@ -37,7 +37,8 @@ fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     };
     rows()
         .child(
-            ListItem::new("plain", "A row")
+            ListItem::new("plain")
+                .title("A row")
                 .meta(meta)
                 .on_click(cx.listener(|demo, _, _, cx| {
                     demo.presses += 1;
@@ -45,7 +46,8 @@ fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 })),
         )
         .child(
-            ListItem::new("new", "A new row")
+            ListItem::new("new")
+                .title("A new row")
                 .meta("Today")
                 .new_mark(true),
         )
@@ -53,7 +55,8 @@ fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 fn chosen() -> impl IntoElement {
     rows().child(
-        ListItem::new("chosen", "A chosen row")
+        ListItem::new("chosen")
+            .title("A chosen row")
             .meta("Yesterday")
             .selected(true),
     )
@@ -61,7 +64,8 @@ fn chosen() -> impl IntoElement {
 
 fn offline() -> impl IntoElement {
     rows().child(
-        ListItem::new("offline", "A row out of reach")
+        ListItem::new("offline")
+            .title("A row out of reach")
             .meta("Not here")
             .offline(true),
     )
@@ -69,7 +73,8 @@ fn offline() -> impl IntoElement {
 
 fn disabled() -> impl IntoElement {
     rows().child(
-        ListItem::new("disabled", "A row not now")
+        ListItem::new("disabled")
+            .title("A row not now")
             .meta("Locked")
             .on_click(|_, _, _| {})
             .disabled(true),
