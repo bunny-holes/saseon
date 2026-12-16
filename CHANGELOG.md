@@ -172,6 +172,9 @@ says so here with how to move.
 
 ### Added
 
+- `color_picker::ColorSelect`, GPUI Kit's colour field for forms: as tall and as framed as the inputs beside it, a
+  square of the colour, its hex code and a chevron (or its `placeholder`, muted), opening the picker's palette. Both
+  pickers are `Focusable`.
 - `Toolbar::child` takes a `ToolbarGroup`, which is `Sizable` and an element of its own, as GPUI Kit's; a group given
   so is the toolbar's group, as with `Toolbar::group`.
 - `TabBar::child` and `children` take a tab's words or its glyph (`&str`, `String`, `SharedString`, `Icon`,

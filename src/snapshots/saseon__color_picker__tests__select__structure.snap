@@ -1,0 +1,13 @@
+---
+source: src/color_picker.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"chosen\", \"empty\", \"small\"]))"
+---
+Window
+  Button  expanded=false on_action=Focus
+  Button "Pick a colour"  expanded=false on_action=Focus
+  Button  expanded=false on_action=Focus
+
+
+chosen  8,8 224x36
+empty   8,52 224x36
+small   8,96 224x28

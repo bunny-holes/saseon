@@ -68,6 +68,8 @@ pub struct ColorPicker {
     label: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     featured: Vec<Hsla>,
+    field: bool,
+    placeholder: Option<SharedString>,
     style: StyleRefinement,
 }
 
@@ -82,6 +84,8 @@ impl ColorPicker {
             label: None,
             accessibility_label: None,
             featured: Vec::new(),
+            field: false,
+            placeholder: None,
             style: StyleRefinement::default(),
         }
     }
@@ -105,6 +109,101 @@ impl ColorPicker {
     pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.accessibility_label = Some(label.into());
         self
+    }
+}
+
+/// GPUI Kit's `ColorSelect`: a [`ColorPicker`] drawn as a framed field for a form, as tall and as framed as the
+/// inputs and selects beside it: a square of the colour, its hex code and a chevron, or [`Self::placeholder`] muted
+/// while no colour is chosen. A press anywhere on it opens the same palette.
+#[derive(IntoElement)]
+pub struct ColorSelect {
+    picker: ColorPicker,
+}
+
+impl ColorSelect {
+    /// A field of `state`'s colour.
+    pub fn new(state: &Entity<ColorPickerState>) -> Self {
+        let mut picker = ColorPicker::new(state);
+        picker.id = ("color-select", state.entity_id()).into();
+        picker.field = true;
+        Self { picker }
+    }
+
+    /// The app's own colours, a row of them over saseon's palette.
+    #[must_use]
+    pub fn featured_colors(mut self, colors: Vec<Hsla>) -> Self {
+        self.picker = self.picker.featured_colors(colors);
+        self
+    }
+
+    /// The words shown, muted, while no colour is chosen; its name to a screen reader too, unless it has its own.
+    #[must_use]
+    pub fn placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.picker.placeholder = Some(placeholder.into());
+        self
+    }
+
+    /// The field's name to a screen reader.
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.picker = self.picker.accessibility_label(label);
+        self
+    }
+}
+
+impl Sizable for ColorSelect {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.picker = self.picker.with_size(size);
+        self
+    }
+}
+
+impl Disableable for ColorSelect {
+    fn disabled(mut self, disabled: bool) -> Self {
+        self.picker = self.picker.disabled(disabled);
+        self
+    }
+}
+
+impl Styled for ColorSelect {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.picker.style()
+    }
+}
+
+impl gpui::Focusable for ColorSelect {
+    fn focus_handle(&self, cx: &App) -> gpui::FocusHandle {
+        self.picker.focus_handle(cx)
+    }
+}
+
+impl RenderOnce for ColorSelect {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.picker.render(window, cx)
+    }
+}
+
+/// The focus of its state, as GPUI Kit's.
+impl gpui::Focusable for ColorPicker {
+    fn focus_handle(&self, cx: &App) -> gpui::FocusHandle {
+        self.state.read(cx).focus_handle(cx)
+    }
+}
+
+/// `color`'s hex code, upper case, as the hex field writes it: `#RRGGBB`, or `#RRGGBBAA` when it is not opaque.
+fn hex_code(color: Hsla) -> String {
+    let rgba = gpui::Rgba::from(color);
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "each channel is clamped to 0..=1 first, so its byte is 0..=255"
+    )]
+    let byte = |channel: f32| (channel.clamp(0., 1.) * 255.).round() as u8;
+    let (r, g, b, a) = (byte(rgba.r), byte(rgba.g), byte(rgba.b), byte(rgba.a));
+    if a == u8::MAX {
+        format!("#{r:02X}{g:02X}{b:02X}")
+    } else {
+        format!("#{r:02X}{g:02X}{b:02X}{a:02X}")
     }
 }
 
@@ -211,24 +310,84 @@ impl RenderOnce for ColorPicker {
         let focused = focus.is_focused(window) || open;
         let disabled = self.disabled;
         let toggle = self.state.clone();
-        let square = div()
-            .relative()
-            .flex_none()
-            .size(px(side))
-            .p(px(4.))
-            .bg(theme.panel())
-            .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
-            .child(
-                div()
-                    .size_full()
-                    .border_1()
-                    .border_color(theme.hair())
-                    .when_some(shown, gpui::Styled::bg),
-            )
-            .when(keyboard, |square| {
-                square.child(focus_ring(Cut::default(), theme.ring()))
-            });
+        let square = if self.field {
+            let small = side < 36.;
+            div()
+                .relative()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .w_full()
+                .h(px(side))
+                .pl(px(if small { 8. } else { 12. }))
+                .pr(px(if small { 4. } else { 8. }))
+                .bg(theme.panel())
+                .border_1()
+                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .font_family(crate::theme::SANS)
+                .text_size(px(if small { 12. } else { 14. }))
+                .line_height(px(if small { 16. } else { 20. }))
+                .child(
+                    div()
+                        .flex_none()
+                        .size(px(if small { 12. } else { 16. }))
+                        .border_1()
+                        .border_color(theme.hair())
+                        .when_some(shown, gpui::Styled::bg),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .map(|words| match shown {
+                            Some(color) => words.text_color(theme.ink()).child(hex_code(color)),
+                            None => words
+                                .text_color(theme.muted())
+                                .children(self.placeholder.clone()),
+                        }),
+                )
+                .child(
+                    gpui::svg()
+                        .flex_none()
+                        .path(
+                            if open {
+                                crate::icon::IconName::ChevronUp
+                            } else {
+                                crate::icon::IconName::ChevronDown
+                            }
+                            .path(),
+                        )
+                        .size(px(16.))
+                        .text_color(theme.muted()),
+                )
+                .when(keyboard, |field| {
+                    field.child(focus_ring(Cut::default(), theme.ring()))
+                })
+                .into_any_element()
+        } else {
+            div()
+                .relative()
+                .flex_none()
+                .size(px(side))
+                .p(px(4.))
+                .bg(theme.panel())
+                .border_1()
+                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .child(
+                    div()
+                        .size_full()
+                        .border_1()
+                        .border_color(theme.hair())
+                        .when_some(shown, gpui::Styled::bg),
+                )
+                .when(keyboard, |square| {
+                    square.child(focus_ring(Cut::default(), theme.ring()))
+                })
+                .into_any_element()
+        };
+        let field = self.field;
         let popup = open.then(|| {
             let outside = self.state.clone();
             let mut rows = Vec::new();
@@ -277,7 +436,10 @@ impl RenderOnce for ColorPicker {
         });
         let opening = self.state.clone();
         let keys = self.state.clone();
-        let name = self.accessibility_label.or_else(|| self.label.clone());
+        let name = self
+            .accessibility_label
+            .or_else(|| self.label.clone())
+            .or_else(|| self.placeholder.clone().filter(|_| field));
         gpui_base::ColorPicker::new(self.id)
             .open(open)
             .disabled(disabled)
@@ -311,6 +473,7 @@ impl RenderOnce for ColorPicker {
             .flex()
             .items_center()
             .gap(px(8.))
+            .when(field, Styled::w_full)
             .refine_style(&self.style)
             .child(square)
             .when_some(self.label, |picker, label| {
@@ -396,6 +559,77 @@ mod tests {
         (560., 260.),
         ["chosen", "empty", "small", "open"]
     );
+
+    /// GPUI Kit's `ColorSelect`: a chosen colour's field, an empty one with its placeholder, and a small one.
+    mod select {
+        use gpui::{
+            AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+            Render, Styled as _, Window, div, px,
+        };
+
+        use super::super::{ColorPickerState, ColorSelect};
+        use crate::Sizable as _;
+        use crate::theme::palettes::BLUE;
+        use crate::theme::{ActiveTheme as _, Shade};
+
+        struct Probe {
+            chosen: gpui::Entity<ColorPickerState>,
+            empty: gpui::Entity<ColorPickerState>,
+            small: gpui::Entity<ColorPickerState>,
+        }
+
+        impl Probe {
+            fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                let blue = BLUE.shade(Shade::S500).to_hsla();
+                Self {
+                    chosen: cx.new(|cx| ColorPickerState::new(window, cx).default_value(blue)),
+                    empty: cx.new(|cx| ColorPickerState::new(window, cx)),
+                    small: cx.new(|cx| ColorPickerState::new(window, cx).default_value(blue)),
+                }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .w(px(240.))
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .p(px(8.))
+                    .bg(cx.theme().ground())
+                    .child(
+                        div()
+                            .debug_selector(|| "chosen".into())
+                            .child(ColorSelect::new(&self.chosen)),
+                    )
+                    .child(
+                        div()
+                            .debug_selector(|| "empty".into())
+                            .child(ColorSelect::new(&self.empty).placeholder("Pick a colour")),
+                    )
+                    .child(
+                        div()
+                            .debug_selector(|| "small".into())
+                            .child(ColorSelect::new(&self.small).small()),
+                    )
+            }
+        }
+
+        crate::test::states!(Probe::new, (260., 140.), ["chosen", "empty", "small"]);
+
+        #[test]
+        fn a_colour_is_written_by_its_hex_code() {
+            assert_eq!(
+                super::super::hex_code(gpui::hsla(0., 1., 0.5, 1.)),
+                "#FF0000"
+            );
+            assert_eq!(
+                super::super::hex_code(gpui::hsla(0., 0., 1., 0.5)),
+                "#FFFFFF80"
+            );
+        }
+    }
 
     #[gpui::test]
     fn return_opens_the_palette_and_space_chooses_a_colour(cx: &mut TestAppContext) {

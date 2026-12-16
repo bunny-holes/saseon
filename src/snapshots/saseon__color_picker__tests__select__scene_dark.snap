@@ -1,0 +1,41 @@
+---
+source: src/color_picker.rs
+expression: "scene.draw(gpui :: size(gpui :: px(260.), gpui :: px(140.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 260x140
+quad  #0d0d0f  0,0 240x132
+quad  #1a1a1e  8,8 224x36
+quad  #88888e  8,8 224x1
+quad  #88888e  8,9 1x34
+quad  #88888e  231,9 1x34
+quad  #3b81f5  21,18 16x16
+quad  #88888e  21,18 16x1
+quad  #88888e  21,19 1x14
+quad  #88888e  36,19 1x14
+quad  #88888e  21,33 16x1
+quad  #88888e  8,43 224x1
+quad  #1a1a1e  8,52 224x36
+quad  #88888e  8,52 224x1
+quad  #88888e  8,53 1x34
+quad  #88888e  231,53 1x34
+quad  #88888e  21,62 16x1
+quad  #88888e  21,63 1x14
+quad  #88888e  36,63 1x14
+quad  #88888e  21,77 16x1
+quad  #88888e  8,87 224x1
+quad  #1a1a1e  8,96 224x28
+quad  #88888e  8,96 224x1
+quad  #88888e  8,97 1x26
+quad  #88888e  231,97 1x26
+quad  #3b81f5  17,104 12x12
+quad  #88888e  17,104 12x1
+quad  #88888e  17,105 1x10
+quad  #88888e  28,105 1x10
+quad  #88888e  17,115 12x1
+quad  #88888e  8,123 224x1
+icon  #a1a1a1  207,18 16x16
+text  #f5f5f3  45,25 58.5x10    glyphs 7
+icon  #a1a1a1  207,62 16x16
+text  #a1a1a1  45,69 109x10     glyphs 13
+icon  #a1a1a1  211,102 16x16
+text  #f5f5f3  37,109.5 50x8.5  glyphs 7
