@@ -5164,6 +5164,31 @@ name = "saseon"
 version = "0.5.0"
 dependencies = [
  "accesskit 0.24.1",
+ "gpui",
+ "gpui-base",
+ "gpui_platform_apple",
+ "insta",
+ "saseon-assets",
+ "saseon-core",
+ "saseon-kit",
+ "saseon-test",
+ "saseon-theme",
+ "serde_json",
+]
+
+[[package]]
+name = "saseon-assets"
+version = "0.5.0"
+dependencies = [
+ "gpui",
+ "skrifa 0.44.0",
+]
+
+[[package]]
+name = "saseon-core"
+version = "0.5.0"
+dependencies = [
+ "accesskit 0.24.1",
  "futures",
  "gpui",
  "gpui-base",
@@ -5177,20 +5202,9 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-ui-kit",
  "raw-window-handle",
- "saseon-assets",
  "saseon-kit",
  "saseon-os",
  "saseon-test",
- "saseon-theme",
- "serde_json",
-]
-
-[[package]]
-name = "saseon-assets"
-version = "0.5.0"
-dependencies = [
- "gpui",
- "skrifa 0.44.0",
 ]
 
 [[package]]

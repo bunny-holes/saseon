@@ -1,6 +1,3 @@
-//! The shape of what a View reports its input through.
+//! Re-exported from `saseon-core`.
 
-use gpui::{App, Window};
-
-/// What a View calls when its input happens: the event, then the window and the app it happened in.
-pub(crate) type Callback<Event> = Box<dyn Fn(&Event, &mut Window, &mut App)>;
+pub(crate) use saseon_core::callback::Callback;

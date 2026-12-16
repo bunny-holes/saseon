@@ -557,6 +557,6 @@ fn only_a_desktop_has_the_commands_and_only_macos_a_menu_bar(
             "{what}: Close"
         );
         assert_eq!(bound(cx, &keys::Cancel), ["escape"], "{what}: Escape");
-        assert_eq!(bound(cx, &crate::input::Copy), [copy], "{what}: Copy");
+        assert_eq!(bound(cx, &gpui_base::input::Copy), [copy], "{what}: Copy");
     }
 }

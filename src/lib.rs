@@ -30,7 +30,6 @@ use gpui::{App, Global};
 
 pub mod a11y;
 pub mod alert;
-pub mod app;
 pub mod assets;
 pub mod badge;
 pub mod button;
@@ -51,8 +50,6 @@ pub mod list;
 pub mod message_scroller;
 pub mod motion;
 pub mod notification;
-#[cfg(not(target_os = "android"))]
-pub mod platform;
 pub mod progress;
 pub mod radio;
 #[cfg(test)]
@@ -82,6 +79,11 @@ pub use gpui_base::Disableable;
 /// implement it.
 pub use gpui_base::Selectable;
 pub use icon::{Icon, IconName};
+/// The keys and menus of the system an app runs on, from `saseon-core`.
+pub use saseon_core::app;
+/// The platform GPUI runs on, from `saseon-core`.
+#[cfg(not(target_os = "android"))]
+pub use saseon_core::platform;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
 pub use saseon_kit::{Sizable, Size};
@@ -107,7 +109,7 @@ pub fn init(app: &mut App) {
     }
     app.set_global(Started);
     saseon_assets::load_fonts(app);
-    gpui_base::init(app);
+    saseon_core::init(app);
     theme::keep_base_in_theme(app);
     window::keep_views(app);
     window_ext::init(app);

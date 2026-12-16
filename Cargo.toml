@@ -17,8 +17,7 @@ categories = ["gui"]
 test-support = [
   "gpui/test-support",
   "saseon-kit/test-support",
-  "gpui_platform/test-support",
-  "dep:gpui_platform_apple",
+  "saseon-core/test-support",
   "dep:saseon-test",
 ]
 
@@ -34,53 +33,23 @@ saseon-kit = { path = "kit", version = "0.5.0" }
 saseon-assets = { path = "assets", version = "0.5.0" }
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
 saseon-theme = { path = "theme", version = "0.5.0" }
+# The behaviour under the parts, with no colour, size or shape: the window, the keys and menus, the accessibility marks.
+saseon-core = { path = "core", version = "0.5.0" }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # `test`, with `test-support`: the tables, the accessibility tree and the scene as text.
 saseon-test = { path = "test", version = "0.5.0", optional = true }
-# For `image`: scales a decoded picture down to the size it is drawn at. The version GPUI uses.
-image = { version = "0.25", default-features = false }
-
-# For `platform`: the crate behind `gpui::Application` on each system. Android has none here; its platform is an app's
-# own.
-[target.'cfg(not(target_os = "android"))'.dependencies]
-gpui_platform.workspace = true
-
-# For `window`: reaches the system's window behind a GPUI window. The versions GPUI uses.
-[target.'cfg(any(target_os = "macos", windows))'.dependencies]
-raw-window-handle = "0.6"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "0.6"
-objc2-app-kit = "0.3"
-objc2-foundation = "0.3"
-# For `platform` with `test-support`: CoreText, the text system a window on macOS uses, for pictures drawn headless.
-gpui_platform_apple = { workspace = true, optional = true }
-
-# For `motion`: reads Reduce Motion on iOS. The version GPUI uses.
-# For `platform`: the status bar's colour.
-[target.'cfg(target_os = "ios")'.dependencies]
-gpui_platform_ios.workspace = true
-objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }
-
-# The calls to the system Rust cannot make safe: the window's frame on Windows and Reduce Motion.
-[target.'cfg(any(target_os = "macos", target_os = "ios", windows))'.dependencies]
-saseon-os = { path = "os", version = "0.5.0" }
-
-# For `motion`: hears the system's Reduce Motion change on the main thread. The version GPUI uses.
-[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
-futures = "0.3"
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
 # GPUI Kit's UI test helpers, for the crate's own tests.
 saseon-kit = { path = "kit", features = ["test-support"] }
+# The accessibility marks noted for the tree the tests keep.
+saseon-core = { path = "core", features = ["test-support"] }
 # What `test` re-exports, for the crate's own tests.
 saseon-test = { path = "test" }
 # Reads the accessibility tree GPUI dumps as JSON, in the tests that look at one node's properties.
 serde_json = "1"
-# Writes the pictures the `image` tests load.
-image = { version = "0.25", default-features = false, features = ["png"] }
 # Keeps the text the tests leave as snapshots in `snapshots/` beside them.
 insta = "1"
 
@@ -121,7 +90,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["assets", "gallery", "gpui", "kit", "os", "test", "theme", "xtask"]
+members = ["assets", "core", "gallery", "gpui", "kit", "os", "test", "theme", "xtask"]
 
 # The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
 # from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.

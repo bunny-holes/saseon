@@ -155,7 +155,7 @@ impl RenderOnce for WindowBorder {
         let cut = self.cut;
         let filled = self
             .maximized
-            .unwrap_or_else(|| crate::window::fills_screen(window));
+            .unwrap_or_else(|| saseon_core::window::fills_screen(window));
         let drawn = if filled { Cut::default() } else { cut };
         // The 1px padding keeps the rows inside the plate's line, as the draft's border does.
         div()
@@ -171,7 +171,7 @@ impl RenderOnce for WindowBorder {
                     canvas(
                         |_, _, _| (),
                         move |bounds, (), window: &mut Window, _: &mut App| {
-                            crate::window::follow_frame(window, bounds, cut);
+                            saseon_core::window::follow_frame(window, bounds, cut);
                         },
                     )
                     .absolute()

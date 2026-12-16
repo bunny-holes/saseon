@@ -43,5 +43,5 @@ pub fn open<V: gpui::Render + 'static>(
 /// runs on, so what a test keeps is the same everywhere: the Close, Minimize and Full Screen of macOS from the left,
 /// or the Minimize, Maximize and Close of Windows and Linux at the right.
 pub fn system(cx: &mut gpui::App, os: gpui::OperatingSystem) {
-    cx.set_global(crate::title_bar::LaidOutFor(os));
+    saseon_core::title_bar::lay_out_for(cx, os);
 }

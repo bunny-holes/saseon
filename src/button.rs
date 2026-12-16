@@ -14,6 +14,8 @@ use gpui::{
     Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
+use saseon_core::guard::Guard;
+
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
@@ -30,7 +32,7 @@ enum Label {
 
 struct Interaction {
     focus: FocusHandle,
-    armed: Option<SharedString>,
+    guard: Guard,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -455,7 +457,10 @@ impl RenderOnce for Button {
             if self.focus.autofocus && action.is_some() {
                 focus.focus(window, cx);
             }
-            Interaction { focus, armed: None }
+            Interaction {
+                focus,
+                guard: Guard::default(),
+            }
         });
         // GPUI takes a handle's own flag for the Tab order, and a shared one was made by the host: the button says.
         let focus = self
@@ -464,14 +469,12 @@ impl RenderOnce for Button {
             .unwrap_or_else(|| state.read(cx).focus.clone())
             .tab_stop(tab_stop);
         let armed = state.update(cx, |state, _| {
-            if self.confirm.is_none()
-                || action.is_none()
-                || !focus.is_focused(window)
-                || state.armed.as_ref() != Some(&self.label)
-            {
-                state.armed = None;
-            }
-            state.armed.is_some()
+            state.guard.keep(
+                self.confirm.is_some(),
+                action.is_some(),
+                focus.is_focused(window),
+                &self.label,
+            )
         });
         let kind = if self.selected == Some(true) {
             Kind::Primary
@@ -624,14 +627,14 @@ impl RenderOnce for Button {
                     .text_color(theme.onplate())
                     .on_mouse_down_out(move |_, _, cx| {
                         outside.update(cx, |s, cx| {
-                            s.armed = None;
+                            s.guard.disarm();
                             cx.notify();
                         });
                     })
                     .on_key_down(move |event, _, cx| {
                         if event.keystroke.key == "escape" {
                             escape.update(cx, |s, cx| {
-                                s.armed = None;
+                                s.guard.disarm();
                                 cx.notify();
                             });
                             cx.stop_propagation();
@@ -677,12 +680,7 @@ impl RenderOnce for Button {
                     focus.focus(window, cx);
                     let confirmed = state.update(cx, |s, cx| {
                         cx.notify();
-                        if armed && s.armed.take().is_some() {
-                            true
-                        } else {
-                            s.armed = Some(self.label.clone());
-                            false
-                        }
+                        s.guard.press(armed, self.label.clone())
                     });
                     if !confirmed {
                         return;

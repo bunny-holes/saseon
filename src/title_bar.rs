@@ -11,9 +11,9 @@
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, Global, InteractiveElement as _, IntoElement,
-    OperatingSystem, ParentElement, RenderOnce, Role, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
+    Styled as _, Window, div, px, svg,
 };
 
 use crate::callback::Callback;
@@ -51,57 +51,8 @@ const BANK_TOP: f32 = 8.;
 /// A sign at the size the library's icon buttons draw theirs.
 const SIGN: f32 = 16.;
 
-/// Which end of the strip the controls stand at.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Side {
-    /// macOS: Close, Minimize and Full Screen from the left, where the system's own buttons stand.
-    Start,
-    /// Elsewhere: Minimize, Maximize and Close at the right.
-    End,
-}
-
-impl Side {
-    /// Where `os` puts a window's controls.
-    fn of(os: OperatingSystem) -> Self {
-        if matches!(os, OperatingSystem::Mac) {
-            Self::Start
-        } else {
-            Self::End
-        }
-    }
-}
-
-/// The system a window's controls are laid out for, when a test names one ([`crate::test::system`]); otherwise they
-/// follow the system GPUI says the app runs on.
-pub(crate) struct LaidOutFor(pub(crate) OperatingSystem);
-
-impl Global for LaidOutFor {}
-
-/// The system the controls are laid out for.
-fn system(cx: &App) -> OperatingSystem {
-    cx.try_global::<LaidOutFor>()
-        .map_or_else(|| cx.platform_info().os, |named| named.0)
-}
-
-/// The names of the third key on `os`, while the window does not fill the screen and while it does: the system's.
-fn zoom_names(os: OperatingSystem) -> (&'static str, &'static str) {
-    if matches!(os, OperatingSystem::Mac) {
-        ("Full Screen", "Exit Full Screen")
-    } else {
-        ("Maximize", "Restore")
-    }
-}
-
-/// A key of the strip's bank.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum WindowKey {
-    /// Close: what [`TitleBar::on_close_window`] is given, or closing the window.
-    Close,
-    /// Minimize.
-    Minimize,
-    /// Full Screen or Exit Full Screen on macOS, Maximize or Restore elsewhere.
-    Zoom,
-}
+pub use saseon_core::title_bar::WindowKey;
+use saseon_core::title_bar::{Side, system, zoom_names};
 
 /// The title strip of a frameless window. Its children are the title, laid out on the handle that moves the window.
 /// [`open_window`](crate::open_window) draws one above the view, with the window's title in it, unless the window's
@@ -243,24 +194,13 @@ impl RenderOnce for TitleBar {
             match self.preview {
                 Some(preview) => (preview.on_minimize, preview.on_zoom),
                 None => (
-                    Box::new(|_, window, _| window.minimize_window()),
-                    Box::new(|_, window, _| {
-                        if cfg!(target_os = "macos") {
-                            window.toggle_fullscreen();
-                        } else {
-                            window.zoom_window();
-                        }
-                    }),
+                    Box::new(|_, window, _| saseon_core::title_bar::minimize(window)),
+                    Box::new(|_, window, _| saseon_core::title_bar::zoom(window)),
                 ),
             };
-        let filled = !previewing
-            && if cfg!(target_os = "macos") {
-                window.is_fullscreen()
-            } else {
-                window.is_maximized()
-            };
+        let filled = !previewing && saseon_core::title_bar::is_zoomed(window);
         // A window that fills its screen has no cut, so neither has the fill under the pointer.
-        let square = self.maximized || (!previewing && crate::window::fills_screen(window));
+        let square = self.maximized || (!previewing && saseon_core::window::fills_screen(window));
         let (zoom_sign, zoom_label) = if self.maximized || filled {
             (IconName::Restore, restore_label)
         } else {
@@ -309,7 +249,7 @@ impl RenderOnce for TitleBar {
                     )
                     .on_click(move |event, window, cx| match &on_close {
                         Some(on_close) => on_close(event, window, cx),
-                        None => crate::app::close(window, cx),
+                        None => saseon_core::app::close(window, cx),
                     })
                 }
                 WindowKey::Minimize => {
@@ -347,6 +287,8 @@ impl RenderOnce for TitleBar {
                     };
                     zoom
                 }
+                // A key a later saseon-core adds: drawn once saseon draws it.
+                _ => continue,
             };
             if !bank_keys.is_empty() {
                 bank_keys.push(
@@ -442,18 +384,9 @@ impl RenderOnce for TitleBar {
             // pressed twice, it does what the system does on its own title bars: on macOS, what "Double-click a
             // window's title bar" in the system settings says (Fill, Zoom, Minimize or nothing, never full screen);
             // elsewhere, Maximize.
-            .when(!cfg!(windows) && !previewing, |bar| {
+            .when(saseon_core::title_bar::STRIP_MOVES && !previewing, |bar| {
                 bar.on_mouse_down(gpui::MouseButton::Left, |event, window, _| {
-                    if window.is_fullscreen() {
-                        return;
-                    }
-                    if event.click_count != 2 {
-                        window.start_window_move();
-                    } else if cfg!(target_os = "macos") {
-                        window.titlebar_double_click();
-                    } else {
-                        window.zoom_window();
-                    }
+                    saseon_core::title_bar::press_strip(event.click_count, window);
                 })
             })
             .child(strip)
@@ -639,6 +572,8 @@ mod tests {
         AppContext as _, Context, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
+
+    use gpui::OperatingSystem;
 
     use super::*;
     use crate::a11y::static_text;

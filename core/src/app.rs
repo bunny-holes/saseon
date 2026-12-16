@@ -35,7 +35,9 @@ use gpui::{
     PlatformTarget, SharedString, SystemMenuType, Window,
 };
 
-use crate::{input, keys};
+use gpui_base::input;
+
+use crate::keys;
 
 gpui::actions!(
     saseon,
@@ -232,8 +234,9 @@ struct Closing(OnClose);
 
 impl Global for Closing {}
 
-/// Does to `window` what the app's Close does ([`Commands::on_close`]): closes it, until the app says otherwise.
-pub(crate) fn close(window: &mut Window, cx: &mut App) {
+/// Does to `window` what the app's Close does ([`Commands::on_close`]): closes it, until the app says otherwise. The Close
+/// key of a window's title strip calls it.
+pub fn close(window: &mut Window, cx: &mut App) {
     match cx.try_global::<Closing>().map(|closing| closing.0.clone()) {
         Some(close) => close(window, cx),
         None => window.remove_window(),
