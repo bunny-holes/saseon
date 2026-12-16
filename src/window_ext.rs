@@ -481,7 +481,7 @@ mod tests {
             .note("1.2.0")
             .detail("For this computer")
             .width(320.)
-            .on_confirm(move |(), window, cx| {
+            .on_ok(move |(), window, cx| {
                 confirm.borrow_mut().push("confirm");
                 window.close_dialog(cx);
             })

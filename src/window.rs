@@ -33,7 +33,7 @@ use crate::title_bar::{TitleBar, WindowKey};
 ///   Minimize when it minimises (`is_minimizable`) and the third key when it resizes (`is_resizable`). Close does what
 ///   the app's Close does ([`Commands::on_close`](crate::app::Commands::on_close)).
 /// - `Some` with `appears_transparent`, which asks GPUI for a title bar the app draws, as GPUI Kit's
-///   `TitleBar::title_bar_options` does: no strip, and the view puts its own `TitleBar` first in its rows.
+///   [`TitleBar::title_bar_options`](crate::title_bar::TitleBar::title_bar_options) does: no strip, and the view puts its own `TitleBar` first in its rows.
 /// - `None`: no strip, for a window with no title bar, such as a notice.
 ///
 /// The bottom left corner is cut as well, so a view that paints its ground to its foot leaves a row as tall as the cut

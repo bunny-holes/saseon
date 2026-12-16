@@ -450,7 +450,7 @@ pub(crate) struct Field {
     pub(crate) id: Option<ElementId>,
     pub(crate) placeholder: Option<SharedString>,
     pub(crate) name: Option<SharedString>,
-    pub(crate) icon: Option<IconName>,
+    pub(crate) icon: Option<SharedString>,
     pub(crate) cleanable: bool,
     pub(crate) disabled: bool,
     pub(crate) size: Size,
@@ -571,7 +571,7 @@ pub(crate) fn field<S: Chooser>(
             field.child(
                 svg()
                     .flex_none()
-                    .path(icon.path())
+                    .path(icon)
                     .size(px(16.))
                     .text_color(theme.muted()),
             )

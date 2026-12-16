@@ -9,7 +9,7 @@ use gpui::{
     Window, div, prelude::FluentBuilder as _, px, svg,
 };
 
-use crate::icon::IconName;
+use crate::icon::{IconName, IconNamed};
 use crate::popover::floating;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -43,7 +43,7 @@ pub struct PopupMenuItem {
     kind: Kind,
     label: SharedString,
     name: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<SharedString>,
     run: Run,
     disabled: bool,
     checked: Option<bool>,
@@ -92,15 +92,15 @@ impl PopupMenuItem {
     pub fn link(label: impl Into<SharedString>, href: impl Into<SharedString>) -> Self {
         Self {
             run: Run::Link(href.into()),
-            icon: Some(IconName::ExternalLink),
+            icon: Some(IconNamed::path(IconName::ExternalLink)),
             ..Self::new(label)
         }
     }
 
     /// An icon before the words.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
         self
     }
 
@@ -244,7 +244,7 @@ impl PopupMenu {
     pub fn menu_with_icon(
         self,
         label: impl Into<SharedString>,
-        icon: IconName,
+        icon: impl IconNamed,
         action: Box<dyn Action>,
     ) -> Self {
         self.item(PopupMenuItem::new(label).icon(icon).action(action))
@@ -423,9 +423,9 @@ impl PopupMenu {
                     theme.ink()
                 };
                 let shortcut = self.shortcut(item, window, cx);
-                let mark = |icon: IconName, color| {
+                let mark = |icon: SharedString, color| {
                     svg()
-                        .path(icon.path())
+                        .path(icon)
                         .size(px(MARK))
                         .flex_none()
                         .text_color(color)
@@ -464,11 +464,13 @@ impl PopupMenu {
                                 .size(px(MARK))
                                 .flex_none()
                                 .when(item.checked == Some(true), |slot| {
-                                    slot.child(mark(IconName::Check, ink))
+                                    slot.child(mark(IconNamed::path(IconName::Check), ink))
                                 }),
                         )
                     })
-                    .when_some(item.icon, |row, icon| row.child(mark(icon, theme.muted())))
+                    .when_some(item.icon.clone(), |row, icon| {
+                        row.child(mark(icon, theme.muted()))
+                    })
                     .child(
                         div()
                             .flex_1()

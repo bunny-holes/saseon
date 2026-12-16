@@ -81,7 +81,7 @@ impl Slider {
 
     /// Lays the slider along `axis`.
     #[must_use]
-    pub fn axis(mut self, axis: Axis) -> Self {
+    fn axis(mut self, axis: Axis) -> Self {
         self.axis = axis;
         self
     }

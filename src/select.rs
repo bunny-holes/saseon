@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::searchable_list::{
     Chooser, Field, Picker, SearchableListDelegate, SearchableListItem, field,
 };
@@ -198,8 +198,8 @@ impl<D: SearchableListDelegate> Select<D> {
 
     /// An icon before the words.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.field.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.field.icon = Some(icon.path());
         self
     }
 

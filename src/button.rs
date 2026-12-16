@@ -243,7 +243,7 @@ impl Button {
 
     /// Report whether the content this button discloses is visible.
     #[must_use]
-    pub fn expanded(mut self, expanded: bool) -> Self {
+    pub fn aria_expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
         self
     }
@@ -852,7 +852,7 @@ mod tests {
                 )
                 .child(
                     Button::new("menu", "More")
-                        .expanded(false)
+                        .aria_expanded(false)
                         .on_click(|_, _, _| {}),
                 )
         }

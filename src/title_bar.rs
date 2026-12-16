@@ -13,7 +13,7 @@ use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
-    Styled as _, Window, div, px, svg,
+    Styled as _, TitlebarOptions, Window, WindowOptions, div, px, svg,
 };
 
 use crate::callback::Callback;
@@ -69,6 +69,25 @@ pub struct TitleBar {
 }
 
 impl TitleBar {
+    /// GPUI Kit's `title_bar_options`: a title bar the app draws, so [`open_window`](crate::open_window) puts no strip
+    /// above the view, and the view puts its own `TitleBar` first in its rows.
+    pub fn title_bar_options() -> TitlebarOptions {
+        TitlebarOptions {
+            appears_transparent: true,
+            ..TitlebarOptions::default()
+        }
+    }
+
+    /// GPUI Kit's `window_options`: [`Self::title_bar_options`] for a window that draws its own `TitleBar`, which moves
+    /// the window itself, so the system does not take its presses as its own.
+    pub fn window_options() -> WindowOptions {
+        WindowOptions {
+            titlebar: Some(Self::title_bar_options()),
+            app_owns_titlebar_drag: true,
+            ..WindowOptions::default()
+        }
+    }
+
     /// A strip whose Close control does what the app's Close does ([`Commands::on_close`](crate::app::Commands::on_close)),
     /// which closes the window until the app says otherwise, unless [`Self::on_close_window`] says what it does.
     pub fn new() -> Self {

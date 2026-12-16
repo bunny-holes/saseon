@@ -66,9 +66,10 @@ impl Progress {
         self
     }
 
-    /// Fill what is done in `tone` instead of ink: a status, such as an error.
+    /// Fill what is done in `tone` instead of ink: a status, such as an error. GPUI Kit's `color`, which saseon takes
+    /// from the theme.
     #[must_use]
-    pub fn tone(mut self, tone: Tone) -> Self {
+    pub fn color(mut self, tone: Tone) -> Self {
         self.tone = tone;
         self
     }
@@ -177,7 +178,7 @@ mod tests {
                 .child(
                     Progress::new("failed", "Failed")
                         .value(Some(0.7))
-                        .tone(Tone::Error),
+                        .color(Tone::Error),
                 )
                 .child(Progress::new("waiting", "Waiting"))
         }

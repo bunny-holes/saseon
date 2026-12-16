@@ -46,7 +46,7 @@ fn failed() -> impl IntoElement {
     div().w(px(420.)).child(
         Progress::new("failed", "Upload")
             .value(Some(0.7))
-            .tone(Tone::Error)
+            .color(Tone::Error)
             .value_text("Failed"),
     )
 }

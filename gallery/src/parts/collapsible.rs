@@ -38,7 +38,7 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
             } else {
                 IconName::ChevronDown
             })
-            .expanded(open)
+            .aria_expanded(open)
             .on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
                 demo.on = !demo.on;
                 cx.notify();

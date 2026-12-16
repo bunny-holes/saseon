@@ -7,6 +7,22 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Changed
+
+- **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
+  - `Button::expanded` is `Button::aria_expanded`.
+  - `Dialog::on_confirm` is `Dialog::on_ok`, as `AlertDialog`'s already was.
+  - `Progress::tone` is `Progress::color`, taking a `Tone` as `Spinner::color` does.
+  - `Slider::axis` is no longer public: `Slider::horizontal()` and `Slider::vertical()`, Kit's, lay it out.
+- `Select::icon`, `Combobox::icon`, `PopupMenuItem::icon` and `PopupMenu::menu_with_icon` take `impl IconNamed`, an
+  app's own glyph too, as every other `.icon(…)` does. Nothing to move for an `IconName`.
+
+### Added
+
+- `TitleBar::title_bar_options()` and `TitleBar::window_options()`, GPUI Kit's: the options of a window that draws its
+  own `TitleBar`, so `open_window` puts no strip above it. (#132)
+- `ComboboxState::add_selected_index`, `remove_selected_index`, `query` and `set_query`, GPUI Kit's. (#132)
+
 ## [0.6.0] - 2026-12-16
 
 saseon is now a workspace of crates published together on crates.io, at one version, with `web/` on npm as `saseon`.

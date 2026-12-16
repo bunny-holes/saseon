@@ -1252,7 +1252,7 @@ fn settings(dialog: Dialog) -> Dialog {
         .note("0.4.0")
         .detail("Only the example changes")
         // Return is Save, the plate button.
-        .on_confirm(|(), window, cx| window.close_dialog(cx))
+        .on_ok(|(), window, cx| window.close_dialog(cx))
         .child(static_text(
             "dialog-body",
             "A dialog holds any body and any commands.",

@@ -259,7 +259,7 @@ impl Examples {
                         },
                     )
                     .icon(IconName::Info)
-                    .expanded(expanded)
+                    .aria_expanded(expanded)
                     .tooltip("Toggle details")
                     .on_click(cx.listener(|gallery, _, window, cx| {
                         let details = &mut gallery.examples.details;

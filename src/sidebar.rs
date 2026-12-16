@@ -355,7 +355,7 @@ impl RenderOnce for SidebarToggleButton {
         let button = Button::icon_only(self.id, IconName::PanelLeft, self.accessibility_label)
             .ghost()
             .small()
-            .expanded(!self.collapsed);
+            .aria_expanded(!self.collapsed);
         match self.on_click {
             Some(on_click) => button.on_click(move |event, window, cx| on_click(event, window, cx)),
             None => button,

@@ -60,7 +60,7 @@ fn dialog(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                         .title("Settings")
                         .note("0.4.0")
                         .detail("Return saves, Escape closes")
-                        .on_confirm(move |(), window, cx| confirm(window, cx))
+                        .on_ok(move |(), window, cx| confirm(window, cx))
                         .child(static_text(
                             "body",
                             "A dialog holds any body and any commands.",

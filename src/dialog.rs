@@ -52,7 +52,7 @@ const MARGIN: f32 = 16.;
 /// it: it is modal to assistive technology, and to the keyboard. The host is a focus trap and sets
 /// [`keys::DIALOG`], so it takes the keys an `AppKit` dialog does: Tab and Shift-Tab go round the dialog's own controls,
 /// Escape ([`keys::Cancel`]) closes it, and Return
-/// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, an
+/// ([`keys::Confirm`]) runs [`Self::on_ok`], its default command, wherever the focus is inside it, an
 /// [`crate::input::Input`] included, which tells its app with `InputEvent::PressEnter` after the command has run; Space
 /// presses the focused button. A press on the scrim
 /// closes it as well. It takes the focus when it opens, onto the host or onto [`Self::focus_on_open`].
@@ -165,7 +165,7 @@ impl Dialog {
     /// Run `confirm` on Return: the dialog's default command, which the app draws as its plate button. Without it Return
     /// does nothing in the dialog.
     #[must_use]
-    pub fn on_confirm(mut self, confirm: impl Fn(&(), &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_ok(mut self, confirm: impl Fn(&(), &mut Window, &mut App) + 'static) -> Self {
         self.confirm = Some(Rc::new(confirm));
         self
     }
@@ -438,7 +438,7 @@ mod tests {
                                 }),
                             )
                             .track_scroll(&self.scroll)
-                            .on_confirm(cx.listener(|this, (): &(), _, cx| {
+                            .on_ok(cx.listener(|this, (): &(), _, cx| {
                                 this.saved = true;
                                 this.open = false;
                                 cx.notify();

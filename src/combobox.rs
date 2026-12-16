@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
-use crate::icon::IconName;
+use crate::icon::IconNamed;
 use crate::searchable_list::{
     Chooser, Field, Picker, SearchableListDelegate, SearchableListItem, field,
 };
@@ -107,6 +107,65 @@ impl<D: SearchableListDelegate> ComboboxState<D> {
             .filter_map(|ix| self.picker.delegate.item(ix).cloned())
             .collect();
         cx.notify();
+    }
+
+    /// GPUI Kit's `add_selected_index`: choose the item at `index` as well (in its place, without [`Self::multiple`]),
+    /// without telling the app. Whether it was chosen now: not when there is no item there or it was chosen already.
+    pub fn add_selected_index(&mut self, index: IndexPath, cx: &mut Context<Self>) -> bool {
+        let Some(item) = self.picker.delegate.item(index).cloned() else {
+            return false;
+        };
+        if self
+            .selection
+            .iter()
+            .any(|chosen| chosen.value() == item.value())
+        {
+            return false;
+        }
+        if !self.multiple {
+            self.selection.clear();
+        }
+        self.selection.push(item);
+        cx.notify();
+        true
+    }
+
+    /// GPUI Kit's `remove_selected_index`: let go of the item at `index`, without telling the app. Whether it was
+    /// chosen.
+    pub fn remove_selected_index(&mut self, index: IndexPath, cx: &mut Context<Self>) -> bool {
+        let Some(value) = self
+            .picker
+            .delegate
+            .item(index)
+            .map(|item| item.value().clone())
+        else {
+            return false;
+        };
+        let before = self.selection.len();
+        self.selection.retain(|chosen| *chosen.value() != value);
+        let removed = self.selection.len() != before;
+        if removed {
+            cx.notify();
+        }
+        removed
+    }
+
+    /// GPUI Kit's `query`: the words in the list's search, empty when it has none (it is made with the list of a
+    /// [`Self::searchable`] state, the first time the list opens).
+    pub fn query(&self, cx: &App) -> SharedString {
+        self.picker
+            .query
+            .as_ref()
+            .map_or_else(SharedString::default, |query| query.read(cx).value())
+    }
+
+    /// GPUI Kit's `set_query`: put `query` in the list's search, which narrows the list as typing would; nothing when
+    /// the list has no search yet.
+    pub fn set_query(&self, query: impl Into<SharedString>, window: &mut Window, cx: &mut App) {
+        if let Some(input) = &self.picker.query {
+            let query = query.into();
+            input.update(cx, |input, cx| input.set_value(query, window, cx));
+        }
     }
 
     /// Let go of every item, and tell the app.
@@ -286,8 +345,8 @@ impl<D: SearchableListDelegate> Combobox<D> {
 
     /// An icon before the words.
     #[must_use]
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.field.icon = Some(icon);
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.field.icon = Some(icon.path());
         self
     }
 
@@ -436,5 +495,39 @@ mod tests {
         );
         let tree = crate::test::a11y_tree(&mut window);
         assert!(tree.contains("value=\"Travel, Home\""), "{tree}");
+    }
+
+    #[gpui::test]
+    fn kit_s_index_methods_choose_and_let_go_without_telling_the_app(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        let (probe, mut window) = crate::test::open(cx, |window, cx| Probe::new(false, window, cx));
+        let tags = probe.read_with(&window, |probe, _| probe.tags.clone());
+        window.update(|_, cx| {
+            tags.update(cx, |tags, cx| {
+                assert!(tags.add_selected_index(IndexPath::new(1), cx));
+                assert!(
+                    !tags.add_selected_index(IndexPath::new(1), cx),
+                    "chosen already"
+                );
+                assert!(
+                    !tags.add_selected_index(IndexPath::new(9), cx),
+                    "no item there"
+                );
+                assert!(tags.remove_selected_index(IndexPath::new(0), cx));
+                assert!(
+                    !tags.remove_selected_index(IndexPath::new(0), cx),
+                    "let go already"
+                );
+            });
+            assert_eq!(tags.read(cx).selected_values(), vec!["Travel", "Home"]);
+            assert_eq!(tags.read(cx).query(cx), "", "no search yet");
+        });
+        window.run_until_parked();
+        assert!(probe.read_with(&window, |probe, _| probe.changes.is_empty()));
     }
 }
