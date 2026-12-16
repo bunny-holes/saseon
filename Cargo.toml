@@ -12,7 +12,7 @@ readme = "README.md"
 keywords = ["gpui", "ui", "design-system", "theme"]
 categories = ["gui"]
 # The library alone: the other crates of the workspace, the site and the web line language are published on their own.
-include = ["src/**", "LICENSE-*", "README.md", "CHANGELOG.md", "Cargo.toml"]
+include = ["src/**/*.rs", "LICENSE-*", "README.md", "CHANGELOG.md", "Cargo.toml"]
 
 [features]
 # `saseon::test`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes, the
