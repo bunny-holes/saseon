@@ -1,14 +1,16 @@
 //! The draft's `Toast` (`design/src/lib/components/Toast.svelte`): the short answer to what the user just did.
 
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     App, BoxShadow, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    point, px, svg,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, point, px,
+    svg,
 };
 
 use std::any::TypeId;
 
 use gpui::ElementId;
+use gpui_base::{Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
 use crate::draw::{Cut, plate};
@@ -29,6 +31,9 @@ pub struct Notification {
     say: SharedString,
     id: Option<NotificationId>,
     autohide: bool,
+    phase: ToastTransitionStatus,
+    /// Whether it fills the width it is given, as it does in the window's stack.
+    fills: bool,
 }
 
 impl Notification {
@@ -40,6 +45,8 @@ impl Notification {
             say: SharedString::default(),
             id: None,
             autohide: true,
+            phase: ToastTransitionStatus::Starting,
+            fills: false,
         }
     }
 
@@ -73,6 +80,14 @@ impl Notification {
     /// Whether it goes away by itself.
     pub(crate) fn hides_by_itself(&self) -> bool {
         self.autohide
+    }
+
+    /// The same toast in the window's stack, at `phase` of its coming and going: as wide as the stack, so the toasts
+    /// under it show only their edge.
+    pub(crate) fn stacked(mut self, phase: ToastTransitionStatus) -> Self {
+        self.phase = phase;
+        self.fills = true;
+        self
     }
 
     /// The icon at its start, in the accent's box.
@@ -128,9 +143,10 @@ impl RenderOnce for Notification {
             !self.say.is_empty(),
             "a toast is read by its accessibility_label"
         );
-        let mut row = div()
-            .id("toast")
-            .role(Role::Status)
+        // The behaviour layer's toast, an alert to assistive technology, as GPUI Kit's notification is.
+        let mut row = BaseToast::new("toast")
+            .transition_status(self.phase)
+            .when(self.fills, gpui::Styled::w_full)
             .aria_label(self.say)
             .debug_selector(|| "toast".to_owned())
             .relative()
@@ -406,11 +422,11 @@ mod tests {
         let said: Vec<&Value> = nodes
             .iter()
             .copied()
-            .filter(|node| node["aria"]["role"] == "Status")
+            .filter(|node| node["aria"]["role"] == "Alert")
             .collect();
         assert_eq!(said.len(), 1);
         // The icon and the parts are the draft's `aria-hidden`: the sentence is the only thing read.
-        assert_eq!(nodes.len(), 2, "the window and the status, no more");
+        assert_eq!(nodes.len(), 2, "the window and the alert, no more");
         assert_eq!(said[0]["aria"]["label"], "Port is now automatic.");
     }
 

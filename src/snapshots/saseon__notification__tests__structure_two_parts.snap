@@ -3,7 +3,7 @@ source: src/notification.rs
 expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window,\n&[\"toast\", \"toast-icon\", \"toast-part-0\", \"toast-rule\", \"toast-part-1\"]))"
 ---
 Window
-  Status "Port is now automatic."
+  Alert "Port is now automatic."
 
 toast         100,100 175x50
 toast-icon    109,109 32x32

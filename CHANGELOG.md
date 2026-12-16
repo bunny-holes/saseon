@@ -16,6 +16,10 @@ says so here with how to move.
   - `Slider::axis` is no longer public: `Slider::horizontal()` and `Slider::vertical()`, Kit's, lay it out.
 - `Select::icon`, `Combobox::icon`, `PopupMenuItem::icon` and `PopupMenu::menu_with_icon` take `impl IconNamed`, an
   app's own glyph too, as every other `.icon(…)` does. Nothing to move for an `IconName`.
+- Notifications are the behaviour layer's toasts, kept by its `ToastManager` and stacked by its `ToastStack` as GPUI
+  Kit's are: the newest at the top right over the others, which show their edge; the pointer or the focus on the stack
+  opens it and stops the five seconds. A toast fills the stack's width (360px), is an alert to assistive technology
+  (it was a status), and stays through a short way out when it is taken away.
 
 ### Added
 

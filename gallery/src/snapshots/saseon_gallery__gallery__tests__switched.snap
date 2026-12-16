@@ -51,7 +51,7 @@ Window
   CheckBox "Replace the old one"  on_action=Click,Focus toggled=False
   Tooltip
     Label  value=Settings
-  Status "Copied twelve lines"
+  Alert "Copied twelve lines"
   Button "Remove"  on_action=Click,Focus
   Button "Delete"  on_action=Click,Focus
   Button "Stop"  on_action=Click,Focus
