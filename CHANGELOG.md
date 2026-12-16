@@ -9,8 +9,10 @@ says so here with how to move.
 
 ### Changed
 
-- **`DatePickerEvent::Change` carries a `date_picker::DateTime`, the days with their times, as GPUI Kit's; the event is
-  `#[non_exhaustive]`.** Move: `DatePickerEvent::Change(date)` becomes `DatePickerEvent::Change(value)` with
+- The enums GPUI Kit leaves open to an exhaustive `match` are no longer `#[non_exhaustive]`: the events of `ListState`,
+  `DatePickerState` and the variants and entries (`ButtonVariant`, `TabVariant`, `TagVariant`, `AlertVariant`,
+  `CommandEntry`, `NotificationType`, `PanelStyle`, …), so a Kit app's `match` without a `_` arm builds.
+- **`DatePickerEvent::Change` carries a `date_picker::DateTime`, the days with their times, as GPUI Kit's.** Move: `DatePickerEvent::Change(date)` becomes `DatePickerEvent::Change(value)` with
   `value.date()` where the days alone are wanted.
 - **`Progress::new` takes only the id and `Progress::value` a number from 0 to 100, as GPUI Kit's; a bar with no
   knowing how far is `loading(true)`.** Move: `Progress::new(id, "Copy").value(Some(0.42))` becomes

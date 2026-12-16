@@ -14,7 +14,6 @@ use crate::{Sizable, component::Size};
 
 /// What a [`Tag`] says, which gives its colours: GPUI Kit's `TagVariant`, each in a role of saseon's scheme. Kit's
 /// `Color` and `Custom` variants take colours of their own, which saseon never does: its colours come from the theme.
-#[non_exhaustive]
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum TagVariant {
     /// The accent: the one that calls the eye.

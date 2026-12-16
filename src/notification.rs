@@ -24,7 +24,6 @@ pub use saseon_theme::{NotificationDelivery, NotificationSettings};
 
 /// What a notification says, as GPUI Kit's `NotificationType`: it picks the icon and the fill of its box.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum NotificationType {
     /// Something to know: the accent's box.
     #[default]

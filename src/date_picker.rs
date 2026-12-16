@@ -49,7 +49,6 @@ use crate::{Disableable, Sizable, component::Size};
 
 /// What a [`DatePickerState`] tells the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum DatePickerEvent {
     /// A day, or a whole span, was chosen, or the field was emptied; with a time precision, also each change of the
     /// day or the time while the calendar is open. The days come with their times ([`DateTime::date`] has the days

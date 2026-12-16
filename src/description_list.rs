@@ -13,7 +13,6 @@ use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Sizable, component::Size};
 
 /// A name or what it holds, in a [`DescriptionList`]: words, which assistive technology reads, or any element.
-#[non_exhaustive]
 pub enum DescriptionText {
     /// Words.
     String(SharedString),
@@ -61,7 +60,6 @@ impl DescriptionText {
 }
 
 /// One pair of a [`DescriptionList`], or a line across it.
-#[non_exhaustive]
 pub enum DescriptionItem {
     /// A name and what it holds, taking `span` of the row's columns.
     Item {

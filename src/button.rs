@@ -99,7 +99,6 @@ const fn text(size: Size) -> f32 {
 /// How a button is drawn, as GPUI Kit's `ButtonVariant` names it. A button is one of them, the last it was given, and
 /// [`Button::outline`] draws it with its line in place of its fill.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
-#[non_exhaustive]
 pub enum ButtonVariant {
     /// The line round it, as the line language draws a command: outlined with or without [`Button::outline`].
     #[default]

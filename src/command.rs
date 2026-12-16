@@ -188,7 +188,6 @@ impl CommandGroup {
 
 /// GPUI Kit's `CommandEntry`: what a palette lists, in order.
 #[derive(Clone)]
-#[non_exhaustive]
 pub enum CommandEntry {
     /// A command outside any group.
     Item(CommandItem),

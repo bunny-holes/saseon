@@ -16,7 +16,6 @@ use crate::theme::{Fill, Theme, Tone};
 
 /// Which side of a box a rule is drawn on.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[non_exhaustive]
 pub enum Side {
     /// The top edge.
     Top,

@@ -132,7 +132,6 @@ impl Styled for InputGroup {
 
 /// Which of its four sides an addon stands on, beside the text or above and below it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum InputGroupAddonAlignment {
     /// Before the text, on its line.
     #[default]

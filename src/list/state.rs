@@ -45,7 +45,6 @@ pub(crate) fn init(cx: &mut App) {
 
 /// What a [`ListState`] tells those who subscribe to it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum ListEvent {
     /// The selection moved to the row, by the keys.
     Select(IndexPath),

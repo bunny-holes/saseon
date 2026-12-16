@@ -162,7 +162,6 @@ impl RenderOnce for EmptyHeader {
 }
 
 /// How an [`EmptyMedia`] holds its picture.
-#[non_exhaustive]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum EmptyMediaVariant {
     /// As it is: an image, an avatar, anything drawn.

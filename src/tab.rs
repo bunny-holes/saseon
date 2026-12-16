@@ -34,7 +34,6 @@ pub struct Tab {
 /// GPUI Kit's looks of a tab bar. saseon draws tabs in one look, the line language's box with the chosen tab filled, so
 /// a bar takes them and draws that look.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum TabVariant {
     /// Kit's default.
     #[default]

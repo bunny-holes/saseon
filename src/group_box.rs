@@ -14,7 +14,6 @@ use crate::theme::{ActiveTheme as _, Fill, Tone};
 
 /// How a [`GroupBox`]'s content stands: as it is, on a fill, or in a frame.
 #[derive(Debug, Clone, Default, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
 pub enum GroupBoxVariant {
     /// On the panel, without room around it.
     #[default]

@@ -66,7 +66,6 @@ gpui::actions!(
 
 /// Whether a group of one panel draws a plain title or a full tab bar, as GPUI Kit has it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum PanelStyle {
     /// A tab bar when the group holds several panels, the title alone when it holds one.
     #[default]
@@ -87,7 +86,6 @@ pub struct TitleStyle {
 
 /// Where a panel offers its zoom: in its title bar's menu, as a button in its toolbar, or both.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum PanelControl {
     /// Both a toolbar button and a menu entry.
     Both,

@@ -98,7 +98,6 @@ impl<T: SettingFieldElement> SettingFieldElement for Erased<T> {
 
 /// The kind of a [`SettingField`]: the control it is drawn as.
 #[derive(Clone)]
-#[non_exhaustive]
 pub enum SettingFieldType {
     /// A [`Switch`].
     Switch,
