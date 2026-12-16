@@ -56,6 +56,12 @@ An app still depends on `saseon` alone; the others are what it is made of.
   before. A crate that tests without saseon's parts takes `saseon-test` and its `Bare` harness.
 - The theme's colours are `saseon_theme::Oklch`, OKLCH as Skeleton writes it, turned into GPUI's `Hsla` with
   `to_hsla()` or `into()`; `Scheme`, `Palette`, `Role` and `Shade` keep their names and paths under `saseon::theme`.
+- `Dialog` and, over the window, `AlertDialog` stand on the behaviour layer's dialog hosts (GPUI Kit's `Dialog` and
+  `AlertDialog`), which hold the focus, its trap, Return and Escape and the modal flag; they are drawn as before. The
+  dialog's accessibility node is now the host over the window, and an alert over the window is read as an alert dialog.
+  Only the topmost of dialogs over dialogs is modal. A dialog drawn in a view lies over the whole window, drawn after
+  the view, as one over the window does; toasts stay over every dialog.
+- A tooltip's box is the behaviour layer's `Tooltip`, read by assistive technology as a tooltip; it is drawn as before.
 
 ### Added
 

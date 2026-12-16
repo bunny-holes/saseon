@@ -233,7 +233,7 @@ flowchart BT
 - [x] **B7 Slider를 `base::Slider`·`SliderState` 위로**
   - Kit 모양: 앱이 `Entity<SliderState>`를 들고, `min`·`max`·`step`, 범위, 세로 방향을 쓴다.
   - saseon의 `reach`와 `value_text`는 유지한다.
-- [ ] **B8 Tooltip은 base `tooltip`, Dialog·AlertDialog는 base `dialog`·`alert_dialog` 위로.** 그림은 지금 것을 유지한다.
+- [x] **B8 Tooltip은 base `tooltip`, Dialog·AlertDialog는 base `dialog`·`alert_dialog` 위로.** 그림은 지금 것을 유지한다.
 - [x] **B9 Kit JSON 테마 내보내기**(saseon-theme)
   - Kit 사용자가 saseon 색을 쓸 수 있게 한다.
   - 형식은 `gpui-component-1.0.0/src/theme/schema.rs`의 `ThemeSet`을 따르고, 결과를 스냅숏으로 남긴다.
@@ -400,3 +400,5 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - B5: 새 `Badge`는 Kit처럼 id 없이 `Badge::new()`이고 `color`는 Kit의 `Hsla` 대신 saseon의 `Fill`을 받는다(색은 테마에서만). 수는 숫자나 `accessibility_label`로 읽히고, 점·아이콘은 라벨이 있을 때만 읽힌다. 새 `Tag`는 Kit의 `Color`·`Custom` 변형을 뺐고(색을 받는 변형), `Info`는 plate로 그린다. GPUI가 상자 안 글자를 접근성 트리에 넣지 않으므로 Tag는 `accessibility_label`로 읽힌다(없으면 debug_assert). `CornerLabel`과 `Chip`은 Kit에 짝이 없어 사이트에서 saseon 고유 부품으로 표시된다.
 - B6: Tab의 크기는 막대 전체의 높이를 정한다(막대는 한 높이로 그린다). 탭에 준 크기 중 가장 큰 것이 막대의 `with_size`보다 앞선다. 기존 부품의 Medium 모양은 그대로이고, 새 크기는 각 부품의 `size_tests` 스냅숏(밝은 모양)으로 남긴다.
 - B7: Slider는 base의 `Slider`(뿌리: 역할·키·보조 기술 동작)·`SliderTrack`(포인터)·`SliderIndicator`(선, 값 위치 계산)·`SliderThumb`(표식 끌기)로 그린다. `value_text`는 base 뿌리 노드에 쓸 방법이 없어 base 슬라이더를 그 자리에서 render해 나온 요소를 core의 새 `a11y::value_text` 감싸개로 감쌌다. `Slide`와 `on_change`는 없애고 Kit처럼 `SliderEvent`를 구독하게 했다(B2의 `Slide`는 이것으로 끝). 보조 기술의 step 값은 base가 f32를 f64로 넓혀 `0.05000000074505806`처럼 보인다. `reach`는 매핑 없이 선형으로 놓는다.
+- B8: Dialog는 늘(창의 층이 들든 뷰에 그리든) base `Dialog` 호스트 위에 그린다. 호스트가 포커스 추적·포커스 가둠·`Dialog` 키 문맥·Return/Escape·modal(맨 위 층만)·층 순서(deferred, 우선순위 10+층)를 맡고, saseon은 scrim을 backdrop으로, 틀을 popup으로 넘긴다. base의 backdrop은 뒤를 포인터에서 가리지 않아(occlude 없음) saseon scrim이 occlude를 지키고 눌림도 스스로 받는다(`close_on_backdrop_press(false)`): occlude가 부모 backdrop의 hitbox를 막기 때문이다. AlertDialog는 창의 층이 들 때만 base `AlertDialog` 호스트(역할 AlertDialog)를 쓰고, 앱이 제자리에 그리는 견본은 호스트 없이 지금처럼 그 자리에 그리며 같은 키를 스스로 받는다(base 호스트는 창 전체를 덮어 견본의 그림이 바뀌기 때문). 호스트가 deferred라 알림이 대화상자 밑으로 가지 않게 알림 묶음을 우선순위 1000으로 deferred 했다. Tooltip은 base `TooltipOverlay`·`TooltipDefaults`(500ms 지연)를 쓰지 않고(초안의 150ms 대기·페이드를 지키려고) 라벨 상자를 base `Tooltip`(역할 Tooltip)으로 감쌌다. 접근성 트리와 상자 스냅숏은 바뀌고, 장면은 7장에서 같음을 확인한다.
+- 갤러리의 Badge·Tag 테스트는 B5 때 돌리지 않은 채 들어갔다. 접근성 트리의 정적 글자 줄(`Label  value=…`)을 보도록 고쳤다.

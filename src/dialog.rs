@@ -9,12 +9,11 @@ use gpui::{
     px,
 };
 
-use gpui_base::FocusTrapElement as _;
-
-use crate::a11y::{modal, static_text};
+use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Cut, plate};
 use crate::icon::IconName;
+#[cfg(doc)]
 use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -32,6 +31,10 @@ pub(crate) type Command = Rc<dyn Fn(&(), &mut Window, &mut App)>;
 /// What the window's layers run to take a dialog they hold away.
 pub(crate) type Close = Rc<dyn Fn(&mut Window, &mut App)>;
 
+/// Where the window's layers hold a dialog: its index among the open dialogs, and whether it is the topmost one, which
+/// alone is modal and closed by a press on the scrim.
+pub(crate) type Layer = (usize, bool);
+
 /// The corner the frame has cut, as the ask dialog's.
 const CUT: f32 = 18.;
 /// The frame's 1px border, which the plate draws without taking room, so the box keeps this much for it.
@@ -45,18 +48,19 @@ const MARGIN: f32 = 16.;
 /// A dialog over the window: the scrim (the veil) over everything behind, and on it a frame cut at its bottom right
 /// corner with a title, an optional line under it, a close button, a body that scrolls, and a row of commands.
 ///
-/// It is modal to assistive technology, and to the keyboard. It is a focus trap of the behaviour layer and sets
+/// It stands on the behaviour layer's dialog host, GPUI Kit's `Dialog`, which holds its behaviour while saseon draws
+/// it: it is modal to assistive technology, and to the keyboard. The host is a focus trap and sets
 /// [`keys::DIALOG`], so it takes the keys an `AppKit` dialog does: Tab and Shift-Tab go round the dialog's own controls,
 /// Escape ([`keys::Cancel`]) closes it, and Return
 /// ([`keys::Confirm`]) runs [`Self::on_confirm`], its default command, wherever the focus is inside it, an
 /// [`crate::input::Input`] included, which tells its app with `InputEvent::PressEnter` after the command has run; Space
 /// presses the focused button. A press on the scrim
-/// closes it as well. It takes the focus when it opens, onto the frame or onto [`Self::focus_on_open`].
+/// closes it as well. It takes the focus when it opens, onto the host or onto [`Self::focus_on_open`].
 ///
 /// An app opens it over the window with [`WindowExt::open_dialog`](crate::WindowExt::open_dialog), as GPUI Kit's: the
 /// window's layers hold it, close it when it is closed, and give the focus back to what had it. Drawn in a view instead,
-/// as a specimen, it lies over the relative box that covers the window it is put last in, and the app closes it, gives
-/// the focus back and hides what is behind from assistive technology with [`hidden_when`](crate::a11y::hidden_when).
+/// as a specimen, it still lies over the whole window, drawn after the view, and the app closes it, gives the focus back
+/// and hides what is behind from assistive technology with [`hidden_when`](crate::a11y::hidden_when).
 /// Add the body with `.child`.
 #[derive(IntoElement)]
 pub struct Dialog {
@@ -71,8 +75,8 @@ pub struct Dialog {
     scroll: Option<ScrollHandle>,
     body: Vec<AnyElement>,
     actions: Vec<AnyElement>,
-    /// The window's layers hold it: the handle its frame tracks, and whether this is its first frame.
-    hosted: Option<(FocusHandle, bool)>,
+    /// The window's layers hold it: the handle its host tracks, whether this is its first frame, and its layer.
+    hosted: Option<(FocusHandle, bool, Layer)>,
 }
 
 impl Dialog {
@@ -102,10 +106,16 @@ impl Dialog {
         self
     }
 
-    /// The dialog as the window's layers draw it: its frame tracks `focus`, which the layers gave the focus as it
-    /// opened, and takes [`Self::focus_on_open`]'s on its `first` frame; the close button, Escape and the scrim run
+    /// The dialog as the window's layers draw it, at `layer`: its host tracks `focus`, which the layers gave the focus as
+    /// it opened, and takes [`Self::focus_on_open`]'s on its `first` frame; the close button, Escape and the scrim run
     /// what the app gave, then `close`, which takes it away.
-    pub(crate) fn hosted(mut self, focus: FocusHandle, first: bool, close: Close) -> Self {
+    pub(crate) fn hosted(
+        mut self,
+        focus: FocusHandle,
+        first: bool,
+        close: Close,
+        layer: Layer,
+    ) -> Self {
         if let Some((name, then)) = self.close.take() {
             self.close = Some((
                 name,
@@ -115,7 +125,7 @@ impl Dialog {
                 }),
             ));
         }
-        self.hosted = Some((focus, first));
+        self.hosted = Some((focus, first, layer));
         self
     }
 
@@ -193,13 +203,14 @@ impl RenderOnce for Dialog {
         let theme = *cx.theme();
         let id = self.id;
         let first = self.focus.clone();
-        let frame_focus = if let Some((frame, first_frame)) = self.hosted {
+        let (frame_focus, (index, topmost)) = if let Some((frame, first_frame, layer)) = self.hosted
+        {
             if let Some(first) = first.filter(|_| first_frame) {
                 first.focus(window, cx);
             }
-            frame
+            (frame, layer)
         } else {
-            window
+            let frame = window
                 .use_keyed_state(
                     ElementId::Name(format!("{id}-frame").into()),
                     cx,
@@ -210,7 +221,8 @@ impl RenderOnce for Dialog {
                     },
                 )
                 .read(cx)
-                .clone()
+                .clone();
+            (frame, (0, true))
         };
         let close = self.close.clone();
         let heading_id = ElementId::Name(format!("{id}-title").into());
@@ -304,10 +316,7 @@ impl RenderOnce for Dialog {
         let selector = id.clone();
         let frame = div()
             .id(id.clone())
-            .role(Role::Dialog)
-            .aria_label(self.title)
             .debug_selector(move || selector.to_string())
-            .track_focus(&frame_focus)
             .relative()
             .flex()
             .flex_col()
@@ -330,43 +339,52 @@ impl RenderOnce for Dialog {
             ))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .key_context(keys::DIALOG)
-            .when_some(close.clone(), |frame, (_, close)| {
-                frame.on_action(move |_: &keys::Cancel, window, cx| close(&(), window, cx))
-            })
-            .when_some(self.confirm, |frame, confirm| {
-                frame.on_action(move |_: &keys::Confirm, window, cx| confirm(&(), window, cx))
-            })
             .child(header)
             .child(body)
-            .children(footer)
-            // Tab and Shift-Tab go round the dialog's controls: the window's root keeps the focus inside the trap.
-            .focus_trap(id.clone(), &frame_focus);
-        scrim(
-            ElementId::Name(format!("{id}-scrim").into()),
-            close.map(|(_, close)| close),
-            cx,
-        )
-        .child(modal(frame))
+            .children(footer);
+        let cancel = close.map(|(_, close)| close);
+        let confirm = self.confirm;
+        // The behaviour layer's host lays the frame over the window, keeps Tab and Shift-Tab going round the dialog's
+        // controls (the window's root keeps the focus inside its trap), sets [`keys::DIALOG`] and names the dialog,
+        // modal to assistive technology while it is the topmost one.
+        gpui_base::Dialog::new(cx)
+            .layer(index, topmost)
+            .focus_handle(frame_focus)
+            .accessibility_label(self.title)
+            // The scrim takes the press itself: it covers what is behind from the pointer, which the host's backdrop
+            // does not, so the host never sees the press.
+            .close_on_backdrop_press(false)
+            .on_cancel({
+                let cancel = cancel.clone();
+                move |_, window, cx| {
+                    if let Some(close) = &cancel {
+                        close(&(), window, cx);
+                    }
+                    false
+                }
+            })
+            .on_ok(move |_, window, cx| {
+                if let Some(confirm) = &confirm {
+                    confirm(&(), window, cx);
+                }
+                false
+            })
+            .backdrop(veil(cancel, cx))
+            .popup(frame)
+            .p(px(MARGIN))
     }
 }
 
-/// The veil over the whole window that a dialog stands on, in its middle, kept `MARGIN` from the edges. It takes every
-/// press, so nothing behind is reached; a press on it runs `close`, when there is one.
-pub(crate) fn scrim(id: ElementId, close: Option<Command>, cx: &App) -> gpui::Stateful<gpui::Div> {
+/// The veil over the whole window that a dialog stands on, in its middle, kept `MARGIN` from the edges by its host. It
+/// takes every press and the pointer, so nothing behind is reached; a press on it runs `close`, when there is one.
+pub(crate) fn veil(close: Option<Command>, cx: &App) -> gpui::Div {
     let theme = *cx.theme();
     div()
-        .id(id)
-        .absolute()
-        .inset_0()
+        .size_full()
         .occlude()
-        .flex()
-        .items_center()
-        .justify_center()
-        .p(px(MARGIN))
         .fill(crate::theme::Fill::Veil, &theme)
-        .when_some(close, |scrim, close| {
-            scrim.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+        .when_some(close, |veil, close| {
+            veil.on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 close(&(), window, cx);
             })
         })

@@ -11,11 +11,11 @@ use std::time::Duration;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     App, AppContext as _, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, Styled as _, Subscription, Window, div, px,
+    ParentElement as _, Render, Styled as _, Subscription, Window, deferred, div, px,
 };
 use saseon_kit::window_layers::{DialogId, WindowLayers, WindowStates};
 
-use crate::dialog::{AlertDialog, Close, Dialog, scrim};
+use crate::dialog::{AlertDialog, Close, Dialog};
 use crate::notification::Notification;
 
 /// How long a notification that hides by itself stays, as GPUI Kit's.
@@ -23,6 +23,8 @@ const AUTOHIDE: Duration = Duration::from_secs(5);
 /// How far the notifications stand from the window's top right corner, and from each other.
 const NOTIFICATION_MARGIN: f32 = 16.;
 const NOTIFICATION_GAP: f32 = 8.;
+/// The order the toasts are drawn in among what is deferred: after every dialog, whose host draws at 10 and its layer.
+const NOTIFICATION_PRIORITY: usize = 1_000;
 
 /// What builds a dialog of type `D` from the new one it is handed.
 type Build<D> = Rc<dyn Fn(D, &mut Window, &mut App) -> D>;
@@ -148,10 +150,12 @@ impl Render for Layers {
         let this = cx.entity();
         let dialogs = self.layers.dialogs().to_vec();
         let notes: Vec<Notification> = self.layers.notifications().rev().cloned().collect();
+        let count = dialogs.len();
         div()
             .absolute()
             .inset_0()
-            .children(dialogs.into_iter().map(|active| {
+            .children(dialogs.into_iter().enumerate().map(|(index, active)| {
+                let layer = (index, index + 1 == count);
                 let id = active.id();
                 let focus = active.focus_handle().clone();
                 let first = active.take_first_frame();
@@ -167,12 +171,11 @@ impl Render for Layers {
                     Layer::Dialog(build) => {
                         let dialog = Dialog::new("dialog", "").on_close("Close", |(), _, _| {});
                         build(dialog, window, cx)
-                            .hosted(focus, first, close)
+                            .hosted(focus, first, close, layer)
                             .into_any_element()
                     }
-                    // An alert is not closed by a press beside it, as GPUI Kit's is not.
-                    Layer::Alert(build) => scrim(ElementId::Name("ask-scrim".into()), None, cx)
-                        .child(build(AlertDialog::new(), window, cx).hosted(focus, close))
+                    Layer::Alert(build) => build(AlertDialog::new(), window, cx)
+                        .hosted(focus, close, layer)
                         .into_any_element(),
                 };
                 div()
@@ -182,22 +185,26 @@ impl Render for Layers {
                     .child(drawn)
             }))
             .when(!notes.is_empty(), |layer| {
+                // Drawn after the dialogs, which the behaviour layer's host defers, so a toast stays over the scrim.
                 layer.child(
-                    div()
-                        .absolute()
-                        .top(px(NOTIFICATION_MARGIN))
-                        .right(px(NOTIFICATION_MARGIN))
-                        .flex()
-                        .flex_col()
-                        .items_end()
-                        .gap(px(NOTIFICATION_GAP))
-                        // Each in a box of its own, so toasts with the same parts stay apart.
-                        .children(
-                            notes
-                                .into_iter()
-                                .enumerate()
-                                .map(|(ix, note)| div().id(("notification", ix)).child(note)),
-                        ),
+                    deferred(
+                        div()
+                            .absolute()
+                            .top(px(NOTIFICATION_MARGIN))
+                            .right(px(NOTIFICATION_MARGIN))
+                            .flex()
+                            .flex_col()
+                            .items_end()
+                            .gap(px(NOTIFICATION_GAP))
+                            // Each in a box of its own, so toasts with the same parts stay apart.
+                            .children(
+                                notes
+                                    .into_iter()
+                                    .enumerate()
+                                    .map(|(ix, note)| div().id(("notification", ix)).child(note)),
+                            ),
+                    )
+                    .with_priority(NOTIFICATION_PRIORITY),
                 )
             })
     }

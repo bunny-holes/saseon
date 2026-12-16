@@ -83,12 +83,19 @@ mod tests {
     use gpui::TestAppContext;
 
     use super::super::Part;
-    use super::super::tests::{line, open, reaches_nothing};
+    use saseon::test;
+
+    use super::super::tests::{open, reaches_nothing};
 
     #[gpui::test]
     fn a_tag_is_read_as_its_words_and_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Tag, "tag");
-        assert!(line(&mut window, "Synced").contains("label"));
+        let tree = test::a11y_tree(&mut window);
+        assert!(
+            tree.lines()
+                .any(|line| line.trim() == "Label  value=Synced"),
+            "{tree}"
+        );
         assert!(reaches_nothing(&mut window));
     }
 }
