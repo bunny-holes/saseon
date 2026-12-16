@@ -1,0 +1,13 @@
+---
+source: src/date_picker.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"timed\", \"time\", \"bare\"]))"
+---
+Window
+  ComboBox  expanded=true on_action=Focus value="2026/03/11 09:30"
+  ComboBox  expanded=false on_action=Focus value="2026/03/14"
+  TimeInput  on_action=Focus value="09:30"
+
+
+timed  8,8 200x36
+time   9,301 248x53
+bare   216,8 160x36

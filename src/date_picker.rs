@@ -3,7 +3,9 @@
 //! The field is drawn as a select's is. A press on it, or Return or Space while it has the focus, opens the calendar,
 //! which then takes the keys; choosing a day, or the last day of a span, closes it and gives the app
 //! [`DatePickerEvent::Change`]. Escape closes it with nothing chosen. With [`DatePicker::presets`], a column of
-//! [`DateRangePreset`]s stands beside the calendar: a press on one chooses its day or span at once.
+//! [`DateRangePreset`]s stands beside the calendar: a press on one chooses its day or span at once. With
+//! [`DatePickerState::time_precision`] a [`TimeField`] stands under the calendar too: a day chosen keeps it open for the
+//! time, each change is told as it happens, and a press on the chosen day again closes it.
 //!
 //! ```
 //! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
@@ -24,90 +26,208 @@
 //! }
 //! ```
 
+use std::rc::Rc;
+
 use gpui::{
     App, AppContext as _, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
     FontWeight, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
     SharedString, StyleRefinement, Styled, Subscription, Window, anchored, deferred, div,
     prelude::FluentBuilder as _, px, svg,
 };
+use jiff::civil;
 
 use gpui_base::StyledExt as _;
 
 use crate::button::{Button, ButtonVariants as _, height};
-use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date};
+use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date, Matcher};
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
 use crate::theme::{ActiveTheme as _, SANS};
+use crate::time_field::{HourCycle, TimeField, TimeFieldEvent, TimeFieldState, TimePrecision};
 use crate::{Disableable, Sizable, component::Size};
 
 /// What a [`DatePickerState`] tells the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DatePickerEvent {
-    /// A day, or a whole span, was chosen, or the field was emptied.
-    Change(Date),
+    /// A day, or a whole span, was chosen, or the field was emptied; with a time precision, also each change of the
+    /// day or the time while the calendar is open. The days come with their times ([`DateTime::date`] has the days
+    /// alone).
+    Change(DateTime),
+}
+
+/// The value of a [`DatePicker`], as GPUI Kit's: the day or the span's days, each with its time of day, which is the
+/// picker's [`DatePickerState::default_time`] (midnight unless told) where it edits no time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DateTime {
+    /// One day and its time, or none.
+    Single(Option<civil::DateTime>),
+    /// A span's two ends, each or both missing while it is chosen.
+    Range(Option<civil::DateTime>, Option<civil::DateTime>),
+}
+
+impl From<civil::DateTime> for DateTime {
+    fn from(value: civil::DateTime) -> Self {
+        Self::Single(Some(value))
+    }
+}
+
+impl From<(civil::DateTime, civil::DateTime)> for DateTime {
+    fn from((start, end): (civil::DateTime, civil::DateTime)) -> Self {
+        Self::Range(Some(start), Some(end))
+    }
+}
+
+impl DateTime {
+    /// Whether a day is chosen.
+    pub fn is_some(&self) -> bool {
+        self.date().is_some()
+    }
+
+    /// Whether the day, or both ends of the span, are chosen.
+    pub fn is_complete(&self) -> bool {
+        self.date().is_complete()
+    }
+
+    /// The day, or the span's start.
+    pub fn start(&self) -> Option<civil::DateTime> {
+        match self {
+            Self::Single(start) | Self::Range(start, _) => *start,
+        }
+    }
+
+    /// The span's end; a single day has none.
+    pub fn end(&self) -> Option<civil::DateTime> {
+        match self {
+            Self::Range(_, end) => *end,
+            Self::Single(_) => None,
+        }
+    }
+
+    /// The days without their times.
+    pub fn date(&self) -> Date {
+        match self {
+            Self::Single(day) => Date::Single(day.map(civil::DateTime::date)),
+            Self::Range(start, end) => Date::Range(
+                start.map(civil::DateTime::date),
+                end.map(civil::DateTime::date),
+            ),
+        }
+    }
+
+    /// The value written by `format`, as `strftime` does, a span's ends joined by ` - `; nothing while it is not
+    /// complete.
+    pub fn format(&self, format: &str) -> Option<SharedString> {
+        match self {
+            Self::Single(Some(day)) => Some(day.strftime(format).to_string().into()),
+            Self::Range(Some(start), Some(end)) => {
+                Some(format!("{} - {}", start.strftime(format), end.strftime(format)).into())
+            }
+            Self::Single(None) | Self::Range(..) => None,
+        }
+    }
 }
 
 /// A day or a span with a name, chosen with one press beside the calendar, as GPUI Kit's: "Yesterday", "Last 7 days".
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DateRangePreset {
     label: SharedString,
-    date: Date,
+    value: DateTime,
+    timed: bool,
 }
 
 impl DateRangePreset {
     /// A preset of the day `date`.
-    pub fn single(label: impl Into<SharedString>, date: crate::calendar::civil::Date) -> Self {
+    pub fn single(label: impl Into<SharedString>, date: civil::Date) -> Self {
         Self {
             label: label.into(),
-            date: Date::Single(Some(date)),
+            value: DateTime::Single(Some(date.to_datetime(civil::Time::midnight()))),
+            timed: false,
+        }
+    }
+
+    /// A preset of a day and its time, or of a span's, as GPUI Kit's `DateRangePreset::date_time`.
+    pub fn date_time(label: impl Into<SharedString>, value: impl Into<DateTime>) -> Self {
+        Self {
+            label: label.into(),
+            value: value.into(),
+            timed: true,
         }
     }
 
     /// A preset of the span from `start` to `end`.
-    pub fn range(
-        label: impl Into<SharedString>,
-        start: crate::calendar::civil::Date,
-        end: crate::calendar::civil::Date,
-    ) -> Self {
+    pub fn range(label: impl Into<SharedString>, start: civil::Date, end: civil::Date) -> Self {
+        let midnight = civil::Time::midnight();
         Self {
             label: label.into(),
-            date: Date::Range(Some(start), Some(end)),
+            value: DateTime::Range(
+                Some(start.to_datetime(midnight)),
+                Some(end.to_datetime(midnight)),
+            ),
+            timed: false,
         }
     }
 }
 
-/// The day or span a [`DatePicker`] shows, the calendar it opens and whether that is open.
+/// The day or span a [`DatePicker`] shows, with its times, the calendar it opens and whether that is open.
 pub struct DatePickerState {
     calendar: Entity<CalendarState>,
+    time_field: Entity<TimeFieldState>,
     focus: FocusHandle,
     open: bool,
     date: Date,
-    date_format: SharedString,
-    _chosen: Subscription,
+    date_format: Option<SharedString>,
+    number_of_months: Option<usize>,
+    disabled: Option<Rc<Matcher>>,
+    /// The time it edits to, or none where it edits days alone.
+    precision: Option<TimePrecision>,
+    hour_cycle: HourCycle,
+    default_time: civil::Time,
+    start_time: civil::Time,
+    end_time: civil::Time,
+    /// Whether the time field has the picker's precision, hour cycle and time, which builders cannot give it.
+    pushed: bool,
+    _subscriptions: [Subscription; 2],
 }
 
 impl DatePickerState {
     /// A picker of one day, with no day chosen.
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let calendar = cx.new(|cx| CalendarState::new(window, cx));
+        let time_field = cx.new(|cx| TimeFieldState::new(window, cx));
         let chosen = cx.subscribe_in(
             &calendar,
             window,
             |this: &mut Self, _, event: &CalendarEvent, window, cx| {
                 let CalendarEvent::Selected(date) = *event;
-                this.date = date;
-                this.set_open(false, window, cx);
-                cx.emit(DatePickerEvent::Change(date));
+                this.picked(date, window, cx);
+            },
+        );
+        let timed = cx.subscribe(
+            &time_field,
+            |this: &mut Self, _, event: &TimeFieldEvent, cx| {
+                let TimeFieldEvent::Change(time) = *event;
+                this.start_time = time;
+                this.tell(cx);
             },
         );
         Self {
             calendar,
+            time_field,
             focus: cx.focus_handle(),
             open: false,
             date: Date::Single(None),
-            date_format: SharedString::new_static("%Y/%m/%d"),
-            _chosen: chosen,
+            date_format: None,
+            number_of_months: None,
+            disabled: None,
+            precision: None,
+            hour_cycle: HourCycle::default(),
+            default_time: civil::Time::midnight(),
+            start_time: civil::Time::midnight(),
+            end_time: civil::Time::midnight(),
+            pushed: false,
+            _subscriptions: [chosen, timed],
         }
     }
 
@@ -118,11 +238,64 @@ impl DatePickerState {
         state
     }
 
-    /// How the field writes a day, as `strftime` does: `%Y/%m/%d` by default.
+    /// How the field writes a day, as `strftime` does: `%Y/%m/%d` by default, followed by the time where it edits one
+    /// (`%H:%M`, or `%I:%M %p` on a twelve-hour clock).
     #[must_use]
     pub fn date_format(mut self, format: impl Into<SharedString>) -> Self {
-        self.date_format = format.into();
+        self.date_format = Some(format.into());
         self
+    }
+
+    /// Edit the time of day as well as the day, down to `precision`, as GPUI Kit's: a day chosen keeps the calendar
+    /// open for the time, and each change is told as it happens. A span is edited in days alone.
+    #[must_use]
+    pub fn time_precision(mut self, precision: TimePrecision) -> Self {
+        self.precision = Some(precision);
+        self.default_time = precision.truncate(self.default_time);
+        self.start_time = precision.truncate(self.start_time);
+        self.end_time = precision.truncate(self.end_time);
+        self.pushed = false;
+        self
+    }
+
+    /// How the time field counts hours: 0 to 23 by default.
+    #[must_use]
+    pub fn hour_cycle(mut self, hour_cycle: HourCycle) -> Self {
+        self.hour_cycle = hour_cycle;
+        self.pushed = false;
+        self
+    }
+
+    /// The time a day has before it is edited: midnight unless told.
+    #[must_use]
+    pub fn default_time(mut self, time: civil::Time) -> Self {
+        let time = self.truncate(time);
+        self.default_time = time;
+        self.start_time = time;
+        self.end_time = time;
+        self.pushed = false;
+        self
+    }
+
+    /// How many months the calendar shows side by side, unless the [`DatePicker`] says.
+    #[must_use]
+    pub fn number_of_months(mut self, months: usize) -> Self {
+        self.number_of_months = Some(months.max(1));
+        self
+    }
+
+    /// The days that cannot be chosen, as GPUI Kit's: weekdays (`vec![0, 6]`), a span, or a test.
+    #[must_use]
+    pub fn disabled_matcher(mut self, disabled: impl Into<Matcher>) -> Self {
+        self.disabled = Some(Rc::new(disabled.into()));
+        self
+    }
+
+    /// The years the calendar's year view goes through, `end` not among them: fifty years either side of this one by
+    /// default.
+    pub fn set_year_range(&mut self, range: (i32, i32), cx: &mut Context<Self>) {
+        self.calendar
+            .update(cx, |calendar, cx| calendar.set_year_range(range, cx));
     }
 
     /// The day or span chosen.
@@ -130,7 +303,18 @@ impl DatePickerState {
         self.date
     }
 
-    /// Chooses `date`, a day or a span, without telling the app.
+    /// The day or span chosen, with their times.
+    pub fn date_time(&self) -> DateTime {
+        match self.date {
+            Date::Single(day) => DateTime::Single(day.map(|day| day.to_datetime(self.start_time))),
+            Date::Range(start, end) => DateTime::Range(
+                start.map(|day| day.to_datetime(self.start_time)),
+                end.map(|day| day.to_datetime(self.end_time)),
+            ),
+        }
+    }
+
+    /// Chooses `date`, a day or a span, keeping the time, without telling the app.
     pub fn set_date(&mut self, date: impl Into<Date>, window: &mut Window, cx: &mut Context<Self>) {
         let date = date.into();
         self.date = date;
@@ -139,11 +323,101 @@ impl DatePickerState {
         cx.notify();
     }
 
-    /// Chooses `date`, closes the calendar and tells the app, as a press on a preset does.
-    fn choose(&mut self, date: Date, window: &mut Window, cx: &mut Context<Self>) {
-        self.set_date(date, window, cx);
+    /// Chooses the days and their times, without telling the app.
+    pub fn set_date_time(
+        &mut self,
+        value: impl Into<DateTime>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let value = value.into();
+        let start = value
+            .start()
+            .map_or(self.default_time, civil::DateTime::time);
+        let end = value.end().map_or(start, civil::DateTime::time);
+        self.start_time = self.truncate(start);
+        self.end_time = self.truncate(end);
+        self.push(window, cx);
+        self.set_date(value.date(), window, cx);
+    }
+
+    /// The precision it edits times to now: none for a span.
+    fn edited_precision(&self) -> Option<TimePrecision> {
+        self.precision.filter(|_| self.date.is_single())
+    }
+
+    fn truncate(&self, time: civil::Time) -> civil::Time {
+        self.precision
+            .map_or(time, |precision| precision.truncate(time))
+    }
+
+    /// Gives the time field the picker's precision, hour cycle and time. An edit in the field comes back by its event,
+    /// so this runs only when the picker's own time changes.
+    fn push(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (precision, hour_cycle, time) = (
+            self.precision.unwrap_or_default(),
+            self.hour_cycle,
+            self.start_time,
+        );
+        self.time_field.update(cx, |field, cx| {
+            field.set_precision(precision, window, cx);
+            field.set_hour_cycle(hour_cycle, window, cx);
+            field.set_time(time, window, cx);
+        });
+        self.pushed = true;
+    }
+
+    /// Gives the calendar and the time field what builders could not before they are drawn.
+    fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let disabled = self.disabled.clone();
+        self.calendar.update(cx, |calendar, _| {
+            calendar.set_disabled_matcher_shared(disabled);
+        });
+        if !self.pushed {
+            self.push(window, cx);
+        }
+    }
+
+    /// Tells the app the value, once the day or the span is whole.
+    fn tell(&mut self, cx: &mut Context<Self>) {
+        if self.date.is_complete() {
+            cx.emit(DatePickerEvent::Change(self.date_time()));
+        }
+        cx.notify();
+    }
+
+    /// A day, or a span's last, chosen in the calendar: it closes and tells the app, unless it edits a time too,
+    /// where it stays open for it and a press on the chosen day closes it.
+    fn picked(&mut self, date: Date, window: &mut Window, cx: &mut Context<Self>) {
+        if self.edited_precision().is_some() {
+            if date == self.date {
+                self.set_open(false, window, cx);
+            } else {
+                self.date = date;
+                self.tell(cx);
+            }
+            return;
+        }
+        self.date = date;
         self.set_open(false, window, cx);
-        cx.emit(DatePickerEvent::Change(date));
+        cx.emit(DatePickerEvent::Change(self.date_time()));
+    }
+
+    /// Chooses a preset, closes the calendar and tells the app.
+    fn choose(
+        &mut self,
+        preset: DateTime,
+        timed: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if timed {
+            self.set_date_time(preset, window, cx);
+        } else {
+            self.set_date(preset.date(), window, cx);
+        }
+        self.set_open(false, window, cx);
+        cx.emit(DatePickerEvent::Change(self.date_time()));
     }
 
     /// Empties the field, keeping whether it picks a day or a span, and tells the app.
@@ -152,8 +426,11 @@ impl DatePickerState {
             Date::Single(_) => Date::Single(None),
             Date::Range(..) => Date::Range(None, None),
         };
+        self.start_time = self.default_time;
+        self.end_time = self.default_time;
+        self.push(window, cx);
         self.set_date(empty, window, cx);
-        cx.emit(DatePickerEvent::Change(empty));
+        cx.emit(DatePickerEvent::Change(self.date_time()));
     }
 
     /// Opens or closes the calendar, and gives the focus to it or back to the field.
@@ -170,13 +447,20 @@ impl DatePickerState {
 
     /// The words the field shows: the day, or the span's two ends, in the date format.
     fn shown(&self) -> Option<SharedString> {
-        let format = |day: jiff::civil::Date| day.strftime(self.date_format.as_ref()).to_string();
-        match self.date {
-            Date::Single(Some(day)) => Some(format(day).into()),
-            Date::Range(Some(start), end) => {
+        let pattern: SharedString = match (&self.date_format, self.edited_precision()) {
+            (Some(format), _) => format.clone(),
+            (None, Some(precision)) => {
+                format!("%Y/%m/%d {}", precision.format(self.hour_cycle)).into()
+            }
+            (None, None) => SharedString::new_static("%Y/%m/%d"),
+        };
+        let format = |day: civil::DateTime| day.strftime(pattern.as_ref()).to_string();
+        match self.date_time() {
+            DateTime::Single(Some(day)) => Some(format(day).into()),
+            DateTime::Range(Some(start), end) => {
                 Some(format!("{} – {}", format(start), end.map_or_default(format)).into())
             }
-            Date::Single(None) | Date::Range(None, _) => None,
+            DateTime::Single(None) | DateTime::Range(None, _) => None,
         }
     }
 }
@@ -197,9 +481,10 @@ pub struct DatePicker {
     size: Size,
     disabled: bool,
     cleanable: bool,
+    appearance: bool,
     placeholder: Option<SharedString>,
     accessibility_label: Option<SharedString>,
-    number_of_months: usize,
+    number_of_months: Option<usize>,
     presets: Vec<DateRangePreset>,
     style: StyleRefinement,
 }
@@ -213,9 +498,10 @@ impl DatePicker {
             size: Size::default(),
             disabled: false,
             cleanable: false,
+            appearance: true,
             placeholder: None,
             accessibility_label: None,
-            number_of_months: 1,
+            number_of_months: None,
             presets: Vec::new(),
             style: StyleRefinement::default(),
         }
@@ -249,10 +535,18 @@ impl DatePicker {
         self
     }
 
-    /// How many months the calendar shows side by side, one by default.
+    /// How many months the calendar shows side by side: the state's, or one.
     #[must_use]
     pub fn number_of_months(mut self, months: usize) -> Self {
-        self.number_of_months = months.max(1);
+        self.number_of_months = Some(months.max(1));
+        self
+    }
+
+    /// Whether the field is drawn as a box, as GPUI Kit's: without, it has no fill and no line, for a box of the app's
+    /// own around it; the focus ring still goes round it.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
         self
     }
 }
@@ -280,13 +574,18 @@ impl Styled for DatePicker {
 impl RenderOnce for DatePicker {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let (open, focus, calendar, shown) = {
+        self.state.update(cx, |state, cx| state.sync(window, cx));
+        let (open, focus, calendar, shown, months, time_field) = {
             let state = self.state.read(cx);
             (
                 state.open && !self.disabled,
                 state.focus.clone(),
                 state.calendar.clone(),
                 state.shown(),
+                self.number_of_months
+                    .or(state.number_of_months)
+                    .unwrap_or(1),
+                state.edited_precision().map(|_| state.time_field.clone()),
             )
         };
         let height = height(self.size);
@@ -318,9 +617,13 @@ impl RenderOnce for DatePicker {
             .h(px(height))
             .pl(px(if small { 8. } else { 12. }))
             .pr(px(if small { 4. } else { 8. }))
-            .bg(theme.panel())
-            .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
+            .when(self.appearance, |field| {
+                field.bg(theme.panel()).border_1().border_color(if focused {
+                    theme.ink()
+                } else {
+                    theme.hair()
+                })
+            })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
@@ -387,10 +690,30 @@ impl RenderOnce for DatePicker {
                                         ))
                                     })
                                     .child(
-                                        Calendar::new(&calendar)
-                                            .number_of_months(self.number_of_months)
-                                            .with_size(self.size)
-                                            .border_0(),
+                                        div()
+                                            .flex()
+                                            .flex_col()
+                                            .child(
+                                                Calendar::new(&calendar)
+                                                    .number_of_months(months)
+                                                    .with_size(self.size)
+                                                    .border_0(),
+                                            )
+                                            .when_some(time_field, |column, field| {
+                                                column.child(
+                                                    div()
+                                                        .debug_selector(|| "time".into())
+                                                        .flex()
+                                                        .justify_center()
+                                                        .p(px(8.))
+                                                        .border_t_1()
+                                                        .border_color(theme.hair())
+                                                        .child(
+                                                            TimeField::new(&field)
+                                                                .with_size(self.size),
+                                                        ),
+                                                )
+                                            }),
                                     ),
                             ),
                         ),
@@ -448,7 +771,7 @@ fn presets(
         .border_color(theme.hair())
         .children(presets.into_iter().enumerate().map(|(at, preset)| {
             let state = state.clone();
-            let date = preset.date;
+            let (value, timed) = (preset.value, preset.timed);
             Button::new(("preset", at))
                 .label(preset.label)
                 .ghost()
@@ -459,7 +782,7 @@ fn presets(
                     Size::Small
                 })
                 .on_click(move |_, window, cx| {
-                    state.update(cx, |state, cx| state.choose(date, window, cx));
+                    state.update(cx, |state, cx| state.choose(value, timed, window, cx));
                 })
         }))
 }
@@ -506,8 +829,8 @@ mod tests {
                 state
             });
             cx.subscribe(&empty, |probe: &mut Self, _, event: &DatePickerEvent, _| {
-                let DatePickerEvent::Change(date) = event;
-                probe.changed.push(date.to_string());
+                let DatePickerEvent::Change(value) = event;
+                probe.changed.push(value.date().to_string());
             })
             .detach();
             Self {
@@ -600,8 +923,8 @@ mod tests {
                     state
                 });
                 cx.subscribe(&state, |probe: &mut Self, _, event: &DatePickerEvent, _| {
-                    let DatePickerEvent::Change(date) = event;
-                    probe.changed.push(date.to_string());
+                    let DatePickerEvent::Change(value) = event;
+                    probe.changed.push(value.date().to_string());
                 })
                 .detach();
                 Self {
@@ -647,6 +970,102 @@ mod tests {
             assert!(!state.read_with(&window, |state, _| state.open));
             let changed = probe.read_with(&window, |probe, _| probe.changed.clone());
             assert_eq!(changed.len(), 1);
+        }
+    }
+
+    /// An open picker that edits the time too, its weekends out of reach, and a field drawn without its box.
+    mod timed {
+        use super::*;
+        use crate::time_field::TimePrecision;
+
+        struct Probe {
+            state: Entity<DatePickerState>,
+            bare: Entity<DatePickerState>,
+            changed: Vec<String>,
+        }
+
+        impl Probe {
+            fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                let state = cx.new(|cx| {
+                    let mut state = DatePickerState::new(window, cx)
+                        .time_precision(TimePrecision::Minute)
+                        .disabled_matcher(vec![0, 6]);
+                    state.set_date_time(civil::date(2026, 3, 11).at(9, 30, 0, 0), window, cx);
+                    state.set_year_range((2020, 2031), cx);
+                    state.open = true;
+                    state
+                });
+                let bare = cx.new(|cx| {
+                    let mut state = DatePickerState::new(window, cx);
+                    state.set_date(civil::date(2026, 3, 14), window, cx);
+                    state
+                });
+                cx.subscribe(&state, |probe: &mut Self, _, event: &DatePickerEvent, _| {
+                    let DatePickerEvent::Change(value) = event;
+                    probe
+                        .changed
+                        .extend(value.format("%Y-%m-%d %H:%M").map(String::from));
+                })
+                .detach();
+                Self {
+                    state,
+                    bare,
+                    changed: Vec::new(),
+                }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .size_full()
+                    .flex()
+                    .items_start()
+                    .gap(px(8.))
+                    .p(px(8.))
+                    .bg(cx.theme().ground())
+                    .child(probe("timed", 200., DatePicker::new(&self.state)))
+                    .child(probe(
+                        "bare",
+                        160.,
+                        DatePicker::new(&self.bare).appearance(false),
+                    ))
+            }
+        }
+
+        crate::test::states!(Probe::new, (520., 420.), ["timed", "time", "bare"]);
+
+        #[gpui::test]
+        fn a_new_day_keeps_it_open_for_the_time_and_the_chosen_day_closes_it(
+            cx: &mut TestAppContext,
+        ) {
+            cx.update(|cx| cx.set_global(crate::Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            let (probe, mut window) = crate::test::open(cx, Probe::new);
+            window.simulate_resize(gpui::size(px(520.), px(420.)));
+            let state = probe.read_with(&window, |probe, _| probe.state.clone());
+            window.update(|window, cx| {
+                state.update(cx, |state, cx| state.set_open(true, window, cx));
+            });
+            window.run_until_parked();
+            for key in ["right", "space"] {
+                window.update(|window, cx| window.press(key, cx));
+            }
+            window.run_until_parked();
+            assert!(
+                state.read_with(&window, |state, _| state.open),
+                "it stays open for the time"
+            );
+            assert_eq!(
+                probe.read_with(&window, |probe, _| probe.changed.clone()),
+                vec!["2026-03-12 09:30".to_owned()],
+                "the new day keeps its time"
+            );
+            window.update(|window, cx| window.press("space", cx));
+            window.run_until_parked();
+            assert!(
+                !state.read_with(&window, |state, _| state.open),
+                "the chosen day again closes it"
+            );
         }
     }
 }

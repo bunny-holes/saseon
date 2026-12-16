@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Changed
 
+- **`DatePickerEvent::Change` carries a `date_picker::DateTime`, the days with their times, as GPUI Kit's; the event is
+  `#[non_exhaustive]`.** Move: `DatePickerEvent::Change(date)` becomes `DatePickerEvent::Change(value)` with
+  `value.date()` where the days alone are wanted.
 - **`Progress::new` takes only the id and `Progress::value` a number from 0 to 100, as GPUI Kit's; a bar with no
   knowing how far is `loading(true)`.** Move: `Progress::new(id, "Copy").value(Some(0.42))` becomes
   `Progress::new(id).accessibility_label("Copy").value(42.)`, and one with no value gets `.loading(true)`.
@@ -152,6 +155,11 @@ says so here with how to move.
 
 ### Added
 
+- `DatePickerState::time_precision`, `hour_cycle`, `default_time`, `set_date_time` and `date_time`, as GPUI Kit's: a
+  time field under the calendar, a day chosen keeping it open for the time, each change told as it happens.
+  `DatePickerState::disabled_matcher` puts days out of reach, `set_year_range` bounds the year view, and
+  `DatePickerState::number_of_months` sets the months unless the picker does. `DatePicker::appearance(false)` draws the
+  field without its box, and `DateRangePreset::date_time` is a preset with its time.
 - `Alert::info`, `Alert::success`, `Alert::warning` and `Alert::error`, `Alert::title`, `Alert::banner` and
   `Alert::visible`, as GPUI Kit's: a title over the words, read with them; a banner runs edge to edge, lined only below,
   without its title. An alert's words may be rich text (`text::markdown`), as `Alert::new` takes a `text::Text`, and
