@@ -163,6 +163,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
   panel, a step off it (`fill`) or in a hair frame (`outline`), with a small line under it; read as a group.
 - `status_bar::StatusBar`, GPUI Kit's: small muted items on the panel under a hair, pinned to the start (`left`) and
   the end (`right`), with the children in the middle.
+- `form::{Form, Field, v_form, h_form, field}`, GPUI Kit's: fields in a grid of columns, each control under or beside
+  its name (a star when required), a muted line or the error under it, and a footer row of buttons; each field is read
+  as a group named by its name.
 
 ## [0.5.0] - 2026-12-16
 

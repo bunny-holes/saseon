@@ -622,5 +622,12 @@
   "example_group_box_outline_says": "The same group in a hair frame.",
   "part_status_bar": "A row of small facts along the bottom of a window or a pane: where the cursor is, what was saved, the branch.",
   "example_status_bar_status_bar": "Status bar",
-  "example_status_bar_status_bar_says": "Items at the start and the end, and one in the middle."
+  "example_status_bar_status_bar_says": "Items at the start and the end, and one in the middle.",
+  "part_form": "Fields a person fills in together, each control under or beside its name, with what is wrong said under it.",
+  "example_form_form": "Form",
+  "example_form_form_says": "Two fields, one required and one wrong, and the buttons at the end.",
+  "example_form_horizontal": "Names beside",
+  "example_form_horizontal_says": "The same fields with their names in a column beside them.",
+  "key_next_field": "Moves to the next field.",
+  "key_previous_field": "Moves back to the field before."
 }

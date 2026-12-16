@@ -48,6 +48,7 @@ pub mod description_list;
 pub mod dialog;
 pub mod draw;
 pub mod empty;
+pub mod form;
 pub mod group_box;
 mod hover;
 pub mod hover_card;

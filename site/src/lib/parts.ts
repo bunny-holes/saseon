@@ -193,6 +193,16 @@ export const parts: Part[] = [
     use: messages.part_otp_input,
   },
   {
+    name: "form",
+    types: [
+      { type: "Form", module: "form", file: "src/form.rs" },
+      { type: "Field", module: "form", file: "src/form.rs" },
+    ],
+    kit: "form::Form",
+    on: ["ground", "panel"],
+    use: messages.part_form,
+  },
+  {
     name: "slider",
     types: [
       { type: "Slider", module: "slider", file: "src/slider.rs" },

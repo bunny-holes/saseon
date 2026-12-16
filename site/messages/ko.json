@@ -622,5 +622,12 @@
   "example_group_box_outline_says": "같은 묶음을 가는 선 틀 안에.",
   "part_status_bar": "창이나 창 조각 아래쪽의 작은 사실 한 줄(커서 위치, 저장 여부, 브랜치).",
   "example_status_bar_status_bar": "상태 표시줄",
-  "example_status_bar_status_bar_says": "앞과 끝에 항목, 가운데에 하나."
+  "example_status_bar_status_bar_says": "앞과 끝에 항목, 가운데에 하나.",
+  "part_form": "함께 채우는 칸들. 컨트롤마다 이름이 위나 옆에 있고, 잘못된 점은 아래에 적힙니다.",
+  "example_form_form": "폼",
+  "example_form_form_says": "필수 칸 하나와 잘못된 칸 하나, 끝에 단추.",
+  "example_form_horizontal": "옆에 이름",
+  "example_form_horizontal_says": "같은 칸의 이름을 옆 열에 둡니다.",
+  "key_next_field": "다음 칸으로 갑니다.",
+  "key_previous_field": "앞 칸으로 돌아갑니다."
 }

@@ -24,6 +24,7 @@ mod description_list;
 mod dialog;
 mod dropdown_button;
 mod empty;
+mod form;
 mod group_box;
 mod hover_card;
 mod icon;
@@ -102,6 +103,7 @@ pub(crate) enum Part {
     Textarea,
     NumberInput,
     OtpInput,
+    Form,
     Slider,
     Rating,
     Select,
@@ -147,7 +149,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 62] = [
+    pub(crate) const ALL: [Self; 63] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -169,6 +171,7 @@ impl Part {
         Self::Textarea,
         Self::NumberInput,
         Self::OtpInput,
+        Self::Form,
         Self::Slider,
         Self::Rating,
         Self::Select,
@@ -236,6 +239,7 @@ impl Part {
             Self::Textarea => "textarea",
             Self::NumberInput => "number-input",
             Self::OtpInput => "otp-input",
+            Self::Form => "form",
             Self::Slider => "slider",
             Self::Rating => "rating",
             Self::Select => "select",
@@ -309,6 +313,7 @@ impl Part {
             Self::Textarea => &textarea::EXAMPLES,
             Self::NumberInput => &number_input::EXAMPLES,
             Self::OtpInput => &otp_input::EXAMPLES,
+            Self::Form => &form::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Rating => &rating::EXAMPLES,
             Self::Select => &select::EXAMPLES,
@@ -428,6 +433,7 @@ impl Render for Demo {
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
+            Part::Form => form::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -453,6 +459,7 @@ impl Render for Demo {
             Part::Textarea => textarea::draw(self.example, self, cx),
             Part::NumberInput => number_input::draw(self.example, self, cx),
             Part::OtpInput => otp_input::draw(self.example, self, cx),
+            Part::Form => form::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Rating => rating::draw(self.example, self, cx),
             Part::Select => select::draw(self.example, self, cx),
@@ -588,6 +595,7 @@ mod tests {
             &super::textarea::KEYS[..],
             &super::number_input::KEYS[..],
             &super::otp_input::KEYS[..],
+            &super::form::KEYS[..],
             &super::slider::KEYS[..],
             &super::rating::KEYS[..],
             &super::select::KEYS[..],
