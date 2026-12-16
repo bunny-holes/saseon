@@ -1,8 +1,10 @@
 import galleryLib from "../../../gallery/src/lib.rs?raw";
 import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
-import iconRs from "../../../src/icon.rs?raw";
-import themeRs from "../../../src/theme.rs?raw";
+import iconRs from "../../../assets/src/icon.rs?raw";
+import schemeRs from "../../../theme/src/scheme.rs?raw";
+import themeRs from "../../../theme/src/theme.rs?raw";
+import tokenRs from "../../../theme/src/token.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
 import { dependencies, version } from "#lib/install.ts";
@@ -33,17 +35,17 @@ export const load: PageServerLoad = () => {
   const lib = (head: string) => rustItem(galleryLib, head, "gallery/src/lib.rs");
   return {
     version,
-    schemes: schemes(themeRs, byFileName(schemeFiles)),
+    schemes: schemes(schemeRs, byFileName(schemeFiles)),
     pairings: pairings(lineCss),
-    tokens: themePairs(themeRs),
+    tokens: themePairs(tokenRs),
     glyphs: glyphs(iconRs, byFileName(icons)),
     code: {
       dependencies,
       run: [lib("fn run("), lib("fn launch("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
-        rustItem(themeRs, "fn set_theme(", "src/theme.rs"),
-        rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "src/theme.rs"),
+        rustItem(themeRs, "fn set_theme(", "theme/src/theme.rs"),
+        rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "theme/src/theme.rs"),
         lib("struct Launch {"),
         lib("impl Launch {"),
         lib("fn mode_named("),

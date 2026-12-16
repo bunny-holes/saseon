@@ -1,7 +1,7 @@
 //! A window with saseon's frame instead of the system's. [`open_window`] opens it with the system's frame off
 //! (`saseon-core`'s [`saseon_core::window`] does that, on each system) and draws saseon's in its place: the behaviour
 //! layer's root draws [`WindowBorder`](crate::window_border::WindowBorder) round the window, the edge, the cut corners
-//! and the crosshairs, and [`TitleBar`](crate::title_bar::TitleBar), the title strip and its keys, stands above the
+//! and the crosshairs, and [`TitleBar`], the title strip and its keys, stands above the
 //! view, as the window's options ask. The view draws only what is the app's.
 //!
 //! What lies outside the cut corners shows what is behind the window, and the strip moves the window, so the window
@@ -54,8 +54,8 @@ use crate::title_bar::{TitleBar, WindowKey};
 /// is off, so it is never seen in the system's frame: on macOS it opens windowed too and is then zoomed or made full
 /// screen, and on Windows the system zooms it or makes it full screen as it shows it.
 ///
-/// A small window of another kind opens the same way: a [`WindowKind::PopUp`] that stands over every window and never
-/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`] one that stands over the app's own
+/// A small window of another kind opens the same way: a [`WindowKind::PopUp`](gpui::WindowKind::PopUp) that stands over every window and never
+/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`](gpui::WindowKind::Floating) one that stands over the app's own
 /// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
 /// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
 pub fn open_window<V: 'static + Render>(

@@ -7,13 +7,13 @@ export interface Glyph {
   svg: string;
 }
 
-/** Every icon in the order of `IconName::ALL` (src/icon.rs). `files` holds the SVGs of assets/icons by file name. */
+/** Every icon in the order of `IconName::ALL` (assets/src/icon.rs). `files` holds the SVGs of assets/icons by file name. */
 export function glyphs(iconRs: string, files: Record<string, string>): Glyph[] {
-  const all = between(iconRs, "pub const ALL", "];", "src/icon.rs");
+  const all = between(iconRs, "pub const ALL", "];", "assets/src/icon.rs");
   return [...all.matchAll(/IconName::(\w+)/g)].map(([, name]) => {
     const file = new RegExp(`IconName::${name} => "icons/([\\w-]+\\.svg)"`).exec(iconRs)?.[1];
     const svg = file && files[file];
-    if (!svg) throw new Error(`src/icon.rs: no SVG for IconName::${name}`);
+    if (!svg) throw new Error(`assets/src/icon.rs: no SVG for IconName::${name}`);
     return { name, svg: svg.replaceAll('"#000"', '"currentColor"') };
   });
 }
@@ -94,19 +94,21 @@ export interface Pairing {
 }
 
 /**
- * The schemes of web/themes in the order src/theme.rs gives them, each read from its file (`files` holds them by file
- * name). A scheme with no file, or a file with no scheme, stops the build.
+ * The schemes of web/themes in the order theme/src/scheme.rs gives them, each read from its file (`files` holds them by
+ * file name). A scheme with no file, or a file with no scheme, stops the build.
  */
-export function schemes(themeRs: string, files: Record<string, string>): Scheme[] {
-  const names = [...themeRs.matchAll(/^        name: "(\w+)",$/gm)].map(([, name]) => name);
-  if (names.length === 0) throw new Error("src/theme.rs: no Scheme has a name");
+export function schemes(schemeRs: string, files: Record<string, string>): Scheme[] {
+  const names = [...schemeRs.matchAll(/pub const \w+: Self = Self::new\("(\w+)"/g)].map(
+    ([, name]) => name,
+  );
+  if (names.length === 0) throw new Error("theme/src/scheme.rs: no Scheme has a name");
   const stray = Object.keys(files).find((file) => !names.includes(file.replace(/\.css$/, "")));
-  if (stray) throw new Error(`web/themes/${stray}: src/theme.rs has no Scheme of that name`);
+  if (stray) throw new Error(`web/themes/${stray}: theme/src/scheme.rs has no Scheme of that name`);
   return names.map((name) => {
     const path = `web/themes/${name}.css`;
     const css = files[`${name}.css`];
     if (!css)
-      throw new Error(`${path}: src/theme.rs has Scheme ${name} and there is no file for it`);
+      throw new Error(`${path}: theme/src/scheme.rs has Scheme ${name} and there is no file for it`);
     if (!css.includes(`[data-theme="${name}"]`))
       throw new Error(`${path}: not taken with data-theme="${name}"`);
     return { name, ramps: ramps(css, path) };
@@ -142,38 +144,28 @@ function ramps(css: string, path: string): Ramp[] {
 }
 
 /**
- * The tokens `Theme::new` in src/theme.rs pairs out of a scheme, as pairs of palette colours: `ground:
- * surface(Shade::S200, Shade::S950)` is surface-200 in light and surface-950 in dark.
+ * The tokens `Token::pairing` in theme/src/token.rs pairs out of a scheme, by the names `Token::name` gives them, as
+ * pairs of palette colours: `Self::Ground => Pairing::of(Surface, S200, S950)` is surface-200 in light and surface-950
+ * in dark, and `Pairing::on` the colour of text on those shades.
  */
-export function themePairs(themeRs: string): Pairing[] {
-  const body = between(
-    themeRs,
-    "pub fn new(scheme: &'static Scheme, mode: ThemeMode) -> Self {",
-    "\n    }\n",
-    "src/theme.rs",
+export function themePairs(tokenRs: string): Pairing[] {
+  const names = new Map(
+    [...between(tokenRs, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
+      /Self::(\w+) => "(\w+)"/g,
+    )].map(([, variant, name]) => [variant, name]),
   );
-  const roles: Record<string, string> = {
-    surface: "surface",
-    primary: "primary",
-    on_primary: "primary-contrast",
-    success: "success",
-    on_success: "success-contrast",
-    warning: "warning",
-    on_warning: "warning-contrast",
-    error: "error",
-    on_error: "error-contrast",
-  };
-  const pairs = [...body.matchAll(/(\w+): (\w+)\(Shade::S(\d+), Shade::S(\d+)\)/g)].map(
-    ([, name, pick, light, dark]) => {
-      const role = roles[pick];
-      if (!role)
-        throw new Error(
-          `src/theme.rs: Theme::new pairs ${name} with ${pick}, which the page does not know`,
-        );
-      return { name, light: `${role}-${light}`, dark: `${role}-${dark}` };
-    },
-  );
-  if (pairs.length === 0) throw new Error("src/theme.rs: Theme::new pairs no token");
+  const body = between(tokenRs, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
+  const pairs = [
+    ...body.matchAll(/((?:Self::\w+(?: \| )?)+) => Pairing::(of|on)\((\w+), S(\d+), S(\d+)\)/g),
+  ].flatMap(([, variants, kind, role, light, dark]) => {
+    const colour = role.toLowerCase() + (kind === "on" ? "-contrast" : "");
+    return [...variants.matchAll(/Self::(\w+)/g)].map(([, variant]) => {
+      const name = names.get(variant);
+      if (!name) throw new Error(`theme/src/token.rs: Token::${variant} has no name`);
+      return { name, light: `${colour}-${light}`, dark: `${colour}-${dark}` };
+    });
+  });
+  if (pairs.length === 0) throw new Error("theme/src/token.rs: Token::pairing pairs no token");
   return pairs;
 }
 

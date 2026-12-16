@@ -36,7 +36,7 @@ pub const PAGE: f32 = 0.9;
 /// before the reader runs out of them.
 const NEAR_FIRST: usize = 5;
 /// The list's first item, which is no row: the head, if there is one, and the room above the rows
-/// ([`MessageScroller::inset`]). The rows come after it, so rows put before the first one change no row's room, and the
+/// (`saseon::message_scroller::MessageScroller::inset`). The rows come after it, so rows put before the first one change no row's room, and the
 /// rows in view stay where they are.
 #[doc(hidden)]
 pub const LEAD: usize = 1;
@@ -61,7 +61,7 @@ pub struct Reached {
     pub again: bool,
 }
 
-/// What a [`MessageScroller`] keeps between frames: its rows' sizes, where it is scrolled to, how many rows came at the
+/// What a `saseon::message_scroller::MessageScroller` keeps between frames: its rows' sizes, where it is scrolled to, how many rows came at the
 /// end while it was scrolled away, and which rows were last in view. The app makes one per list with
 /// `cx.new(|cx| MessageScrollerState::new(count, cx))`, keeps it, and tells it every change.
 ///
@@ -172,7 +172,7 @@ impl MessageScrollerState {
 
     /// Puts `item_count` rows in place of every row, and takes the view to the bottom, where it follows new rows. The
     /// rows that came unseen are forgotten, and so are the rows in view: they are other rows now, so the next frame
-    /// tells them ([`MessageScroller::on_visible_range_change`]) even at the same places, or that none show. It counts
+    /// tells them (`saseon::message_scroller::MessageScroller::on_visible_range_change`) even at the same places, or that none show. It counts
     /// as a jump ([`Self::scroll_page_up`]).
     pub fn reset(&mut self, item_count: usize, cx: &mut Context<Self>) {
         self.list.reset(item_count + LEAD);
@@ -189,10 +189,10 @@ impl MessageScrollerState {
     /// to them whose room changes, are measured again. The rows in view stay where they are.
     ///
     /// Rows that come after the last one while the reader is scrolled up are counted as [`Self::unseen`], and rows taken
-    /// from those are counted no more. Rows that come before the first one let [`MessageScroller::on_reach_first`] run
+    /// from those are counted no more. Rows that come before the first one let `saseon::message_scroller::MessageScroller::on_reach_first` run
     /// again if the view is still near the top, so a short page of older rows asks for the next, and an empty one does
     /// not. A change among the rows in view or before them moves them or puts others in their places, so the next frame
-    /// tells the rows in view ([`MessageScroller::on_visible_range_change`]) even at the same places.
+    /// tells the rows in view (`saseon::message_scroller::MessageScroller::on_visible_range_change`) even at the same places.
     pub fn splice(
         &mut self,
         old_range: Range<usize>,
@@ -302,7 +302,7 @@ impl MessageScrollerState {
     }
 
     /// Takes the view to the bottom, where it follows new rows again, and forgets the rows that came unseen. It counts as
-    /// coming back to the bottom, so [`MessageScroller::on_reach_last`] runs after the next frame, and as a jump
+    /// coming back to the bottom, so `saseon::message_scroller::MessageScroller::on_reach_last` runs after the next frame, and as a jump
     /// ([`Self::scroll_page_up`]).
     pub fn scroll_to_end(&mut self, cx: &mut Context<Self>) {
         self.go_to_end();
@@ -311,7 +311,7 @@ impl MessageScrollerState {
     }
 
     /// Takes the view to the very top, the head if there is one. It counts as reaching the first row, so
-    /// [`MessageScroller::on_reach_first`] runs after the next frame, and as a jump ([`Self::scroll_page_up`]).
+    /// `saseon::message_scroller::MessageScroller::on_reach_first` runs after the next frame, and as a jump ([`Self::scroll_page_up`]).
     pub fn scroll_to_start(&mut self, cx: &mut Context<Self>) {
         self.list.list_state().scroll_to(ListOffset::default());
         self.jumped.set(true);

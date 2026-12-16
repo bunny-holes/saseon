@@ -21,7 +21,12 @@ const galleryParts = fromRoot(
 );
 const saseon = fromRoot(
   import.meta.glob<string>(
-    ["../../../../../src/*.rs", "../../../../../src/*/*.rs", "../../../../../kit/src/*.rs"],
+    [
+      "../../../../../src/*.rs",
+      "../../../../../src/*/*.rs",
+      "../../../../../kit/src/*.rs",
+      "../../../../../theme/src/theme.rs",
+    ],
     {
       query: "?raw",
       import: "default",
@@ -79,7 +84,7 @@ export const load: PageServerLoad = ({ params }) => {
   const sources = [...new Set([...part.types.map((type) => type.file), ...(part.draws ?? [])])];
   const drawn = tokens(
     sources.map((source) => file(saseon, source)),
-    file(saseon, "src/theme.rs"),
+    file(saseon, "theme/src/theme.rs"),
   );
   const tables = Object.fromEntries(
     Object.entries(contrastTables).map(([path, table]) => {

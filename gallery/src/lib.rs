@@ -40,7 +40,7 @@ gpui::actions!(
 );
 
 /// Opens the gallery's window in `app` and runs it, as `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and
-/// `SASEON_SCHEME` ask ([`Launch`]); closing the window quits, and so does Quit.
+/// `SASEON_SCHEME` ask (`Launch`); closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     launch(app, Launch::from_env());
 }
