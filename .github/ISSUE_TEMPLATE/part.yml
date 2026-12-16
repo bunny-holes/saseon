@@ -1,0 +1,14 @@
+name: A part or a change to one
+description: A part saseon lacks, or something a part should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What the app needs
+      description: What the app shows or does, and why the parts there are do not do it.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: GPUI Kit's part, if it has one
+      placeholder: gpui_component::date_picker::DatePicker
