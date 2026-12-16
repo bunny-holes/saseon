@@ -7,7 +7,6 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::draw::Corner;
-use crate::icon::IconNamed;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -53,14 +52,14 @@ impl CornerLabel {
     /// A corner label showing only `icon`, read as `name`.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         name: impl Into<SharedString>,
     ) -> Self {
         Self {
             id: id.into(),
             name: name.into(),
             words: None,
-            icon: Some(icon.path()),
+            icon: Some(crate::icon::glyph(icon)),
             fill: Fill::Veil,
             corner: Corner::TopLeft,
         }
@@ -68,8 +67,8 @@ impl CornerLabel {
 
     /// Shows `icon` before the words.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

@@ -8,7 +8,6 @@ use gpui_base::input::InlineTokenContext;
 use gpui_base::{Selectable, StyledExt as _};
 
 use crate::Disableable;
-use crate::icon::IconNamed;
 use crate::theme::ActiveTheme as _;
 
 /// GPUI Kit's `InputToken` in saseon's lines: a token's label in a hair-line box, one line of the text tall, filled
@@ -48,8 +47,8 @@ impl InputToken {
 
     /// An icon before the label.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 }

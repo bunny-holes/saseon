@@ -11,7 +11,6 @@ use gpui_base as base;
 use crate::button::height;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
@@ -67,11 +66,11 @@ impl Chip {
     /// A square chip that shows only `icon`, and a count when it has one. `name` is its accessible name and its tooltip.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         name: impl Into<SharedString>,
     ) -> Self {
         let mut chip = Self::new(id, name);
-        chip.icon = Some(icon.path());
+        chip.icon = Some(crate::icon::glyph(icon));
         chip.icon_only = true;
         chip.tip = Some(chip.label.clone());
         chip
@@ -79,8 +78,8 @@ impl Chip {
 
     /// Draw `icon` before the label.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

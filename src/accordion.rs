@@ -11,7 +11,7 @@ use gpui_base as base;
 use gpui_base::StyledExt as _;
 
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -42,8 +42,8 @@ impl AccordionItem {
 
     /// The glyph before the title.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

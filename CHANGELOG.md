@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- Every part's `icon` (and `check_icon`, `loading_icon`, `Avatar::placeholder`, `Chip::new`, `CornerLabel::new`,
+  `Button::icon_only`) takes `impl Into<Icon>`, as GPUI Kit's: an `IconName`, an app's `IconNamed`, or an `Icon`,
+  one made from SVG bytes (`Icon::data`) too, which the part draws in its own ink. Code that passed a name still
+  compiles.
 - `AccordionItem::title` takes any element, as GPUI Kit's; words still name the section, and a title drawn otherwise
   is named with `AccordionItem::accessibility_label`.
 - **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
@@ -164,6 +168,10 @@ says so here with how to move.
 
 ### Added
 
+- `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
+  `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
+- `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
+  icon made from bytes.
 - `Input::list` offers a `ListState`'s rows under the input as the text is typed, as GPUI Kit's and an HTML
   `<input list>`: the list searches with the text, Down and Up go along the rows, Return chooses one (the delegate's
   `confirm` writes it) and Escape puts it away; Return with no row selected sends `PressEnter` with the typed text.

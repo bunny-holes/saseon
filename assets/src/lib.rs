@@ -7,6 +7,9 @@
 #![forbid(unsafe_code)]
 
 use std::borrow::Cow;
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use gpui::{App, AssetSource, SharedString};
 
@@ -56,8 +59,34 @@ impl Assets {
     }
 }
 
+/// SVGs an app gave as bytes, by the path [`hold`] gave each.
+static HELD: LazyLock<Mutex<HashMap<SharedString, Arc<[u8]>>>> = LazyLock::new(Mutex::default);
+
+/// The folder of the SVGs [`hold`] keeps.
+const HELD_FOLDER: &str = "held/";
+
+/// Keeps the SVG `data` in saseon's asset source and gives the path it is found at, the same for the same bytes: how a
+/// part draws an icon made from bytes (GPUI Kit's `Icon::data`) as it draws a glyph, in the part's own ink.
+pub fn hold(data: Arc<[u8]>) -> SharedString {
+    let mut hasher = DefaultHasher::new();
+    data.hash(&mut hasher);
+    let path = SharedString::from(format!("{HELD_FOLDER}{:016x}.svg", hasher.finish()));
+    HELD.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(path.clone())
+        .or_insert(data);
+    path
+}
+
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
+        if path.starts_with(HELD_FOLDER) {
+            return Ok(HELD
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .get(path)
+                .map(|data| Cow::Owned(data.to_vec())));
+        }
         Ok(IconName::ALL
             .into_iter()
             .find(|icon| icon.path() == path)
@@ -136,6 +165,15 @@ mod tests {
                 .expect("loading never fails")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn held_bytes_load_by_their_path() {
+        let data: Arc<[u8]> = Arc::from(&b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"[..]);
+        let path = hold(data.clone());
+        assert_eq!(path, hold(data.clone()), "the same bytes are held once");
+        let loaded = Assets.load(&path).expect("loading never fails");
+        assert_eq!(loaded.as_deref(), Some(&data[..]));
     }
 
     #[test]

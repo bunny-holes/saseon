@@ -9,7 +9,6 @@ use gpui::{
 use gpui_base as base;
 
 use crate::callback::Callback;
-use crate::icon::IconNamed;
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
@@ -158,8 +157,8 @@ impl Switch {
 
     /// Draws `icon` before the label. A switch with no label shows none.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

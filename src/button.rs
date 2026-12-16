@@ -22,7 +22,9 @@ use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::{Icon, IconName};
+use crate::progress_circle::ProgressCircle;
+use crate::spinner::Spinner;
 use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -289,6 +291,44 @@ struct Focusing {
     autofocus: bool,
 }
 
+/// What [`Button::icon`] takes, as GPUI Kit's `ButtonIcon`: a glyph (anything that is an [`Icon`]), a [`Spinner`]
+/// or a [`ProgressCircle`].
+pub struct ButtonIcon(ButtonIconVariant);
+
+impl<T: Into<ButtonIconVariant>> From<T> for ButtonIcon {
+    fn from(icon: T) -> Self {
+        Self(icon.into())
+    }
+}
+
+/// The kinds of a button's icon, as GPUI Kit's.
+pub enum ButtonIconVariant {
+    /// A glyph, drawn in the button's ink.
+    Icon(Icon),
+    /// A spinner, turning as it does on its own.
+    Spinner(Spinner),
+    /// A progress circle, filled to its value.
+    Progress(ProgressCircle),
+}
+
+impl<T: Into<Icon>> From<T> for ButtonIconVariant {
+    fn from(icon: T) -> Self {
+        Self::Icon(icon.into())
+    }
+}
+
+impl From<Spinner> for ButtonIconVariant {
+    fn from(spinner: Spinner) -> Self {
+        Self::Spinner(spinner)
+    }
+}
+
+impl From<ProgressCircle> for ButtonIconVariant {
+    fn from(progress: ProgressCircle) -> Self {
+        Self::Progress(progress)
+    }
+}
+
 /// A labelled command. As GPUI Kit's, it is live unless [`Disableable::disabled`]: it responds to the pointer, Enter
 /// and Space and takes part in tab order, running [`Self::on_click`] when it has one.
 ///
@@ -305,6 +345,7 @@ pub struct Button {
     outline: bool,
     size: Size,
     icon: Option<SharedString>,
+    shown: Option<ButtonIconVariant>,
     display: Label,
     tip: Option<SharedString>,
     tip_at: Placement,
@@ -333,6 +374,7 @@ impl Button {
             outline: false,
             size: Size::Medium,
             icon: None,
+            shown: None,
             display: Label::Visible,
             tip: None,
             tip_at: Placement::Bottom,
@@ -357,7 +399,7 @@ impl Button {
     /// A square button. Its name is both its accessible label and its default tip.
     pub fn icon_only(
         id: impl Into<ElementId>,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         name: impl Into<SharedString>,
     ) -> Self {
         let mut button = Self::new(id).label(name).icon(icon);
@@ -383,8 +425,8 @@ impl Button {
 
     /// The glyph that turns while [`Self::loading`], [`IconName::Loader`] unless told.
     #[must_use]
-    pub fn loading_icon(mut self, icon: impl IconNamed) -> Self {
-        self.trim.loading_icon = Some(icon.path());
+    pub fn loading_icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.trim.loading_icon = Some(crate::icon::glyph(icon));
         self
     }
 
@@ -516,10 +558,19 @@ impl Button {
         self
     }
 
-    /// Draw an icon before the label.
+    /// Draw an icon before the label: a glyph, or a [`Spinner`] or a [`ProgressCircle`] as they are, as GPUI Kit's.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<ButtonIcon>) -> Self {
+        match icon.into().0 {
+            ButtonIconVariant::Icon(icon) => {
+                self.icon = Some(crate::icon::glyph(icon));
+                self.shown = None;
+            }
+            other => {
+                self.icon = None;
+                self.shown = Some(other);
+            }
+        }
         self
     }
 
@@ -736,10 +787,14 @@ impl RenderOnce for Button {
         if self.label.is_empty()
             && self.children.is_empty()
             && self.display == Label::Visible
-            && let Some(icon) = &self.icon
+            && (self.icon.is_some() || self.shown.is_some())
         {
             self.display = Label::IconOnly;
-            self.label = self.tip.clone().unwrap_or_else(|| icon_name(icon));
+            self.label = self
+                .tip
+                .clone()
+                .or_else(|| self.icon.as_ref().map(icon_name))
+                .unwrap_or_default();
         }
         let (kind, role) = self.kind();
         let id = self.id;
@@ -838,7 +893,9 @@ impl RenderOnce for Button {
         } else {
             padding(self.size)
         };
-        let glyph = if loading {
+        // A spinner or a progress circle shows its own work, so it stays while the button is loading.
+        let shown = self.shown.filter(|_| !armed);
+        let glyph = if loading && shown.is_none() {
             Some(
                 self.trim
                     .loading_icon
@@ -847,6 +904,8 @@ impl RenderOnce for Button {
             )
         } else if armed {
             Some(IconName::Warn.path().into())
+        } else if shown.is_some() {
+            None
         } else {
             self.icon.clone()
         };
@@ -907,6 +966,17 @@ impl RenderOnce for Button {
                             .group_active(held_group, move |style| style.text_color(icon_held)),
                     )
                 }
+            })
+            .when_some(shown, |row, shown| {
+                row.child(match shown {
+                    ButtonIconVariant::Icon(icon) => icon.with_size(Size::Small).into_any_element(),
+                    ButtonIconVariant::Spinner(spinner) => {
+                        spinner.with_size(Size::Small).into_any_element()
+                    }
+                    ButtonIconVariant::Progress(progress) => {
+                        progress.with_size(Size::Small).into_any_element()
+                    }
+                })
             })
             .map(|b| {
                 if armed || (self.display == Label::Visible && self.children.is_empty()) {
@@ -2300,6 +2370,57 @@ mod tests {
                         .on_hover(move |hovered, _, _| log.borrow_mut().push(*hovered)),
                 )
             }
+        }
+
+        /// GPUI Kit's icons of a button: a spinner and a progress circle as they are, and a glyph made from SVG
+        /// bytes, drawn in the button's ink as saseon's own.
+        mod icons {
+            use gpui::{
+                Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+            };
+
+            use super::super::super::Button;
+            use crate::icon::Icon;
+            use crate::progress_circle::ProgressCircle;
+            use crate::spinner::Spinner;
+            use crate::theme::ActiveTheme as _;
+
+            struct Probe;
+
+            impl Probe {
+                fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                    Self
+                }
+            }
+
+            impl Render for Probe {
+                fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                    let drawn = Icon::default().data(
+                        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>"#,
+                    );
+                    div()
+                        .size_full()
+                        .flex()
+                        .flex_wrap()
+                        .items_start()
+                        .gap(px(8.))
+                        .p(px(8.))
+                        .bg(cx.theme().ground())
+                        .child(
+                            Button::new("fetching")
+                                .label("Fetching")
+                                .icon(Spinner::new()),
+                        )
+                        .child(
+                            Button::new("upload")
+                                .label("Upload")
+                                .icon(ProgressCircle::new("ring").value(40.)),
+                        )
+                        .child(Button::new("square").label("Square").icon(drawn))
+                }
+            }
+
+            crate::test::states!(Probe::new, (400., 60.), ["fetching", "upload", "square"]);
         }
 
         /// GPUI Kit's other variants, a loading one, a compact one and one with a caret.

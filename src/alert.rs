@@ -8,7 +8,7 @@ use gpui::{
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::callback::Callback;
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::{Step, Text};
@@ -148,8 +148,8 @@ impl Alert {
 
     /// Another icon than the one of its variant.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

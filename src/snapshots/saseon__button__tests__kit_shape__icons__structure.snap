@@ -1,0 +1,15 @@
+---
+source: src/button.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"fetching\", \"upload\", \"square\"]))"
+---
+Window
+  Button "Fetching"  on_action=Click,Focus
+    Label  value=Loading
+  Button "Upload"  on_action=Click,Focus
+    ProgressIndicator ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=40.0
+  Button "Square"  on_action=Click,Focus
+
+
+fetching  8,8 122x36
+upload    138,8 111x36
+square    257,8 107x36

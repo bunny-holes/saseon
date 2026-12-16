@@ -10,7 +10,6 @@ use gpui::{
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::IconNamed;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -174,8 +173,8 @@ impl StepperItem {
 
     /// An icon in its square in place of its number.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

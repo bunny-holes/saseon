@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_base as base;
 
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -89,8 +89,8 @@ impl Avatar {
 
     /// The glyph shown with neither a picture nor a name.
     #[must_use]
-    pub fn placeholder(mut self, icon: impl IconNamed) -> Self {
-        self.placeholder = icon.path();
+    pub fn placeholder(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.placeholder = crate::icon::glyph(icon);
         self
     }
 }

@@ -12,7 +12,6 @@ use gpui_base as base;
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Look, Select, tab_focus};
 use crate::callback::Callback;
-use crate::icon::IconNamed;
 use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::{Selectable, Sizable, component::Size};
@@ -152,8 +151,8 @@ impl Tab {
 
     /// Show `icon` alone in a square tab, named by [`Self::tooltip`] or [`Self::accessibility_label`].
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

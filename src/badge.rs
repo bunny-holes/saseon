@@ -6,7 +6,6 @@ use gpui::{
 };
 
 use crate::a11y::static_text;
-use crate::icon::IconNamed;
 use crate::styled::ThemeStyled as _;
 use crate::theme::{ActiveTheme as _, Fill, MONO};
 use crate::{Sizable, component::Size};
@@ -92,8 +91,8 @@ impl Badge {
 
     /// Shows `icon` in place of a count.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.mark = Mark::Icon(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.mark = Mark::Icon(crate::icon::glyph(icon));
         self
     }
 

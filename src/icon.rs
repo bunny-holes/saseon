@@ -51,6 +51,16 @@ impl<T: IconNamed> From<T> for Icon {
     }
 }
 
+/// The path a part draws `icon` from: its glyph's, or the place saseon's asset source keeps its SVG bytes in
+/// ([`saseon_assets::hold`]). A part draws it in its own ink and size, as it draws its own glyphs.
+pub(crate) fn glyph(icon: impl Into<Icon>) -> SharedString {
+    let icon = icon.into();
+    match icon.data {
+        Some(data) => saseon_assets::hold(data),
+        None => icon.glyph,
+    }
+}
+
 impl Icon {
     /// `icon`: one of saseon's [`IconName`]s or an app's own [`IconNamed`] glyph, which its asset source holds
     /// (`Assets::with`).

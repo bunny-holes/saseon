@@ -135,8 +135,8 @@ impl PopupMenuItem {
 
     /// An icon before the words.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 
@@ -350,7 +350,7 @@ impl PopupMenu {
     pub fn menu_with_icon(
         self,
         label: impl Into<SharedString>,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         action: Box<dyn Action>,
     ) -> Self {
         self.item(PopupMenuItem::new(label).icon(icon).action(action))
@@ -400,7 +400,7 @@ impl PopupMenu {
     #[must_use]
     pub fn menu_element_with_icon<F, E>(
         self,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         action: Box<dyn Action>,
         builder: F,
     ) -> Self
@@ -463,7 +463,7 @@ impl PopupMenu {
     pub fn link_with_icon(
         self,
         label: impl Into<SharedString>,
-        icon: impl IconNamed,
+        icon: impl Into<crate::icon::Icon>,
         href: impl Into<SharedString>,
     ) -> Self {
         self.item(PopupMenuItem::link(label, href).icon(icon))

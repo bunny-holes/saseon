@@ -15,7 +15,6 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
 use crate::draw::{self, focus_ring, focus_visible};
-use crate::icon::IconNamed;
 use crate::theme::{ActiveTheme as _, Danger};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -469,8 +468,8 @@ impl InputGroupButton {
 
     /// The icon on it.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

@@ -1,0 +1,28 @@
+---
+source: src/button.rs
+expression: "scene.draw(gpui :: size(gpui :: px(400.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 400x60
+quad  #0d0d0f  0,0 400x60
+quad  #1a1a1e  8,8 122x36
+quad  #f5f5f3  8,8 122x1
+quad  #1a1a1e  138,8 111x36
+quad  #f5f5f3  138,8 111x1
+quad  #1a1a1e  257,8 107x36
+quad  #f5f5f3  257,8 107x1
+quad  #f5f5f3  8,9 1x34
+quad  #f5f5f3  129,9 1x34
+quad  #f5f5f3  138,9 1x34
+quad  #f5f5f3  248,9 1x34
+quad  #f5f5f3  257,9 1x34
+quad  #f5f5f3  363,9 1x34
+quad  #f5f5f3  8,43 122x1
+quad  #f5f5f3  138,43 111x1
+quad  #f5f5f3  257,43 107x1
+path  #88888e  155,16 20x20        edges 18 curved
+path  #fd7f44  165,16 10.01x18.09  edges 12 curved
+icon  #f5f5f3  274,18 16x16
+icon  #a1a1a1  25,19 14x14
+text  #f5f5f3  45,25 67x10         glyphs 8
+text  #f5f5f3  181,25 50.5x10      glyphs 6
+text  #f5f5f3  296,25 50.5x10      glyphs 6

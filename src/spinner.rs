@@ -9,7 +9,7 @@ use gpui::{
 };
 
 use crate::a11y::static_text;
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -61,8 +61,8 @@ impl Spinner {
 
     /// The glyph that turns, [`IconName::Loader`] unless told.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = icon.path();
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = crate::icon::glyph(icon);
         self
     }
 

@@ -10,7 +10,6 @@ use gpui_base::StyledExt as _;
 
 use crate::callback::Callback;
 use crate::chip::Chip;
-use crate::icon::IconNamed;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
 use crate::{Disableable, Sizable, component::Size};
@@ -111,8 +110,8 @@ impl Toggle {
 
     /// Draw `icon`: before the label, or alone in a square toggle without one.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 

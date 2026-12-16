@@ -6,7 +6,6 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
-use crate::icon::IconNamed;
 use crate::searchable_list::{
     Chooser, Field, Picker, SearchableListChange, SearchableListDelegate, SearchableListItem, field,
 };
@@ -425,15 +424,15 @@ impl<D: SearchableListDelegate> Combobox<D> {
 
     /// An icon before the words.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.field.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.field.icon = Some(crate::icon::glyph(icon));
         self
     }
 
     /// The icon that marks a chosen item, a check unless told.
     #[must_use]
-    pub fn check_icon(mut self, icon: impl IconNamed) -> Self {
-        self.field.check_icon = Some(icon.path());
+    pub fn check_icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.field.check_icon = Some(crate::icon::glyph(icon));
         self
     }
 

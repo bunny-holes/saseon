@@ -16,7 +16,7 @@ use saseon_kit::window_layers::NotificationId;
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Cut, plate};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
 
@@ -215,8 +215,8 @@ impl Notification {
 
     /// The icon at its start, in the accent's box, in place of its type's.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<crate::icon::Icon>) -> Self {
+        self.icon = Some(crate::icon::glyph(icon));
         self
     }
 
