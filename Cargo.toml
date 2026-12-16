@@ -1,6 +1,6 @@
 [package]
 name = "saseon"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.100"
 description = "A line language for GPUI: theme tokens, cut corners, hatching, letter-spaced text and the controls drawn with them."
@@ -29,7 +29,7 @@ gpui.workspace = true
 gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
-saseon-kit = { path = "kit", version = "0.4.0" }
+saseon-kit = { path = "kit", version = "0.5.0" }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `testing`: reads the accessibility tree GPUI dumps as JSON. The version GPUI uses.
@@ -62,7 +62,7 @@ objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "
 
 # The calls to the system Rust cannot make safe: the window's frame on Windows and Reduce Motion.
 [target.'cfg(any(target_os = "macos", target_os = "ios", windows))'.dependencies]
-saseon-os = { path = "os", version = "0.4.0" }
+saseon-os = { path = "os", version = "0.5.0" }
 
 # For `motion`: hears the system's Reduce Motion change on the main thread. The version GPUI uses.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]

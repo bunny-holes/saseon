@@ -1,6 +1,6 @@
 [package]
 name = "saseon-gpui"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.100"
 description = "GPUI as saseon pins it, for an app to depend on under the name gpui, so the app writes no GPUI version of its own."

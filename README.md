@@ -150,9 +150,9 @@ saseon pins GPUI exactly, in the `[workspace.dependencies]` of its [`Cargo.toml`
 
 ```toml
 [dependencies]
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0" }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.5.0" }
 # GPUI as saseon pins it, with no version here: it follows saseon.
-gpui = { package = "saseon-gpui", git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0" }
+gpui = { package = "saseon-gpui", git = "https://github.com/bunny-holes/saseon", tag = "v0.5.0" }
 
 # In the workspace root's Cargo.toml, until a GPUI release has the window exit fix:
 # [patch.crates-io], copied whole from saseon's Cargo.toml.
@@ -248,7 +248,7 @@ OS. `cargo insta review` (or `INSTA_UPDATE=always`) accepts a change. An app che
 
 ```toml
 [dev-dependencies]
-saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.4.0", features = ["test-support"] }
+saseon = { git = "https://github.com/bunny-holes/saseon", tag = "v0.5.0", features = ["test-support"] }
 ```
 
 Pictures are drawn only for the last comparison, a release or when asked: `cargo xtask compare [ref] --attach` (macOS)
