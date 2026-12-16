@@ -538,6 +538,17 @@ export const parts: Part[] = [
     use: messages.part_setting,
   },
   {
+    name: "diff",
+    types: [
+      { type: "Diff", module: "diff", file: "kit/src/diff/mod.rs" },
+      { type: "DiffState", module: "diff", file: "kit/src/diff/state.rs" },
+    ],
+    kit: "diff::{Diff, DiffState}",
+    draws: ["src/diff.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_diff,
+  },
+  {
     name: "list",
     types: [
       { type: "List", module: "list", file: "src/list/state.rs" },

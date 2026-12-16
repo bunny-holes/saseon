@@ -1,0 +1,43 @@
+---
+source: src/diff/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"split\", \"unified\"]))"
+---
+Window
+  Document "Diff for greeting.rs"  on_action=Focus
+    Button "Collapse greeting.rs"  on_action=Click,Focus
+    Button "Select Original line 1"
+    Label  description="Original line 1" value="fn greet() {"
+    Button "Select Modified line 1"
+    Label  description="Modified line 1" value="fn greet() {"
+    Button "Select Original line 2"
+    Label  description="Original line 2, removed" value="    println!(\"hello\");"
+    Button "Select Modified line 2"
+    Label  description="Modified line 2, added" value="    println!(\"hello, world\");"
+    Button "Select Original line 3"
+    Label  description="Original line 3" value="}"
+    Button "Select Modified line 3"
+    Label  description="Modified line 3" value="}"
+    Button "Select Original line 4"
+    Label  description="Original line 4, removed" value="// old"
+    Button "Select Modified line 4"
+    Label  description="Modified line 4, added" value="// new"
+  Document "Diff for greeting.rs"  on_action=Focus
+    Button "Collapse greeting.rs"  on_action=Click,Focus
+    Button "Select Original line 1"
+    Button "Select Modified line 1"
+    Label  description="Modified line 1" value="fn greet() {"
+    Button "Select Original line 2"
+    Label  description="Original line 2, removed" value="    println!(\"hello\");"
+    Button "Select Modified line 2"
+    Label  description="Modified line 2, added" value="    println!(\"hello, world\");"
+    Button "Select Original line 3"
+    Button "Select Modified line 3"
+    Label  description="Modified line 3" value="}"
+    Button "Select Original line 4"
+    Label  description="Original line 4, removed" value="// old"
+    Button "Select Modified line 4"
+    Label  description="Modified line 4, added" value="// new"
+
+
+split    16,16 528x140
+unified  16,172 528x180

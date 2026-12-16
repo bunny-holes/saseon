@@ -68,6 +68,7 @@ fn hand_to_base(theme: &Theme, cx: &mut App) {
         .with_style(crate::text::text_view_style(theme))
         .install(cx);
     cx.set_global(crate::plot::colors(theme));
+    cx.set_global(crate::diff::theme(theme));
     let (appearance, colors) = (base_appearance(theme), base_colors(theme));
     if !cx.has_global::<gpui_base::Theme>() {
         return;

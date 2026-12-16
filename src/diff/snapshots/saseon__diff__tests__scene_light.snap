@@ -1,0 +1,90 @@
+---
+source: src/diff/tests.rs
+expression: "scene.draw(gpui :: size(gpui :: px(560.), gpui :: px(380.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 560x380
+quad  #d4d4d2    0,0 560x380
+quad  #f5f5f3    16,16 528x140
+quad  #88888e    16,16 528x1
+quad  #88888e    16,17 1x138
+quad  #88888e    543,17 1x138
+quad  #88888e    17,49 526x1
+quad  #ebebe959  17,50 526x24
+quad  #88888e    279,74 1x21
+quad  #ba1f1c1f  17,95 262x21
+quad  #88888e    279,95 1x21
+quad  #17813e1f  280,95 263x21
+quad  #17813e4d  477,95 55x21
+quad  #88888e    279,116 1x21
+quad  #ba1f1c1f  17,137 262x18
+quad  #ba1f1c4d  89.5,137 23.5x18
+quad  #88888e    279,137 1x18
+quad  #17813e1f  280,137 263x18
+quad  #17813e4d  352.5,137 23.5x18
+quad  #88888e    16,155 528x1
+quad  #f5f5f3    16,172 528x180
+quad  #88888e    16,172 528x1
+quad  #88888e    16,173 1x178
+quad  #88888e    543,173 1x178
+quad  #88888e    17,205 526x1
+quad  #ebebe959  17,206 526x24
+quad  #ba1f1c1f  17,251 526x21
+quad  #17813e1f  17,272 526x21
+quad  #17813e4d  239,272 55x21
+quad  #ba1f1c1f  17,314 526x21
+quad  #ba1f1c4d  114.5,314 23.5x21
+quad  #17813e1f  17,335 526x16
+quad  #17813e4d  114.5,335 23.5x16
+quad  #88888e    16,351 528x1
+icon  #0d0d0f    25,25 16x16
+text  #0d0d0f    49,32 92.5x10      glyphs 11
+text  #4c4c54    495,32 35.5x8.5    glyphs 5
+text  #4c4c54    29,61 107.5x8.5    glyphs 15
+text  #4c4c54    34,84 8x9          glyphs 1
+text  #4c4c54    50,84 8x9          glyphs 1
+text  #0d0d0f    66,84 93.5x9       glyphs 12
+text  #4c4c54    297,84 8x9         glyphs 1
+text  #4c4c54    313,84 8x9         glyphs 1
+text  #0d0d0f    329,84 93.5x9      glyphs 12
+text  #4c4c54    34,105 8x9         glyphs 1
+text  #ba1f1c    50,105 8x9         glyphs 1
+text  #0d0d0f    66,105 171.5x9     glyphs 22
+text  #4c4c54    297,105 8x9        glyphs 1
+text  #17813e    313,105 8x9        glyphs 1
+text  #0d0d0f    329,105 206x9      glyphs 27
+text  #4c4c54    34,126 8x9         glyphs 1
+text  #4c4c54    50,126 8x9         glyphs 1
+text  #0d0d0f    66,126 8x9         glyphs 1
+text  #4c4c54    297,126 8x9        glyphs 1
+text  #4c4c54    313,126 8x9        glyphs 1
+text  #0d0d0f    329,126 8x9        glyphs 1
+text  #4c4c54    34,147 8x8         glyphs 1
+text  #ba1f1c    50,147 8x8         glyphs 1
+text  #0d0d0f    66,147 47x8        glyphs 6
+text  #4c4c54    297,147 8x8        glyphs 1
+text  #17813e    313,147 8x8        glyphs 1
+text  #0d0d0f    329,147 47x8       glyphs 6
+icon  #0d0d0f    25,181 16x16
+text  #0d0d0f    49,188 92.5x10     glyphs 11
+text  #4c4c54    495,188 35.5x8.5   glyphs 5
+text  #4c4c54    29,217 107.5x8.5   glyphs 15
+text  #4c4c54    34,240 8x9         glyphs 1
+text  #4c4c54    59,240 8x9         glyphs 1
+text  #4c4c54    75,240 8x9         glyphs 1
+text  #0d0d0f    91,240 93.5x9      glyphs 12
+text  #4c4c54    34,261 8x9         glyphs 1
+text  #ba1f1c    75,261 8x9         glyphs 1
+text  #0d0d0f    91,261 171.5x9     glyphs 22
+text  #4c4c54    59,282 8x9         glyphs 1
+text  #17813e    75,282 8x9         glyphs 1
+text  #0d0d0f    91,282 226x9       glyphs 29
+text  #4c4c54    34,303 8x9         glyphs 1
+text  #4c4c54    59,303 8x9         glyphs 1
+text  #4c4c54    75,303 8x9         glyphs 1
+text  #0d0d0f    91,303 8x9         glyphs 1
+text  #4c4c54    34,324 8x9         glyphs 1
+text  #ba1f1c    75,324 8x9         glyphs 1
+text  #0d0d0f    91,324 47x9        glyphs 6
+text  #4c4c54    59,345 8x6         glyphs 1
+text  #17813e    75,345 8x6         glyphs 1
+text  #0d0d0f    91,345 47x6        glyphs 6

@@ -49,6 +49,8 @@ pub enum IconName {
     Windows,
     /// An arrow pointing up.
     ArrowUp,
+    /// An arrow pointing down.
+    ArrowDown,
     /// Boxes laid out on a grid.
     Layout,
     /// A link between two things.
@@ -155,6 +157,8 @@ pub enum IconName {
     ChevronDown,
     /// A chevron pointing up: closes, or more.
     ChevronUp,
+    /// Two chevrons, up and down: opens both ways.
+    ChevronsUpDown,
     /// A chevron pointing left: back, or the one before.
     ChevronLeft,
     /// A chevron pointing right: on, or the one after.
@@ -187,10 +191,11 @@ pub enum IconName {
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 70] = [
+    pub const ALL: [IconName; 72] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
+        IconName::ArrowDown,
         IconName::Layout,
         IconName::Link,
         IconName::Cursor,
@@ -244,6 +249,7 @@ impl IconName {
         IconName::Rewind,
         IconName::ChevronDown,
         IconName::ChevronUp,
+        IconName::ChevronsUpDown,
         IconName::ChevronLeft,
         IconName::ChevronRight,
         IconName::Plus,
@@ -266,6 +272,7 @@ impl IconName {
             IconName::Mac => "icons/mac.svg",
             IconName::Windows => "icons/windows.svg",
             IconName::ArrowUp => "icons/arrow-up.svg",
+            IconName::ArrowDown => "icons/arrow-down.svg",
             IconName::Layout => "icons/layout.svg",
             IconName::Link => "icons/link.svg",
             IconName::Cursor => "icons/cursor.svg",
@@ -319,6 +326,7 @@ impl IconName {
             IconName::Rewind => "icons/rewind.svg",
             IconName::ChevronDown => "icons/chevron-down.svg",
             IconName::ChevronUp => "icons/chevron-up.svg",
+            IconName::ChevronsUpDown => "icons/chevrons-up-down.svg",
             IconName::ChevronLeft => "icons/chevron-left.svg",
             IconName::ChevronRight => "icons/chevron-right.svg",
             IconName::Plus => "icons/plus.svg",
@@ -342,6 +350,7 @@ impl IconName {
             IconName::Mac => include_bytes!("../icons/mac.svg"),
             IconName::Windows => include_bytes!("../icons/windows.svg"),
             IconName::ArrowUp => include_bytes!("../icons/arrow-up.svg"),
+            IconName::ArrowDown => include_bytes!("../icons/arrow-down.svg"),
             IconName::Layout => include_bytes!("../icons/layout.svg"),
             IconName::Link => include_bytes!("../icons/link.svg"),
             IconName::Cursor => include_bytes!("../icons/cursor.svg"),
@@ -395,6 +404,7 @@ impl IconName {
             IconName::Rewind => include_bytes!("../icons/rewind.svg"),
             IconName::ChevronDown => include_bytes!("../icons/chevron-down.svg"),
             IconName::ChevronUp => include_bytes!("../icons/chevron-up.svg"),
+            IconName::ChevronsUpDown => include_bytes!("../icons/chevrons-up-down.svg"),
             IconName::ChevronLeft => include_bytes!("../icons/chevron-left.svg"),
             IconName::ChevronRight => include_bytes!("../icons/chevron-right.svg"),
             IconName::Plus => include_bytes!("../icons/plus.svg"),

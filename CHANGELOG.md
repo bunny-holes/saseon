@@ -118,6 +118,15 @@ says so here with how to move.
 
 ### Added
 
+- `diff`, GPUI Kit's patch review: `DiffFile::parse` reads a unified patch (`parse_conflicts` a file with conflict
+  markers), a `DiffState` holds its files, and `Diff` draws them split or unified, with folds, inline changes, hunk
+  separators, conflicts and their resolution, decorations, gutter markers, annotations, line and text selection and
+  copy, all taken into `saseon-kit` with Kit's tests. Drawn in the line language: the mono face on the panel, added
+  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons.
+  `highlighter` is Kit's without a parser (`SyntaxHighlighter`, `Language`, `LanguageConfig`, `LanguageRegistry`), so
+  a diff is not syntax-highlighted unless the app gives it `DiffState::with_syntax_highlighter`; Kit's
+  `HighlightTheme` is its colour, which saseon's theme replaces. `IconName::ArrowDown` and
+  `IconName::ChevronsUpDown` are new.
 - `speech`, GPUI Kit's speech input: `SpeechState` (taken into `saseon-kit` with `SpeechRecognizer`,
   `RecognitionSession`, `SpeechSink`, `AudioInput`, `AudioSink`, `AudioFormat`, `SpeechError`, `SpeechEvent` and
   `SpeechStatus`) captures from the app's input, recognizes with its recognizer and reports the text; `SpeechButton`

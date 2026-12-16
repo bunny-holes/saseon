@@ -29,6 +29,7 @@ mod corner_label;
 mod date_picker;
 mod description_list;
 mod dialog;
+mod diff;
 mod dock;
 mod dropdown_button;
 mod editor;
@@ -162,6 +163,7 @@ pub(crate) enum Part {
     Accordion,
     Separator,
     Setting,
+    Diff,
     List,
     Tree,
     ListItem,
@@ -195,7 +197,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 86] = [
+    pub(crate) const ALL: [Self; 87] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -253,6 +255,7 @@ impl Part {
         Self::Accordion,
         Self::Separator,
         Self::Setting,
+        Self::Diff,
         Self::List,
         Self::Tree,
         Self::ListItem,
@@ -344,6 +347,7 @@ impl Part {
             Self::Accordion => "accordion",
             Self::Separator => "separator",
             Self::Setting => "setting",
+            Self::Diff => "diff",
             Self::List => "list",
             Self::Tree => "tree",
             Self::ListItem => "list-item",
@@ -441,6 +445,7 @@ impl Part {
             Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
             Self::Setting => &setting::EXAMPLES,
+            Self::Diff => &diff::EXAMPLES,
             Self::List => &list::EXAMPLES,
             Self::Tree => &tree::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
@@ -554,6 +559,7 @@ impl Render for Demo {
             Part::Table => table::prepare(self.example, self, window, cx),
             Part::Carousel => carousel::prepare(self.example, self, cx),
             Part::Setting => setting::prepare(self.example, self, cx),
+            Part::Diff => diff::prepare(self.example, self, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Command => command::prepare(self.example, self, window, cx),
@@ -629,6 +635,7 @@ impl Render for Demo {
             Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
             Part::Setting => setting::draw(self.example, self, cx),
+            Part::Diff => diff::draw(self.example, self, cx),
             Part::List => list::draw(self.example, self, cx),
             Part::Tree => tree::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
@@ -788,6 +795,7 @@ mod tests {
             &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
             &super::setting::KEYS[..],
+            &super::diff::KEYS[..],
             &super::list::KEYS[..],
             &super::tree::KEYS[..],
             &super::list_item::KEYS[..],

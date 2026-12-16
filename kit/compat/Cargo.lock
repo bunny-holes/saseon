@@ -5444,8 +5444,10 @@ dependencies = [
 name = "saseon-kit"
 version = "0.6.0"
 dependencies = [
+ "anyhow",
  "gpui",
  "gpui-base",
+ "web-time",
 ]
 
 [[package]]

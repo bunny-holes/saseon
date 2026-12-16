@@ -1,0 +1,11 @@
+---
+source: src/diff/tests.rs
+expression: "test::contrast_table(&pairs)"
+---
+ink on an added line                     #f8f8f7  on #262c22  13.51  text >= 4.5  ok
+ink on a removed line                    #f8f8f7  on #312126  14.40  text >= 4.5  ok
+muted ink on an added line: its number   #d2d6ce  on #262c22   9.69  text >= 4.5  ok
+muted ink on a removed line: its number  #d2d6ce  on #312126  10.33  text >= 4.5  ok
+ink on an added word                     #f8f8f7  on #4b5d38   6.79  text >= 4.5  ok
+ink on a removed word                    #f8f8f7  on #6c3a45   8.49  text >= 4.5  ok
+muted ink on a fold                      #d2d6ce  on #19191b  11.89  text >= 4.5  ok

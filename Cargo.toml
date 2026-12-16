@@ -130,6 +130,11 @@ gpui-base = "=1.0.0"
 # What GPUI Kit's speech input reports its errors in, and its clock, which runs on the web too.
 anyhow = "1"
 web-time = "1"
+similar = { version = "2.7", features = ["unicode"] }
+smallvec = "1"
+unicode-bidi = "0.3.18"
+unicode-segmentation = "1"
+unicode-width = "0.2"
 # saseon's own crates, at the one version they are released at.
 saseon = { path = ".", version = "0.6.0" }
 saseon-assets = { path = "assets", version = "0.6.0" }

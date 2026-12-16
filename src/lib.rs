@@ -53,12 +53,14 @@ pub mod corner_label;
 pub mod date_picker;
 pub mod description_list;
 pub mod dialog;
+pub mod diff;
 pub mod dock;
 pub mod draw;
 pub mod empty;
 pub mod form;
 pub mod grid_layout;
 pub mod group_box;
+pub mod highlighter;
 pub mod history;
 mod hover;
 pub mod hover_card;
@@ -200,6 +202,7 @@ pub fn init(app: &mut App) {
     list::init(app);
     table::init(app);
     carousel::init(app);
+    diff::init(app);
     native_menu::init(app);
 }
 
