@@ -174,6 +174,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
   panel with a hair rule, folding to their icons (names in tooltips) or out of the window. Each row is a Tab stop; Up,
   Down, Home and End go along the rows, Right and Left open and close a submenu. `Collapsible` and `Side`, the
   behaviour layer's, stand at the root as in Kit.
+- `resizable::{h_resizable, v_resizable, resizable_panel, resize_handle, resize_handle_appearance}`, GPUI Kit's, on
+  the behaviour layer's groups and panels (`ResizablePanelGroup`, `ResizablePanel`, `ResizableState`, re-exported):
+  dividers drawn as a hair line, with an ink mark across them while the pointer has them.
 
 ## [0.5.0] - 2026-12-16
 

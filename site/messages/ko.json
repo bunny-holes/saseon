@@ -645,5 +645,10 @@
   "key_focus_row": "다음 줄로 갑니다.",
   "key_next_row": "아래나 위 줄로 갑니다.",
   "key_open_submenu": "줄의 하위 메뉴를 열거나 닫습니다.",
-  "key_go_to_row": "그 줄의 자리로 갑니다."
+  "key_go_to_row": "그 줄의 자리로 갑니다.",
+  "part_resizable": "나란히 또는 위아래로 놓인 판들과 그 사이의 머리카락 선. 끌면 선이 움직입니다(쪽 옆의 목록, 그 아래 기록).",
+  "example_resizable_resizable": "크기 조절",
+  "example_resizable_resizable_says": "한 줄의 두 판. 포인터가 오면 나눔선에 먹색 표시가 뜹니다.",
+  "example_resizable_nested": "겹침",
+  "example_resizable_nested_says": "두 번째 판이 다시 위아래 두 판인 줄."
 }

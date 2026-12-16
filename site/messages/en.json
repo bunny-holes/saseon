@@ -645,5 +645,10 @@
   "key_focus_row": "Moves to the next row.",
   "key_next_row": "Moves to the row below or above.",
   "key_open_submenu": "Opens a row's submenu, or closes it.",
-  "key_go_to_row": "Goes to the row's place."
+  "key_go_to_row": "Goes to the row's place.",
+  "part_resizable": "Panels side by side or one over another, with a hair line between each two that a drag moves: a list beside a page, a log under it.",
+  "example_resizable_resizable": "Resizable",
+  "example_resizable_resizable_says": "Two panels in a row; under the pointer the divider shows an ink mark.",
+  "example_resizable_nested": "Nested",
+  "example_resizable_nested_says": "A row whose second panel is a column of two."
 }

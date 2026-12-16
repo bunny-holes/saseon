@@ -47,6 +47,7 @@ mod progress;
 mod progress_circle;
 mod radio;
 mod rating;
+mod resizable;
 mod scroll;
 mod select;
 mod separator;
@@ -148,12 +149,13 @@ pub(crate) enum Part {
     TitleBar,
     StatusBar,
     Sidebar,
+    Resizable,
     WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 65] = [
+    pub(crate) const ALL: [Self; 66] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -218,6 +220,7 @@ impl Part {
         Self::TitleBar,
         Self::StatusBar,
         Self::Sidebar,
+        Self::Resizable,
         Self::WindowBorder,
     ];
 
@@ -288,6 +291,7 @@ impl Part {
             Self::TitleBar => "title-bar",
             Self::StatusBar => "status-bar",
             Self::Sidebar => "sidebar",
+            Self::Resizable => "resizable",
             Self::WindowBorder => "window-border",
         }
     }
@@ -364,6 +368,7 @@ impl Part {
             Self::TitleBar => &title_bar::EXAMPLES,
             Self::StatusBar => &status_bar::EXAMPLES,
             Self::Sidebar => &sidebar::EXAMPLES,
+            Self::Resizable => &resizable::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
@@ -514,6 +519,7 @@ impl Render for Demo {
             Part::TitleBar => title_bar::draw(self.example, self, cx),
             Part::StatusBar => status_bar::draw(self.example, self, cx),
             Part::Sidebar => sidebar::draw(self.example, self, cx),
+            Part::Resizable => resizable::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
@@ -652,6 +658,7 @@ mod tests {
             &super::title_bar::KEYS[..],
             &super::status_bar::KEYS[..],
             &super::sidebar::KEYS[..],
+            &super::resizable::KEYS[..],
             &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {

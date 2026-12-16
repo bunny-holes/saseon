@@ -556,6 +556,17 @@ export const parts: Part[] = [
     use: messages.part_sidebar,
   },
   {
+    name: "resizable",
+    types: [
+      { type: "ResizablePanelGroup", module: "resizable", file: "src/resizable.rs" },
+      { type: "ResizablePanel", module: "resizable", file: "src/resizable.rs" },
+      { type: "ResizableState", module: "resizable", file: "src/resizable.rs" },
+    ],
+    kit: "resizable::{h_resizable, v_resizable, resizable_panel}",
+    on: ["ground"],
+    use: messages.part_resizable,
+  },
+  {
     name: "window-border",
     types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
     kit: "window_border::WindowBorder",
