@@ -85,6 +85,20 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `saseon::app::Words` builders, one for each word.
 - `Sizable` on `Checkbox`, `Radio`, `Switch`, `Tab`, `Icon`, `Progress` and `Alert`, as GPUI Kit's are, at four sizes
   each (Alert's XSmall is its Small). Medium, the default, is the size each had.
+- `spinner::Spinner`, GPUI Kit's: three quarters of a ring that turns while something is busy, at four sizes, in a
+  tone of the theme (`color`), still under reduced motion, read as its `accessibility_label`.
+- `kbd::Kbd`, GPUI Kit's: a keystroke written as the system writes it (`⇧⌘P`, `Shift+Win+P`) in a small box, or
+  words as they are (`Kbd::label`), with `outline`, `appearance`, the bindings of an action (`binding_for_action`
+  and its kin) and `Kbd::format(key, os)`.
+- `separator::Separator`, GPUI Kit's: a 1px line across or down, dashed or not, with a `label` in its middle and a
+  tone of the theme (`color`).
+- `breadcrumb::{Breadcrumb, BreadcrumbItem}`, GPUI Kit's: the places on the way, links up to the last, a chevron
+  between each two, read as a navigation.
+- `empty::{Empty, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle, EmptyDescription, EmptyContent}`, GPUI
+  Kit's: what a place shows while it holds nothing, in a dashed box. Its title and line are read by their
+  `accessibility_label`.
+- `description_list::{DescriptionList, DescriptionItem, DescriptionText}`, GPUI Kit's: names and values in rows of
+  `columns`, beside or over each other, `bordered`, with separators and `Sizable`.
 
 ## [0.5.0] - 2026-12-16
 

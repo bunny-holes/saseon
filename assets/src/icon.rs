@@ -145,11 +145,41 @@ pub enum IconName {
     Forward,
     /// Two arrows back: skip back.
     Rewind,
+    /// A chevron pointing down: opens below.
+    ChevronDown,
+    /// A chevron pointing up: closes, or more.
+    ChevronUp,
+    /// A chevron pointing left: back, or the one before.
+    ChevronLeft,
+    /// A chevron pointing right: on, or the one after.
+    ChevronRight,
+    /// A plus: add, or one more.
+    Plus,
+    /// A minus: take away, or one fewer.
+    Minus,
+    /// Three quarters of a ring: busy.
+    Loader,
+    /// A page of days: a date.
+    Calendar,
+    /// A clock: a time.
+    Clock,
+    /// A head and shoulders: a person.
+    User,
+    /// A tray: nothing in it yet.
+    Inbox,
+    /// Three dots: more.
+    Ellipsis,
+    /// Three lines: a menu, or a side bar.
+    Menu,
+    /// A frame with a bar at its left: the side bar.
+    PanelLeft,
+    /// Two rows of dots: what a hand takes to drag.
+    Grip,
 }
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 51] = [
+    pub const ALL: [IconName; 66] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -201,6 +231,21 @@ impl IconName {
         IconName::Heart,
         IconName::Forward,
         IconName::Rewind,
+        IconName::ChevronDown,
+        IconName::ChevronUp,
+        IconName::ChevronLeft,
+        IconName::ChevronRight,
+        IconName::Plus,
+        IconName::Minus,
+        IconName::Loader,
+        IconName::Calendar,
+        IconName::Clock,
+        IconName::User,
+        IconName::Inbox,
+        IconName::Ellipsis,
+        IconName::Menu,
+        IconName::PanelLeft,
+        IconName::Grip,
     ];
 
     /// The path a `svg()` element asks the asset source for: `icons/{name}.svg`.
@@ -257,6 +302,21 @@ impl IconName {
             IconName::Heart => "icons/heart.svg",
             IconName::Forward => "icons/forward.svg",
             IconName::Rewind => "icons/rewind.svg",
+            IconName::ChevronDown => "icons/chevron-down.svg",
+            IconName::ChevronUp => "icons/chevron-up.svg",
+            IconName::ChevronLeft => "icons/chevron-left.svg",
+            IconName::ChevronRight => "icons/chevron-right.svg",
+            IconName::Plus => "icons/plus.svg",
+            IconName::Minus => "icons/minus.svg",
+            IconName::Loader => "icons/loader.svg",
+            IconName::Calendar => "icons/calendar.svg",
+            IconName::Clock => "icons/clock.svg",
+            IconName::User => "icons/user.svg",
+            IconName::Inbox => "icons/inbox.svg",
+            IconName::Ellipsis => "icons/ellipsis.svg",
+            IconName::Menu => "icons/menu.svg",
+            IconName::PanelLeft => "icons/panel-left.svg",
+            IconName::Grip => "icons/grip.svg",
         }
     }
 
@@ -314,6 +374,21 @@ impl IconName {
             IconName::Heart => include_bytes!("../icons/heart.svg"),
             IconName::Forward => include_bytes!("../icons/forward.svg"),
             IconName::Rewind => include_bytes!("../icons/rewind.svg"),
+            IconName::ChevronDown => include_bytes!("../icons/chevron-down.svg"),
+            IconName::ChevronUp => include_bytes!("../icons/chevron-up.svg"),
+            IconName::ChevronLeft => include_bytes!("../icons/chevron-left.svg"),
+            IconName::ChevronRight => include_bytes!("../icons/chevron-right.svg"),
+            IconName::Plus => include_bytes!("../icons/plus.svg"),
+            IconName::Minus => include_bytes!("../icons/minus.svg"),
+            IconName::Loader => include_bytes!("../icons/loader.svg"),
+            IconName::Calendar => include_bytes!("../icons/calendar.svg"),
+            IconName::Clock => include_bytes!("../icons/clock.svg"),
+            IconName::User => include_bytes!("../icons/user.svg"),
+            IconName::Inbox => include_bytes!("../icons/inbox.svg"),
+            IconName::Ellipsis => include_bytes!("../icons/ellipsis.svg"),
+            IconName::Menu => include_bytes!("../icons/menu.svg"),
+            IconName::PanelLeft => include_bytes!("../icons/panel-left.svg"),
+            IconName::Grip => include_bytes!("../icons/grip.svg"),
         }
     }
 }

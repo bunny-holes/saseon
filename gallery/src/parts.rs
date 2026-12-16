@@ -8,14 +8,18 @@
 mod alert;
 mod alert_dialog;
 mod badge;
+mod breadcrumb;
 mod button;
 mod card;
 mod checkbox;
 mod chip;
 mod corner_label;
+mod description_list;
 mod dialog;
+mod empty;
 mod icon;
 mod input;
+mod kbd;
 mod label;
 mod link;
 mod linked_text;
@@ -25,8 +29,10 @@ mod message_scroller;
 mod notification;
 mod progress;
 mod radio;
+mod separator;
 mod skeleton;
 mod slider;
+mod spinner;
 mod surface;
 mod switch;
 mod tabs;
@@ -61,6 +67,7 @@ pub(crate) enum Part {
     Tag,
     Link,
     LinkedText,
+    Breadcrumb,
     Input,
     Slider,
     Tooltip,
@@ -69,15 +76,20 @@ pub(crate) enum Part {
     AlertDialog,
     Alert,
     Progress,
+    Spinner,
     Skeleton,
+    Empty,
     Badge,
     CornerLabel,
     Card,
+    Separator,
     ListItem,
+    DescriptionList,
     Surface,
     MessageScroller,
     LiveRegion,
     Label,
+    Kbd,
     Icon,
     TitleBar,
     WindowBorder,
@@ -85,7 +97,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 31] = [
+    pub(crate) const ALL: [Self; 37] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -97,6 +109,7 @@ impl Part {
         Self::Tag,
         Self::Link,
         Self::LinkedText,
+        Self::Breadcrumb,
         Self::Input,
         Self::Slider,
         Self::Tooltip,
@@ -105,15 +118,20 @@ impl Part {
         Self::AlertDialog,
         Self::Alert,
         Self::Progress,
+        Self::Spinner,
         Self::Skeleton,
+        Self::Empty,
         Self::Badge,
         Self::CornerLabel,
         Self::Card,
+        Self::Separator,
         Self::ListItem,
+        Self::DescriptionList,
         Self::Surface,
         Self::MessageScroller,
         Self::LiveRegion,
         Self::Label,
+        Self::Kbd,
         Self::Icon,
         Self::TitleBar,
         Self::WindowBorder,
@@ -133,6 +151,7 @@ impl Part {
             Self::Tag => "tag",
             Self::Link => "link",
             Self::LinkedText => "linked-text",
+            Self::Breadcrumb => "breadcrumb",
             Self::Input => "input",
             Self::Slider => "slider",
             Self::Tooltip => "tooltip",
@@ -141,15 +160,20 @@ impl Part {
             Self::AlertDialog => "alert-dialog",
             Self::Alert => "alert",
             Self::Progress => "progress",
+            Self::Spinner => "spinner",
             Self::Skeleton => "skeleton",
+            Self::Empty => "empty",
             Self::Badge => "badge",
             Self::CornerLabel => "corner-label",
             Self::Card => "card",
+            Self::Separator => "separator",
             Self::ListItem => "list-item",
+            Self::DescriptionList => "description-list",
             Self::Surface => "surface",
             Self::MessageScroller => "message-scroller",
             Self::LiveRegion => "live-region",
             Self::Label => "label",
+            Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
             Self::WindowBorder => "window-border",
@@ -175,6 +199,7 @@ impl Part {
             Self::Tag => &tag::EXAMPLES,
             Self::Link => &link::EXAMPLES,
             Self::LinkedText => &linked_text::EXAMPLES,
+            Self::Breadcrumb => &breadcrumb::EXAMPLES,
             Self::Input => &input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
@@ -183,15 +208,20 @@ impl Part {
             Self::AlertDialog => &alert_dialog::EXAMPLES,
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
+            Self::Spinner => &spinner::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
+            Self::Empty => &empty::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
             Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::Separator => &separator::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
+            Self::DescriptionList => &description_list::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
             Self::LiveRegion => &live_region::EXAMPLES,
             Self::Label => &label::EXAMPLES,
+            Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
@@ -276,6 +306,7 @@ impl Render for Demo {
             Part::Tag => tag::draw(self.example, self, cx),
             Part::Link => link::draw(self.example, self, cx),
             Part::LinkedText => linked_text::draw(self.example, self, cx),
+            Part::Breadcrumb => breadcrumb::draw(self.example, self, cx),
             Part::Input => input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
@@ -284,15 +315,20 @@ impl Render for Demo {
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
+            Part::Spinner => spinner::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
+            Part::Empty => empty::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::Separator => separator::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
+            Part::DescriptionList => description_list::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
             Part::LiveRegion => live_region::draw(self.example, self, cx),
             Part::Label => label::draw(self.example, self, cx),
+            Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
@@ -380,6 +416,7 @@ mod tests {
             &super::tag::KEYS[..],
             &super::link::KEYS[..],
             &super::linked_text::KEYS[..],
+            &super::breadcrumb::KEYS[..],
             &super::input::KEYS[..],
             &super::slider::KEYS[..],
             &super::tooltip::KEYS[..],
@@ -388,15 +425,20 @@ mod tests {
             &super::alert_dialog::KEYS[..],
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
+            &super::spinner::KEYS[..],
             &super::skeleton::KEYS[..],
+            &super::empty::KEYS[..],
             &super::badge::KEYS[..],
             &super::corner_label::KEYS[..],
             &super::card::KEYS[..],
+            &super::separator::KEYS[..],
             &super::list_item::KEYS[..],
+            &super::description_list::KEYS[..],
             &super::surface::KEYS[..],
             &super::message_scroller::KEYS[..],
             &super::live_region::KEYS[..],
             &super::label::KEYS[..],
+            &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],
             &super::window_border::KEYS[..],

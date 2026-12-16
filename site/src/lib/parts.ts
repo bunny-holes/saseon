@@ -110,6 +110,17 @@ export const parts: Part[] = [
     use: messages.part_linked_text,
   },
   {
+    name: "breadcrumb",
+    types: [
+      { type: "Breadcrumb", module: "breadcrumb", file: "src/breadcrumb.rs" },
+      { type: "BreadcrumbItem", module: "breadcrumb", file: "src/breadcrumb.rs" },
+    ],
+    kit: "breadcrumb::{Breadcrumb, BreadcrumbItem}",
+    draws: ["src/link.rs"],
+    on: ["panel"],
+    use: messages.part_breadcrumb,
+  },
+  {
     name: "input",
     types: [{ type: "Input", module: "input", file: "src/input.rs" }],
     kit: "input::Input",
@@ -169,11 +180,32 @@ export const parts: Part[] = [
     use: messages.part_progress,
   },
   {
+    name: "spinner",
+    types: [{ type: "Spinner", module: "spinner", file: "src/spinner.rs" }],
+    kit: "spinner::Spinner",
+    on: ["ground", "panel"],
+    use: messages.part_spinner,
+  },
+  {
     name: "skeleton",
     types: [{ type: "Skeleton", module: "skeleton", file: "src/skeleton.rs" }],
     kit: "skeleton::Skeleton",
     on: ["ground", "panel"],
     use: messages.part_skeleton,
+  },
+  {
+    name: "empty",
+    types: [
+      { type: "Empty", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyHeader", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyMedia", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyTitle", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyDescription", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyContent", module: "empty", file: "src/empty.rs" },
+    ],
+    kit: "empty::Empty",
+    on: ["ground", "panel"],
+    use: messages.part_empty,
   },
   {
     name: "badge",
@@ -194,6 +226,13 @@ export const parts: Part[] = [
     use: messages.part_card,
   },
   {
+    name: "separator",
+    types: [{ type: "Separator", module: "separator", file: "src/separator.rs" }],
+    kit: "separator::Separator",
+    on: ["ground", "panel"],
+    use: messages.part_separator,
+  },
+  {
     name: "list-item",
     types: [{ type: "ListItem", module: "list", file: "src/list.rs" }],
     kit: "list::ListItem",
@@ -201,6 +240,17 @@ export const parts: Part[] = [
     draws: ["src/card.rs"],
     on: ["ground"],
     use: messages.part_list_item,
+  },
+  {
+    name: "description-list",
+    types: [
+      { type: "DescriptionList", module: "description_list", file: "src/description_list.rs" },
+      { type: "DescriptionItem", module: "description_list", file: "src/description_list.rs" },
+      { type: "DescriptionText", module: "description_list", file: "src/description_list.rs" },
+    ],
+    kit: "description_list::DescriptionList",
+    on: ["ground", "panel"],
+    use: messages.part_description_list,
   },
   {
     name: "surface",
@@ -229,6 +279,13 @@ export const parts: Part[] = [
     kit: "label::Label",
     on: ["ground", "panel"],
     use: messages.part_label,
+  },
+  {
+    name: "kbd",
+    types: [{ type: "Kbd", module: "kbd", file: "src/kbd.rs" }],
+    kit: "kbd::Kbd",
+    on: ["ground", "panel"],
+    use: messages.part_kbd,
   },
   {
     name: "icon",

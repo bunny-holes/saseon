@@ -178,3 +178,60 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(THUMB_HELD, theme.ink(), theme.panel(), Need::Graphic),
     ]
 }
+
+/// The two tests every part keeps of its states, written once: `each_state_keeps_its_tree_and_boxes` opens `$build`'s
+/// view in a window `$w` by `$h` and snapshots its accessibility tree, the marks and the boxes of `$boxes` (each a
+/// `debug_selector`) as `structure`; `each_state_keeps_its_scene` draws it in the light and the dark look and snapshots
+/// each as `scene_light` and `scene_dark`. `$build` is a closure `|window, cx| -> View`, given the view's context.
+#[cfg(test)]
+macro_rules! states {
+    ($build:expr, ($w:expr, $h:expr), $boxes:expr) => {
+        #[gpui::test]
+        fn each_state_keeps_its_tree_and_boxes(cx: &mut gpui::TestAppContext) {
+            cx.update(|cx| {
+                cx.set_global($crate::theme::Theme::new(
+                    &$crate::theme::Scheme::SASEON,
+                    $crate::theme::ThemeMode::Light,
+                ))
+            });
+            let (_, mut window) = $crate::test::open(cx, $build);
+            window.simulate_resize(gpui::size(gpui::px($w), gpui::px($h)));
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                "structure",
+                format!(
+                    "{}\n{}\n{}",
+                    $crate::test::a11y_tree(&mut window),
+                    $crate::test::marks(),
+                    $crate::test::boxes(&mut window, &$boxes)
+                )
+            );
+        }
+
+        #[test]
+        fn each_state_keeps_its_scene() {
+            use gpui::AppContext as _;
+            for (look, name) in [
+                ($crate::theme::ThemeMode::Light, "light"),
+                ($crate::theme::ThemeMode::Dark, "dark"),
+            ] {
+                let mut scene = $crate::test::SceneTest::new($crate::assets::Assets);
+                scene.app().update(|cx| {
+                    cx.set_global($crate::theme::Theme::new(
+                        &$crate::theme::Scheme::SASEON,
+                        look,
+                    ))
+                });
+                insta::assert_snapshot!(
+                    format!("scene_{name}"),
+                    scene.draw(gpui::size(gpui::px($w), gpui::px($h)), |window, cx| {
+                        cx.new(|cx| ($build)(window, cx))
+                    })
+                );
+            }
+        }
+    };
+}
+
+#[cfg(test)]
+pub(crate) use states;

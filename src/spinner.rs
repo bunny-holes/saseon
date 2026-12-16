@@ -1,0 +1,172 @@
+//! A spinner: something is busy, and how long it takes is not known.
+
+use std::time::Duration;
+
+use gpui::{
+    Animation, AnimationExt as _, App, ElementId, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, SharedString, Styled as _, Transformation, Window, percentage,
+    px, svg,
+};
+
+use crate::a11y::static_text;
+use crate::icon::{IconName, IconNamed};
+use crate::theme::{ActiveTheme as _, Tone};
+use crate::{Sizable, Size};
+
+/// How long the glyph takes to go round once.
+const TURN: Duration = Duration::from_millis(800);
+
+/// GPUI Kit's `Spinner` in saseon's lines: three quarters of a ring that turns while something is busy, in the muted
+/// tone unless given another. With reduced motion it stands still. It is read to assistive technology as its
+/// [`Self::accessibility_label`], "Loading" unless told, and takes no focus; spinners side by side in one box each
+/// say what is busy, as the label tells them apart.
+///
+/// ```
+/// use gpui::IntoElement;
+/// use saseon::spinner::Spinner;
+///
+/// # fn view() -> impl IntoElement {
+/// Spinner::new().accessibility_label("Fetching the list")
+/// # }
+/// ```
+#[derive(IntoElement)]
+pub struct Spinner {
+    icon: SharedString,
+    tone: Tone,
+    size: Size,
+    name: SharedString,
+}
+
+impl Default for Spinner {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Spinner {
+    /// A spinner of the medium size, 16px.
+    pub fn new() -> Self {
+        Self {
+            icon: IconName::Loader.path().into(),
+            tone: Tone::Muted,
+            size: Size::Medium,
+            name: "Loading".into(),
+        }
+    }
+
+    /// The glyph that turns, [`IconName::Loader`] unless told.
+    #[must_use]
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = icon.path();
+        self
+    }
+
+    /// The tone it is drawn in: GPUI Kit's `color`, which saseon takes from the theme.
+    #[must_use]
+    pub fn color(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// What assistive technology reads: what is busy.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
+    }
+}
+
+impl Sizable for Spinner {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
+impl RenderOnce for Spinner {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let side = match self.size {
+            Size::XSmall => 12.,
+            Size::Small => 14.,
+            Size::Large => 24.,
+            _ => 16.,
+        };
+        let glyph = svg()
+            .debug_selector(|| "spinner".to_owned())
+            .path(self.icon)
+            .size(px(side))
+            .flex_none()
+            .text_color(cx.theme().tone(self.tone));
+        let drawn = if cx.reduce_motion() {
+            glyph.into_any_element()
+        } else {
+            glyph
+                .with_animation(
+                    "spinner-turn",
+                    Animation::new(TURN).repeat(),
+                    |glyph, delta| {
+                        glyph.with_transformation(Transformation::rotate(percentage(delta)))
+                    },
+                )
+                .into_any_element()
+        };
+        static_text(
+            ElementId::Name(format!("spinner: {}", self.name).into()),
+            self.name,
+            gpui::div().flex_none().child(drawn),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Context, Render, div};
+
+    use super::*;
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .gap(px(8.))
+                .p(px(8.))
+                .bg(cx.theme().panel())
+                .child(
+                    Spinner::new()
+                        .with_size(Size::XSmall)
+                        .accessibility_label("Fetching"),
+                )
+                .child(
+                    Spinner::new()
+                        .with_size(Size::Small)
+                        .accessibility_label("Saving"),
+                )
+                .child(Spinner::new())
+                .child(
+                    Spinner::new()
+                        .with_size(Size::Large)
+                        .color(Tone::Signal)
+                        .accessibility_label("Sending"),
+                )
+        }
+    }
+
+    crate::test::states!(|_, _| Probe, (120., 40.), ["spinner"]);
+
+    #[test]
+    fn with_reduced_motion_it_stands_still() {
+        use gpui::AppContext as _;
+        let mut scene = crate::test::SceneTest::new(crate::assets::Assets);
+        scene.app().update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+            cx.set_reduce_motion(true);
+        });
+        let frame = scene.draw(gpui::size(px(120.), px(40.)), |_, cx| cx.new(|_| Probe));
+        assert!(!frame.contains("transformed"), "{frame}");
+    }
+}
