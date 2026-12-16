@@ -172,6 +172,32 @@ wraps_element!(HiddenWhen, element, |wrapper, node| if wrapper.hidden {
     node.set_hidden();
 });
 
+/// Gives the element it wraps the words assistive technology reads as its value, in place of the number it says: a
+/// slider's `1:05 of 3:20`. GPUI's div writes them with `aria_value`; this writes them on an element drawn by another
+/// part, such as the behaviour layer's slider rendered by the part that draws it, after what that element writes.
+pub struct ValueText<E> {
+    text: Option<SharedString>,
+    element: E,
+}
+
+/// Wraps `element` so assistive technology reads `text` as its value. With no text the element is read as it is.
+///
+/// The element needs an id and a role of its own, as [`hidden_when`]'s does.
+pub fn value_text<E: IntoElement>(text: Option<SharedString>, element: E) -> ValueText<E::Element> {
+    ValueText {
+        text,
+        element: element.into_element(),
+    }
+}
+
+wraps_element!(
+    ValueText,
+    element,
+    |wrapper, node| if let Some(text) = &wrapper.text {
+        node.set_value(text.to_string());
+    }
+);
+
 /// Reads the element it wraps to assistive technology as static text, the way a screen reader reads a line on a web
 /// page. GPUI's div puts no text in the accessibility tree, and neither does saseon's `Label`, so a line
 /// drawn with them is skipped.

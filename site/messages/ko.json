@@ -451,5 +451,9 @@
   "example_tag_outline": "외곽선",
   "example_tag_outline_says": "채우지 않고 역할의 톤으로 선과 글자만.",
   "example_tag_small": "작게",
-  "example_tag_small_says": "Kit의 Sizable로 작은 크기."
+  "example_tag_small_says": "Kit의 Sizable로 작은 크기.",
+  "example_slider_range": "범위",
+  "example_slider_range_says": "두 값과 그 사이를 먹색으로: 가격의 아래와 위.",
+  "example_slider_vertical": "세로",
+  "example_slider_vertical_says": "높이를 따라 세워, 가장 작은 값이 아래: 수준."
 }

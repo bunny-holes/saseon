@@ -451,5 +451,9 @@
   "example_tag_outline": "Outline",
   "example_tag_outline_says": "A line and words in the role's tone, with no fill.",
   "example_tag_small": "Small",
-  "example_tag_small_says": "The small size, by Kit's Sizable."
+  "example_tag_small_says": "The small size, by Kit's Sizable.",
+  "example_slider_range": "Range",
+  "example_slider_range_says": "Two values with the span between them in ink: a price from and to.",
+  "example_slider_vertical": "Vertical",
+  "example_slider_vertical_says": "Up the height, the least value at the bottom: a level."
 }

@@ -44,6 +44,7 @@ use gpui::{
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
 use saseon::message_scroller::MessageScrollerState;
+use saseon::slider::SliderState;
 use saseon::theme::SANS;
 
 /// A part of saseon with a page of its own, by the name its page and the gallery's `part` take.
@@ -215,8 +216,8 @@ pub(crate) struct Demo {
     chosen: usize,
     /// How many times the button, the chip or the link was pressed.
     presses: usize,
-    /// Where the slider stands, from 0 to 1.
-    value: f32,
+    /// The slider's value, made the first time it is drawn.
+    slider: Option<Entity<SliderState>>,
     /// The input's text, made the first time it is drawn.
     field: Option<Entity<InputState>>,
     /// The answer to the alert dialog, once it is given: yes or no.
@@ -236,7 +237,7 @@ impl Demo {
             on: false,
             chosen: 0,
             presses: 0,
-            value: 0.,
+            slider: None,
             field: None,
             answer: None,
             pressed: None,
@@ -247,7 +248,6 @@ impl Demo {
             Part::Radio => radio::start(example, &mut demo),
             Part::Switch => switch::start(example, &mut demo),
             Part::ToggleGroup => toggle_group::start(example, &mut demo),
-            Part::Slider => slider::start(example, &mut demo),
             Part::Alert => alert::start(example, &mut demo),
             _ => {}
         }
@@ -260,6 +260,7 @@ impl Render for Demo {
         match self.part {
             Part::Input => input::prepare(self.example, self, window, cx),
             Part::MessageScroller => message_scroller::prepare(self, cx),
+            Part::Slider => slider::prepare(self.example, self, cx),
             _ => {}
         }
         let theme = *cx.theme();

@@ -33,7 +33,7 @@ use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState
 use saseon::notification::Notification;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
-use saseon::slider::{Slide, Slider};
+use saseon::slider::{Slider, SliderState};
 use saseon::space::Space;
 use saseon::styled::{Side, ThemeStyled as _};
 use saseon::surface::Surface;
@@ -85,8 +85,8 @@ pub(crate) struct Gallery {
     view: usize,
     speed: usize,
     starred: bool,
-    seek: f32,
-    volume: f32,
+    /// The two sliders' values, made the first time they are drawn: a seek bar and a volume.
+    sliders: Option<[Entity<SliderState>; 2]>,
     /// Where the picture's area was last pressed.
     pressed: Option<(f32, f32)>,
     /// The two inputs' text, made the first time they are drawn.
@@ -108,8 +108,7 @@ impl Gallery {
             view: 0,
             speed: 2,
             starred: true,
-            seek: 0.25,
-            volume: 0.7,
+            sliders: None,
             pressed: None,
             fields: None,
             lines: None,
@@ -145,6 +144,15 @@ impl Render for Gallery {
         let lines = self
             .lines
             .get_or_insert_with(|| cx.new(|cx| MessageScrollerState::new(LINES, cx)))
+            .clone();
+        let pulls = self
+            .sliders
+            .get_or_insert_with(|| {
+                [
+                    cx.new(|_| SliderState::new().max(1.).step(0.05).default_value(0.25)),
+                    cx.new(|_| SliderState::new().max(1.).step(0.1).default_value(0.7)),
+                ]
+            })
             .clone();
         let root = div();
         #[cfg(any(test, feature = "trace"))]
@@ -192,7 +200,7 @@ impl Render for Gallery {
                             .child(card("SPACE", spacing(theme), theme))
                             .child(card("CHOOSING", choosing(self, cx), theme))
                             .child(card("TYPING", typing(fields), theme))
-                            .child(card("SLIDERS", sliders(self, cx), theme))
+                            .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
                             .child(card("NOTICES", notices(), theme))
                             .child(card("CARDS & ROWS", things(theme), theme))
                             .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme))
@@ -1002,29 +1010,26 @@ fn message_list(
 }
 
 /// A seek bar that has kept part of what follows, and a volume.
-fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
+fn sliders(
+    [seek, volume]: &[Entity<SliderState>; 2],
+    gallery: &Gallery,
+    cx: &Context<Gallery>,
+) -> impl IntoElement {
     div()
         .flex()
         .flex_col()
         .gap(px(16.))
         .child(
-            Slider::new("slider-seek", "Position")
-                .value(gallery.seek)
-                .reach(0.6)
-                .on_change(cx.listener(|this, slide: &Slide, _, cx| {
-                    this.seek = slide.value;
-                    cx.notify();
-                })),
+            Slider::new(seek)
+                .id("slider-seek")
+                .accessibility_label("Position")
+                .reach(0.6),
         )
         .child(
             div().w(px(120.)).child(
-                Slider::new("slider-volume", "Volume")
-                    .value(gallery.volume)
-                    .step(0.1)
-                    .on_change(cx.listener(|this, slide: &Slide, _, cx| {
-                        this.volume = slide.value;
-                        cx.notify();
-                    })),
+                Slider::new(volume)
+                    .id("slider-volume")
+                    .accessibility_label("Volume"),
             ),
         )
         .child({
@@ -1212,8 +1217,11 @@ fn dark_strip() -> DarkStrip {
 }
 
 impl gpui::RenderOnce for DarkStrip {
-    fn render(self, _: &mut Window, cx: &mut gpui::App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut gpui::App) -> impl IntoElement {
         let theme = *cx.theme();
+        let seek = window.use_keyed_state("dark-seek", cx, |_, _| {
+            SliderState::new().max(1.).step(0.05).default_value(0.3)
+        });
         div()
             .flex()
             .items_center()
@@ -1228,10 +1236,10 @@ impl gpui::RenderOnce for DarkStrip {
             )
             .child(
                 div().flex_1().child(
-                    Slider::new("dark-seek", "Position")
-                        .value(0.3)
-                        .reach(0.5)
-                        .on_change(|_, _, _| {}),
+                    Slider::new(&seek)
+                        .id("dark-seek")
+                        .accessibility_label("Position")
+                        .reach(0.5),
                 ),
             )
     }

@@ -117,8 +117,11 @@ export const parts: Part[] = [
   },
   {
     name: "slider",
-    types: [{ type: "Slider", module: "slider", file: "src/slider.rs" }],
-    kit: "slider::Slider",
+    types: [
+      { type: "Slider", module: "slider", file: "src/slider.rs" },
+      { type: "SliderState", module: "slider", file: "src/slider.rs" },
+    ],
+    kit: "slider::{Slider, SliderState}",
     use: messages.part_slider,
   },
   {

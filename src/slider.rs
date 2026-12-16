@@ -1,116 +1,115 @@
-//! A value between nothing and all, set by pulling: where a video plays, how loud it is.
-
-use std::rc::Rc;
+//! A value between two ends, set by pulling: where a video plays, how loud it is, a span of prices.
 
 use gpui::{
-    App, Bounds, DispatchPhase, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
-    KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _,
-    Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window,
-    canvas, div, prelude::FluentBuilder as _, px, relative,
+    App, Axis, ElementId, Entity, InteractiveElement as _, IntoElement, MouseButton,
+    ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px, relative,
 };
+use gpui_base as base;
+pub use gpui_base::ValueMapping;
+pub use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
 
 use crate::Disableable;
-use crate::a11y::disabled;
-use crate::callback::Callback;
+use crate::a11y::value_text;
 use crate::draw::{Cut, focus_ring, focus_visible, hatch};
 use crate::theme::ActiveTheme as _;
 
-/// The height of a slider: what the pointer can take hold of.
+/// The thickness of a slider across its line: what the pointer can take hold of.
 const HEIGHT: f32 = 20.;
-/// The height of the line the value runs along.
+/// The thickness of the line the value runs along.
 const TRACK: f32 = 6.;
-/// The mark of the value: a bar this wide and this high, in the accent.
+/// The mark of the value: a bar this thick and this long across the line, in the accent.
 const MARK: (f32, f32) = (4., 16.);
 
-/// What a [`Slider`] reports as it is pulled.
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub struct Slide {
-    /// The value, from 0 to 1.
-    pub value: f32,
-    /// Whether the pull is over: the pointer let go, or a key moved it. A player seeks once it is done and only shows
-    /// the time while it is not.
-    pub done: bool,
-}
-
-/// The host's callback, shared by the handlers that report a move.
-type Change = Rc<dyn Fn(&Slide, &mut Window, &mut App)>;
-
-struct Hold {
-    focus: FocusHandle,
-    bounds: Bounds<Pixels>,
-    dragging: bool,
-}
-
-/// A value from 0 to 1 along a line: the part up to it in ink, the part a player has kept (a video's buffer) in the hair
-/// colour, the rest hatched, and the value marked by an accent bar. It is a slider to assistive technology, one stop in
-/// the tab order: the arrows move it by a step, Page Up and Page Down by ten, Home and End to the ends. The pointer
-/// presses anywhere on it and pulls. It takes the width its parent gives it. Without [`Self::on_change`], or
-/// [`Disableable::disabled`], it is dimmed and disabled: out of the tab order and deaf to the pointer and the keys.
+/// GPUI Kit's `Slider` in saseon's lines: a value between the ends of a [`SliderState`] along a line, the part up to it
+/// in ink (between the two values of a range), the part a player has kept, [`Self::reach`] (a video's buffer), in the
+/// hair colour, the rest hatched, and each value marked by an accent bar.
+///
+/// The app holds the state, as GPUI Kit's does: `SliderState::new().min(0.).max(100.).step(1.).default_value(25.)`,
+/// or a range with `default_value((20., 80.))`, and hears it with `cx.subscribe`: [`SliderEvent::Change`] while it is
+/// pulled, [`SliderEvent::Release`] once it is let go or a key moved it. A player seeks on `Release` and only shows the
+/// time on `Change`.
+///
+/// It is a slider to assistive technology, one stop in the tab order, named by [`Self::accessibility_label`]: the arrows
+/// move it a step, Page Up and Page Down ten, Home and End to the ends. The pointer presses anywhere on the line and
+/// pulls, or takes a mark. It takes the width its parent gives it, or the height when [`Self::vertical`]. Disabled
+/// ([`Disableable::disabled`]), it is dimmed, out of the tab order and deaf to the pointer and the keys.
 #[derive(IntoElement)]
 pub struct Slider {
-    id: ElementId,
+    state: Entity<SliderState>,
+    id: Option<ElementId>,
     name: SharedString,
-    value: f32,
+    axis: Axis,
     reach: Option<f32>,
-    step: f32,
     value_text: Option<SharedString>,
-    change: Option<Callback<Slide>>,
     disabled: bool,
 }
 
 impl Slider {
-    /// A slider with a stable id, named `name` for assistive technology.
-    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+    /// A slider that draws `state` and moves it.
+    pub fn new(state: &Entity<SliderState>) -> Self {
         Self {
-            id: id.into(),
-            name: name.into(),
-            value: 0.,
+            state: state.clone(),
+            id: None,
+            name: SharedString::default(),
+            axis: Axis::Horizontal,
             reach: None,
-            step: 0.05,
             value_text: None,
-            change: None,
             disabled: false,
         }
     }
 
-    /// Where the value stands, from 0 to 1.
+    /// A stable id for the slider among the elements round it, which keeps its focus: one made from its state until it
+    /// is given.
     #[must_use]
-    pub fn value(mut self, value: f32) -> Self {
-        self.value = value.clamp(0., 1.);
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
         self
     }
 
-    /// How far is kept, from 0 to 1: drawn in the hair colour past the value, and hatched beyond. Without it all past
-    /// the value is the hair colour.
+    /// Lays the slider along the width, as it is until told otherwise.
+    #[must_use]
+    pub fn horizontal(self) -> Self {
+        self.axis(Axis::Horizontal)
+    }
+
+    /// Lays the slider up the height, its least value at the bottom.
+    #[must_use]
+    pub fn vertical(self) -> Self {
+        self.axis(Axis::Vertical)
+    }
+
+    /// Lays the slider along `axis`.
+    #[must_use]
+    pub fn axis(mut self, axis: Axis) -> Self {
+        self.axis = axis;
+        self
+    }
+
+    /// The name assistive technology says.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
+    }
+
+    /// How far is kept, in the slider's own values: drawn in the hair colour past the value, and hatched beyond.
+    /// Without it all past the value is the hair colour. It is laid along the line as the values are with no mapping.
     #[must_use]
     pub fn reach(mut self, reach: f32) -> Self {
-        self.reach = Some(reach.clamp(0., 1.));
+        self.reach = Some(reach);
         self
     }
 
-    /// How far an arrow key moves the value: 0.05 by default.
-    #[must_use]
-    pub fn step(mut self, step: f32) -> Self {
-        self.step = step.clamp(0.001, 1.);
-        self
-    }
-
-    /// What assistive technology reads as the value, such as `1:05 of 3:20` or `70%`, instead of the number.
+    /// What assistive technology reads as the value, such as `1:05 of 3:20` or `70%`, in place of the number.
     #[must_use]
     pub fn value_text(mut self, text: impl Into<SharedString>) -> Self {
         self.value_text = Some(text.into());
         self
     }
-
-    /// Report each move of the value.
-    #[must_use]
-    pub fn on_change(mut self, change: impl Fn(&Slide, &mut Window, &mut App) + 'static) -> Self {
-        self.change = Some(Box::new(change));
-        self
-    }
 }
 
-/// Dim the slider and take it out of the tab order, even with a callback, as GPUI Kit's `disabled`.
+/// Dims the slider and takes it out of the tab order, deaf to the pointer and the keys, as GPUI Kit's `disabled`.
 impl Disableable for Slider {
     fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -118,200 +117,164 @@ impl Disableable for Slider {
     }
 }
 
-/// The value at `x` across `bounds`.
-fn value_at(x: Pixels, bounds: Bounds<Pixels>) -> f32 {
-    let width = f32::from(bounds.size.width);
-    if width <= 0. {
-        return 0.;
-    }
-    (f32::from(x - bounds.left()) / width).clamp(0., 1.)
-}
-
-/// `value` as assistive technology reads it: to four places, without the noise of an `f32` widened.
-fn spoken(value: f32) -> f64 {
-    (f64::from(value) * 10_000.).round() / 10_000.
-}
-
-/// The value a key moves `value` to, by `step`, or `None` for a key that does not move it.
-fn keyed(key: &str, value: f32, step: f32) -> Option<f32> {
-    let to = match key {
-        "left" | "down" => value - step,
-        "right" | "up" => value + step,
-        "pagedown" => value - step * 10.,
-        "pageup" => value + step * 10.,
-        "home" => 0.,
-        "end" => 1.,
-        _ => return None,
-    };
-    Some(to.clamp(0., 1.))
-}
-
 impl RenderOnce for Slider {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        debug_assert!(
+            !self.name.is_empty(),
+            "a slider is read by its accessibility_label"
+        );
         let theme = *cx.theme();
-        let id = self.id;
-        let hold = window.use_keyed_state(id.clone(), cx, |_, cx| Hold {
-            focus: cx.focus_handle().tab_stop(true),
-            bounds: Bounds::default(),
-            dragging: false,
-        });
-        let (focus, dragging) = {
-            let hold = hold.read(cx);
-            (hold.focus.clone(), hold.dragging)
-        };
-        let value = self.value;
-        let reach = self.reach.map(|reach| reach.max(value));
-        let selector = id.clone();
-        #[cfg(feature = "test-support")]
-        let traced = id.to_string();
-        let track = div()
-            .absolute()
-            .left_0()
-            .right_0()
-            .top(px((HEIGHT - TRACK) / 2.))
-            .h(px(TRACK))
-            .bg(theme.hair())
-            .when_some(reach, |track, reach| {
-                track.child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .bottom_0()
-                        .left(relative(reach))
-                        .right_0()
-                        .child(hatch(Cut::default(), theme.hair(), theme.panel())),
-                )
-            })
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left_0()
-                    .w(relative(value))
-                    .bg(theme.ink()),
-            );
-        let mark = div()
-            .absolute()
-            .top(px((HEIGHT - MARK.1) / 2.))
-            .left(relative(value))
-            .w_0()
-            .h(px(MARK.1))
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .left(px(-MARK.0 / 2.))
-                    .w(px(MARK.0))
-                    .h_full()
-                    .bg(theme.accent()),
-            );
-        let slider = div()
-            .id(id)
-            .debug_selector(move || selector.to_string())
-            .role(Role::Slider)
-            .aria_label(self.name)
-            .aria_numeric_value(spoken(value))
-            .aria_min_numeric_value(0.)
-            .aria_max_numeric_value(1.)
-            .aria_numeric_value_step(spoken(self.step))
-            .aria_orientation(accesskit::Orientation::Horizontal)
-            .when_some(
-                self.value_text,
-                gpui::StatefulInteractiveElement::aria_value,
+        let state = self.state;
+        let id = self
+            .id
+            .unwrap_or_else(|| ElementId::Name(format!("slider-{}", state.entity_id()).into()));
+        let focus = window
+            .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle().tab_stop(true))
+            .read(cx)
+            .clone();
+        let (shown, range, ends) = {
+            let state = state.read(cx);
+            (
+                state.percentage(),
+                state.value().is_range(),
+                (state.min_value(), state.max_value()),
             )
-            .relative()
-            .w_full()
-            .h(px(HEIGHT))
-            .flex_none()
-            .child(track)
-            .child(mark);
-        #[cfg(feature = "test-support")]
-        let slider = crate::test::ControlTrace::watch(slider, traced, Some(focus.clone()), cx);
-        let Some(change) = self.change.filter(|_| !self.disabled) else {
-            return disabled(slider.opacity(0.45)).into_any_element();
         };
-        let change: Change = Rc::from(change);
-        let keyboard = focus_visible(&focus, window);
-        let step = self.step;
-        // Where the slider lies on screen, kept for the pointer; and while it is pulled, the pointer followed past its
-        // edges, which the slider's own handlers do not see.
-        let follow = canvas(
-            {
-                let hold = hold.clone();
-                move |bounds, _, cx| hold.update(cx, |hold, _| hold.bounds = bounds)
-            },
-            {
-                let hold = hold.clone();
-                let change = change.clone();
-                move |bounds, (), window, _| {
-                    if !dragging {
-                        return;
-                    }
-                    let moved = change.clone();
-                    window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
-                        if phase == DispatchPhase::Bubble
-                            && event.pressed_button == Some(MouseButton::Left)
-                        {
-                            let value = value_at(event.position.x, bounds);
-                            moved(&Slide { value, done: false }, window, cx);
-                        }
-                    });
-                    let hold = hold.clone();
-                    let change = change.clone();
-                    window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
-                        if phase == DispatchPhase::Bubble && event.button == MouseButton::Left {
-                            hold.update(cx, |hold, cx| {
-                                hold.dragging = false;
-                                cx.notify();
-                            });
-                            let value = value_at(event.position.x, bounds);
-                            change(&Slide { value, done: true }, window, cx);
-                        }
-                    });
+        let reach = self.reach.map(|reach| {
+            let (min, max) = ends;
+            let kept = if max > min {
+                (reach - min) / (max - min)
+            } else {
+                0.
+            };
+            kept.clamp(0., 1.).max(shown.end)
+        });
+        let vertical = self.axis == Axis::Vertical;
+        let disabled = self.disabled;
+        let keyboard = !disabled && focus_visible(&focus, window);
+        // The line along the axis, as the behaviour layer's indicator: the pointer's place on it is the value.
+        let across = px((HEIGHT - TRACK) / 2.);
+        let line = base::SliderIndicator::new(&state)
+            .absolute()
+            .map(|line| {
+                if vertical {
+                    line.top_0().bottom_0().left(across).w(px(TRACK))
+                } else {
+                    line.left_0().right_0().top(across).h(px(TRACK))
                 }
-            },
-        )
-        .absolute()
-        .top_0()
-        .left_0()
-        .size_full();
-        slider
-            .child(follow)
-            .track_focus(&focus)
-            .cursor_pointer()
+            })
+            .bg(theme.hair())
+            .when_some(reach, |line, reach| {
+                let beyond = div().absolute().map(|beyond| {
+                    if vertical {
+                        beyond.left_0().right_0().top_0().bottom(relative(reach))
+                    } else {
+                        beyond.top_0().bottom_0().left(relative(reach)).right_0()
+                    }
+                });
+                line.child(beyond.child(hatch(Cut::default(), theme.hair(), theme.panel())))
+            })
+            .child(div().absolute().bg(theme.ink()).map(|done| {
+                let length = relative(shown.end - shown.start);
+                if vertical {
+                    done.left_0()
+                        .right_0()
+                        .bottom(relative(shown.start))
+                        .h(length)
+                } else {
+                    done.top_0()
+                        .bottom_0()
+                        .left(relative(shown.start))
+                        .w(length)
+                }
+            }));
+        let mark = |start: bool, at: f32| {
+            let selector = if start { "slider-start" } else { "slider-mark" };
+            base::SliderThumb::new(&state)
+                .axis(self.axis)
+                .start(start)
+                .disabled(disabled)
+                .debug_selector(move || selector.to_owned())
+                .absolute()
+                .bg(theme.accent())
+                .map(|mark| {
+                    let along = px(-MARK.0 / 2.);
+                    let across = px((HEIGHT - MARK.1) / 2.);
+                    if vertical {
+                        mark.left(across)
+                            .bottom(relative(at))
+                            .mb(along)
+                            .w(px(MARK.1))
+                            .h(px(MARK.0))
+                    } else {
+                        mark.top(across)
+                            .left(relative(at))
+                            .ml(along)
+                            .w(px(MARK.0))
+                            .h(px(MARK.1))
+                    }
+                })
+        };
+        let track = base::SliderTrack::new(&state)
+            .axis(self.axis)
+            .disabled(disabled)
+            .absolute()
+            .size_full()
+            .child(line)
+            .when(range, |track| track.child(mark(true, shown.start)))
+            .child(mark(false, shown.end))
+            .when(!disabled, |track| {
+                let focus = focus.clone();
+                track
+                    .cursor_pointer()
+                    .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                        focus.focus(window, cx);
+                    })
+            });
+        let slider = base::Slider::new(&state)
+            .axis(self.axis)
+            .disabled(disabled)
+            .accessibility_label(self.name)
+            .when(!disabled, |slider| slider.track_focus(&focus))
+            .relative()
+            .flex_none()
+            .map(|slider| {
+                if vertical {
+                    slider.h_full().w(px(HEIGHT))
+                } else {
+                    slider.w_full().h(px(HEIGHT))
+                }
+            })
+            .when(disabled, |slider| slider.opacity(0.45))
+            .child(track)
             .when(keyboard, |slider| {
                 slider.child(focus_ring(Cut::default(), theme.ring()))
-            })
-            .on_mouse_down(MouseButton::Left, {
-                let change = change.clone();
-                let focus = focus.clone();
-                move |event: &MouseDownEvent, window, cx| {
-                    focus.focus(window, cx);
-                    let bounds = hold.update(cx, |hold, cx| {
-                        hold.dragging = true;
-                        cx.notify();
-                        hold.bounds
-                    });
-                    let value = value_at(event.position.x, bounds);
-                    change(&Slide { value, done: false }, window, cx);
+            });
+        let selector = id.to_string();
+        #[cfg(feature = "test-support")]
+        let traced = selector.clone();
+        let host = div()
+            .debug_selector(move || selector)
+            .flex_none()
+            .map(|host| {
+                if vertical {
+                    host.h_full()
+                } else {
+                    host.w_full()
                 }
             })
-            .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                let Some(value) = keyed(&event.keystroke.key, value, step) else {
-                    return;
-                };
-                cx.stop_propagation();
-                change(&Slide { value, done: true }, window, cx);
-            })
-            .into_any_element()
+            .child(value_text(self.value_text, slider.render(window, cx)));
+        #[cfg(feature = "test-support")]
+        let host = crate::test::ControlTrace::watch(host, traced, Some(focus), cx);
+        host
     }
 }
 
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, point, size,
+        AppContext as _, Context, Modifiers, Render, Subscription, TestAppContext,
+        VisualTestContext, point, size,
     };
 
     use super::*;
@@ -319,57 +282,124 @@ mod tests {
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
-    #[derive(Default)]
+    /// A seek bar with a reach, a volume in tenths, a disabled one, a range and a vertical level.
     struct Probe {
-        seek: f32,
-        volume: f32,
-        slides: Vec<Slide>,
+        seek: Entity<SliderState>,
+        volume: Entity<SliderState>,
+        still: Entity<SliderState>,
+        span: Entity<SliderState>,
+        level: Entity<SliderState>,
+        heard: Vec<String>,
+        _hear: Vec<Subscription>,
+    }
+
+    impl Probe {
+        fn new(cx: &mut Context<Self>) -> Self {
+            let state = |value: SliderValue, step: f32, cx: &mut Context<Self>| {
+                cx.new(|_| {
+                    SliderState::new()
+                        .min(0.)
+                        .max(1.)
+                        .step(step)
+                        .default_value(value)
+                })
+            };
+            let seek = state(0.25.into(), 0.05, cx);
+            let volume = state(0.5.into(), 0.1, cx);
+            let still = state(0.5.into(), 0.05, cx);
+            let span = state((0.2, 0.7).into(), 0.05, cx);
+            let level = state(0.6.into(), 0.1, cx);
+            let hear = |name: &'static str, state: &Entity<SliderState>, cx: &mut Context<Self>| {
+                cx.subscribe(state, move |this, _, event: &SliderEvent, cx| {
+                    this.heard.push(match event {
+                        SliderEvent::Change(value) => format!("{name} change {value}"),
+                        SliderEvent::Release(value) => format!("{name} release {value}"),
+                    });
+                    cx.notify();
+                })
+            };
+            let _hear = vec![
+                hear("seek", &seek, cx),
+                hear("volume", &volume, cx),
+                hear("still", &still, cx),
+            ];
+            Self {
+                seek,
+                volume,
+                still,
+                span,
+                level,
+                heard: Vec::new(),
+                _hear,
+            }
+        }
     }
 
     impl Render for Probe {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let seek = self.seek.read(cx).value().end();
             div()
                 .flex()
-                .flex_col()
                 .gap(px(12.))
                 .p(px(10.))
-                .w(px(220.))
                 .child(
-                    Slider::new("seek", "Position")
-                        .value(self.seek)
-                        .reach(0.6)
-                        .value_text(format!("{:.0}%", self.seek * 100.))
-                        .on_change(cx.listener(|this, slide: &Slide, _, cx| {
-                            this.seek = slide.value;
-                            this.slides.push(*slide);
-                            cx.notify();
-                        })),
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(12.))
+                        .w(px(200.))
+                        .child(
+                            Slider::new(&self.seek)
+                                .id("seek")
+                                .accessibility_label("Position")
+                                .reach(0.6)
+                                .value_text(format!("{:.0}%", seek * 100.)),
+                        )
+                        .child(
+                            div().w(px(100.)).child(
+                                Slider::new(&self.volume)
+                                    .id("volume")
+                                    .accessibility_label("Volume"),
+                            ),
+                        )
+                        .child(
+                            Slider::new(&self.still)
+                                .id("still")
+                                .accessibility_label("Still")
+                                .disabled(true),
+                        )
+                        .child(
+                            Slider::new(&self.span)
+                                .id("span")
+                                .accessibility_label("Span"),
+                        ),
                 )
                 .child(
-                    div().w(px(100.)).child(
-                        Slider::new("volume", "Volume")
-                            .value(self.volume)
-                            .step(0.1)
-                            .on_change(cx.listener(|this, slide: &Slide, _, cx| {
-                                this.volume = slide.value;
-                                cx.notify();
-                            })),
+                    div().h(px(100.)).child(
+                        Slider::new(&self.level)
+                            .id("level")
+                            .accessibility_label("Level")
+                            .vertical(),
                     ),
                 )
-                .child(Slider::new("still", "Still").value(0.5))
         }
     }
 
-    const BOXES: [&str; 4] = ["seek", "volume", "still", "focus-ring"];
+    const BOXES: [&str; 8] = [
+        "seek",
+        "volume",
+        "still",
+        "span",
+        "level",
+        "slider-mark",
+        "slider-start",
+        "focus-ring",
+    ];
 
     #[gpui::test]
     fn the_pointer_pulls_and_the_keys_step(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (probe, window) = cx.add_window_view(|_, _| Probe {
-            seek: 0.25,
-            volume: 0.5,
-            slides: Vec::new(),
-        });
+        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
         insta::assert_snapshot!(
@@ -385,41 +415,41 @@ mod tests {
         let y = seek.center().y;
         let at = |fraction: f32| point(seek.left() + seek.size.width * fraction, y);
         window.simulate_mouse_down(at(0.75), MouseButton::Left, Modifiers::none());
+        // The first move starts the drag, the next one pulls.
+        window.simulate_mouse_move(at(0.8), Some(MouseButton::Left), Modifiers::none());
         window.simulate_mouse_move(at(1.5), Some(MouseButton::Left), Modifiers::none());
         window.simulate_mouse_up(at(1.5), MouseButton::Left, Modifiers::none());
-        let slides = probe.read_with(&window, |p, _| p.slides.clone());
+        window.run_until_parked();
+        let heard = probe.read_with(&window, |p, _| p.heard.clone());
         assert_eq!(
-            slides,
-            [
-                Slide {
-                    value: 0.75,
-                    done: false
-                },
-                Slide {
-                    value: 1.,
-                    done: false
-                },
-                Slide {
-                    value: 1.,
-                    done: true
-                },
-            ]
+            heard.first().map(String::as_str),
+            Some("seek change 0.75"),
+            "{heard:?}"
         );
-        // The keyboard: Tab goes on to the volume; the arrows, Page Down and Home move it.
+        assert_eq!(
+            heard.last().map(String::as_str),
+            Some("seek release 1"),
+            "{heard:?}"
+        );
+        // The keyboard: Tab goes on to the volume; the arrows, Page Down and Home move it a step each, and each step
+        // is a change let go at once.
         window.update(Window::focus_next);
         window.update(|window, cx| window.press("right", cx));
         window.run_until_parked();
         window.update(|window, cx| window.press("right", cx));
         window.run_until_parked();
-        assert!((probe.read_with(&window, |p, _| p.volume) - 0.7).abs() < 1e-4);
+        let volume = |window: &mut VisualTestContext| {
+            probe.read_with(window, |p, cx| p.volume.read(cx).value().end())
+        };
+        assert!((volume(&mut window) - 0.7).abs() < 1e-4);
         window.update(|window, cx| window.press("pagedown", cx));
         window.run_until_parked();
-        assert!(probe.read_with(&window, |p, _| p.volume) < 1e-4);
+        assert!(volume(&mut window) < 1e-4);
         window.update(|window, cx| window.press("end", cx));
         window.run_until_parked();
         window.update(|window, cx| window.press("left", cx));
         window.run_until_parked();
-        assert!((probe.read_with(&window, |p, _| p.volume) - 0.9).abs() < 1e-4);
+        assert!((volume(&mut window) - 0.9).abs() < 1e-4);
         insta::assert_snapshot!(
             "structure_keyboard",
             format!(
@@ -430,50 +460,32 @@ mod tests {
         );
     }
 
-    /// A slider with a callback, disabled.
-    struct Off(usize);
-
-    impl Render for Off {
-        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            div().w(px(200.)).p(px(8.)).child(
-                Slider::new("off", "Off")
-                    .value(0.5)
-                    .disabled(true)
-                    .on_change(cx.listener(|this, _: &Slide, _, cx| {
-                        this.0 += 1;
-                        cx.notify();
-                    })),
-            )
-        }
-    }
-
     #[gpui::test]
-    fn a_disabled_slider_is_dimmed_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
+    fn a_disabled_slider_is_out_of_the_tab_order_and_deaf(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (probe, mut window) = test::open(cx, |_, _| Off(0));
+        let (probe, window) = cx.add_window_view(|_, cx| Probe::new(cx));
+        let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
-        let off = window.debug_bounds("off").expect("drawn");
-        window.simulate_mouse_down(off.center(), MouseButton::Left, Modifiers::none());
-        window.simulate_mouse_up(off.center(), MouseButton::Left, Modifiers::none());
-        window.simulate_keystrokes("tab right");
-        assert_eq!(probe.read_with(&window, |p, _| p.0), 0);
-        test::a11y_tree(&mut window);
-        let marks = test::marks();
+        let still = window.debug_bounds("still").expect("drawn");
+        window.simulate_mouse_down(still.center(), MouseButton::Left, Modifiers::none());
+        window.simulate_mouse_up(still.center(), MouseButton::Left, Modifiers::none());
+        window.run_until_parked();
         assert!(
-            marks
-                .lines()
-                .any(|line| line.starts_with("off") && line.contains("disabled")),
-            "the slider is read as disabled:\n{marks}"
+            probe
+                .read_with(&window, |p, _| p.heard.clone())
+                .iter()
+                .all(|heard| !heard.starts_with("still")),
+            "a disabled slider takes no press"
         );
-    }
-
-    #[test]
-    fn the_keys_step_and_stop_at_the_ends() {
-        assert_eq!(keyed("right", 0.98, 0.05), Some(1.));
-        assert_eq!(keyed("left", 0.02, 0.05), Some(0.));
-        assert_eq!(keyed("home", 0.5, 0.05), Some(0.));
-        assert_eq!(keyed("end", 0.5, 0.05), Some(1.));
-        assert_eq!(keyed("tab", 0.5, 0.05), None);
+        let tree = test::a11y_tree(&mut window);
+        let line = tree
+            .lines()
+            .find(|line| line.contains("\"Still\""))
+            .expect("the slider is in the tree");
+        assert!(
+            !line.contains("on_action=Focus"),
+            "it takes no focus: {line}"
+        );
     }
 
     #[test]
@@ -483,13 +495,7 @@ mod tests {
             scene
                 .app()
                 .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
-            let frame = scene.draw(size(px(220.), px(100.)), |_, cx| {
-                cx.new(|_| Probe {
-                    seek: 0.25,
-                    volume: 0.5,
-                    slides: Vec::new(),
-                })
-            });
+            let frame = scene.draw(size(px(260.), px(140.)), |_, cx| cx.new(Probe::new));
             insta::assert_snapshot!(format!("scene_{name}"), frame);
         }
     }

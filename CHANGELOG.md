@@ -41,6 +41,13 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - **Every `.icon(…)` takes `impl IconNamed`** (Button, Toggle, Chip, Switch, Tab, Alert, AlertDialog, Notification,
   CornerLabel, Badge), as does `Input::prefix` and `Icon::new(id, icon)`: an `IconName` as before, or an app's own glyph
   (see Added). Nothing to move for an `IconName`.
+- **`slider::Slider` draws a `SliderState` the app holds, as GPUI Kit's does**, on the behaviour layer's slider: any
+  `min`, `max` and `step`, a range of two values, a vertical slider, and a mapping such as a logarithmic one
+  (`ValueMapping`). `Slide` and `on_change` are gone: the app hears `SliderEvent::Change` while it is pulled and
+  `SliderEvent::Release` once it is let go or a key moved it. `reach` (in the slider's values now) and `value_text`
+  stay. Move: keep `cx.new(|_| SliderState::new().max(1.).step(0.05).default_value(v))` in the view, draw
+  `Slider::new(&state).accessibility_label(name)`, and `cx.subscribe(&state, …)` where `on_change` was; `done: true`
+  is `Release`. A slider without a callback is no longer dimmed: `disabled(true)` dims it.
 - **`Input::aria_label` and `Tab::aria_label` are `accessibility_label`**, the name every part gives assistive
   technology. Move: rename the call.
 - **`test::ROLES`, `test::SHADES` and `test::tokens` are gone**: `Role::ALL`, `Shade::ALL` and `Theme::tokens()` list

@@ -1,13 +1,16 @@
 //! The examples of [`Slider`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use gpui::{
+    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
+    div, px,
+};
 use saseon::Disableable as _;
-use saseon::slider::{Slide, Slider};
+use saseon::slider::{Slider, SliderState};
 
-use super::Demo;
+use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["slider", "steps", "disabled"];
+pub(super) const EXAMPLES: [&str; 5] = ["slider", "steps", "range", "vertical", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -23,48 +26,82 @@ pub(super) const KEYS: [(&str, &str); 6] = [
     ("Home End", "to_the_ends"),
 ];
 
-/// How an example starts: a quarter along, or most of the way in steps.
-pub(super) fn start(example: &str, demo: &mut Demo) {
-    demo.value = if example == "steps" { 0.7 } else { 0.25 };
+/// Makes the example's value the first time it is drawn: a quarter along, most of the way in tenths, a span of a
+/// hundred, or a level.
+pub(super) fn prepare(example: &str, demo: &mut Demo, cx: &mut Context<Demo>) {
+    if demo.slider.is_some() {
+        return;
+    }
+    demo.slider = Some(cx.new(|_| {
+        match example {
+            "steps" => SliderState::new().max(1.).step(0.1).default_value(0.7),
+            "range" => SliderState::new()
+                .max(100.)
+                .step(5.)
+                .default_value((20., 70.)),
+            "vertical" => SliderState::new().max(1.).step(0.1).default_value(0.6),
+            "disabled" => SliderState::new().max(1.).step(0.05).default_value(0.4),
+            _ => SliderState::new().max(1.).step(0.05).default_value(0.25),
+        }
+    }));
 }
 
-pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+/// The example's value, made by [`prepare`] before it is drawn.
+fn state(demo: &Demo) -> &Entity<SliderState> {
+    demo.slider
+        .as_ref()
+        .expect("prepare makes the value before the example is drawn")
+}
+
+pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
     match example {
-        "steps" => steps(demo, cx).into_any_element(),
-        "disabled" => disabled().into_any_element(),
-        _ => slider(demo, cx).into_any_element(),
+        "steps" => steps(demo).into_any_element(),
+        "range" => range(demo).into_any_element(),
+        "vertical" => vertical(demo).into_any_element(),
+        "disabled" => disabled(demo).into_any_element(),
+        _ => slider(demo).into_any_element(),
     }
 }
 
-fn slider(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+fn slider(demo: &Demo) -> impl IntoElement {
     div().w(px(320.)).child(
-        Slider::new("seek", "Position")
-            .value(demo.value)
-            .reach(0.6)
-            .on_change(cx.listener(|demo, slide: &Slide, _, cx| {
-                demo.value = slide.value;
-                cx.notify();
-            })),
+        Slider::new(state(demo))
+            .id("seek")
+            .accessibility_label("Position")
+            .reach(0.6),
     )
 }
 
-fn steps(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+fn steps(demo: &Demo) -> impl IntoElement {
     div().w(px(160.)).child(
-        Slider::new("volume", "Volume")
-            .value(demo.value)
-            .step(0.1)
-            .on_change(cx.listener(|demo, slide: &Slide, _, cx| {
-                demo.value = slide.value;
-                cx.notify();
-            })),
+        Slider::new(state(demo))
+            .id("volume")
+            .accessibility_label("Volume"),
     )
 }
 
-fn disabled() -> impl IntoElement {
+fn range(demo: &Demo) -> impl IntoElement {
     div().w(px(320.)).child(
-        Slider::new("disabled", "Position")
-            .value(0.4)
-            .on_change(|_, _, _| {})
+        Slider::new(state(demo))
+            .id("price")
+            .accessibility_label("Price"),
+    )
+}
+
+fn vertical(demo: &Demo) -> impl IntoElement {
+    row().h(px(160.)).child(
+        Slider::new(state(demo))
+            .id("level")
+            .accessibility_label("Level")
+            .vertical(),
+    )
+}
+
+fn disabled(demo: &Demo) -> impl IntoElement {
+    div().w(px(320.)).child(
+        Slider::new(state(demo))
+            .id("disabled")
+            .accessibility_label("Position")
             .disabled(true),
     )
 }
@@ -76,6 +113,7 @@ mod tests {
 
     use super::super::Part;
     use super::super::tests::{line, open};
+    use super::state;
 
     #[gpui::test]
     fn tab_reaches_it_and_the_keys_move_it_by_steps_and_to_the_ends(cx: &mut TestAppContext) {
@@ -83,7 +121,9 @@ mod tests {
         let press = |window: &mut VisualTestContext, key: &str| {
             window.update(|window, cx| window.press(key, cx));
             window.run_until_parked();
-            demo.read_with(window, |demo, _| (demo.value * 100.).round() / 100.)
+            demo.read_with(window, |demo, cx| {
+                (state(demo).read(cx).value().end() * 100.).round() / 100.
+            })
         };
         // Tab
         window.simulate_keystrokes("tab");

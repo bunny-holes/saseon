@@ -206,7 +206,7 @@ flowchart BT
   - 붙일 것: `IconName`, `Tone`, `Fill`, `ButtonVariant`, `AlertVariant`, `Step`, `Space`, `Border`, `WindowKey`, `StandardMenu`, `Need`, `ControlEvent`, `Side`.
   - 정의상 닫힌 것은 그대로 둔다: `Role`(Skeleton의 7개 역할), `Shade`(11단계), `ThemeMode`(라이트·다크), `Corner`(네 모서리).
   - 공개 필드가 있는 구조체도 B2를 하지 않는 것은 `non_exhaustive`로 막는다.
-- [ ] **B2 공개 필드를 private으로, 접근자 제공**
+- [x] **B2 공개 필드를 private으로, 접근자 제공**
   - `Theme`(24개): 토큰별 접근자를 두고 `tone(Tone)`, `fill(Fill)`은 유지한다.
   - `Words`(28개): 빌더 메서드로.
   - `test::Pair`, `image::Held`, `slider::Slide`도 같은 식으로.
@@ -230,7 +230,7 @@ flowchart BT
   - Kit이 그 부품에 둔 공용 옵션(크기, 비활성, `tooltip`, `tab_stop`, `tab_index`)은 saseon에도 둔다. 최소한 다음은 꼭 한다:
     - Switch에 `Disableable`
     - `Sizable`을 Checkbox, Radio, Switch, Tab, Icon, Badge, Progress, Alert에
-- [ ] **B7 Slider를 `base::Slider`·`SliderState` 위로**
+- [x] **B7 Slider를 `base::Slider`·`SliderState` 위로**
   - Kit 모양: 앱이 `Entity<SliderState>`를 들고, `min`·`max`·`step`, 범위, 세로 방향을 쓴다.
   - saseon의 `reach`와 `value_text`는 유지한다.
 - [ ] **B8 Tooltip은 base `tooltip`, Dialog·AlertDialog는 base `dialog`·`alert_dialog` 위로.** 그림은 지금 것을 유지한다.
@@ -399,3 +399,4 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - B4: Kit의 `Icon::new(icon)`과 달리 saseon의 `Icon`은 접근성 노드와 툴팁 때문에 id를 받는 채로 두었다: `Icon::new(id, impl IconNamed)`. 부품의 `.icon(…)`은 `impl IconNamed`를 받는다(`impl Into<Icon>`이 아니라). saseon 부품은 글리프의 경로만 쓰기 때문이다.
 - B5: 새 `Badge`는 Kit처럼 id 없이 `Badge::new()`이고 `color`는 Kit의 `Hsla` 대신 saseon의 `Fill`을 받는다(색은 테마에서만). 수는 숫자나 `accessibility_label`로 읽히고, 점·아이콘은 라벨이 있을 때만 읽힌다. 새 `Tag`는 Kit의 `Color`·`Custom` 변형을 뺐고(색을 받는 변형), `Info`는 plate로 그린다. GPUI가 상자 안 글자를 접근성 트리에 넣지 않으므로 Tag는 `accessibility_label`로 읽힌다(없으면 debug_assert). `CornerLabel`과 `Chip`은 Kit에 짝이 없어 사이트에서 saseon 고유 부품으로 표시된다.
 - B6: Tab의 크기는 막대 전체의 높이를 정한다(막대는 한 높이로 그린다). 탭에 준 크기 중 가장 큰 것이 막대의 `with_size`보다 앞선다. 기존 부품의 Medium 모양은 그대로이고, 새 크기는 각 부품의 `size_tests` 스냅숏(밝은 모양)으로 남긴다.
+- B7: Slider는 base의 `Slider`(뿌리: 역할·키·보조 기술 동작)·`SliderTrack`(포인터)·`SliderIndicator`(선, 값 위치 계산)·`SliderThumb`(표식 끌기)로 그린다. `value_text`는 base 뿌리 노드에 쓸 방법이 없어 base 슬라이더를 그 자리에서 render해 나온 요소를 core의 새 `a11y::value_text` 감싸개로 감쌌다. `Slide`와 `on_change`는 없애고 Kit처럼 `SliderEvent`를 구독하게 했다(B2의 `Slide`는 이것으로 끝). 보조 기술의 step 값은 base가 f32를 f64로 넓혀 `0.05000000074505806`처럼 보인다. `reach`는 매핑 없이 선형으로 놓는다.
