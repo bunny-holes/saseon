@@ -106,7 +106,7 @@ pub fn init(app: &mut App) {
         return;
     }
     app.set_global(Started);
-    assets::load_fonts(app);
+    saseon_assets::load_fonts(app);
     gpui_base::init(app);
     theme::keep_base_in_theme(app);
     window::keep_views(app);

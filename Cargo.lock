@@ -5177,10 +5177,18 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-ui-kit",
  "raw-window-handle",
+ "saseon-assets",
  "saseon-kit",
  "saseon-os",
  "saseon-theme",
  "serde_json",
+]
+
+[[package]]
+name = "saseon-assets"
+version = "0.5.0"
+dependencies = [
+ "gpui",
  "skrifa 0.44.0",
 ]
 

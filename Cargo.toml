@@ -30,6 +30,8 @@ gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
 saseon-kit = { path = "kit", version = "0.5.0" }
+# The fonts and the icons, compiled in, and the asset source that holds them.
+saseon-assets = { path = "assets", version = "0.5.0" }
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
 saseon-theme = { path = "theme", version = "0.5.0" }
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
@@ -80,8 +82,6 @@ serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Keeps the text the tests leave as snapshots in `snapshots/` beside them.
 insta = "1"
-# Reads the name table of the compiled-in fonts. GPUI already brings it in through usvg.
-skrifa = { version = "0.44", default-features = false, features = ["std"] }
 
 # The macOS text system, for the tests that measure real glyphs (the test text system measures every letter as zero).
 [target.'cfg(target_os = "macos")'.dev-dependencies]
@@ -120,7 +120,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["gallery", "gpui", "kit", "os", "theme", "xtask"]
+members = ["assets", "gallery", "gpui", "kit", "os", "theme", "xtask"]
 
 # The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
 # from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.

@@ -1,0 +1,21 @@
+[package]
+name = "saseon-assets"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.100"
+description = "saseon's fonts and icons compiled in, as a GPUI asset source an app's own can stand behind."
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository = "https://github.com/bunny-holes/saseon"
+keywords = ["gpui", "icons", "fonts"]
+categories = ["gui"]
+include = ["src/**", "fonts/**", "icons/**", "Cargo.toml"]
+
+[dependencies]
+gpui.workspace = true
+
+[dev-dependencies]
+# Reads the name table of the compiled-in fonts. GPUI already brings it in through usvg.
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true
