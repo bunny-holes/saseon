@@ -36,6 +36,7 @@ pub mod badge;
 pub mod button;
 mod callback;
 pub mod card;
+pub mod chart;
 pub mod checkbox;
 pub mod dialog;
 pub mod draw;

@@ -15,6 +15,7 @@ mod dialog;
 mod icon;
 mod input;
 mod label;
+mod line_chart;
 mod link;
 mod linked_text;
 mod list_item;
@@ -65,6 +66,7 @@ pub(crate) enum Part {
     AlertDialog,
     Alert,
     Progress,
+    LineChart,
     Skeleton,
     Badge,
     Card,
@@ -80,7 +82,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 29] = [
+    pub(crate) const ALL: [Self; 30] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -99,6 +101,7 @@ impl Part {
         Self::AlertDialog,
         Self::Alert,
         Self::Progress,
+        Self::LineChart,
         Self::Skeleton,
         Self::Badge,
         Self::Card,
@@ -133,6 +136,7 @@ impl Part {
             Self::AlertDialog => "alert-dialog",
             Self::Alert => "alert",
             Self::Progress => "progress",
+            Self::LineChart => "line-chart",
             Self::Skeleton => "skeleton",
             Self::Badge => "badge",
             Self::Card => "card",
@@ -173,6 +177,7 @@ impl Part {
             Self::AlertDialog => &alert_dialog::EXAMPLES,
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
+            Self::LineChart => &line_chart::EXAMPLES,
             Self::Skeleton => &skeleton::EXAMPLES,
             Self::Badge => &badge::EXAMPLES,
             Self::Card => &card::EXAMPLES,
@@ -272,6 +277,7 @@ impl Render for Demo {
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
+            Part::LineChart => line_chart::draw(self.example, self, cx),
             Part::Skeleton => skeleton::draw(self.example, self, cx),
             Part::Badge => badge::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
@@ -374,6 +380,7 @@ mod tests {
             &super::alert_dialog::KEYS[..],
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
+            &super::line_chart::KEYS[..],
             &super::skeleton::KEYS[..],
             &super::badge::KEYS[..],
             &super::card::KEYS[..],

@@ -11,6 +11,17 @@ says so here with how to move.
 
 ### Added
 
+- `chart::LineChart`, GPUI Kit's line chart in its smallest form: a few recent values as a line, oldest at the left,
+  as Burrow's debug window draws a computer's last round trips (#118). It is drawn on the behaviour layer's `plot` (its
+  point and linear scales, its line and its axis's line), 1px and straight from value to value in the accent, over a
+  baseline in `faint`, and fills the box it is put in (the draft's is 96 by 20). `LineChart::new(values)` takes the
+  values, oldest first, and Kit's builders: `y_domain(min, max)` pins the range, a value past it held at its edge as the
+  draft holds it (without one the height runs from zero to the largest value, as in Kit); `point_count(n)` lays the
+  line out for `n` values, so a short history ends short of the right edge; `accessibility_label` names it for
+  assistive technology, which reads it as one image, not as its values (without a name it is left out); `id` names it
+  in place of where it is made, as Kit's charts take it. It has no axes, labels, grid, dots or tooltip and does not
+  answer the pointer. The contrast table's "accent on panel" pair now covers its line; the baseline only says where
+  the bottom is and needs none. The gallery shows it in the library and on a page of its own.
 - `saseon::test::system(cx, os)`, with `test-support`: lays every `TitleBar` out as on `os`, whatever system the test
   runs on, in a window or in a `SceneTest` (#108).
 - A page for each part on the homepage, `/parts/` and `/parts/<part>/` in English and Korean, built as shadcn/ui's and
@@ -18,11 +29,11 @@ says so here with how to move.
   examples (each a live frame of the web gallery drawing that example alone, beside the Rust that draws it and what
   assistive technology is told), its builders with their defaults and traits, the keys its tests press, and the tokens
   it draws with and their contrast in each scheme and look. All of it is read out of the gallery, saseon's source and
-  the snapshots when the site is built. All 29 parts have one: Button, Checkbox, Radio, Switch, Toggle, ToggleGroup,
-  Tabs, Tag, Link, LinkedText, Input, Slider, Tooltip, Notification, Dialog, AlertDialog, Alert, Progress, Skeleton,
-  Badge, Card, ListItem, Surface, MessageScroller, LiveRegion, Label, Icon, TitleBar and WindowBorder. A part that takes
-  no focus says so, as its test shows, and one that draws with no colour of its own says that. A code block on the site
-  selects whole on a click, to copy without a script.
+  the snapshots when the site is built. All 30 parts have one: Button, Checkbox, Radio, Switch, Toggle, ToggleGroup,
+  Tabs, Tag, Link, LinkedText, Input, Slider, Tooltip, Notification, Dialog, AlertDialog, Alert, Progress, LineChart,
+  Skeleton, Badge, Card, ListItem, Surface, MessageScroller, LiveRegion, Label, Icon, TitleBar and WindowBorder. A part
+  that takes no focus says so, as its test shows, and one that draws with no colour of its own says that. A code block
+  on the site selects whole on a click, to copy without a script.
 - The gallery draws one part's example alone when asked (#96):
   `?part=checkbox&example=checked&look=dark&scheme=gwangseon` on the web, `SASEON_PART`, `SASEON_EXAMPLE`,
   `SASEON_APPEARANCE` and `SASEON_SCHEME` on the desktop. Each example keeps its accessibility tree and its scene as

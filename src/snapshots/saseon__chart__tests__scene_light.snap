@@ -1,0 +1,13 @@
+---
+source: src/chart.rs
+expression: frame
+---
+window 116x130
+quad  #f5f5f3  0,0 116x130
+path  #ed5f1e  9.89,9.29 96.22x15.22  edges 42
+path  #c7c7c5  10,29 96x1             corners 10,29 106,29 106,30 10,30
+path  #ed5f1e  9.89,47.57 26.54x6.92  edges 12
+path  #c7c7c5  10,59 96x1             corners 10,59 106,59 106,60 10,60
+path  #ed5f1e  9.91,69.21 96.19x16.3  edges 42
+path  #c7c7c5  10,89 96x1             corners 10,89 106,89 106,90 10,90
+path  #c7c7c5  10,119 96x1            corners 10,119 106,119 106,120 10,120

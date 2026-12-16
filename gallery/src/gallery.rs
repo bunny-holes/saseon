@@ -15,6 +15,7 @@ use saseon::badge::Badge;
 use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
 use saseon::button::{Toggle, ToggleGroup};
 use saseon::card::Card;
+use saseon::chart::LineChart;
 use saseon::checkbox::Checkbox;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
@@ -1051,7 +1052,7 @@ fn sliders(gallery: &Gallery, cx: &Context<Gallery>) -> impl IntoElement {
         })
 }
 
-/// A banner of each notice, and progress bars: plain, counted, failed and unknown.
+/// A banner of each notice, progress bars (plain, counted and unknown), and a line chart of recent round trips.
 fn notices() -> impl IntoElement {
     div()
         .flex()
@@ -1081,6 +1082,15 @@ fn notices() -> impl IntoElement {
                 .value_text("3 of 8 files"),
         )
         .child(Progress::new("progress-waiting", "Waiting"))
+        .child(
+            div().w(px(96.)).h(px(20.)).child(
+                LineChart::new([3.2, 3.6, 4.1, 7.9, 5.2, 3.9, 3.5, 12.0, 6.1, 4.4, 3.8, 4.0])
+                    .id("chart-latency")
+                    .y_domain(0., 10.)
+                    .point_count(40)
+                    .accessibility_label("Latency, last 4 ms"),
+            ),
+        )
 }
 
 /// A card of each state, and rows.
