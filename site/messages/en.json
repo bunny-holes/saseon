@@ -695,5 +695,8 @@
   "example_text_view_markdown": "Markdown",
   "example_text_view_markdown_says": "Headings, a list, code and a link, set in saseon's steps.",
   "example_text_view_selectable": "Selectable text",
-  "example_text_view_selectable_says": "Plain lines a reader can select across and copy."
+  "example_text_view_selectable_says": "Plain lines a reader can select across and copy.",
+  "part_nav_stack": "Pages one over another, as in settings or a phone app: a page slides in over the one before, and the way back slides it out again.",
+  "example_nav_stack_pages": "Pages",
+  "example_nav_stack_pages_says": "A settings page whose buttons open a page each, with Back to return."
 }

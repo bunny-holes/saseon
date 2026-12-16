@@ -35,6 +35,9 @@ says so here with how to move.
   them: Markdown and HTML laid out in saseon's steps and tokens (installed by `init` as the default `TextViewStyle`), and
   plain text a reader can select and copy.
 - `color_picker::HslaSliders`, the sliders `ColorPickerState::sliders` gives.
+- `nav_stack::{NavStack, NavStackState}`, the behaviour layer's navigation stack drawn in saseon's way: each page on
+  the ground, a pushed page sliding in from the end over the one before and a popped one sliding out, along
+  `motion::standard`; with the way forward again, and its events.
 
 ## [0.6.0] - 2026-12-16
 

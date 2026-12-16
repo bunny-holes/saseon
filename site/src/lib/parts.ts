@@ -540,6 +540,16 @@ export const parts: Part[] = [
     use: messages.part_text_view,
   },
   {
+    name: "nav-stack",
+    types: [
+      { type: "NavStack", module: "nav_stack", file: "src/nav_stack.rs" },
+      { type: "NavStackState", module: "nav_stack", file: "src/nav_stack.rs", table: false },
+    ],
+    kit: "NavStack",
+    on: ["ground"],
+    use: messages.part_nav_stack,
+  },
+  {
     name: "kbd",
     types: [{ type: "Kbd", module: "kbd", file: "src/kbd.rs" }],
     kit: "kbd::Kbd",

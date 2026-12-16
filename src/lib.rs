@@ -68,6 +68,7 @@ pub mod list;
 pub mod menu;
 pub mod message_scroller;
 pub mod motion;
+pub mod nav_stack;
 pub mod notification;
 pub mod pagination;
 pub mod popover;

@@ -1,0 +1,7 @@
+---
+source: src/nav_stack.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (|_, cx| host(&[\"Settings\", \"Network\"], cx))(window, cx)) })"
+---
+window 240x120
+quad  #d4d4d2  0,0 240x120
+text  #0d0d0f  12,23 75.5x12.5  glyphs 7

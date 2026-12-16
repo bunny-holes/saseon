@@ -1,0 +1,10 @@
+---
+source: src/nav_stack.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"stack\", \"page-Settings\", \"page-Network\"]))"
+---
+Window
+
+
+stack          0,0 240x120
+page-Settings  -
+page-Network   0,0 240x120

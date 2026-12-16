@@ -42,6 +42,7 @@ mod list_item;
 mod live_region;
 mod menu;
 mod message_scroller;
+mod nav_stack;
 mod notification;
 mod number_input;
 mod otp_input;
@@ -153,6 +154,7 @@ pub(crate) enum Part {
     LiveRegion,
     Label,
     TextView,
+    NavStack,
     Kbd,
     Icon,
     TitleBar,
@@ -169,7 +171,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 73] = [
+    pub(crate) const ALL: [Self; 74] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -231,6 +233,7 @@ impl Part {
         Self::LiveRegion,
         Self::Label,
         Self::TextView,
+        Self::NavStack,
         Self::Kbd,
         Self::Icon,
         Self::TitleBar,
@@ -309,6 +312,7 @@ impl Part {
             Self::LiveRegion => "live-region",
             Self::Label => "label",
             Self::TextView => "text-view",
+            Self::NavStack => "nav-stack",
             Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
@@ -393,6 +397,7 @@ impl Part {
             Self::LiveRegion => &live_region::EXAMPLES,
             Self::Label => &label::EXAMPLES,
             Self::TextView => &text_view::EXAMPLES,
+            Self::NavStack => &nav_stack::EXAMPLES,
             Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
@@ -486,6 +491,7 @@ impl Render for Demo {
             Part::OtpInput => otp_input::prepare(self.example, self, window, cx),
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
+            Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
             Part::Calendar => calendar::prepare(self.example, self, window, cx),
@@ -559,6 +565,7 @@ impl Render for Demo {
             Part::LiveRegion => live_region::draw(self.example, self, cx),
             Part::Label => label::draw(self.example, self, cx),
             Part::TextView => text_view::draw(self.example, self, cx),
+            Part::NavStack => nav_stack::draw(self.example, self, cx),
             Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
@@ -705,6 +712,7 @@ mod tests {
             &super::live_region::KEYS[..],
             &super::label::KEYS[..],
             &super::text_view::KEYS[..],
+            &super::nav_stack::KEYS[..],
             &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],
