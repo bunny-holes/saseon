@@ -166,6 +166,7 @@ pub struct Button {
     confirm: Option<SharedString>,
     area: Option<WindowControlArea>,
     disabled: bool,
+    opener: bool,
     action: Option<Callback<ClickEvent>>,
 }
 
@@ -193,6 +194,7 @@ impl Button {
             confirm: None,
             area: None,
             disabled: false,
+            opener: false,
             action: None,
         }
     }
@@ -322,6 +324,19 @@ impl Selectable for Button {
     fn is_selected(&self) -> bool {
         self.selected == Some(true)
     }
+
+    /// A popover, a menu or a select puts this on the button that opens it, for as long as what it opens shows: the
+    /// button says whether that is shown, as [`Button::expanded`] does, and is pressed for its opener, so it takes the
+    /// pointer, Enter and Space without an action of its own.
+    fn open(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
+        self.opener = true;
+        self
+    }
+
+    fn is_open(&self) -> bool {
+        self.expanded == Some(true)
+    }
 }
 
 /// Dim the button and suppress focus, hover and activation even if it has an action.
@@ -449,7 +464,14 @@ impl RenderOnce for Button {
         let theme = *cx.theme();
         let (kind, is_danger) = self.kind();
         let id = self.id;
-        let action = self.action.filter(|_| !self.disabled);
+        // A button that opens a popup is pressed for it: the popup takes the press as it passes the button by.
+        let action = self
+            .action
+            .or_else(|| {
+                self.opener
+                    .then(|| Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}) as _)
+            })
+            .filter(|_| !self.disabled);
         let tab_stop = self.focus.tab_stop;
         let state = window.use_keyed_state(id.clone(), cx, |window, cx| {
             let focus = self

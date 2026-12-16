@@ -176,6 +176,20 @@ export const parts: Part[] = [
     use: messages.part_tooltip,
   },
   {
+    name: "popover",
+    types: [{ type: "Popover", module: "popover", file: "src/popover.rs" }],
+    kit: "popover::Popover",
+    on: ["ground", "panel"],
+    use: messages.part_popover,
+  },
+  {
+    name: "hover-card",
+    types: [{ type: "HoverCard", module: "hover_card", file: "src/hover_card.rs" }],
+    kit: "hover_card::HoverCard",
+    on: ["ground", "panel"],
+    use: messages.part_hover_card,
+  },
+  {
     name: "notification",
     types: [{ type: "Notification", module: "notification", file: "src/notification.rs" }],
     kit: "notification::Notification",

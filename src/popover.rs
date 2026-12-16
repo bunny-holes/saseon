@@ -1,0 +1,310 @@
+//! A box that opens beside a control and holds anything: a form, a list, a picker.
+
+use std::rc::Rc;
+
+use gpui::{
+    Anchor, AnyElement, App, BoxShadow, Context, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, point,
+    prelude::FluentBuilder as _, px,
+};
+use gpui_base as base;
+use gpui_base::{PopoverState, Selectable};
+
+use crate::draw::{Cut, plate};
+use crate::space::Space;
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::{ActiveTheme as _, Theme, Tone};
+
+/// The corner a floating box has cut.
+const CUT: f32 = 8.;
+/// The floating box's 1px line, which the plate draws without taking room.
+const BORDER: f32 = 1.;
+/// How far a floating box stands from its control.
+pub(crate) const GAP: f32 = 4.;
+
+/// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
+/// 1px ink line cut at its bottom right corner, and a soft shadow. Its children go over the plate.
+pub(crate) fn floating(theme: &Theme) -> gpui::Div {
+    div()
+        .relative()
+        .flex()
+        .flex_col()
+        .p(px(BORDER))
+        .shadow(vec![BoxShadow {
+            color: theme.shadow(),
+            offset: point(px(0.), px(8.)),
+            blur_radius: px(24.),
+            spread_radius: px(0.),
+            inset: false,
+        }])
+        .child(plate(
+            Cut::bottom_right(CUT),
+            Some(theme.panel()),
+            Some(theme.ink()),
+        ))
+}
+
+type Content =
+    Box<dyn FnOnce(&mut PopoverState, &mut Window, &mut Context<PopoverState>) -> AnyElement>;
+type Trigger = Box<dyn FnOnce(bool, &Window, &App) -> AnyElement>;
+
+/// GPUI Kit's `Popover` in saseon's lines, on the behaviour layer's: a box that opens from its trigger, by the pointer,
+/// Return or Space, beside it at [`Self::anchor`] (under its left edge unless told), kept inside the window. The box is
+/// the panel edged with an ink line cut at a corner, its content [`Space::Inset`] in, unless [`Self::appearance`] is
+/// off. It takes the focus as it opens and gives it back as it closes; Escape or a press outside closes it. It is read
+/// as a dialog. The app may hold whether it is open ([`Self::open`], [`Self::on_open_change`]) or leave that to it.
+///
+/// ```
+/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::button::Button;
+/// use saseon::popover::Popover;
+///
+/// # fn view() -> impl IntoElement {
+/// Popover::new("share")
+///     .trigger(Button::new("share-button", "Share"))
+///     .content(|_, _, _| div().child("Anyone with the link can see it."))
+/// # }
+/// ```
+#[derive(IntoElement)]
+pub struct Popover {
+    id: ElementId,
+    anchor: Anchor,
+    offset: Option<Pixels>,
+    trigger: Option<Trigger>,
+    content: Option<Content>,
+    appearance: bool,
+    default_open: bool,
+    open: Option<bool>,
+    on_open_change: Option<Rc<dyn Fn(&bool, &mut Window, &mut App)>>,
+    overlay_closable: bool,
+    mouse_button: MouseButton,
+    track_focus: Option<FocusHandle>,
+}
+
+impl Popover {
+    /// A closed popover with a stable id.
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            anchor: Anchor::TopLeft,
+            offset: None,
+            trigger: None,
+            content: None,
+            appearance: true,
+            default_open: false,
+            open: None,
+            on_open_change: None,
+            overlay_closable: true,
+            mouse_button: MouseButton::Left,
+            track_focus: None,
+        }
+    }
+
+    /// The corner of the box that stands at the trigger: `TopLeft`, the default, opens it under the trigger's left edge.
+    #[must_use]
+    pub fn anchor(mut self, anchor: Anchor) -> Self {
+        self.anchor = anchor;
+        self
+    }
+
+    /// How far the box stands from the trigger, 4px unless told.
+    #[must_use]
+    pub fn offset(mut self, offset: Pixels) -> Self {
+        self.offset = Some(offset);
+        self
+    }
+
+    /// The button that opens it, drawn as open while it is.
+    #[must_use]
+    pub fn trigger<T: Selectable + IntoElement + 'static>(mut self, trigger: T) -> Self {
+        self.trigger = Some(Box::new(move |open, _, _| {
+            let was = trigger.is_open();
+            trigger.open(was || open).into_any_element()
+        }));
+        self
+    }
+
+    /// What the box holds, made each time it is drawn open.
+    #[must_use]
+    pub fn content<E: IntoElement>(
+        mut self,
+        content: impl FnOnce(&mut PopoverState, &mut Window, &mut Context<PopoverState>) -> E + 'static,
+    ) -> Self {
+        self.content = Some(Box::new(move |state, window, cx| {
+            content(state, window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Whether the box is drawn, as it is unless told: without, the content stands alone, as a menu draws its own.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
+        self
+    }
+
+    /// Whether it starts open, when the app does not hold it.
+    #[must_use]
+    pub fn default_open(mut self, open: bool) -> Self {
+        self.default_open = open;
+        self
+    }
+
+    /// Whether it is open, held by the app.
+    #[must_use]
+    pub fn open(mut self, open: bool) -> Self {
+        self.open = Some(open);
+        self
+    }
+
+    /// Run `change` with whether it is open, when it opens or closes.
+    #[must_use]
+    pub fn on_open_change(
+        mut self,
+        change: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_open_change = Some(Rc::new(change));
+        self
+    }
+
+    /// Whether a press outside closes it, as it does unless told.
+    #[must_use]
+    pub fn overlay_closable(mut self, closable: bool) -> Self {
+        self.overlay_closable = closable;
+        self
+    }
+
+    /// The mouse button that opens it from the trigger: the left one unless told.
+    #[must_use]
+    pub fn mouse_button(mut self, button: MouseButton) -> Self {
+        self.mouse_button = button;
+        self
+    }
+
+    /// The handle the focus goes back to when it closes, rather than what had it.
+    #[must_use]
+    pub fn track_focus(mut self, handle: &FocusHandle) -> Self {
+        self.track_focus = Some(handle.clone());
+        self
+    }
+}
+
+impl RenderOnce for Popover {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let appearance = self.appearance;
+        let content = self.content;
+        let mut popover = base::Popover::new(self.id)
+            .anchor(self.anchor)
+            .offset(self.offset.unwrap_or(px(GAP)))
+            .default_open(self.default_open)
+            .overlay_closable(self.overlay_closable)
+            .mouse_button(self.mouse_button)
+            .when_some(self.open, base::Popover::open)
+            .when_some(self.track_focus, |popover, handle| {
+                popover.track_focus(&handle)
+            })
+            .when_some(self.on_open_change, |popover, change| {
+                popover.on_open_change(move |open, window, cx| change(open, window, cx))
+            })
+            .content(move |state, window, cx| {
+                let inner = content.map(|content| content(state, window, cx));
+                if appearance {
+                    let theme = *cx.theme();
+                    floating(&theme)
+                        .child(
+                            div()
+                                .relative()
+                                .pad(Space::Inset)
+                                .step(Step::Body)
+                                .tone(Tone::Ink, &theme)
+                                .children(inner),
+                        )
+                        .into_any_element()
+                } else {
+                    div().children(inner).into_any_element()
+                }
+            });
+        if let Some(trigger) = self.trigger {
+            popover = popover.trigger_with(trigger);
+        }
+        popover
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{
+        Context, InteractiveElement as _, Modifiers, Render, TestAppContext, VisualTestContext,
+    };
+
+    use super::*;
+    use crate::button::Button;
+    use crate::test::TestWindowExt as _;
+
+    struct Probe {
+        open: bool,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let view = cx.entity().downgrade();
+            div()
+                .p(px(8.))
+                .size_full()
+                .flex()
+                .items_start()
+                .bg(cx.theme().ground())
+                .child(
+                    Popover::new("share")
+                        .open(self.open)
+                        .on_open_change(move |open, _, cx| {
+                            let open = *open;
+                            let _ = view.update(cx, |probe, cx| {
+                                probe.open = open;
+                                cx.notify();
+                            });
+                        })
+                        .trigger(Button::new("share-button", "Share"))
+                        .content(|_, _, _| {
+                            div()
+                                .debug_selector(|| "share-words".to_owned())
+                                .child("Anyone with the link can see it.")
+                        }),
+                )
+        }
+    }
+
+    crate::test::states!(
+        |_, _| Probe { open: true },
+        (320., 160.),
+        ["share-button", "share-words"]
+    );
+
+    fn open_on(cx: &mut TestAppContext) -> (gpui::Entity<Probe>, VisualTestContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ))
+        });
+        crate::test::open(cx, |_, _| Probe { open: false })
+    }
+
+    #[gpui::test]
+    fn the_trigger_opens_it_and_escape_closes_it(cx: &mut TestAppContext) {
+        let (probe, mut window) = open_on(cx);
+        let button = window.debug_bounds("share-button").expect("drawn").center();
+        window.simulate_click(button, Modifiers::none());
+        window.run_until_parked();
+        assert!(probe.read_with(&window, |p, _| p.open));
+        assert!(window.debug_bounds("share-words").is_some());
+        window.update(|window, cx| window.press("escape", cx));
+        window.run_until_parked();
+        assert!(!probe.read_with(&window, |p, _| p.open));
+        window.update(|window, cx| window.press("tab", cx));
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert!(probe.read_with(&window, |p, _| p.open), "Return opens it");
+    }
+}

@@ -21,6 +21,7 @@ mod corner_label;
 mod description_list;
 mod dialog;
 mod empty;
+mod hover_card;
 mod icon;
 mod input;
 mod kbd;
@@ -32,6 +33,7 @@ mod live_region;
 mod message_scroller;
 mod notification;
 mod pagination;
+mod popover;
 mod progress;
 mod progress_circle;
 mod radio;
@@ -81,6 +83,8 @@ pub(crate) enum Part {
     Input,
     Slider,
     Tooltip,
+    Popover,
+    HoverCard,
     Notification,
     Dialog,
     AlertDialog,
@@ -111,7 +115,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 44] = [
+    pub(crate) const ALL: [Self; 46] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -130,6 +134,8 @@ impl Part {
         Self::Input,
         Self::Slider,
         Self::Tooltip,
+        Self::Popover,
+        Self::HoverCard,
         Self::Notification,
         Self::Dialog,
         Self::AlertDialog,
@@ -179,6 +185,8 @@ impl Part {
             Self::Input => "input",
             Self::Slider => "slider",
             Self::Tooltip => "tooltip",
+            Self::Popover => "popover",
+            Self::HoverCard => "hover-card",
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
@@ -234,6 +242,8 @@ impl Part {
             Self::Input => &input::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Tooltip => &tooltip::EXAMPLES,
+            Self::Popover => &popover::EXAMPLES,
+            Self::HoverCard => &hover_card::EXAMPLES,
             Self::Notification => &notification::EXAMPLES,
             Self::Dialog => &dialog::EXAMPLES,
             Self::AlertDialog => &alert_dialog::EXAMPLES,
@@ -350,6 +360,8 @@ impl Render for Demo {
             Part::Input => input::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Tooltip => tooltip::draw(self.example, self, cx),
+            Part::Popover => popover::draw(self.example, self, cx),
+            Part::HoverCard => hover_card::draw(self.example, self, cx),
             Part::Notification => notification::draw(self.example, self, cx),
             Part::Dialog => dialog::draw(self.example, self, cx),
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
@@ -467,6 +479,8 @@ mod tests {
             &super::input::KEYS[..],
             &super::slider::KEYS[..],
             &super::tooltip::KEYS[..],
+            &super::popover::KEYS[..],
+            &super::hover_card::KEYS[..],
             &super::notification::KEYS[..],
             &super::dialog::KEYS[..],
             &super::alert_dialog::KEYS[..],

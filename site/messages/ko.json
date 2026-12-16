@@ -524,5 +524,13 @@
   "example_toolbar_toolbar": "도구 막대",
   "example_toolbar_toolbar_says": "이름 붙은 두 묶음과 버튼 하나, 선으로 나눔.",
   "key_next_in_toolbar": "다음 컨트롤로 포커스를 옮기고, 끝에서는 처음으로 돌아갑니다.",
-  "key_previous_in_toolbar": "앞 컨트롤로 포커스를 옮기고, 처음에서는 끝으로 돌아갑니다."
+  "key_previous_in_toolbar": "앞 컨트롤로 포커스를 옮기고, 처음에서는 끝으로 돌아갑니다.",
+  "part_popover": "버튼 옆에 열려 무엇이든(폼, 목록, 고르개) 담는 상자. 바깥을 누르거나 Escape로 닫습니다.",
+  "example_popover_popover": "팝오버",
+  "example_popover_popover_says": "버튼 왼쪽 아래로 글과 명령 하나가 든 상자를 엽니다.",
+  "key_open_popover": "상자를 열고 포커스를 그 안으로 옮깁니다.",
+  "key_close_popover": "상자를 닫고 포커스를 버튼에 돌려줍니다.",
+  "part_hover_card": "포인터가 머무는 동안 보이는, 무언가에 대한 상자(이름 옆의 사람). 담긴 말은 다른 길로도 닿아야 합니다.",
+  "example_hover_card_hover_card": "호버 카드",
+  "example_hover_card_hover_card_says": "포인터가 머물면 누구인지 보여 주는 이름."
 }

@@ -524,5 +524,13 @@
   "example_toolbar_toolbar": "Toolbar",
   "example_toolbar_toolbar_says": "Two named groups and a button, parted by lines.",
   "key_next_in_toolbar": "Moves the focus to the next control, round from the last.",
-  "key_previous_in_toolbar": "Moves the focus to the control before, round from the first."
+  "key_previous_in_toolbar": "Moves the focus to the control before, round from the first.",
+  "part_popover": "A box that opens beside a button and holds anything, a form, a list, a picker, until a press outside or Escape closes it.",
+  "example_popover_popover": "Popover",
+  "example_popover_popover_says": "A button that opens a box with words and a command, under its left edge.",
+  "key_open_popover": "Opens the box and moves the focus into it.",
+  "key_close_popover": "Closes the box and gives the focus back to its button.",
+  "part_hover_card": "A box about something, a person beside their name, that shows while the pointer rests on it. What it says must be reachable another way.",
+  "example_hover_card_hover_card": "Hover card",
+  "example_hover_card_hover_card_says": "A name that shows who it is when the pointer rests on it."
 }

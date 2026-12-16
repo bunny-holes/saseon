@@ -113,6 +113,11 @@ An app still depends on `saseon` alone; the others are what it is made of.
   `compact`, `visible_pages`, `Sizable` and `Disableable`, telling `on_click` the page to go to.
 - `toolbar::{Toolbar, ToolbarGroup}`, GPUI Kit's, on the behaviour layer's: controls in a row or a column that the
   arrow keys go along, in named groups, sized by the toolbar.
+- `popover::Popover`, GPUI Kit's, on the behaviour layer's: a box that opens from its trigger beside it, kept in
+  the window, held by the app or by itself, read as a dialog; Escape or a press outside closes it. A `Button` that
+  opens a popup is pressed for it without an action of its own and says whether what it opens shows.
+- `hover_card::HoverCard`, GPUI Kit's, on the behaviour layer's: a box about its trigger that opens after the
+  pointer rests on it and goes a little after it leaves, drawn as a popover's box.
 
 ## [0.5.0] - 2026-12-16
 
