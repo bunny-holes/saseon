@@ -98,8 +98,11 @@ describe.each(pages)("%s", (path) => {
       expect(under(document, "examples").some((element) => element.querySelector("iframe"))).toBe(
         true,
       );
-      expect(rows(under(document, "api"))).toBeGreaterThan(0);
       const words = locale === "ko" ? ko : en;
+      const api = under(document, "api");
+      expect(
+        rows(api) > 0 || api.some((element) => element.textContent.includes(words.part_api_none)),
+      ).toBe(true);
       const keyboard = under(document, "keyboard");
       expect(
         rows(keyboard) > 0 ||

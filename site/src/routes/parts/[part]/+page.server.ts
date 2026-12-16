@@ -105,7 +105,9 @@ export const load: PageServerLoad = ({ params }) => {
       height: Math.max(height(snapshot(`scene_${part.name}_${example.name}`)), part.room ?? 0),
     })),
     keys: keys(partRs, path),
-    api: part.types.map(({ type, file: source }) => api(file(saseon, source), type, source)),
+    api: part.types
+      .filter(({ table }) => table !== false)
+      .map(({ type, file: source }) => api(file(saseon, source), type, source)),
     tokens: drawn.filter((token) =>
       pairs.some(({ pair }) =>
         pair

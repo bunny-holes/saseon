@@ -149,9 +149,14 @@ function initial(made: string, field: string): string | undefined {
 
 /** The type `type` of `source` (saseon's `src/<module>.rs`), read as the page's API table shows it. */
 export function api(source: string, type: string, path: string): Api {
-  const inherent = blocks(source, new RegExp(`^impl ${type} \\{`));
+  // A trait of saseon's (`ScrollableElement`) is read as its methods; a type, as its own impl's.
+  const declaredHere = blocks(source, new RegExp(`^pub trait ${type}\\b`));
+  const inherent =
+    declaredHere.length > 0
+      ? declaredHere
+      : blocks(source, new RegExp(`^impl(<[^>]*>)? ${type}(<[^>]*>)?( \\{|$)`));
   if (inherent.length === 0) throw new Error(`${path}: no impl ${type}`);
-  const own = inherent.flatMap((block) => functions(block.lines, true));
+  const own = inherent.flatMap((block) => functions(block.lines, declaredHere.length === 0));
   const made = own.find((fn) => fn.name === "new");
   const defaultOf = (body: string) => {
     const written = /self\.(\w+) = /.exec(body);
@@ -163,7 +168,7 @@ export function api(source: string, type: string, path: string): Api {
   const traits: string[] = [];
   for (const block of blocks(
     source,
-    new RegExp(`^impl(<[^>]*>)? ([\\w:]+(<[^>]*>)?) for ${type} \\{`),
+    new RegExp(`^impl(<[^>]*>)? ([\\w:]+(<[^>]*>)?) for ${type}(<[^>]*>)? \\{`),
   )) {
     const name = /impl(?:<[^>]*>)? (?:[\w]+::)*(\w+(?:<[^>]*>)?) for/.exec(block.head)![1];
     if (name === "RenderOnce") continue;

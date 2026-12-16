@@ -100,6 +100,9 @@
       {/each}
 
       <h2 id="api" class="micro mt-16 mb-4 scroll-mt-6">{m.part_api()}</h2>
+      {#if data.api.length === 0}
+        <p class="text-[15px] text-muted">{m.part_api_none()}</p>
+      {/if}
       {#each data.api as type (type.type)}
         <h3 id="api-{type.type}" class="mt-8 font-mono text-[17px] font-medium text-ink">{type.type}</h3>
         <p class="mt-2 text-[15px] text-muted [&_code]:text-ink">

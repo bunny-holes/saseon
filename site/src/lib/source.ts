@@ -108,7 +108,9 @@ export function schemes(schemeRs: string, files: Record<string, string>): Scheme
     const path = `web/themes/${name}.css`;
     const css = files[`${name}.css`];
     if (!css)
-      throw new Error(`${path}: theme/src/scheme.rs has Scheme ${name} and there is no file for it`);
+      throw new Error(
+        `${path}: theme/src/scheme.rs has Scheme ${name} and there is no file for it`,
+      );
     if (!css.includes(`[data-theme="${name}"]`))
       throw new Error(`${path}: not taken with data-theme="${name}"`);
     return { name, ramps: ramps(css, path) };
@@ -151,9 +153,11 @@ function ramps(css: string, path: string): Ramp[] {
 export function themePairs(tokenRs: string): Pairing[] {
   const token = tokenRs.slice(tokenRs.indexOf("impl Token {"));
   const names = new Map(
-    [...between(token, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
-      /Self::(\w+) => "(\w+)"/g,
-    )].map(([, variant, name]) => [variant, name]),
+    [
+      ...between(token, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
+        /Self::(\w+) => "(\w+)"/g,
+      ),
+    ].map(([, variant, name]) => [variant, name]),
   );
   const body = between(token, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
   const pairs = [

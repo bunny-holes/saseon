@@ -164,6 +164,7 @@
   "part_examples": "예제",
   "part_examples_note": "미리보기는 HTML이 아니라 saseon이 WebAssembly로 그 예제 하나만 그린 화면입니다. 코드는 그 화면을 그리는 함수이며, 이 페이지를 만들 때 갤러리에서 그대로 읽어 왔습니다.",
   "part_api": "API",
+  "part_api_none": "타입은 동작 층의 것을 그대로 다시 내보냅니다. saseon은 그것을 선 언어로 그리는 함수를 더하며, 문서는 docs.rs에 있습니다.",
   "part_api_note": "이 페이지를 만들 때 {#term}{path}{/term}에서 읽었습니다: 빌더마다 {#term}new{/term}가 정하는 기본값과 문서 첫 문장(크레이트에 적힌 영어 그대로).",
   "part_keyboard": "키보드",
   "part_keyboard_note": "각 줄은 갤러리 예제에서 그 부품의 시험이 실제로 누르는 키입니다.",

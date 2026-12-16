@@ -10,8 +10,11 @@ export type Message = () => string;
 export interface Part {
   /** Its name in the page's address and in the gallery's `?part=`. */
   name: string;
-  /** Its types, each by its path in saseon and the file that writes it. */
-  types: { type: string; module: string; file: string }[];
+  /**
+   * Its types, each by its path in saseon and the file that writes it. `table: false` marks one with no API table of
+   * saseon's own: a trait, a type the behaviour layer makes and saseon re-exports, or one a macro writes.
+   */
+  types: { type: string; module: string; file: string; table?: false }[];
   /** GPUI Kit's part it answers to, by its module in `gpui-component`; none when it is saseon's own. */
   kit?: string;
   /** Files whose drawing the part's tokens are read from, beside its types' files. */
@@ -49,9 +52,7 @@ export const parts: Part[] = [
   },
   {
     name: "button-group",
-    types: [
-      { type: "ButtonGroup", module: "button", file: "src/button/button_group.rs" },
-    ],
+    types: [{ type: "ButtonGroup", module: "button", file: "src/button/button_group.rs" }],
     kit: "button::ButtonGroup",
     draws: ["src/button.rs"],
     on: ["ground", "panel"],
@@ -157,9 +158,7 @@ export const parts: Part[] = [
   },
   {
     name: "pagination",
-    types: [
-      { type: "Pagination", module: "pagination", file: "src/pagination.rs" },
-    ],
+    types: [{ type: "Pagination", module: "pagination", file: "src/pagination.rs" }],
     kit: "pagination::Pagination",
     draws: ["src/button.rs"],
     on: ["ground", "panel"],
@@ -216,7 +215,7 @@ export const parts: Part[] = [
     name: "slider",
     types: [
       { type: "Slider", module: "slider", file: "src/slider.rs" },
-      { type: "SliderState", module: "slider", file: "src/slider.rs" },
+      { type: "SliderState", module: "slider", file: "src/slider.rs", table: false },
     ],
     kit: "slider::{Slider, SliderState}",
     use: messages.part_slider,
@@ -278,8 +277,8 @@ export const parts: Part[] = [
     types: [
       { type: "PopupMenu", module: "menu", file: "src/menu/popup_menu.rs" },
       { type: "PopupMenuItem", module: "menu", file: "src/menu/popup_menu.rs" },
-      { type: "DropdownMenu", module: "menu", file: "src/menu/dropdown_menu.rs" },
-      { type: "ContextMenuExt", module: "menu", file: "src/menu/context_menu.rs" },
+      { type: "DropdownMenu", module: "menu", file: "src/menu/dropdown_menu.rs", table: false },
+      { type: "ContextMenuExt", module: "menu", file: "src/menu/context_menu.rs", table: false },
     ],
     kit: "menu::{PopupMenu, PopupMenuItem, DropdownMenu, ContextMenuExt}",
     on: ["ground", "panel"],
@@ -328,9 +327,7 @@ export const parts: Part[] = [
   },
   {
     name: "progress-circle",
-    types: [
-      { type: "ProgressCircle", module: "progress_circle", file: "src/progress_circle.rs" },
-    ],
+    types: [{ type: "ProgressCircle", module: "progress_circle", file: "src/progress_circle.rs" }],
     kit: "progress::ProgressCircle",
     on: ["ground", "panel"],
     use: messages.part_progress_circle,
@@ -355,8 +352,8 @@ export const parts: Part[] = [
       { type: "Empty", module: "empty", file: "src/empty.rs" },
       { type: "EmptyHeader", module: "empty", file: "src/empty.rs" },
       { type: "EmptyMedia", module: "empty", file: "src/empty.rs" },
-      { type: "EmptyTitle", module: "empty", file: "src/empty.rs" },
-      { type: "EmptyDescription", module: "empty", file: "src/empty.rs" },
+      { type: "EmptyTitle", module: "empty", file: "src/empty.rs", table: false },
+      { type: "EmptyDescription", module: "empty", file: "src/empty.rs", table: false },
       { type: "EmptyContent", module: "empty", file: "src/empty.rs" },
     ],
     kit: "empty::Empty",
@@ -400,9 +397,7 @@ export const parts: Part[] = [
   },
   {
     name: "collapsible",
-    types: [
-      { type: "Collapsible", module: "collapsible", file: "src/collapsible.rs" },
-    ],
+    types: [{ type: "Collapsible", module: "collapsible", file: "src/collapsible.rs" }],
     kit: "collapsible::Collapsible",
     on: ["ground", "panel"],
     use: messages.part_collapsible,
@@ -429,7 +424,7 @@ export const parts: Part[] = [
     types: [
       { type: "List", module: "list", file: "src/list/state.rs" },
       { type: "ListState", module: "list", file: "src/list/state.rs" },
-      { type: "ListDelegate", module: "list", file: "src/list/delegate.rs" },
+      { type: "ListDelegate", module: "list", file: "src/list/delegate.rs", table: false },
     ],
     kit: "list::List",
     draws: ["src/list.rs"],
@@ -468,7 +463,7 @@ export const parts: Part[] = [
     types: [
       { type: "Table", module: "table", file: "src/table.rs" },
       { type: "TableRow", module: "table", file: "src/table.rs" },
-      { type: "TableCell", module: "table", file: "src/table.rs" },
+      { type: "TableCell", module: "table", file: "src/table.rs", table: false },
     ],
     kit: "table::Table",
     on: ["ground"],
@@ -493,7 +488,11 @@ export const parts: Part[] = [
     name: "message-scroller",
     types: [
       { type: "MessageScroller", module: "message_scroller", file: "src/message_scroller.rs" },
-      { type: "MessageScrollerState", module: "message_scroller", file: "core/src/message_scroller.rs" },
+      {
+        type: "MessageScrollerState",
+        module: "message_scroller",
+        file: "core/src/message_scroller.rs",
+      },
     ],
     kit: "message_scroller::{MessageScroller, MessageScrollerState}",
     on: ["ground", "panel"],
@@ -558,9 +557,9 @@ export const parts: Part[] = [
   {
     name: "resizable",
     types: [
-      { type: "ResizablePanelGroup", module: "resizable", file: "src/resizable.rs" },
-      { type: "ResizablePanel", module: "resizable", file: "src/resizable.rs" },
-      { type: "ResizableState", module: "resizable", file: "src/resizable.rs" },
+      { type: "ResizablePanelGroup", module: "resizable", file: "src/resizable.rs", table: false },
+      { type: "ResizablePanel", module: "resizable", file: "src/resizable.rs", table: false },
+      { type: "ResizableState", module: "resizable", file: "src/resizable.rs", table: false },
     ],
     kit: "resizable::{h_resizable, v_resizable, resizable_panel}",
     on: ["ground"],
@@ -570,7 +569,7 @@ export const parts: Part[] = [
     name: "calendar",
     types: [
       { type: "Calendar", module: "calendar", file: "src/calendar.rs" },
-      { type: "CalendarState", module: "calendar", file: "src/calendar.rs" },
+      { type: "CalendarState", module: "calendar", file: "src/calendar.rs", table: false },
     ],
     kit: "calendar::Calendar",
     on: ["ground"],
@@ -588,18 +587,14 @@ export const parts: Part[] = [
   },
   {
     name: "time-field",
-    types: [
-      { type: "TimeField", module: "time_field", file: "src/time_field.rs" },
-    ],
+    types: [{ type: "TimeField", module: "time_field", file: "src/time_field.rs" }],
     kit: "time_field::TimeField",
     on: ["ground"],
     use: messages.part_time_field,
   },
   {
     name: "color-picker",
-    types: [
-      { type: "ColorPicker", module: "color_picker", file: "src/color_picker.rs" },
-    ],
+    types: [{ type: "ColorPicker", module: "color_picker", file: "src/color_picker.rs" }],
     kit: "color_picker::ColorPicker",
     on: ["ground"],
     use: messages.part_color_picker,
@@ -608,7 +603,7 @@ export const parts: Part[] = [
     name: "dock",
     types: [
       { type: "DockSkin", module: "dock", file: "src/dock.rs" },
-      { type: "Panel", module: "dock", file: "src/dock.rs" },
+      { type: "Panel", module: "dock", file: "src/dock.rs", table: false },
     ],
     kit: "dock::DockArea",
     on: ["ground"],

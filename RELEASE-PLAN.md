@@ -354,8 +354,8 @@ flowchart BT
 
 ## 7. 마지막: 검사와 출시 (이 순서로)
 
-1. [ ] `cargo xtask check` 전체 통과: fmt, clippy `-D warnings`, nextest, cargo-deny, 갤러리, xtask, site(`vp check`, `vp run types`, `vp build`, `vp test`).
-2. [ ] 스냅숏 검토. 크레이트·부품별로 `cargo insta review`를 돌린다. `INSTA_UPDATE=always`로 통째로 받기 전에 대비 표와 예전 부품의 장면 diff는 반드시 읽는다. 예전 부품은 이름이 바뀐 것 말고 모양이 같아야 한다.
+1. [x] `cargo xtask check` 전체 통과: fmt, clippy `-D warnings`, nextest, cargo-deny, 갤러리, xtask, site(`vp check`, `vp run types`, `vp build`, `vp test`).
+2. [x] 스냅숏 검토. 크레이트·부품별로 `cargo insta review`를 돌린다. `INSTA_UPDATE=always`로 통째로 받기 전에 대비 표와 예전 부품의 장면 diff는 반드시 읽는다. 예전 부품은 이름이 바뀐 것 말고 모양이 같아야 한다.
 3. [ ] `cargo xtask compare v0.5.0`로 바뀐 부품의 전후 그림을 만든다. PR이 없으므로 그림은 세션 scratchpad에 두고 사용자에게 보인다.
 4. [ ] 플랫폼 스크린샷: `cargo xtask shots macos`, `cargo xtask shots ios`. Windows와 Linux는 다른 기계에서 찍는다(`ssh desktop-xiyo`, `ssh able-tei`, `ssh able-tei-wsl`. `~/.config/machine.md` 참고). 그다음 `cargo xtask webp`.
 5. [ ] 패치 없이 빌드 다시 확인(D7).
@@ -432,3 +432,9 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - E1: AGENTS.md에서 Burrow의 `AGENTS.md`를 가리키는 깨끗한 코드 규칙은 그대로 두었다(규칙 자체가 그 줄에 다 적혀 있다).
 - E2: bunny-holes `CLAUDE.md`의 커밋은 그 저장소 관례대로 한국어 `docs:` 메시지로 로컬에만 했다.
 - E4: 사이트의 추출기는 새 경로(`theme/src/`, `assets/src/`, `core/src/`)를 읽는다. 부품 예시는 예시별 함수가 없으면 `prepare`와 `draw` 전체를 보인다. 메시지 파일에 겹쳐 있던 키(`colour_success` 등)는 뒤의 값으로 하나가 되었다.
+- 7.2: 예전 부품의 장면은 툴팁 하나 말고 그대로다. 툴팁 라벨 시험 장면은 상자가 100px에서 글자 폭 69px로 줄었다: 시험 틀이 base Tooltip 없이 라벨을 늘이던 것이 사라진 것이고, 실제 툴팁은 원래 글자 폭이다. 갤러리 장면에서 창 밖으로 잘린 카드 두 개가 72px 길어졌다(창 안의 그림은 같다). 바뀐 것은 B7·B8에 적은 접근성 트리와 상자다: 슬라이더의 f32 step·value와 키 동작, 대화상자의 modal 표시가 base 호스트로 옮긴 것, 툴팁 노드. 대비 표는 바뀌지 않았다.
+- 7.2: 툴팁 노드가 이름 없이 보여서 라벨의 글자를 정적 글(`Label value=…`)로 읽히게 고쳤다. Tag 시험은 같은 글자의 태그가 한 부모 안에 겹쳐 접근성 id가 부딪쳤다. 시험의 줄마다 id를 주고 Tag 문서에 "같은 글자의 태그는 id 있는 부모에 둔다"를 적었다.
+- 7.2: base 달력의 날짜는 `aria_label`만 있고 역할이 없어 접근성 트리에 나오지 않는다(Calendar, 열린 DatePicker). saseon에서 고칠 수 없는 base의 한계다. HoverCard의 폭은 Kit처럼 앱이 정한다(긴 글은 앱이 폭을 주어야 줄이 바뀐다).
+- 7.2: core로 옮긴 `window::shape` 시험의 예전 스냅숏 두 개(`src/window/snapshots/`)는 아무 시험도 읽지 않아 지웠다(core의 것과 내용이 같다).
+- 7.1: clippy는 대부분 `--fix`로, 나머지는 손으로 고쳤다. 밑줄 필드는 이름을 바꿨고, Kit 빌더 플래그가 많은 구조체(`ButtonGroup`, `SidebarMenuItem`)와 인자가 많은 `checkbox::indicator`는 `#[expect]`에 이유를 적었다. Kit에서 복사한 `list_rows` 시험도 Kit 그대로 두려고 `#[expect]`했다.
+- 7.1: 사이트의 API 표는 saseon 자신의 impl이 없는 타입(base 재수출, 매크로가 만드는 타입, 트레이트)을 `table: false`로 표시해 건너뛴다. saseon의 트레이트(`ScrollableElement`)는 그 메서드를 표로 보인다. 표가 하나도 없는 부품(Resizable)은 "타입은 동작 층의 것"이라는 문장(`part_api_none`)을 보인다.

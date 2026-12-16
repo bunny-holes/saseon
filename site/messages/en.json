@@ -164,6 +164,7 @@
   "part_examples": "Examples",
   "part_examples_note": "Each preview is saseon drawing that example alone, in WebAssembly, not HTML; its code is the function that draws it, read out of the gallery when this page was built.",
   "part_api": "API",
+  "part_api_none": "Its types are the behaviour layer's, re-exported as they are; saseon adds the functions that draw them in its lines, documented on docs.rs.",
   "part_api_note": "Read out of {#term}{path}{/term} when this page was built: each builder, what {#term}new{/term} sets it to, and the first sentence of its doc, in English as the crate writes it.",
   "part_keyboard": "Keyboard",
   "part_keyboard_note": "Each row is a key the part's test presses in the gallery's example.",
