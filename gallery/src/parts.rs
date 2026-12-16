@@ -24,6 +24,7 @@ mod description_list;
 mod dialog;
 mod dropdown_button;
 mod empty;
+mod group_box;
 mod hover_card;
 mod icon;
 mod input;
@@ -52,6 +53,7 @@ mod sheet;
 mod skeleton;
 mod slider;
 mod spinner;
+mod status_bar;
 mod surface;
 mod switch;
 mod table;
@@ -122,6 +124,7 @@ pub(crate) enum Part {
     CornerLabel,
     Avatar,
     Card,
+    GroupBox,
     Collapsible,
     Accordion,
     Separator,
@@ -138,12 +141,13 @@ pub(crate) enum Part {
     Kbd,
     Icon,
     TitleBar,
+    StatusBar,
     WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 60] = [
+    pub(crate) const ALL: [Self; 62] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -187,6 +191,7 @@ impl Part {
         Self::CornerLabel,
         Self::Avatar,
         Self::Card,
+        Self::GroupBox,
         Self::Collapsible,
         Self::Accordion,
         Self::Separator,
@@ -203,6 +208,7 @@ impl Part {
         Self::Kbd,
         Self::Icon,
         Self::TitleBar,
+        Self::StatusBar,
         Self::WindowBorder,
     ];
 
@@ -252,6 +258,7 @@ impl Part {
             Self::CornerLabel => "corner-label",
             Self::Avatar => "avatar",
             Self::Card => "card",
+            Self::GroupBox => "group-box",
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
             Self::Separator => "separator",
@@ -268,6 +275,7 @@ impl Part {
             Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
+            Self::StatusBar => "status-bar",
             Self::WindowBorder => "window-border",
         }
     }
@@ -323,6 +331,7 @@ impl Part {
             Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Avatar => &avatar::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::GroupBox => &group_box::EXAMPLES,
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
@@ -339,6 +348,7 @@ impl Part {
             Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
+            Self::StatusBar => &status_bar::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
@@ -465,6 +475,7 @@ impl Render for Demo {
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Avatar => avatar::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::GroupBox => group_box::draw(self.example, self, cx),
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
@@ -481,6 +492,7 @@ impl Render for Demo {
             Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
+            Part::StatusBar => status_bar::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
@@ -598,6 +610,7 @@ mod tests {
             &super::corner_label::KEYS[..],
             &super::avatar::KEYS[..],
             &super::card::KEYS[..],
+            &super::group_box::KEYS[..],
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
@@ -614,6 +627,7 @@ mod tests {
             &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],
+            &super::status_bar::KEYS[..],
             &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {

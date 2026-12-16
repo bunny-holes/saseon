@@ -612,5 +612,15 @@
   "example_clipboard_clipboard_says": "A command with the button that copies it.",
   "example_clipboard_label": "With a label",
   "example_clipboard_label_says": "Words after the icon, for a value that is not shown.",
-  "key_copy": "Copies the value."
+  "key_copy": "Copies the value.",
+  "part_group_box": "Controls that belong together under a title: the settings of one kind, the fields of one address.",
+  "example_group_box_group_box": "Group box",
+  "example_group_box_group_box_says": "Two switches under a title, on the panel.",
+  "example_group_box_fill": "Fill",
+  "example_group_box_fill_says": "The same group a step off the panel.",
+  "example_group_box_outline": "Outline",
+  "example_group_box_outline_says": "The same group in a hair frame.",
+  "part_status_bar": "A row of small facts along the bottom of a window or a pane: where the cursor is, what was saved, the branch.",
+  "example_status_bar_status_bar": "Status bar",
+  "example_status_bar_status_bar_says": "Items at the start and the end, and one in the middle."
 }

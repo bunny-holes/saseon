@@ -372,6 +372,13 @@ export const parts: Part[] = [
     use: messages.part_card,
   },
   {
+    name: "group-box",
+    types: [{ type: "GroupBox", module: "group_box", file: "src/group_box.rs" }],
+    kit: "group_box::GroupBox",
+    on: ["ground", "panel"],
+    use: messages.part_group_box,
+  },
+  {
     name: "collapsible",
     types: [
       { type: "Collapsible", module: "collapsible", file: "src/collapsible.rs" },
@@ -507,6 +514,13 @@ export const parts: Part[] = [
     types: [{ type: "TitleBar", module: "title_bar", file: "src/title_bar.rs" }],
     kit: "title_bar::TitleBar",
     use: messages.part_title_bar,
+  },
+  {
+    name: "status-bar",
+    types: [{ type: "StatusBar", module: "status_bar", file: "src/status_bar.rs" }],
+    kit: "status_bar::StatusBar",
+    on: ["ground"],
+    use: messages.part_status_bar,
   },
   {
     name: "window-border",

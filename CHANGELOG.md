@@ -159,6 +159,10 @@ An app still depends on `saseon` alone; the others are what it is made of.
   `color`), each a toggle a press or Return sets the rating to; a press on the last filled one takes one away.
 - `clipboard::Clipboard`, GPUI Kit's: a ghost button that writes its value (or what `value_fn` gives at the press) to
   the clipboard and shows a check for two seconds after; read as "Copy" unless told.
+- `group_box::{GroupBox, GroupBoxVariant, GroupBoxVariants}`, GPUI Kit's: related content under a muted title, on the
+  panel, a step off it (`fill`) or in a hair frame (`outline`), with a small line under it; read as a group.
+- `status_bar::StatusBar`, GPUI Kit's: small muted items on the panel under a hair, pinned to the start (`left`) and
+  the end (`right`), with the children in the middle.
 
 ## [0.5.0] - 2026-12-16
 
