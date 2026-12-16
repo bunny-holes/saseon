@@ -11,13 +11,14 @@ says so here with how to move.
 
 - `Input::suffix(icon)`, GPUI Kit's name, the end counterpart of `prefix`: an icon after the text, in the quieter ink
   (#114). saseon takes an `IconName` where Kit takes any element, as its `prefix` does.
-- `Input::mask_toggle()`, GPUI Kit's, with `show_label` and `hide_label`, saseon's own (#114): a key after the text
-  that shows what a `masked(true)` state hides and hides it again, through the behaviour layer's
-  `InputState::toggle_masked`. Where Kit's is out of the Tab order and named by Kit's own words, saseon's is a button
-  in the Tab order, named in the app's words for what a press does ("Show", then "Hide", until given), and read as
-  pressed while the text shows. A pointer press leaves the focus in the text; Space and Return on the key keep it on
-  the key. It is disabled with the input, and a read-only input still shows its text. While it shows, the input is
-  read as a text input with its value, as Kit's is.
+- `Input::mask_toggle()`, GPUI Kit's, with `mask_toggle_label`, saseon's own (#114): a key after the text that shows
+  what a `masked(true)` state hides and hides it again, through the behaviour layer's `InputState::toggle_masked`.
+  Where Kit's is out of the Tab order and named "Show Password" or "Hide Password" by Kit's own words, saseon's is a
+  toggle button in the Tab order, as ARIA's pattern has one: a single name in the app's words that does not change
+  with its state ("Show" until given), read as pressed while the text shows; what a sighted person sees change is its
+  eye, struck through while the text shows. A pointer press leaves the focus in the text; Space and Return on the key keep it on the key. It is
+  disabled with the input, and a read-only input still shows its text. While it shows, the input is read as a text
+  input with its value, as Kit's is.
 - `IconName::EyeOff`, GPUI Kit's name: an eye struck through, the show key's sign while the text shows (#114).
 - The Input part page and the gallery show the show key, hidden and shown, and the suffix (`masked`, `shown`,
   `suffix`), and list Space and Return on the key (#114). The gallery window's token has the key too.

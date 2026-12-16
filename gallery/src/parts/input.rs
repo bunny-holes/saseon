@@ -82,8 +82,7 @@ fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
         Input::new(token)
             .id("token")
             .mask_toggle()
-            .show_label("Show the token")
-            .hide_label("Hide the token")
+            .mask_toggle_label("Show the token")
             .cleanable(true)
             .clear_label("Clear the token"),
     )
@@ -94,8 +93,7 @@ fn shown(token: &gpui::Entity<InputState>) -> impl IntoElement {
         Input::new(token)
             .id("token")
             .mask_toggle()
-            .show_label("Show the token")
-            .hide_label("Hide the token"),
+            .mask_toggle_label("Show the token"),
     )
 }
 
@@ -160,7 +158,7 @@ mod tests {
         window.run_until_parked();
         assert!(!masked(&mut window));
         let key = window.update(|window, _| window.find("token-mask"));
-        assert_eq!(key.label(), Some("Hide the token"));
+        assert_eq!(key.label(), Some("Show the token"));
         assert_eq!(key.checked(), Some(true));
         // Return
         window.update(|window, cx| window.press("enter", cx));

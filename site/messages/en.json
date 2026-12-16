@@ -313,7 +313,7 @@
   "example_input_masked": "Masked",
   "example_input_masked_says": "A token behind a mask, and a key after it that shows it; Tab reaches the key.",
   "example_input_shown": "Shown",
-  "example_input_shown_says": "The same token in sight: its key is pressed, and named to hide it again.",
+  "example_input_shown_says": "The same token in sight: its key keeps its name and is pressed, its eye struck through.",
   "example_input_suffix": "Suffix",
   "example_input_suffix_says": "An icon after the text, as the prefix draws one before it.",
   "example_input_disabled": "Disabled",

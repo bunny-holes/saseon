@@ -17,12 +17,12 @@
 //! ```
 //!
 //! A state made `masked(true)` hides its text; [`Input::mask_toggle`] puts a key at the end that shows it and hides it
-//! again, named in the app's words:
+//! again, a toggle named once in the app's words:
 //!
 //! ```ignore
 //! let token = cx.new(|cx| InputState::new(window, cx).placeholder("Token").masked(true));
 //! // In `render`:
-//! Input::new(&self.token).mask_toggle().show_label("Show the token").hide_label("Hide the token")
+//! Input::new(&self.token).mask_toggle().mask_toggle_label("Show the token")
 //! ```
 
 use gpui::{
@@ -75,8 +75,7 @@ pub struct Input {
     cleanable: bool,
     clear_label: SharedString,
     mask_toggle: bool,
-    show_label: SharedString,
-    hide_label: SharedString,
+    mask_toggle_label: SharedString,
     aria_label: Option<SharedString>,
     disabled: bool,
 }
@@ -93,8 +92,7 @@ impl Input {
             cleanable: false,
             clear_label: SharedString::new_static("Clear"),
             mask_toggle: false,
-            show_label: SharedString::new_static("Show"),
-            hide_label: SharedString::new_static("Hide"),
+            mask_toggle_label: SharedString::new_static("Show"),
             aria_label: None,
             disabled: false,
         }
@@ -147,27 +145,22 @@ impl Input {
     }
 
     /// Show a key at the end that shows what the state masks and hides it again, as GPUI Kit's `Input::mask_toggle`:
-    /// an eye while the text is hidden, an eye struck through while it shows. It is a button in the tab order, named for
-    /// what a press does ([`Self::show_label`], [`Self::hide_label`]), that tells assistive technology it is pressed
-    /// while the text shows. A press of the pointer leaves the focus in the text, as a press on the frame does; Space or
-    /// Return on the key keeps it on the key. Disabled with the input; a read-only input still shows its text.
+    /// an eye while the text is hidden, an eye struck through while it shows. It is a toggle button in the tab order,
+    /// with one name that does not change with its state ([`Self::mask_toggle_label`]), and it tells assistive
+    /// technology it is pressed while the text shows. A press of the pointer leaves the focus in the text, as a press on
+    /// the frame does; Space or Return on the key keeps it on the key. Disabled with the input; a read-only input still
+    /// shows its text.
     #[must_use]
     pub fn mask_toggle(mut self) -> Self {
         self.mask_toggle = true;
         self
     }
 
-    /// The show key's name while the text is hidden, in the app's language: "Show" until given.
+    /// The show key's name for assistive technology and its tip, in the app's language: "Show" until given. It names
+    /// what the key turns on, and stays the same while the key is pressed, as a toggle button's name does.
     #[must_use]
-    pub fn show_label(mut self, label: impl Into<SharedString>) -> Self {
-        self.show_label = label.into();
-        self
-    }
-
-    /// The show key's name while the text shows, in the app's language: "Hide" until given.
-    #[must_use]
-    pub fn hide_label(mut self, label: impl Into<SharedString>) -> Self {
-        self.hide_label = label.into();
+    pub fn mask_toggle_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.mask_toggle_label = label.into();
         self
     }
 }
@@ -262,12 +255,13 @@ impl RenderOnce for Input {
         let reveal = self.mask_toggle.then(|| {
             let reveal_id = ElementId::Name(format!("{id}-mask").into());
             let state = state.clone();
-            let (icon, name) = if masked {
-                (IconName::Eye, self.show_label)
+            // One name, the pressed state and the eye say whether the text shows.
+            let icon = if masked {
+                IconName::Eye
             } else {
-                (IconName::EyeOff, self.hide_label)
+                IconName::EyeOff
             };
-            Button::icon_only(reveal_id, icon, name)
+            Button::icon_only(reveal_id, icon, self.mask_toggle_label)
                 .ghost()
                 .pressed(!masked)
                 .with_size(if small { Size::XSmall } else { Size::Small })
@@ -1172,8 +1166,7 @@ mod tests {
                     Input::new(&self.hidden)
                         .id("hidden")
                         .mask_toggle()
-                        .show_label("Show the token")
-                        .hide_label("Hide the token")
+                        .mask_toggle_label("Show the token")
                         .cleanable(true)
                         .clear_label("Clear the token")
                         .disabled(self.off),
@@ -1222,8 +1215,8 @@ mod tests {
         window.update(|window, _| window.find(id).focused())
     }
 
-    /// The show key is a button in the tab order, after the text: named for what a press does, pressed while the text
-    /// shows, and pressed by Space, Return and the pointer. The pointer leaves the focus in the text.
+    /// The show key is a toggle button in the tab order, after the text: one name whatever its state, pressed while the
+    /// text shows, and pressed by Space, Return and the pointer. The pointer leaves the focus in the text.
     #[gpui::test]
     fn the_show_key_shows_and_hides_what_is_masked(cx: &mut TestAppContext) {
         let (secret, mut window) = secret(cx);
@@ -1247,7 +1240,7 @@ mod tests {
         window.simulate_input("s3cr3t");
         press(&mut window, "tab");
         assert_eq!(key(&mut window).focused(), Some(true));
-        // Space shows the text: the key says it is pressed, and is named to hide it. Assistive technology reads the text.
+        // Space shows the text: the key says it is pressed, its name the same. Assistive technology reads the text.
         let push = |window: &mut VisualTestContext, key: &str| {
             window.update(|window, cx| window.press(key, cx));
             window.run_until_parked();
@@ -1255,7 +1248,7 @@ mod tests {
         push(&mut window, "space");
         assert!(!masked(&mut window));
         let found = key(&mut window);
-        assert_eq!(found.label(), Some("Hide the token"));
+        assert_eq!(found.label(), Some("Show the token"));
         assert_eq!(found.checked(), Some(true));
         assert_eq!(found.focused(), Some(true));
         let text = window.update(|window, _| window.find("hidden"));
@@ -1265,7 +1258,7 @@ mod tests {
         // Return hides it again, and the text is a password again.
         push(&mut window, "enter");
         assert!(masked(&mut window));
-        assert_eq!(key(&mut window).label(), Some("Show the token"));
+        assert_eq!(key(&mut window).checked(), Some(false));
         assert_eq!(
             window.update(|window, _| window.find("hidden")).role(),
             Some(Role::PasswordInput)

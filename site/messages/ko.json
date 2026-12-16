@@ -313,7 +313,7 @@
   "example_input_masked": "가림",
   "example_input_masked_says": "가려 쓴 토큰과, 그 뒤에서 글을 보이는 키. Tab이 키에 닿습니다.",
   "example_input_shown": "보임",
-  "example_input_shown_says": "글이 보이는 같은 토큰. 키는 눌린 상태이고, 다시 가리는 이름입니다.",
+  "example_input_shown_says": "글이 보이는 같은 토큰. 키는 이름 그대로 눌린 상태이고, 눈에 빗금이 그어집니다.",
   "example_input_suffix": "뒤 아이콘",
   "example_input_suffix_says": "앞 아이콘이 글 앞에 그리듯, 글 뒤에 그린 아이콘.",
   "example_input_disabled": "비활성",

@@ -911,8 +911,7 @@ fn typing(fields: [Entity<InputState>; 2]) -> impl IntoElement {
             Input::new(&token)
                 .id("field-token")
                 .mask_toggle()
-                .show_label("Show the token")
-                .hide_label("Hide the token")
+                .mask_toggle_label("Show the token")
                 .cleanable(true)
                 .clear_label("Clear the token"),
         )
