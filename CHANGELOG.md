@@ -9,6 +9,22 @@ says so here with how to move.
 
 ### Added
 
+- `Input::suffix(icon)`, GPUI Kit's name, the end counterpart of `prefix`: an icon after the text, in the quieter ink
+  (#114). saseon takes an `IconName` where Kit takes any element, as its `prefix` does.
+- `Input::mask_toggle()`, GPUI Kit's, with `show_label` and `hide_label`, saseon's own (#114): a key after the text
+  that shows what a `masked(true)` state hides and hides it again, through the behaviour layer's
+  `InputState::toggle_masked`. Where Kit's is out of the Tab order and named by Kit's own words, saseon's is a button
+  in the Tab order, named in the app's words for what a press does ("Show", then "Hide", until given), and read as
+  pressed while the text shows. A pointer press leaves the focus in the text; Space and Return on the key keep it on
+  the key. It is disabled with the input, and a read-only input still shows its text. While it shows, the input is
+  read as a text input with its value, as Kit's is.
+- `IconName::EyeOff`, GPUI Kit's name: an eye struck through, the show key's sign while the text shows (#114).
+- The Input part page and the gallery show the show key, hidden and shown, and the suffix (`masked`, `shown`,
+  `suffix`), and list Space and Return on the key (#114). The gallery window's token has the key too.
+- Tests that a right press and a long press reach the behaviour layer's `InputState` under an `Input` (#114): the
+  right press moves the caret and asks for the state's menu (none on a disabled input), the long press chooses the
+  word under the finger and leaves a touch selection with its edit menu open. gpui-base gives the gestures and the
+  state; the menu and the handles are drawn by the layer above it, which saseon does not have yet (#120).
 - `saseon::test::system(cx, os)`, with `test-support`: lays every `TitleBar` out as on `os`, whatever system the test
   runs on, in a window or in a `SceneTest` (#108).
 - A page for each part on the homepage, `/parts/` and `/parts/<part>/` in English and Korean, built as shadcn/ui's and

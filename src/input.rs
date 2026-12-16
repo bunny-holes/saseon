@@ -15,6 +15,15 @@
 //! // In `render`:
 //! Input::new(&self.search).prefix(IconName::Search).cleanable(true).clear_label("Clear the search")
 //! ```
+//!
+//! A state made `masked(true)` hides its text; [`Input::mask_toggle`] puts a key at the end that shows it and hides it
+//! again, named in the app's words:
+//!
+//! ```ignore
+//! let token = cx.new(|cx| InputState::new(window, cx).placeholder("Token").masked(true));
+//! // In `render`:
+//! Input::new(&self.token).mask_toggle().show_label("Show the token").hide_label("Hide the token")
+//! ```
 
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
@@ -62,8 +71,12 @@ pub struct Input {
     id: Option<ElementId>,
     size: Size,
     prefix: Option<IconName>,
+    suffix: Option<IconName>,
     cleanable: bool,
     clear_label: SharedString,
+    mask_toggle: bool,
+    show_label: SharedString,
+    hide_label: SharedString,
     aria_label: Option<SharedString>,
     disabled: bool,
 }
@@ -76,8 +89,12 @@ impl Input {
             id: None,
             size: Size::Medium,
             prefix: None,
+            suffix: None,
             cleanable: false,
             clear_label: SharedString::new_static("Clear"),
+            mask_toggle: false,
+            show_label: SharedString::new_static("Show"),
+            hide_label: SharedString::new_static("Hide"),
             aria_label: None,
             disabled: false,
         }
@@ -105,6 +122,14 @@ impl Input {
         self
     }
 
+    /// Draw `icon` after the text, in the quieter ink, as [`Self::prefix`] draws one before it. It comes last, after the
+    /// show key and the clear button.
+    #[must_use]
+    pub fn suffix(mut self, icon: IconName) -> Self {
+        self.suffix = Some(icon);
+        self
+    }
+
     /// Show a clear button at the end while the input has text and can be edited, neither read-only nor disabled. It is
     /// out of the tab order, as a Mac search field's is: a state made with `clean_on_escape()` empties from the
     /// keyboard.
@@ -118,6 +143,31 @@ impl Input {
     #[must_use]
     pub fn clear_label(mut self, label: impl Into<SharedString>) -> Self {
         self.clear_label = label.into();
+        self
+    }
+
+    /// Show a key at the end that shows what the state masks and hides it again, as GPUI Kit's `Input::mask_toggle`:
+    /// an eye while the text is hidden, an eye struck through while it shows. It is a button in the tab order, named for
+    /// what a press does ([`Self::show_label`], [`Self::hide_label`]), that tells assistive technology it is pressed
+    /// while the text shows. A press of the pointer leaves the focus in the text, as a press on the frame does; Space or
+    /// Return on the key keeps it on the key. Disabled with the input; a read-only input still shows its text.
+    #[must_use]
+    pub fn mask_toggle(mut self) -> Self {
+        self.mask_toggle = true;
+        self
+    }
+
+    /// The show key's name while the text is hidden, in the app's language: "Show" until given.
+    #[must_use]
+    pub fn show_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.show_label = label.into();
+        self
+    }
+
+    /// The show key's name while the text shows, in the app's language: "Hide" until given.
+    #[must_use]
+    pub fn hide_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.hide_label = label.into();
         self
     }
 }
@@ -207,6 +257,27 @@ impl RenderOnce for Input {
                     state.update(cx, |state, cx| state.clean(window, cx));
                 })
         });
+        // The key that shows and hides what the state masks. A pointer press on it ends with the focus in the text: the
+        // frame's own press, below, gives the focus back to the state, as it does for the clear button.
+        let reveal = self.mask_toggle.then(|| {
+            let reveal_id = ElementId::Name(format!("{id}-mask").into());
+            let state = state.clone();
+            let (icon, name) = if masked {
+                (IconName::Eye, self.show_label)
+            } else {
+                (IconName::EyeOff, self.hide_label)
+            };
+            Button::icon_only(reveal_id, icon, name)
+                .ghost()
+                .pressed(!masked)
+                .with_size(if small { Size::XSmall } else { Size::Small })
+                .disabled(disabled)
+                .on_click(move |_, window, cx| {
+                    state.update(cx, |state, cx| state.toggle_masked(window, cx));
+                })
+        });
+        // A key at the end stands close to the frame's edge; an icon keeps the padding the text has.
+        let keyed_end = self.suffix.is_none() && (clear.is_some() || reveal.is_some());
         let padding = |wide: f32, narrow: f32| px(if small { narrow } else { wide });
         InputBase::new(id)
             // The state's own element is the text input assistive technology reads; the frame round it is only drawn.
@@ -219,11 +290,7 @@ impl RenderOnce for Input {
             .w_full()
             .h(px(height))
             .pl(padding(12., 8.))
-            .pr(if clear.is_some() {
-                px(3.)
-            } else {
-                padding(12., 8.)
-            })
+            .pr(if keyed_end { px(3.) } else { padding(12., 8.) })
             .bg(theme.panel)
             .border_1()
             .border_color(if focused { theme.ink } else { theme.hair })
@@ -264,7 +331,17 @@ impl RenderOnce for Input {
                     .items_center()
                     .child(state),
             )
+            .children(reveal)
             .children(clear)
+            .when_some(self.suffix, |input, icon| {
+                input.child(
+                    svg()
+                        .flex_none()
+                        .path(icon.path())
+                        .size(px(16.))
+                        .text_color(theme.muted),
+                )
+            })
     }
 }
 
@@ -352,8 +429,8 @@ mod tests {
 
     use gpui::{
         AppContext as _, ClipboardItem, Context, EntityInputHandler as _, KeyDownEvent, KeyUpEvent,
-        Keystroke, Modifiers, OperatingSystem, PlatformInfo, PlatformTarget, Render,
-        TestAppContext, TextInputAction, VisualTestContext, size,
+        Keystroke, LongPressEvent, Modifiers, OperatingSystem, PlatformInfo, PlatformTarget,
+        Render, TestAppContext, TextInputAction, TouchPhase, VisualTestContext, size,
     };
 
     use super::*;
@@ -1057,6 +1134,351 @@ mod tests {
                 }
             },
         )
+    }
+
+    /// Inputs with the key that shows what they mask, the text hidden and shown, and one with an icon after its text.
+    struct Secret {
+        hidden: Entity<InputState>,
+        shown: Entity<InputState>,
+        host: Entity<InputState>,
+        /// Whether the hidden token is drawn disabled.
+        off: bool,
+    }
+
+    impl Secret {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self {
+                hidden: cx.new(|cx| {
+                    InputState::new(window, cx)
+                        .placeholder("Token")
+                        .masked(true)
+                }),
+                shown: cx.new(|cx| InputState::new(window, cx).placeholder("Key")),
+                host: cx.new(|cx| InputState::new(window, cx).placeholder("host.local")),
+                off: false,
+            }
+        }
+    }
+
+    impl Render for Secret {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(240.))
+                .child(
+                    Input::new(&self.hidden)
+                        .id("hidden")
+                        .mask_toggle()
+                        .show_label("Show the token")
+                        .hide_label("Hide the token")
+                        .cleanable(true)
+                        .clear_label("Clear the token")
+                        .disabled(self.off),
+                )
+                .child(Input::new(&self.shown).id("shown").small().mask_toggle())
+                .child(
+                    Input::new(&self.host)
+                        .id("host")
+                        .aria_label("Host")
+                        .prefix(IconName::Link)
+                        .suffix(IconName::Lock),
+                )
+        }
+    }
+
+    const SECRET_BOXES: [&str; 7] = [
+        "hidden",
+        "hidden-mask",
+        "hidden-clear",
+        "shown",
+        "shown-mask",
+        "host",
+        "focus-ring",
+    ];
+
+    fn secret(cx: &mut TestAppContext) -> (Entity<Secret>, VisualTestContext) {
+        cx.set_platform_info(PlatformInfo {
+            os: OperatingSystem::Mac,
+            target: PlatformTarget::Native,
+        });
+        cx.update(ready);
+        let (secret, window) = test::open(cx, Secret::new);
+        window.run_until_parked();
+        (secret, window)
+    }
+
+    fn secret_structure(window: &mut VisualTestContext) -> String {
+        format!(
+            "{}\n{}",
+            test::a11y_tree(window),
+            test::boxes(window, &SECRET_BOXES)
+        )
+    }
+
+    fn focused(window: &mut VisualTestContext, id: &'static str) -> Option<bool> {
+        window.update(|window, _| window.find(id).focused())
+    }
+
+    /// The show key is a button in the tab order, after the text: named for what a press does, pressed while the text
+    /// shows, and pressed by Space, Return and the pointer. The pointer leaves the focus in the text.
+    #[gpui::test]
+    fn the_show_key_shows_and_hides_what_is_masked(cx: &mut TestAppContext) {
+        let (secret, mut window) = secret(cx);
+        let hidden = secret.read_with(&window, |s, _| s.hidden.clone());
+        let masked = |window: &mut VisualTestContext| {
+            hidden.read_with(window, |state, _| state.presentation().is_masked())
+        };
+        let key =
+            |window: &mut VisualTestContext| window.update(|window, _| window.find("hidden-mask"));
+        let press = |window: &mut VisualTestContext, keys: &str| {
+            window.simulate_keystrokes(keys);
+            window.run_until_parked();
+        };
+        insta::assert_snapshot!("structure_secret", secret_structure(&mut window));
+        let found = key(&mut window);
+        assert_eq!(found.role(), Some(Role::Button));
+        assert_eq!(found.label(), Some("Show the token"));
+        assert_eq!(found.checked(), Some(false));
+        // Tab reaches the text, then the key after it; the clear button stays out of the way.
+        press(&mut window, "tab");
+        window.simulate_input("s3cr3t");
+        press(&mut window, "tab");
+        assert_eq!(key(&mut window).focused(), Some(true));
+        // Space shows the text: the key says it is pressed, and is named to hide it. Assistive technology reads the text.
+        let push = |window: &mut VisualTestContext, key: &str| {
+            window.update(|window, cx| window.press(key, cx));
+            window.run_until_parked();
+        };
+        push(&mut window, "space");
+        assert!(!masked(&mut window));
+        let found = key(&mut window);
+        assert_eq!(found.label(), Some("Hide the token"));
+        assert_eq!(found.checked(), Some(true));
+        assert_eq!(found.focused(), Some(true));
+        let text = window.update(|window, _| window.find("hidden"));
+        assert_eq!(text.role(), Some(Role::TextInput));
+        assert_eq!(text.value(), Some("s3cr3t"));
+        insta::assert_snapshot!("structure_secret_shown", secret_structure(&mut window));
+        // Return hides it again, and the text is a password again.
+        push(&mut window, "enter");
+        assert!(masked(&mut window));
+        assert_eq!(key(&mut window).label(), Some("Show the token"));
+        assert_eq!(
+            window.update(|window, _| window.find("hidden")).role(),
+            Some(Role::PasswordInput)
+        );
+        // Shift-Tab goes back to the text, and Tab on from the key to the next input.
+        press(&mut window, "shift-tab");
+        assert_eq!(focused(&mut window, "hidden"), Some(true));
+        press(&mut window, "tab tab");
+        assert_eq!(focused(&mut window, "shown"), Some(true));
+        // The pointer shows it too, and leaves the focus in the text, as a press on the frame does.
+        let at = window
+            .debug_bounds("hidden-mask")
+            .expect("the show key is drawn")
+            .center();
+        window.simulate_click(at, Modifiers::none());
+        window.run_until_parked();
+        assert!(!masked(&mut window));
+        assert_eq!(focused(&mut window, "hidden"), Some(true));
+        assert_eq!(value(&mut window, &hidden), "s3cr3t");
+    }
+
+    /// A disabled input's show key is disabled with it: Tab passes both, and a press shows nothing.
+    #[gpui::test]
+    fn a_disabled_input_keeps_what_it_masks_hidden(cx: &mut TestAppContext) {
+        let (secret, mut window) = secret(cx);
+        let hidden = secret.read_with(&window, |s, _| s.hidden.clone());
+        secret.update(&mut window, |secret, cx| {
+            secret.off = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        assert_eq!(
+            window
+                .update(|window, _| window.find("hidden-mask"))
+                .disabled(),
+            Some(true)
+        );
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert_eq!(focused(&mut window, "shown"), Some(true));
+        let at = window
+            .debug_bounds("hidden-mask")
+            .expect("the show key is drawn")
+            .center();
+        window.simulate_click(at, Modifiers::none());
+        window.run_until_parked();
+        assert!(hidden.read_with(&window, |state, _| state.presentation().is_masked()));
+    }
+
+    /// Each time the behaviour layer's state asked for its menu: which input, whether it was masked, and whether it
+    /// could be edited.
+    type Asked = Rc<RefCell<Vec<(&'static str, bool, bool)>>>;
+
+    /// Has `state` say when it asks for its menu, under `name`.
+    fn hear_the_menu(
+        window: &mut VisualTestContext,
+        state: &Entity<InputState>,
+        name: &'static str,
+        asked: &Asked,
+    ) {
+        let asked = asked.clone();
+        state.update(window, |state, _| {
+            state.on_context_menu(Rc::new(move |_, can, _, _, _| {
+                asked
+                    .borrow_mut()
+                    .push((name, can.is_masked(), can.is_editable()));
+            }));
+        });
+    }
+
+    fn right_press(window: &mut VisualTestContext, id: &'static str) {
+        let position = window.debug_bounds(id).expect("the input is drawn").origin
+            + gpui::point(px(80.), px(14.));
+        window.simulate_event(gpui::MouseDownEvent {
+            button: MouseButton::Right,
+            position,
+            modifiers: Modifiers::none(),
+            click_count: 1,
+            first_mouse: false,
+        });
+        window.simulate_event(gpui::MouseUpEvent {
+            button: MouseButton::Right,
+            position,
+            modifiers: Modifiers::none(),
+            click_count: 1,
+        });
+        window.run_until_parked();
+    }
+
+    /// A right press reaches the behaviour layer's state under a saseon input: the caret goes where it was pressed, and
+    /// the state asks for its menu with what can be done there (a masked input copies nothing; a disabled one asks for
+    /// none). The menu itself is drawn by the layer above (Kit's `default_context_menu`), which saseon does not have
+    /// yet (#120).
+    #[gpui::test]
+    fn a_right_press_asks_for_the_menu(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let (search, token) = probe.read_with(&window, |p, _| (p.search.clone(), p.token.clone()));
+        let asked = Asked::default();
+        hear_the_menu(&mut window, &search, "search", &asked);
+        hear_the_menu(&mut window, &token, "token", &asked);
+        // The test's text system lays every letter at no width, so the press lands after the text.
+        window.simulate_keystrokes("tab");
+        window.simulate_input("saseon");
+        window.simulate_keystrokes(LINE_START);
+        assert_eq!(selected(&mut window, &search), 0..0);
+        right_press(&mut window, "search");
+        assert_eq!(selected(&mut window, &search), 6..6);
+        right_press(&mut window, "token");
+        assert_eq!(
+            asked.borrow().as_slice(),
+            [("search", false, true), ("token", true, true)]
+        );
+        // A disabled input asks for none.
+        probe.update(&mut window, |probe, cx| {
+            probe.off = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        right_press(&mut window, "search");
+        assert_eq!(asked.borrow().len(), 2);
+    }
+
+    fn long_press(
+        window: &mut VisualTestContext,
+        phase: TouchPhase,
+        at: gpui::Point<gpui::Pixels>,
+    ) {
+        window.simulate_event(LongPressEvent {
+            phase,
+            start_position: at,
+            position: at,
+        });
+        window.run_until_parked();
+    }
+
+    /// A long press reaches the behaviour layer's state under a saseon input: the finger chooses the word under it, the
+    /// input takes the focus, and once the finger lifts the touch selection has its edit menu open. That is what the
+    /// handles and the edit menu are drawn from, by the layer above, which saseon does not have yet (#120).
+    #[gpui::test]
+    fn a_long_press_chooses_the_word_under_the_finger(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let search = probe.read_with(&window, |p, _| p.search.clone());
+        search.update_in(&mut window, |state, window, cx| {
+            state.set_value("saseon", window, cx);
+        });
+        window.run_until_parked();
+        let at = window
+            .debug_bounds("search")
+            .expect("the search is drawn")
+            .origin
+            + gpui::point(px(60.), px(18.));
+        let touch = |window: &mut VisualTestContext| {
+            search.read_with(window, |state, _| {
+                (
+                    state.selected_text().to_string(),
+                    state.touch_selection().map(|touch| touch.is_menu_open()),
+                )
+            })
+        };
+        long_press(&mut window, TouchPhase::Started, at);
+        assert_eq!(touch(&mut window), ("saseon".into(), Some(false)));
+        assert_eq!(focused(&mut window, "search"), Some(true));
+        long_press(&mut window, TouchPhase::Ended, at);
+        assert_eq!(touch(&mut window), ("saseon".into(), Some(true)));
+        // A disabled input takes no long press.
+        window.simulate_keystrokes("right");
+        probe.update(&mut window, |probe, cx| {
+            probe.off = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        long_press(&mut window, TouchPhase::Started, at);
+        assert_eq!(touch(&mut window), (String::new(), None));
+    }
+
+    /// The show key and the suffix as a scene draws them: the token hidden with its key under the keyboard's focus, the
+    /// key shown, and the host with an icon on each side.
+    fn drawn_secret(look: ThemeMode) -> String {
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| {
+            ready(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, look));
+        });
+        scene.draw_after(
+            size(px(240.), px(140.)),
+            move |window, cx| {
+                window.activate_window();
+                cx.new(|cx| {
+                    let secret = Secret::new(window, cx);
+                    for (state, text) in [
+                        (&secret.hidden, "secret"),
+                        (&secret.shown, "s3cr3t"),
+                        (&secret.host, "host.local"),
+                    ] {
+                        state.update(cx, |state, cx| state.set_value(text, window, cx));
+                    }
+                    secret
+                })
+            },
+            |window, cx| {
+                // Tab to the token, then to its key: the keyboard's focus, which draws the ring.
+                for _ in 0..2 {
+                    window.dispatch_keystroke(Keystroke::parse("tab").expect("a key"), cx);
+                }
+            },
+        )
+    }
+
+    #[test]
+    fn the_show_key_and_a_suffix_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            insta::assert_snapshot!(format!("scene_secret_{name}"), drawn_secret(look));
+        }
     }
 
     #[test]

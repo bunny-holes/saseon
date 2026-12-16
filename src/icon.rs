@@ -103,6 +103,8 @@ pub enum IconName {
     Check,
     /// An eye: seen.
     Eye,
+    /// An eye struck through: hidden.
+    EyeOff,
     /// An asterisk: every one.
     Asterisk,
     /// Two waves: alike.
@@ -119,7 +121,7 @@ pub enum IconName {
 
 impl IconName {
     /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 51] = [
+    pub const ALL: [IconName; 52] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -165,6 +167,7 @@ impl IconName {
         IconName::Download,
         IconName::Check,
         IconName::Eye,
+        IconName::EyeOff,
         IconName::Asterisk,
         IconName::Similar,
         IconName::Spark,
@@ -221,6 +224,7 @@ impl IconName {
             IconName::Download => "icons/download.svg",
             IconName::Check => "icons/check.svg",
             IconName::Eye => "icons/eye.svg",
+            IconName::EyeOff => "icons/eye-off.svg",
             IconName::Asterisk => "icons/asterisk.svg",
             IconName::Similar => "icons/similar.svg",
             IconName::Spark => "icons/spark.svg",
@@ -277,6 +281,7 @@ impl IconName {
             IconName::Download => include_bytes!("../assets/icons/download.svg"),
             IconName::Check => include_bytes!("../assets/icons/check.svg"),
             IconName::Eye => include_bytes!("../assets/icons/eye.svg"),
+            IconName::EyeOff => include_bytes!("../assets/icons/eye-off.svg"),
             IconName::Asterisk => include_bytes!("../assets/icons/asterisk.svg"),
             IconName::Similar => include_bytes!("../assets/icons/similar.svg"),
             IconName::Spark => include_bytes!("../assets/icons/spark.svg"),

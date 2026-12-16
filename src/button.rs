@@ -11,7 +11,7 @@ pub use toggle_group::ToggleGroup;
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
     IntoElement, ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _,
-    Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
+    Styled, Toggled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::callback::Callback;
@@ -156,6 +156,7 @@ pub struct Button {
     tip: Option<SharedString>,
     tip_at: Placement,
     selected: Option<bool>,
+    pressed: Option<bool>,
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
@@ -179,6 +180,7 @@ impl Button {
             tip: None,
             tip_at: Placement::Bottom,
             selected: None,
+            pressed: None,
             expanded: None,
             focus: Focusing {
                 shared: None,
@@ -231,6 +233,15 @@ impl Button {
     #[must_use]
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
+        self
+    }
+
+    /// Make the button one that stays pressed or not, and tell assistive technology which, as the behaviour layer's
+    /// `Toggle` does. Its look does not change: the one who draws it shows the state, as a field's show key does by its
+    /// eye.
+    #[must_use]
+    pub(crate) fn pressed(mut self, pressed: bool) -> Self {
+        self.pressed = Some(pressed);
         self
     }
 
@@ -536,6 +547,13 @@ impl RenderOnce for Button {
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,
             )
+            .when_some(self.pressed, |button, pressed| {
+                button.aria_toggled(if pressed {
+                    Toggled::True
+                } else {
+                    Toggled::False
+                })
+            })
             .flex_none()
             .flex()
             .items_center()
