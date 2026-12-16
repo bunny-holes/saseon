@@ -356,8 +356,8 @@ flowchart BT
 
 1. [x] `cargo xtask check` 전체 통과: fmt, clippy `-D warnings`, nextest, cargo-deny, 갤러리, xtask, site(`vp check`, `vp run types`, `vp build`, `vp test`).
 2. [x] 스냅숏 검토. 크레이트·부품별로 `cargo insta review`를 돌린다. `INSTA_UPDATE=always`로 통째로 받기 전에 대비 표와 예전 부품의 장면 diff는 반드시 읽는다. 예전 부품은 이름이 바뀐 것 말고 모양이 같아야 한다.
-3. [ ] `cargo xtask compare v0.5.0`로 바뀐 부품의 전후 그림을 만든다. PR이 없으므로 그림은 세션 scratchpad에 두고 사용자에게 보인다.
-4. [ ] 플랫폼 스크린샷: `cargo xtask shots macos`, `cargo xtask shots ios`. Windows와 Linux는 다른 기계에서 찍는다(`ssh desktop-xiyo`, `ssh able-tei`, `ssh able-tei-wsl`. `~/.config/machine.md` 참고). 그다음 `cargo xtask webp`.
+3. [x] `cargo xtask compare v0.5.0`로 바뀐 부품의 전후 그림을 만든다. PR이 없으므로 그림은 세션 scratchpad에 두고 사용자에게 보인다.
+4. [x] 플랫폼 스크린샷: `cargo xtask shots macos`, `cargo xtask shots ios`. Windows와 Linux는 다른 기계에서 찍는다(`ssh desktop-xiyo`, `ssh able-tei`, `ssh able-tei-wsl`. `~/.config/machine.md` 참고). 그다음 `cargo xtask webp`.
 5. [ ] 패치 없이 빌드 다시 확인(D7).
 6. [ ] 출시 커밋:
    - `Cargo.toml`들, `web/package.json`, `README.md`, `web/README.md`의 버전을 0.6.0으로 올린다.
@@ -438,3 +438,5 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - 7.2: core로 옮긴 `window::shape` 시험의 예전 스냅숏 두 개(`src/window/snapshots/`)는 아무 시험도 읽지 않아 지웠다(core의 것과 내용이 같다).
 - 7.1: clippy는 대부분 `--fix`로, 나머지는 손으로 고쳤다. 밑줄 필드는 이름을 바꿨고, Kit 빌더 플래그가 많은 구조체(`ButtonGroup`, `SidebarMenuItem`)와 인자가 많은 `checkbox::indicator`는 `#[expect]`에 이유를 적었다. Kit에서 복사한 `list_rows` 시험도 Kit 그대로 두려고 `#[expect]`했다.
 - 7.1: 사이트의 API 표는 saseon 자신의 impl이 없는 타입(base 재수출, 매크로가 만드는 타입, 트레이트)을 `table: false`로 표시해 건너뛴다. saseon의 트레이트(`ScrollableElement`)는 그 메서드를 표로 보인다. 표가 하나도 없는 부품(Resizable)은 "타입은 동작 층의 것"이라는 문장(`part_api_none`)을 보인다.
+- 7.3: `cargo xtask compare v0.5.0`은 처음에 실패했다. 기준 worktree와 이 checkout이 target 하나를 같이 써서, 이름과 버전이 같은 saseon-kit을 Cargo가 기준의 빌드로 여겼다. compare가 기준을 `target/compare-base`에 따로 빌드하게 고쳤다. 다시 돌리니 세 Scheme × 두 모습 모두 v0.5.0과 바이트까지 같았다(갤러리 Examples 화면은 예전 부품만 그린다). 그래서 바뀐 그림은 없다.
+- 7.4: macOS·iOS(iPhone 18 Pro Max 시뮬레이터)는 이 Mac에서 찍었다. Linux는 able-tei WSL(Ubuntu 24.04, Xvfb·lavapipe)에서, Windows는 desktop-xiyo의 로그인 세션에서 작업 스케줄러(`/IT`)로 찍었다. Windows 그림은 예전처럼 960×870이다.
