@@ -21,6 +21,33 @@ An app still depends on `saseon` alone; the others are what it is made of.
 | `saseon-os` | The calls to the system Rust cannot make safe. |
 | `saseon-gpui` | GPUI as saseon pins it, under the name `gpui`. |
 
+**An app now takes saseon from crates.io.** Move: in `Cargo.toml`, replace the git dependencies with
+
+```toml
+saseon = "0.6"
+gpui = { package = "saseon-gpui", version = "0.6" }
+```
+
+and keep `[patch.crates-io]` in the app's workspace root for GPUI's three fixes (the README says what goes wrong
+without them). A page takes the CSS with `npm i -D saseon` and imports `saseon/theme.css` and `saseon/line.css` as before.
+saseon now follows semver: a minor release in 0.x may break, a patch release does not.
+
+Old names and their new ones, all of which break:
+
+| Before 0.6 | Now |
+| --- | --- |
+| `badge::Badge` | `corner_label::CornerLabel` |
+| `tag::Tag` | `chip::Chip` |
+| `theme.ink`, any `Theme` field | `theme.ink()`, the method of the same name |
+| `theme.scheme.name` | `theme.scheme().name()` |
+| `words.settings = …` (any `Words` field) | `Words::english(…).settings(…)`, the builder of the same name |
+| `pair.what`, `pair.fore`, `pair.back`, `pair.need` | `pair.what()`, `pair.fore()`, `pair.back()`, `pair.need()` |
+| `held.pictures`, `held.bytes` | `held.pictures()`, `held.bytes()` |
+| `Input::aria_label`, `Tab::aria_label` | `accessibility_label` |
+| `Slider::new(…).on_change(…)`, `Slide` | `Slider::new(&state)`, `SliderEvent` |
+| `test::ROLES`, `test::SHADES`, `test::tokens()` | `Role::ALL`, `Shade::ALL`, `Theme::tokens()` |
+| `.icon(IconName::X)` | the same, now `impl IconNamed` |
+
 ### Changed
 
 - **`badge::Badge` is now `corner_label::CornerLabel`**, the label laid on a picture's corner, unchanged otherwise. The
