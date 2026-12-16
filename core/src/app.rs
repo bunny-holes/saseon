@@ -75,6 +75,7 @@ gpui::actions!(
 
 /// A standard menu an app's own items go into ([`Commands::items`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StandardMenu {
     /// The application menu, named after the app: after Settings.
     App,
@@ -91,65 +92,66 @@ pub enum StandardMenu {
 }
 
 /// The words of the standard menus and their items, in the app's language. [`Words::english`] and [`Words::korean`]
-/// have them all; an app writes others over either.
+/// have them all; an app writes others over either with the method named after the word
+/// (`Words::english("Example").settings("Preferences…")`).
 #[derive(Clone, Debug)]
 pub struct Words {
     /// The title of the application menu: the app's name.
-    pub name: SharedString,
+    name: SharedString,
     /// About *name*.
-    pub about: SharedString,
+    about: SharedString,
     /// Settings…
-    pub settings: SharedString,
+    settings: SharedString,
     /// Services, the system's submenu.
-    pub services: SharedString,
+    services: SharedString,
     /// Hide *name*.
-    pub hide: SharedString,
+    hide: SharedString,
     /// Hide Others.
-    pub hide_others: SharedString,
+    hide_others: SharedString,
     /// Show All.
-    pub show_all: SharedString,
+    show_all: SharedString,
     /// Quit *name*.
-    pub quit: SharedString,
+    quit: SharedString,
     /// The File menu.
-    pub file: SharedString,
+    file: SharedString,
     /// New Window.
-    pub new_window: SharedString,
+    new_window: SharedString,
     /// Close.
-    pub close: SharedString,
+    close: SharedString,
     /// The Edit menu.
-    pub edit: SharedString,
+    edit: SharedString,
     /// Undo.
-    pub undo: SharedString,
+    undo: SharedString,
     /// Redo.
-    pub redo: SharedString,
+    redo: SharedString,
     /// Cut.
-    pub cut: SharedString,
+    cut: SharedString,
     /// Copy.
-    pub copy: SharedString,
+    copy: SharedString,
     /// Paste.
-    pub paste: SharedString,
+    paste: SharedString,
     /// Select All.
-    pub select_all: SharedString,
+    select_all: SharedString,
     /// Find…
-    pub find: SharedString,
+    find: SharedString,
     /// The View menu.
-    pub view: SharedString,
+    view: SharedString,
     /// Enter Full Screen.
-    pub full_screen: SharedString,
+    full_screen: SharedString,
     /// The Window menu.
-    pub window: SharedString,
+    window: SharedString,
     /// Minimize.
-    pub minimize: SharedString,
+    minimize: SharedString,
     /// Zoom.
-    pub zoom: SharedString,
+    zoom: SharedString,
     /// Cycle Through Windows.
-    pub cycle: SharedString,
+    cycle: SharedString,
     /// Bring All to Front.
-    pub bring_all_to_front: SharedString,
+    bring_all_to_front: SharedString,
     /// The Help menu.
-    pub help: SharedString,
+    help: SharedString,
     /// *name* Help.
-    pub app_help: SharedString,
+    app_help: SharedString,
 }
 
 impl Words {
@@ -221,6 +223,203 @@ impl Words {
             app_help: format!("{name} 도움말").into(),
             name,
         }
+    }
+
+    /// Writes `name` over the one given: the title of the application menu, the app's name. The words with the name in
+    /// them (About, Hide, Quit, Help) stay as they were.
+    #[must_use]
+    pub fn name(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
+    }
+
+    /// Writes `about` over the one given: About *name*.
+    #[must_use]
+    pub fn about(mut self, about: impl Into<SharedString>) -> Self {
+        self.about = about.into();
+        self
+    }
+
+    /// Writes `settings` over the one given: Settings….
+    #[must_use]
+    pub fn settings(mut self, settings: impl Into<SharedString>) -> Self {
+        self.settings = settings.into();
+        self
+    }
+
+    /// Writes `services` over the one given: Services, the system's submenu.
+    #[must_use]
+    pub fn services(mut self, services: impl Into<SharedString>) -> Self {
+        self.services = services.into();
+        self
+    }
+
+    /// Writes `hide` over the one given: Hide *name*.
+    #[must_use]
+    pub fn hide(mut self, hide: impl Into<SharedString>) -> Self {
+        self.hide = hide.into();
+        self
+    }
+
+    /// Writes `hide_others` over the one given: Hide Others.
+    #[must_use]
+    pub fn hide_others(mut self, hide_others: impl Into<SharedString>) -> Self {
+        self.hide_others = hide_others.into();
+        self
+    }
+
+    /// Writes `show_all` over the one given: Show All.
+    #[must_use]
+    pub fn show_all(mut self, show_all: impl Into<SharedString>) -> Self {
+        self.show_all = show_all.into();
+        self
+    }
+
+    /// Writes `quit` over the one given: Quit *name*.
+    #[must_use]
+    pub fn quit(mut self, quit: impl Into<SharedString>) -> Self {
+        self.quit = quit.into();
+        self
+    }
+
+    /// Writes `file` over the one given: the File menu.
+    #[must_use]
+    pub fn file(mut self, file: impl Into<SharedString>) -> Self {
+        self.file = file.into();
+        self
+    }
+
+    /// Writes `new_window` over the one given: New Window.
+    #[must_use]
+    pub fn new_window(mut self, new_window: impl Into<SharedString>) -> Self {
+        self.new_window = new_window.into();
+        self
+    }
+
+    /// Writes `close` over the one given: Close.
+    #[must_use]
+    pub fn close(mut self, close: impl Into<SharedString>) -> Self {
+        self.close = close.into();
+        self
+    }
+
+    /// Writes `edit` over the one given: the Edit menu.
+    #[must_use]
+    pub fn edit(mut self, edit: impl Into<SharedString>) -> Self {
+        self.edit = edit.into();
+        self
+    }
+
+    /// Writes `undo` over the one given: Undo.
+    #[must_use]
+    pub fn undo(mut self, undo: impl Into<SharedString>) -> Self {
+        self.undo = undo.into();
+        self
+    }
+
+    /// Writes `redo` over the one given: Redo.
+    #[must_use]
+    pub fn redo(mut self, redo: impl Into<SharedString>) -> Self {
+        self.redo = redo.into();
+        self
+    }
+
+    /// Writes `cut` over the one given: Cut.
+    #[must_use]
+    pub fn cut(mut self, cut: impl Into<SharedString>) -> Self {
+        self.cut = cut.into();
+        self
+    }
+
+    /// Writes `copy` over the one given: Copy.
+    #[must_use]
+    pub fn copy(mut self, copy: impl Into<SharedString>) -> Self {
+        self.copy = copy.into();
+        self
+    }
+
+    /// Writes `paste` over the one given: Paste.
+    #[must_use]
+    pub fn paste(mut self, paste: impl Into<SharedString>) -> Self {
+        self.paste = paste.into();
+        self
+    }
+
+    /// Writes `select_all` over the one given: Select All.
+    #[must_use]
+    pub fn select_all(mut self, select_all: impl Into<SharedString>) -> Self {
+        self.select_all = select_all.into();
+        self
+    }
+
+    /// Writes `find` over the one given: Find….
+    #[must_use]
+    pub fn find(mut self, find: impl Into<SharedString>) -> Self {
+        self.find = find.into();
+        self
+    }
+
+    /// Writes `view` over the one given: the View menu.
+    #[must_use]
+    pub fn view(mut self, view: impl Into<SharedString>) -> Self {
+        self.view = view.into();
+        self
+    }
+
+    /// Writes `full_screen` over the one given: Enter Full Screen.
+    #[must_use]
+    pub fn full_screen(mut self, full_screen: impl Into<SharedString>) -> Self {
+        self.full_screen = full_screen.into();
+        self
+    }
+
+    /// Writes `window` over the one given: the Window menu.
+    #[must_use]
+    pub fn window(mut self, window: impl Into<SharedString>) -> Self {
+        self.window = window.into();
+        self
+    }
+
+    /// Writes `minimize` over the one given: Minimize.
+    #[must_use]
+    pub fn minimize(mut self, minimize: impl Into<SharedString>) -> Self {
+        self.minimize = minimize.into();
+        self
+    }
+
+    /// Writes `zoom` over the one given: Zoom.
+    #[must_use]
+    pub fn zoom(mut self, zoom: impl Into<SharedString>) -> Self {
+        self.zoom = zoom.into();
+        self
+    }
+
+    /// Writes `cycle` over the one given: Cycle Through Windows.
+    #[must_use]
+    pub fn cycle(mut self, cycle: impl Into<SharedString>) -> Self {
+        self.cycle = cycle.into();
+        self
+    }
+
+    /// Writes `bring_all_to_front` over the one given: Bring All to Front.
+    #[must_use]
+    pub fn bring_all_to_front(mut self, bring_all_to_front: impl Into<SharedString>) -> Self {
+        self.bring_all_to_front = bring_all_to_front.into();
+        self
+    }
+
+    /// Writes `help` over the one given: the Help menu.
+    #[must_use]
+    pub fn help(mut self, help: impl Into<SharedString>) -> Self {
+        self.help = help.into();
+        self
+    }
+
+    /// Writes `app_help` over the one given: *name* Help.
+    #[must_use]
+    pub fn app_help(mut self, app_help: impl Into<SharedString>) -> Self {
+        self.app_help = app_help.into();
+        self
     }
 }
 

@@ -1540,58 +1540,38 @@ mod tests {
     /// The pairs the gallery draws itself, beside those of saseon's parts.
     fn pairs_drawn(theme: &Theme) -> [Pair; 8] {
         [
-            Pair {
-                what: LINE,
-                fore: theme.ink(),
-                back: theme.panel(),
-                need: Need::Text,
-            },
-            Pair {
-                what: RING,
-                fore: theme.ink(),
-                back: theme.panel(),
-                need: Need::Graphic,
-            },
-            Pair {
-                what: HOVER,
-                fore: theme.ink(),
-                back: theme.panel2(),
-                need: Need::Text,
-            },
-            Pair {
-                what: "onplate on hovered plate: primary button",
-                fore: theme.onplate(),
-                back: theme.hover(theme.plate()),
-                need: Need::Text,
-            },
-            Pair {
-                what: "onaccent on hovered accent: switch knob",
-                fore: theme.onaccent(),
-                back: theme.hover(theme.accent()),
-                need: Need::Graphic,
-            },
-            Pair {
-                what: "muted on hovered panel: status mark and text",
-                fore: theme.muted(),
-                back: theme.panel2(),
-                need: Need::Text,
-            },
-            Pair {
-                what: "onplate on error: close and confirmation",
-                fore: theme.onplate(),
-                back: theme.pair(
+            Pair::new(LINE, theme.ink(), theme.panel(), Need::Text),
+            Pair::new(RING, theme.ink(), theme.panel(), Need::Graphic),
+            Pair::new(HOVER, theme.ink(), theme.panel2(), Need::Text),
+            Pair::new(
+                "onplate on hovered plate: primary button",
+                theme.onplate(),
+                theme.hover(theme.plate()),
+                Need::Text,
+            ),
+            Pair::new(
+                "onaccent on hovered accent: switch knob",
+                theme.onaccent(),
+                theme.hover(theme.accent()),
+                Need::Graphic,
+            ),
+            Pair::new(
+                "muted on hovered panel: status mark and text",
+                theme.muted(),
+                theme.panel2(),
+                Need::Text,
+            ),
+            Pair::new(
+                "onplate on error: close and confirmation",
+                theme.onplate(),
+                theme.pair(
                     saseon::theme::Role::Error,
                     saseon::theme::Shade::S800,
                     saseon::theme::Shade::S200,
                 ),
-                need: Need::Text,
-            },
-            Pair {
-                what: NAME,
-                fore: theme.onaccent(),
-                back: theme.accent(),
-                need: Need::LargeText,
-            },
+                Need::Text,
+            ),
+            Pair::new(NAME, theme.onaccent(), theme.accent(), Need::LargeText),
         ]
     }
 
@@ -1613,7 +1593,7 @@ mod tests {
                 let under: Vec<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what)
+                    .map(|pair| pair.what())
                     .collect();
                 let known: Vec<&str> = UNDER
                     .into_iter()

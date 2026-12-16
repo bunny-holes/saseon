@@ -3,6 +3,7 @@
 
 /// How much each corner is cut, in pixels. Zero keeps the corner square.
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
+#[non_exhaustive]
 pub struct Cut {
     /// The top left corner's cut.
     pub top_left: f32,

@@ -16,6 +16,7 @@ use crate::{Sizable as _, Size};
 
 /// What an alert says, which gives its line, its icon, and how assistive technology announces it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[non_exhaustive]
 pub enum AlertVariant {
     /// Something to know, in the signal colour: a status.
     #[default]

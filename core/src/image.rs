@@ -46,10 +46,20 @@ pub struct Recent(Entity<Pictures>);
 /// What a [`Recent`] holds: how many pictures have been decoded and are kept, and their decoded bytes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Held {
+    pictures: usize,
+    bytes: usize,
+}
+
+impl Held {
     /// The pictures decoded and kept.
-    pub pictures: usize,
+    pub const fn pictures(&self) -> usize {
+        self.pictures
+    }
+
     /// Their pixels, four bytes each, every frame counted.
-    pub bytes: usize,
+    pub const fn bytes(&self) -> usize {
+        self.bytes
+    }
 }
 
 impl Recent {

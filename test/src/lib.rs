@@ -242,17 +242,44 @@ impl Need {
 /// Two colours drawn one on the other, and what for.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Pair {
-    /// What is drawn with them, as the table shows it: "muted on panel: the detail of a question".
-    pub what: &'static str,
-    /// The colour on top: text, a line, a mark.
-    pub fore: Hsla,
-    /// The colour under it.
-    pub back: Hsla,
-    /// How much contrast it needs.
-    pub need: Need,
+    what: &'static str,
+    fore: Hsla,
+    back: Hsla,
+    need: Need,
 }
 
 impl Pair {
+    /// `fore` drawn on `back`, which needs the contrast `need`. `what` says what is drawn with them, as the table shows
+    /// it: "muted on panel: the detail of a question".
+    pub const fn new(what: &'static str, fore: Hsla, back: Hsla, need: Need) -> Self {
+        Self {
+            what,
+            fore,
+            back,
+            need,
+        }
+    }
+
+    /// What is drawn with them, as the table shows it.
+    pub const fn what(&self) -> &'static str {
+        self.what
+    }
+
+    /// The colour on top: text, a line, a mark.
+    pub const fn fore(&self) -> Hsla {
+        self.fore
+    }
+
+    /// The colour under it.
+    pub const fn back(&self) -> Hsla {
+        self.back
+    }
+
+    /// How much contrast it needs.
+    pub const fn need(&self) -> Need {
+        self.need
+    }
+
     /// The pair's [`contrast`].
     pub fn ratio(&self) -> f32 {
         contrast(self.fore, self.back)
@@ -276,7 +303,7 @@ pub fn contrast_table(pairs: &[Pair]) -> String {
         .iter()
         .map(|pair| {
             vec![
-                pair.what.to_owned(),
+                pair.what().to_owned(),
                 hex(pair.fore),
                 format!("on {}", hex(pair.back)),
                 format!("{:>5.2}", pair.ratio()),
@@ -1548,12 +1575,7 @@ mod tests {
 
     #[test]
     fn a_pair_passes_at_its_need_unrounded() {
-        let pair = |fore, need| Pair {
-            what: "probe",
-            fore,
-            back: gpui::white(),
-            need,
-        };
+        let pair = |fore, need| Pair::new("probe", fore, gpui::white(), need);
         // #767676 on white is 4.54:1, #777777 4.48:1.
         let at = |grey: u8| -> Hsla {
             let channel = f32::from(grey) / 255.;

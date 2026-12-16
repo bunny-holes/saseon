@@ -384,7 +384,6 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
-    use crate::draw::FAINT_RING;
     use crate::test::{self, Need, Pair};
 
     const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
@@ -405,131 +404,6 @@ mod tests {
         }
     }
 
-    const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
-    const INK_HOVER: &str = "ink on panel2: a control under the pointer";
-    const INK_PAGE: &str = "ink on ground: the page";
-    const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off";
-    const ONPLATE: &str =
-        "onplate on plate: tips and toasts, a window control's sign under the pointer";
-    const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
-    const HAIR: &str = "hair on panel: a switch's line and knob while off";
-    const ACCENT: &str = "accent on panel: the new ring";
-    const RING: &str = "ring on panel: the focus ring";
-    const RING_HOVER: &str =
-        "ring on panel2: the focus ring round a control under the pointer or chosen";
-    const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
-    const SIGNAL: &str = "signal on panel: a link, what is under way";
-    const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer";
-    const SUCCESS: &str = "success on panel: what went well";
-    const WARNING: &str = "warning on panel: what asks for a look";
-    const ERROR: &str = "error on panel: what failed";
-    const ON_SUCCESS: &str = "onsuccess on success: a notice of what went well";
-    const ON_WARNING: &str = "onwarning on warning: a notice of what asks for a look";
-    const ON_ERROR: &str = "onerror on error: a notice of what failed";
-    const SELECTION: &str = "ink on selection: what is chosen in a field";
-    const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
-    const ONPLATE_HOVER: &str =
-        "onplate on the plate lightened: a plate button or chosen chip under the pointer";
-    const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
-    const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
-    const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
-    const DANGER: &str = "danger tone on panel: a danger button's words, icon and line at rest";
-    const DANGER_RAISED: &str = "danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer";
-    const DANGER_GROUND: &str =
-        "danger tone on ground: a danger ghost on the page, a danger choice off held down";
-    const ON_DANGER: &str = "onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer";
-    const ON_DANGER_LIT: &str = "onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer";
-    const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button held down";
-    const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
-    const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
-
-    /// The pairs saseon's parts draw, in the colours the draft gives them.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 33] {
-        let pair = |what, fore, back, need| Pair {
-            what,
-            fore,
-            back,
-            need,
-        };
-        // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
-        let veil = gpui::white().blend(Theme::VEIL);
-        [
-            pair(INK, theme.ink(), theme.panel(), Need::Text),
-            pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
-            pair(INK_PAGE, theme.ink(), theme.ground(), Need::Text),
-            pair(MUTED, theme.muted(), theme.panel(), Need::Text),
-            pair(ONPLATE, theme.onplate(), theme.plate(), Need::Text),
-            pair(ONACCENT, theme.onaccent(), theme.accent(), Need::Text),
-            pair(HAIR, theme.hair(), theme.panel(), Need::Graphic),
-            pair(ACCENT, theme.accent(), theme.panel(), Need::Graphic),
-            pair(RING, theme.ring(), theme.panel(), Need::Graphic),
-            pair(RING_HOVER, theme.ring(), theme.panel2(), Need::Graphic),
-            pair(
-                FAINT_RINGS,
-                theme.muted().opacity(FAINT_RING),
-                theme.panel(),
-                Need::Graphic,
-            ),
-            pair(SIGNAL, theme.signal(), theme.panel(), Need::Text),
-            pair(SIGNAL_HOVER, theme.signal(), theme.panel2(), Need::Text),
-            pair(SUCCESS, theme.success(), theme.panel(), Need::Text),
-            pair(WARNING, theme.warning(), theme.panel(), Need::Text),
-            pair(ERROR, theme.error(), theme.panel(), Need::Text),
-            pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),
-            pair(ON_WARNING, theme.onwarning(), theme.warning(), Need::Text),
-            pair(ON_ERROR, theme.onerror(), theme.error(), Need::Text),
-            pair(SELECTION, theme.ink(), theme.selection(), Need::Text),
-            pair(ON_VEIL, Theme::ON_VEIL, veil, Need::Text),
-            pair(
-                ONPLATE_HOVER,
-                theme.onplate(),
-                theme.hover(theme.plate()),
-                Need::Text,
-            ),
-            pair(SUCCESS_HOVER, theme.success(), theme.panel2(), Need::Text),
-            pair(WARNING_HOVER, theme.warning(), theme.panel2(), Need::Text),
-            pair(ERROR_HOVER, theme.error(), theme.panel2(), Need::Text),
-            pair(
-                DANGER,
-                theme.danger(Danger::Tone),
-                theme.panel(),
-                Need::Text,
-            ),
-            pair(
-                DANGER_RAISED,
-                theme.danger(Danger::Tone),
-                theme.panel2(),
-                Need::Text,
-            ),
-            pair(
-                DANGER_GROUND,
-                theme.danger(Danger::Tone),
-                theme.ground(),
-                Need::Text,
-            ),
-            pair(
-                ON_DANGER,
-                theme.onplate(),
-                theme.danger(Danger::Fill),
-                Need::Text,
-            ),
-            pair(
-                ON_DANGER_LIT,
-                theme.onplate(),
-                theme.danger(Danger::Lit),
-                Need::Text,
-            ),
-            pair(
-                ON_DANGER_HELD,
-                theme.onplate(),
-                theme.danger(Danger::Held),
-                Need::Text,
-            ),
-            pair(THUMB, theme.muted(), theme.panel(), Need::Graphic),
-            pair(THUMB_HELD, theme.ink(), theme.panel(), Need::Graphic),
-        ]
-    }
-
     /// The pairs under what they need, by scheme and look, each with the issue that is to bring it up: none since #10.
     /// A pair that falls under its need fails the test, and so does one of these once it passes.
     const UNDER: [(&str, ThemeMode, &str); 0] = [];
@@ -538,7 +412,7 @@ mod tests {
     fn every_pair_the_parts_draw_has_the_contrast_it_needs_or_is_known_not_to() {
         for scheme in Scheme::ALL {
             for (look, look_name) in LOOKS {
-                let pairs = pairs_drawn(&Theme::new(scheme, look));
+                let pairs = test::pairs(&Theme::new(scheme, look));
                 insta::assert_snapshot!(
                     format!("contrast_{}_{look_name}", scheme.name()),
                     test::contrast_table(&pairs)
@@ -546,7 +420,7 @@ mod tests {
                 let under: BTreeSet<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what)
+                    .map(|pair| pair.what())
                     .collect();
                 let known: BTreeSet<&str> = UNDER
                     .into_iter()
@@ -582,12 +456,7 @@ mod tests {
 
     /// The pairs the behaviour layer can draw with the colours it is handed, and what each needs.
     fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 14] {
-        let pair = |what, fore, back, need| Pair {
-            what,
-            fore,
-            back,
-            need,
-        };
+        let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
         [
             pair(BASE_TEXT, colors.foreground, colors.background, Need::Text),
             pair(
@@ -697,7 +566,7 @@ mod tests {
                 let under: Vec<&str> = base_pairs(&base_colors(&theme))
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(|pair| pair.what)
+                    .map(|pair| pair.what())
                     .collect();
                 assert!(
                     under.is_empty(),

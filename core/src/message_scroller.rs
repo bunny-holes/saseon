@@ -51,6 +51,7 @@ pub type Lift = Rc<Cell<Option<(usize, Pixels)>>>;
 
 /// What a frame's layout found of the ends ([`MessageScrollerState::reached`]).
 #[doc(hidden)]
+#[non_exhaustive]
 pub struct Reached {
     /// Whether the view has just come to the first row.
     pub first: bool,

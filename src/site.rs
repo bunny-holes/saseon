@@ -262,11 +262,8 @@ fn every_pair_the_homepage_writes_has_the_contrast_it_needs_or_is_known_not_to()
     for scheme in Scheme::ALL {
         for (look, look_name) in LOOKS {
             let theme = Theme::new(scheme, look);
-            let pairs = PAIRS.map(|(what, fore, back, need)| Pair {
-                what,
-                fore: token(&theme, fore),
-                back: token(&theme, back),
-                need,
+            let pairs = PAIRS.map(|(what, fore, back, need)| {
+                Pair::new(what, token(&theme, fore), token(&theme, back), need)
             });
             table.push_str(scheme.name());
             table.push(' ');
@@ -276,7 +273,7 @@ fn every_pair_the_homepage_writes_has_the_contrast_it_needs_or_is_known_not_to()
             let under: BTreeSet<&str> = pairs
                 .iter()
                 .filter(|pair| !pair.passes())
-                .map(|pair| pair.what)
+                .map(|pair| pair.what())
                 .collect();
             let known: BTreeSet<&str> = UNDER
                 .into_iter()

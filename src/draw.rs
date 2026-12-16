@@ -113,6 +113,7 @@ pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
 
 /// How a plate's 1px border is drawn.
 #[derive(Clone, Copy)]
+#[non_exhaustive]
 pub enum Border {
     /// An unbroken line.
     Solid(Hsla),
