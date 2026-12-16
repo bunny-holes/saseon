@@ -1,0 +1,6 @@
+---
+source: src/label.rs
+expression: "test::contrast_table(&pairs)"
+---
+muted on panel: a second part  #a8aab6  on #1b1d21   7.31  text >= 4.5  ok
+signal on panel: a match       #60a4f9  on #1b1d21   6.55  text >= 4.5  ok

@@ -1,0 +1,14 @@
+---
+source: src/label.rs
+expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 240x160
+quad  #f5f5f3  0,0 240x160
+text  #0d0d0f  16,28.5 38x11      glyphs 4
+text  #5a5a5f  54,28.5 48x11      glyphs 5
+text  #0d0d0f  16,62.5 9.5x11     glyphs 1
+text  #b13c16  25.5,62.5 38x11    glyphs 4
+text  #0d0d0f  64,62.5 67x11      glyphs 7
+text  #b13c16  16,96.5 28.5x11    glyphs 3
+text  #0d0d0f  44.5,96.5 86.5x11  glyphs 9
+text  #0d0d0f  16,130.5 57.5x11   glyphs 6

@@ -118,6 +118,9 @@ says so here with how to move.
 
 ### Added
 
+- `Label` has GPUI Kit's builders: `id`, `secondary` (a second part in the muted ink), `masked` (a dot for each
+  character) and `highlights`, which marks a search's words in `signal`, every place they are or, with
+  `HighlightsMatch::Prefix`, only at the start (`label::HighlightsMatch`).
 - `diff`, GPUI Kit's patch review: `DiffFile::parse` reads a unified patch (`parse_conflicts` a file with conflict
   markers), a `DiffState` holds its files, and `Diff` draws them split or unified, with folds, inline changes, hunk
   separators, conflicts and their resolution, decorations, gutter markers, annotations, line and text selection and

@@ -25,6 +25,7 @@ pub mod gutter_style;
 pub mod highlighter;
 pub mod input;
 pub mod kbd;
+pub mod label;
 pub mod list_rows;
 pub mod live_region;
 pub mod message_scroller;

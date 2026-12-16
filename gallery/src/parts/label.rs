@@ -7,7 +7,14 @@ use saseon::label::Label;
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 4] = ["label", "title", "micro", "spaced"];
+pub(super) const EXAMPLES: [&str; 6] = [
+    "label",
+    "title",
+    "micro",
+    "spaced",
+    "secondary",
+    "highlights",
+];
 
 /// The keys the page lists: none, as words take no focus; the test below shows it.
 #[cfg_attr(
@@ -21,6 +28,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
         "title" => title().into_any_element(),
         "micro" => micro(cx).into_any_element(),
         "spaced" => spaced().into_any_element(),
+        "secondary" => secondary().into_any_element(),
+        "highlights" => highlights().into_any_element(),
         _ => label().into_any_element(),
     }
 }
@@ -39,6 +48,14 @@ fn micro(cx: &Context<Demo>) -> impl IntoElement {
 
 fn spaced() -> impl IntoElement {
     Label::new("Letters set apart").letter_spacing(0.12)
+}
+
+fn secondary() -> impl IntoElement {
+    Label::new("Inter Tight").secondary("Variable, 100 to 900")
+}
+
+fn highlights() -> impl IntoElement {
+    Label::new("Line, outline, underline").highlights("line")
 }
 
 #[cfg(test)]

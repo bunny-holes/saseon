@@ -1,0 +1,11 @@
+---
+source: src/label.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"secondary\", \"highlights\", \"prefix\", \"masked\"]))"
+---
+Window
+
+
+secondary   16,16 208x26
+highlights  16,50 208x26
+prefix      16,84 208x26
+masked      16,118 208x26
