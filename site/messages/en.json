@@ -554,6 +554,9 @@
   "key_next_item": "Moves to the next or the previous item, round from the ends.",
   "key_run_command": "Runs the command the arrows are on.",
   "key_clear_or_let_go": "Empties the search; once it is empty, lets the palette go.",
+  "key_choose_by_key": "Chooses the answer with that letter.",
+  "key_next_answer": "Moves to the next or the previous answer.",
+  "key_go_on": "Goes on to the next question, once this one is answered.",
   "key_close_list": "Closes the list with nothing new chosen.",
   "part_combobox": "A field that shows what is chosen of a list, one item or several, with a search to find them.",
   "example_combobox_combobox": "Combobox",
@@ -726,5 +729,8 @@
   "example_chart_radar": "Radar",
   "example_chart_radar_says": "A spoke to a month, the values joined round them.",
   "example_chart_candlestick": "Candlestick",
-  "example_chart_candlestick_says": "A price's open, high, low and close for each month, rising candles apart from falling ones."
+  "example_chart_candlestick_says": "A price's open, high, low and close for each month, rising candles apart from falling ones.",
+  "part_questionnaire": "Questions one at a time, as in a survey or a setup: each answered by choosing among cards, each with its letter, or by writing; a required one waits for its answer.",
+  "example_questionnaire_survey": "Survey",
+  "example_questionnaire_survey_says": "One required question with one answer, one with several and a field of its own, and a last one to write in."
 }

@@ -212,6 +212,44 @@ export const parts: Part[] = [
     use: messages.part_form,
   },
   {
+    name: "questionnaire",
+    types: [
+      {
+        type: "Questionnaire",
+        module: "questionnaire",
+        file: "src/questionnaire.rs",
+        table: false,
+      },
+      {
+        type: "QuestionnaireItem",
+        module: "questionnaire",
+        file: "src/questionnaire.rs",
+        table: false,
+      },
+      {
+        type: "QuestionnaireChoice",
+        module: "questionnaire",
+        file: "src/questionnaire.rs",
+        table: false,
+      },
+      {
+        type: "QuestionnaireActions",
+        module: "questionnaire",
+        file: "src/questionnaire.rs",
+        table: false,
+      },
+      {
+        type: "QuestionnaireState",
+        module: "questionnaire",
+        file: "src/questionnaire.rs",
+        table: false,
+      },
+    ],
+    kit: "questionnaire::{Questionnaire, QuestionnaireItem, QuestionnaireChoice, QuestionnaireState}",
+    on: ["ground"],
+    use: messages.part_questionnaire,
+  },
+  {
     name: "slider",
     types: [
       { type: "Slider", module: "slider", file: "src/slider.rs" },

@@ -79,6 +79,7 @@ pub mod plot;
 pub mod popover;
 pub mod progress;
 pub mod progress_circle;
+pub mod questionnaire;
 pub mod radio;
 pub mod rating;
 pub mod resizable;

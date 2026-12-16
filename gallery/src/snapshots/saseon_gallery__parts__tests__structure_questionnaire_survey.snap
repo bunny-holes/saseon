@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Form  on_action=Focus
+    ProgressIndicator "1 of 3"  max_numeric_value=3.0 min_numeric_value=0.0 numeric_value=1.0
+    Group "How large is your team?"  description="Count yourself." on_action=Focus
+      RadioGroup  orientation=Vertical size_of_set=3
+        RadioButton "Just me"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Two to ten"  description="A small team." on_action=Click,Focus position_in_set=1 selected=false toggled=False
+        RadioButton "More than ten"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Button "Next"  on_action=Click,Focus

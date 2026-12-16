@@ -53,6 +53,7 @@ mod pagination;
 mod popover;
 mod progress;
 mod progress_circle;
+mod questionnaire;
 mod radio;
 mod rating;
 mod resizable;
@@ -120,6 +121,7 @@ pub(crate) enum Part {
     NumberInput,
     OtpInput,
     Form,
+    Questionnaire,
     Slider,
     Rating,
     Select,
@@ -179,7 +181,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 78] = [
+    pub(crate) const ALL: [Self; 79] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -203,6 +205,7 @@ impl Part {
         Self::NumberInput,
         Self::OtpInput,
         Self::Form,
+        Self::Questionnaire,
         Self::Slider,
         Self::Rating,
         Self::Select,
@@ -286,6 +289,7 @@ impl Part {
             Self::NumberInput => "number-input",
             Self::OtpInput => "otp-input",
             Self::Form => "form",
+            Self::Questionnaire => "questionnaire",
             Self::Slider => "slider",
             Self::Rating => "rating",
             Self::Select => "select",
@@ -375,6 +379,7 @@ impl Part {
             Self::NumberInput => &number_input::EXAMPLES,
             Self::OtpInput => &otp_input::EXAMPLES,
             Self::Form => &form::EXAMPLES,
+            Self::Questionnaire => &questionnaire::EXAMPLES,
             Self::Slider => &slider::EXAMPLES,
             Self::Rating => &rating::EXAMPLES,
             Self::Select => &select::EXAMPLES,
@@ -515,6 +520,7 @@ impl Render for Demo {
             Part::Command => command::prepare(self.example, self, window, cx),
             Part::GridLayout => grid_layout::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
+            Part::Questionnaire => questionnaire::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
             Part::Calendar => calendar::prepare(self.example, self, window, cx),
             Part::DatePicker => date_picker::prepare(self.example, self, window, cx),
@@ -549,6 +555,7 @@ impl Render for Demo {
             Part::NumberInput => number_input::draw(self.example, self, cx),
             Part::OtpInput => otp_input::draw(self.example, self, cx),
             Part::Form => form::draw(self.example, self, cx),
+            Part::Questionnaire => questionnaire::draw(self.example, self, cx),
             Part::Slider => slider::draw(self.example, self, cx),
             Part::Rating => rating::draw(self.example, self, cx),
             Part::Select => select::draw(self.example, self, cx),
@@ -700,6 +707,7 @@ mod tests {
             &super::number_input::KEYS[..],
             &super::otp_input::KEYS[..],
             &super::form::KEYS[..],
+            &super::questionnaire::KEYS[..],
             &super::slider::KEYS[..],
             &super::rating::KEYS[..],
             &super::select::KEYS[..],

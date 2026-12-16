@@ -59,6 +59,12 @@ says so here with how to move.
   `plot::PlotColors`, which `init` sets from the theme (a chart's own colour the ink, the series the signal, the ink,
   success, warning and the muted ink, candles in success and error, lines in the hairline); the data draws in and the
   hover fades along `motion::standard`.
+- `questionnaire`, GPUI Kit's questionnaire on the behaviour layer's: `Questionnaire`, `QuestionnaireItem`,
+  `QuestionnaireTitle`, `QuestionnaireDescription`, `QuestionnaireChoices`, `QuestionnaireChoice`, `QuestionnaireInput`,
+  `QuestionnaireError`, `QuestionnaireProgress`, `QuestionnaireActions` and its `QuestionnairePrevious`,
+  `QuestionnaireSkip`, `QuestionnaireNext` and `QuestionnaireSubmit`, with the state and its types: questions one at a
+  time, each choice a card with the checkbox's box or the radio's ring and its letter, chosen in the ink, under an
+  error in the danger colour.
 
 ## [0.6.0] - 2026-12-16
 
