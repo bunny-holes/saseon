@@ -15,6 +15,7 @@ use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::ActiveTheme as _;
+use gpui_base::StyledExt as _;
 
 /// GPUI Kit's `Editor` in saseon's lines: source code in the monospace face, the line numbers in a gutter, the line the
 /// caret is on a shade darker, framed as an [`super::Input`] is, a hair line round it that turns ink while it has the
@@ -36,6 +37,9 @@ pub struct Editor {
     disabled: bool,
     gutter: Option<GutterStyle>,
     context_menu: Option<super::MenuBuilder>,
+    readonly: bool,
+    paste: Option<super::PasteHandler>,
+    style: gpui::StyleRefinement,
 }
 
 impl Editor {
@@ -50,6 +54,9 @@ impl Editor {
             disabled: false,
             context_menu: None,
             gutter: None,
+            readonly: false,
+            paste: None,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -103,6 +110,33 @@ impl Editor {
     }
 }
 
+impl Editor {
+    /// Whether its text can be read and chosen but not changed, as GPUI Kit's.
+    #[must_use]
+    pub fn readonly(mut self, readonly: bool) -> Self {
+        self.readonly = readonly;
+        self
+    }
+
+    /// Hear a paste before the text does, as GPUI Kit's: `handler` gets what the clipboard holds, an image for one, and
+    /// returns whether it took it; what it does not take is pasted as text.
+    #[must_use]
+    pub fn on_paste(
+        mut self,
+        handler: impl Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.paste = Some(std::rc::Rc::new(handler));
+        self
+    }
+}
+
+/// As GPUI Kit's, what the app styles is laid over the frame: its size, its face and the size of its text.
+impl gpui::Styled for Editor {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl Disableable for Editor {
     fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -114,7 +148,10 @@ impl RenderOnce for Editor {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.state;
-        state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        state.update(cx, |state, cx| {
+            state.set_disabled(self.disabled, cx);
+            state.set_readonly(self.readonly, cx);
+        });
         super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(
             &state,
@@ -137,6 +174,7 @@ impl RenderOnce for Editor {
             .unwrap_or_else(|| ("editor", state.entity_id()).into());
         let selector = id.clone();
         let disabled = self.disabled;
+        let paste = self.paste;
         InputBase::new(id)
             .semantic_owner(state.entity_id())
             .debug_selector(move || selector.to_string())
@@ -154,6 +192,17 @@ impl RenderOnce for Editor {
             .text_color(theme.ink())
             .cursor_text()
             .when(disabled, |frame| frame.opacity(0.45))
+            .refine_style(&self.style)
+            .when_some(paste, |frame, paste| {
+                frame.capture_action(move |_: &super::Paste, window, cx| {
+                    let Some(item) = cx.read_from_clipboard() else {
+                        return;
+                    };
+                    if paste(&item, window, cx) {
+                        cx.stop_propagation();
+                    }
+                })
+            })
             .when(keyboard, |frame| {
                 frame.child(focus_ring(draw::Cut::default(), theme.ring()))
             })

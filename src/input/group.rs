@@ -419,6 +419,10 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// GPUI Kit's `InputGroupButton`: a [`Button`] drawn small and ghost, to stand in a group's addon. One with only an
 /// icon is square and is named by its accessibility label.
 #[derive(IntoElement)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is one of Kit's builder flags"
+)]
 pub struct InputGroupButton {
     id: ElementId,
     label: Option<SharedString>,
@@ -432,6 +436,7 @@ pub struct InputGroupButton {
     size: Size,
     tab_index: isize,
     on_click: Option<ClickHandler>,
+    caret: bool,
     style: gpui::StyleRefinement,
 }
 
@@ -451,6 +456,7 @@ impl InputGroupButton {
             size: Size::XSmall,
             tab_index: 0,
             on_click: None,
+            caret: false,
             style: gpui::StyleRefinement::default(),
         }
     }
@@ -488,6 +494,18 @@ impl InputGroupButton {
     pub fn outline(mut self) -> Self {
         self.outline = true;
         self
+    }
+
+    /// A chevron after its words, as GPUI Kit's, for a button that opens a menu.
+    #[must_use]
+    pub fn dropdown_caret(mut self, caret: bool) -> Self {
+        self.caret = caret;
+        self
+    }
+
+    /// Its id, which a menu it opens is kept by.
+    pub(crate) fn id(&self) -> ElementId {
+        self.id.clone()
     }
 
     /// Where it stands in the tab order.
@@ -569,6 +587,7 @@ impl RenderOnce for InputGroupButton {
             .with_size(self.size)
             .disabled(self.disabled)
             .selected(self.selected)
+            .dropdown_caret(self.caret)
             .when_some(self.tooltip, Button::tooltip)
             .when_some(self.on_click, |button, handler| button.on_click(handler))
             .refine_style(&self.style)

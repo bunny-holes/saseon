@@ -127,7 +127,7 @@ pub struct Input {
 /// What builds an input's context menu.
 pub(crate) type MenuBuilder = Rc<dyn Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu>;
 /// What sees a paste first, and says whether it took it.
-type PasteHandler = Rc<dyn Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool>;
+pub(crate) type PasteHandler = Rc<dyn Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool>;
 
 impl Input {
     /// The input that draws `state`.

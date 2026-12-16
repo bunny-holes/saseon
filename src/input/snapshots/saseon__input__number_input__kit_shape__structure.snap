@@ -1,0 +1,23 @@
+---
+source: src/input/number_input.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"suffix\", \"bare\", \"code\"]))"
+---
+Window
+  SpinButton "Amount"  numeric_value=12.0 numeric_value_step=1.0
+    Button "Decrease"  on_action=Click
+    TextInput "Amount"  on_action=Focus,SetValue value=12
+      TextRun  value=12
+    Button "kg"  on_action=Click,Focus selected=false
+    Button "Increase"  on_action=Click
+  SpinButton "Bare"  numeric_value=3.0 numeric_value_step=1.0
+    Button "Decrease"  on_action=Click
+    TextInput "Bare"  on_action=Focus,SetValue value=3
+      TextRun  value=3
+    Button "Increase"  on_action=Click
+  MultilineTextInput  on_action=Focus value="let x = 1;"
+    TextRun  value="let x = 1;"
+
+
+suffix  8,8 240x36
+bare    8,52 240x36
+code    8,96 240x60

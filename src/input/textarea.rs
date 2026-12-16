@@ -42,6 +42,7 @@ pub struct Textarea {
     tab_index: isize,
     style: StyleRefinement,
     context_menu: Option<super::MenuBuilder>,
+    paste: Option<super::PasteHandler>,
 }
 
 impl Textarea {
@@ -55,6 +56,7 @@ impl Textarea {
             aria_label: None,
             disabled: false,
             context_menu: None,
+            paste: None,
             readonly: false,
             appearance: true,
             bordered: true,
@@ -132,6 +134,19 @@ impl Textarea {
     }
 }
 
+impl Textarea {
+    /// Hear a paste before the text does, as GPUI Kit's: `handler` gets what the clipboard holds, an image for one, and
+    /// returns whether it took it; what it does not take is pasted as text.
+    #[must_use]
+    pub fn on_paste(
+        mut self,
+        handler: impl Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.paste = Some(std::rc::Rc::new(handler));
+        self
+    }
+}
+
 impl gpui::Styled for Textarea {
     fn style(&mut self) -> &mut StyleRefinement {
         &mut self.style
@@ -176,6 +191,7 @@ impl RenderOnce for Textarea {
             .unwrap_or_else(|| ("textarea", state.entity_id()).into());
         let selector = id.clone();
         let disabled = self.disabled;
+        let paste = self.paste;
         InputBase::new(id)
             .semantic_owner(state.entity_id())
             .debug_selector(move || selector.to_string())
@@ -200,6 +216,16 @@ impl RenderOnce for Textarea {
             .cursor_text()
             .when(disabled, |frame| frame.opacity(0.45))
             .refine_style(&self.style)
+            .when_some(paste, |frame, paste| {
+                frame.capture_action(move |_: &super::Paste, window, cx| {
+                    let Some(item) = cx.read_from_clipboard() else {
+                        return;
+                    };
+                    if paste(&item, window, cx) {
+                        cx.stop_propagation();
+                    }
+                })
+            })
             .when(keyboard && self.appearance, |frame| {
                 frame.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
@@ -265,5 +291,46 @@ mod tests {
         window.run_until_parked();
         let text = probe.read_with(&window, |probe, cx| probe.note.read(cx).value().to_string());
         assert_eq!(text, "First line\nSecond line\nThird");
+    }
+
+    #[gpui::test]
+    fn a_paste_handler_that_answers_true_keeps_the_text_out(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        let seen = std::rc::Rc::new(std::cell::Cell::new(false));
+        let caught = seen.clone();
+        let (probe, mut window) = crate::test::open(cx, move |window, cx| {
+            let note = cx.new(|cx| TextareaState::new(window, cx));
+            Pasted { note, seen: caught }
+        });
+        window.update(|window, cx| window.press("tab", cx));
+        window
+            .update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("image".into())));
+        window.update(|window, cx| window.press("cmd-v", cx));
+        window.run_until_parked();
+        let text = probe.read_with(&window, |probe, cx| probe.note.read(cx).value().to_string());
+        assert!(seen.get(), "the handler saw the paste");
+        assert_eq!(text, "", "the handler took it");
+    }
+
+    struct Pasted {
+        note: Entity<TextareaState>,
+        seen: std::rc::Rc<std::cell::Cell<bool>>,
+    }
+
+    impl Render for Pasted {
+        fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+            let seen = self.seen.clone();
+            Textarea::new(&self.note)
+                .id("note")
+                .on_paste(move |_, _, _| {
+                    seen.set(true);
+                    true
+                })
+        }
     }
 }

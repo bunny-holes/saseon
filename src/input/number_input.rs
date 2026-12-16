@@ -32,6 +32,8 @@ pub struct NumberInput {
     aria_label: Option<SharedString>,
     stepper: bool,
     disabled: bool,
+    appearance: bool,
+    suffix: Option<gpui::AnyElement>,
     style: gpui::StyleRefinement,
 }
 
@@ -44,8 +46,25 @@ impl NumberInput {
             aria_label: None,
             stepper: true,
             disabled: false,
+            appearance: true,
+            suffix: None,
             style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// Something at the end of the field, before the step buttons, as GPUI Kit's: a unit, or a small button.
+    #[must_use]
+    pub fn suffix(mut self, suffix: impl IntoElement) -> Self {
+        self.suffix = Some(suffix.into_any_element());
+        self
+    }
+
+    /// Whether the field is drawn as a box, as GPUI Kit's: without, it has no fill and no line, for a box of the
+    /// app's own; the focus ring still goes round it.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
+        self
     }
 
     /// Name it for assistive technology. Without one the placeholder names it.
@@ -125,15 +144,21 @@ impl RenderOnce for NumberInput {
                     .h_full()
                     .flex()
                     .items_center()
+                    .gap(px(4.))
                     .px(px(if small { 4. } else { 8. }))
-                    .child(state.clone()),
+                    .child(div().flex_1().min_w_0().child(state.clone()))
+                    .children(self.suffix),
             )
             .relative()
             .w_full()
             .h(px(height))
-            .bg(theme.panel())
-            .border_1()
-            .border_color(if focused { theme.ink() } else { theme.hair() })
+            .when(self.appearance, |frame| {
+                frame.bg(theme.panel()).border_1().border_color(if focused {
+                    theme.ink()
+                } else {
+                    theme.hair()
+                })
+            })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
@@ -216,4 +241,74 @@ mod tests {
         let tree = crate::test::a11y_tree(&mut window);
         assert!(tree.contains("SpinButton \"Copies\""), "{tree}");
     }
+}
+
+#[cfg(test)]
+mod kit_shape {
+    use gpui::{AppContext as _, Context, Render, px};
+
+    use super::*;
+    use crate::input::{Editor, EditorState, InputGroupButton};
+
+    struct Probe {
+        amount: Entity<InputState>,
+        bare: Entity<InputState>,
+        code: Entity<EditorState>,
+    }
+
+    impl Probe {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            let amount = cx.new(|cx| InputState::new(window, cx).default_value("12"));
+            let bare = cx.new(|cx| InputState::new(window, cx).default_value("3"));
+            let code = cx.new(|cx| EditorState::new(window, cx).default_value("let x = 1;"));
+            Self { amount, bare, code }
+        }
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
+            div()
+                .p(px(8.))
+                .gap(px(8.))
+                .flex()
+                .flex_col()
+                .size_full()
+                .bg(cx.theme().ground())
+                .child(
+                    div()
+                        .debug_selector(|| "suffix".to_owned())
+                        .w(px(240.))
+                        .child(
+                            NumberInput::new(&self.amount)
+                                .accessibility_label("Amount")
+                                .suffix(
+                                    InputGroupButton::new("unit")
+                                        .label("kg")
+                                        .dropdown_caret(true),
+                                ),
+                        ),
+                )
+                .child(
+                    div()
+                        .debug_selector(|| "bare".to_owned())
+                        .w(px(240.))
+                        .child(
+                            NumberInput::new(&self.bare)
+                                .accessibility_label("Bare")
+                                .appearance(false),
+                        ),
+                )
+                .child(
+                    div().debug_selector(|| "code".to_owned()).child(
+                        Editor::new(&self.code)
+                            .id("code")
+                            .readonly(true)
+                            .w(px(240.))
+                            .h(px(60.)),
+                    ),
+                )
+        }
+    }
+
+    crate::test::states!(Probe::new, (280., 200.), ["suffix", "bare", "code"]);
 }

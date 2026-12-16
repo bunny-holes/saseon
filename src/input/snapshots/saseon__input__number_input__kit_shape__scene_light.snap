@@ -1,0 +1,29 @@
+---
+source: src/input/number_input.rs
+expression: "scene.draw(gpui :: size(gpui :: px(280.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 280x200
+quad  #d4d4d2  0,0 280x200
+quad  #f5f5f3  8,8 240x36
+quad  #88888e  8,8 240x1
+quad  #88888e  8,9 1x34
+quad  #88888e  247,9 1x34
+quad  #88888e  8,43 240x1
+quad  #f5f5f3  8,96 240x60
+quad  #88888e  8,96 240x1
+quad  #88888e  8,97 1x58
+quad  #ebebe9  9,97 238x16
+quad  #f5f5f3  9,97 45.5x58
+quad  #ebebe9  9,97 45.5x16
+quad  #88888e  247,97 1x58
+quad  #88888e  8,155 240x1
+icon  #0d0d0f  18,18 16x16
+icon  #0d0d0f  180,18 16x16
+icon  #0d0d0f  222,18 16x16
+text  #0d0d0f  51,25 16.5x10        glyphs 2
+text  #0d0d0f  159,25.5 14x8.5      glyphs 2
+icon  #0d0d0f  17,62 16x16
+icon  #0d0d0f  223,62 16x16
+text  #0d0d0f  50,69 8.5x10         glyphs 1
+text  #0d0d0f  23,104.5 7x8.5       glyphs 1
+text  #0d0d0f  54.5,104.5 71.5x8.5  glyphs 10

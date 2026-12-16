@@ -25,6 +25,12 @@ mod sealed {
             self.id()
         }
     }
+
+    impl Trigger for crate::input::InputGroupButton {
+        fn trigger_id(&self) -> gpui::ElementId {
+            self.id()
+        }
+    }
 }
 
 /// GPUI Kit's `DropdownMenu`: a control, a [`Button`] for one, that opens a [`PopupMenu`] under it. The menu is made by
@@ -69,6 +75,9 @@ pub trait DropdownMenu: sealed::Trigger + Selectable + IntoElement + Sized + 'st
 }
 
 impl DropdownMenu for Button {}
+
+/// A button in an input group's addon opens a menu as a button does, as GPUI Kit's.
+impl DropdownMenu for crate::input::InputGroupButton {}
 
 /// What hears the box open and close.
 type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;

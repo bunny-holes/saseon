@@ -155,6 +155,10 @@ says so here with how to move.
 
 ### Added
 
+- GPUI Kit's input builders: `NumberInput::suffix` holds an element after the value and `NumberInput::appearance(false)`
+  draws it without its field; `Editor::readonly`, `Editor::on_paste` and `Editor` is `Styled`; `Textarea::on_paste`
+  takes a paste before the text does when its handler answers true; `InputGroupButton::dropdown_caret`, and an
+  `InputGroupButton` opens a `dropdown_menu` as a `Button` does.
 - More of GPUI Kit's builders: `CommandItem::child`, a row drawn by the app, its words still naming and finding it;
   `Command` is `Styled` and `Sizable` (a large palette has a medium search field), and `Command::rounded` is taken and
   not drawn. `Slider::reverse` fills from the mark to the far end; `TimeField::invalid` lines the field in the danger
