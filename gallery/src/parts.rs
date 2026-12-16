@@ -49,6 +49,7 @@ mod live_region;
 mod menu;
 mod message;
 mod message_scroller;
+mod native_menu;
 mod nav_stack;
 mod notification;
 mod number_input;
@@ -136,6 +137,7 @@ pub(crate) enum Part {
     Popover,
     HoverCard,
     Menu,
+    NativeMenu,
     Notification,
     Dialog,
     AlertDialog,
@@ -189,7 +191,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 83] = [
+    pub(crate) const ALL: [Self; 84] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -224,6 +226,7 @@ impl Part {
         Self::Popover,
         Self::HoverCard,
         Self::Menu,
+        Self::NativeMenu,
         Self::Notification,
         Self::Dialog,
         Self::AlertDialog,
@@ -312,6 +315,7 @@ impl Part {
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
             Self::Menu => "menu",
+            Self::NativeMenu => "native_menu",
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
@@ -406,6 +410,7 @@ impl Part {
             Self::Popover => &popover::EXAMPLES,
             Self::HoverCard => &hover_card::EXAMPLES,
             Self::Menu => &menu::EXAMPLES,
+            Self::NativeMenu => &native_menu::EXAMPLES,
             Self::Notification => &notification::EXAMPLES,
             Self::Dialog => &dialog::EXAMPLES,
             Self::AlertDialog => &alert_dialog::EXAMPLES,
@@ -589,6 +594,7 @@ impl Render for Demo {
             Part::Popover => popover::draw(self.example, self, cx),
             Part::HoverCard => hover_card::draw(self.example, self, cx),
             Part::Menu => menu::draw(self.example, self, cx),
+            Part::NativeMenu => native_menu::draw(self.example, self, cx),
             Part::Notification => notification::draw(self.example, self, cx),
             Part::Dialog => dialog::draw(self.example, self, cx),
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
@@ -745,6 +751,7 @@ mod tests {
             &super::popover::KEYS[..],
             &super::hover_card::KEYS[..],
             &super::menu::KEYS[..],
+            &super::native_menu::KEYS[..],
             &super::notification::KEYS[..],
             &super::dialog::KEYS[..],
             &super::alert_dialog::KEYS[..],

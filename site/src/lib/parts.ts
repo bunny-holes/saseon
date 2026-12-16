@@ -345,6 +345,13 @@ export const parts: Part[] = [
     use: messages.part_menu,
   },
   {
+    name: "native_menu",
+    types: [{ type: "NativeMenu", module: "native_menu", file: "src/native_menu.rs" }],
+    kit: "native_menu::NativeMenu",
+    on: ["ground", "panel"],
+    use: messages.part_native_menu,
+  },
+  {
     name: "notification",
     types: [{ type: "Notification", module: "notification", file: "src/notification.rs" }],
     kit: "notification::Notification",

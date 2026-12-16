@@ -11,6 +11,7 @@ pub use gpui_base::input::EditorState;
 use super::{GutterStyle, dress};
 use crate::Disableable;
 use crate::draw::{self, focus_ring, focus_visible};
+use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::ActiveTheme as _;
@@ -34,6 +35,7 @@ pub struct Editor {
     bordered: bool,
     disabled: bool,
     gutter: Option<GutterStyle>,
+    context_menu: Option<super::MenuBuilder>,
 }
 
 impl Editor {
@@ -46,8 +48,20 @@ impl Editor {
             aria_label: None,
             bordered: true,
             disabled: false,
+            context_menu: None,
             gutter: None,
         }
+    }
+
+    /// The menu a right press opens, a [`NativeMenu`] the system draws: `f` builds it from an empty one, in place of
+    /// the text's own; [`super::default_context_menu`] adds those.
+    #[must_use]
+    pub fn context_menu(
+        mut self,
+        f: impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static,
+    ) -> Self {
+        self.context_menu = Some(std::rc::Rc::new(f));
+        self
     }
 
     /// A stable id for the frame. Without one it is the state's.
@@ -101,6 +115,7 @@ impl RenderOnce for Editor {
         let theme = *cx.theme();
         let state = self.state;
         state.update(cx, |state, cx| state.set_disabled(self.disabled, cx));
+        super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(
             &state,
             Role::MultilineTextInput,

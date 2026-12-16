@@ -9,6 +9,7 @@
 //! - [`a11y`]: the accessibility properties GPUI's div has no method for.
 //! - [`hover`], [`callback`], [`guard`], [`surface`]: the pointer and the keys of a control.
 //! - [`image`]: pictures decoded and scaled down off the main thread.
+//! - [`native_menu`]: a menu the system draws, which can reach past the window.
 //! - [`message_scroller`]: what a long list that starts at the bottom keeps between frames.
 //! - [`motion`]: the system's Reduce Motion.
 //! - [`platform`]: the platform GPUI runs on.
@@ -29,6 +30,7 @@ pub mod image;
 pub mod keys;
 pub mod message_scroller;
 pub mod motion;
+pub mod native_menu;
 #[cfg(not(target_os = "android"))]
 pub mod platform;
 pub mod surface;

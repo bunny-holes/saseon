@@ -4,12 +4,13 @@
 //
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/input/content_type.rs and input.rs.
 // Changed by saseon: the content type's mapping, the role, and the default and spelling context menus are public, for
-// saseon's `Input` to call; the menus' words are English where Kit looked them up; Kit's tests, which need its `init`,
-// are left out.
+// saseon's `Input` to call; the menus' words are English where Kit looked them up; the two menus take any
+// `ContextMenuItems`, so saseon's `NativeMenu` too; Kit's tests, which need its `init`, are left out.
 
 //! What an input holds and the menu a right press opens on it, as GPUI Kit has them: [`InputContentType`],
 //! [`default_context_menu`] and [`spelling_context_menu`].
 
+use gpui::SharedString;
 use gpui::{Role, Window};
 use gpui_base::RoleOverride;
 use gpui_base::input::{InputContextMenuCapabilities, NativeMenu};
@@ -259,15 +260,52 @@ pub fn exposes_accessibility_value(content_type: Option<InputContentType>) -> bo
     )
 }
 
+/// A menu an input's items are added to: the behaviour layer's model, or the design layer's menu the system draws.
+pub trait ContextMenuItems: Sized {
+    /// A command that sends `action`.
+    #[must_use]
+    fn menu(self, label: impl Into<SharedString>, action: Box<dyn gpui::Action>) -> Self;
+    /// A command that sends `action`, greyed while `disabled`.
+    #[must_use]
+    fn menu_with_disabled(
+        self,
+        label: impl Into<SharedString>,
+        disabled: bool,
+        action: Box<dyn gpui::Action>,
+    ) -> Self;
+    /// A line between groups.
+    #[must_use]
+    fn separator(self) -> Self;
+}
+
+impl ContextMenuItems for NativeMenu {
+    fn menu(self, label: impl Into<SharedString>, action: Box<dyn gpui::Action>) -> Self {
+        NativeMenu::menu(self, label, action)
+    }
+
+    fn menu_with_disabled(
+        self,
+        label: impl Into<SharedString>,
+        disabled: bool,
+        action: Box<dyn gpui::Action>,
+    ) -> Self {
+        NativeMenu::menu_with_disabled(self, label, disabled, action)
+    }
+
+    fn separator(self) -> Self {
+        NativeMenu::separator(self)
+    }
+}
+
 /// Append the input's built-in context menu items to `menu` and return it.
 ///
 /// A custom context menu, which starts from an empty menu, uses this to keep
 /// the default items after its own; read `capabilities` from the state with
 /// `context_menu_capabilities()`.
-pub fn default_context_menu(
-    mut menu: NativeMenu,
+pub fn default_context_menu<M: ContextMenuItems>(
+    mut menu: M,
     capabilities: InputContextMenuCapabilities,
-) -> NativeMenu {
+) -> M {
     let enabled = !capabilities.is_disabled();
     // A read-only input can still navigate the code, it only
     // rejects the items that would change the text.
@@ -310,10 +348,10 @@ pub fn default_context_menu(
 ///
 /// The built-in context menu begins with these; a custom one reads the word
 /// it was opened on with `context_menu_misspelling()`.
-pub fn spelling_context_menu(
-    mut menu: NativeMenu,
+pub fn spelling_context_menu<M: ContextMenuItems>(
+    mut menu: M,
     misspelling: Option<&gpui_base::input::Misspelling>,
-) -> NativeMenu {
+) -> M {
     let Some(misspelling) = misspelling else {
         return menu;
     };

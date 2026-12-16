@@ -10,6 +10,7 @@ use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
 use crate::draw::{self, focus_ring, focus_visible};
+use crate::native_menu::NativeMenu;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -40,6 +41,7 @@ pub struct Textarea {
     bordered: bool,
     tab_index: isize,
     style: StyleRefinement,
+    context_menu: Option<super::MenuBuilder>,
 }
 
 impl Textarea {
@@ -52,12 +54,24 @@ impl Textarea {
             height: None,
             aria_label: None,
             disabled: false,
+            context_menu: None,
             readonly: false,
             appearance: true,
             bordered: true,
             tab_index: 0,
             style: StyleRefinement::default(),
         }
+    }
+
+    /// The menu a right press opens, a [`NativeMenu`] the system draws: `f` builds it from an empty one, in place of
+    /// the text's own; [`super::default_context_menu`] adds those.
+    #[must_use]
+    pub fn context_menu(
+        mut self,
+        f: impl Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu + 'static,
+    ) -> Self {
+        self.context_menu = Some(std::rc::Rc::new(f));
+        self
     }
 
     /// A stable id for the frame. Without one it is the state's.
@@ -146,6 +160,7 @@ impl RenderOnce for Textarea {
             state.set_disabled(self.disabled, cx);
             state.set_readonly(self.readonly, cx);
         });
+        super::open_context_menu(&state, self.context_menu, cx);
         let focus = dress(
             &state,
             Role::MultilineTextInput,

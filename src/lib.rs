@@ -76,6 +76,7 @@ pub mod menu;
 pub mod message;
 pub mod message_scroller;
 pub mod motion;
+pub mod native_menu;
 pub mod nav_stack;
 pub mod notification;
 pub mod pagination;
@@ -197,6 +198,7 @@ pub fn init(app: &mut App) {
     list::init(app);
     table::init(app);
     carousel::init(app);
+    native_menu::init(app);
 }
 
 /// Set once [`init`] has run in an app.

@@ -4,9 +4,12 @@
 //! with the path of an SVG its asset source holds, given to saseon's behind it with `Assets::with`. `Icon` is for a glyph
 //! that stands alone. The glyphs are compiled into [`Assets`](crate::assets::Assets), from `saseon-assets`.
 
+use std::sync::Arc;
+
 use gpui::{
-    App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    App, ElementId, Image, ImageFormat, InteractiveElement as _, IntoElement, ParentElement as _,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, img,
+    prelude::FluentBuilder as _, px, svg,
 };
 
 use crate::theme::ActiveTheme as _;
@@ -25,8 +28,24 @@ pub use saseon_assets::{IconName, IconNamed};
 pub struct Icon {
     id: ElementId,
     glyph: SharedString,
+    data: Option<Arc<[u8]>>,
     name: SharedString,
     size: Size,
+}
+
+/// An icon with no glyph yet, for [`Icon::path`] or [`Icon::data`] to give it one, as GPUI Kit's `Icon::default()`.
+impl Default for Icon {
+    fn default() -> Self {
+        Self::new("icon", SharedString::default())
+    }
+}
+
+/// A glyph by its name, its id its path, as GPUI Kit's `Icon` is made from an `IconName`.
+impl<T: IconNamed> From<T> for Icon {
+    fn from(icon: T) -> Self {
+        let glyph = icon.path();
+        Self::new(ElementId::Name(glyph.clone()), glyph)
+    }
 }
 
 impl Icon {
@@ -36,6 +55,7 @@ impl Icon {
         Self {
             id: id.into(),
             glyph: icon.path(),
+            data: None,
             name: SharedString::default(),
             size: Size::Medium,
         }
@@ -46,7 +66,21 @@ impl Icon {
     #[must_use]
     pub fn path(mut self, path: impl Into<SharedString>) -> Self {
         self.glyph = path.into();
+        self.data = None;
         self
+    }
+
+    /// Draws the SVG `data` in place of the glyph it was given, as GPUI Kit's `Icon::data` does: a picture in its own
+    /// colours, not tinted.
+    #[must_use]
+    pub fn data(mut self, data: &[u8]) -> Self {
+        self.data = Some(Arc::from(data));
+        self
+    }
+
+    /// The SVG it draws: its own bytes, or the path of the glyph in the app's asset source.
+    pub(crate) fn source(&self) -> Result<&[u8], &SharedString> {
+        self.data.as_deref().ok_or(&self.glyph)
     }
 
     /// The name assistive technology says and the tooltip shows: the state the glyph stands for.
@@ -89,12 +123,17 @@ impl RenderOnce for Icon {
             .flex_none()
             .text_color(cx.theme().muted())
             // GPUI draws an icon only in the colour set on the icon itself.
-            .child(
-                svg()
-                    .size_full()
-                    .path(self.glyph)
-                    .text_color(cx.theme().muted()),
-            );
+            .map(|host| match self.data {
+                Some(data) => host.child(
+                    img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec()))).size_full(),
+                ),
+                None => host.child(
+                    svg()
+                        .size_full()
+                        .path(self.glyph)
+                        .text_color(cx.theme().muted()),
+                ),
+            });
         #[cfg(feature = "test-support")]
         let host = crate::test::ControlTrace::watch(host, self.id.to_string(), None, cx);
         tooltip::with_tooltip(

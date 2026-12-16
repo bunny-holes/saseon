@@ -30,10 +30,12 @@ use gpui::{
 pub use gpui_base::StepAction;
 use gpui_base::input::{
     InlineTokenClickListener, InlineTokenHoverListener, InlineTokenRenderer, InputAccessibility,
-    InputEditorStyle, NativeMenu,
+    InputBaseState, InputEditorStyle,
 };
 pub use gpui_base::input::{InputEvent, InputState, MaskPattern};
 use gpui_base::{InputBase, RoleOverride, Selectable, StyledExt as _};
+
+use crate::native_menu::NativeMenu;
 pub use group::{
     InputGroup, InputGroupAddon, InputGroupAddonAlignment, InputGroupButton, InputGroupControl,
     InputGroupInput, InputGroupText, InputGroupTextarea,
@@ -41,7 +43,9 @@ pub use group::{
 pub use number_input::{NumberInput, NumberInputEvent, NumberStep};
 pub use otp_input::{OtpEvent, OtpInput, OtpState};
 pub use saseon_kit::gutter_style::GutterStyle;
-pub use saseon_kit::input::{InputContentType, default_context_menu, spelling_context_menu};
+pub use saseon_kit::input::{
+    ContextMenuItems, InputContentType, default_context_menu, spelling_context_menu,
+};
 use saseon_kit::input::{
     accessibility_role, exposes_accessibility_value, sync_native_content_type,
 };
@@ -121,7 +125,7 @@ pub struct Input {
 }
 
 /// What builds an input's context menu.
-type MenuBuilder = Rc<dyn Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu>;
+pub(crate) type MenuBuilder = Rc<dyn Fn(NativeMenu, &mut Window, &mut App) -> NativeMenu>;
 /// What sees a paste first, and says whether it took it.
 type PasteHandler = Rc<dyn Fn(&gpui::ClipboardItem, &mut Window, &mut App) -> bool>;
 
@@ -287,9 +291,8 @@ impl Input {
         self
     }
 
-    /// The menu a right press opens: `f` builds it from an empty one. [`default_context_menu`] adds the usual items.
-    ///
-    /// Kept, not yet shown: saseon has no menu of the system's to open it in until `native_menu` comes.
+    /// The menu a right press opens, a [`NativeMenu`] the system draws: `f` builds it from an empty one, in place of
+    /// the input's own (its spelling guesses, Cut, Copy, Paste and Select All); [`default_context_menu`] adds those.
     #[must_use]
     pub fn context_menu(
         mut self,
@@ -407,6 +410,7 @@ impl RenderOnce for Input {
             state.install_token_presentation(Some(token), on_token_click, secret);
             state.install_token_hover_presentation(on_token_hover);
         });
+        open_context_menu(&state, self.context_menu, cx);
         pass_over(&focus_of(&state, cx), self.disabled, cx);
         let (focus, masked, placeholder, empty, mask_placeholder, editable, disabled) = {
             let read = state.read(cx);
@@ -738,6 +742,30 @@ pub use gpui_base::input::{
     highlight_prefix, set_language_config, set_language_provider,
 };
 
+/// Opens a [`NativeMenu`] at a right press on the input: `custom`'s, or the input's own, as GPUI Kit's input does.
+pub(crate) fn open_context_menu<M: InputModeKind>(
+    state: &Entity<InputBaseState<M>>,
+    custom: Option<MenuBuilder>,
+    cx: &mut App,
+) {
+    let input = state.downgrade();
+    state.update(cx, |state, _| {
+        state.on_context_menu(Rc::new(move |_, capabilities, position, window, cx| {
+            let menu = if let Some(custom) = custom.as_ref() {
+                custom(NativeMenu::new(), window, cx)
+            } else {
+                let misspelling = input
+                    .upgrade()
+                    .and_then(|input| input.read(cx).context_menu_misspelling(cx));
+                default_context_menu(
+                    spelling_context_menu(NativeMenu::new(), misspelling.as_ref()),
+                    capabilities,
+                )
+            };
+            menu.show(position, window, cx);
+        }));
+    });
+}
 #[cfg(test)]
 mod tests {
     use std::cell::RefCell;

@@ -1,0 +1,11 @@
+---
+source: src/native_menu.rs
+expression: "crate::test::a11y_tree(&mut window)"
+---
+Window
+  Menu  on_action=Focus  focused
+    MenuItem "Cut"  on_action=Click
+    MenuItem "Copy"  on_action=Click
+    MenuItem "Paste"
+    MenuItemCheckBox "Word Wrap"  on_action=Click toggled=True
+    MenuItem "project-a"  on_action=Click

@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Changed
 
+- **`Input`, `Textarea` and `Editor` open a menu at a right press**, as GPUI Kit's do: the spelling guesses, Cut, Copy,
+  Paste and Select All, or what their `context_menu` builds (`Textarea` and `Editor` have it now too). Its builder takes
+  saseon's `native_menu::NativeMenu`, and `default_context_menu` and `spelling_context_menu` take any
+  `input::ContextMenuItems`, that menu among them. Move: a builder that named `gpui_base::input::NativeMenu` names
+  `saseon::native_menu::NativeMenu`.
 - **saseon is GPUI Kit's facade, so an app written for GPUI Kit 1.0 moves by its name** (`gpui_kit` to `saseon`). Its
   root re-exports GPUI (`saseon::div`, `saseon::Window`; `extern crate saseon as gpui;` works), `base`, `application`
   and `is_mobile` beside saseon's own, and `saseon::component` is Kit's `gpui_kit::component`. `saseon::Size` is now
@@ -31,7 +36,7 @@ says so here with how to move.
   `accessibility_id`, `aria_label`, `tab_index`, `on_paste`, `token`, `on_token_click`, `on_token_hover`,
   `context_menu`, with `Styled`, `Selectable` and `FocusableExt`. Read-only is now the input's to say, as in Kit: it
   writes `readonly` to its state on every draw. Move: an app that called `InputState::set_readonly` passes
-  `.readonly(true)` to the `Input`. `context_menu` is kept but not yet shown, until `native_menu` comes.
+  `.readonly(true)` to the `Input`.
 - `InputGroup` with `InputGroupAddon` (`InputGroupAddonAlignment`), `InputGroupButton`, `InputGroupText`,
   `InputGroupInput` and `InputGroupTextarea`, as GPUI Kit has them: one hair-line frame round a text control and the
   icons, words and buttons beside it, ink while it has the focus and the error's line when `invalid`. `InputToken`
@@ -113,6 +118,14 @@ says so here with how to move.
 
 ### Added
 
+- `native_menu`, GPUI Kit's menu the system draws, popped up at a point and free to reach past the window's edge:
+  `NativeMenu` with Kit's builders (`menu`, `menu_with_disabled`, `menu_with_check`, `menu_with_icon`,
+  `menu_with_icon_disabled`, `menu_with_icon_and_disabled`, `separator`, `submenu`, `is_empty`, `show`) and
+  `From<gpui::Menu>`; a command sends its action to what has the focus. macOS draws it with `AppKit` and Windows with
+  Win32 (`saseon-os`'s `menu`, written for saseon; `saseon_core::native_menu`); Windows draws no icon yet. Elsewhere,
+  and in a test window, saseon draws it as a `PopupMenu` at the point, where a submenu is its name over its commands.
+- `Icon` has GPUI Kit's `Icon::default()`, `Icon::data` (an SVG of its own, drawn in its own colours) and
+  `From<IconName>` (any `IconNamed`).
 - `carousel`, GPUI Kit's slides shown one at a time, with Kit's builders: `Carousel` on a `CarouselState`
   (`with_axis`, `with_looping`, `with_selected_index`; `CarouselEvent::Change`), a `CarouselContent` of
   `CarouselItem`s, `CarouselPrevious` and `CarouselNext` outside the frame's edges, and a `CarouselPagination` of

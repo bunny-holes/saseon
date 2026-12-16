@@ -6,6 +6,8 @@
 #[cfg(windows)]
 mod frame;
 
+pub mod menu;
+
 #[cfg(windows)]
 pub use frame::{Edge, OwnFrame, Place, own_frame, reshape};
 
