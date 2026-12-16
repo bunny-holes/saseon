@@ -1,0 +1,10 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "Grid layout"  on_action=Focus
+    Group  selected=false
+    Group  selected=false
+    Group  selected=false
+    Group  selected=false

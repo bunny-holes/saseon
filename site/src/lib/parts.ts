@@ -550,6 +550,21 @@ export const parts: Part[] = [
     use: messages.part_nav_stack,
   },
   {
+    name: "grid-layout",
+    types: [
+      { type: "GridLayout", module: "grid_layout", file: "src/grid_layout.rs", table: false },
+      {
+        type: "GridLayoutState",
+        module: "grid_layout",
+        file: "src/grid_layout.rs",
+        table: false,
+      },
+    ],
+    kit: "grid_layout::grid_layout",
+    on: ["ground"],
+    use: messages.part_grid_layout,
+  },
+  {
     name: "kbd",
     types: [{ type: "Kbd", module: "kbd", file: "src/kbd.rs" }],
     kit: "kbd::Kbd",

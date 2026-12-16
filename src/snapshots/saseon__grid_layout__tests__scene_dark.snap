@@ -1,0 +1,14 @@
+---
+source: src/grid_layout.rs
+expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, cx| Board::new(false, cx))(window, cx)) })"
+---
+window 360x200
+quad  #0d0d0f  0,0 360x200
+quad  #1a1a1e  8,8 166x92
+quad  #1a1a1e  186,8 77x40
+quad  #1a1a1e  275,8 77x40
+quad  #1a1a1e  186,60 166x40
+text  #f5f5f3  16,25 42x10     glyphs 5
+text  #f5f5f3  194,25 42x10    glyphs 5
+text  #f5f5f3  283,25 50.5x10  glyphs 6
+text  #f5f5f3  194,77 42x10    glyphs 5

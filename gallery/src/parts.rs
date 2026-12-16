@@ -29,6 +29,7 @@ mod dock;
 mod dropdown_button;
 mod empty;
 mod form;
+mod grid_layout;
 mod group_box;
 mod hover_card;
 mod icon;
@@ -155,6 +156,7 @@ pub(crate) enum Part {
     Label,
     TextView,
     NavStack,
+    GridLayout,
     Kbd,
     Icon,
     TitleBar,
@@ -171,7 +173,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 74] = [
+    pub(crate) const ALL: [Self; 75] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -234,6 +236,7 @@ impl Part {
         Self::Label,
         Self::TextView,
         Self::NavStack,
+        Self::GridLayout,
         Self::Kbd,
         Self::Icon,
         Self::TitleBar,
@@ -313,6 +316,7 @@ impl Part {
             Self::Label => "label",
             Self::TextView => "text-view",
             Self::NavStack => "nav-stack",
+            Self::GridLayout => "grid-layout",
             Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
@@ -398,6 +402,7 @@ impl Part {
             Self::Label => &label::EXAMPLES,
             Self::TextView => &text_view::EXAMPLES,
             Self::NavStack => &nav_stack::EXAMPLES,
+            Self::GridLayout => &grid_layout::EXAMPLES,
             Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
@@ -492,6 +497,7 @@ impl Render for Demo {
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
+            Part::GridLayout => grid_layout::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
             Part::Calendar => calendar::prepare(self.example, self, window, cx),
@@ -566,6 +572,7 @@ impl Render for Demo {
             Part::Label => label::draw(self.example, self, cx),
             Part::TextView => text_view::draw(self.example, self, cx),
             Part::NavStack => nav_stack::draw(self.example, self, cx),
+            Part::GridLayout => grid_layout::draw(self.example, self, cx),
             Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
@@ -713,6 +720,7 @@ mod tests {
             &super::label::KEYS[..],
             &super::text_view::KEYS[..],
             &super::nav_stack::KEYS[..],
+            &super::grid_layout::KEYS[..],
             &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],

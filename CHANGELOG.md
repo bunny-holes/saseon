@@ -38,6 +38,10 @@ says so here with how to move.
 - `nav_stack::{NavStack, NavStackState}`, the behaviour layer's navigation stack drawn in saseon's way: each page on
   the ground, a pushed page sliding in from the end over the one before and a popped one sliding out, along
   `motion::standard`; with the way forward again, and its events.
+- `grid_layout::{grid_layout, GridLayout, GridLayoutState, GridArea, GridItem}`, the behaviour layer's grid of cards
+  that are dragged and resized into place, drawn in saseon's way as GPUI Kit's `grid_layout` draws Kit's: the grid's
+  gap, a dashed accent box where a card will land, a corner grip, a raised dragged card, and the accent ring on the
+  chosen one.
 
 ## [0.6.0] - 2026-12-16
 

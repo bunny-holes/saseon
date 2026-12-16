@@ -698,5 +698,8 @@
   "example_text_view_selectable_says": "읽는 사람이 여러 줄에 걸쳐 선택해 복사할 수 있는 글입니다.",
   "part_nav_stack": "설정이나 휴대폰 앱처럼 페이지가 겹겹이 쌓입니다. 새 페이지는 앞 페이지 위로 미끄러져 들어오고, 뒤로 가면 다시 빠져나갑니다.",
   "example_nav_stack_pages": "페이지",
-  "example_nav_stack_pages_says": "설정 페이지의 단추마다 페이지가 하나씩 열리고, Back으로 돌아옵니다."
+  "example_nav_stack_pages_says": "설정 페이지의 단추마다 페이지가 하나씩 열리고, Back으로 돌아옵니다.",
+  "part_grid_layout": "대시보드 패널처럼 읽는 사람이 옮기고 크기를 바꾸는 카드. 나머지 카드가 자리를 비켜 줍니다.",
+  "example_grid_layout_board": "보드",
+  "example_grid_layout_board_says": "네 칸 위의 카드 네 장. 몸통을 끌어 옮기고 모서리로 크기를 바꾸며, 골라서 화살표로도 움직입니다."
 }

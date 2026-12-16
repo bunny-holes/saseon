@@ -1,0 +1,15 @@
+---
+source: src/grid_layout.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"card-sales\", \"card-users\", \"card-notes\"]))"
+---
+Window
+  Group "Grid layout"  on_action=Focus
+    Group  selected=false
+    Group  selected=true
+    Group  selected=false
+    Group  selected=false
+
+
+card-sales  8,8 166x92
+card-users  186,8 77x40
+card-notes  186,60 166x40
