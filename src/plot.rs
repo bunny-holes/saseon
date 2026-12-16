@@ -2,6 +2,8 @@
 //! the datum under the pointer, and [`PlotColors`], which saseon sets from its theme.
 
 pub use saseon_kit::plot::*;
+/// GPUI Kit's derive: makes a type that implements [`Plot`] an element, drawn in a [`PlotElement`].
+pub use saseon_kit_macros::IntoPlot;
 
 use std::time::Duration;
 
@@ -49,6 +51,47 @@ mod tests {
     use super::*;
     use crate::test::{self, Need, Pair};
     use crate::theme::{Scheme, ThemeMode};
+
+    /// GPUI Kit's derive: a plot of the app's own, which paints a square of the ink, is an element.
+    mod derive {
+        use gpui::{
+            App, Bounds, Context, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+            Render, Styled as _, Window, div, px,
+        };
+
+        use crate::plot::{IntoPlot, Plot};
+        use crate::theme::ActiveTheme as _;
+
+        #[derive(IntoPlot)]
+        struct Square;
+
+        impl Plot for Square {
+            fn paint(&mut self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+                window.paint_quad(gpui::fill(bounds, cx.theme().ink()));
+            }
+        }
+
+        struct Probe;
+
+        impl Probe {
+            fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                Self
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div().p(px(8.)).size_full().bg(cx.theme().ground()).child(
+                    div()
+                        .debug_selector(|| "square".into())
+                        .size(px(24.))
+                        .child(Square),
+                )
+            }
+        }
+
+        crate::test::states!(Probe::new, (40., 40.), ["square"]);
+    }
 
     /// Each mark a chart draws on the panel, with the contrast a graphic needs, in every scheme and look.
     #[test]

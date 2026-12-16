@@ -33,6 +33,16 @@ SPDX-License-Identifier = "Apache-2.0"
 
 # The package's manifest is saseon's own, under the package's licence. REUSE skips its licence text, LICENSE-APACHE.
 [[annotations]]
+path = "kit/macros/src/**"
+SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["kit/macros/Cargo.toml", "kit/macros/README.md"]
+SPDX-FileCopyrightText = "2026 Saseon Devs"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
 path = "kit/Cargo.toml"
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"

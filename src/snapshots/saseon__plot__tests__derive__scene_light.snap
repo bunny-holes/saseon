@@ -1,0 +1,7 @@
+---
+source: src/plot.rs
+expression: "scene.draw(gpui :: size(gpui :: px(40.), gpui :: px(40.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 40x40
+quad  #d4d4d2  0,0 40x40
+quad  #0d0d0f  8,8 24x24

@@ -178,8 +178,9 @@ fn check() -> Outcome {
 }
 
 /// The crates saseon publishes, each after those it depends on. They are released together, at one version.
-const PUBLISHED: [&str; 8] = [
+const PUBLISHED: [&str; 9] = [
     "saseon-gpui",
+    "saseon-kit-macros",
     "saseon-kit",
     "saseon-os",
     "saseon-theme",

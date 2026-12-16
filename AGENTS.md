@@ -13,6 +13,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs, `IconName`, `IconNamed`, `Assets` |
   | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
+  | `saseon-kit-macros` | `kit/macros/` | GPUI Kit's derive macros (`IntoPlot`), copied from Kit (Apache-2.0) |
   | `saseon-os` | `os/` | calls to the system Rust cannot make safe |
   | `saseon-gpui` | `gpui/` | GPUI, re-exported |
 
@@ -56,7 +57,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
      `gpui-base`, `gpui-component` or `gpui-kit`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`,
      Apache-2.0): each file there says in its header the Kit version, commit and path it came from and what saseon
-     changed, and `REUSE.toml` records it. Code taken from Kit goes in `kit/` and nowhere else. Write it here last.
+     changed, and `REUSE.toml` records it. Code taken from Kit goes in `kit/` and nowhere else; Kit's derive macros in `kit/macros/` (`saseon-kit-macros`), the crate a proc macro needs. Write it here last.
      saseon depends on no Kit crate but `gpui-base`: `gpui-component` and `gpui-kit` are read, never depended on.
      Zed's `ui` crate is GPL: never read into here.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,

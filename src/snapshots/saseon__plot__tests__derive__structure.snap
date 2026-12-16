@@ -1,0 +1,8 @@
+---
+source: src/plot.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"square\"]))"
+---
+Window
+
+
+square  8,8 24x24

@@ -89,6 +89,7 @@ They are published together, at one version. An app depends on `saseon` and `sas
 | `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
 | `saseon-test` | Tests that keep text instead of pictures: the colour and contrast tables, the accessibility tree, the boxes, the scene drawn with no GPU and no window |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
+| `saseon-kit-macros` | GPUI Kit's derive, `IntoPlot`, under its Apache-2.0 licence, which saseon re-exports as `plot::IntoPlot` |
 | `saseon-os` | The calls to the system Rust cannot make safe, the one crate with `unsafe` |
 
 Beside them: `web/`, the line language for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
@@ -186,6 +187,6 @@ and, for a break, how to move.
 
 ## Licence
 
-MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` is Apache-2.0 alone, as GPUI Kit is.
+MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` and `saseon-kit-macros` are Apache-2.0 alone, as GPUI Kit is.
 The compiled-in fonts keep their own licence, OFL-1.1: Chakra Petch, Inter Tight and JetBrains Mono. `REUSE.toml` records
 every file.

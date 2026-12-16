@@ -5183,6 +5183,7 @@ dependencies = [
  "saseon-assets",
  "saseon-core",
  "saseon-kit",
+ "saseon-kit-macros",
  "saseon-test",
  "saseon-theme",
  "serde",
@@ -5253,6 +5254,16 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "web-time",
+]
+
+[[package]]
+name = "saseon-kit-macros"
+version = "0.6.0"
+dependencies = [
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

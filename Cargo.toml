@@ -34,6 +34,8 @@ gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
 saseon-kit.workspace = true
+# GPUI Kit's derive macros, under Kit's licence: `plot::IntoPlot`.
+saseon-kit-macros.workspace = true
 # The fonts and the icons, compiled in, and the asset source that holds them.
 saseon-assets.workspace = true
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
@@ -105,7 +107,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["assets", "core", "gallery", "gpui", "kit", "os", "test", "theme", "xtask"]
+members = ["assets", "core", "gallery", "gpui", "kit", "kit/macros", "os", "test", "theme", "xtask"]
 exclude = ["kit/compat"]
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
@@ -143,6 +145,7 @@ saseon = { path = ".", version = "0.6.0" }
 saseon-assets = { path = "assets", version = "0.6.0" }
 saseon-core = { path = "core", version = "0.6.0" }
 saseon-kit = { path = "kit", version = "0.6.0" }
+saseon-kit-macros = { path = "kit/macros", version = "0.6.0" }
 saseon-os = { path = "os", version = "0.6.0" }
 saseon-test = { path = "test", version = "0.6.0" }
 saseon-theme = { path = "theme", version = "0.6.0" }

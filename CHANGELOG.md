@@ -172,6 +172,8 @@ says so here with how to move.
 
 ### Added
 
+- `plot::IntoPlot`, GPUI Kit's derive that makes an app's own `Plot` an element, from the new crate
+  `saseon-kit-macros` (`kit/macros/`, Apache-2.0, as Kit's code is). It finds saseon under the name the app gives it.
 - `color_picker::ColorSelect`, GPUI Kit's colour field for forms: as tall and as framed as the inputs beside it, a
   square of the colour, its hex code and a chevron (or its `placeholder`, muted), opening the picker's palette. Both
   pickers are `Focusable`.
