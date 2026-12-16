@@ -1,0 +1,18 @@
+---
+source: src/window.rs
+expression: strip(&mut window)
+---
+Window
+  Button "Save"  on_action=Click,Focus
+  Button "Cancel"  on_action=Click,Focus
+  Button "Queue"  on_action=Click,Focus
+  Link "Guide"  on_action=Click,Focus
+
+window-bar           -
+window-bar-handle    -
+window-bar-keys      -
+window-bar-close     -
+window-bar-minimize  -
+window-bar-zoom      -
+window-content       -
+save                 9,9 462x36

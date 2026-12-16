@@ -1,0 +1,22 @@
+---
+source: src/window.rs
+expression: strip(&mut window)
+---
+Window "Notes"
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Full Screen"  on_action=Click
+  Label  value=Notes
+  Button "Save"  on_action=Click,Focus
+  Button "Cancel"  on_action=Click,Focus
+  Button "Queue"  on_action=Click,Focus
+  Link "Guide"  on_action=Click,Focus
+
+window-bar           1,1 478x40
+window-bar-handle    131,1 292x39
+window-bar-keys      21,9 94x24
+window-bar-close     22,10 30x22
+window-bar-minimize  53,10 30x22
+window-bar-zoom      84,10 30x22
+window-content       1,41 478x198
+save                 9,49 462x36
