@@ -93,10 +93,8 @@ fn draw_button(button: &DiffButton) -> Button {
             Button::icon_only(button.id().clone(), icon, name.clone().unwrap_or_default())
         }
         (label, icon) => {
-            let drawn = Button::new(
-                button.id().clone(),
-                label.or(name.clone()).unwrap_or_default(),
-            );
+            let drawn =
+                Button::new(button.id().clone()).label(label.or(name.clone()).unwrap_or_default());
             let drawn = match icon {
                 Some(icon) => drawn.icon(icon),
                 None => drawn,

@@ -39,7 +39,7 @@ mod sealed {
 /// actions!(app, [Rename, Remove]);
 ///
 /// # fn view() -> impl IntoElement {
-/// Button::new("more", "More")
+/// Button::new("more").label("More")
 ///     .dropdown_menu(|menu, _, _| menu.menu("Rename", Box::new(Rename)).separator().menu("Remove", Box::new(Remove)))
 /// # }
 /// ```
@@ -180,11 +180,15 @@ mod tests {
                 .items_start()
                 .bg(cx.theme().ground())
                 .on_action(cx.listener(|probe, _: &Rename, _, _| probe.renamed += 1))
-                .child(Button::new("more", "More").dropdown_menu(|menu, _, _| {
-                    menu.menu("Rename", Box::new(Rename))
-                        .separator()
-                        .menu("Remove", Box::new(Remove))
-                }))
+                .child(
+                    Button::new("more")
+                        .label("More")
+                        .dropdown_menu(|menu, _, _| {
+                            menu.menu("Rename", Box::new(Rename))
+                                .separator()
+                                .menu("Remove", Box::new(Remove))
+                        }),
+                )
         }
     }
 

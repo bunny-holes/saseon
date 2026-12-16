@@ -449,7 +449,8 @@ fn presets(
         .children(presets.into_iter().enumerate().map(|(at, preset)| {
             let state = state.clone();
             let date = preset.date;
-            Button::new(("preset", at), preset.label)
+            Button::new(("preset", at))
+                .label(preset.label)
                 .ghost()
                 .tab_stop(false)
                 .with_size(if size == Size::Large {

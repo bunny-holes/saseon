@@ -236,7 +236,8 @@ impl Control {
         let button = if children.is_empty() {
             Button::icon_only(id, icon, label)
         } else {
-            Button::new(id, label.clone())
+            Button::new(id)
+                .label(label.clone())
                 .tooltip(label)
                 .children(children)
         }
@@ -420,7 +421,8 @@ impl RenderOnce for CarouselPaginationItem {
         div()
             .flex_none()
             .child(
-                Button::new(self.id, number.to_string())
+                Button::new(self.id)
+                    .label(number.to_string())
                     .ghost()
                     .accessibility_label(label)
                     .with_size(self.size)

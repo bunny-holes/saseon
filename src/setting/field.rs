@@ -594,7 +594,8 @@ where
         .map_or_else(|| current.clone(), |(_, label)| label.clone());
     let choices = choices.to_vec();
     let theme = *cx.theme();
-    Button::new("field", label.clone())
+    Button::new("field")
+        .label(label.clone())
         .outline()
         .accessibility_label(format!("{title}: {label}"))
         .disabled(options.is_disabled())

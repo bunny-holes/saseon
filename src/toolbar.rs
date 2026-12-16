@@ -290,7 +290,8 @@ mod tests {
                             ),
                     )
                     .child(
-                        Button::new("copy", "Copy")
+                        Button::new("copy")
+                            .label("Copy")
                             .ghost()
                             .icon(IconName::Copy)
                             .on_click(|_, _, _| {}),

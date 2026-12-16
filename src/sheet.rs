@@ -257,21 +257,25 @@ mod tests {
 
     impl Render for Behind {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .size_full()
-                .bg(cx.theme().ground())
-                .child(Button::new("open", "Open").on_click(|_, window, cx| {
+            div().size_full().bg(cx.theme().ground()).child(
+                Button::new("open").label("Open").on_click(|_, window, cx| {
                     window.open_sheet(cx, |sheet, _, _| {
                         sheet
                             .title("Filters")
-                            .child(Button::new("first", "Recent first").on_click(|_, _, _| {}))
+                            .child(
+                                Button::new("first")
+                                    .label("Recent first")
+                                    .on_click(|_, _, _| {}),
+                            )
                             .footer(
-                                Button::new("apply", "Apply")
+                                Button::new("apply")
+                                    .label("Apply")
                                     .primary()
                                     .on_click(|_, window, cx| window.close_sheet(cx)),
                             )
                     });
-                }))
+                }),
+            )
         }
     }
 
@@ -336,7 +340,8 @@ mod tests {
                                 .size(px(240.))
                                 .child("Only what changed this week.")
                                 .footer(
-                                    Button::new("apply", "Apply")
+                                    Button::new("apply")
+                                        .label("Apply")
                                         .primary()
                                         .on_click(|_, _, _| {}),
                                 )

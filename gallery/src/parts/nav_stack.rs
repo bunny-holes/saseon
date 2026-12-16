@@ -74,7 +74,7 @@ impl Render for Settings {
             )
             .children(PAGES.into_iter().map(|name| {
                 let stack = self.stack.clone();
-                Button::new(name, name).on_click(move |_, _, cx| {
+                Button::new(name).label(name).on_click(move |_, _, cx| {
                     let stack = stack.clone();
                     let page = cx.new(|_| Detail {
                         name: name.into(),
@@ -101,7 +101,7 @@ impl Render for Detail {
             .p(px(16.))
             .v_flex()
             .gap(px(8.))
-            .child(Button::new("back", "Back").on_click(move |_, _, cx| {
+            .child(Button::new("back").label("Back").on_click(move |_, _, cx| {
                 let _ = stack.update(cx, |stack, cx| stack.pop(NavMotion::Animated, cx));
             }))
             .child(

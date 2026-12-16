@@ -30,38 +30,42 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     };
     div()
         .child(
-            Button::new("open", "Filters").on_click(move |_, window, cx| {
-                window.open_sheet_at(placement, cx, move |sheet, _, _| {
-                    sheet
-                        .title("Filters")
-                        .size(px(if matches!(placement, Placement::Bottom) {
-                            240.
-                        } else {
-                            320.
-                        }))
-                        .child("Only what changed this week, in the folders you follow.")
-                        .child(
-                            Switch::new("unread")
-                                .label("Unread only")
-                                .on_click(|_, _, _| {}),
-                        )
-                        .footer(
-                            div()
-                                .flex()
-                                .gap(px(8.))
-                                .child(
-                                    Button::new("reset", "Reset")
-                                        .ghost()
-                                        .on_click(|_, window, cx| window.close_sheet(cx)),
-                                )
-                                .child(
-                                    Button::new("apply", "Apply")
-                                        .plate()
-                                        .on_click(|_, window, cx| window.close_sheet(cx)),
-                                ),
-                        )
-                });
-            }),
+            Button::new("open")
+                .label("Filters")
+                .on_click(move |_, window, cx| {
+                    window.open_sheet_at(placement, cx, move |sheet, _, _| {
+                        sheet
+                            .title("Filters")
+                            .size(px(if matches!(placement, Placement::Bottom) {
+                                240.
+                            } else {
+                                320.
+                            }))
+                            .child("Only what changed this week, in the folders you follow.")
+                            .child(
+                                Switch::new("unread")
+                                    .label("Unread only")
+                                    .on_click(|_, _, _| {}),
+                            )
+                            .footer(
+                                div()
+                                    .flex()
+                                    .gap(px(8.))
+                                    .child(
+                                        Button::new("reset")
+                                            .label("Reset")
+                                            .ghost()
+                                            .on_click(|_, window, cx| window.close_sheet(cx)),
+                                    )
+                                    .child(
+                                        Button::new("apply")
+                                            .label("Apply")
+                                            .plate()
+                                            .on_click(|_, window, cx| window.close_sheet(cx)),
+                                    ),
+                            )
+                    });
+                }),
         )
         .into_any_element()
 }

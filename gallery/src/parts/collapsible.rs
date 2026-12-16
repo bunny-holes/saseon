@@ -24,25 +24,23 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     Collapsible::new()
         .open(open)
         .child(
-            Button::new(
-                "more",
-                if open {
+            Button::new("more")
+                .label(if open {
                     "Fewer details"
                 } else {
                     "More details"
-                },
-            )
-            .ghost()
-            .icon(if open {
-                IconName::ChevronUp
-            } else {
-                IconName::ChevronDown
-            })
-            .aria_expanded(open)
-            .on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
-                demo.on = !demo.on;
-                cx.notify();
-            })),
+                })
+                .ghost()
+                .icon(if open {
+                    IconName::ChevronUp
+                } else {
+                    IconName::ChevronDown
+                })
+                .aria_expanded(open)
+                .on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
+                    demo.on = !demo.on;
+                    cx.notify();
+                })),
         )
         .content(
             div()

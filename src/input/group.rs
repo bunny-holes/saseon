@@ -543,14 +543,14 @@ impl RenderOnce for InputGroupButton {
         let name = self.name.or_else(|| self.label.clone()).unwrap_or_default();
         let button = match (self.label, self.icon) {
             (Some(label), icon) => {
-                let button = Button::new(self.id, label).accessibility_label(name);
+                let button = Button::new(self.id).label(label).accessibility_label(name);
                 match icon {
                     Some(icon) => button.icon(icon),
                     None => button,
                 }
             }
             (None, Some(icon)) => Button::icon_only(self.id, icon, name),
-            (None, None) => Button::new(self.id, name),
+            (None, None) => Button::new(self.id).label(name),
         };
         let button = match self.variant {
             Some(variant) => button.with_variant(variant),

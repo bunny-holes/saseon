@@ -561,24 +561,24 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .flex()
                 .flex_wrap()
                 .gap(px(10.))
+                .child(Button::new("look-light").label("Light").primary().on_click(
+                    |_, window, cx| {
+                        Theme::change(Some(ThemeMode::Light), window, cx);
+                    },
+                ))
                 .child(
-                    Button::new("look-light", "Light")
-                        .primary()
-                        .on_click(|_, window, cx| {
-                            Theme::change(Some(ThemeMode::Light), window, cx);
-                        }),
-                )
-                .child(
-                    Button::new("look-dark", "Dark")
+                    Button::new("look-dark")
+                        .label("Dark")
                         .on_click(|_, window, cx| Theme::change(Some(ThemeMode::Dark), window, cx)),
                 )
                 .child(
-                    Button::new("look-auto", "System")
+                    Button::new("look-auto")
+                        .label("System")
                         .ghost()
                         .icon(IconName::Undo)
                         .on_click(|_, window, cx| Theme::change(None, window, cx)),
                 )
-                .child(Button::new("locked", "Locked").disabled(true)),
+                .child(Button::new("locked").label("Locked").disabled(true)),
         )
         .child(
             div()
@@ -641,7 +641,8 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                 .items_center()
                 .gap(px(10.))
                 .child(
-                    Button::new("danger-remove", "Remove")
+                    Button::new("danger-remove")
+                        .label("Remove")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -659,12 +660,14 @@ fn controls(switches: [bool; 5], cx: &Context<Gallery>) -> impl IntoElement {
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::new("danger-end", "End")
+                    Button::new("danger-end")
+                        .label("End")
                         .danger()
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::new("danger-locked", "Erase")
+                    Button::new("danger-locked")
+                        .label("Erase")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -1005,7 +1008,8 @@ fn message_list(
         )
         .child(
             div().flex().child(
-                Button::new("message-list-add", "Add a line")
+                Button::new("message-list-add")
+                    .label("Add a line")
                     .small()
                     .on_click(cx.listener(move |_, _, _, cx| {
                         add.update(cx, |lines, cx| lines.append(1, cx));
@@ -1078,7 +1082,8 @@ fn notices() -> impl IntoElement {
             Alert::new("banner-failed", "The copy failed")
                 .with_variant(AlertVariant::Error)
                 .action(
-                    Button::new("banner-retry", "Retry")
+                    Button::new("banner-retry")
+                        .label("Retry")
                         .small()
                         .on_click(|_, _, _| {}),
                 ),
@@ -1208,9 +1213,11 @@ fn dialog_and_dark() -> impl IntoElement {
         .items_start()
         .gap(px(12.))
         .child(
-            Button::new("dialog-open", "Open a dialog").on_click(|_, window, cx| {
-                window.open_dialog(cx, |dialog, _, _| settings(dialog));
-            }),
+            Button::new("dialog-open")
+                .label("Open a dialog")
+                .on_click(|_, window, cx| {
+                    window.open_dialog(cx, |dialog, _, _| settings(dialog));
+                }),
         )
         .child(in_mode(ThemeMode::Dark, dark_strip()))
 }
@@ -1267,12 +1274,14 @@ fn settings(dialog: Dialog) -> Dialog {
             div().child("A dialog holds any body and any commands."),
         ))
         .action(
-            Button::new("dialog-cancel", "Cancel")
+            Button::new("dialog-cancel")
+                .label("Cancel")
                 .ghost()
                 .on_click(|_, window, cx| window.close_dialog(cx)),
         )
         .action(
-            Button::new("dialog-save", "Save")
+            Button::new("dialog-save")
+                .label("Save")
                 .plate()
                 .on_click(|_, window, cx| window.close_dialog(cx)),
         )
@@ -1298,7 +1307,8 @@ fn ask(answer: Option<bool>, cx: &mut Context<Gallery>) -> impl IntoElement {
                     .part(message),
             )
             .child(
-                Button::new("reset-example", "Reset example")
+                Button::new("reset-example")
+                    .label("Reset example")
                     .icon(IconName::Undo)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.answer = None;

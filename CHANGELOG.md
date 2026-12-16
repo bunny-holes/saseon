@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- **`Button::new` takes only the id, as GPUI Kit's, and the words come with `Button::label`.** A button with an icon and
+  no words is drawn square, named by its tooltip or else by its icon. `Button` is `Styled` too: a width, a margin or a
+  colour the app sets is laid over how it is drawn. Move: `Button::new(id, "Save")` becomes
+  `Button::new(id).label("Save")`; `Button::icon_only` stays as it was.
 - **`ToggleGroup` is GPUI Kit's: any number of cells on at once, each apart, unless `single()` and `segmented()`**,
   which make it a choice of one drawn as one box, as it was. `Toggle` and `ToggleGroup` take Kit's `ToggleVariants`
   (`ghost`, `outline`, `with_variant`; the line language draws a toggle in its hair line either way) and a style

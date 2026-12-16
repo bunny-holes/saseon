@@ -48,7 +48,8 @@ fn empty() -> impl IntoElement {
         )
         .content(
             EmptyContent::new().child(
-                Button::new("write", "Write one")
+                Button::new("write")
+                    .label("Write one")
                     .primary()
                     .on_click(|_, _, _| {}),
             ),

@@ -29,10 +29,12 @@ fn live_region(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     };
     row()
         .child(
-            Button::new("save", "Save").on_click(cx.listener(|demo, _, _, cx| {
-                demo.presses += 1;
-                cx.notify();
-            })),
+            Button::new("save")
+                .label("Save")
+                .on_click(cx.listener(|demo, _, _, cx| {
+                    demo.presses += 1;
+                    cx.notify();
+                })),
         )
         .child(LiveRegion::new("status", said).text_color(cx.theme().muted()))
 }

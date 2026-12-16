@@ -14,8 +14,8 @@ pub use toggle_group::ToggleGroup;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled,
-    Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
+    IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement as _,
+    StyleRefinement, Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
 use saseon_core::guard::Guard;
@@ -169,15 +169,17 @@ pub struct Button {
     area: Option<WindowControlArea>,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
+    style: StyleRefinement,
     children: Vec<AnyElement>,
 }
 
 impl Button {
-    /// An outlined button with a stable id and a visible, accessible name.
-    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+    /// An outlined button with a stable id, as GPUI Kit's: its words come with [`Self::label`], its picture with
+    /// [`Self::icon`]. One with an icon and no words is drawn square, named by its tip or its icon.
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            label: label.into(),
+            label: SharedString::default(),
             name: None,
             variant: ButtonVariant::Default,
             outline: false,
@@ -197,6 +199,7 @@ impl Button {
             area: None,
             disabled: false,
             action: None,
+            style: StyleRefinement::default(),
             children: Vec::new(),
         }
     }
@@ -207,10 +210,17 @@ impl Button {
         icon: impl IconNamed,
         name: impl Into<SharedString>,
     ) -> Self {
-        let mut button = Self::new(id, name).icon(icon);
+        let mut button = Self::new(id).label(name).icon(icon);
         button.display = Label::IconOnly;
         button.tip = Some(button.label.clone());
         button
+    }
+
+    /// Its words, which are its accessible name too unless [`Self::accessibility_label`] gives another.
+    #[must_use]
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = label.into();
+        self
     }
 
     /// Supply the pointer and keyboard hint independently of the accessible name.
@@ -321,6 +331,13 @@ impl ParentElement for Button {
     }
 }
 
+/// As GPUI Kit's, what the app styles is laid over how the button is drawn: a width, a margin, its words' colour.
+impl Styled for Button {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl Sizable for Button {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -388,6 +405,12 @@ impl Button {
             ButtonVariant::DangerGhost => (Kind::Ghost, true),
         }
     }
+}
+
+/// The name of the icon at `path`, its file's stem: `icons/plus.svg` is "plus".
+fn icon_name(path: &SharedString) -> SharedString {
+    let stem = path.rsplit('/').next().unwrap_or(path);
+    SharedString::from(stem.strip_suffix(".svg").unwrap_or(stem).replace('-', " "))
 }
 
 /// What a danger button is painted with in one state: its fill (none for a ghost at rest), its line, and its words and
@@ -472,8 +495,17 @@ impl Steps {
 }
 
 impl RenderOnce for Button {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        // As GPUI Kit's, a button with an icon and no words is square; it is named by its tip, or else by its icon.
+        if self.label.is_empty()
+            && self.children.is_empty()
+            && self.display == Label::Visible
+            && let Some(icon) = &self.icon
+        {
+            self.display = Label::IconOnly;
+            self.label = self.tip.clone().unwrap_or_else(|| icon_name(icon));
+        }
         let (kind, is_danger) = self.kind();
         let id = self.id;
         // As GPUI Kit's, a button is live unless disabled, with an action or without: one without is pressed for what
@@ -637,6 +669,7 @@ impl RenderOnce for Button {
                 Kind::Ghost => button.border_color(theme.panel().opacity(0.)),
             }
         };
+        let button = base::StyledExt::refine_style(button, &self.style);
         #[cfg(feature = "test-support")]
         let trace_id = id.clone();
         #[cfg(feature = "test-support")]
@@ -759,16 +792,23 @@ mod tests {
                 .flex_col()
                 .items_start()
                 .gap(px(4.))
-                .child(Button::new("primary", "Apply").primary().on_click(count()))
-                .child(Button::new("line", "Edit").on_click(count()))
                 .child(
-                    Button::new("ghost", "Undo")
+                    Button::new("primary")
+                        .label("Apply")
+                        .primary()
+                        .on_click(count()),
+                )
+                .child(Button::new("line").label("Edit").on_click(count()))
+                .child(
+                    Button::new("ghost")
+                        .label("Undo")
                         .ghost()
                         .icon(IconName::Undo)
                         .on_click(count()),
                 )
                 .child(
-                    Button::new("disabled", "Locked")
+                    Button::new("disabled")
+                        .label("Locked")
                         .disabled(true)
                         .on_click(count()),
                 )
@@ -855,12 +895,14 @@ mod tests {
                 .flex()
                 .gap(px(4.))
                 .child(
-                    Button::new("chosen", "Library")
+                    Button::new("chosen")
+                        .label("Library")
                         .selected(true)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::new("menu", "More")
+                    Button::new("menu")
+                        .label("More")
                         .aria_expanded(false)
                         .on_click(|_, _, _| {}),
                 )
@@ -888,9 +930,10 @@ mod tests {
             div()
                 .flex()
                 .gap(px(4.))
-                .child(Button::new("first", "First").on_click(|_, _, _| {}))
+                .child(Button::new("first").label("First").on_click(|_, _, _| {}))
                 .child(
-                    Button::new("shared", "Shared")
+                    Button::new("shared")
+                        .label("Shared")
                         .track_focus(&self.0)
                         .on_click(|_, _, _| {}),
                 )
@@ -926,7 +969,8 @@ mod tests {
                 .items_start()
                 .gap(px(8.))
                 .child(
-                    Button::new("remove", "Remove")
+                    Button::new("remove")
+                        .label("Remove")
                         .guarded("Confirm")
                         .disabled(self.disabled)
                         .on_click(cx.listener(|s, _, _, cx| {
@@ -991,7 +1035,7 @@ mod tests {
     /// The CHANGELOG's silent changes rest on this: an old chain is the variant it ends in.
     #[test]
     fn the_last_variant_given_is_the_one_a_button_has() {
-        let button = || Button::new("delete", "Delete");
+        let button = || Button::new("delete").label("Delete");
         let danger = (Kind::Plate, true);
 
         // `.danger()` alone is filled, where it was outlined; outlined is `.outline()`, before or after it.
@@ -1176,9 +1220,10 @@ mod tests {
                 .items_start()
                 .gap(px(8.))
                 .p(px(8.))
-                .child(Button::new("plate", "Keep").plate().on_click(count()))
+                .child(Button::new("plate").label("Keep").plate().on_click(count()))
                 .child(
-                    Button::new("small", "3")
+                    Button::new("small")
+                        .label("3")
                         .small()
                         .icon(IconName::Folder)
                         .accessibility_label("In three folders")
@@ -1273,7 +1318,8 @@ mod tests {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let count = || cx.listener(|this, _: &ClickEvent, _, _| this.0 += 1);
             let choice = |id, on| {
-                Button::new(id, "Replace")
+                Button::new(id)
+                    .label("Replace")
                     .icon(IconName::Trash)
                     .selected(on)
                     .danger()
@@ -1285,7 +1331,8 @@ mod tests {
                 .items_start()
                 .gap(px(4.))
                 .child(
-                    Button::new("remove", "Remove")
+                    Button::new("remove")
+                        .label("Remove")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -1302,16 +1349,18 @@ mod tests {
                         .danger_ghost()
                         .on_click(count()),
                 )
-                .child(Button::new("end", "End").danger().on_click(count()))
+                .child(Button::new("end").label("End").danger().on_click(count()))
                 .child(
                     // The variant given last is the one, as in GPUI Kit.
-                    Button::new("clear", "Clear")
+                    Button::new("clear")
+                        .label("Clear")
                         .plate()
                         .danger()
                         .on_click(count()),
                 )
                 .child(
-                    Button::new("guarded", "Forget")
+                    Button::new("guarded")
+                        .label("Forget")
                         .danger()
                         .outline()
                         .guarded("Confirm")
@@ -1320,7 +1369,8 @@ mod tests {
                 .child(choice("replace-off", false).on_click(count()))
                 .child(choice("replace-on", true).on_click(count()))
                 .child(
-                    Button::new("dimmed", "Remove")
+                    Button::new("dimmed")
+                        .label("Remove")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -1366,14 +1416,16 @@ mod tests {
                 .items_start()
                 .gap(px(4.))
                 .child(
-                    Button::new("off-filled", "Delete")
+                    Button::new("off-filled")
+                        .label("Delete")
                         .icon(IconName::Trash)
                         .danger()
                         .disabled(true)
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::new("off-outlined", "Delete")
+                    Button::new("off-outlined")
+                        .label("Delete")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -1387,7 +1439,8 @@ mod tests {
                         .on_click(|_, _, _| {}),
                 )
                 .child(
-                    Button::new("inert-filled", "Delete")
+                    Button::new("inert-filled")
+                        .label("Delete")
                         .danger()
                         .disabled(true),
                 )
@@ -1865,5 +1918,42 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_sizes_{name}"), frames);
         }
+    }
+
+    /// GPUI Kit's shape: words from `label`, a square button from an icon alone, and the app's style laid over it.
+    mod kit_shape {
+        use gpui::{
+            Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+        };
+
+        use super::super::{Button, ButtonVariants as _};
+        use crate::icon::IconName;
+        use crate::theme::ActiveTheme as _;
+
+        struct Probe;
+
+        impl Probe {
+            fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                Self
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .size_full()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .p(px(8.))
+                    .bg(cx.theme().ground())
+                    .child(Button::new("save").label("Save").primary())
+                    .child(Button::new("add").icon(IconName::Plus).ghost())
+                    .child(Button::new("tip").icon(IconName::Plus).tooltip("Add a row"))
+                    .child(Button::new("wide").label("Wide").w_full())
+            }
+        }
+
+        crate::test::states!(Probe::new, (240., 200.), ["save", "add", "tip", "wide"]);
     }
 }

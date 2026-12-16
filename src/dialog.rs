@@ -805,10 +805,12 @@ mod tests {
                 .child(hidden_when(
                     self.open,
                     div().id("behind").role(Role::Group).p(px(10.)).child(
-                        Button::new("open", "Settings").on_click(cx.listener(|this, _, _, cx| {
-                            this.open = true;
-                            cx.notify();
-                        })),
+                        Button::new("open").label("Settings").on_click(cx.listener(
+                            |this, _, _, cx| {
+                                this.open = true;
+                                cx.notify();
+                            },
+                        )),
                     ),
                 ))
                 .when(self.open, |root| {
@@ -834,20 +836,18 @@ mod tests {
                                     cx.notify();
                                 }),
                             ))
-                            .action(
-                                Button::new("cancel", "Cancel")
-                                    .ghost()
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.open = false;
-                                        cx.notify();
-                                    })),
-                            )
-                            .action(Button::new("save", "Save").plate().on_click(cx.listener(
-                                |this, _, _, cx| {
+                            .action(Button::new("cancel").label("Cancel").ghost().on_click(
+                                cx.listener(|this, _, _, cx| {
                                     this.open = false;
                                     cx.notify();
-                                },
-                            ))),
+                                }),
+                            ))
+                            .action(Button::new("save").label("Save").plate().on_click(
+                                cx.listener(|this, _, _, cx| {
+                                    this.open = false;
+                                    cx.notify();
+                                }),
+                            )),
                     )
                 })
         }

@@ -1,0 +1,15 @@
+---
+source: src/button.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"save\", \"add\", \"tip\", \"wide\"]))"
+---
+Window
+  Button "Save"  on_action=Click,Focus
+  Button "plus"  on_action=Click,Focus
+  Button "Add a row"  on_action=Click,Focus
+  Button "Wide"  on_action=Click,Focus
+
+
+save  8,8 224x36
+add   8,52 36x36
+tip   8,96 36x36
+wide  8,140 224x36

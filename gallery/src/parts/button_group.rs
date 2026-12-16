@@ -25,12 +25,11 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     };
     ButtonGroup::new(example.to_owned())
         .multiple(multiple)
-        .children(
-            names
-                .iter()
-                .enumerate()
-                .map(|(ix, name)| Button::new(*name, *name).selected(demo.chosen & (1 << ix) != 0)),
-        )
+        .children(names.iter().enumerate().map(|(ix, name)| {
+            Button::new(*name)
+                .label(*name)
+                .selected(demo.chosen & (1 << ix) != 0)
+        }))
         .on_click(cx.listener(|demo, pressed: &Vec<usize>, _, cx| {
             demo.chosen = pressed.iter().fold(0, |mask, ix| mask | (1 << ix));
             cx.notify();

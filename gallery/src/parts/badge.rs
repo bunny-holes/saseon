@@ -32,13 +32,13 @@ fn badge() -> impl IntoElement {
             Badge::new()
                 .count(3)
                 .accessibility_label("3 unread")
-                .child(Button::new("inbox", "Inbox").outline()),
+                .child(Button::new("inbox").label("Inbox").outline()),
         )
         .child(
             Badge::new()
                 .count(240)
                 .accessibility_label("More than 99 waiting")
-                .child(Button::new("queue", "Queue").outline()),
+                .child(Button::new("queue").label("Queue").outline()),
         )
 }
 

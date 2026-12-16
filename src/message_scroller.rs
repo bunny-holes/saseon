@@ -430,7 +430,7 @@ impl RenderOnce for MessageScroller {
                         .right_0()
                         .flex()
                         .justify_center()
-                        .child(Button::new(key, label(unseen)).small().on_click(
+                        .child(Button::new(key).label(label(unseen)).small().on_click(
                             move |_, window, cx| {
                                 to_bottom.update(cx, MessageScrollerState::scroll_to_end);
                                 if let Some(pressed) = &jump_to_latest {

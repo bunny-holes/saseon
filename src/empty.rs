@@ -32,7 +32,7 @@ use crate::theme::{ActiveTheme as _, Fill, Tone};
 ///             )
 ///             .title(EmptyTitle::new().accessibility_label("No messages").child("No messages")),
 ///     )
-///     .content(EmptyContent::new().child(Button::new("write", "Write one")))
+///     .content(EmptyContent::new().child(Button::new("write").label("Write one")))
 /// # }
 /// ```
 #[derive(IntoElement, Default)]
@@ -339,7 +339,9 @@ mod tests {
                                         .child("What comes in shows here."),
                                 ),
                         )
-                        .content(EmptyContent::new().child(Button::new("write", "Write one"))),
+                        .content(
+                            EmptyContent::new().child(Button::new("write").label("Write one")),
+                        ),
                 )
         }
     }

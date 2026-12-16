@@ -267,12 +267,12 @@ mod tests {
                     column.child(
                         Alert::new("failed", "The download failed")
                             .with_variant(AlertVariant::Error)
-                            .action(Button::new("retry", "Retry").small().on_click(cx.listener(
-                                |this, _, _, cx| {
+                            .action(Button::new("retry").label("Retry").small().on_click(
+                                cx.listener(|this, _, _, cx| {
                                     this.retried += 1;
                                     cx.notify();
-                                },
-                            )))
+                                }),
+                            ))
                             .on_close(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.shown = false;
                                 cx.notify();

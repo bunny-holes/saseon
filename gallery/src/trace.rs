@@ -326,11 +326,13 @@ impl Render for Log {
                                     .flex()
                                     .gap(px(6.))
                                     .child(
-                                        Button::new("trace-latest", "Latest")
+                                        Button::new("trace-latest")
+                                            .label("Latest")
                                             .on_click(cx.listener(|log, _, _, cx| log.latest(cx))),
                                     )
                                     .child(
-                                        Button::new("trace-clear", "Clear")
+                                        Button::new("trace-clear")
+                                            .label("Clear")
                                             .on_click(cx.listener(|log, _, _, cx| log.clear(cx))),
                                     ),
                             ),

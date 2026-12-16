@@ -87,7 +87,8 @@ fn message_scroller(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
             div()
                 .flex()
                 .child(
-                    Button::new("add", "Add a line")
+                    Button::new("add")
+                        .label("Add a line")
                         .small()
                         .on_click(move |_, _, cx| {
                             add.update(cx, |lines, cx| lines.append(1, cx));

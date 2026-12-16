@@ -38,7 +38,8 @@ fn alert_dialog(demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
         return row()
             .child(static_text("said", said, div().child(said)))
             .child(
-                Button::new("again", "Ask again")
+                Button::new("again")
+                    .label("Ask again")
                     .icon(IconName::Undo)
                     .on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
                         demo.answer = None;
@@ -80,7 +81,8 @@ fn alert_dialog(demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
 }
 
 fn over_the_window() -> impl IntoElement {
-    Button::new("ask", "Remove")
+    Button::new("ask")
+        .label("Remove")
         .icon(IconName::Trash)
         .danger()
         .outline()

@@ -255,7 +255,8 @@ impl RenderOnce for DialogClose {
         let trigger = self.trigger.map(|build| {
             let anchor = anchor.clone();
             build(
-                Button::new("close", SharedString::new_static("Close"))
+                Button::new("close")
+                    .label(SharedString::new_static("Close"))
                     .on_click(move |_, window, cx| anchor.dispatch_action(&Cancel, window, cx)),
             )
         });
@@ -340,8 +341,8 @@ mod tests {
             )
             .child(
                 DialogFooter::new()
-                    .child(DialogClose::new().child(Button::new("keep", "Keep")))
-                    .child(DialogAction::new().child(Button::new("discard", "Discard"))),
+                    .child(DialogClose::new().child(Button::new("keep").label("Keep")))
+                    .child(DialogAction::new().child(Button::new("discard").label("Discard"))),
             )
     }
 
@@ -356,7 +357,7 @@ mod tests {
                 cancel.borrow_mut().push("cancel");
                 true
             };
-            let trigger = Button::new("open", "Discard draft");
+            let trigger = Button::new("open").label("Discard draft");
             div().p(px(10.)).child(if self.alert {
                 AlertDialog::new(cx)
                     .trigger(trigger)

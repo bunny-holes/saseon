@@ -68,12 +68,15 @@ fn error(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         .child(
             Alert::new("failed", "The copy failed")
                 .with_variant(AlertVariant::Error)
-                .action(Button::new("retry", "Retry").small().on_click(cx.listener(
-                    |demo, _, _, cx| {
-                        demo.presses += 1;
-                        cx.notify();
-                    },
-                ))),
+                .action(
+                    Button::new("retry")
+                        .label("Retry")
+                        .small()
+                        .on_click(cx.listener(|demo, _, _, cx| {
+                            demo.presses += 1;
+                            cx.notify();
+                        })),
+                ),
         )
         .child(static_text("said", said.clone(), div().child(said)))
 }

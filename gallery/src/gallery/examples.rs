@@ -134,7 +134,8 @@ impl Examples {
                 "Restore preview"
             };
             row().h(px(DESK)).justify_center().child(
-                Button::new("reopen", label)
+                Button::new("reopen")
+                    .label(label)
                     .icon(IconName::Restore)
                     .on_click(show(Preview::Normal)),
             )
@@ -250,26 +251,24 @@ impl Examples {
         column()
             .child(
                 row().child(
-                    Button::new(
-                        "details",
-                        if expanded {
+                    Button::new("details")
+                        .label(if expanded {
                             "Hide details"
                         } else {
                             "Show details"
-                        },
-                    )
-                    .icon(IconName::Info)
-                    .aria_expanded(expanded)
-                    .tooltip("Toggle details")
-                    .on_click(cx.listener(|gallery, _, window, cx| {
-                        let details = &mut gallery.examples.details;
-                        *details = if details.is_some() {
-                            None
-                        } else {
-                            Some((cx.focus_handle().tab_stop(true), window.focused(cx)))
-                        };
-                        cx.notify();
-                    })),
+                        })
+                        .icon(IconName::Info)
+                        .aria_expanded(expanded)
+                        .tooltip("Toggle details")
+                        .on_click(cx.listener(|gallery, _, window, cx| {
+                            let details = &mut gallery.examples.details;
+                            *details = if details.is_some() {
+                                None
+                            } else {
+                                Some((cx.focus_handle().tab_stop(true), window.focused(cx)))
+                            };
+                            cx.notify();
+                        })),
                 ),
             )
             .child(note(
@@ -281,7 +280,8 @@ impl Examples {
                 box_.child(
                     row()
                         .child(
-                            Button::new("done", "Done")
+                            Button::new("done")
+                                .label("Done")
                                 .primary()
                                 .track_focus(focus)
                                 .autofocus()
@@ -294,10 +294,15 @@ impl Examples {
                                     cx.notify();
                                 })),
                         )
-                        .child(Button::new("refocus", "Focus Done").ghost().on_click({
-                            let focus = focus.clone();
-                            move |_, window, cx| focus.focus(window, cx)
-                        })),
+                        .child(
+                            Button::new("refocus")
+                                .label("Focus Done")
+                                .ghost()
+                                .on_click({
+                                    let focus = focus.clone();
+                                    move |_, window, cx| focus.focus(window, cx)
+                                }),
+                        ),
                 )
             })
     }
@@ -308,7 +313,8 @@ impl Examples {
                 .child(note("removed", "Sample removed.", theme))
                 .child(
                     row().child(
-                        Button::new("undo", "Undo")
+                        Button::new("undo")
+                            .label("Undo")
                             .icon(IconName::Undo)
                             .on_click(change(cx, |s| s.removed = false)),
                     ),
@@ -317,7 +323,8 @@ impl Examples {
         column()
             .child(
                 row().child(
-                    Button::new("remove", "Remove sample")
+                    Button::new("remove")
+                        .label("Remove sample")
                         .icon(IconName::Trash)
                         .danger()
                         .outline()
@@ -353,7 +360,8 @@ fn appearance(theme: &Theme) -> Div {
                         }),
                 )
                 .child(
-                    Button::new("follow", "System")
+                    Button::new("follow")
+                        .label("System")
                         .ghost()
                         .icon(IconName::Undo)
                         .on_click(|_, window, cx| Theme::change(None, window, cx)),

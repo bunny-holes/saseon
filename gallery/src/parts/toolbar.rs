@@ -63,7 +63,8 @@ pub(super) fn draw(_: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
                         ),
                 )
                 .child(
-                    Button::new("find", "Find")
+                    Button::new("find")
+                        .label("Find")
                         .ghost()
                         .icon(IconName::Search)
                         .on_click(press()),

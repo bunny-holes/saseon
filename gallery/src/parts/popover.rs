@@ -22,7 +22,7 @@ pub(super) const KEYS: [(&str, &str); 3] = [
 
 pub(super) fn draw(_: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     Popover::new("share")
-        .trigger(Button::new("share-button", "Share"))
+        .trigger(Button::new("share-button").label("Share"))
         .content(|_, _, _| {
             div()
                 .w(px(240.))
@@ -31,7 +31,8 @@ pub(super) fn draw(_: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
                 .gap(px(12.))
                 .child("Anyone with the link can see this page.")
                 .child(
-                    Button::new("copy-link", "Copy link")
+                    Button::new("copy-link")
+                        .label("Copy link")
                         .primary()
                         .on_click(|_, _, _| {}),
                 )

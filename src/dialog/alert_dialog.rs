@@ -621,14 +621,16 @@ fn commands(
         return row
             .when(show_cancel, |row| {
                 row.child(
-                    Button::new("ask-cancel", no)
+                    Button::new("ask-cancel")
+                        .label(no)
                         .with_variant(buttons.cancel_variant.unwrap_or(ButtonVariant::Ghost))
                         .icon(IconName::Close)
                         .on_click(move |event, window, cx| cancel(event, window, cx)),
                 )
             })
             .child(
-                Button::new("ask-yes", yes)
+                Button::new("ask-yes")
+                    .label(yes)
                     .with_variant(buttons.ok_variant.unwrap_or(ButtonVariant::Primary))
                     .when_some(icon, Button::icon)
                     .on_click(move |event, window, cx| confirm(event, window, cx)),

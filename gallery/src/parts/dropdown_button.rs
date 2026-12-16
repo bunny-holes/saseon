@@ -41,7 +41,7 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         .child(
             DropdownButton::new("save")
                 .plate()
-                .button(Button::new("save-button", "Save").on_click(count(cx)))
+                .button(Button::new("save-button").label("Save").on_click(count(cx)))
                 .menu_accessibility_label("More ways to save")
                 .dropdown_menu(move |menu, _, _| {
                     let (save_as, save_all) = (save_as.clone(), save_all.clone());

@@ -40,32 +40,53 @@ fn button(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         presses => format!("Pressed {presses} times"),
     };
     row()
-        .child(
-            Button::new("save", "Save").on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
+        .child(Button::new("save").label("Save").on_click(cx.listener(
+            |demo, _: &ClickEvent, _, cx| {
                 demo.presses += 1;
                 cx.notify();
-            })),
-        )
+            },
+        )))
         .child(static_text("said", said.clone(), div().child(said)))
 }
 
 fn variants() -> impl IntoElement {
     row()
-        .child(Button::new("default", "Default").on_click(|_, _, _| {}))
         .child(
-            Button::new("primary", "Primary")
+            Button::new("default")
+                .label("Default")
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("primary")
+                .label("Primary")
                 .primary()
                 .on_click(|_, _, _| {}),
         )
-        .child(Button::new("plate", "Plate").plate().on_click(|_, _, _| {}))
-        .child(Button::new("ghost", "Ghost").ghost().on_click(|_, _, _| {}))
+        .child(
+            Button::new("plate")
+                .label("Plate")
+                .plate()
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("ghost")
+                .label("Ghost")
+                .ghost()
+                .on_click(|_, _, _| {}),
+        )
 }
 
 fn danger() -> impl IntoElement {
     row()
-        .child(Button::new("end", "End").danger().on_click(|_, _, _| {}))
         .child(
-            Button::new("remove", "Remove")
+            Button::new("end")
+                .label("End")
+                .danger()
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("remove")
+                .label("Remove")
                 .icon(IconName::Trash)
                 .danger()
                 .outline()
@@ -80,10 +101,16 @@ fn danger() -> impl IntoElement {
 
 fn sizes() -> impl IntoElement {
     row()
-        .child(Button::new("medium", "Medium").on_click(|_, _, _| {}))
-        .child(Button::new("small", "Small").small().on_click(|_, _, _| {}))
+        .child(Button::new("medium").label("Medium").on_click(|_, _, _| {}))
         .child(
-            Button::new("xsmall", "Extra small")
+            Button::new("small")
+                .label("Small")
+                .small()
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("xsmall")
+                .label("Extra small")
                 .xsmall()
                 .on_click(|_, _, _| {}),
         )
@@ -92,7 +119,8 @@ fn sizes() -> impl IntoElement {
 fn icon() -> impl IntoElement {
     row()
         .child(
-            Button::new("copy", "Copy")
+            Button::new("copy")
+                .label("Copy")
                 .icon(IconName::Copy)
                 .on_click(|_, _, _| {}),
         )
@@ -100,7 +128,8 @@ fn icon() -> impl IntoElement {
 }
 
 fn chosen(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
-    Button::new("library", "Library")
+    Button::new("library")
+        .label("Library")
         .selected(demo.on)
         .on_click(cx.listener(|demo, _: &ClickEvent, _, cx| {
             demo.on = !demo.on;
@@ -110,9 +139,10 @@ fn chosen(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 fn disabled() -> impl IntoElement {
     row()
-        .child(Button::new("locked", "Save").disabled(true))
+        .child(Button::new("locked").label("Save").disabled(true))
         .child(
-            Button::new("locked-primary", "Save")
+            Button::new("locked-primary")
+                .label("Save")
                 .primary()
                 .disabled(true),
         )

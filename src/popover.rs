@@ -65,7 +65,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 ///
 /// # fn view() -> impl IntoElement {
 /// Popover::new("share")
-///     .trigger(Button::new("share-button", "Share"))
+///     .trigger(Button::new("share-button").label("Share"))
 ///     .content(|_, _, _| div().child("Anyone with the link can see it."))
 /// # }
 /// ```
@@ -271,7 +271,7 @@ mod tests {
                                 cx.notify();
                             });
                         })
-                        .trigger(Button::new("share-button", "Share"))
+                        .trigger(Button::new("share-button").label("Share"))
                         .content(|_, _, _| {
                             div()
                                 .debug_selector(|| "share-words".to_owned())

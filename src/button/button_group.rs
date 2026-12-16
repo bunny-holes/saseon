@@ -24,8 +24,8 @@ type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 ///
 /// # fn view(left: bool) -> impl IntoElement {
 /// ButtonGroup::new("align")
-///     .child(Button::new("left", "Left").selected(left))
-///     .child(Button::new("right", "Right").selected(!left))
+///     .child(Button::new("left").label("Left").selected(left))
+///     .child(Button::new("right").label("Right").selected(!left))
 ///     .on_click(|pressed, _, _| { let _ = pressed; })
 /// # }
 /// ```
@@ -241,11 +241,9 @@ mod tests {
                 .bg(cx.theme().panel())
                 .child(
                     ButtonGroup::new("align")
-                        .children(
-                            ["Left", "Center", "Right"].into_iter().enumerate().map(
-                                |(ix, name)| Button::new(name, name).selected(self.align == ix),
-                            ),
-                        )
+                        .children(["Left", "Center", "Right"].into_iter().enumerate().map(
+                            |(ix, name)| Button::new(name).label(name).selected(self.align == ix),
+                        ))
                         .on_click(move |pressed, _, cx| {
                             log.borrow_mut().push(pressed.clone());
                             let align = pressed[0];
@@ -264,7 +262,7 @@ mod tests {
                                 .into_iter()
                                 .enumerate()
                                 .map(|(ix, name)| {
-                                    Button::new(name, name).selected(styles.contains(&ix))
+                                    Button::new(name).label(name).selected(styles.contains(&ix))
                                 }),
                         )
                         .on_click(|_, _, _| {}),
@@ -273,8 +271,8 @@ mod tests {
                     ButtonGroup::new("off")
                         .disabled(true)
                         .layout(Axis::Vertical)
-                        .child(Button::new("up", "Up").on_click(|_, _, _| {}))
-                        .child(Button::new("down", "Down").on_click(|_, _, _| {})),
+                        .child(Button::new("up").label("Up").on_click(|_, _, _| {}))
+                        .child(Button::new("down").label("Down").on_click(|_, _, _| {})),
                 )
         }
     }

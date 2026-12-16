@@ -678,7 +678,8 @@ mod tests {
                 .fill(Fill::Ground, &theme)
                 .child(
                     div().id("behind").role(Role::Group).p(px(10.)).child(
-                        Button::new("open", "Settings")
+                        Button::new("open")
+                            .label("Settings")
                             .track_focus(&self.opener)
                             .on_click(move |_, window, cx| {
                                 ran.borrow_mut().push("open");
@@ -707,12 +708,14 @@ mod tests {
             })
             .child(Switch::new("Keep downloads").on_change(|_, _, _| {}))
             .action(
-                Button::new("cancel", "Cancel")
+                Button::new("cancel")
+                    .label("Cancel")
                     .ghost()
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             )
             .action(
-                Button::new("save", "Save")
+                Button::new("save")
+                    .label("Save")
                     .plate()
                     .on_click(move |_, window, cx| {
                         save.borrow_mut().push("save");
@@ -1057,7 +1060,7 @@ mod tests {
                     .title("Something went wrong.")
                     .action(move |_, _, cx| {
                         let acted = acted.clone();
-                        Button::new("retry", "Retry").on_click(cx.listener(
+                        Button::new("retry").label("Retry").on_click(cx.listener(
                             move |this, _, window, cx| {
                                 acted.borrow_mut().push("retry");
                                 this.dismiss(window, cx);

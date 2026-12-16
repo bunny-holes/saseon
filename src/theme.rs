@@ -112,7 +112,7 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
 /// use saseon::button::{Button, ButtonVariants as _};
 ///
 /// # fn view() -> impl IntoElement {
-/// div().child(in_mode(ThemeMode::Dark, Button::new("play", "Play").plate()))
+/// div().child(in_mode(ThemeMode::Dark, Button::new("play").label("Play").plate()))
 /// # }
 /// ```
 pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element> {
@@ -253,17 +253,17 @@ mod in_mode_tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .fill(Fill::Ground, &theme)
-                .child(Button::new("before", "Before").on_click(|_, _, _| {}))
+                .child(Button::new("before").label("Before").on_click(|_, _, _| {}))
                 .child(in_mode(
                     ThemeMode::Dark,
-                    div()
-                        .id("player")
-                        .relative()
-                        .p(px(8.))
-                        .child(Player)
-                        .child(Button::new("play", "Play").plate().on_click(|_, _, _| {})),
+                    div().id("player").relative().p(px(8.)).child(Player).child(
+                        Button::new("play")
+                            .label("Play")
+                            .plate()
+                            .on_click(|_, _, _| {}),
+                    ),
                 ))
-                .child(Button::new("after", "After").on_click(|_, _, _| {}))
+                .child(Button::new("after").label("After").on_click(|_, _, _| {}))
         }
     }
 

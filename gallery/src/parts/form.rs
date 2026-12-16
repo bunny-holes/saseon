@@ -69,8 +69,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
                 div()
                     .flex()
                     .gap(px(8.))
-                    .child(Button::new("cancel", "Cancel").on_click(|_, _, _| {}))
-                    .child(Button::new("save", "Save").plate().on_click(|_, _, _| {})),
+                    .child(Button::new("cancel").label("Cancel").on_click(|_, _, _| {}))
+                    .child(
+                        Button::new("save")
+                            .label("Save")
+                            .plate()
+                            .on_click(|_, _, _| {}),
+                    ),
             ),
         )
         .into_any_element()

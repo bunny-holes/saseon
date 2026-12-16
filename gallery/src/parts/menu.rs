@@ -97,7 +97,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             .items_start()
             .gap(px(8.))
             .child(
-                Button::new("edit", "Edit")
+                Button::new("edit")
+                    .label("Edit")
                     .icon(IconName::ChevronDown)
                     .dropdown_menu(move |menu, _, _| commands(menu, &view, wrap)),
             )

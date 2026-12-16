@@ -28,7 +28,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 ///
 /// # fn view() -> impl IntoElement {
 /// DropdownButton::new("save")
-///     .button(Button::new("save-button", "Save").on_click(|_, _, _| {}))
+///     .button(Button::new("save-button").label("Save").on_click(|_, _, _| {}))
 ///     .dropdown_menu(|menu, _, _| menu.menu("Save as", Box::new(SaveAs)).menu("Save all", Box::new(SaveAll)))
 /// # }
 /// ```
@@ -221,7 +221,8 @@ mod tests {
                 .child(
                     DropdownButton::new("save")
                         .button(
-                            Button::new("save-button", "Save")
+                            Button::new("save-button")
+                                .label("Save")
                                 .on_click(cx.listener(|probe, _, _, _| probe.saved += 1)),
                         )
                         .dropdown_menu(|menu, _, _| menu.menu("Save as", Box::new(SaveAs))),
@@ -229,7 +230,11 @@ mod tests {
                 .child(
                     DropdownButton::new("publish")
                         .primary()
-                        .button(Button::new("publish-button", "Publish").on_click(|_, _, _| {}))
+                        .button(
+                            Button::new("publish-button")
+                                .label("Publish")
+                                .on_click(|_, _, _| {}),
+                        )
                         .dropdown_menu(|menu, _, _| menu.menu("Schedule", Box::new(SaveAs))),
                 )
         }

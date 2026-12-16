@@ -117,7 +117,8 @@ fn pages() -> Vec<SettingPage> {
                     "Density",
                     SettingField::render(
                         |options: &RenderOptions, _: &mut Window, cx: &mut App| {
-                            Button::new("density", prefs(cx).density.clone())
+                            Button::new("density")
+                                .label(prefs(cx).density.clone())
                                 .disabled(options.is_disabled())
                         },
                     )

@@ -253,8 +253,13 @@ mod tests {
                 .gap(px(8.))
                 .p(px(8.))
                 .fill(Fill::Panel, &theme)
-                .child(Button::new("save", "Save").plate().on_click(|_, _, _| {}))
-                .child(Button::new("cancel", "Cancel").on_click(|_, _, _| {}))
+                .child(
+                    Button::new("save")
+                        .label("Save")
+                        .plate()
+                        .on_click(|_, _, _| {}),
+                )
+                .child(Button::new("cancel").label("Cancel").on_click(|_, _, _| {}))
                 .child(Chip::new("queue", "Queue").count(3).on_click(|_, _, _| {}))
                 .child(Link::new("guide", "Guide").on_click(|_, _, _| {}))
         }

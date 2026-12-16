@@ -809,7 +809,8 @@ impl RenderOnce for AttachmentContent {
                             .child(description)
                             .child(div().step(Step::Label).tone(Tone::Muted, &theme).child("·"))
                             .child(
-                                Button::new((id, "retry"), "Retry")
+                                Button::new((id, "retry"))
+                                    .label("Retry")
                                     .ghost()
                                     .xsmall()
                                     .on_click(move |event, window, cx| on_retry(event, window, cx)),

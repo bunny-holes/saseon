@@ -140,7 +140,7 @@ impl RenderOnce for Pagination {
             let button = if self.compact {
                 Button::icon_only(id, icon, label)
             } else {
-                Button::new(id, label).icon(icon)
+                Button::new(id).label(label).icon(icon)
             };
             button
                 .ghost()
@@ -166,7 +166,8 @@ impl RenderOnce for Pagination {
             for item in state.items() {
                 row = match item {
                     PaginationItem::Page(page) => row.child(
-                        Button::new(child_id(page.to_string().into()), page.to_string())
+                        Button::new(child_id(page.to_string().into()))
+                            .label(page.to_string())
                             .ghost()
                             .with_size(size)
                             .selected(page == state.current_page())

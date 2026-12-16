@@ -41,49 +41,53 @@ fn dialog(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         .items_start()
         .gap(px(8.))
         .child(
-            Button::new("open", "Open settings").on_click(move |_, window, cx| {
-                let view = view.clone();
-                window.open_dialog(cx, move |dialog, _, _| {
-                    // Save, by its button or by Return: count it, then close.
-                    let count = {
-                        let view = view.clone();
-                        move |cx: &mut App| {
-                            view.update(cx, |demo, cx| {
-                                demo.presses += 1;
-                                cx.notify();
-                            });
-                        }
-                    };
-                    let confirm = count.clone();
-                    let save = move |window: &mut Window, cx: &mut App| {
-                        count(cx);
-                        window.close_dialog(cx);
-                    };
-                    dialog
-                        .title("Settings")
-                        .note("0.4.0")
-                        .detail("Return saves, Escape closes")
-                        .on_ok(move |_, _, cx| {
-                            confirm(cx);
-                            true
-                        })
-                        .child(static_text(
-                            "body",
-                            "A dialog holds any body and any commands.",
-                            div().child("A dialog holds any body and any commands."),
-                        ))
-                        .action(
-                            Button::new("cancel", "Cancel")
-                                .ghost()
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
-                        )
-                        .action(
-                            Button::new("save", "Save")
-                                .plate()
-                                .on_click(move |_, window, cx| save(window, cx)),
-                        )
-                });
-            }),
+            Button::new("open")
+                .label("Open settings")
+                .on_click(move |_, window, cx| {
+                    let view = view.clone();
+                    window.open_dialog(cx, move |dialog, _, _| {
+                        // Save, by its button or by Return: count it, then close.
+                        let count = {
+                            let view = view.clone();
+                            move |cx: &mut App| {
+                                view.update(cx, |demo, cx| {
+                                    demo.presses += 1;
+                                    cx.notify();
+                                });
+                            }
+                        };
+                        let confirm = count.clone();
+                        let save = move |window: &mut Window, cx: &mut App| {
+                            count(cx);
+                            window.close_dialog(cx);
+                        };
+                        dialog
+                            .title("Settings")
+                            .note("0.4.0")
+                            .detail("Return saves, Escape closes")
+                            .on_ok(move |_, _, cx| {
+                                confirm(cx);
+                                true
+                            })
+                            .child(static_text(
+                                "body",
+                                "A dialog holds any body and any commands.",
+                                div().child("A dialog holds any body and any commands."),
+                            ))
+                            .action(
+                                Button::new("cancel")
+                                    .label("Cancel")
+                                    .ghost()
+                                    .on_click(|_, window, cx| window.close_dialog(cx)),
+                            )
+                            .action(
+                                Button::new("save")
+                                    .label("Save")
+                                    .plate()
+                                    .on_click(move |_, window, cx| save(window, cx)),
+                            )
+                    });
+                }),
         )
         .child(static_text("said", said.clone(), div().child(said)))
 }

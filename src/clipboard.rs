@@ -123,7 +123,7 @@ impl RenderOnce for Clipboard {
             .or_else(|| self.label.clone())
             .unwrap_or_else(|| "Copy".into());
         let mut button = match self.label {
-            Some(label) => Button::new(self.id, label).icon(icon),
+            Some(label) => Button::new(self.id).label(label).icon(icon),
             None => Button::icon_only(self.id, icon, name.clone()),
         };
         if let Some(tip) = self.tooltip {

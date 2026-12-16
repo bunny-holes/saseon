@@ -639,7 +639,7 @@ macro_rules! action {
                     .when(trailing, |button| button.ml_auto())
                     .refine_style(&self.style)
                     .child(
-                        Button::new(id(&self.state, stringify!($way)), self.label)
+                        Button::new(id(&self.state, stringify!($way))).label(self.label)
                             .when($primary, ButtonVariants::primary)
                             .on_click(move |_, window, cx| {
                                 state.update(cx, |state, cx| match way {

@@ -27,7 +27,8 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 }
 
 fn notification() -> impl IntoElement {
-    Button::new("push", "Copy")
+    Button::new("push")
+        .label("Copy")
         .icon(IconName::Copy)
         .on_click(|_, window, cx| {
             window.push_notification(

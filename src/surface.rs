@@ -32,7 +32,7 @@ mod tests {
                 .flex_col()
                 .gap(px(10.))
                 .p(px(10.))
-                .child(Button::new("before", "Before").on_click(|_, _, _| {}))
+                .child(Button::new("before").label("Before").on_click(|_, _, _| {}))
                 .child(
                     Surface::new("picture", "Picture")
                         .relative()
@@ -57,13 +57,14 @@ mod tests {
                         }))
                         .child(
                             div().absolute().top(px(8.)).right(px(8.)).child(
-                                Button::new("on-top", "On top")
+                                Button::new("on-top")
+                                    .label("On top")
                                     .small()
                                     .on_click(|_, _, _| {}),
                             ),
                         ),
                 )
-                .child(Button::new("after", "After").on_click(|_, _, _| {}))
+                .child(Button::new("after").label("After").on_click(|_, _, _| {}))
         }
     }
 

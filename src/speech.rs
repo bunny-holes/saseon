@@ -222,7 +222,7 @@ impl RenderOnce for SpeechButton {
         };
         let button = if capturing && !keyboard {
             let side = glyph_side(self.size) + 4.;
-            Button::new(self.id, label).child(
+            Button::new(self.id).label(label).child(
                 div()
                     .size(px(side))
                     .child(SpeechIndicator::new(&self.state).with_size(self.size)),
