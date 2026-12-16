@@ -9,6 +9,8 @@ description = "Code saseon takes from GPUI Kit, under GPUI Kit's own licence: th
 license = "Apache-2.0"
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-kit"
+readme = "README.md"
 keywords = ["gpui", "ui"]
 categories = ["gui"]
 

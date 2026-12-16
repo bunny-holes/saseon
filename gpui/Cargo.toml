@@ -7,6 +7,8 @@ description = "GPUI as saseon pins it, for an app to depend on under the name gp
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-gpui"
+readme = "README.md"
 keywords = ["gpui", "ui"]
 categories = ["gui"]
 

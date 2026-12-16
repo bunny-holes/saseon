@@ -10,6 +10,7 @@
 //! cargo xtask shots <macos|ios|linux|windows>
 //!                                   the gallery's pictures in both looks, into target/shots
 //! cargo xtask webp                  the pictures in target/shots onto the site, as WebP
+//! cargo xtask publish [--dry-run]   every published crate onto crates.io, in the order they depend on each other
 //! ```
 
 #![forbid(unsafe_code)]
@@ -47,6 +48,8 @@ fn main() -> ExitCode {
         ["shots", "linux"] => shots::linux(),
         ["shots", "windows"] => shots::windows(),
         ["webp"] => shots::webp(),
+        ["publish"] => publish(false),
+        ["publish", "--dry-run"] => publish(true),
         _ => Err(USAGE.to_owned()),
     };
     match outcome {
@@ -67,7 +70,8 @@ const USAGE: &str = "cargo xtask <command>
   ios [install|shots]           the gallery for the iOS simulator, into target/ios/saseon.app
   shots <macos|ios|linux|windows>
                                 the gallery's pictures in both looks, into target/shots
-  webp                          the pictures in target/shots onto the site, as WebP";
+  webp                          the pictures in target/shots onto the site, as WebP
+  publish [--dry-run]           every published crate onto crates.io, each after those it depends on";
 
 /// The repository: the folder above this crate.
 fn root() -> PathBuf {
@@ -166,6 +170,35 @@ fn check() -> Outcome {
     vp(&["test"])?;
     vp(&["run", "types"])?;
     vp(&["check"])
+}
+
+/// The crates saseon publishes, each after those it depends on. They are released together, at one version.
+const PUBLISHED: [&str; 8] = [
+    "saseon-gpui",
+    "saseon-kit",
+    "saseon-os",
+    "saseon-theme",
+    "saseon-assets",
+    "saseon-test",
+    "saseon-core",
+    "saseon",
+];
+
+/// Publishes every crate of [`PUBLISHED`] in its order. A dry run packs and builds them all against each other at once,
+/// as none of this version is on crates.io yet; a real one sends each and waits until crates.io has it before the next.
+fn publish(dry_run: bool) -> Outcome {
+    if dry_run {
+        let mut command = cargo();
+        command.args(["publish", "--locked", "--dry-run"]);
+        for name in PUBLISHED {
+            command.args(["-p", name]);
+        }
+        return run(&mut command);
+    }
+    for name in PUBLISHED {
+        run(cargo().args(["publish", "--locked", "-p", name]))?;
+    }
+    Ok(())
 }
 
 /// Builds the gallery for the browser into `out`: the wasm module, its JavaScript and the page that runs it. Needs the

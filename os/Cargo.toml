@@ -7,6 +7,10 @@ description = "The calls saseon makes to the system that Rust cannot make safe."
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-os"
+readme = "README.md"
+keywords = ["gpui", "ui", "ffi"]
+categories = ["gui", "os"]
 
 [target.'cfg(windows)'.dependencies]
 # The version GPUI's Windows platform brings in.

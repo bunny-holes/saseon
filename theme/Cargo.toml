@@ -7,6 +7,8 @@ description = "saseon's colours and steps: Skeleton's colour system in OKLCH, it
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-theme"
+readme = "README.md"
 keywords = ["gpui", "theme", "oklch", "design-system"]
 categories = ["gui"]
 

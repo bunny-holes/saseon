@@ -7,6 +7,8 @@ description = "The behaviour under saseon's parts, with no colour, size or shape
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-core"
+readme = "README.md"
 keywords = ["gpui", "ui", "window", "accessibility"]
 categories = ["gui"]
 

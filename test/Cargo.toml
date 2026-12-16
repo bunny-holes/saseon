@@ -7,6 +7,8 @@ description = "Tests that keep text instead of pictures: colour and contrast tab
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+documentation = "https://docs.rs/saseon-test"
+readme = "README.md"
 keywords = ["gpui", "testing", "snapshot", "accessibility"]
 categories = ["gui", "development-tools::testing"]
 
