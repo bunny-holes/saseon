@@ -23,11 +23,44 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
 <html data-theme="gwangseon">
 ```
 
-Install it from the repository, pinned to a release tag:
+Install it from npm:
 
 ```sh
-vp add -D "saseon@github:bunny-holes/saseon#v0.5.0&path:/web"
+npm i -D saseon
 ```
+
+(or `vp add -D saseon`, `pnpm add -D saseon`). It needs Tailwind CSS v4 and Skeleton v5 beside it.
+
+## A scheme of your own
+
+A scheme is one Skeleton theme: seven roles (`primary`, `secondary`, `tertiary`, `success`, `warning`, `error`,
+`surface`), each eleven OKLCH shades from 50 to 950 with the colour text takes on each. Copy one of `themes/` under a
+name of your own, change the numbers, import it after `theme.css`, and take it with `data-theme`:
+
+```css
+/* mine.css */
+[data-theme="mine"] {
+  --color-primary-50: oklch(0.97 0.02 160);
+  /* … every shade 50 to 950, and --color-primary-contrast-dark, -light and -50 to -950 … */
+  --color-primary-500: oklch(0.65 0.15 160);
+  /* … the same for secondary, tertiary, success, warning, error and surface … */
+}
+```
+
+```css
+@import "saseon/theme.css";
+@import "./mine.css";
+@import "saseon/line.css";
+```
+
+```html
+<html data-theme="mine">
+```
+
+`line.css` pairs the tokens from the roles as the GPUI crate's `Theme::new` does (`--panel` from surface 50 in light and
+900 in dark, `--accent` from primary 500 and 400, and so on), so a page needs nothing else: the light and the dark look both follow.
+To keep a scheme the same in an app, give the GPUI crate the same numbers as a `Scheme` (`saseon_theme::Scheme::new`),
+and check its contrast with `saseon::test::pairs`.
 
 The page loads the fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
 `assets/fonts` of this repository, OFL-1.1).
