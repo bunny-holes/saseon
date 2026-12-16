@@ -636,5 +636,14 @@
   "example_stepper_vertical": "Vertical",
   "example_stepper_vertical_says": "The same steps in a column, small.",
   "key_next_step": "Moves to the next step.",
-  "key_go_to_step": "Goes to the step."
+  "key_go_to_step": "Goes to the step.",
+  "part_sidebar": "An app's places down one side of its window, in groups and menus, folding to their icons: mail folders, the pages of a settings window.",
+  "example_sidebar_sidebar": "Sidebar",
+  "example_sidebar_sidebar_says": "Two groups of places with a count, a submenu open and the person at the foot; the button at the top folds it.",
+  "example_sidebar_collapsed": "Collapsed",
+  "example_sidebar_collapsed_says": "The same sidebar folded to its icons, each name in a tooltip.",
+  "key_focus_row": "Moves to the next row.",
+  "key_next_row": "Moves to the row below or above.",
+  "key_open_submenu": "Opens a row's submenu, or closes it.",
+  "key_go_to_row": "Goes to the row's place."
 }

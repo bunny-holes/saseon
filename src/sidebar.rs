@@ -1,0 +1,1168 @@
+//! A sidebar: an app's places down one side of its window, in groups and menus, folding to their icons.
+//!
+//! ```
+//! use gpui::IntoElement;
+//! use saseon::IconName;
+//! use saseon::sidebar::{Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem};
+//!
+//! # fn view(collapsed: bool) -> impl IntoElement {
+//! Sidebar::new("places").collapsed(collapsed).child(
+//!     SidebarGroup::new("Library").child(
+//!         SidebarMenu::new()
+//!             .child(SidebarMenuItem::new("Inbox").icon(IconName::Inbox).active(true))
+//!             .child(SidebarMenuItem::new("Starred").icon(IconName::Star)),
+//!     ),
+//! )
+//! # }
+//! ```
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use gpui::{
+    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
+    prelude::FluentBuilder as _, px, svg,
+};
+use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
+
+use crate::button::{Button, ButtonVariants as _};
+use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::icon::{IconName, IconNamed};
+use crate::scroll::ScrollableElement as _;
+use crate::space::Space;
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::tooltip::{Placement, with_tooltip};
+use crate::{Collapsible, Selectable, Side, Sizable as _};
+
+/// A sidebar's width when nothing else is given.
+const DEFAULT_WIDTH: Pixels = px(255.);
+
+/// The width of a [`Sidebar`] folded to its icons ([`SidebarCollapsible::Icon`]). The sidebar takes it over the width
+/// it was given, so a layout that needs it before the sidebar is laid out, such as a window's least size, reads it here.
+pub const COLLAPSED_WIDTH: Pixels = px(48.);
+
+/// A menu row's height.
+const ROW: f32 = 28.;
+
+/// The side of a row's icon.
+const ICON: f32 = 16.;
+
+/// What a press on a row does.
+type OnClick = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// What a builder of a part beside a label draws.
+type Suffix = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
+
+/// How a [`Sidebar`] folds when it is collapsed, as GPUI Kit has it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SidebarCollapsible {
+    /// Folded to its icons, [`COLLAPSED_WIDTH`] wide.
+    #[default]
+    Icon,
+    /// Gone from the window, its width given back to the layout.
+    Offcanvas,
+    /// Never folded: it ignores [`Sidebar::collapsed`].
+    None,
+}
+
+/// `true` folds it to its icons, `false` never folds it.
+impl From<bool> for SidebarCollapsible {
+    fn from(collapsible: bool) -> Self {
+        if collapsible { Self::Icon } else { Self::None }
+    }
+}
+
+/// What a [`Sidebar`] holds: a [`SidebarGroup`] or a [`SidebarMenu`], told whether it is folded to its icons.
+pub trait SidebarItem: Collapsible + Clone {
+    /// Draws it under `id`, which keeps the state of its rows (a submenu open, the keyboard focus) apart from the
+    /// others'.
+    fn render(
+        self,
+        id: impl Into<ElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> impl IntoElement;
+}
+
+/// The keyboard focus handles of a sidebar's rows, in their order, so Up and Down go from one row to the next.
+#[derive(Default)]
+struct Rows(RefCell<Vec<FocusHandle>>);
+
+thread_local! {
+    /// The rows of the sidebar being drawn, which the menus drawn in it join.
+    static DRAWING: RefCell<Option<Rc<Rows>>> = const { RefCell::new(None) };
+}
+
+/// The physical edge a sidebar on `side` stands against: [`Side::Left`] is the start, so the right when the layout runs
+/// right to left.
+fn physical_side(side: Side, cx: &App) -> Side {
+    match (side, LayoutDirection::global(cx)) {
+        (Side::Left, LayoutDirection::Rtl) => Side::Right,
+        (Side::Right, LayoutDirection::Rtl) => Side::Left,
+        (side, _) => side,
+    }
+}
+
+/// GPUI Kit's `Sidebar`: a column on the panel, ruled in hair on the side toward the content, with a header, its groups
+/// and menus in a scroll area, and a footer. Collapsed, it folds to its icons ([`COLLAPSED_WIDTH`] wide, each row's name
+/// in a tooltip) or leaves the window, as [`Self::collapsible`] says; it folds in one frame. Each enabled row is a stop
+/// in the Tab order, and Up, Down, Home and End go along the rows of every menu in it.
+#[derive(IntoElement)]
+pub struct Sidebar<E: SidebarItem + 'static> {
+    id: ElementId,
+    style: StyleRefinement,
+    content: Vec<E>,
+    header: Option<AnyElement>,
+    footer: Option<AnyElement>,
+    side: Side,
+    collapsible: SidebarCollapsible,
+    collapsed: bool,
+}
+
+impl<E: SidebarItem> Sidebar<E> {
+    /// An empty sidebar at the start of the window, 255 pixels wide unless its style says otherwise.
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            style: StyleRefinement::default(),
+            content: Vec::new(),
+            header: None,
+            footer: None,
+            side: Side::Left,
+            collapsible: SidebarCollapsible::Icon,
+            collapsed: false,
+        }
+    }
+
+    /// The side of the window it stands at: [`Side::Left`], the start, unless told.
+    #[must_use]
+    pub fn side(mut self, side: Side) -> Self {
+        self.side = side;
+        self
+    }
+
+    /// How it folds when collapsed: `true` is [`SidebarCollapsible::Icon`], `false` [`SidebarCollapsible::None`].
+    #[must_use]
+    pub fn collapsible(mut self, collapsible: impl Into<SidebarCollapsible>) -> Self {
+        self.collapsible = collapsible.into();
+        self
+    }
+
+    /// Whether it is folded.
+    #[must_use]
+    pub fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    /// What stands at its top, over the scroll area: the app's name, a switcher.
+    #[must_use]
+    pub fn header(mut self, header: impl IntoElement) -> Self {
+        self.header = Some(header.into_any_element());
+        self
+    }
+
+    /// What stands at its foot, under the scroll area: the person signed in.
+    #[must_use]
+    pub fn footer(mut self, footer: impl IntoElement) -> Self {
+        self.footer = Some(footer.into_any_element());
+        self
+    }
+
+    /// Put `child` after the groups and menus it has.
+    #[must_use]
+    pub fn child(mut self, child: E) -> Self {
+        self.content.push(child);
+        self
+    }
+
+    /// Put `children` after the groups and menus it has.
+    #[must_use]
+    pub fn children(mut self, children: impl IntoIterator<Item = E>) -> Self {
+        self.content.extend(children);
+        self
+    }
+}
+
+impl<E: SidebarItem> Styled for Sidebar<E> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl<E: SidebarItem> RenderOnce for Sidebar<E> {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        let folded = self.collapsed && self.collapsible != SidebarCollapsible::None;
+        if folded && self.collapsible == SidebarCollapsible::Offcanvas {
+            return div().id(self.id).into_any_element();
+        }
+        let icons = folded;
+        let rows = window
+            .use_keyed_state(
+                SharedString::from(format!("{}-rows", self.id)),
+                cx,
+                |_, _| Rc::new(Rows::default()),
+            )
+            .read(cx)
+            .clone();
+        rows.0.borrow_mut().clear();
+        let outer = DRAWING.replace(Some(rows));
+        let id = self.id.clone();
+        let content: Vec<AnyElement> = self
+            .content
+            .into_iter()
+            .enumerate()
+            .map(|(ix, item)| {
+                item.collapsed(icons)
+                    .render(SharedString::from(format!("{id}-{ix}")), window, cx)
+                    .into_any_element()
+            })
+            .collect();
+        DRAWING.set(outer);
+        let side = physical_side(self.side, cx);
+        let pad = if icons { Space::Near } else { Space::Gap };
+        div()
+            .id(self.id)
+            .role(Role::Navigation)
+            .flex()
+            .flex_col()
+            .flex_none()
+            .h_full()
+            .overflow_hidden()
+            .relative()
+            .fill(Fill::Panel, &theme)
+            .rule(
+                if side == Side::Left {
+                    crate::styled::Side::Right
+                } else {
+                    crate::styled::Side::Left
+                },
+                Tone::Hair,
+                &theme,
+            )
+            .w(DEFAULT_WIDTH)
+            .refine_style(&self.style)
+            .when(icons, |sidebar| sidebar.w(COLLAPSED_WIDTH))
+            .when_some(self.header, |sidebar, header| {
+                sidebar.child(
+                    div()
+                        .id("header")
+                        .flex_row_dir(cx)
+                        .items_center()
+                        .gap_by(Space::Near)
+                        .pad_x(pad)
+                        .pt(px(pad.px()))
+                        .child(header),
+                )
+            })
+            .child(
+                div()
+                    .id("content")
+                    .flex_1()
+                    .min_h_0()
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_by(Space::Gap)
+                            .pad(pad)
+                            .children(content),
+                    )
+                    .overflow_y_scrollbar(),
+            )
+            .when_some(self.footer, |sidebar, footer| {
+                sidebar.child(
+                    div()
+                        .id("footer")
+                        .flex_row_dir(cx)
+                        .items_center()
+                        .gap_by(Space::Near)
+                        .pad_x(pad)
+                        .pb(px(pad.px()))
+                        .child(footer),
+                )
+            })
+            .into_any_element()
+    }
+}
+
+/// GPUI Kit's `SidebarToggleButton`: a small ghost button with the side bar's icon that folds a [`Sidebar`] and opens it
+/// again, telling assistive technology whether it is open.
+#[derive(IntoElement)]
+pub struct SidebarToggleButton {
+    id: ElementId,
+    collapsed: bool,
+    accessibility_label: SharedString,
+    on_click: Option<OnClick>,
+}
+
+impl SidebarToggleButton {
+    /// A button named "Toggle sidebar" for a sidebar that is open.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            id: "collapse".into(),
+            collapsed: false,
+            accessibility_label: "Toggle sidebar".into(),
+            on_click: None,
+        }
+    }
+
+    /// The side of its sidebar. Its icon is the same on either side.
+    #[must_use]
+    pub fn side(self, _side: Side) -> Self {
+        self
+    }
+
+    /// Whether its sidebar is folded.
+    #[must_use]
+    pub fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    /// Its name, and its tooltip, in place of "Toggle sidebar".
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label = label.into();
+        self
+    }
+
+    /// What a press does: the app folds the sidebar or opens it.
+    #[must_use]
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+}
+
+impl Default for SidebarToggleButton {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RenderOnce for SidebarToggleButton {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let button = Button::icon_only(self.id, IconName::PanelLeft, self.accessibility_label)
+            .ghost()
+            .small()
+            .expanded(!self.collapsed);
+        match self.on_click {
+            Some(on_click) => button.on_click(move |event, window, cx| on_click(event, window, cx)),
+            None => button,
+        }
+    }
+}
+
+/// GPUI Kit's `SidebarGroup`: a small muted label over the menus or groups it holds; folded, the label goes. A screen
+/// reader reads it as a group named by its label.
+#[derive(Clone)]
+pub struct SidebarGroup<E: SidebarItem + 'static> {
+    label: SharedString,
+    suffix: Option<Suffix>,
+    collapsed: bool,
+    children: Vec<E>,
+}
+
+impl<E: SidebarItem> SidebarGroup<E> {
+    /// An empty group under `label`.
+    pub fn new(label: impl Into<SharedString>) -> Self {
+        Self {
+            label: label.into(),
+            suffix: None,
+            collapsed: false,
+            children: Vec::new(),
+        }
+    }
+
+    /// A part at the end of its label, such as a button that adds to it.
+    #[must_use]
+    pub fn suffix<F, S>(mut self, builder: F) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> S + 'static,
+        S: IntoElement,
+    {
+        self.suffix = Some(Rc::new(move |window, cx| {
+            builder(window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Put `child` after the ones it has.
+    #[must_use]
+    pub fn child(mut self, child: E) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    /// Put `children` after the ones it has.
+    #[must_use]
+    pub fn children(mut self, children: impl IntoIterator<Item = E>) -> Self {
+        self.children.extend(children);
+        self
+    }
+}
+
+impl<E: SidebarItem> Collapsible for SidebarGroup<E> {
+    fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    fn is_collapsed(&self) -> bool {
+        self.collapsed
+    }
+}
+
+impl<E: SidebarItem> SidebarItem for SidebarGroup<E> {
+    fn render(
+        self,
+        id: impl Into<ElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> impl IntoElement {
+        let id = id.into();
+        let theme = *cx.theme();
+        let suffix = self.suffix.map(|suffix| suffix(window, cx));
+        let children: Vec<AnyElement> = self
+            .children
+            .into_iter()
+            .enumerate()
+            .map(|(ix, child)| {
+                child
+                    .collapsed(self.collapsed)
+                    .render(SharedString::from(format!("{id}-{ix}")), window, cx)
+                    .into_any_element()
+            })
+            .collect();
+        div()
+            .id(id)
+            .role(Role::Group)
+            .aria_label(self.label.clone())
+            .flex()
+            .flex_col()
+            .when(!self.collapsed, |group| {
+                group.child(
+                    div()
+                        .flex_row_dir(cx)
+                        .flex_none()
+                        .items_center()
+                        .justify_between()
+                        .gap_by(Space::Near)
+                        .h(px(ROW))
+                        .px(px(8.))
+                        .step(Step::Small)
+                        .tone(Tone::Muted, &theme)
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .text_ellipsis()
+                                .child(self.label),
+                        )
+                        .children(suffix),
+                )
+            })
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_by(Space::Hair)
+                    .children(children),
+            )
+    }
+}
+
+/// GPUI Kit's `SidebarMenu`: rows one under another, read by a screen reader as a list.
+#[derive(Clone, Default)]
+pub struct SidebarMenu {
+    collapsed: bool,
+    items: Vec<SidebarMenuItem>,
+}
+
+impl SidebarMenu {
+    /// A menu of no rows.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Put `child` after the rows it has.
+    #[must_use]
+    pub fn child(mut self, child: impl Into<SidebarMenuItem>) -> Self {
+        self.items.push(child.into());
+        self
+    }
+
+    /// Put `children` after the rows it has.
+    #[must_use]
+    pub fn children(
+        mut self,
+        children: impl IntoIterator<Item = impl Into<SidebarMenuItem>>,
+    ) -> Self {
+        self.items.extend(children.into_iter().map(Into::into));
+        self
+    }
+}
+
+impl Collapsible for SidebarMenu {
+    fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    fn is_collapsed(&self) -> bool {
+        self.collapsed
+    }
+}
+
+impl SidebarItem for SidebarMenu {
+    fn render(
+        self,
+        id: impl Into<ElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> impl IntoElement {
+        let id = id.into();
+        let rows = DRAWING.with_borrow(Clone::clone);
+        let items: Vec<AnyElement> = self
+            .items
+            .into_iter()
+            .enumerate()
+            .map(|(ix, item)| {
+                let item_id = item
+                    .id
+                    .clone()
+                    .unwrap_or_else(|| SharedString::from(format!("{id}-{ix}")).into());
+                item.collapsed(self.collapsed)
+                    .draw(item_id, rows.as_ref(), window, cx)
+            })
+            .collect();
+        div()
+            .id(id)
+            .role(Role::List)
+            .flex()
+            .flex_col()
+            .gap_by(Space::Hair)
+            .children(items)
+    }
+}
+
+/// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
+/// under the pointer; the active row stands on `panel2` with an ink bar at its start. A row with children opens a
+/// submenu under it, set in behind a hair line: a press on its chevron, or Right and Left, opens and closes it. Folded,
+/// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
+#[derive(Clone)]
+pub struct SidebarMenuItem {
+    id: Option<ElementId>,
+    label: SharedString,
+    icon: Option<SharedString>,
+    accessibility_label: Option<SharedString>,
+    active: bool,
+    disabled: bool,
+    collapsed: bool,
+    default_open: bool,
+    click_to_open: bool,
+    click_to_toggle: bool,
+    on_click: Option<OnClick>,
+    suffix: Option<Suffix>,
+    children: Vec<SidebarMenuItem>,
+}
+
+impl SidebarMenuItem {
+    /// A row named `label`.
+    pub fn new(label: impl Into<SharedString>) -> Self {
+        Self {
+            id: None,
+            label: label.into(),
+            icon: None,
+            accessibility_label: None,
+            active: false,
+            disabled: false,
+            collapsed: false,
+            default_open: false,
+            click_to_open: false,
+            click_to_toggle: false,
+            on_click: None,
+            suffix: None,
+            children: Vec::new(),
+        }
+    }
+
+    /// Its own id, in place of its place in its menu (`{menu}-{n}`, the menu's `{sidebar}-{n}`, from 0), so its focus
+    /// and an open submenu stay with it when rows come before it. A test finds its row by it.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    /// The icon before its label, and all of it when its sidebar is folded.
+    #[must_use]
+    pub fn icon(mut self, icon: impl IconNamed) -> Self {
+        self.icon = Some(icon.path());
+        self
+    }
+
+    /// What a screen reader reads for it, in place of its label.
+    #[must_use]
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label = Some(label.into());
+        self
+    }
+
+    /// Whether it is the place the app shows.
+    #[must_use]
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
+
+    /// What a press, Return or Space on it does.
+    #[must_use]
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+
+    /// Whether its submenu is open the first time it is drawn.
+    #[must_use]
+    pub fn default_open(mut self, open: bool) -> Self {
+        self.default_open = open;
+        self
+    }
+
+    /// A press on the row opens its submenu, besides what [`Self::on_click`] does.
+    #[must_use]
+    pub fn click_to_open(mut self, click_to_open: bool) -> Self {
+        self.click_to_open = click_to_open;
+        self
+    }
+
+    /// A press on the row opens its submenu or closes it, besides what [`Self::on_click`] does.
+    #[must_use]
+    pub fn click_to_toggle(mut self, click_to_toggle: bool) -> Self {
+        self.click_to_toggle = click_to_toggle;
+        self
+    }
+
+    /// The rows of its submenu.
+    #[must_use]
+    pub fn children(mut self, children: impl IntoIterator<Item = impl Into<Self>>) -> Self {
+        self.children.extend(children.into_iter().map(Into::into));
+        self
+    }
+
+    /// A part at the end of its label: a count, a badge.
+    #[must_use]
+    pub fn suffix<F, E>(mut self, builder: F) -> Self
+    where
+        F: Fn(&mut Window, &mut App) -> E + 'static,
+        E: IntoElement,
+    {
+        self.suffix = Some(Rc::new(move |window, cx| {
+            builder(window, cx).into_any_element()
+        }));
+        self
+    }
+
+    /// Dimmed, out of the Tab order and deaf.
+    #[must_use]
+    pub fn disable(mut self, disable: bool) -> Self {
+        self.disabled = disable;
+        self
+    }
+
+    /// Draws the row and, open, its submenu, its rows' handles joining `rows`.
+    fn draw(
+        self,
+        id: ElementId,
+        rows: Option<&Rc<Rows>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let theme = *cx.theme();
+        let has_submenu = !self.children.is_empty();
+        let open_state = has_submenu.then(|| {
+            window.use_keyed_state((id.clone(), SharedString::from("open")), cx, {
+                let open = self.default_open;
+                move |_, _| open
+            })
+        });
+        let open = !self.collapsed && open_state.as_ref().is_some_and(|open| *open.read(cx));
+        let focus = window
+            .use_keyed_state((id.clone(), SharedString::from("focus")), cx, |_, cx| {
+                cx.focus_handle()
+            })
+            .read(cx)
+            .clone()
+            .tab_stop(!self.disabled);
+        if !self.disabled
+            && let Some(rows) = rows
+        {
+            rows.0.borrow_mut().push(focus.clone());
+        }
+        let keyboard = focus_visible(&focus, window);
+        let label = self.label.clone();
+        let name = self.accessibility_label.clone().unwrap_or(label.clone());
+        let suffix = (!self.collapsed)
+            .then(|| self.suffix.as_ref().map(|suffix| suffix(window, cx)))
+            .flatten();
+        let row =
+            div()
+                .id("sidebar-item")
+                .debug_selector({
+                    let selector = id.to_string();
+                    move || selector.clone()
+                })
+                .relative()
+                .role(Role::Button)
+                .aria_label(name)
+                .aria_selected(self.active)
+                .when(has_submenu && !self.collapsed, |row| {
+                    row.aria_expanded(open)
+                })
+                .flex_row_dir(cx)
+                .items_center()
+                .gap_by(Space::Near)
+                .h(px(ROW))
+                .px(px(8.))
+                .when(self.collapsed, |row| row.justify_center().px_0())
+                .step(Step::Body)
+                .tone(Tone::Ink, &theme)
+                .when(self.active, |row| {
+                    row.fill(Fill::Panel2, &theme).child(
+                        div()
+                            .absolute()
+                            .left_0()
+                            .top_0()
+                            .bottom_0()
+                            .w(px(3.))
+                            .bg(theme.ink()),
+                    )
+                })
+                .when(!self.active && !self.disabled, |row| {
+                    row.hover(move |style| style.bg(theme.panel2()))
+                })
+                .when_some(self.icon.clone(), |row, icon| {
+                    row.child(svg().path(icon).flex_none().size(px(ICON)).text_color(
+                        if self.active {
+                            theme.ink()
+                        } else {
+                            theme.muted()
+                        },
+                    ))
+                })
+                .when(!self.collapsed, |row| {
+                    row.child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(label.clone()),
+                    )
+                    .children(suffix)
+                    .when_some(open_state.clone(), |row, open_state| {
+                        row.child(chevron(open, &open_state, self.disabled, &theme))
+                    })
+                })
+                .when(keyboard, |row| {
+                    row.child(focus_ring(Cut::default(), theme.ring()))
+                })
+                .when(!self.disabled, |row| {
+                    let on_click = self.on_click.clone();
+                    let open_state = open_state.clone();
+                    let keyed_open = open_state.clone();
+                    let (click_to_open, click_to_toggle) =
+                        (self.click_to_open, self.click_to_toggle);
+                    let rows = rows.cloned();
+                    let own = focus.clone();
+                    row.track_focus(&focus)
+                        .cursor_pointer()
+                        .on_click(move |event, window, cx| {
+                            if let Some(open_state) = &open_state {
+                                if click_to_open {
+                                    set_open(open_state, true, cx);
+                                } else if click_to_toggle {
+                                    set_open(open_state, !*open_state.read(cx), cx);
+                                }
+                            }
+                            if let Some(on_click) = &on_click {
+                                on_click(event, window, cx);
+                            }
+                        })
+                        .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                            go(event, &own, rows.as_ref(), keyed_open.as_ref(), window, cx);
+                        })
+                });
+        let row = if self.collapsed {
+            with_tooltip(
+                row,
+                (id.clone(), SharedString::from("tip")),
+                label,
+                Placement::Right,
+                keyboard,
+                window,
+                cx,
+            )
+        } else {
+            row
+        };
+        let row = if self.disabled {
+            crate::a11y::disabled(row.opacity(0.45)).into_any_element()
+        } else {
+            row.into_any_element()
+        };
+        let submenu = open.then(|| {
+            let children: Vec<AnyElement> = self
+                .children
+                .into_iter()
+                .enumerate()
+                .map(|(ix, child)| {
+                    let child_id = child
+                        .id
+                        .clone()
+                        .unwrap_or_else(|| SharedString::from(format!("{id}-{ix}")).into());
+                    child.draw(child_id, rows, window, cx)
+                })
+                .collect();
+            div()
+                .id("submenu")
+                .role(Role::List)
+                .flex()
+                .flex_col()
+                .gap_by(Space::Hair)
+                .ms(px(14.), cx)
+                .ps(px(8.), cx)
+                .border_s(px(1.), cx)
+                .border_color(theme.hair())
+                .children(children)
+        });
+        div()
+            .id(id)
+            .role(Role::ListItem)
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap_by(Space::Hair)
+            .child(row)
+            .children(submenu)
+            .into_any_element()
+    }
+}
+
+impl Collapsible for SidebarMenuItem {
+    fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    fn is_collapsed(&self) -> bool {
+        self.collapsed
+    }
+}
+
+/// The chevron at the end of a row with a submenu, which opens it and closes it: right while closed, down while open.
+fn chevron(
+    open: bool,
+    open_state: &Entity<bool>,
+    disabled: bool,
+    theme: &Theme,
+) -> impl IntoElement {
+    let open_state = open_state.clone();
+    div()
+        .id("chevron")
+        .flex_none()
+        .child(
+            svg()
+                .path(if open {
+                    IconName::ChevronDown.path()
+                } else {
+                    IconName::ChevronRight.path()
+                })
+                .size(px(14.))
+                .text_color(theme.muted()),
+        )
+        .when(!disabled, |chevron| {
+            chevron.on_click(move |_, _, cx| {
+                cx.stop_propagation();
+                set_open(&open_state, !*open_state.read(cx), cx);
+            })
+        })
+}
+
+/// Opens a submenu or closes it.
+fn set_open(state: &Entity<bool>, open: bool, cx: &mut App) {
+    state.update(cx, |state, cx| {
+        if *state != open {
+            *state = open;
+            cx.notify();
+        }
+    });
+}
+
+/// The keys on a row: Up, Down, Home and End go along the sidebar's rows; Right opens a submenu and Left closes it
+/// (the other way round when the layout runs right to left).
+fn go(
+    event: &KeyDownEvent,
+    own: &FocusHandle,
+    rows: Option<&Rc<Rows>>,
+    open_state: Option<&Entity<bool>>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    if !own.is_focused(window) || event.keystroke.modifiers.modified() {
+        return;
+    }
+    let rtl = LayoutDirection::global(cx).is_rtl();
+    let key = event.keystroke.key.as_str();
+    let (open_key, close_key) = if rtl {
+        ("left", "right")
+    } else {
+        ("right", "left")
+    };
+    match key {
+        "up" | "down" | "home" | "end" => {
+            let Some(rows) = rows else {
+                return;
+            };
+            let target = {
+                let rows = rows.0.borrow();
+                let at = rows.iter().position(|row| row == own);
+                let to = match key {
+                    "up" => at.and_then(|at| at.checked_sub(1)),
+                    "down" => at.map(|at| at + 1),
+                    "home" => Some(0),
+                    _ => rows.len().checked_sub(1),
+                };
+                to.and_then(|to| rows.get(to).cloned())
+            };
+            cx.stop_propagation();
+            if let Some(target) = target {
+                window.focus(&target, cx);
+            }
+        }
+        _ if key == open_key || key == close_key => {
+            if let Some(open_state) = open_state {
+                cx.stop_propagation();
+                set_open(open_state, key == open_key, cx);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// GPUI Kit's `SidebarHeader`: a row at a sidebar's top, a step off the panel under the pointer and while selected, such
+/// as the app's name with a switcher.
+#[derive(IntoElement)]
+pub struct SidebarHeader {
+    style: StyleRefinement,
+    selected: bool,
+    children: Vec<AnyElement>,
+}
+
+/// GPUI Kit's `SidebarFooter`: the same row at a sidebar's foot, such as the person signed in.
+#[derive(IntoElement)]
+pub struct SidebarFooter {
+    style: StyleRefinement,
+    selected: bool,
+    children: Vec<AnyElement>,
+}
+
+/// The row of a [`SidebarHeader`] and a [`SidebarFooter`].
+fn edge_row(
+    id: &'static str,
+    style: StyleRefinement,
+    selected: bool,
+    children: Vec<AnyElement>,
+    cx: &App,
+) -> impl IntoElement {
+    let theme = *cx.theme();
+    div()
+        .id(id)
+        .flex_row_dir(cx)
+        .flex_1()
+        .min_w_0()
+        .items_center()
+        .gap_by(Space::Near)
+        .p(px(8.))
+        .step(Step::Body)
+        .tone(Tone::Ink, &theme)
+        .when(selected, |row| row.fill(Fill::Panel2, &theme))
+        .hover(move |style| style.bg(theme.panel2()))
+        .refine_style(&style)
+        .children(children)
+}
+
+macro_rules! edge {
+    ($name:ident, $id:literal) => {
+        impl $name {
+            /// An empty row.
+            #[must_use]
+            pub fn new() -> Self {
+                Self {
+                    style: StyleRefinement::default(),
+                    selected: false,
+                    children: Vec::new(),
+                }
+            }
+        }
+
+        impl Default for $name {
+            fn default() -> Self {
+                Self::new()
+            }
+        }
+
+        /// Selected while what it opens is open.
+        impl Selectable for $name {
+            fn selected(mut self, selected: bool) -> Self {
+                self.selected = selected;
+                self
+            }
+
+            fn is_selected(&self) -> bool {
+                self.selected
+            }
+        }
+
+        impl ParentElement for $name {
+            fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+                self.children.extend(elements);
+            }
+        }
+
+        impl Styled for $name {
+            fn style(&mut self) -> &mut StyleRefinement {
+                &mut self.style
+            }
+        }
+
+        impl RenderOnce for $name {
+            fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+                edge_row($id, self.style, self.selected, self.children, cx)
+            }
+        }
+    };
+}
+
+edge!(SidebarHeader, "sidebar-header");
+edge!(SidebarFooter, "sidebar-footer");
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Context, Render, TestAppContext, VisualTestContext};
+    use saseon_kit::test::TestWindowExt as _;
+
+    use super::*;
+    use crate::theme::{Scheme, ThemeMode};
+
+    struct Probe {
+        collapsed: bool,
+    }
+
+    fn sidebar(id: &'static str, collapsed: bool) -> Sidebar<SidebarGroup<SidebarMenu>> {
+        Sidebar::new(id)
+            .collapsed(collapsed)
+            .header(SidebarHeader::new().child("Workspace"))
+            .child(
+                SidebarGroup::new("Library").child(
+                    SidebarMenu::new()
+                        .child(
+                            SidebarMenuItem::new("Inbox")
+                                .icon(IconName::Inbox)
+                                .active(true),
+                        )
+                        .child(
+                            SidebarMenuItem::new("Folders")
+                                .icon(IconName::Folder)
+                                .default_open(true)
+                                .children([
+                                    SidebarMenuItem::new("Work"),
+                                    SidebarMenuItem::new("Old").disable(true),
+                                ]),
+                        )
+                        .child(SidebarMenuItem::new("Starred").icon(IconName::Star)),
+                ),
+            )
+            .footer(SidebarFooter::new().child("Ann"))
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .bg(cx.theme().ground())
+                .child(sidebar("places", self.collapsed))
+                .child(sidebar("folded", true))
+        }
+    }
+
+    crate::test::states!(
+        |_, _| Probe { collapsed: false },
+        (340., 260.),
+        [
+            "places-0-0-0",
+            "places-0-0-1-0",
+            "places-0-0-2",
+            "folded-0-0-0"
+        ]
+    );
+
+    fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+        cx.update(|cx| cx.set_global(crate::Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (probe, window) = crate::test::open(cx, |_, _| Probe { collapsed: false });
+        window.simulate_resize(gpui::size(px(340.), px(260.)));
+        window.run_until_parked();
+        (probe, window)
+    }
+
+    fn focused(window: &mut VisualTestContext) -> String {
+        crate::test::a11y_tree(window)
+            .lines()
+            .find(|line| line.contains("focused"))
+            .unwrap_or_default()
+            .to_owned()
+    }
+
+    #[gpui::test]
+    fn the_arrows_go_along_the_rows_and_left_closes_a_submenu(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        window.update(|window, cx| window.press("tab", cx));
+        window.run_until_parked();
+        assert!(
+            focused(&mut window).contains("Inbox"),
+            "{}",
+            focused(&mut window)
+        );
+        window.update(|window, cx| window.press("down", cx));
+        window.run_until_parked();
+        assert!(focused(&mut window).contains("Folders"));
+        window.update(|window, cx| window.press("left", cx));
+        window.run_until_parked();
+        assert!(focused(&mut window).contains("expanded=false"));
+        window.update(|window, cx| window.press("down", cx));
+        window.run_until_parked();
+        assert!(
+            focused(&mut window).contains("Starred"),
+            "the closed submenu's rows are passed by"
+        );
+    }
+}

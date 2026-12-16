@@ -543,6 +543,19 @@ export const parts: Part[] = [
     use: messages.part_status_bar,
   },
   {
+    name: "sidebar",
+    types: [
+      { type: "Sidebar", module: "sidebar", file: "src/sidebar.rs" },
+      { type: "SidebarGroup", module: "sidebar", file: "src/sidebar.rs" },
+      { type: "SidebarMenu", module: "sidebar", file: "src/sidebar.rs" },
+      { type: "SidebarMenuItem", module: "sidebar", file: "src/sidebar.rs" },
+      { type: "SidebarToggleButton", module: "sidebar", file: "src/sidebar.rs" },
+    ],
+    kit: "sidebar::Sidebar",
+    on: ["ground"],
+    use: messages.part_sidebar,
+  },
+  {
     name: "window-border",
     types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
     kit: "window_border::WindowBorder",

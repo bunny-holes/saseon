@@ -51,6 +51,7 @@ mod scroll;
 mod select;
 mod separator;
 mod sheet;
+mod sidebar;
 mod skeleton;
 mod slider;
 mod spinner;
@@ -146,12 +147,13 @@ pub(crate) enum Part {
     Icon,
     TitleBar,
     StatusBar,
+    Sidebar,
     WindowBorder,
 }
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 64] = [
+    pub(crate) const ALL: [Self; 65] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -215,6 +217,7 @@ impl Part {
         Self::Icon,
         Self::TitleBar,
         Self::StatusBar,
+        Self::Sidebar,
         Self::WindowBorder,
     ];
 
@@ -284,6 +287,7 @@ impl Part {
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
             Self::StatusBar => "status-bar",
+            Self::Sidebar => "sidebar",
             Self::WindowBorder => "window-border",
         }
     }
@@ -359,6 +363,7 @@ impl Part {
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
             Self::StatusBar => &status_bar::EXAMPLES,
+            Self::Sidebar => &sidebar::EXAMPLES,
             Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
@@ -440,6 +445,7 @@ impl Render for Demo {
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Stepper => stepper::prepare(self.example, self, window, cx),
+            Part::Sidebar => sidebar::prepare(self.example, self, window, cx),
             _ => {}
         }
         let theme = *cx.theme();
@@ -507,6 +513,7 @@ impl Render for Demo {
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
             Part::StatusBar => status_bar::draw(self.example, self, cx),
+            Part::Sidebar => sidebar::draw(self.example, self, cx),
             Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
@@ -644,6 +651,7 @@ mod tests {
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],
             &super::status_bar::KEYS[..],
+            &super::sidebar::KEYS[..],
             &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {

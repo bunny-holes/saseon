@@ -169,6 +169,11 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `stepper::{Stepper, StepperItem}`, GPUI Kit's: the steps of a task in a row or a column, squares with their number
   or an icon joined by a line, filled with the accent up to the step at hand; each step is a button that tells
   `on_click` its place. Read as a list; a step's words reach a screen reader by its `accessibility_label`.
+- `sidebar::{Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarHeader, SidebarFooter, SidebarToggleButton,
+  SidebarCollapsible, SidebarItem, COLLAPSED_WIDTH}`, GPUI Kit's: an app's places down one side of its window, on the
+  panel with a hair rule, folding to their icons (names in tooltips) or out of the window. Each row is a Tab stop; Up,
+  Down, Home and End go along the rows, Right and Left open and close a submenu. `Collapsible` and `Side`, the
+  behaviour layer's, stand at the root as in Kit.
 
 ## [0.5.0] - 2026-12-16
 

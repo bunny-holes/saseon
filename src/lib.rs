@@ -76,6 +76,7 @@ pub mod searchable_list;
 pub mod select;
 pub mod separator;
 pub mod sheet;
+pub mod sidebar;
 #[cfg(test)]
 mod site;
 pub mod skeleton;
@@ -110,6 +111,10 @@ pub use gpui_base::IndexPath;
 /// A part that can be selected: the choice that is current. The behaviour layer's own trait, as GPUI Kit's parts
 /// implement it.
 pub use gpui_base::Selectable;
+/// A side of the window, left or right, as GPUI Kit has it: where a sidebar stands.
+pub use gpui_base::Side;
+/// A part that folds: told whether it is collapsed. The behaviour layer's own trait, as GPUI Kit's sidebar uses it.
+pub use gpui_base::component_traits::Collapsible;
 pub use icon::{Icon, IconName};
 /// The keys and menus of the system an app runs on, from `saseon-core`.
 pub use saseon_core::app;
