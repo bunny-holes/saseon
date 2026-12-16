@@ -27,16 +27,18 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 
 fn progress() -> impl IntoElement {
     div().w(px(420.)).child(
-        Progress::new("copy", "Copy")
-            .value(Some(0.42))
+        Progress::new("copy")
+            .accessibility_label("Copy")
+            .value(42.)
             .value_text("42%"),
     )
 }
 
 fn segments() -> impl IntoElement {
     div().w(px(420.)).child(
-        Progress::new("files", "Files")
-            .value(Some(3. / 8.))
+        Progress::new("files")
+            .accessibility_label("Files")
+            .value(37.5)
             .segments(8)
             .value_text("3 of 8 files"),
     )
@@ -44,15 +46,20 @@ fn segments() -> impl IntoElement {
 
 fn failed() -> impl IntoElement {
     div().w(px(420.)).child(
-        Progress::new("failed", "Upload")
-            .value(Some(0.7))
+        Progress::new("failed")
+            .accessibility_label("Upload")
+            .value(70.)
             .color(Tone::Error)
             .value_text("Failed"),
     )
 }
 
 fn unknown() -> impl IntoElement {
-    div().w(px(420.)).child(Progress::new("waiting", "Waiting"))
+    div().w(px(420.)).child(
+        Progress::new("waiting")
+            .accessibility_label("Waiting")
+            .loading(true),
+    )
 }
 
 #[cfg(test)]

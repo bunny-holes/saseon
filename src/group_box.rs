@@ -25,6 +25,30 @@ pub enum GroupBoxVariant {
     Outline,
 }
 
+impl GroupBoxVariant {
+    /// The variant named `name` (`"fill"`, `"outline"`; anything else is [`Self::Normal`]), as GPUI Kit's.
+    #[expect(
+        clippy::should_implement_trait,
+        reason = "GPUI Kit's name, which cannot fail as `FromStr` would"
+    )]
+    pub fn from_str(name: &str) -> Self {
+        match name.to_lowercase().as_str() {
+            "fill" => Self::Fill,
+            "outline" => Self::Outline,
+            _ => Self::Normal,
+        }
+    }
+
+    /// Its name, as GPUI Kit's: `"normal"`, `"fill"` or `"outline"`.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Normal => "normal",
+            Self::Fill => "fill",
+            Self::Outline => "outline",
+        }
+    }
+}
+
 /// The variants of a [`GroupBox`], as builders.
 pub trait GroupBoxVariants: Sized {
     /// Draws it as `variant`.
@@ -245,4 +269,23 @@ mod tests {
     }
 
     crate::test::states!(|_, _| Probe, (280., 380.), ["normal", "fill", "outline"]);
+}
+
+#[cfg(test)]
+mod names {
+    use super::GroupBoxVariant;
+
+    /// Each variant goes to GPUI Kit's name and back; a name Kit does not know is the normal one.
+    #[test]
+    fn each_variant_keeps_its_name() {
+        for variant in [
+            GroupBoxVariant::Normal,
+            GroupBoxVariant::Fill,
+            GroupBoxVariant::Outline,
+        ] {
+            assert_eq!(GroupBoxVariant::from_str(variant.as_str()), variant);
+        }
+        assert_eq!(GroupBoxVariant::from_str("Fill"), GroupBoxVariant::Fill);
+        assert_eq!(GroupBoxVariant::from_str("card"), GroupBoxVariant::Normal);
+    }
 }

@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- **`Progress::new` takes only the id and `Progress::value` a number from 0 to 100, as GPUI Kit's; a bar with no
+  knowing how far is `loading(true)`.** Move: `Progress::new(id, "Copy").value(Some(0.42))` becomes
+  `Progress::new(id).accessibility_label("Copy").value(42.)`, and one with no value gets `.loading(true)`.
+- **`Skeleton::new()` takes nothing, as GPUI Kit's; without an `accessibility_label` it is a picture assistive
+  technology passes by, where it stopped a debug build.** Move: `Skeleton::new(id)` becomes `Skeleton::new().id(id)`,
+  or `Skeleton::new()` where it is not named.
 - **`Link::new` takes only the id, as GPUI Kit's: its words come with `Link::label`, or as its children.** A link with
   no label and no `accessibility_label` is named by its address. `Link` is `Styled`. Move: `Link::new(id, "Docs")`
   becomes `Link::new(id).label("Docs")`.
@@ -146,6 +152,8 @@ says so here with how to move.
 
 ### Added
 
+- `GroupBoxVariant::as_str` and `GroupBoxVariant::from_str`, GPUI Kit's names; `Rating::with_size` without `Sizable`
+  in scope, as Kit's own; the questionnaire's parts are `Sizable`, taken and not used, as saseon draws one size.
 - `Tab` has GPUI Kit's `disabled`, `prefix` and `suffix` and is `Styled`; `TabBar` has `prefix`, `suffix`,
   `track_scroll` (the tabs scroll across) and `menu`, taken and not drawn, as the bar scrolls. `tab::TabVariant` and
   `tab::TabVariants` give both Kit's `pill`, `outline`, `segmented`, `underline` and `folder`, which saseon takes and

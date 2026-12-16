@@ -22,7 +22,7 @@ const fn height(size: Size) -> f32 {
 }
 
 /// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet hatched, as the line language
-/// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. Without a value it is
+/// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. [`Self::loading`], it is
 /// under way with no knowing how far: hatched whole. It is the behaviour layer's `Progress`, a progress indicator to
 /// assistive technology, with its value as a percentage from 0 to 100 or the words the app gives.
 ///
@@ -31,7 +31,8 @@ const fn height(size: Size) -> f32 {
 pub struct Progress {
     id: ElementId,
     name: SharedString,
-    value: Option<f32>,
+    value: f32,
+    loading: bool,
     segments: usize,
     tone: Tone,
     value_text: Option<SharedString>,
@@ -39,12 +40,13 @@ pub struct Progress {
 }
 
 impl Progress {
-    /// A bar with a stable id, named `name` for assistive technology.
-    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>) -> Self {
+    /// An empty bar with a stable id, as GPUI Kit's. Name it with [`Self::accessibility_label`].
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            name: name.into(),
-            value: None,
+            name: SharedString::default(),
+            value: 0.,
+            loading: false,
             segments: 1,
             tone: Tone::Ink,
             value_text: None,
@@ -52,10 +54,24 @@ impl Progress {
         }
     }
 
-    /// How far it has come, from 0 to 1, or `None` when there is no knowing.
+    /// What assistive technology names it: what is under way ("Copy", "Upload").
     #[must_use]
-    pub fn value(mut self, value: Option<f32>) -> Self {
-        self.value = value.map(|value| value.clamp(0., 1.));
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = name.into();
+        self
+    }
+
+    /// How far it has come, from 0 to 100, as GPUI Kit's.
+    #[must_use]
+    pub fn value(mut self, value: f32) -> Self {
+        self.value = value.clamp(0., 100.);
+        self
+    }
+
+    /// Under way with no knowing how far, hatched whole, as GPUI Kit's `loading`.
+    #[must_use]
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
         self
     }
 
@@ -95,7 +111,7 @@ impl RenderOnce for Progress {
         let theme = *cx.theme();
         let id = self.id;
         let selector = id.clone();
-        let done = self.value.unwrap_or(0.);
+        let done = if self.loading { 0. } else { self.value / 100. };
         #[expect(
             clippy::cast_precision_loss,
             reason = "a bar is never cut into more cells than an f32 counts exactly"
@@ -106,7 +122,7 @@ impl RenderOnce for Progress {
         base::Progress::new(id)
             .accessibility_label(self.name)
             .value((done * 10_000.).round() / 100.)
-            .indeterminate(self.value.is_none())
+            .indeterminate(self.loading)
             .debug_selector(move || selector.to_string())
             .when_some(
                 self.value_text,
@@ -168,22 +184,29 @@ mod tests {
                 .p(px(10.))
                 .w(px(220.))
                 .child(
-                    Progress::new("download", "Download")
-                        .value(Some(0.42))
+                    Progress::new("download")
+                        .accessibility_label("Download")
+                        .value(42.)
                         .value_text("42%"),
                 )
                 .child(
-                    Progress::new("files", "Files")
-                        .value(Some(3. / 8.))
+                    Progress::new("files")
+                        .accessibility_label("Files")
+                        .value(37.5)
                         .segments(8)
                         .value_text("3 of 8 files"),
                 )
                 .child(
-                    Progress::new("failed", "Failed")
-                        .value(Some(0.7))
+                    Progress::new("failed")
+                        .accessibility_label("Failed")
+                        .value(70.)
                         .color(Tone::Error),
                 )
-                .child(Progress::new("waiting", "Waiting"))
+                .child(
+                    Progress::new("waiting")
+                        .accessibility_label("Waiting")
+                        .loading(true),
+                )
         }
     }
 
@@ -245,8 +268,9 @@ mod size_tests {
                         .into_iter()
                         .enumerate()
                         .map(|(at, size)| {
-                            Progress::new(("size", at), "Copy")
-                                .value(Some(0.4))
+                            Progress::new(("size", at))
+                                .accessibility_label("Copy")
+                                .value(40.)
                                 .with_size(size)
                         }),
                 )

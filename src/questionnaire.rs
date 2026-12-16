@@ -82,6 +82,13 @@ macro_rules! part {
             }
         }
 
+        /// GPUI Kit's size: saseon draws a questionnaire at one size, so it is taken and not used.
+        impl crate::Sizable for $name {
+            fn with_size(self, _size: impl Into<Size>) -> Self {
+                self
+            }
+        }
+
         impl ParentElement for $name {
             fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
                 self.children.extend(elements);
@@ -605,6 +612,13 @@ macro_rules! action {
         impl Styled for $name {
             fn style(&mut self) -> &mut StyleRefinement {
                 &mut self.style
+            }
+        }
+
+        /// GPUI Kit's size: saseon draws a questionnaire at one size, so it is taken and not used.
+        impl crate::Sizable for $name {
+            fn with_size(self, _size: impl Into<Size>) -> Self {
+                self
             }
         }
 

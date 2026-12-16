@@ -19,8 +19,7 @@ use crate::theme::{ActiveTheme as _, Tone};
 /// move. Assistive technology reads it as an image named by [`Self::accessibility_label`]. [`Self::still`] leaves the
 /// hatch out, for a place that stays empty, such as a picture that will not come.
 ///
-/// GPUI Kit's `Skeleton::new()` takes nothing: Kit's is not in the accessibility tree. saseon's is, and GPUI puts only an
-/// element with an id there, so it takes its id in `new`, as Kit's parts with state do (`Button::new(id)`).
+/// As GPUI Kit's, `Skeleton::new()` takes nothing; a named one takes an [`Self::id`] too where there are several.
 #[derive(IntoElement)]
 pub struct Skeleton {
     id: ElementId,
@@ -31,17 +30,30 @@ pub struct Skeleton {
     style: gpui::StyleRefinement,
 }
 
+impl Default for Skeleton {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Skeleton {
-    /// A place with a stable id. Name it with [`Self::accessibility_label`].
-    pub fn new(id: impl Into<ElementId>) -> Self {
+    /// A place, as GPUI Kit's `Skeleton::new()`. Named with [`Self::accessibility_label`] it is read as an image;
+    /// without a name it is a picture assistive technology passes by, as Kit's is.
+    pub fn new() -> Self {
         Self {
-            id: id.into(),
+            id: ElementId::Name("skeleton".into()),
             name: SharedString::default(),
             words: None,
             cut: Cut::default(),
             still: false,
             style: gpui::StyleRefinement::default(),
         }
+    }
+    /// A stable id, which a named place among others needs to keep apart from them.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = id.into();
+        self
     }
 
     /// The name assistive technology says for the place: what is coming ("Loading", "No picture").
@@ -81,18 +93,14 @@ impl gpui::Styled for Skeleton {
 
 impl RenderOnce for Skeleton {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        debug_assert!(
-            !self.name.is_empty(),
-            "a skeleton is read by its accessibility_label"
-        );
+        let named = !self.name.is_empty();
         let theme = *cx.theme();
         let id = self.id;
         let selector = id.clone();
         div()
             .id(id.clone())
             .debug_selector(move || selector.to_string())
-            .role(Role::Image)
-            .aria_label(self.name)
+            .when(named, |place| place.role(Role::Image).aria_label(self.name))
             .relative()
             .size_full()
             .flex()
@@ -143,21 +151,24 @@ mod tests {
                 .p(px(8.))
                 .child(
                     div().w(px(96.)).h(px(54.)).child(
-                        Skeleton::new("coming")
+                        Skeleton::new()
+                            .id("coming")
                             .accessibility_label("Loading")
                             .words("Loading"),
                     ),
                 )
                 .child(
                     div().w(px(60.)).h(px(54.)).child(
-                        Skeleton::new("card")
+                        Skeleton::new()
+                            .id("card")
                             .accessibility_label("Loading")
                             .cut(Cut::bottom_right(10.)),
                     ),
                 )
                 .child(
                     div().w(px(96.)).h(px(54.)).child(
-                        Skeleton::new("none")
+                        Skeleton::new()
+                            .id("none")
                             .accessibility_label("No picture")
                             .words("None")
                             .still(),
@@ -196,21 +207,21 @@ mod tests {
         }
     }
 
-    /// A skeleton given no name: a box assistive technology cannot read, so a debug build stops at it.
+    /// A skeleton given no name: a picture assistive technology passes by, as GPUI Kit's.
     struct Unnamed;
 
     impl Render for Unnamed {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div().child(Skeleton::new("unnamed"))
+            div().size(gpui::px(40.)).child(Skeleton::new())
         }
     }
 
-    #[cfg(debug_assertions)]
     #[gpui::test]
-    #[should_panic(expected = "a skeleton is read by its accessibility_label")]
-    fn a_skeleton_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
+    fn a_skeleton_without_a_name_is_passed_by(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (_, window) = cx.add_window_view(|_, _| Unnamed);
+        let (_, mut window) = crate::test::open(cx, |_, _| Unnamed);
         window.run_until_parked();
+        let tree = crate::test::a11y_tree(&mut window);
+        assert!(!tree.contains("Image"), "{tree}");
     }
 }

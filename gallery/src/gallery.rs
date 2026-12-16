@@ -1090,17 +1090,23 @@ fn notices() -> impl IntoElement {
                 ),
         )
         .child(
-            Progress::new("progress-copy", "Copy")
-                .value(Some(0.42))
+            Progress::new("progress-copy")
+                .accessibility_label("Copy")
+                .value(42.)
                 .value_text("42%"),
         )
         .child(
-            Progress::new("progress-files", "Files")
-                .value(Some(3. / 8.))
+            Progress::new("progress-files")
+                .accessibility_label("Files")
+                .value(37.5)
                 .segments(8)
                 .value_text("3 of 8 files"),
         )
-        .child(Progress::new("progress-waiting", "Waiting"))
+        .child(
+            Progress::new("progress-waiting")
+                .accessibility_label("Waiting")
+                .loading(true),
+        )
 }
 
 /// A card of each state, and rows.
@@ -1166,21 +1172,24 @@ fn things(theme: &Theme) -> impl IntoElement {
                 .h(px(54.))
                 .child(
                     div().flex_1().child(
-                        Skeleton::new("place-coming")
+                        Skeleton::new()
+                            .id("place-coming")
                             .accessibility_label("Loading")
                             .words("Loading"),
                     ),
                 )
                 .child(
                     div().flex_1().child(
-                        Skeleton::new("place-card")
+                        Skeleton::new()
+                            .id("place-card")
                             .accessibility_label("Loading")
                             .cut(saseon::draw::Cut::top_right(12.)),
                     ),
                 )
                 .child(
                     div().flex_1().child(
-                        Skeleton::new("place-none")
+                        Skeleton::new()
+                            .id("place-none")
                             .accessibility_label("No picture")
                             .words("None")
                             .still(),

@@ -325,7 +325,12 @@ mod kit_styled {
                         .debug_selector(|| "skeleton".into())
                         .w(px(160.))
                         .h(px(24.))
-                        .child(Skeleton::new("line").accessibility_label("Loading").w_2_3()),
+                        .child(
+                            Skeleton::new()
+                                .id("line")
+                                .accessibility_label("Loading")
+                                .w_2_3(),
+                        ),
                 )
                 .child(
                     div()

@@ -26,7 +26,8 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 
 fn skeleton() -> impl IntoElement {
     div().w(px(180.)).h(px(64.)).child(
-        Skeleton::new("coming")
+        Skeleton::new()
+            .id("coming")
             .accessibility_label("Loading")
             .words("Loading"),
     )
@@ -34,7 +35,8 @@ fn skeleton() -> impl IntoElement {
 
 fn card() -> impl IntoElement {
     div().w(px(180.)).h(px(64.)).child(
-        Skeleton::new("card")
+        Skeleton::new()
+            .id("card")
             .accessibility_label("Loading")
             .cut(Cut::top_right(12.)),
     )
@@ -42,7 +44,8 @@ fn card() -> impl IntoElement {
 
 fn still() -> impl IntoElement {
     div().w(px(180.)).h(px(64.)).child(
-        Skeleton::new("none")
+        Skeleton::new()
+            .id("none")
             .accessibility_label("No picture")
             .words("None")
             .still(),

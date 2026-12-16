@@ -93,6 +93,12 @@ impl Rating {
         self.on_click = Some(Rc::new(handler));
         self
     }
+
+    /// The size of a star, as GPUI Kit's own `with_size`, which needs no [`Sizable`] in scope.
+    #[must_use]
+    pub fn with_size(self, size: impl Into<Size>) -> Self {
+        Sizable::with_size(self, size)
+    }
 }
 
 impl Styled for Rating {
