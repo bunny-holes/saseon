@@ -155,6 +155,11 @@ says so here with how to move.
 
 ### Added
 
+- Every name of GPUI Kit's `IconName`: 56 glyphs drawn in saseon's lines (`Bell`, `Globe`, `File`, `CircleCheck`,
+  `SortAscending`, the panels, the batteries and the rest), and Kit's names for 15 glyphs saseon already drew
+  (`TriangleAlert` draws `Warn`, `StarFill` `StarFilled`, `RotateCw` `Refresh`, `WindowClose` `Close`, …), which
+  `IconName::ALL` does not list again. `Github` is a branching line: saseon draws no brand.
+- `PopupMenu`, `AccordionItem` and `SidebarMenuItem` take `when` and `map` while they are built, as GPUI Kit's.
 - `DatePickerState::time_precision`, `hour_cycle`, `default_time`, `set_date_time` and `date_time`, as GPUI Kit's: a
   time field under the calendar, a day chosen keeping it open for the time, each change told as it happens.
   `DatePickerState::disabled_matcher` puts days out of reach, `set_year_range` bounds the year view, and

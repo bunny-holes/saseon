@@ -4,6 +4,6 @@ expression: "format!(\"{}\\n{}\", test::marks(),\ntest::boxes(window, &[\"dialog
 ---
 window-view  hidden
 
-dialog        270,1208 420x194
-dialog-close  649,1223 28x28
-dialog-save   609,1353 68x36
+dialog        270,1643 420x194
+dialog-close  649,1658 28x28
+dialog-save   609,1788 68x36

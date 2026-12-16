@@ -717,6 +717,9 @@ fn beside(menu: Entity<PopupMenu>) -> impl IntoElement {
         )
 }
 
+/// `when` and `map` while it is built, as GPUI Kit's.
+impl gpui::prelude::FluentBuilder for PopupMenu {}
+
 impl EventEmitter<DismissEvent> for PopupMenu {}
 
 impl Focusable for PopupMenu {

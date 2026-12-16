@@ -896,6 +896,9 @@ impl SidebarMenuItem {
     }
 }
 
+/// `when` and `map` while it is built, as GPUI Kit's.
+impl gpui::prelude::FluentBuilder for SidebarMenuItem {}
+
 impl Collapsible for SidebarMenuItem {
     fn collapsed(mut self, collapsed: bool) -> Self {
         self.collapsed = collapsed;

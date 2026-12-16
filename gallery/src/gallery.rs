@@ -1477,7 +1477,7 @@ mod tests {
         cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, mut window) = test::open(cx, |_, _| library());
         let window = &mut window;
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 4.)));
         window.run_until_parked();
         let at = window
             .debug_bounds("dialog-open")

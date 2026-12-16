@@ -187,11 +187,154 @@ pub enum IconName {
     Grip,
     /// An arrow out of a box: opens outside the app.
     ExternalLink,
+    /// A large A and a small one: the size of text.
+    ALargeSmall,
+    /// An arrow pointing left: back.
+    ArrowLeft,
+    /// An arrow pointing right: on.
+    ArrowRight,
+    /// A ring struck through: not allowed.
+    Ban,
+    /// An empty battery.
+    Battery,
+    /// A battery with a bolt in it: charging.
+    BatteryCharging,
+    /// A full battery.
+    BatteryFull,
+    /// A battery with little left.
+    BatteryLow,
+    /// A battery half full.
+    BatteryMedium,
+    /// A battery with a mark in it: something is wrong with it.
+    BatteryWarning,
+    /// A bell: a notice.
+    Bell,
+    /// An open book: to read.
+    BookOpen,
+    /// A machine's head: an assistant.
+    Bot,
+    /// A building: an organisation.
+    Building2,
+    /// A capital and a small letter: the case counts.
+    CaseSensitive,
+    /// A pie with a slice out: shares of a whole.
+    ChartPie,
+    /// A ring with a mark in it: look.
+    CircleAlert,
+    /// A ring with a check in it: done, or well.
+    CircleCheck,
+    /// A person in a ring: an account.
+    CircleUser,
+    /// A ring with a cross in it: failed, or clear.
+    CircleX,
+    /// A chip with its pins: a processor.
+    Cpu,
+    /// A key pointing left with a cross in it: delete back.
+    Delete,
+    /// Three dots, one over another: more.
+    EllipsisVertical,
+    /// A page with its corner folded: a file.
+    File,
+    /// A page of lines: a document.
+    FileText,
+    /// An open folder.
+    FolderOpen,
+    /// Four lines crossing: a frame.
+    Frame,
+    /// A card with others behind it: a stack.
+    GalleryVerticalEnd,
+    /// GPUI Kit's name for a code host's mark: saseon draws no brand, so it is a branching line.
+    Github,
+    /// A globe: the world, or a language.
+    Globe,
+    /// A drive: storage.
+    HardDrive,
+    /// A heart struck through: no longer liked.
+    HeartOff,
+    /// Four panes of two sizes: a dashboard.
+    LayoutDashboard,
+    /// A folded map.
+    Map,
+    /// A stick of memory: its chips and its pins.
+    MemoryStick,
+    /// A crescent moon: the dark look.
+    Moon,
+    /// Three boxes joined: a network.
+    Network,
+    /// A painter's palette: colour.
+    Palette,
+    /// A frame with a bar at its foot: the bottom panel.
+    PanelBottom,
+    /// The bottom panel, with a chevron to open it.
+    PanelBottomOpen,
+    /// The side bar, with a chevron to close it.
+    PanelLeftClose,
+    /// The side bar, with a chevron to open it.
+    PanelLeftOpen,
+    /// A frame with a bar at its right: the right panel.
+    PanelRight,
+    /// The right panel, with a chevron to close it.
+    PanelRightClose,
+    /// The right panel, with a chevron to open it.
+    PanelRightOpen,
+    /// An arrow turning back to the right: do again.
+    Redo,
+    /// Two boxes and the arrows between them: replace.
+    Replace,
+    /// Two strokes in a corner: what a hand takes to resize.
+    ResizeCorner,
+    /// An arrow up and bars growing: from the least.
+    SortAscending,
+    /// An arrow down and bars shrinking: from the most.
+    SortDescending,
+    /// A prompt in a box: a terminal.
+    SquareTerminal,
+    /// A star struck through: no longer starred.
+    StarOff,
+    /// A sun: the light look.
+    Sun,
+    /// A thumb down: not liked.
+    ThumbsDown,
+    /// A thumb up: liked.
+    ThumbsUp,
+    /// Two letters over a bracket: the whole word.
+    WholeWord,
+    /// GPUI Kit's name for the minus. It draws [`IconName::Minus`].
+    Dash,
+    /// GPUI Kit's name for the folder. It draws [`IconName::Folder`].
+    FolderClosed,
+    /// GPUI Kit's name for the crosshair: to inspect. It draws [`IconName::Crosshair`].
+    Inspector,
+    /// GPUI Kit's name for the loader. It draws [`IconName::Loader`].
+    LoaderCircle,
+    /// GPUI Kit's name for the refresh. It draws [`IconName::Refresh`].
+    RefreshCw,
+    /// GPUI Kit's name for the refresh: turn clockwise. It draws [`IconName::Refresh`].
+    RotateCw,
+    /// GPUI Kit's name for the redo. It draws [`IconName::Redo`].
+    Redo2,
+    /// GPUI Kit's name for the settings. It draws [`IconName::Settings`].
+    Settings2,
+    /// GPUI Kit's name for the filled star. It draws [`IconName::StarFilled`].
+    StarFill,
+    /// GPUI Kit's name for the warning. It draws [`IconName::Warn`].
+    TriangleAlert,
+    /// GPUI Kit's name for the undo. It draws [`IconName::Undo`].
+    Undo2,
+    /// GPUI Kit's name for the close: the window's. It draws [`IconName::Close`].
+    WindowClose,
+    /// GPUI Kit's name for the maximize: the window's. It draws [`IconName::Maximize`].
+    WindowMaximize,
+    /// GPUI Kit's name for the minimize: the window's. It draws [`IconName::Minimize`].
+    WindowMinimize,
+    /// GPUI Kit's name for the restore: the window's. It draws [`IconName::Restore`].
+    WindowRestore,
 }
 
 impl IconName {
-    /// Every icon, in the order they are declared.
-    pub const ALL: [IconName; 72] = [
+    /// Every glyph, in the order they are declared: GPUI Kit's names for a glyph saseon already draws are not
+    /// among them.
+    pub const ALL: [IconName; 128] = [
         IconName::Mac,
         IconName::Windows,
         IconName::ArrowUp,
@@ -264,6 +407,62 @@ impl IconName {
         IconName::PanelLeft,
         IconName::Grip,
         IconName::ExternalLink,
+        IconName::ALargeSmall,
+        IconName::ArrowLeft,
+        IconName::ArrowRight,
+        IconName::Ban,
+        IconName::Battery,
+        IconName::BatteryCharging,
+        IconName::BatteryFull,
+        IconName::BatteryLow,
+        IconName::BatteryMedium,
+        IconName::BatteryWarning,
+        IconName::Bell,
+        IconName::BookOpen,
+        IconName::Bot,
+        IconName::Building2,
+        IconName::CaseSensitive,
+        IconName::ChartPie,
+        IconName::CircleAlert,
+        IconName::CircleCheck,
+        IconName::CircleUser,
+        IconName::CircleX,
+        IconName::Cpu,
+        IconName::Delete,
+        IconName::EllipsisVertical,
+        IconName::File,
+        IconName::FileText,
+        IconName::FolderOpen,
+        IconName::Frame,
+        IconName::GalleryVerticalEnd,
+        IconName::Github,
+        IconName::Globe,
+        IconName::HardDrive,
+        IconName::HeartOff,
+        IconName::LayoutDashboard,
+        IconName::Map,
+        IconName::MemoryStick,
+        IconName::Moon,
+        IconName::Network,
+        IconName::Palette,
+        IconName::PanelBottom,
+        IconName::PanelBottomOpen,
+        IconName::PanelLeftClose,
+        IconName::PanelLeftOpen,
+        IconName::PanelRight,
+        IconName::PanelRightClose,
+        IconName::PanelRightOpen,
+        IconName::Redo,
+        IconName::Replace,
+        IconName::ResizeCorner,
+        IconName::SortAscending,
+        IconName::SortDescending,
+        IconName::SquareTerminal,
+        IconName::StarOff,
+        IconName::Sun,
+        IconName::ThumbsDown,
+        IconName::ThumbsUp,
+        IconName::WholeWord,
     ];
 
     /// The path a `svg()` element asks the asset source for: `icons/{name}.svg`.
@@ -341,6 +540,76 @@ impl IconName {
             IconName::PanelLeft => "icons/panel-left.svg",
             IconName::Grip => "icons/grip.svg",
             IconName::ExternalLink => "icons/external-link.svg",
+            IconName::ALargeSmall => "icons/a-large-small.svg",
+            IconName::ArrowLeft => "icons/arrow-left.svg",
+            IconName::ArrowRight => "icons/arrow-right.svg",
+            IconName::Ban => "icons/ban.svg",
+            IconName::Battery => "icons/battery.svg",
+            IconName::BatteryCharging => "icons/battery-charging.svg",
+            IconName::BatteryFull => "icons/battery-full.svg",
+            IconName::BatteryLow => "icons/battery-low.svg",
+            IconName::BatteryMedium => "icons/battery-medium.svg",
+            IconName::BatteryWarning => "icons/battery-warning.svg",
+            IconName::Bell => "icons/bell.svg",
+            IconName::BookOpen => "icons/book-open.svg",
+            IconName::Bot => "icons/bot.svg",
+            IconName::Building2 => "icons/building-2.svg",
+            IconName::CaseSensitive => "icons/case-sensitive.svg",
+            IconName::ChartPie => "icons/chart-pie.svg",
+            IconName::CircleAlert => "icons/circle-alert.svg",
+            IconName::CircleCheck => "icons/circle-check.svg",
+            IconName::CircleUser => "icons/circle-user.svg",
+            IconName::CircleX => "icons/circle-x.svg",
+            IconName::Cpu => "icons/cpu.svg",
+            IconName::Delete => "icons/delete.svg",
+            IconName::EllipsisVertical => "icons/ellipsis-vertical.svg",
+            IconName::File => "icons/file.svg",
+            IconName::FileText => "icons/file-text.svg",
+            IconName::FolderOpen => "icons/folder-open.svg",
+            IconName::Frame => "icons/frame.svg",
+            IconName::GalleryVerticalEnd => "icons/gallery-vertical-end.svg",
+            IconName::Github => "icons/github.svg",
+            IconName::Globe => "icons/globe.svg",
+            IconName::HardDrive => "icons/hard-drive.svg",
+            IconName::HeartOff => "icons/heart-off.svg",
+            IconName::LayoutDashboard => "icons/layout-dashboard.svg",
+            IconName::Map => "icons/map.svg",
+            IconName::MemoryStick => "icons/memory-stick.svg",
+            IconName::Moon => "icons/moon.svg",
+            IconName::Network => "icons/network.svg",
+            IconName::Palette => "icons/palette.svg",
+            IconName::PanelBottom => "icons/panel-bottom.svg",
+            IconName::PanelBottomOpen => "icons/panel-bottom-open.svg",
+            IconName::PanelLeftClose => "icons/panel-left-close.svg",
+            IconName::PanelLeftOpen => "icons/panel-left-open.svg",
+            IconName::PanelRight => "icons/panel-right.svg",
+            IconName::PanelRightClose => "icons/panel-right-close.svg",
+            IconName::PanelRightOpen => "icons/panel-right-open.svg",
+            IconName::Redo => "icons/redo.svg",
+            IconName::Replace => "icons/replace.svg",
+            IconName::ResizeCorner => "icons/resize-corner.svg",
+            IconName::SortAscending => "icons/sort-ascending.svg",
+            IconName::SortDescending => "icons/sort-descending.svg",
+            IconName::SquareTerminal => "icons/square-terminal.svg",
+            IconName::StarOff => "icons/star-off.svg",
+            IconName::Sun => "icons/sun.svg",
+            IconName::ThumbsDown => "icons/thumbs-down.svg",
+            IconName::ThumbsUp => "icons/thumbs-up.svg",
+            IconName::WholeWord => "icons/whole-word.svg",
+            IconName::Dash => IconName::Minus.path(),
+            IconName::FolderClosed => IconName::Folder.path(),
+            IconName::Inspector => IconName::Crosshair.path(),
+            IconName::LoaderCircle => IconName::Loader.path(),
+            IconName::RefreshCw | IconName::RotateCw => IconName::Refresh.path(),
+            IconName::Redo2 => IconName::Redo.path(),
+            IconName::Settings2 => IconName::Settings.path(),
+            IconName::StarFill => IconName::StarFilled.path(),
+            IconName::TriangleAlert => IconName::Warn.path(),
+            IconName::Undo2 => IconName::Undo.path(),
+            IconName::WindowClose => IconName::Close.path(),
+            IconName::WindowMaximize => IconName::Maximize.path(),
+            IconName::WindowMinimize => IconName::Minimize.path(),
+            IconName::WindowRestore => IconName::Restore.path(),
         }
     }
 
@@ -419,6 +688,76 @@ impl IconName {
             IconName::PanelLeft => include_bytes!("../icons/panel-left.svg"),
             IconName::Grip => include_bytes!("../icons/grip.svg"),
             IconName::ExternalLink => include_bytes!("../icons/external-link.svg"),
+            IconName::ALargeSmall => include_bytes!("../icons/a-large-small.svg"),
+            IconName::ArrowLeft => include_bytes!("../icons/arrow-left.svg"),
+            IconName::ArrowRight => include_bytes!("../icons/arrow-right.svg"),
+            IconName::Ban => include_bytes!("../icons/ban.svg"),
+            IconName::Battery => include_bytes!("../icons/battery.svg"),
+            IconName::BatteryCharging => include_bytes!("../icons/battery-charging.svg"),
+            IconName::BatteryFull => include_bytes!("../icons/battery-full.svg"),
+            IconName::BatteryLow => include_bytes!("../icons/battery-low.svg"),
+            IconName::BatteryMedium => include_bytes!("../icons/battery-medium.svg"),
+            IconName::BatteryWarning => include_bytes!("../icons/battery-warning.svg"),
+            IconName::Bell => include_bytes!("../icons/bell.svg"),
+            IconName::BookOpen => include_bytes!("../icons/book-open.svg"),
+            IconName::Bot => include_bytes!("../icons/bot.svg"),
+            IconName::Building2 => include_bytes!("../icons/building-2.svg"),
+            IconName::CaseSensitive => include_bytes!("../icons/case-sensitive.svg"),
+            IconName::ChartPie => include_bytes!("../icons/chart-pie.svg"),
+            IconName::CircleAlert => include_bytes!("../icons/circle-alert.svg"),
+            IconName::CircleCheck => include_bytes!("../icons/circle-check.svg"),
+            IconName::CircleUser => include_bytes!("../icons/circle-user.svg"),
+            IconName::CircleX => include_bytes!("../icons/circle-x.svg"),
+            IconName::Cpu => include_bytes!("../icons/cpu.svg"),
+            IconName::Delete => include_bytes!("../icons/delete.svg"),
+            IconName::EllipsisVertical => include_bytes!("../icons/ellipsis-vertical.svg"),
+            IconName::File => include_bytes!("../icons/file.svg"),
+            IconName::FileText => include_bytes!("../icons/file-text.svg"),
+            IconName::FolderOpen => include_bytes!("../icons/folder-open.svg"),
+            IconName::Frame => include_bytes!("../icons/frame.svg"),
+            IconName::GalleryVerticalEnd => include_bytes!("../icons/gallery-vertical-end.svg"),
+            IconName::Github => include_bytes!("../icons/github.svg"),
+            IconName::Globe => include_bytes!("../icons/globe.svg"),
+            IconName::HardDrive => include_bytes!("../icons/hard-drive.svg"),
+            IconName::HeartOff => include_bytes!("../icons/heart-off.svg"),
+            IconName::LayoutDashboard => include_bytes!("../icons/layout-dashboard.svg"),
+            IconName::Map => include_bytes!("../icons/map.svg"),
+            IconName::MemoryStick => include_bytes!("../icons/memory-stick.svg"),
+            IconName::Moon => include_bytes!("../icons/moon.svg"),
+            IconName::Network => include_bytes!("../icons/network.svg"),
+            IconName::Palette => include_bytes!("../icons/palette.svg"),
+            IconName::PanelBottom => include_bytes!("../icons/panel-bottom.svg"),
+            IconName::PanelBottomOpen => include_bytes!("../icons/panel-bottom-open.svg"),
+            IconName::PanelLeftClose => include_bytes!("../icons/panel-left-close.svg"),
+            IconName::PanelLeftOpen => include_bytes!("../icons/panel-left-open.svg"),
+            IconName::PanelRight => include_bytes!("../icons/panel-right.svg"),
+            IconName::PanelRightClose => include_bytes!("../icons/panel-right-close.svg"),
+            IconName::PanelRightOpen => include_bytes!("../icons/panel-right-open.svg"),
+            IconName::Redo => include_bytes!("../icons/redo.svg"),
+            IconName::Replace => include_bytes!("../icons/replace.svg"),
+            IconName::ResizeCorner => include_bytes!("../icons/resize-corner.svg"),
+            IconName::SortAscending => include_bytes!("../icons/sort-ascending.svg"),
+            IconName::SortDescending => include_bytes!("../icons/sort-descending.svg"),
+            IconName::SquareTerminal => include_bytes!("../icons/square-terminal.svg"),
+            IconName::StarOff => include_bytes!("../icons/star-off.svg"),
+            IconName::Sun => include_bytes!("../icons/sun.svg"),
+            IconName::ThumbsDown => include_bytes!("../icons/thumbs-down.svg"),
+            IconName::ThumbsUp => include_bytes!("../icons/thumbs-up.svg"),
+            IconName::WholeWord => include_bytes!("../icons/whole-word.svg"),
+            IconName::Dash => IconName::Minus.bytes(),
+            IconName::FolderClosed => IconName::Folder.bytes(),
+            IconName::Inspector => IconName::Crosshair.bytes(),
+            IconName::LoaderCircle => IconName::Loader.bytes(),
+            IconName::RefreshCw | IconName::RotateCw => IconName::Refresh.bytes(),
+            IconName::Redo2 => IconName::Redo.bytes(),
+            IconName::Settings2 => IconName::Settings.bytes(),
+            IconName::StarFill => IconName::StarFilled.bytes(),
+            IconName::TriangleAlert => IconName::Warn.bytes(),
+            IconName::Undo2 => IconName::Undo.bytes(),
+            IconName::WindowClose => IconName::Close.bytes(),
+            IconName::WindowMaximize => IconName::Maximize.bytes(),
+            IconName::WindowMinimize => IconName::Minimize.bytes(),
+            IconName::WindowRestore => IconName::Restore.bytes(),
         }
     }
 }

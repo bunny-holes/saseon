@@ -66,6 +66,9 @@ impl AccordionItem {
     }
 }
 
+/// `when` and `map` while it is built, as GPUI Kit's.
+impl gpui::prelude::FluentBuilder for AccordionItem {}
+
 impl ParentElement for AccordionItem {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
         self.children.extend(elements);
