@@ -499,6 +499,21 @@ export const parts: Part[] = [
     use: messages.part_message_scroller,
   },
   {
+    name: "virtual-list",
+    types: [
+      { type: "VirtualList", module: "virtual_list", file: "src/virtual_list.rs", table: false },
+      {
+        type: "VirtualListScrollHandle",
+        module: "virtual_list",
+        file: "src/virtual_list.rs",
+        table: false,
+      },
+    ],
+    kit: "VirtualList",
+    on: ["ground", "panel"],
+    use: messages.part_virtual_list,
+  },
+  {
     name: "live-region",
     types: [{ type: "LiveRegion", module: "live_region", file: "kit/src/live_region.rs" }],
     kit: "live_region::LiveRegion",

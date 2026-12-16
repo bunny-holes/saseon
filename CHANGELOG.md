@@ -22,6 +22,8 @@ says so here with how to move.
 - `TitleBar::title_bar_options()` and `TitleBar::window_options()`, GPUI Kit's: the options of a window that draws its
   own `TitleBar`, so `open_window` puts no strip above it. (#132)
 - `ComboboxState::add_selected_index`, `remove_selected_index`, `query` and `set_query`, GPUI Kit's. (#132)
+- `virtual_list::{VirtualList, VirtualListScrollHandle, v_virtual_list, h_virtual_list}`, re-exported at the root as
+  GPUI Kit does: the behaviour layer's list that makes and draws only the rows (or columns) in view.
 
 ## [0.6.0] - 2026-12-16
 

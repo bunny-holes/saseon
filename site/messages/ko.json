@@ -683,5 +683,10 @@
   "key_close_palette": "새로 고른 것 없이 팔레트를 닫습니다.",
   "part_dock": "가운데와 세 도크에 탭과 나눔으로 놓인 판들. 탭을 끌어 다시 놓습니다(편집기의 파일, 쪽, 기록).",
   "example_dock_dock": "도크",
-  "example_dock_dock_says": "왼쪽 도크의 파일, 셋째 쪽 옆에 탭으로 놓인 두 쪽, 아래 도크의 기록."
+  "example_dock_dock_says": "왼쪽 도크의 파일, 셋째 쪽 옆에 탭으로 놓인 두 쪽, 아래 도크의 기록.",
+  "part_virtual_list": "행이나 열이 수천 개인 목록. 보이는 것만 만들어 그리므로 짧은 목록처럼 가볍게 스크롤됩니다.",
+  "example_virtual_list_rows": "만 줄",
+  "example_virtual_list_rows_says": "높이가 같은 줄 가운데 보이는 열두어 줄만 만듭니다.",
+  "example_virtual_list_columns": "열",
+  "example_virtual_list_columns_says": "천 개의 열을 나란히 두고 가로로 스크롤합니다."
 }

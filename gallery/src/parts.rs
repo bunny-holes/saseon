@@ -75,6 +75,7 @@ mod toggle_group;
 mod toolbar;
 mod tooltip;
 mod tree;
+mod virtual_list;
 mod window_border;
 
 use gpui::{
@@ -147,6 +148,7 @@ pub(crate) enum Part {
     Surface,
     Scroll,
     MessageScroller,
+    VirtualList,
     LiveRegion,
     Label,
     Kbd,
@@ -165,7 +167,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 71] = [
+    pub(crate) const ALL: [Self; 72] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -223,6 +225,7 @@ impl Part {
         Self::Surface,
         Self::Scroll,
         Self::MessageScroller,
+        Self::VirtualList,
         Self::LiveRegion,
         Self::Label,
         Self::Kbd,
@@ -299,6 +302,7 @@ impl Part {
             Self::Surface => "surface",
             Self::Scroll => "scroll",
             Self::MessageScroller => "message-scroller",
+            Self::VirtualList => "virtual-list",
             Self::LiveRegion => "live-region",
             Self::Label => "label",
             Self::Kbd => "kbd",
@@ -381,6 +385,7 @@ impl Part {
             Self::Surface => &surface::EXAMPLES,
             Self::Scroll => &scroll::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
+            Self::VirtualList => &virtual_list::EXAMPLES,
             Self::LiveRegion => &live_region::EXAMPLES,
             Self::Label => &label::EXAMPLES,
             Self::Kbd => &kbd::EXAMPLES,
@@ -542,6 +547,7 @@ impl Render for Demo {
             Part::Surface => surface::draw(self.example, self, cx),
             Part::Scroll => scroll::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
+            Part::VirtualList => virtual_list::draw(self.example, self, cx),
             Part::LiveRegion => live_region::draw(self.example, self, cx),
             Part::Label => label::draw(self.example, self, cx),
             Part::Kbd => kbd::draw(self.example, self, cx),
@@ -686,6 +692,7 @@ mod tests {
             &super::surface::KEYS[..],
             &super::scroll::KEYS[..],
             &super::message_scroller::KEYS[..],
+            &super::virtual_list::KEYS[..],
             &super::live_region::KEYS[..],
             &super::label::KEYS[..],
             &super::kbd::KEYS[..],

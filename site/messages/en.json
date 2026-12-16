@@ -683,5 +683,10 @@
   "key_close_palette": "Closes the palette with nothing new chosen.",
   "part_dock": "Panels in tabs and splits round a centre and three docks, rearranged by dragging their tabs: an editor's files, pages and log.",
   "example_dock_dock": "Dock",
-  "example_dock_dock_says": "Files in the left dock, two pages in tabs beside a third, a log in the bottom dock."
+  "example_dock_dock_says": "Files in the left dock, two pages in tabs beside a third, a log in the bottom dock.",
+  "part_virtual_list": "A list of thousands of rows or columns: only those in view are made and drawn, so it scrolls as lightly as a short one.",
+  "example_virtual_list_rows": "Ten thousand rows",
+  "example_virtual_list_rows_says": "Rows of one height, of which only the dozen in view are made.",
+  "example_virtual_list_columns": "Columns",
+  "example_virtual_list_columns_says": "A thousand columns side by side, scrolled across."
 }

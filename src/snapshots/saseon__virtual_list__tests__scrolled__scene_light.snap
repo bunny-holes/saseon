@@ -1,0 +1,12 @@
+---
+source: src/virtual_list.rs
+expression: "scene.draw(gpui :: size(gpui :: px(200.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe::new(Some(500)))(window, cx)) })"
+---
+window 200x120
+quad  #d4d4d2  0,0 200x120
+quad  #f5f5f3  8,8 184x104
+text  #0d0d0f  16,9 58.5x10   glyphs 7
+text  #0d0d0f  16,33 58.5x10  glyphs 7
+text  #0d0d0f  16,57 58.5x10  glyphs 7
+text  #0d0d0f  16,81 58.5x10  glyphs 7
+text  #0d0d0f  16,105 58.5x7  glyphs 7

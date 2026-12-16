@@ -1,0 +1,10 @@
+---
+source: src/virtual_list.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"list\", \"row-0\", \"row-3\"]))"
+---
+Window
+
+
+list   8,8 184x104
+row-0  8,8 184x24
+row-3  8,80 184x24
