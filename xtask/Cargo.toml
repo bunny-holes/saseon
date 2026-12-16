@@ -1,17 +1,17 @@
 [package]
 name = "xtask"
 version = "0.0.0"
-edition = "2024"
-rust-version = "1.100"
+edition.workspace = true
+rust-version.workspace = true
 description = "saseon's own work, one command on macOS, Linux and Windows: `cargo xtask check`, `compare`, `web`, `ios`, `shots`, `webp`."
-license = "MIT OR Apache-2.0"
+license.workspace = true
 publish = false
 
 # The Windows pictures are read from the window's own pixels by saseon-os, where saseon keeps its calls to the system
 # that Rust cannot make safe, and written as PNG with the version GPUI's crates lock already.
 [target.'cfg(windows)'.dependencies]
 png = "0.18"
-saseon-os = { path = "../os" }
+saseon-os.workspace = true
 
 [lints]
 workspace = true

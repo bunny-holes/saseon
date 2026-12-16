@@ -1,11 +1,12 @@
 [package]
 name = "saseon-theme"
-version = "0.5.0"
-edition = "2024"
-rust-version = "1.100"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "saseon's colours and steps: Skeleton's colour system in OKLCH, its light and dark tokens, space and text steps, with GPUI's side behind a feature."
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/bunny-holes/saseon"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["gpui", "theme", "oklch", "design-system"]
 categories = ["gui"]
 
@@ -21,6 +22,11 @@ gpui = { workspace = true, optional = true }
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
 insta = "1"
+
+# docs.rs builds the documentation on Linux, every feature on.
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [lints]
 workspace = true

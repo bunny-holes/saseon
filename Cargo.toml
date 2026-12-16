@@ -1,13 +1,16 @@
 [package]
 name = "saseon"
-version = "0.5.0"
-edition = "2024"
-rust-version = "1.100"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "A line language for GPUI: theme tokens, cut corners, hatching, letter-spaced text and the controls drawn with them."
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/bunny-holes/saseon"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["gpui", "ui", "design-system", "theme"]
 categories = ["gui"]
+# The library alone: the other crates of the workspace, the site and the web line language are published on their own.
+include = ["src/**", "LICENSE-*", "README.md", "CHANGELOG.md", "Cargo.toml"]
 
 [features]
 # `saseon::test`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes, the
@@ -28,26 +31,26 @@ gpui.workspace = true
 gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
-saseon-kit = { path = "kit", version = "0.5.0" }
+saseon-kit.workspace = true
 # The fonts and the icons, compiled in, and the asset source that holds them.
-saseon-assets = { path = "assets", version = "0.5.0" }
+saseon-assets.workspace = true
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
-saseon-theme = { path = "theme", version = "0.5.0" }
+saseon-theme.workspace = true
 # The behaviour under the parts, with no colour, size or shape: the window, the keys and menus, the accessibility marks.
-saseon-core = { path = "core", version = "0.5.0" }
+saseon-core.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # `test`, with `test-support`: the tables, the accessibility tree and the scene as text.
-saseon-test = { path = "test", version = "0.5.0", optional = true }
+saseon-test = { workspace = true, optional = true }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
 # GPUI Kit's UI test helpers, for the crate's own tests.
-saseon-kit = { path = "kit", features = ["test-support"] }
+saseon-kit = { workspace = true, features = ["test-support"] }
 # The accessibility marks noted for the tree the tests keep.
-saseon-core = { path = "core", features = ["test-support"] }
+saseon-core = { workspace = true, features = ["test-support"] }
 # What `test` re-exports, for the crate's own tests.
-saseon-test = { path = "test" }
+saseon-test.workspace = true
 # Reads the accessibility tree GPUI dumps as JSON, in the tests that look at one node's properties.
 serde_json = "1"
 # Keeps the text the tests leave as snapshots in `snapshots/` beside them.
@@ -56,6 +59,11 @@ insta = "1"
 # The macOS text system, for the tests that measure real glyphs (the test text system measures every letter as zero).
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui_platform_apple.workspace = true
+
+# docs.rs builds the documentation on Linux, every feature on.
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [lints]
 workspace = true
@@ -92,6 +100,15 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 [workspace]
 members = ["assets", "core", "gallery", "gpui", "kit", "os", "test", "theme", "xtask"]
 
+# What every published crate shares. They are released together, at one version (`cargo xtask publish`).
+[workspace.package]
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/bunny-holes/saseon"
+homepage = "https://saseon.xiyo.dev"
+
 # The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
 # from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.
 [workspace.dependencies]
@@ -104,6 +121,14 @@ gpui_platform_ios = "=0.3.0"
 # GPUI Kit's behaviour layer, which pins the GPUI above exactly: a GPUI bump waits for the release of it that takes the
 # new GPUI. Pinned exactly too (#56).
 gpui-base = "=1.0.0"
+# saseon's own crates, at the one version they are released at.
+saseon = { path = ".", version = "0.5.0" }
+saseon-assets = { path = "assets", version = "0.5.0" }
+saseon-core = { path = "core", version = "0.5.0" }
+saseon-kit = { path = "kit", version = "0.5.0" }
+saseon-os = { path = "os", version = "0.5.0" }
+saseon-test = { path = "test", version = "0.5.0" }
+saseon-theme = { path = "theme", version = "0.5.0" }
 
 [workspace.lints.rust]
 unreachable_pub = "warn"

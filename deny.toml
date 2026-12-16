@@ -22,6 +22,8 @@ allow = [
   "Unicode-3.0",
   "CC0-1.0",
   "Unlicense",
+  # The fonts saseon-assets compiles in.
+  "OFL-1.1",
 ]
 confidence-threshold = 0.93
 unused-allowed-license = "allow"
@@ -34,6 +36,6 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# GPUI 0.3.0 with zed-industries/gpui#427 and XIYO/gpui#3, until a release has them (see `[patch.crates-io]` in
+# GPUI 0.3.0 with zed-industries/gpui#427, XIYO/gpui#3 and XIYO/gpui#4, until a release has them (see `[patch.crates-io]` in
 # Cargo.toml).
 allow-git = ["https://github.com/XIYO/gpui"]

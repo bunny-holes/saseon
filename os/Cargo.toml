@@ -1,11 +1,12 @@
 [package]
 name = "saseon-os"
-version = "0.5.0"
-edition = "2024"
-rust-version = "1.100"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "The calls saseon makes to the system that Rust cannot make safe."
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/bunny-holes/saseon"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 # The version GPUI's Windows platform brings in.
@@ -22,6 +23,11 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }
+
+# docs.rs builds the documentation on Linux, every feature on.
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [lints]
 workspace = true

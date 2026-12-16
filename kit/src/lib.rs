@@ -12,6 +12,8 @@
 //! `message_scroller::MessageScrollerState` holds a [`message_scroller::MessageScrollerList`] and its window layers a
 //! [`window_layers::WindowLayers`].
 
+#![forbid(unsafe_code)]
+
 pub mod live_region;
 pub mod message_scroller;
 mod sizing;

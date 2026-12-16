@@ -183,19 +183,19 @@ flowchart BT
   - `theme.rs`의 값 부분, `space.rs`, `Step`의 값을 옮긴다.
   - 자체 `Oklch` 색 타입을 만들고, `gpui` 기능 아래에 `Hsla` 변환과 GPUI 쪽 API를 둔다.
   - `web/themes` 동등성 테스트도 옮긴다.
-- [ ] **A2 `saseon-assets`**
+- [x] **A2 `saseon-assets`**
   - `assets.rs`, `IconName`, `assets/` 폴더를 옮긴다.
   - `REUSE.toml`의 경로를 고친다 (폰트는 OFL-1.1).
-- [ ] **A3 `saseon-test`**
+- [x] **A3 `saseon-test`**
   - `test.rs`를 옮긴다.
   - saseon 컴포넌트가 쓰는 `ControlTrace::watch`는 saseon이 `test-support` 기능에서 saseon-test를 의존하는 방식으로 잇는다. 순환이 생기면 안 된다.
-- [ ] **A4 `saseon-core`**
+- [x] **A4 `saseon-core`**
   - 3장 표대로 옮기고 나눈다.
   - 지금 모듈끼리 `pub(crate)`로 주고받던 것 중 크레이트 경계를 넘는 것은 `pub`으로 바꾸고 문서를 단다(`missing_docs`).
-- [ ] **A5 `saseon`**
+- [x] **A5 `saseon`**
   - 재수출 경로를 지금과 같게 맞춘다. 예: `saseon::open_window`, `saseon::app::install`, `saseon::theme::Theme`, `saseon::input::InputState`, `saseon::test::…`.
   - `init`이 각 크레이트의 초기화를 부르게 한다.
-- [ ] **A6 워크스페이스**
+- [x] **A6 워크스페이스**
   - 루트 `Cargo.toml`의 `members`와 `[workspace.dependencies]`에 새 크레이트를 넣는다.
   - 크레이트마다 `[lints] workspace = true`, `#![forbid(unsafe_code)]`(saseon-os만 빼고), `rust-version`, 라이선스(saseon-kit만 Apache-2.0)를 둔다.
   - `REUSE.toml`, `xtask check`의 대상, `deny.toml`을 맞춘다.
@@ -387,3 +387,9 @@ burrow 저장소에서 Burrow의 규칙대로 한다.
 - A1: 테마 스냅숏 테스트(색표, 대비표, gpui-base 표)는 saseon-test를 써야 해서 saseon의 `theme` 모듈 테스트로 남겼다. 그래서 스냅숏 이름이 그대로다.
 - B9: Kit JSON은 serde 없이 직접 쓴다(`saseon_theme::kit::theme_set`). Kit의 hover·active 색은 한 단계 진한 shade로 정했다.
 - E4 할 일: site의 추출기(`site/src/lib/source.ts`, `rust.ts`, `parts.ts`)가 `src/theme.rs`, `src/icon.rs`를 직접 읽는다. 새 경로(`theme/src/…`, `assets/src/…`)로 고쳐야 한다.
+- A2: 폰트와 아이콘 폴더는 원래 자리(`assets/fonts`, `assets/icons`)가 새 크레이트 `assets/` 안이 되어 `REUSE.toml`의 경로는 그대로다. saseon-assets의 라이선스는 `(MIT OR Apache-2.0) AND OFL-1.1`이고, `deny.toml`에 `OFL-1.1`을 더했다.
+- A3: saseon-test는 saseon에 의존하지 않는다. `Harness` 트레이트(`init`, `root`)를 두고 `SceneTest<H = Bare>`로 일반화했다. saseon은 `saseon::test::SceneTest`를 `SceneTest<Saseon>`의 별칭으로 내놓아 경로가 그대로다. `ROLES`·`SHADES`·`tokens()`는 `Role::ALL`, `Shade::ALL`, `Theme::tokens()`로 옮겼다.
+- A4: `window_ext`(대화상자·알림 열기)는 그림을 그리므로 saseon에 남겼다. 그 장부는 이미 saseon-kit에 있다. `title_bar`는 창 키 동작(`WindowKey`, `minimize`, `zoom`, `press_strip`)과 OS별 배치(`Side`, `lay_out_for`)를 core에, 띠와 키 그림을 saseon에 두었다. `button`의 확인 누름 상태는 `saseon_core::guard::Guard`로 뺐다. `Cut`(모서리 잘림 수치)은 창 region이 써야 해서 `saseon_core::geometry::Cut`으로 옮기고 saseon `draw`가 재수출한다.
+- A4: core로 옮긴 모듈의 테스트 중 saseon 부품을 그리는 것(a11y, surface, keys, motion)은 saseon의 같은 이름 모듈에 남겨 스냅숏 이름이 그대로다. 부품을 쓰지 않는 `app`, `image`, `guard`, `window`(프레임 끄기) 테스트는 core로 옮겼고, `app` 스냅숏 이름은 `saseon_core__app__…`로 바뀌었다.
+- A4: `MessageScrollerState`는 core에 두고, 뷰가 쓰는 내부(`LEAD`, `Shown`, `Lift`, `Reached`, `lead`, `reached`, `see`, `list_state`, `lift`, `scrolled_changed`, 시험용 `OVERDRAW`·`PAGE`)는 `#[doc(hidden)] pub`으로 열었다. 앱이 쓸 것이 아니라 saseon 뷰만 쓰는 이음새다.
+- A6: 버전·에디션·rust-version·라이선스·저장소·홈페이지를 `[workspace.package]` 한 곳에 두고, saseon 크레이트들을 `[workspace.dependencies]`에 넣었다. 출시 때 버전은 이 두 곳만 고치면 된다(`saseon-gpui`는 갤러리가 `gpui`라는 이름으로 path 의존해서 workspace 의존에 넣지 않았다). 게시하는 크레이트마다 `LICENSE-MIT`·`LICENSE-APACHE`(saseon-kit은 Apache만, saseon-assets는 `LICENSE-OFL`도)를 복사해 두었고, 루트 saseon은 `include`로 라이브러리만 싣는다. saseon-kit에도 `#![forbid(unsafe_code)]`를 넣었다(unsafe가 없다).

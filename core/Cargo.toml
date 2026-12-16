@@ -1,12 +1,12 @@
 [package]
 name = "saseon-core"
-version = "0.5.0"
-edition = "2024"
-rust-version = "1.100"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "The behaviour under saseon's parts, with no colour, size or shape: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures, the message list's state."
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/bunny-holes/saseon"
-homepage = "https://saseon.xiyo.dev"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["gpui", "ui", "window", "accessibility"]
 categories = ["gui"]
 
@@ -26,13 +26,13 @@ gpui.workspace = true
 # GPUI Kit's behaviour layer: the root, the keys of an input, Confirm and Cancel.
 gpui-base.workspace = true
 # GPUI Kit's code taken under its licence: the message list's state.
-saseon-kit = { path = "../kit", version = "0.5.0" }
+saseon-kit.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
 # For `image`: scales a decoded picture down to the size it is drawn at. The version GPUI uses.
 image = { version = "0.25", default-features = false }
 # With `test-support`: notes what `a11y` marks for the accessibility tree a test keeps.
-saseon-test = { path = "../test", version = "0.5.0", optional = true }
+saseon-test = { workspace = true, optional = true }
 
 # For `platform`: the crate behind `gpui::Application` on each system. Android has none here; its platform is an app's
 # own.
@@ -58,7 +58,7 @@ objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "
 
 # The calls to the system Rust cannot make safe: the window's frame on Windows and Reduce Motion.
 [target.'cfg(any(target_os = "macos", target_os = "ios", windows))'.dependencies]
-saseon-os = { path = "../os", version = "0.5.0" }
+saseon-os.workspace = true
 
 # For `motion`: hears the system's Reduce Motion change on the main thread. The version GPUI uses.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
@@ -72,8 +72,11 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 # Keeps the text the tests leave as snapshots in `snapshots/` beside them.
 insta = "1"
 
+
+# docs.rs builds the documentation on Linux, every feature on.
 [package.metadata.docs.rs]
 all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [lints]
 workspace = true
