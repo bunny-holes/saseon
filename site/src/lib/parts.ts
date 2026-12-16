@@ -573,6 +573,21 @@ export const parts: Part[] = [
     use: messages.part_scroll,
   },
   {
+    name: "attachment",
+    types: [
+      { type: "Attachment", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentMedia", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentContent", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentTitle", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentDescription", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentActions", module: "attachment", file: "src/attachment.rs" },
+      { type: "AttachmentGroup", module: "attachment", file: "src/attachment.rs" },
+    ],
+    kit: "attachment::Attachment",
+    on: ["ground", "panel"],
+    use: messages.part_attachment,
+  },
+  {
     name: "message",
     types: [
       { type: "Message", module: "message", file: "src/message.rs" },

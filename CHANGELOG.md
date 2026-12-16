@@ -113,6 +113,14 @@ says so here with how to move.
 
 ### Added
 
+- `attachment`, GPUI Kit's attached file, with Kit's builders: `Attachment` (a chip across or a card that stands;
+  `on_click`, `on_remove`, `on_retry`, `progress`, `tooltip`, `status`) of `AttachmentMedia`, `AttachmentContent`
+  (`AttachmentTitle`, `AttachmentDescription`) and `AttachmentActions`, in an `AttachmentStatus`, and
+  `AttachmentGroup`, a row that scrolls across with ends that fade. Drawn in the line language: square, edged with a
+  hair, dashed while pending and in the error's line when it failed; an upload is an accent bar along its foot, a busy
+  picture is veiled under a ring or a spinner, and the close button shows at its corner under the pointer. Unlike
+  Kit's, a failed card with words carries one Retry, after its description, and the ends of a group show and hide at
+  once. The gallery has a page for it.
 - `message`, `bubble` and `marker`, GPUI Kit's parts of a conversation, with Kit's builders: `Message` (an avatar,
   `MessageHeader`, `MessageContent`, `MessageFooter`, at the start or the end by `MessageAlignment`) in a
   `MessageGroup`; `Bubble` with its `BubbleContent`, `BubbleVariant`s, `BubbleReactions` on an edge and

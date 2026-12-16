@@ -1,0 +1,65 @@
+---
+source: src/attachment.rs
+expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(460.)), | window, cx |\n{\n    cx.new(| cx |\n    (|_: &mut Window, _: &mut Context<Files>| Files)(window, cx))\n})"
+---
+window 300x460
+quad  #f5f5f3    0,0 300x460
+quad  #f5f5f3    8,14 232x56
+quad  #88888e    8,14 232x1
+quad  #88888e    8,15 1x54
+quad  #88888e    239,15 1x54
+quad  #ebebe9    17,23 38x38
+quad  #88888e    8,69 232x1
+quad  #f5f5f3    8,78 232x56
+quad  #88888e    8,78 232x1
+quad  #88888e    8,79 1x54
+quad  #88888e    239,79 1x54
+quad  #ebebe9    17,87 38x38
+quad  #ed5f1e    9,131 92x2
+quad  #88888e    8,133 232x1
+quad  #f5f5f3    8,142 232x56
+quad  #ba1f1c    8,142 232x1
+quad  #ba1f1c    8,143 1x54
+quad  #ba1f1c    239,143 1x54
+quad  #ebebe9    17,151 38x38
+quad  #ba1f1c    17,151 38x1
+quad  #ba1f1c    17,152 1x36
+quad  #ba1f1c    54,152 1x36
+quad  #ba1f1c    17,188 38x1
+quad  #ba1f1c    8,197 232x1
+quad  #f5f5f3    8,206 200x48
+quad  #88888e00  8,206 200x1.5       border 1 #88888e dashed
+quad  #88888e00  8,207.5 1.5x45      border 1 #88888e dashed
+quad  #88888e00  206.5,207.5 1.5x45  border 1 #88888e dashed
+quad  #ebebe9    15,214 32x32
+quad  #88888e00  8,252.5 200x1.5     border 1 #88888e dashed
+quad  #f5f5f3    8,262 120x150
+quad  #88888e    8,262 120x1
+quad  #88888e    8,263 1x148
+quad  #88888e    127,263 1x148
+quad  #ebebe9    17,271 102x102
+quad  #f5f5f3    79,275 36x36
+quad  #0d0d0f    79,275 36x1
+quad  #0d0d0f    79,276 1x34
+quad  #0d0d0f    114,276 1x34
+quad  #0d0d0f    79,310 36x1
+quad  #88888e    8,411 120x1
+path  #88888e    26,96 20x20         edges 18 curved
+path  #ed5f1e    36,96 10.01x18.09   edges 12 curved
+icon  #0d0d0f00  272,12 16x16
+text  #0d0d0f    65,32 84x10         glyphs 10
+text  #0d0d0f    23,41 25x10         glyphs 3
+text  #5a5a5f    65,52.5 43x8.5      glyphs 6
+text  #0d0d0f    65,96 84x10         glyphs 10
+text  #5a5a5f    65,116.5 86x8.5     glyphs 12
+text  #0d0d0f    65,156 84x10        glyphs 10
+icon  #5a5a5f    28,162 16x16
+text  #ba1f1c    65,180.5 57x8.5     glyphs 8
+text  #5a5a5f    127,180.5 7x8.5     glyphs 1
+text  #0d0d0f    148,180.5 35.5x8.5  glyphs 5
+text  #0d0d0f    55,220.5 71.5x8.5   glyphs 10
+text  #0d0d0f    20,229.5 21x8.5     glyphs 3
+text  #5a5a5f    55,238.5 50x8.5     glyphs 7
+icon  #0d0d0f    89,285 16x16
+text  #0d0d0f    55,321 25x10        glyphs 3
+text  #0d0d0f    21,392 75.5x10      glyphs 9

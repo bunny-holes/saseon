@@ -1,0 +1,47 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2    0,0 720x240
+quad  #f5f5f3    24,30 232x56
+quad  #88888e    24,30 232x1
+quad  #88888e    24,31 1x54
+quad  #88888e    255,31 1x54
+quad  #ebebe9    33,39 38x38
+quad  #88888e    24,85 232x1
+quad  #f5f5f3    24,94 232x56
+quad  #88888e    24,94 232x1
+quad  #88888e    24,95 1x54
+quad  #88888e    255,95 1x54
+quad  #ebebe9    33,103 38x38
+quad  #ed5f1e    25,147 138x2
+quad  #88888e    24,149 232x1
+quad  #f5f5f3    24,158 232x56
+quad  #ba1f1c    24,158 232x1
+quad  #ba1f1c    24,159 1x54
+quad  #ba1f1c    255,159 1x54
+quad  #ebebe9    33,167 38x38
+quad  #ba1f1c    33,167 38x1
+quad  #ba1f1c    33,168 1x36
+quad  #ba1f1c    70,168 1x36
+quad  #ba1f1c    33,204 38x1
+quad  #ba1f1c    24,213 232x1
+quad  #f5f5f3    24,222 232x18
+quad  #88888e00  24,222 232x1.5         border 1 #88888e dashed
+quad  #88888e00  24,223.5 1.5x16.5      border 1 #88888e dashed
+quad  #88888e00  254.5,223.5 1.5x16.5   border 1 #88888e dashed
+quad  #ebebe9    33,231 38x9
+path  #88888e    42,112 20x20           edges 16 curved
+path  #ed5f1e    46.12,112 15.88x20.01  edges 16 curved
+icon  #0d0d0f00  264,28 16x16
+text  #0d0d0f    81,48 84x10            glyphs 10
+text  #0d0d0f    39,57 25x10            glyphs 3
+text  #5a5a5f    81,68.5 43x8.5         glyphs 6
+text  #0d0d0f    81,112 75.5x10         glyphs 9
+text  #5a5a5f    81,132.5 71.5x8.5      glyphs 10
+text  #0d0d0f    81,172 84x10           glyphs 10
+icon  #5a5a5f    44,178 16x16
+text  #ba1f1c    81,196.5 57x8.5        glyphs 8
+text  #5a5a5f    143,196.5 7x8.5        glyphs 1
+text  #0d0d0f    164,196.5 35.5x8.5     glyphs 5

@@ -30,6 +30,7 @@ pub mod a11y;
 pub mod accordion;
 pub mod alert;
 pub mod assets;
+pub mod attachment;
 pub mod avatar;
 pub mod badge;
 pub mod breadcrumb;

@@ -8,6 +8,7 @@
 mod accordion;
 mod alert;
 mod alert_dialog;
+mod attachment;
 mod avatar;
 mod badge;
 mod breadcrumb;
@@ -161,6 +162,7 @@ pub(crate) enum Part {
     Table,
     Surface,
     Scroll,
+    Attachment,
     Message,
     MessageScroller,
     VirtualList,
@@ -185,7 +187,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 81] = [
+    pub(crate) const ALL: [Self; 82] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -247,6 +249,7 @@ impl Part {
         Self::Table,
         Self::Surface,
         Self::Scroll,
+        Self::Attachment,
         Self::Message,
         Self::MessageScroller,
         Self::VirtualList,
@@ -333,6 +336,7 @@ impl Part {
             Self::Table => "table",
             Self::Surface => "surface",
             Self::Scroll => "scroll",
+            Self::Attachment => "attachment",
             Self::Message => "message",
             Self::MessageScroller => "message-scroller",
             Self::VirtualList => "virtual-list",
@@ -425,6 +429,7 @@ impl Part {
             Self::Table => &table::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
             Self::Scroll => &scroll::EXAMPLES,
+            Self::Attachment => &attachment::EXAMPLES,
             Self::Message => &message::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
             Self::VirtualList => &virtual_list::EXAMPLES,
@@ -605,6 +610,7 @@ impl Render for Demo {
             Part::Table => table::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
             Part::Scroll => scroll::draw(self.example, self, cx),
+            Part::Attachment => attachment::draw(self.example, self, cx),
             Part::Message => message::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
             Part::VirtualList => virtual_list::draw(self.example, self, cx),
@@ -759,6 +765,7 @@ mod tests {
             &super::table::KEYS[..],
             &super::surface::KEYS[..],
             &super::scroll::KEYS[..],
+            &super::attachment::KEYS[..],
             &super::message::KEYS[..],
             &super::message_scroller::KEYS[..],
             &super::virtual_list::KEYS[..],
