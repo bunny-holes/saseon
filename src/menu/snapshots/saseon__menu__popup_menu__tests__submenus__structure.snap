@@ -1,0 +1,16 @@
+---
+source: src/menu/popup_menu.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"menu\", \"submenu\"]))"
+---
+Window
+  Menu "View"  on_action=Focus
+    MenuItemCheckBox "Wrap lines"  on_action=Click toggled=True
+    MenuItem "Share"  expanded=true on_action=Click
+    MenuItem "Paste"  on_action=Click
+  Menu "Share"  on_action=Focus
+    MenuItem "Copy link"  on_action=Click
+    MenuItem "Paste link"  on_action=Click
+
+
+menu     171,37 160x64
+submenu  170,36 162x66

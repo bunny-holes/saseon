@@ -3,13 +3,15 @@
 use std::rc::Rc;
 
 use gpui::{
-    Action, AnyElement, App, AppContext as _, ClickEvent, Context, DismissEvent, ElementId, Entity,
-    EventEmitter, FocusHandle, Focusable, InteractiveElement as _, IntoElement, KeyDownEvent,
-    ParentElement as _, Pixels, Render, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px, svg,
+    Action, AnyElement, App, AppContext as _, Bounds, ClickEvent, Context, DismissEvent, ElementId,
+    Entity, EventEmitter, FocusHandle, Focusable, InteractiveElement as _, IntoElement,
+    KeyDownEvent, MouseDownEvent, ParentElement as _, Pixels, Point, Render, SharedString,
+    StatefulInteractiveElement as _, Styled as _, WeakEntity, Window, anchored, canvas, deferred,
+    div, prelude::FluentBuilder as _, px, svg,
 };
 
-use crate::icon::{IconName, IconNamed};
+use crate::Side;
+use crate::icon::{Icon, IconName, IconNamed};
 use crate::popover::floating;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -22,6 +24,8 @@ const ROW: f32 = 28.;
 const MIN_WIDTH: f32 = 160.;
 /// The side of an icon or a check in a row.
 const MARK: f32 = 16.;
+/// The height a scrollable menu takes at most, unless told: half the window, up to this.
+const MAX_HEIGHT: f32 = 450.;
 
 type Handler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -37,10 +41,11 @@ enum Run {
     Link(SharedString),
 }
 
-/// A row of a [`PopupMenu`]: a command ([`Self::new`]), a link ([`Self::link`]), a line between groups
-/// ([`Self::separator`]) or a group's name ([`Self::label`]).
+/// A row of a [`PopupMenu`]: a command ([`Self::new`]), a link ([`Self::link`]), a menu of its own
+/// ([`Self::submenu`]), a line between groups ([`Self::separator`]) or a group's name ([`Self::label`]).
 pub struct PopupMenuItem {
     kind: Kind,
+    submenu: Option<Entity<PopupMenu>>,
     label: SharedString,
     name: Option<SharedString>,
     icon: Option<SharedString>,
@@ -53,6 +58,7 @@ pub struct PopupMenuItem {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
     Command,
+    Submenu,
     Separator,
     Label,
 }
@@ -62,6 +68,7 @@ impl PopupMenuItem {
     pub fn new(label: impl Into<SharedString>) -> Self {
         Self {
             kind: Kind::Command,
+            submenu: None,
             label: label.into(),
             name: None,
             icon: None,
@@ -69,6 +76,16 @@ impl PopupMenuItem {
             disabled: false,
             checked: None,
             danger: false,
+        }
+    }
+
+    /// A row that opens `menu` beside it, as GPUI Kit's `PopupMenuItem::submenu`: under the pointer, or by Right,
+    /// Return or Space; Left goes back. A command chosen in it closes every menu.
+    pub fn submenu(label: impl Into<SharedString>, menu: Entity<PopupMenu>) -> Self {
+        Self {
+            kind: Kind::Submenu,
+            submenu: Some(menu),
+            ..Self::new(label)
         }
     }
 
@@ -150,14 +167,15 @@ impl PopupMenuItem {
     }
 
     fn reachable(&self) -> bool {
-        self.kind == Kind::Command && !self.disabled
+        matches!(self.kind, Kind::Command | Kind::Submenu) && !self.disabled
     }
 }
 
 /// GPUI Kit's `PopupMenu` in saseon's lines: a list of commands in a floating box, with lines between groups, a group's
 /// name, an icon, a check, the key of a command's action at its end. The arrows go along the commands that can be
 /// chosen, round from the ends, Home and End to the first and the last; Return, Space or a press chooses one, and
-/// the menu closes; Escape or a press outside closes it with nothing chosen. It is read as a menu, each command as a
+/// the menu closes; Escape or a press outside closes it with nothing chosen. A row may open a menu of its own beside
+/// it ([`Self::submenu`]), under the pointer or by Right, and Left comes back. It is read as a menu, each command as a
 /// menu item and the one the arrows are on as focused.
 ///
 /// A menu is an entity: [`Self::build`] makes one, which a [`super::DropdownMenu`] or a [`super::ContextMenuExt`]
@@ -170,6 +188,13 @@ pub struct PopupMenu {
     selected: Option<usize>,
     min_width: Option<Pixels>,
     max_width: Option<Pixels>,
+    max_height: Option<Pixels>,
+    scrollable: bool,
+    check_side: Side,
+    /// The menu this one opens from, when it is a submenu.
+    parent: Option<WeakEntity<Self>>,
+    /// Where it was drawn last, for a submenu to tell a press on it from one outside.
+    bounds: Bounds<Pixels>,
 }
 
 impl PopupMenu {
@@ -182,6 +207,11 @@ impl PopupMenu {
             selected: None,
             min_width: None,
             max_width: None,
+            max_height: None,
+            scrollable: false,
+            check_side: Side::Left,
+            parent: None,
+            bounds: Bounds::default(),
         }
     }
 
@@ -220,6 +250,61 @@ impl PopupMenu {
     pub fn max_w(mut self, width: impl Into<Pixels>) -> Self {
         self.max_width = Some(width.into());
         self
+    }
+
+    /// The height it takes at most when [`Self::scrollable`]: half the window, up to 450px, unless told.
+    #[must_use]
+    pub fn max_h(mut self, height: impl Into<Pixels>) -> Self {
+        self.max_height = Some(height.into());
+        self
+    }
+
+    /// Whether its rows scroll when they are taller than [`Self::max_h`].
+    #[must_use]
+    pub fn scrollable(mut self, scrollable: bool) -> Self {
+        self.scrollable = scrollable;
+        self
+    }
+
+    /// The side of the row its options' checks are on: before the words ([`Side::Left`], the default) or at the end.
+    #[must_use]
+    pub fn check_side(mut self, side: Side) -> Self {
+        self.check_side = side;
+        self
+    }
+
+    /// A row that opens a menu of its own, filled by `f`, as GPUI Kit's `PopupMenu::submenu`.
+    #[must_use]
+    pub fn submenu(
+        self,
+        label: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        f: impl Fn(Self, &mut Window, &mut Context<Self>) -> Self + 'static,
+    ) -> Self {
+        self.submenu_with_icon(None, label, window, cx, f)
+    }
+
+    /// A row with an icon that opens a menu of its own, filled by `f`.
+    #[must_use]
+    pub fn submenu_with_icon(
+        self,
+        icon: Option<Icon>,
+        label: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        f: impl Fn(Self, &mut Window, &mut Context<Self>) -> Self + 'static,
+    ) -> Self {
+        let label = label.into();
+        let menu = Self::build(window, cx, f);
+        let parent = cx.entity().downgrade();
+        menu.update(cx, |menu, _| {
+            menu.parent = Some(parent);
+            menu.name.get_or_insert_with(|| label.clone());
+        });
+        let mut item = PopupMenuItem::submenu(label, menu);
+        item.icon = icon.and_then(|icon| icon.source().err().cloned());
+        self.item(item)
     }
 
     /// A command that sends `action`.
@@ -321,9 +406,43 @@ impl PopupMenu {
 
     fn select(&mut self, ix: Option<usize>, cx: &mut Context<Self>) {
         if self.selected != ix {
+            if let Some(open) = self.open_submenu().cloned() {
+                open.update(cx, |menu, cx| menu.select(None, cx));
+            }
             self.selected = ix;
             cx.notify();
         }
+    }
+
+    /// The submenu of the row the arrows or the pointer are on, which is open beside it.
+    fn open_submenu(&self) -> Option<&Entity<Self>> {
+        self.items.get(self.selected?)?.submenu.as_ref()
+    }
+
+    /// Go into the open submenu: its first command, and the keys.
+    fn enter_submenu(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(open) = self.open_submenu().cloned() else {
+            return false;
+        };
+        open.update(cx, |menu, cx| {
+            menu.select(menu.next(None, 1), cx);
+            menu.focus.focus(window, cx);
+        });
+        cx.notify();
+        true
+    }
+
+    /// Back from a submenu to the menu it opens from, the row that opens it still chosen.
+    fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(parent) = self.parent.as_ref().and_then(WeakEntity::upgrade) else {
+            return false;
+        };
+        self.select(None, cx);
+        parent.update(cx, |menu, cx| {
+            menu.focus.focus(window, cx);
+            cx.notify();
+        });
+        true
     }
 
     fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -340,16 +459,70 @@ impl PopupMenu {
                 Some(ix) => self.choose(ix, &ClickEvent::default(), window, cx),
                 None => return,
             },
+            "right" => {
+                // A submenu keeps Left and Right from the menu it opens from, which would open it again.
+                if !self.enter_submenu(window, cx) && self.parent.is_none() {
+                    return;
+                }
+            }
+            "left" => {
+                if !self.leave(window, cx) {
+                    return;
+                }
+            }
             "escape" => self.dismiss(cx),
             _ => return,
         }
         cx.stop_propagation();
     }
 
-    /// Close the menu with nothing chosen.
+    /// Close the menu with nothing chosen, and the menus it opens from.
     fn dismiss(&mut self, cx: &mut Context<Self>) {
         self.selected = None;
         cx.emit(DismissEvent);
+        if let Some(parent) = self.parent.as_ref().and_then(WeakEntity::upgrade) {
+            parent.update(cx, Self::dismiss);
+        }
+    }
+
+    /// A press outside the menu: it closes them all, unless it is in a submenu open beside it, which hears it, or in
+    /// a menu this one opens from.
+    fn pressed_out(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
+        if self.open_submenu().is_some() || self.in_a_parent(event.position, cx) {
+            return;
+        }
+        self.dismiss(cx);
+    }
+
+    /// Where the commands' actions go: the action context of the first menu, or that menu itself, for a submenu's
+    /// own focus is not in the view that takes them.
+    fn context(&self, cx: &App) -> Option<FocusHandle> {
+        if self.action_context.is_some() {
+            return self.action_context.clone();
+        }
+        let mut context = None;
+        let mut parent = self.parent.as_ref().and_then(WeakEntity::upgrade);
+        while let Some(menu) = parent {
+            let menu = menu.read(cx);
+            context = menu
+                .action_context
+                .clone()
+                .or_else(|| Some(menu.focus.clone()));
+            parent = menu.parent.as_ref().and_then(WeakEntity::upgrade);
+        }
+        context
+    }
+
+    fn in_a_parent(&self, position: Point<Pixels>, cx: &App) -> bool {
+        let mut parent = self.parent.as_ref().and_then(WeakEntity::upgrade);
+        while let Some(menu) = parent {
+            let menu = menu.read(cx);
+            if menu.bounds.contains(&position) {
+                return true;
+            }
+            parent = menu.parent.as_ref().and_then(WeakEntity::upgrade);
+        }
+        false
     }
 
     fn choose(
@@ -362,13 +535,18 @@ impl PopupMenu {
         let Some(item) = self.items.get(ix).filter(|item| item.reachable()) else {
             return;
         };
+        if item.kind == Kind::Submenu {
+            self.select(Some(ix), cx);
+            self.enter_submenu(window, cx);
+            return;
+        }
         match &item.run {
             Run::Nothing => {}
             Run::Click(handler) => handler(event, window, cx),
             Run::Link(href) => cx.open_url(href),
             Run::Action(action) => {
                 let action = action.boxed_clone();
-                let context = self.action_context.clone();
+                let context = self.context(cx);
                 window.defer(cx, move |window, cx| {
                     if let Some(context) = context {
                         context.focus(window, cx);
@@ -384,7 +562,8 @@ impl PopupMenu {
         let Run::Action(action) = &item.run else {
             return None;
         };
-        let focus = self.action_context.as_ref().unwrap_or(&self.focus);
+        let context = self.context(cx);
+        let focus = context.as_ref().unwrap_or(&self.focus);
         let key = saseon_kit::kbd::binding_for_action_in(action.as_ref(), focus, window)?;
         Some(saseon_kit::kbd::format(&key, saseon_core::title_bar::system(cx)).into())
     }
@@ -414,8 +593,9 @@ impl PopupMenu {
                 .tone(Tone::Muted, theme)
                 .child(item.label.clone())
                 .into_any_element(),
-            Kind::Command => {
+            Kind::Command | Kind::Submenu => {
                 let selected = self.selected == Some(ix);
+                let check_end = self.check_side == Side::Right;
                 let reachable = item.reachable();
                 let ink = if item.danger {
                     theme.danger(Danger::Tone)
@@ -429,6 +609,14 @@ impl PopupMenu {
                         .size(px(MARK))
                         .flex_none()
                         .text_color(color)
+                };
+                let check = || {
+                    div()
+                        .size(px(MARK))
+                        .flex_none()
+                        .when(item.checked == Some(true), |slot| {
+                            slot.child(mark(IconNamed::path(IconName::Check), ink))
+                        })
                 };
                 div()
                     .id(ElementId::NamedInteger("menu-item".into(), ix as u64))
@@ -449,6 +637,10 @@ impl PopupMenu {
                         selected,
                         gpui::StatefulInteractiveElement::aria_active_descendant,
                     )
+                    .when(item.kind == Kind::Submenu, |row| {
+                        row.aria_expanded(selected && reachable)
+                    })
+                    .relative()
                     .h(px(ROW))
                     .flex()
                     .items_center()
@@ -458,16 +650,7 @@ impl PopupMenu {
                     .text_color(ink)
                     .when(selected && reachable, |row| row.bg(theme.panel2()))
                     .when(!reachable, |row| row.opacity(0.45))
-                    .when(checks, |row| {
-                        row.child(
-                            div()
-                                .size(px(MARK))
-                                .flex_none()
-                                .when(item.checked == Some(true), |slot| {
-                                    slot.child(mark(IconNamed::path(IconName::Check), ink))
-                                }),
-                        )
-                    })
+                    .when(checks && !check_end, |row| row.child(check()))
                     .when_some(item.icon.clone(), |row, icon| {
                         row.child(mark(icon, theme.muted()))
                     })
@@ -487,6 +670,14 @@ impl PopupMenu {
                                 .child(key),
                         )
                     })
+                    .when(checks && check_end, |row| row.child(check()))
+                    .when(item.kind == Kind::Submenu, |row| {
+                        row.child(mark(IconNamed::path(IconName::ChevronRight), theme.muted()))
+                    })
+                    .when_some(
+                        item.submenu.clone().filter(|_| selected && reachable),
+                        |row, menu| row.child(beside(menu)),
+                    )
                     .when(reachable, |row| {
                         row.on_hover(cx.listener(move |menu, hovered: &bool, _, cx| {
                             if *hovered {
@@ -505,6 +696,27 @@ impl PopupMenu {
     }
 }
 
+/// A submenu, floated beside the row that opens it, flipped to the other side where it does not fit.
+fn beside(menu: Entity<PopupMenu>) -> impl IntoElement {
+    div()
+        .absolute()
+        .top(px(-Space::Tight.px() - 1.))
+        .left_full()
+        .ml(px(Space::Tight.px() + 1.))
+        .child(
+            deferred(
+                anchored().snap_to_window_with_margin(px(8.)).child(
+                    div()
+                        .id("submenu")
+                        .debug_selector(|| "submenu".to_owned())
+                        .occlude()
+                        .child(menu),
+                ),
+            )
+            .with_priority(1),
+        )
+}
+
 impl EventEmitter<DismissEvent> for PopupMenu {}
 
 impl Focusable for PopupMenu {
@@ -520,6 +732,11 @@ impl Render for PopupMenu {
         let rows: Vec<AnyElement> = (0..self.items.len())
             .map(|ix| self.row(ix, checks, &theme, window, cx))
             .collect();
+        let entity = cx.entity();
+        let scrollable = self.scrollable;
+        let max_height = self
+            .max_height
+            .unwrap_or_else(|| (window.viewport_size().height * 0.5).min(px(MAX_HEIGHT)));
         floating(&theme).child(
             div()
                 .id("menu")
@@ -533,14 +750,36 @@ impl Render for PopupMenu {
                 .track_focus(&self.focus)
                 .key_context("PopupMenu")
                 .on_key_down(cx.listener(Self::key_down))
-                .on_mouse_down_out(cx.listener(|menu, _, _, cx| menu.dismiss(cx)))
+                .on_mouse_down_out(cx.listener(|menu, event, _, cx| menu.pressed_out(event, cx)))
                 .occlude()
                 .flex()
                 .flex_col()
                 .p(px(Space::Tight.px()))
                 .min_w(self.min_width.unwrap_or(px(MIN_WIDTH)))
                 .when_some(self.max_width, gpui::Styled::max_w)
-                .children(rows),
+                .child(
+                    canvas(
+                        move |bounds, _, cx| entity.update(cx, |menu, _| menu.bounds = bounds),
+                        |_, (), _, _| {},
+                    )
+                    .absolute()
+                    .size_full(),
+                )
+                .map(|menu| {
+                    if scrollable {
+                        menu.child(
+                            div()
+                                .id("menu-rows")
+                                .flex()
+                                .flex_col()
+                                .overflow_y_scroll()
+                                .max_h(max_height)
+                                .children(rows),
+                        )
+                    } else {
+                        menu.children(rows)
+                    }
+                }),
         )
     }
 }
@@ -657,5 +896,157 @@ mod tests {
         window.simulate_click(gpui::point(px(230.), px(210.)), Modifiers::none());
         window.run_until_parked();
         assert_eq!(probe.read_with(&window, |probe, _| probe.done), 2);
+    }
+
+    /// A menu whose second row opens another, open, and whose options are checked at the end.
+    mod submenus {
+        use gpui::{Modifiers, TestAppContext, VisualTestContext};
+
+        use super::super::*;
+        use super::{Copy, Paste};
+        use crate::test::TestWindowExt as _;
+
+        pub(super) struct Probe {
+            menu: Entity<PopupMenu>,
+            done: usize,
+            copied: usize,
+        }
+
+        impl Probe {
+            pub(super) fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                let menu = PopupMenu::build(window, cx, |menu, window, cx| {
+                    menu.accessibility_label("View")
+                        .check_side(Side::Right)
+                        .menu_with_check("Wrap lines", true, Box::new(Paste))
+                        .submenu("Share", window, cx, |menu, _, _| {
+                            menu.menu("Copy link", Box::new(Copy))
+                                .menu("Paste link", Box::new(Paste))
+                        })
+                        .menu("Paste", Box::new(Paste))
+                });
+                menu.update(cx, |menu, _| menu.selected = Some(1));
+                cx.subscribe(&menu, |probe: &mut Self, _, _: &DismissEvent, _| {
+                    probe.done += 1;
+                })
+                .detach();
+                Self {
+                    menu,
+                    done: 0,
+                    copied: 0,
+                }
+            }
+
+            fn child(&self, cx: &App) -> Entity<PopupMenu> {
+                self.menu.read(cx).items[1]
+                    .submenu
+                    .clone()
+                    .expect("the second row opens a menu")
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .p(px(8.))
+                    .size_full()
+                    .flex()
+                    .items_start()
+                    .bg(cx.theme().ground())
+                    .on_action(cx.listener(|probe, _: &Copy, _, _| probe.copied += 1))
+                    .child(self.menu.clone())
+            }
+        }
+
+        crate::test::states!(Probe::new, (420., 160.), ["menu", "submenu"]);
+
+        fn opened(cx: &mut TestAppContext) -> (Entity<Probe>, VisualTestContext) {
+            cx.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+            });
+            let (probe, mut window) = crate::test::open(cx, Probe::new);
+            window.simulate_resize(gpui::size(px(420.), px(160.)));
+            window.update(|window, cx| {
+                probe.update(cx, |probe, cx| {
+                    probe.menu.update(cx, |menu, cx| {
+                        menu.select(None, cx);
+                        menu.focus.focus(window, cx);
+                    });
+                });
+            });
+            window.run_until_parked();
+            (probe, window)
+        }
+
+        #[gpui::test]
+        fn right_goes_in_left_comes_back_and_a_choice_closes_both(cx: &mut TestAppContext) {
+            let (probe, mut window) = opened(cx);
+            let child = probe.read_with(&window, Probe::child);
+            window.update(|window, cx| {
+                window.press("down", cx);
+                window.press("down", cx);
+            });
+            window.run_until_parked();
+            assert!(
+                window.debug_bounds("submenu").is_some(),
+                "the row the arrows are on opens its menu"
+            );
+            window.update(|window, cx| window.press("right", cx));
+            window.run_until_parked();
+            assert_eq!(child.read_with(&window, |menu, _| menu.selected), Some(0));
+            assert!(window.update(|window, cx| child.read(cx).focus.is_focused(window)));
+            window.update(|window, cx| window.press("left", cx));
+            window.run_until_parked();
+            assert_eq!(child.read_with(&window, |menu, _| menu.selected), None);
+            assert_eq!(
+                probe.read_with(&window, |probe, cx| probe.menu.read(cx).selected),
+                Some(1),
+                "back on the row that opens it"
+            );
+            window.update(|window, cx| window.press("enter", cx));
+            window.run_until_parked();
+            assert_eq!(child.read_with(&window, |menu, _| menu.selected), Some(0));
+            window.update(|window, cx| window.press("enter", cx));
+            window.run_until_parked();
+            assert_eq!(
+                probe.read_with(&window, |probe, _| (probe.copied, probe.done)),
+                (1, 1),
+                "the submenu's command is sent and the menu it opens from closes"
+            );
+        }
+
+        #[gpui::test]
+        fn the_pointer_opens_it_and_a_press_in_it_does_not_close_the_menu(cx: &mut TestAppContext) {
+            let (probe, mut window) = opened(cx);
+            let row = window
+                .debug_bounds("menu")
+                .expect("the menu is drawn")
+                .origin
+                + gpui::point(px(40.), px(4. + 28. + 14.));
+            window.simulate_mouse_move(row, None, Modifiers::none());
+            window.run_until_parked();
+            let submenu = window
+                .debug_bounds("submenu")
+                .expect("the pointer opens it");
+            assert!(
+                submenu.origin.x > row.x,
+                "it stands beside the menu, not over it"
+            );
+            window.simulate_click(
+                submenu.origin + gpui::point(px(40.), px(18.)),
+                Modifiers::none(),
+            );
+            window.run_until_parked();
+            assert_eq!(
+                probe.read_with(&window, |probe, _| (probe.copied, probe.done)),
+                (1, 1),
+                "a press in the submenu chooses there, then both close"
+            );
+            window.simulate_click(gpui::point(px(410.), px(150.)), Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(probe.read_with(&window, |probe, _| probe.done), 2);
+        }
     }
 }

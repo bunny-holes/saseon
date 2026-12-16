@@ -1,0 +1,20 @@
+---
+source: src/menu/popup_menu.rs
+expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 420x160
+quad    #d4d4d2    0,0 420x160
+shadow  #00000040  8,16 162x94     blur 24
+path    #f5f5f3    8,8 162x94      corners 8,8 170,8 170,94 162,102 8,102
+path    #0d0d0f    8,8 162x94      edges 21
+icon    #0d0d0f    141,19 16x16
+text    #0d0d0f    21,26 84x10     glyphs 10
+text    #0d0d0f    21,82 42x10     glyphs 5
+quad    #ebebe9    13,41 152x28
+icon    #5a5a5f    141,47 16x16
+text    #0d0d0f    21,54 42x10     glyphs 5
+shadow  #00000040  170,44 162x66   blur 24
+path    #f5f5f3    170,36 162x66   corners 170,36 332,36 332,94 324,102 170,102
+path    #0d0d0f    170,36 162x66   edges 21
+text    #0d0d0f    183,54 75.5x10  glyphs 9
+text    #0d0d0f    183,82 84x10    glyphs 10

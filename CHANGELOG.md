@@ -152,6 +152,10 @@ says so here with how to move.
 
 ### Added
 
+- `PopupMenu::submenu`, `PopupMenu::submenu_with_icon` and `PopupMenuItem::submenu`, as GPUI Kit's: a row that opens a
+  menu of its own beside it, under the pointer or by Right, Return or Space, Left coming back; a command chosen there
+  goes where the first menu's would and closes every menu. `PopupMenu::scrollable` and `PopupMenu::max_h` let the rows
+  scroll, and `PopupMenu::check_side(Side::Right)` puts the options' checks at the end of their rows.
 - `GroupBoxVariant::as_str` and `GroupBoxVariant::from_str`, GPUI Kit's names; `Rating::with_size` without `Sizable`
   in scope, as Kit's own; the questionnaire's parts are `Sizable`, taken and not used, as saseon draws one size.
 - `Tab` has GPUI Kit's `disabled`, `prefix` and `suffix` and is `Styled`; `TabBar` has `prefix`, `suffix`,
