@@ -1,0 +1,29 @@
+---
+source: src/setting/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"settings\"]))"
+---
+Window
+  Navigation
+    TextInput "Search settings"  on_action=Focus,SetValue placeholder=Search value=""
+      TextRun  value=""
+    List
+      ListItem
+        Button "General"  expanded=false on_action=Click,Focus selected=true
+    Group "More"
+      List
+        ListItem
+          Button "Advanced"  on_action=Click,Focus selected=false
+  Button "Reset all"  on_action=Click,Focus
+  Group "Appearance"
+    Switch "Compact rows"  on_action=Click,Focus toggled=True
+    Button "Font: Sans"  expanded=false on_action=Click,Focus
+  Group "Text"
+    SpinButton "Font size"  max_numeric_value=72.0 min_numeric_value=8.0 numeric_value=14.0 numeric_value_step=1.0
+      Button "Decrease"  on_action=Click
+      TextInput "Font size"  on_action=Focus,SetValue value=14
+        TextRun  value=14
+      Button "Increase"  on_action=Click
+    CheckBox "Confirm before closing"  toggled=True
+
+
+settings  0,0 880x640

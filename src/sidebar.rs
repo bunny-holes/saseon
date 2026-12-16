@@ -18,18 +18,19 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
-    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
+    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, Image, ImageFormat,
+    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, img,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Cut, focus_ring, focus_visible};
-use crate::icon::{IconName, IconNamed};
+use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -571,12 +572,13 @@ impl SidebarItem for SidebarMenu {
 pub struct SidebarMenuItem {
     id: Option<ElementId>,
     label: SharedString,
-    icon: Option<SharedString>,
+    icon: Option<Icon>,
     accessibility_label: Option<SharedString>,
     active: bool,
     disabled: bool,
     collapsed: bool,
     default_open: bool,
+    request_open: bool,
     click_to_open: bool,
     click_to_toggle: bool,
     on_click: Option<OnClick>,
@@ -596,6 +598,7 @@ impl SidebarMenuItem {
             disabled: false,
             collapsed: false,
             default_open: false,
+            request_open: false,
             click_to_open: false,
             click_to_toggle: false,
             on_click: None,
@@ -612,10 +615,11 @@ impl SidebarMenuItem {
         self
     }
 
-    /// The icon before its label, and all of it when its sidebar is folded.
+    /// The icon before its label, and all of it when its sidebar is folded: an [`IconName`] or an [`Icon`], as GPUI
+    /// Kit's takes.
     #[must_use]
-    pub fn icon(mut self, icon: impl IconNamed) -> Self {
-        self.icon = Some(icon.path());
+    pub fn icon(mut self, icon: impl Into<Icon>) -> Self {
+        self.icon = Some(icon.into());
         self
     }
 
@@ -647,6 +651,14 @@ impl SidebarMenuItem {
     #[must_use]
     pub fn default_open(mut self, open: bool) -> Self {
         self.default_open = open;
+        self
+    }
+
+    /// Opens its submenu in this frame, as GPUI Kit's does: for an app that moves to the row's place by other means.
+    /// The row is still closed by a press, Left, or its chevron.
+    #[must_use]
+    pub fn request_open(mut self, open: bool) -> Self {
+        self.request_open = open;
         self
     }
 
@@ -707,6 +719,11 @@ impl SidebarMenuItem {
                 move |_, _| open
             })
         });
+        if self.request_open
+            && let Some(open_state) = &open_state
+        {
+            open_state.update(cx, |open, _| *open = true);
+        }
         let open = !self.collapsed && open_state.as_ref().is_some_and(|open| *open.read(cx));
         let focus = window
             .use_keyed_state((id.clone(), SharedString::from("focus")), cx, |_, cx| {
@@ -726,95 +743,103 @@ impl SidebarMenuItem {
         let suffix = (!self.collapsed)
             .then(|| self.suffix.as_ref().map(|suffix| suffix(window, cx)))
             .flatten();
-        let row =
-            div()
-                .id("sidebar-item")
-                .debug_selector({
-                    let selector = id.to_string();
-                    move || selector
+        let row = div()
+            .id("sidebar-item")
+            .debug_selector({
+                let selector = id.to_string();
+                move || selector
+            })
+            .relative()
+            .role(Role::Button)
+            .aria_label(name)
+            .aria_selected(self.active)
+            .when(has_submenu && !self.collapsed, |row| {
+                row.aria_expanded(open)
+            })
+            .flex_row_dir(cx)
+            .items_center()
+            .gap_by(Space::Near)
+            .h(px(ROW))
+            .px(px(8.))
+            .when(self.collapsed, |row| row.justify_center().px_0())
+            .step(Step::Body)
+            .tone(Tone::Ink, &theme)
+            .when(self.active, |row| {
+                row.fill(Fill::Panel2, &theme).child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .top_0()
+                        .bottom_0()
+                        .w(px(3.))
+                        .bg(theme.ink()),
+                )
+            })
+            .when(!self.active && !self.disabled, |row| {
+                row.hover(move |style| style.bg(theme.panel2()))
+            })
+            .when_some(self.icon.clone(), |row, icon| {
+                let color = if self.active {
+                    theme.ink()
+                } else {
+                    theme.muted()
+                };
+                row.child(match icon.source() {
+                    Ok(data) => img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec())))
+                        .flex_none()
+                        .size(px(ICON))
+                        .into_any_element(),
+                    Err(path) => svg()
+                        .path(path.clone())
+                        .flex_none()
+                        .size(px(ICON))
+                        .text_color(color)
+                        .into_any_element(),
                 })
-                .relative()
-                .role(Role::Button)
-                .aria_label(name)
-                .aria_selected(self.active)
-                .when(has_submenu && !self.collapsed, |row| {
-                    row.aria_expanded(open)
+            })
+            .when(!self.collapsed, |row| {
+                row.child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .child(label.clone()),
+                )
+                .children(suffix)
+                .when_some(open_state.clone(), |row, open_state| {
+                    row.child(chevron(open, &open_state, self.disabled, &theme))
                 })
-                .flex_row_dir(cx)
-                .items_center()
-                .gap_by(Space::Near)
-                .h(px(ROW))
-                .px(px(8.))
-                .when(self.collapsed, |row| row.justify_center().px_0())
-                .step(Step::Body)
-                .tone(Tone::Ink, &theme)
-                .when(self.active, |row| {
-                    row.fill(Fill::Panel2, &theme).child(
-                        div()
-                            .absolute()
-                            .left_0()
-                            .top_0()
-                            .bottom_0()
-                            .w(px(3.))
-                            .bg(theme.ink()),
-                    )
-                })
-                .when(!self.active && !self.disabled, |row| {
-                    row.hover(move |style| style.bg(theme.panel2()))
-                })
-                .when_some(self.icon.clone(), |row, icon| {
-                    row.child(svg().path(icon).flex_none().size(px(ICON)).text_color(
-                        if self.active {
-                            theme.ink()
-                        } else {
-                            theme.muted()
-                        },
-                    ))
-                })
-                .when(!self.collapsed, |row| {
-                    row.child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(label.clone()),
-                    )
-                    .children(suffix)
-                    .when_some(open_state.clone(), |row, open_state| {
-                        row.child(chevron(open, &open_state, self.disabled, &theme))
+            })
+            .when(keyboard, |row| {
+                row.child(focus_ring(Cut::default(), theme.ring()))
+            })
+            .when(!self.disabled, |row| {
+                let on_click = self.on_click.clone();
+                let open_state = open_state.clone();
+                let keyed_open = open_state.clone();
+                let (click_to_open, click_to_toggle) = (self.click_to_open, self.click_to_toggle);
+                let rows = rows.cloned();
+                let own = focus.clone();
+                row.track_focus(&focus)
+                    .cursor_pointer()
+                    .on_click(move |event, window, cx| {
+                        if let Some(open_state) = &open_state {
+                            if click_to_open {
+                                set_open(open_state, true, cx);
+                            } else if click_to_toggle {
+                                set_open(open_state, !*open_state.read(cx), cx);
+                            }
+                        }
+                        if let Some(on_click) = &on_click {
+                            on_click(event, window, cx);
+                        }
                     })
-                })
-                .when(keyboard, |row| {
-                    row.child(focus_ring(Cut::default(), theme.ring()))
-                })
-                .when(!self.disabled, |row| {
-                    let on_click = self.on_click.clone();
-                    let open_state = open_state.clone();
-                    let keyed_open = open_state.clone();
-                    let (click_to_open, click_to_toggle) =
-                        (self.click_to_open, self.click_to_toggle);
-                    let rows = rows.cloned();
-                    let own = focus.clone();
-                    row.track_focus(&focus)
-                        .cursor_pointer()
-                        .on_click(move |event, window, cx| {
-                            if let Some(open_state) = &open_state {
-                                if click_to_open {
-                                    set_open(open_state, true, cx);
-                                } else if click_to_toggle {
-                                    set_open(open_state, !*open_state.read(cx), cx);
-                                }
-                            }
-                            if let Some(on_click) = &on_click {
-                                on_click(event, window, cx);
-                            }
-                        })
-                        .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                            go(event, &own, rows.as_ref(), keyed_open.as_ref(), window, cx);
-                        })
-                });
+                    .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                        go(event, &own, rows.as_ref(), keyed_open.as_ref(), window, cx);
+                    })
+            });
         let row = if self.collapsed {
             with_tooltip(
                 row,

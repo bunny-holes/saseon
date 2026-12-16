@@ -65,6 +65,7 @@ mod resizable;
 mod scroll;
 mod select;
 mod separator;
+mod setting;
 mod sheet;
 mod shimmer;
 mod sidebar;
@@ -158,6 +159,7 @@ pub(crate) enum Part {
     Collapsible,
     Accordion,
     Separator,
+    Setting,
     List,
     Tree,
     ListItem,
@@ -191,7 +193,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 84] = [
+    pub(crate) const ALL: [Self; 85] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -247,6 +249,7 @@ impl Part {
         Self::Collapsible,
         Self::Accordion,
         Self::Separator,
+        Self::Setting,
         Self::List,
         Self::Tree,
         Self::ListItem,
@@ -336,6 +339,7 @@ impl Part {
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
             Self::Separator => "separator",
+            Self::Setting => "setting",
             Self::List => "list",
             Self::Tree => "tree",
             Self::ListItem => "list-item",
@@ -431,6 +435,7 @@ impl Part {
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
             Self::Separator => &separator::EXAMPLES,
+            Self::Setting => &setting::EXAMPLES,
             Self::List => &list::EXAMPLES,
             Self::Tree => &tree::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
@@ -542,6 +547,7 @@ impl Render for Demo {
             Part::List => list::prepare(self.example, self, window, cx),
             Part::Table => table::prepare(self.example, self, window, cx),
             Part::Carousel => carousel::prepare(self.example, self, cx),
+            Part::Setting => setting::prepare(self.example, self, cx),
             Part::Tree => tree::prepare(self.example, self, window, cx),
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Command => command::prepare(self.example, self, window, cx),
@@ -615,6 +621,7 @@ impl Render for Demo {
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
             Part::Separator => separator::draw(self.example, self, cx),
+            Part::Setting => setting::draw(self.example, self, cx),
             Part::List => list::draw(self.example, self, cx),
             Part::Tree => tree::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
@@ -772,6 +779,7 @@ mod tests {
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],
             &super::separator::KEYS[..],
+            &super::setting::KEYS[..],
             &super::list::KEYS[..],
             &super::tree::KEYS[..],
             &super::list_item::KEYS[..],

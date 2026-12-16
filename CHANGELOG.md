@@ -118,6 +118,15 @@ says so here with how to move.
 
 ### Added
 
+- `setting`, GPUI Kit's settings, with Kit's builders: `Settings` (a sidebar of `SettingPage`s, under the headings of
+  `SettingSection`s, with a search, beside the page on display), `SettingPage`, `SettingGroup`, `SettingItem` and
+  `SettingField` (`switch`, `checkbox`, `number_input` with `NumberFieldOptions`, `input`, `dropdown`,
+  `scrollable_dropdown`, `element` with `SettingFieldElement`, `render`; `default_value` and `on_reset`), with
+  `SettingsState` (`set_selected_index`, `reveal_item`, `set_query`), `RenderOptions` and `SelectIndex`. A page shows
+  a button that resets what it shows while a setting differs from its default, and one narrower than 480px sets each
+  title over its field. Written in saseon, from its own parts: a revealed setting is tinted in the selection's fill
+  for up to 10 seconds and named to assistive technology. `SidebarMenuItem` has Kit's `request_open`, and its `icon`
+  takes an `Icon` as well as an `IconName`; `Icon` is `Clone`.
 - `native_menu`, GPUI Kit's menu the system draws, popped up at a point and free to reach past the window's edge:
   `NativeMenu` with Kit's builders (`menu`, `menu_with_disabled`, `menu_with_check`, `menu_with_icon`,
   `menu_with_icon_disabled`, `menu_with_icon_and_disabled`, `separator`, `submenu`, `is_empty`, `show`) and

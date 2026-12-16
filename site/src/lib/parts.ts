@@ -512,6 +512,21 @@ export const parts: Part[] = [
     use: messages.part_separator,
   },
   {
+    name: "setting",
+    types: [
+      { type: "Settings", module: "setting", file: "src/setting/settings.rs" },
+      { type: "SettingsState", module: "setting", file: "src/setting/settings.rs" },
+      { type: "SettingPage", module: "setting", file: "src/setting/page.rs" },
+      { type: "SettingGroup", module: "setting", file: "src/setting/group.rs" },
+      { type: "SettingItem", module: "setting", file: "src/setting/item.rs" },
+      { type: "SettingField", module: "setting", file: "src/setting/field.rs" },
+    ],
+    kit: "setting::{Settings, SettingPage, SettingGroup, SettingItem, SettingField}",
+    draws: ["src/setting.rs"],
+    on: ["ground", "panel"],
+    use: messages.part_setting,
+  },
+  {
     name: "list",
     types: [
       { type: "List", module: "list", file: "src/list/state.rs" },

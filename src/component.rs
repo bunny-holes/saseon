@@ -20,9 +20,9 @@ pub use crate::{
     form, grid_layout, group_box, history, hover_card, icon, image, input, kbd, keys, label, link,
     linked_text, list, marker, menu, message, message_scroller, motion, native_menu, nav_stack,
     notification, pagination, plot, popover, progress, progress_circle, questionnaire, radio,
-    rating, resizable, scroll, searchable_list, select, separator, sheet, shimmer, sidebar,
-    skeleton, slider, space, spinner, status_bar, stepper, styled, surface, switch, tab, table,
-    tag, text, theme, time_field, title_bar, toolbar, tooltip, tree, virtual_list, window,
+    rating, resizable, scroll, searchable_list, select, separator, setting, sheet, shimmer,
+    sidebar, skeleton, slider, space, spinner, status_bar, stepper, styled, surface, switch, tab,
+    table, tag, text, theme, time_field, title_bar, toolbar, tooltip, tree, virtual_list, window,
     window_border,
 };
 pub use gpui_base::{Edges, Root};

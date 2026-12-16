@@ -24,7 +24,7 @@ pub use saseon_assets::{IconName, IconNamed};
 /// GPUI Kit's `Icon::new(icon)` takes no id: Kit's is a glyph alone. saseon's is in the accessibility tree and keeps a
 /// tooltip, which GPUI gives only an element with an id, so it takes its id in `new`, as Kit's parts with state do. It
 /// is [`Sizable`], as Kit's is: 12, 16, 20 (the default) and 24px.
-#[derive(IntoElement)]
+#[derive(Clone, IntoElement)]
 pub struct Icon {
     id: ElementId,
     glyph: SharedString,
