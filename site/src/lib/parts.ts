@@ -415,6 +415,17 @@ export const parts: Part[] = [
     use: messages.part_description_list,
   },
   {
+    name: "table",
+    types: [
+      { type: "Table", module: "table", file: "src/table.rs" },
+      { type: "TableRow", module: "table", file: "src/table.rs" },
+      { type: "TableCell", module: "table", file: "src/table.rs" },
+    ],
+    kit: "table::Table",
+    on: ["ground"],
+    use: messages.part_table,
+  },
+  {
     name: "surface",
     types: [{ type: "Surface", module: "surface", file: "src/surface.rs" }],
     use: messages.part_surface,

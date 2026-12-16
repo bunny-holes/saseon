@@ -52,6 +52,7 @@ mod slider;
 mod spinner;
 mod surface;
 mod switch;
+mod table;
 mod tabs;
 mod tag;
 mod textarea;
@@ -122,6 +123,7 @@ pub(crate) enum Part {
     List,
     ListItem,
     DescriptionList,
+    Table,
     Surface,
     Scroll,
     MessageScroller,
@@ -135,7 +137,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 56] = [
+    pub(crate) const ALL: [Self; 57] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -183,6 +185,7 @@ impl Part {
         Self::List,
         Self::ListItem,
         Self::DescriptionList,
+        Self::Table,
         Self::Surface,
         Self::Scroll,
         Self::MessageScroller,
@@ -244,6 +247,7 @@ impl Part {
             Self::List => "list",
             Self::ListItem => "list-item",
             Self::DescriptionList => "description-list",
+            Self::Table => "table",
             Self::Surface => "surface",
             Self::Scroll => "scroll",
             Self::MessageScroller => "message-scroller",
@@ -311,6 +315,7 @@ impl Part {
             Self::List => &list::EXAMPLES,
             Self::ListItem => &list_item::EXAMPLES,
             Self::DescriptionList => &description_list::EXAMPLES,
+            Self::Table => &table::EXAMPLES,
             Self::Surface => &surface::EXAMPLES,
             Self::Scroll => &scroll::EXAMPLES,
             Self::MessageScroller => &message_scroller::EXAMPLES,
@@ -448,6 +453,7 @@ impl Render for Demo {
             Part::List => list::draw(self.example, self, cx),
             Part::ListItem => list_item::draw(self.example, self, cx),
             Part::DescriptionList => description_list::draw(self.example, self, cx),
+            Part::Table => table::draw(self.example, self, cx),
             Part::Surface => surface::draw(self.example, self, cx),
             Part::Scroll => scroll::draw(self.example, self, cx),
             Part::MessageScroller => message_scroller::draw(self.example, self, cx),
@@ -577,6 +583,7 @@ mod tests {
             &super::list::KEYS[..],
             &super::list_item::KEYS[..],
             &super::description_list::KEYS[..],
+            &super::table::KEYS[..],
             &super::surface::KEYS[..],
             &super::scroll::KEYS[..],
             &super::message_scroller::KEYS[..],

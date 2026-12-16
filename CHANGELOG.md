@@ -148,6 +148,10 @@ An app still depends on `saseon` alone; the others are what it is made of.
   in sections with headers and footers, with a selection the keys move, Return to choose, Escape to let go, and a
   search field over the rows when the state is `searchable`. The rows are the app's, a `ListItem` or anything
   `Selectable`; the rows' positions are GPUI Kit's code, taken into `saseon-kit`.
+- `table::{Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption}`, GPUI Kit's
+  table on the behaviour layer's table parts: a header of muted column names over an ink rule, rows with a hair
+  between them, a footer a step off the panel and a caption; read by row and column. A cell's `text` is what a screen
+  reader reads for it. `ChildElement`, GPUI Kit's, at the root: a child its parent tells its place and size.
 
 ## [0.5.0] - 2026-12-16
 

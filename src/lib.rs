@@ -82,6 +82,7 @@ pub mod styled;
 pub mod surface;
 pub mod switch;
 pub mod tab;
+pub mod table;
 pub mod tag;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test;
@@ -108,6 +109,7 @@ pub use saseon_core::app;
 /// The platform GPUI runs on, from `saseon-core`.
 #[cfg(not(target_os = "android"))]
 pub use saseon_core::platform;
+pub use saseon_kit::child_element::ChildElement;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
 pub use saseon_kit::{Sizable, Size};

@@ -589,5 +589,10 @@
   "example_list_sections": "구역",
   "example_list_sections_says": "같은 버전을 마이너 버전마다 머리글 아래에 묶었습니다.",
   "key_choose_item": "선택한 줄을 고릅니다.",
-  "key_let_go": "선택을 놓습니다."
+  "key_let_go": "선택을 놓습니다.",
+  "part_table": "행과 열로 비교하는 값(버전과 날짜, 청구서, 일정). 받은 것을 그대로 그리며 스크롤하거나 정렬하지 않습니다.",
+  "example_table_table": "표",
+  "example_table_table_says": "합계와 설명이 붙은 릴리스 네 개.",
+  "example_table_small": "작게",
+  "example_table_small_says": "같은 행을 칸마다 여백을 줄여 그립니다."
 }

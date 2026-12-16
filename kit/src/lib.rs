@@ -14,6 +14,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod child_element;
 pub mod description_list;
 pub mod kbd;
 pub mod list_rows;

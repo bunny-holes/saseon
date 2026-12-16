@@ -589,5 +589,10 @@
   "example_list_sections": "Sections",
   "example_list_sections_says": "The same versions under a header for each minor one.",
   "key_choose_item": "Chooses the selected row.",
-  "key_let_go": "Lets go of the selection."
+  "key_let_go": "Lets go of the selection.",
+  "part_table": "Values in rows and columns to compare across: versions and their dates, a bill, a schedule. It draws what it is given; it neither scrolls nor sorts.",
+  "example_table_table": "Table",
+  "example_table_table_says": "Four releases with a total and a caption.",
+  "example_table_small": "Small",
+  "example_table_small_says": "The same rows with less room in each cell."
 }
