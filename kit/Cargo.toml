@@ -1,6 +1,6 @@
 [package]
 name = "saseon-kit"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.100"
 description = "Code saseon takes from GPUI Kit, under GPUI Kit's own licence: the size trait its parts share, the bookkeeping of its message list and of its window's dialogs and notifications, where a window that draws its frame is resized from, its live region and its UI test helpers."
