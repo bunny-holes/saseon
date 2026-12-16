@@ -7,8 +7,8 @@ import { asApp, crateVersion, linesStarting } from "./source.ts";
 /** saseon's version, from the workspace's manifest. */
 export const version = crateVersion(cargoToml);
 
-/** saseon as an app's manifest takes it: the repository at the release's tag. */
-const saseon = `git = "https://github.com/bunny-holes/saseon", tag = "v${version}"`;
+/** saseon as an app's manifest takes it from crates.io: the release's minor version, as Cargo reads `0.6`. */
+const saseon = `version = "${version.split(".").slice(0, 2).join(".")}"`;
 
 /** The lines of an app's `[dependencies]`: GPUI as the gallery takes it, and saseon. */
 export const dependencies = [

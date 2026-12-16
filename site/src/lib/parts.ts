@@ -476,7 +476,7 @@ export const parts: Part[] = [
   },
   {
     name: "surface",
-    types: [{ type: "Surface", module: "surface", file: "src/surface.rs" }],
+    types: [{ type: "Surface", module: "surface", file: "core/src/surface.rs" }],
     use: messages.part_surface,
   },
   {
@@ -493,7 +493,7 @@ export const parts: Part[] = [
     name: "message-scroller",
     types: [
       { type: "MessageScroller", module: "message_scroller", file: "src/message_scroller.rs" },
-      { type: "MessageScrollerState", module: "message_scroller", file: "src/message_scroller.rs" },
+      { type: "MessageScrollerState", module: "message_scroller", file: "core/src/message_scroller.rs" },
     ],
     kit: "message_scroller::{MessageScroller, MessageScrollerState}",
     on: ["ground", "panel"],
@@ -523,7 +523,7 @@ export const parts: Part[] = [
     name: "icon",
     types: [
       { type: "Icon", module: "icon", file: "src/icon.rs" },
-      { type: "IconName", module: "icon", file: "src/icon.rs" },
+      { type: "IconName", module: "icon", file: "assets/src/icon.rs" },
     ],
     kit: "icon::{Icon, IconName}",
     on: ["ground", "panel"],

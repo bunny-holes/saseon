@@ -54,7 +54,7 @@ export const load: PageServerLoad = () => {
       ].join("\n\n"),
       card: rustItem(galleryView, "fn card(", "gallery/src/gallery.rs"),
       controls: rustItem(galleryView, "fn controls(", "gallery/src/gallery.rs"),
-      webInstall: `vp add -D "saseon@github:bunny-holes/saseon#v${version}&path:/web"`,
+      webInstall: "npm i -D saseon",
       webImports: linesStarting(
         pageCss,
         [

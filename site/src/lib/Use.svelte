@@ -52,7 +52,7 @@
       {#snippet text()}
         <ParaglideMessage message={m.step_look_note} {term} />
       {/snippet}
-      <Code file="src/theme.rs · gallery/src/lib.rs" code={code.look} />
+      <Code file="theme/src/theme.rs · gallery/src/lib.rs" code={code.look} />
     </Step>
 
     <Step number="04" label={m.step_plate()} title={m.step_plate_title()}>

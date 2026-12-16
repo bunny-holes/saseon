@@ -149,12 +149,13 @@ function ramps(css: string, path: string): Ramp[] {
  * in dark, and `Pairing::on` the colour of text on those shades.
  */
 export function themePairs(tokenRs: string): Pairing[] {
+  const token = tokenRs.slice(tokenRs.indexOf("impl Token {"));
   const names = new Map(
-    [...between(tokenRs, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
+    [...between(token, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
       /Self::(\w+) => "(\w+)"/g,
     )].map(([, variant, name]) => [variant, name]),
   );
-  const body = between(tokenRs, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
+  const body = between(token, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
   const pairs = [
     ...body.matchAll(/((?:Self::\w+(?: \| )?)+) => Pairing::(of|on)\((\w+), S(\d+), S(\d+)\)/g),
   ].flatMap(([, variants, kind, role, light, dark]) => {

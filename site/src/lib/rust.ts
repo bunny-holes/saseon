@@ -20,7 +20,8 @@ export interface Example {
 /**
  * A part's examples in the order of `EXAMPLES` in `gallery/src/parts/<part>.rs`, each with the function its `draw`
  * calls for it (the arm `"checked" => checked(…)`, or the last arm `_ => checkbox(…)` for the first example; a part
- * with one example has no match, and its `draw` calls its function alone).
+ * with one example has no match, and its `draw` calls its function alone). A part whose `draw` draws every example
+ * itself, from what its `prepare` made, shows those two.
  */
 export function examples(partRs: string, path: string): Example[] {
   const names = [...constant(partRs, "EXAMPLES", path).matchAll(/"([\w-]+)"/g)].map(
@@ -28,13 +29,19 @@ export function examples(partRs: string, path: string): Example[] {
   );
   if (!names.length) throw new Error(`${path}: EXAMPLES has no examples`);
   const draw = rustItem(partRs, "fn draw(", path);
+  const whole = [
+    ...(partRs.includes("fn prepare(") ? [rustItem(partRs, "fn prepare(", path)] : []),
+    draw,
+  ].join("\n\n");
+  const drawn = (name: string) =>
+    new RegExp(`^(?:pub(?:\\(super\\))? )?fn ${name}\\(`, "m").test(partRs);
   return names.map((name, index) => {
     const arm =
       new RegExp(`"${name}" => (\\w+)\\(`).exec(draw) ??
       (index === 0
         ? (/_ => (\w+)\(/.exec(draw) ?? /^ {4}(\w+)\(.*\)\.into_any_element\(\)$/m.exec(draw))
         : null);
-    if (!arm) throw new Error(`${path}: draw has no arm for ${name}`);
+    if (!arm || !drawn(arm[1])) return { name, code: whole };
     return { name, code: rustItem(partRs, `fn ${arm[1]}(`, path) };
   });
 }
