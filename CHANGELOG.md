@@ -132,6 +132,9 @@ An app still depends on `saseon` alone; the others are what it is made of.
 - `combobox::{Combobox, ComboboxState, ComboboxEvent}`, GPUI Kit's: a field that shows the items chosen of a list,
   one or several (`multiple`), the list staying open while several are chosen. Kit's `render_trigger`, `footer` and
   chips for each item are not here yet.
+- `sheet::Sheet` and `WindowExt::{open_sheet, open_sheet_at, has_active_sheet, close_sheet}`, GPUI Kit's, on the
+  behaviour layer's sheet host: a panel along an edge of the window over the veil, its title, close button, body and
+  footer, read as a dialog. Its title takes words, not any element as Kit's does; Kit's `resizable` is not here yet.
 
 ## [0.5.0] - 2026-12-16
 

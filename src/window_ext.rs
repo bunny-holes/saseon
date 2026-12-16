@@ -15,8 +15,10 @@ use gpui::{
 };
 use saseon_kit::window_layers::{DialogId, WindowLayers, WindowStates};
 
+use crate::Placement;
 use crate::dialog::{AlertDialog, Close, Dialog};
 use crate::notification::Notification;
+use crate::sheet::Sheet;
 
 /// How long a notification that hides by itself stays, as GPUI Kit's.
 const AUTOHIDE: Duration = Duration::from_secs(5);
@@ -34,6 +36,7 @@ type Build<D> = Rc<dyn Fn(D, &mut Window, &mut App) -> D>;
 enum Layer {
     Dialog(Build<Dialog>),
     Alert(Build<AlertDialog>),
+    Sheet(Build<Sheet>, Placement),
 }
 
 /// Registers the layers with the behaviour layer's root, for the windows opened after it.
@@ -177,6 +180,12 @@ impl Render for Layers {
                     Layer::Alert(build) => build(AlertDialog::new(), window, cx)
                         .hosted(focus, close, layer)
                         .into_any_element(),
+                    Layer::Sheet(build, placement) => {
+                        let sheet = Sheet::new(window, cx);
+                        build(sheet, window, cx)
+                            .hosted(focus, close, *placement)
+                            .into_any_element()
+                    }
                 };
                 div()
                     .id(("dialog-instance", id.0))
@@ -241,6 +250,27 @@ pub trait WindowExt: Sized {
     /// Whether a dialog is open over the window.
     fn has_active_dialog(&mut self, cx: &mut App) -> bool;
 
+    /// Opens a [`Sheet`] along the window's right edge, as [`Self::open_sheet_at`] does.
+    fn open_sheet<F>(&mut self, cx: &mut App, build: F)
+    where
+        F: Fn(Sheet, &mut Window, &mut App) -> Sheet + 'static,
+    {
+        self.open_sheet_at(Placement::Right, cx, build);
+    }
+
+    /// Opens a [`Sheet`] along the window's `placement` edge, over the dialogs open, and gives it the focus. `build`
+    /// runs each time the layer is drawn, as for [`Self::open_dialog`]. Its close button, Escape and a press on the
+    /// veil close it, and the focus goes back to what had it.
+    fn open_sheet_at<F>(&mut self, placement: Placement, cx: &mut App, build: F)
+    where
+        F: Fn(Sheet, &mut Window, &mut App) -> Sheet + 'static;
+
+    /// Whether a sheet is open over the window.
+    fn has_active_sheet(&mut self, cx: &mut App) -> bool;
+
+    /// Closes the newest sheet, and the dialogs opened over it.
+    fn close_sheet(&mut self, cx: &mut App);
+
     /// Closes the newest dialog, and gives the focus back to what had it when it opened.
     fn close_dialog(&mut self, cx: &mut App);
 
@@ -285,6 +315,39 @@ impl WindowExt for Window {
 
     fn has_active_dialog(&mut self, cx: &mut App) -> bool {
         Layers::read(self, cx).has_active_dialog()
+    }
+
+    fn open_sheet_at<F>(&mut self, placement: Placement, cx: &mut App, build: F)
+    where
+        F: Fn(Sheet, &mut Window, &mut App) -> Sheet + 'static,
+    {
+        Layers::update(self, cx, |layers, window, cx| {
+            layers.open(Layer::Sheet(Rc::new(build), placement), window, cx);
+        });
+    }
+
+    fn has_active_sheet(&mut self, cx: &mut App) -> bool {
+        Layers::read(self, cx)
+            .dialogs()
+            .iter()
+            .any(|layer| matches!(layer.builder(), Layer::Sheet(..)))
+    }
+
+    fn close_sheet(&mut self, cx: &mut App) {
+        Layers::update(self, cx, |layers, window, cx| {
+            let dialogs = layers.layers.dialogs();
+            let Some(at) = dialogs
+                .iter()
+                .rposition(|layer| matches!(layer.builder(), Layer::Sheet(..)))
+            else {
+                return;
+            };
+            let ids: Vec<DialogId> = dialogs[at..].iter().map(|layer| layer.id()).collect();
+            for id in ids.into_iter().rev() {
+                layers.layers.close_dialog_by_id(id, window, cx);
+            }
+            cx.notify();
+        });
     }
 
     fn close_dialog(&mut self, cx: &mut App) {

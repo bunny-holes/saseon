@@ -556,5 +556,13 @@
   "part_combobox": "목록에서 고른 것(하나나 여럿)을 보여 주는 필드. 찾을 검색이 붙습니다.",
   "example_combobox_combobox": "콤보박스",
   "example_combobox_combobox_says": "열린 채로 있는 목록에서 여러 라벨을 고르고 놓습니다.",
-  "key_choose_or_let_go": "방향키가 있는 항목을 고르거나 놓고, 목록을 열어 둡니다."
+  "key_choose_or_let_go": "방향키가 있는 항목을 고르거나 놓고, 목록을 열어 둡니다.",
+  "part_sheet": "창의 한 가장자리에서 미끄러져 나와, 화면에 다 들어가지 않는 것(폼, 세부, 설정)을 담는 패널.",
+  "example_sheet_sheet": "시트",
+  "example_sheet_sheet_says": "오른쪽 가장자리의 필터. 명령은 아래에.",
+  "example_sheet_bottom": "아래에서",
+  "example_sheet_bottom_says": "같은 시트를 창의 아래 가장자리에서.",
+  "key_open_sheet": "시트를 열고 포커스를 그 안으로 옮깁니다.",
+  "key_round_the_sheet": "시트의 컨트롤을 돌며, 밖으로 나가지 않습니다.",
+  "key_close_sheet": "시트를 닫고 포커스를 돌려줍니다."
 }

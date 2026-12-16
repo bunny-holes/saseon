@@ -251,6 +251,13 @@ export const parts: Part[] = [
     use: messages.part_alert_dialog,
   },
   {
+    name: "sheet",
+    types: [{ type: "Sheet", module: "sheet", file: "src/sheet.rs" }],
+    kit: "sheet::Sheet",
+    on: ["ground"],
+    use: messages.part_sheet,
+  },
+  {
     name: "alert",
     types: [{ type: "Alert", module: "alert", file: "src/alert.rs" }],
     kit: "alert::Alert",

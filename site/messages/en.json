@@ -556,5 +556,13 @@
   "part_combobox": "A field that shows what is chosen of a list, one item or several, with a search to find them.",
   "example_combobox_combobox": "Combobox",
   "example_combobox_combobox_says": "Several labels, chosen and let go in a list that stays open.",
-  "key_choose_or_let_go": "Chooses the item the arrows are on, or lets it go, and keeps the list open."
+  "key_choose_or_let_go": "Chooses the item the arrows are on, or lets it go, and keeps the list open.",
+  "part_sheet": "A panel that slides over the window from one edge, for what does not fit in the view: a form, details, settings.",
+  "example_sheet_sheet": "Sheet",
+  "example_sheet_sheet_says": "Filters along the right edge, with their commands at the bottom.",
+  "example_sheet_bottom": "From the bottom",
+  "example_sheet_bottom_says": "The same sheet, from the window's bottom edge.",
+  "key_open_sheet": "Opens the sheet and moves the focus into it.",
+  "key_round_the_sheet": "Goes round the sheet's controls, never out of it.",
+  "key_close_sheet": "Closes the sheet and gives the focus back."
 }

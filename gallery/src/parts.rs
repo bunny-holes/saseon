@@ -42,6 +42,7 @@ mod progress_circle;
 mod radio;
 mod select;
 mod separator;
+mod sheet;
 mod skeleton;
 mod slider;
 mod spinner;
@@ -96,6 +97,7 @@ pub(crate) enum Part {
     Notification,
     Dialog,
     AlertDialog,
+    Sheet,
     Alert,
     Progress,
     ProgressCircle,
@@ -123,7 +125,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 50] = [
+    pub(crate) const ALL: [Self; 51] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -151,6 +153,7 @@ impl Part {
         Self::Notification,
         Self::Dialog,
         Self::AlertDialog,
+        Self::Sheet,
         Self::Alert,
         Self::Progress,
         Self::ProgressCircle,
@@ -206,6 +209,7 @@ impl Part {
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
+            Self::Sheet => "sheet",
             Self::Alert => "alert",
             Self::Progress => "progress",
             Self::ProgressCircle => "progress-circle",
@@ -267,6 +271,7 @@ impl Part {
             Self::Notification => &notification::EXAMPLES,
             Self::Dialog => &dialog::EXAMPLES,
             Self::AlertDialog => &alert_dialog::EXAMPLES,
+            Self::Sheet => &sheet::EXAMPLES,
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
             Self::ProgressCircle => &progress_circle::EXAMPLES,
@@ -394,6 +399,7 @@ impl Render for Demo {
             Part::Notification => notification::draw(self.example, self, cx),
             Part::Dialog => dialog::draw(self.example, self, cx),
             Part::AlertDialog => alert_dialog::draw(self.example, self, cx),
+            Part::Sheet => sheet::draw(self.example, self, cx),
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
@@ -517,6 +523,7 @@ mod tests {
             &super::notification::KEYS[..],
             &super::dialog::KEYS[..],
             &super::alert_dialog::KEYS[..],
+            &super::sheet::KEYS[..],
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
             &super::progress_circle::KEYS[..],
