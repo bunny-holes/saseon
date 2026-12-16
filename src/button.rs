@@ -23,7 +23,7 @@ use saseon_core::guard::Guard;
 use crate::callback::Callback;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::{IconName, IconNamed};
-use crate::theme::{ActiveTheme as _, Danger, SANS, Theme};
+use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
@@ -32,6 +32,15 @@ use gpui_base as base;
 enum Label {
     Visible,
     IconOnly,
+}
+
+/// GPUI Kit's extras: half the room, a caret, and whether its work is under way with the glyph that turns meanwhile.
+#[derive(Default)]
+struct Trim {
+    compact: bool,
+    caret: bool,
+    loading: bool,
+    loading_icon: Option<SharedString>,
 }
 
 struct Interaction {
@@ -45,6 +54,12 @@ enum Kind {
     Primary,
     Plate,
     Ghost,
+    /// Words in the signal tone, underlined under the pointer, with no line and no room round them.
+    Link,
+    /// Words in the ink with no line and no room round them.
+    Text,
+    /// The colours the app gave.
+    Custom(ButtonCustomVariant),
 }
 
 /// The height of a control drawn at `size`, and the side of one that shows only its icon: 36px at the default, the
@@ -65,6 +80,11 @@ const fn padding(size: Size) -> f32 {
         Size::Small => 10.,
         Size::XSmall => 8.,
     }
+}
+
+/// The room on each side of a compact button's label at `size`, half the usual.
+const fn compact_padding(size: Size) -> f32 {
+    padding(size) / 2.
 }
 
 /// The size of a button's label at `size`: 14px at the default, 12px smaller. Its icon is 16px at every size.
@@ -95,6 +115,90 @@ pub enum ButtonVariant {
     /// A command that destroys, drawn as a ghost: red words and no line until the pointer or the keyboard is on it.
     /// saseon's own: GPUI Kit's ghost takes no colour, and its danger is filled or outlined.
     DangerGhost,
+    /// GPUI Kit's second command: in the line language, outlined as the default is.
+    Secondary,
+    /// A command that tells: drawn as a danger one is, in the secondary role.
+    Info,
+    /// A command that succeeds or confirms: drawn as a danger one is, in the success role.
+    Success,
+    /// A command that warns: drawn as a danger one is, in the warning role.
+    Warning,
+    /// Words in the signal tone with no line and no room round them, underlined under the pointer.
+    Link,
+    /// Words in the ink with no line and no room round them.
+    Text,
+    /// The colours the app gives in a [`ButtonCustomVariant`].
+    Custom(ButtonCustomVariant),
+}
+
+/// GPUI Kit's own colours for a button, the one place an app paints a button itself: at rest it is filled with
+/// [`Self::color`] at a fifth and lined with it, its words in [`Self::foreground`]; under the pointer and held down it
+/// fills with [`Self::hover`] and [`Self::active`]. The app checks its own contrast.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct ButtonCustomVariant {
+    color: Hsla,
+    foreground: Hsla,
+    hover_foreground: Option<Hsla>,
+    shadow: bool,
+    hover: Hsla,
+    active: Hsla,
+}
+
+impl ButtonCustomVariant {
+    /// No fill and no line, its words in the ink.
+    pub fn new(cx: &App) -> Self {
+        let clear = cx.theme().panel().opacity(0.);
+        Self {
+            color: clear,
+            foreground: cx.theme().ink(),
+            hover_foreground: None,
+            shadow: false,
+            hover: clear,
+            active: clear,
+        }
+    }
+
+    /// The colour it is lined with, and filled with at a fifth at rest.
+    #[must_use]
+    pub fn color(mut self, color: Hsla) -> Self {
+        self.color = color;
+        self
+    }
+
+    /// The colour of its words and icon.
+    #[must_use]
+    pub fn foreground(mut self, color: Hsla) -> Self {
+        self.foreground = color;
+        self
+    }
+
+    /// The colour of its words and icon under the pointer, [`Self::foreground`] unless told.
+    #[must_use]
+    pub fn hover_foreground(mut self, color: Hsla) -> Self {
+        self.hover_foreground = Some(color);
+        self
+    }
+
+    /// Its fill under the pointer.
+    #[must_use]
+    pub fn hover(mut self, color: Hsla) -> Self {
+        self.hover = color;
+        self
+    }
+
+    /// Its fill held down.
+    #[must_use]
+    pub fn active(mut self, color: Hsla) -> Self {
+        self.active = color;
+        self
+    }
+
+    /// GPUI Kit's shadow: the line language draws no shadow, so it is kept and not drawn.
+    #[must_use]
+    pub fn shadow(mut self, shadow: bool) -> Self {
+        self.shadow = shadow;
+        self
+    }
 }
 
 /// A control drawn in one of the [`ButtonVariant`]s, by GPUI Kit's names, and saseon's plate and ghost that destroys.
@@ -134,6 +238,48 @@ pub trait ButtonVariants: Sized {
     fn danger_ghost(self) -> Self {
         self.with_variant(ButtonVariant::DangerGhost)
     }
+
+    /// GPUI Kit's second command, outlined as the default is.
+    #[must_use]
+    fn secondary(self) -> Self {
+        self.with_variant(ButtonVariant::Secondary)
+    }
+
+    /// A command that tells, in the secondary role.
+    #[must_use]
+    fn info(self) -> Self {
+        self.with_variant(ButtonVariant::Info)
+    }
+
+    /// A command that succeeds or confirms, in the success role.
+    #[must_use]
+    fn success(self) -> Self {
+        self.with_variant(ButtonVariant::Success)
+    }
+
+    /// A command that warns, in the warning role.
+    #[must_use]
+    fn warning(self) -> Self {
+        self.with_variant(ButtonVariant::Warning)
+    }
+
+    /// Words in the signal tone, underlined under the pointer.
+    #[must_use]
+    fn link(self) -> Self {
+        self.with_variant(ButtonVariant::Link)
+    }
+
+    /// Words in the ink, with no line and no room round them.
+    #[must_use]
+    fn text(self) -> Self {
+        self.with_variant(ButtonVariant::Text)
+    }
+
+    /// The colours the app gives.
+    #[must_use]
+    fn custom(self, style: ButtonCustomVariant) -> Self {
+        self.with_variant(ButtonVariant::Custom(style))
+    }
 }
 
 /// How a button takes focus: its own handle or the host's, whether Tab stops at it, and whether it takes focus at mount.
@@ -169,6 +315,8 @@ pub struct Button {
     area: Option<WindowControlArea>,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
+    trim: Trim,
+    held: Option<StyleRefinement>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -199,6 +347,8 @@ impl Button {
             area: None,
             disabled: false,
             action: None,
+            trim: Trim::default(),
+            held: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
         }
@@ -221,6 +371,59 @@ impl Button {
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = label.into();
         self
+    }
+
+    /// Show that its work is under way, as GPUI Kit's: a turning glyph in place of its icon, and no press taken until it
+    /// is done. It keeps its look, as a disabled one does not.
+    #[must_use]
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.trim.loading = loading;
+        self
+    }
+
+    /// The glyph that turns while [`Self::loading`], [`IconName::Loader`] unless told.
+    #[must_use]
+    pub fn loading_icon(mut self, icon: impl IconNamed) -> Self {
+        self.trim.loading_icon = Some(icon.path());
+        self
+    }
+
+    /// Half the room on each side of its words.
+    #[must_use]
+    pub fn compact(mut self) -> Self {
+        self.trim.compact = true;
+        self
+    }
+
+    /// A caret after its words: it opens a menu.
+    #[must_use]
+    pub fn dropdown_caret(mut self, caret: bool) -> Self {
+        self.trim.caret = caret;
+        self
+    }
+
+    /// The style laid over it while it is held down, as GPUI Kit's; never while it is disabled or loading.
+    #[must_use]
+    pub fn active(mut self, style: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self {
+        self.held = Some(style(StyleRefinement::default()));
+        self
+    }
+
+    /// GPUI Kit's tip delay: saseon's tips keep one delay everywhere, so it is taken and not used.
+    #[must_use]
+    pub fn tooltip_show_delay(self, _delay: std::time::Duration) -> Self {
+        self
+    }
+
+    /// The tip, as GPUI Kit's that names the action's keys; saseon shows the tip alone.
+    #[must_use]
+    pub fn tooltip_with_action(
+        self,
+        tooltip: impl Into<SharedString>,
+        _action: &dyn gpui::Action,
+        _context: Option<&str>,
+    ) -> Self {
+        self.tooltip(tooltip)
     }
 
     /// Supply the pointer and keyboard hint independently of the accessible name.
@@ -393,16 +596,29 @@ impl ButtonVariants for Button {
 }
 
 impl Button {
-    /// How the button is drawn when it is not a choice that is on, and whether it is drawn as a command that destroys.
-    fn kind(&self) -> (Kind, bool) {
+    /// How the button is drawn when it is not a choice that is on, and the role it is toned in, if any: error for a
+    /// command that destroys.
+    fn kind(&self) -> (Kind, Option<Role>) {
+        let toned = |role| {
+            if self.outline {
+                (Kind::Line, Some(role))
+            } else {
+                (Kind::Plate, Some(role))
+            }
+        };
         match self.variant {
-            ButtonVariant::Default => (Kind::Line, false),
-            ButtonVariant::Primary => (Kind::Primary, false),
-            ButtonVariant::Plate => (Kind::Plate, false),
-            ButtonVariant::Ghost => (Kind::Ghost, false),
-            ButtonVariant::Danger if self.outline => (Kind::Line, true),
-            ButtonVariant::Danger => (Kind::Plate, true),
-            ButtonVariant::DangerGhost => (Kind::Ghost, true),
+            ButtonVariant::Default | ButtonVariant::Secondary => (Kind::Line, None),
+            ButtonVariant::Primary => (Kind::Primary, None),
+            ButtonVariant::Plate => (Kind::Plate, None),
+            ButtonVariant::Ghost => (Kind::Ghost, None),
+            ButtonVariant::Danger => toned(Role::Error),
+            ButtonVariant::Info => toned(Role::Secondary),
+            ButtonVariant::Success => toned(Role::Success),
+            ButtonVariant::Warning => toned(Role::Warning),
+            ButtonVariant::DangerGhost => (Kind::Ghost, Some(Role::Error)),
+            ButtonVariant::Link => (Kind::Link, None),
+            ButtonVariant::Text => (Kind::Text, None),
+            ButtonVariant::Custom(custom) => (Kind::Custom(custom), None),
         }
     }
 }
@@ -445,10 +661,21 @@ impl Steps {
     /// panel under the pointer, toward the ink held down, as the plate steps. An outlined one fills under the pointer,
     /// unless it is a choice that is off: a fill would say it is on, so it steps off the panel instead (`panel2`, then
     /// the ground) and keeps its words and line red.
-    fn danger(theme: &Theme, kind: Kind, armed: bool, off: bool) -> Self {
-        let tone = theme.danger(Danger::Tone);
-        let fill = theme.danger(Danger::Fill);
-        let held = theme.danger(Danger::Held);
+    fn toned(theme: &Theme, role: Role, kind: Kind, armed: bool, off: bool) -> Self {
+        let tone = theme.pair(role, Shade::S800, Shade::S400);
+        let (fill, held, lit) = if armed {
+            (
+                theme.danger(Danger::Fill),
+                theme.danger(Danger::Held),
+                theme.danger(Danger::Lit),
+            )
+        } else {
+            (
+                theme.pair(role, Shade::S800, Shade::S200),
+                theme.pair(role, Shade::S950, Shade::S50),
+                theme.pair(role, Shade::S700, Shade::S400),
+            )
+        };
         let filled = |fill, line| Paint {
             fill: Some(fill),
             line,
@@ -469,7 +696,7 @@ impl Steps {
         if matches!(kind, Kind::Primary | Kind::Plate) && !off {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(theme.danger(Danger::Lit), theme.ink()),
+                hover: filled(lit, theme.ink()),
                 held: filled(held, held),
             };
         }
@@ -506,11 +733,12 @@ impl RenderOnce for Button {
             self.display = Label::IconOnly;
             self.label = self.tip.clone().unwrap_or_else(|| icon_name(icon));
         }
-        let (kind, is_danger) = self.kind();
+        let (kind, role) = self.kind();
         let id = self.id;
         // As GPUI Kit's, a button is live unless disabled, with an action or without: one without is pressed for what
         // holds it, such as a dialog's `DialogAction` or a popup that takes the press as it passes the button by.
-        let action = (!self.disabled).then(|| {
+        let loading = self.trim.loading && !self.disabled;
+        let action = (!self.disabled && !self.trim.loading).then(|| {
             self.action
                 .unwrap_or_else(|| Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}))
         });
@@ -551,8 +779,9 @@ impl RenderOnce for Button {
         let danger = theme.danger(Danger::Fill);
         let close = self.area == Some(WindowControlArea::Close);
         // A danger button says so at rest too, unless it is disabled. A choice that is off keeps from filling.
-        let steps = (is_danger && action.is_some())
-            .then(|| Steps::danger(&theme, kind, armed, self.selected == Some(false)));
+        let steps = role
+            .filter(|_| action.is_some() || loading)
+            .map(|role| Steps::toned(&theme, role, kind, armed, self.selected == Some(false)));
         // While the keyboard is on it, a button's line is its words' colour where it is filled with danger, so it shows
         // on the fill, and the danger tone where it is not; the ink on any other.
         let edge = match steps {
@@ -572,19 +801,46 @@ impl RenderOnce for Button {
         let (icon_color, icon_hover, icon_held) = if let Some(steps) = steps {
             (steps.rest.words, steps.hover.words, steps.held.words)
         } else {
-            let rest = if armed || matches!(kind, Kind::Plate) {
-                theme.onplate()
-            } else if matches!(kind, Kind::Primary) {
-                theme.onaccent()
-            } else {
-                theme.ink()
+            let rest = match kind {
+                _ if armed => theme.onplate(),
+                Kind::Plate => theme.onplate(),
+                Kind::Primary => theme.onaccent(),
+                Kind::Link => theme.signal(),
+                Kind::Custom(custom) => custom.foreground,
+                Kind::Line | Kind::Ghost | Kind::Text => theme.ink(),
             };
-            let hover = if close || armed || matches!(kind, Kind::Primary | Kind::Plate) {
-                theme.onplate()
-            } else {
-                rest
+            let hover = match kind {
+                _ if close || armed => theme.onplate(),
+                Kind::Primary | Kind::Plate => theme.onplate(),
+                Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
+                Kind::Line | Kind::Ghost | Kind::Link | Kind::Text => rest,
             };
-            (rest, hover, theme.onplate())
+            let held = match kind {
+                Kind::Link | Kind::Text => rest,
+                Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
+                Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => theme.onplate(),
+            };
+            (rest, hover, held)
+        };
+        let bare = matches!(kind, Kind::Link | Kind::Text);
+        let room = if bare {
+            0.
+        } else if self.trim.compact {
+            compact_padding(self.size)
+        } else {
+            padding(self.size)
+        };
+        let glyph = if loading {
+            Some(
+                self.trim
+                    .loading_icon
+                    .clone()
+                    .unwrap_or_else(|| IconName::Loader.path().into()),
+            )
+        } else if armed {
+            Some(IconName::Warn.path().into())
+        } else {
+            self.icon.clone()
         };
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
@@ -616,7 +872,7 @@ impl RenderOnce for Button {
                 if self.display == Label::IconOnly && !armed {
                     b.w(px(height(self.size)))
                 } else {
-                    b.px(px(padding(self.size)))
+                    b.px(px(room))
                 }
             })
             .border_1()
@@ -626,32 +882,39 @@ impl RenderOnce for Button {
             .line_height(px(text(self.size)))
             .whitespace_nowrap()
             .text_color(theme.ink())
-            .when_some(
-                if armed {
-                    Some(IconName::Warn.path().into())
+            .when_some(glyph, |row, icon| {
+                let glyph = svg()
+                    .path(icon)
+                    .size(px(16.))
+                    .flex_none()
+                    .text_color(icon_color);
+                if loading {
+                    row.child(crate::spinner::turning(glyph, cx))
                 } else {
-                    self.icon
-                },
-                |row, icon| {
+                    let held_group = icon_group.clone();
                     row.child(
-                        svg()
-                            .path(icon)
+                        glyph
                             .id(icon_id)
-                            .size(px(16.))
-                            .text_color(icon_color)
-                            .group_hover(icon_group.clone(), move |style| {
-                                style.text_color(icon_hover)
-                            })
-                            .group_active(icon_group, move |style| style.text_color(icon_held)),
+                            .group_hover(icon_group, move |style| style.text_color(icon_hover))
+                            .group_active(held_group, move |style| style.text_color(icon_held)),
                     )
-                },
-            )
+                }
+            })
             .map(|b| {
                 if armed || (self.display == Label::Visible && self.children.is_empty()) {
                     b.child(label)
                 } else {
                     b.children(self.children)
                 }
+            })
+            .when(self.trim.caret, |row| {
+                row.child(
+                    svg()
+                        .path(IconName::ChevronDown.path())
+                        .size(px(16.))
+                        .flex_none()
+                        .text_color(icon_color),
+                )
             });
         let button = if let Some(steps) = steps {
             steps.rest.on(button)
@@ -666,17 +929,30 @@ impl RenderOnce for Button {
                     .border_color(theme.plate())
                     .bg(theme.plate())
                     .text_color(theme.onplate()),
-                Kind::Ghost => button.border_color(theme.panel().opacity(0.)),
+                Kind::Ghost | Kind::Text => button.border_color(theme.panel().opacity(0.)),
+                Kind::Link => button
+                    .border_color(theme.panel().opacity(0.))
+                    .text_color(theme.signal()),
+                Kind::Custom(custom) => button
+                    .border_color(custom.color)
+                    .bg(custom.color.opacity(custom.color.a * 0.2))
+                    .text_color(custom.foreground),
             }
         };
         let button = base::StyledExt::refine_style(button, &self.style);
+        let held = self.held;
         #[cfg(feature = "test-support")]
         let trace_id = id.clone();
         #[cfg(feature = "test-support")]
         let button =
             crate::test::ControlTrace::watch(button, id.to_string(), Some(focus.clone()), cx);
         let Some(action) = action else {
-            return button.disabled(true).opacity(0.45).into_any_element();
+            let button = button.disabled(true);
+            return if loading {
+                button.into_any_element()
+            } else {
+                button.opacity(0.45).into_any_element()
+            };
         };
         let keyboard = focus_visible(&focus, window);
         let button = button.when(keyboard, |b| {
@@ -735,16 +1011,29 @@ impl RenderOnce for Button {
                         Kind::Plate => style
                             .bg(theme.hover(theme.plate()))
                             .border_color(theme.hover(theme.plate())),
+                        Kind::Link => style.underline(),
+                        Kind::Text => style,
+                        Kind::Custom(custom) => style
+                            .bg(custom.hover)
+                            .text_color(custom.hover_foreground.unwrap_or(custom.foreground)),
                     }
                 }
             })
             .focus_visible(move |style| style.underline().border_color(edge))
-            .active(move |style| match steps {
-                Some(steps) => steps.held.on(style),
-                None => style
-                    .bg(theme.plate())
-                    .border_color(theme.plate())
-                    .text_color(theme.onplate()),
+            .active(move |style| {
+                let mut style = match (steps, kind) {
+                    (Some(steps), _) => steps.held.on(style),
+                    (None, Kind::Link | Kind::Text) => style,
+                    (None, Kind::Custom(custom)) => style.bg(custom.active),
+                    (None, _) => style
+                        .bg(theme.plate())
+                        .border_color(theme.plate())
+                        .text_color(theme.onplate()),
+                };
+                if let Some(held) = &held {
+                    gpui::Refineable::refine(&mut style, held);
+                }
+                style
             })
             .on_click(move |event, window, cx| {
                 if self.confirm.is_some() {
@@ -1036,35 +1325,44 @@ mod tests {
     #[test]
     fn the_last_variant_given_is_the_one_a_button_has() {
         let button = || Button::new("delete").label("Delete");
-        let danger = (Kind::Plate, true);
+        let danger = (Kind::Plate, Some(crate::theme::Role::Error));
 
         // `.danger()` alone is filled, where it was outlined; outlined is `.outline()`, before or after it.
         assert_eq!(button().danger().kind(), danger);
-        assert_eq!(button().danger().outline().kind(), (Kind::Line, true));
-        assert_eq!(button().outline().danger().kind(), (Kind::Line, true));
+        assert_eq!(
+            button().danger().outline().kind(),
+            (Kind::Line, Some(crate::theme::Role::Error))
+        );
+        assert_eq!(
+            button().outline().danger().kind(),
+            (Kind::Line, Some(crate::theme::Role::Error))
+        );
 
         // `.ghost().danger()` is the one danger variant, filled, where it was a red ghost: that is `.danger_ghost()`.
         assert_eq!(button().ghost().danger().variant, ButtonVariant::Danger);
         assert_eq!(button().ghost().danger().kind(), danger);
-        assert_eq!(button().danger_ghost().kind(), (Kind::Ghost, true));
+        assert_eq!(
+            button().danger_ghost().kind(),
+            (Kind::Ghost, Some(crate::theme::Role::Error))
+        );
 
         // A variant given after `.danger()` takes the red away.
-        assert_eq!(button().danger().primary().kind(), (Kind::Primary, false));
-        assert_eq!(button().danger().plate().kind(), (Kind::Plate, false));
-        assert_eq!(button().danger().ghost().kind(), (Kind::Ghost, false));
+        assert_eq!(button().danger().primary().kind(), (Kind::Primary, None));
+        assert_eq!(button().danger().plate().kind(), (Kind::Plate, None));
+        assert_eq!(button().danger().ghost().kind(), (Kind::Ghost, None));
 
         // One given before it is gone: `.primary().danger()` and `.plate().danger()` are `.danger()`.
         assert_eq!(button().primary().danger().kind(), danger);
         assert_eq!(button().plate().danger().kind(), danger);
 
         // `outline()` changes no other variant.
-        assert_eq!(button().outline().kind(), (Kind::Line, false));
-        assert_eq!(button().primary().outline().kind(), (Kind::Primary, false));
-        assert_eq!(button().plate().outline().kind(), (Kind::Plate, false));
-        assert_eq!(button().ghost().outline().kind(), (Kind::Ghost, false));
+        assert_eq!(button().outline().kind(), (Kind::Line, None));
+        assert_eq!(button().primary().outline().kind(), (Kind::Primary, None));
+        assert_eq!(button().plate().outline().kind(), (Kind::Plate, None));
+        assert_eq!(button().ghost().outline().kind(), (Kind::Ghost, None));
         assert_eq!(
             button().danger_ghost().outline().kind(),
-            (Kind::Ghost, true)
+            (Kind::Ghost, Some(crate::theme::Role::Error))
         );
     }
 
@@ -1955,5 +2253,136 @@ mod tests {
         }
 
         crate::test::states!(Probe::new, (240., 200.), ["save", "add", "tip", "wide"]);
+
+        /// GPUI Kit's other variants, a loading one, a compact one and one with a caret.
+        mod variants {
+            use gpui::{
+                Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px,
+            };
+
+            use super::super::super::{Button, ButtonCustomVariant, ButtonVariants as _};
+            use crate::Sizable as _;
+            use crate::theme::ActiveTheme as _;
+
+            struct Probe;
+
+            impl Probe {
+                fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
+                    Self
+                }
+            }
+
+            impl Render for Probe {
+                fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                    let custom = ButtonCustomVariant::new(cx)
+                        .color(cx.theme().signal())
+                        .foreground(cx.theme().signal())
+                        .hover(cx.theme().signal().opacity(0.1))
+                        .active(cx.theme().signal().opacity(0.2));
+                    div()
+                        .size_full()
+                        .flex()
+                        .flex_wrap()
+                        .items_start()
+                        .gap(px(8.))
+                        .p(px(8.))
+                        .bg(cx.theme().ground())
+                        .child(Button::new("secondary").label("Secondary").secondary())
+                        .child(Button::new("info").label("Info").info())
+                        .child(Button::new("success").label("Success").success())
+                        .child(Button::new("warning").label("Warning").warning().outline())
+                        .child(Button::new("link").label("Link").link())
+                        .child(Button::new("text").label("Text").text())
+                        .child(Button::new("custom").label("Custom").custom(custom))
+                        .child(
+                            Button::new("loading")
+                                .label("Saving")
+                                .primary()
+                                .loading(true),
+                        )
+                        .child(Button::new("compact").label("Compact").compact().small())
+                        .child(Button::new("caret").label("More").dropdown_caret(true))
+                }
+            }
+
+            crate::test::states!(
+                Probe::new,
+                (400., 200.),
+                [
+                    "secondary",
+                    "info",
+                    "success",
+                    "warning",
+                    "link",
+                    "text",
+                    "custom",
+                    "loading",
+                    "compact",
+                    "caret"
+                ]
+            );
+
+            /// The words of a toned button on the panel, on `panel2` under the pointer, and the words on its fills,
+            /// for every role a variant tones it in, and a link's words on the panel: in every scheme and look.
+            #[test]
+            fn the_toned_variants_read() {
+                use crate::test::{self, Need, Pair};
+                use crate::theme::{Role, Scheme, Shade, Theme, ThemeMode};
+
+                for scheme in Scheme::ALL {
+                    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+                        let theme = Theme::new(scheme, look);
+                        let mut pairs = vec![Pair::new(
+                            "a link on the panel",
+                            theme.signal(),
+                            theme.panel(),
+                            Need::Text,
+                        )];
+                        for (role, what) in [
+                            (Role::Error, "danger"),
+                            (Role::Secondary, "info"),
+                            (Role::Success, "success"),
+                            (Role::Warning, "warning"),
+                        ] {
+                            let tone = theme.pair(role, Shade::S800, Shade::S400);
+                            pairs.push(Pair::new(
+                                format!("{what}: words on the panel").leak(),
+                                tone,
+                                theme.panel(),
+                                Need::Text,
+                            ));
+                            pairs.push(Pair::new(
+                                format!("{what}: words on panel2").leak(),
+                                tone,
+                                theme.panel2(),
+                                Need::Text,
+                            ));
+                            for (shades, fill) in [
+                                ((Shade::S800, Shade::S200), "its fill"),
+                                ((Shade::S700, Shade::S400), "its fill lit"),
+                                ((Shade::S950, Shade::S50), "its fill held"),
+                            ] {
+                                pairs.push(Pair::new(
+                                    format!("{what}: words on {fill}").leak(),
+                                    theme.onplate(),
+                                    theme.pair(role, shades.0, shades.1),
+                                    Need::Text,
+                                ));
+                            }
+                        }
+                        insta::assert_snapshot!(
+                            format!("button_tones_{}_{name}", scheme.name()),
+                            test::contrast_table(&pairs)
+                        );
+                        let under: Vec<&str> = pairs
+                            .iter()
+                            .filter(|pair| !pair.passes())
+                            .map(Pair::what)
+                            .collect();
+                        assert!(under.is_empty(), "{} {name}: {under:?}", scheme.name());
+                    }
+                }
+            }
+        }
     }
 }

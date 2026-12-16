@@ -1,0 +1,25 @@
+---
+source: src/button.rs
+expression: "test::contrast_table(&pairs)"
+---
+a link on the panel              #b13c16  on #f5f5f3   5.45  text >= 4.5  ok
+danger: words on the panel       #981a1a  on #f5f5f3   7.74  text >= 4.5  ok
+danger: words on panel2          #981a1a  on #ebebe9   7.08  text >= 4.5  ok
+danger: words on its fill        #f5f5f3  on #981a1a   7.74  text >= 4.5  ok
+danger: words on its fill lit    #f5f5f3  on #ba1f1c   5.81  text >= 4.5  ok
+danger: words on its fill held   #f5f5f3  on #460b0b  14.71  text >= 4.5  ok
+info: words on the panel         #26262a  on #f5f5f3  13.84  text >= 4.5  ok
+info: words on panel2            #26262a  on #ebebe9  12.66  text >= 4.5  ok
+info: words on its fill          #f5f5f3  on #26262a  13.84  text >= 4.5  ok
+info: words on its fill lit      #f5f5f3  on #4c4c54   7.78  text >= 4.5  ok
+info: words on its fill held     #f5f5f3  on #0d0d0f  17.81  text >= 4.5  ok
+success: words on the panel      #186634  on #f5f5f3   6.48  text >= 4.5  ok
+success: words on panel2         #186634  on #ebebe9   5.93  text >= 4.5  ok
+success: words on its fill       #f5f5f3  on #186634   6.48  text >= 4.5  ok
+success: words on its fill lit   #f5f5f3  on #17813e   4.55  text >= 4.5  ok
+success: words on its fill held  #f5f5f3  on #062f17  13.51  text >= 4.5  ok
+warning: words on the panel      #864e10  on #f5f5f3   6.18  text >= 4.5  ok
+warning: words on panel2         #864e10  on #ebebe9   5.65  text >= 4.5  ok
+warning: words on its fill       #f5f5f3  on #864e10   6.18  text >= 4.5  ok
+warning: words on its fill lit   #f5f5f3  on #a06105   4.59  text >= 4.5  ok
+warning: words on its fill held  #f5f5f3  on #432107  13.18  text >= 4.5  ok

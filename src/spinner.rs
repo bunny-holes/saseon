@@ -97,24 +97,27 @@ impl RenderOnce for Spinner {
             .size(px(side))
             .flex_none()
             .text_color(cx.theme().tone(self.tone));
-        let drawn = if cx.reduce_motion() {
-            glyph.into_any_element()
-        } else {
-            glyph
-                .with_animation(
-                    "spinner-turn",
-                    Animation::new(TURN).repeat(),
-                    |glyph, delta| {
-                        glyph.with_transformation(Transformation::rotate(percentage(delta)))
-                    },
-                )
-                .into_any_element()
-        };
+        let drawn = turning(glyph, cx);
         static_text(
             ElementId::Name(format!("spinner: {}", self.name).into()),
             self.name,
             gpui::div().flex_none().child(drawn),
         )
+    }
+}
+
+/// `glyph` turning round once in [`TURN`], or standing still with reduced motion.
+pub(crate) fn turning(glyph: gpui::Svg, cx: &App) -> gpui::AnyElement {
+    if cx.reduce_motion() {
+        glyph.into_any_element()
+    } else {
+        glyph
+            .with_animation(
+                "spinner-turn",
+                Animation::new(TURN).repeat(),
+                |glyph, delta| glyph.with_transformation(Transformation::rotate(percentage(delta))),
+            )
+            .into_any_element()
     }
 }
 

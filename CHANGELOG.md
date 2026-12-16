@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Changed
 
+- **`ButtonVariant` has GPUI Kit's other variants: `Secondary`, `Info`, `Success`, `Warning`, `Link`, `Text` and
+  `Custom(ButtonCustomVariant)`.** Move: a `match` on it names them or ends in `_`.
 - **`Button::new` takes only the id, as GPUI Kit's, and the words come with `Button::label`.** A button with an icon and
   no words is drawn square, named by its tooltip or else by its icon. `Button` is `Styled` too: a width, a margin or a
   colour the app sets is laid over how it is drawn. Move: `Button::new(id, "Save")` becomes
@@ -136,6 +138,14 @@ says so here with how to move.
 
 ### Added
 
+- `Button` has the rest of GPUI Kit's builders. `secondary` is outlined as the default is; `info`, `success` and
+  `warning` are drawn as `danger` is, in the secondary, success and warning roles, filled or with `outline`; `link` is
+  words in `signal`, underlined under the pointer, and `text` words in the ink, both with no line and no room round them;
+  `custom(ButtonCustomVariant::new(cx).color(..).foreground(..).hover(..).active(..))` takes the app's own colours.
+  `loading` turns a glyph in place of the icon (`loading_icon`, the loader unless told) and takes no press while keeping
+  its look; `compact` halves the room round the words; `dropdown_caret` adds a caret; `active` lays a style over it
+  held down. `tooltip_show_delay` and `tooltip_with_action` are taken, the tip shown alone. The toned words and fills
+  meet 4.5:1 in every scheme and look.
 - `questionnaire::QuestionnaireChoiceDescription`, GPUI Kit's second line for a choice the app composes itself: small
   and in the muted ink, as a choice's own description, or body text when large.
 - `DatePicker::presets` puts GPUI Kit's `DateRangePreset`s in a column beside the calendar: `DateRangePreset::single`

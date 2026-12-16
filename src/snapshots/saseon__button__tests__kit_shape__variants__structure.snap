@@ -1,0 +1,27 @@
+---
+source: src/button.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"secondary\", \"info\", \"success\", \"warning\", \"link\", \"text\", \"custom\",\n\"loading\", \"compact\", \"caret\"]))"
+---
+Window
+  Button "Secondary"  on_action=Click,Focus
+  Button "Info"  on_action=Click,Focus
+  Button "Success"  on_action=Click,Focus
+  Button "Warning"  on_action=Click,Focus
+  Button "Link"  on_action=Click,Focus
+  Button "Text"  on_action=Click,Focus
+  Button "Custom"  on_action=Click,Focus
+  Button "Saving"
+  Button "Compact"  on_action=Click,Focus
+  Button "More"  on_action=Click,Focus
+
+
+secondary  8,8 110x36
+info       126,8 68x36
+success    202,8 93x36
+warning    8,72 93x36
+link       109,72 36x36
+text       153,72 36x36
+custom     197,72 85x36
+loading    8,136 107x36
+compact    123,136 63x28
+caret      194,136 90x36
