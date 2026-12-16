@@ -698,6 +698,8 @@
   "example_date_picker_date_picker_says": "A day in March 2026 with a button that empties the field.",
   "example_date_picker_range": "Range",
   "example_date_picker_range_says": "A span of days, chosen on two months side by side.",
+  "example_date_picker_presets": "Presets",
+  "example_date_picker_presets_says": "Named days and spans beside the calendar, each chosen with one press.",
   "key_open_calendar": "Opens the calendar on the day chosen.",
   "key_close_calendar": "Closes the calendar with nothing new chosen.",
   "part_time_field": "A time of day typed and stepped a part at a time: when a meeting starts, an alarm.",

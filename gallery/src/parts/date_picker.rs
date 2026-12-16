@@ -5,12 +5,12 @@ use gpui::{
     Window, div, px,
 };
 use saseon::calendar::civil;
-use saseon::date_picker::{DatePicker, DatePickerState};
+use saseon::date_picker::{DatePicker, DatePickerState, DateRangePreset};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 2] = ["date-picker", "range"];
+pub(super) const EXAMPLES: [&str; 3] = ["date-picker", "range", "presets"];
 
 /// The keys the page lists, each with what it does by the name of its words; the test below presses each.
 #[cfg_attr(
@@ -25,12 +25,12 @@ pub(super) const KEYS: [(&str, &str); 4] = [
 ];
 
 /// The field, made the first time it is drawn: a picker's state needs the window. A day in March 2026, or a span
-/// over the end of the month.
+/// over the end of the month (with presets beside the calendar, a span in the middle of it).
 pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &mut Context<Demo>) {
     if demo.held.is_some() {
         return;
     }
-    let range = example == "range";
+    let range = example != "date-picker";
     let state: Entity<DatePickerState> = cx.new(|cx| {
         if range {
             let mut state = DatePickerState::range(window, cx).date_format("%b %-d, %Y");
@@ -58,12 +58,21 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
         return div().into_any_element();
     };
     let picker = DatePicker::new(&state).placeholder("Due").cleanable(true);
+    let today = civil::date(2026, 3, 14);
     div()
         .w(px(280.))
-        .child(if example == "range" {
-            picker.number_of_months(2)
-        } else {
-            picker
+        .child(match example {
+            "range" => picker.number_of_months(2),
+            "presets" => picker.presets(vec![
+                DateRangePreset::single("Today", today),
+                DateRangePreset::range("Last 7 days", civil::date(2026, 3, 8), today),
+                DateRangePreset::range(
+                    "This month",
+                    civil::date(2026, 3, 1),
+                    civil::date(2026, 3, 31),
+                ),
+            ]),
+            _ => picker,
         })
         .into_any_element()
 }

@@ -1,0 +1,72 @@
+---
+source: src/date_picker.rs
+expression: "scene.draw(gpui :: size(gpui :: px(520.), gpui :: px(400.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
+---
+window 520x400
+quad    #0d0d0f    0,0 520x400
+quad    #1a1a1e    8,8 180x36
+quad    #f5f5f3    8,8 180x1
+quad    #f5f5f3    8,9 1x34
+quad    #f5f5f3    187,9 1x34
+quad    #f5f5f3    8,43 180x1
+icon    #a1a1a1    21,18 16x16
+text    #f5f5f3    45,25 117.5x10      glyphs 14
+shadow  #00000040  8,56 369x254        blur 24
+path    #1a1a1e    8,48 369x254        corners 8,48 377,48 377,294 369,302 8,302
+path    #f5f5f3    8,48 369x254        edges 21
+text    #f5f5f3    35.5,70.5 64.5x8.5  glyphs 9
+text    #f5f5f3    28,102.5 79x8.5     glyphs 11
+quad    #88888e    127,49 1x252
+quad    #1a1a1e    128,49 248x252
+quad    #fd7f44    172,161 32x32
+quad    #26262a    204,161 32x32
+quad    #26262a    236,161 32x32
+quad    #26262a    268,161 32x32
+quad    #26262a    300,161 32x32
+quad    #fd7f44    332,161 32x32
+icon    #a1a1a1    148,69 16x16
+icon    #a1a1a1    340,69 16x16
+text    #f5f5f3    197.5,76 42x10      glyphs 5
+text    #f5f5f3    272.5,76 33.5x10    glyphs 4
+text    #a1a1a1    148.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    180.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    212.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    244.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    276.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    308.5,112.5 14x8.5  glyphs 2
+text    #a1a1a1    340.5,112.5 14x8.5  glyphs 2
+text    #f5f5f3    151.5,144 8.5x10    glyphs 1
+text    #f5f5f3    183.5,144 8.5x10    glyphs 1
+text    #f5f5f3    215.5,144 8.5x10    glyphs 1
+text    #f5f5f3    247.5,144 8.5x10    glyphs 1
+text    #f5f5f3    279.5,144 8.5x10    glyphs 1
+text    #f5f5f3    311.5,144 8.5x10    glyphs 1
+text    #f5f5f3    343.5,144 8.5x10    glyphs 1
+text    #f5f5f3    151.5,176 8.5x10    glyphs 1
+text    #1a0b06    183.5,176 8.5x10    glyphs 1
+text    #f5f5f3    211.5,176 16.5x10   glyphs 2
+text    #f5f5f3    243.5,176 16.5x10   glyphs 2
+text    #f5f5f3    275.5,176 16.5x10   glyphs 2
+text    #f5f5f3    307.5,176 16.5x10   glyphs 2
+text    #1a0b06    339.5,176 16.5x10   glyphs 2
+text    #f5f5f3    147.5,208 16.5x10   glyphs 2
+text    #f5f5f3    179.5,208 16.5x10   glyphs 2
+text    #f5f5f3    211.5,208 16.5x10   glyphs 2
+text    #f5f5f3    243.5,208 16.5x10   glyphs 2
+text    #f5f5f3    275.5,208 16.5x10   glyphs 2
+text    #f5f5f3    307.5,208 16.5x10   glyphs 2
+text    #f5f5f3    339.5,208 16.5x10   glyphs 2
+text    #f5f5f3    147.5,240 16.5x10   glyphs 2
+text    #f5f5f3    179.5,240 16.5x10   glyphs 2
+text    #f5f5f3    211.5,240 16.5x10   glyphs 2
+text    #f5f5f3    243.5,240 16.5x10   glyphs 2
+text    #f5f5f3    275.5,240 16.5x10   glyphs 2
+text    #f5f5f3    307.5,240 16.5x10   glyphs 2
+text    #f5f5f3    339.5,240 16.5x10   glyphs 2
+text    #f5f5f3    147.5,272 16.5x10   glyphs 2
+text    #f5f5f3    179.5,272 16.5x10   glyphs 2
+text    #f5f5f3    211.5,272 16.5x10   glyphs 2
+text    #a1a1a1    247.5,272 8.5x10    glyphs 1
+text    #a1a1a1    279.5,272 8.5x10    glyphs 1
+text    #a1a1a1    311.5,272 8.5x10    glyphs 1
+text    #a1a1a1    343.5,272 8.5x10    glyphs 1

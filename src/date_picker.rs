@@ -2,7 +2,8 @@
 //!
 //! The field is drawn as a select's is. A press on it, or Return or Space while it has the focus, opens the calendar,
 //! which then takes the keys; choosing a day, or the last day of a span, closes it and gives the app
-//! [`DatePickerEvent::Change`]. Escape closes it with nothing chosen.
+//! [`DatePickerEvent::Change`]. Escape closes it with nothing chosen. With [`DatePicker::presets`], a column of
+//! [`DateRangePreset`]s stands beside the calendar: a press on one chooses its day or span at once.
 //!
 //! ```
 //! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
@@ -45,6 +46,35 @@ use crate::{Disableable, Sizable, component::Size};
 pub enum DatePickerEvent {
     /// A day, or a whole span, was chosen, or the field was emptied.
     Change(Date),
+}
+
+/// A day or a span with a name, chosen with one press beside the calendar, as GPUI Kit's: "Yesterday", "Last 7 days".
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DateRangePreset {
+    label: SharedString,
+    date: Date,
+}
+
+impl DateRangePreset {
+    /// A preset of the day `date`.
+    pub fn single(label: impl Into<SharedString>, date: crate::calendar::civil::Date) -> Self {
+        Self {
+            label: label.into(),
+            date: Date::Single(Some(date)),
+        }
+    }
+
+    /// A preset of the span from `start` to `end`.
+    pub fn range(
+        label: impl Into<SharedString>,
+        start: crate::calendar::civil::Date,
+        end: crate::calendar::civil::Date,
+    ) -> Self {
+        Self {
+            label: label.into(),
+            date: Date::Range(Some(start), Some(end)),
+        }
+    }
 }
 
 /// The day or span a [`DatePicker`] shows, the calendar it opens and whether that is open.
@@ -109,6 +139,13 @@ impl DatePickerState {
         cx.notify();
     }
 
+    /// Chooses `date`, closes the calendar and tells the app, as a press on a preset does.
+    fn choose(&mut self, date: Date, window: &mut Window, cx: &mut Context<Self>) {
+        self.set_date(date, window, cx);
+        self.set_open(false, window, cx);
+        cx.emit(DatePickerEvent::Change(date));
+    }
+
     /// Empties the field, keeping whether it picks a day or a span, and tells the app.
     fn clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let empty = match self.date {
@@ -163,6 +200,7 @@ pub struct DatePicker {
     placeholder: Option<SharedString>,
     accessibility_label: Option<SharedString>,
     number_of_months: usize,
+    presets: Vec<DateRangePreset>,
     style: StyleRefinement,
 }
 
@@ -178,8 +216,16 @@ impl DatePicker {
             placeholder: None,
             accessibility_label: None,
             number_of_months: 1,
+            presets: Vec::new(),
             style: StyleRefinement::default(),
         }
+    }
+
+    /// Put `presets` in a column beside the calendar, each a ghost button that chooses its day or span.
+    #[must_use]
+    pub fn presets(mut self, presets: Vec<DateRangePreset>) -> Self {
+        self.presets = presets;
+        self
     }
 
     /// What the field shows while no day is chosen, and its name to a screen reader unless it has its own.
@@ -331,6 +377,15 @@ impl RenderOnce for DatePicker {
                                             state.set_open(false, window, cx);
                                         });
                                     })
+                                    .flex()
+                                    .when(!self.presets.is_empty(), |popup| {
+                                        popup.child(presets(
+                                            &self.state,
+                                            self.presets,
+                                            self.size,
+                                            &theme,
+                                        ))
+                                    })
                                     .child(
                                         Calendar::new(&calendar)
                                             .number_of_months(self.number_of_months)
@@ -374,6 +429,38 @@ impl RenderOnce for DatePicker {
             .child(trigger)
             .children(popup)
     }
+}
+
+/// The presets' column: a ghost button for each, a hair line between it and the calendar.
+fn presets(
+    state: &Entity<DatePickerState>,
+    presets: Vec<DateRangePreset>,
+    size: Size,
+    theme: &crate::theme::Theme,
+) -> impl IntoElement {
+    div()
+        .debug_selector(|| "presets".into())
+        .flex()
+        .flex_col()
+        .gap(px(4.))
+        .p(px(8.))
+        .border_r_1()
+        .border_color(theme.hair())
+        .children(presets.into_iter().enumerate().map(|(at, preset)| {
+            let state = state.clone();
+            let date = preset.date;
+            Button::new(("preset", at), preset.label)
+                .ghost()
+                .tab_stop(false)
+                .with_size(if size == Size::Large {
+                    Size::Medium
+                } else {
+                    Size::Small
+                })
+                .on_click(move |_, window, cx| {
+                    state.update(cx, |state, cx| state.choose(date, window, cx));
+                })
+        }))
 }
 
 #[cfg(test)]
@@ -488,5 +575,77 @@ mod tests {
         assert!(!empty.read_with(&window, |state, _| state.open));
         let changed = probe.read_with(&window, |probe, _| probe.changed.clone());
         assert_eq!(changed.len(), 1);
+    }
+
+    /// An open picker with a day and a span among its presets.
+    mod presets {
+        use super::*;
+
+        struct Probe {
+            state: Entity<DatePickerState>,
+            changed: Vec<String>,
+        }
+
+        impl Probe {
+            fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+                let state = cx.new(|cx| {
+                    let mut state = DatePickerState::range(window, cx).date_format("%b %-d");
+                    state.set_date(
+                        (civil::date(2026, 3, 9), civil::date(2026, 3, 14)),
+                        window,
+                        cx,
+                    );
+                    state.open = true;
+                    state
+                });
+                cx.subscribe(&state, |probe: &mut Self, _, event: &DatePickerEvent, _| {
+                    let DatePickerEvent::Change(date) = event;
+                    probe.changed.push(date.to_string());
+                })
+                .detach();
+                Self {
+                    state,
+                    changed: Vec::new(),
+                }
+            }
+        }
+
+        impl Render for Probe {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let today = civil::date(2026, 3, 14);
+                div()
+                    .size_full()
+                    .p(px(8.))
+                    .bg(cx.theme().ground())
+                    .child(probe(
+                        "presets",
+                        180.,
+                        DatePicker::new(&self.state).presets(vec![
+                            DateRangePreset::single("Yesterday", civil::date(2026, 3, 13)),
+                            DateRangePreset::range("Last 7 days", civil::date(2026, 3, 7), today),
+                        ]),
+                    ))
+            }
+        }
+
+        crate::test::states!(Probe::new, (520., 400.), ["presets"]);
+
+        #[gpui::test]
+        fn a_preset_chooses_its_day_and_closes_the_calendar(cx: &mut TestAppContext) {
+            cx.update(|cx| cx.set_global(crate::Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            let (probe, mut window) = crate::test::open(cx, Probe::new);
+            window.simulate_resize(gpui::size(px(520.), px(400.)));
+            window.run_until_parked();
+            let column = window
+                .debug_bounds("presets")
+                .expect("the presets are drawn");
+            let first = column.origin + gpui::point(px(24.), px(20.));
+            window.simulate_click(first, gpui::Modifiers::none());
+            window.run_until_parked();
+            let state = probe.read_with(&window, |probe, _| probe.state.clone());
+            assert!(!state.read_with(&window, |state, _| state.open));
+            let changed = probe.read_with(&window, |probe, _| probe.changed.clone());
+            assert_eq!(changed.len(), 1);
+        }
     }
 }

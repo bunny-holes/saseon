@@ -132,6 +132,9 @@ says so here with how to move.
 
 ### Added
 
+- `DatePicker::presets` puts GPUI Kit's `DateRangePreset`s in a column beside the calendar: `DateRangePreset::single`
+  names a day and `DateRangePreset::range` a span, and a press on one chooses it, closes the calendar and sends
+  `DatePickerEvent::Change`. Kit's `DateRangePreset::date_time` waits for a picker with a time. The gallery shows them.
 - `Label` has GPUI Kit's builders: `id`, `secondary` (a second part in the muted ink), `masked` (a dot for each
   character) and `highlights`, which marks a search's words in `signal`, every place they are or, with
   `HighlightsMatch::Prefix`, only at the start (`label::HighlightsMatch`).

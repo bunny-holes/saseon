@@ -1,0 +1,11 @@
+---
+source: src/date_picker.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"presets\"]))"
+---
+Window
+  ComboBox  expanded=true on_action=Focus value="Mar 9 – Mar 14"
+  Button "Yesterday"  on_action=Click,Focus
+  Button "Last 7 days"  on_action=Click,Focus
+
+
+presets  9,49 119x252
