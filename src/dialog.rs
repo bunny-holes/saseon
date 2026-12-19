@@ -26,6 +26,8 @@ mod alert_dialog;
 mod parts;
 
 pub use alert_dialog::AlertDialog;
+/// What Return and Escape send inside a dialog, where GPUI Kit's `dialog` puts them.
+pub use crate::keys::{Cancel, Confirm};
 pub use parts::{
     DialogAction, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogFooterButton,
     DialogHeader, DialogTitle,

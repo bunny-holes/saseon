@@ -5,7 +5,12 @@
 
 pub use crate::icon::IconNamed;
 pub use crate::live_region;
+pub use crate::resizable::{
+    ResizablePanel, ResizablePanelEvent, ResizablePanelGroup, ResizableState, h_resizable,
+    resizable_panel, resize_handle, resize_handle_appearance, v_resizable,
+};
 pub use crate::title_bar::TITLE_BAR_HEIGHT;
+pub use crate::{locale, set_locale};
 pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
     GlobalState, Icon, IconName, IconNameExt, IndexPath, InteractiveElementExt, LengthExt, Measure,

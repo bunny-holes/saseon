@@ -166,12 +166,14 @@ fn turned(data: &[u8], rotation: Option<gpui::Radians>) -> Vec<u8> {
 }
 
 /// The side of the glyph at `size`.
-const fn side(size: Size) -> f32 {
+fn side(size: Size) -> f32 {
     match size {
         Size::XSmall => 12.,
         Size::Small => 16.,
         Size::Large => 24.,
-        Size::Medium | Size::Size(_) => 20.,
+        Size::Medium => 20.,
+        // A side given in pixels is that side, as GPUI Kit's icon takes it.
+        Size::Size(side) => f32::from(side),
     }
 }
 

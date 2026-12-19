@@ -34,6 +34,7 @@ pub struct Editor {
     height: Option<Pixels>,
     aria_label: Option<SharedString>,
     bordered: bool,
+    appearance: bool,
     disabled: bool,
     gutter: Option<GutterStyle>,
     context_menu: Option<super::MenuBuilder>,
@@ -51,6 +52,7 @@ impl Editor {
             height: None,
             aria_label: None,
             bordered: true,
+            appearance: true,
             disabled: false,
             context_menu: None,
             gutter: None,
@@ -90,6 +92,19 @@ impl Editor {
     pub fn bordered(mut self, bordered: bool) -> Self {
         self.bordered = bordered;
         self
+    }
+
+    /// Whether it is drawn with its fill and its line, as GPUI Kit's `appearance`: off where what holds it draws both.
+    #[must_use]
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.appearance = appearance;
+        self
+    }
+
+    /// GPUI Kit's name for [`Self::accessibility_label`].
+    #[must_use]
+    pub fn aria_label(self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label(label)
     }
 
     /// Name it for assistive technology. Without one the placeholder names it.
@@ -183,8 +198,8 @@ impl RenderOnce for Editor {
             .flex()
             .w_full()
             .when_some(self.height, gpui::Styled::h)
-            .bg(theme.panel())
-            .when(self.bordered, |frame| {
+            .when(self.appearance, |frame| frame.bg(theme.panel()))
+            .when(self.bordered && self.appearance, |frame| {
                 frame
                     .border_1()
                     .border_color(if focused { theme.ink() } else { theme.hair() })

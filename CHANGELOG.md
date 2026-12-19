@@ -9,6 +9,21 @@ says so here with how to move.
 
 ### Changed
 
+- **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
+- A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
+  `Button` that high with a fifth of it at each side, a `Progress` bar that high, a `ProgressCircle` three quarters of
+  it. Before, each was drawn at `Medium`.
+- A height or other style given to a `SidebarHeader` or `SidebarFooter` is its content's, inside the row's padding, as
+  GPUI Kit's; before, the padding was inside it.
+
+### Added
+
+- GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, toggled, debug_selector}`,
+  `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
+  `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).
+- At GPUI Kit's places: `component::{h_resizable, v_resizable, resizable_panel, ResizableState, …}`,
+  `dialog::{Confirm, Cancel}`, and `locale` and `set_locale` at the root and in `component`.
+
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).

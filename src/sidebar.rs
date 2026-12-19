@@ -1054,6 +1054,7 @@ fn go(
 #[derive(IntoElement)]
 pub struct SidebarHeader {
     style: StyleRefinement,
+    selector: Option<String>,
     selected: bool,
     children: Vec<AnyElement>,
 }
@@ -1062,6 +1063,7 @@ pub struct SidebarHeader {
 #[derive(IntoElement)]
 pub struct SidebarFooter {
     style: StyleRefinement,
+    selector: Option<String>,
     selected: bool,
     children: Vec<AnyElement>,
 }
@@ -1069,6 +1071,7 @@ pub struct SidebarFooter {
 /// The row of a [`SidebarHeader`] and a [`SidebarFooter`].
 fn edge_row(
     id: &'static str,
+    selector: Option<String>,
     style: &StyleRefinement,
     selected: bool,
     children: Vec<AnyElement>,
@@ -1077,6 +1080,7 @@ fn edge_row(
     let theme = *cx.theme();
     div()
         .id(id)
+        .when_some(selector, |row, selector| row.debug_selector(move || selector))
         .flex_row_dir(cx)
         .flex_1()
         .min_w_0()
@@ -1087,8 +1091,18 @@ fn edge_row(
         .tone(Tone::Ink, &theme)
         .when(selected, |row| row.fill(Fill::Panel2, &theme))
         .hover(move |style| style.bg(theme.panel2()))
-        .refine_style(style)
-        .children(children)
+        // The style is the content's, inside the row's room, as GPUI Kit's header and footer take it: a height given
+        // is the content's, and the row keeps its padding round it.
+        .child(
+            div()
+                .flex_row_dir(cx)
+                .flex_1()
+                .min_w_0()
+                .items_center()
+                .gap_by(Space::Near)
+                .refine_style(style)
+                .children(children),
+        )
 }
 
 macro_rules! edge {
@@ -1099,9 +1113,17 @@ macro_rules! edge {
             pub fn new() -> Self {
                 Self {
                     style: StyleRefinement::default(),
+                    selector: None,
                     selected: false,
                     children: Vec::new(),
                 }
+            }
+
+            /// The name a test finds it by, as GPUI's `debug_selector`.
+            #[must_use]
+            pub fn debug_selector(mut self, selector: impl FnOnce() -> String) -> Self {
+                self.selector = Some(selector());
+                self
             }
         }
 
@@ -1137,7 +1159,7 @@ macro_rules! edge {
 
         impl RenderOnce for $name {
             fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-                edge_row($id, &self.style, self.selected, self.children, cx)
+                edge_row($id, self.selector, &self.style, self.selected, self.children, cx)
             }
         }
     };

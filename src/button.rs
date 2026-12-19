@@ -21,6 +21,7 @@ use gpui::{
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
+use crate::styled::RoleOverride;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::progress_circle::ProgressCircle;
@@ -68,31 +69,36 @@ enum Kind {
 /// The height of a control drawn at `size`, and the side of one that shows only its icon: 36px at the default, the
 /// draft's `.cmd`; 28px small, a command among other small things, such as on a card or in a player; 24px extra small,
 /// an icon button inside a small field or a dense row. saseon has no larger control: `Large` is drawn as the default.
-pub const fn height(size: Size) -> f32 {
+pub fn height(size: Size) -> f32 {
     match size {
-        Size::Medium | Size::Size(_) | Size::Large => 36.,
+        Size::Medium | Size::Large => 36.,
+        // A size given in pixels is the height, and the side of an icon button, as GPUI Kit's.
+        Size::Size(side) => f32::from(side),
         Size::Small => 28.,
         Size::XSmall => 24.,
     }
 }
 
 /// The room on each side of a button's label at `size`.
-const fn padding(size: Size) -> f32 {
+fn padding(size: Size) -> f32 {
     match size {
-        Size::Medium | Size::Size(_) | Size::Large => 16.,
+        Size::Medium | Size::Large => 16.,
+        // A fifth of a size given in pixels, as GPUI Kit's.
+        Size::Size(side) => f32::from(side) * 0.2,
         Size::Small => 10.,
         Size::XSmall => 8.,
     }
 }
 
 /// The room on each side of a compact button's label at `size`, half the usual.
-const fn compact_padding(size: Size) -> f32 {
+fn compact_padding(size: Size) -> f32 {
     padding(size) / 2.
 }
 
 /// The size of a button's label at `size`: 14px at the default, 12px smaller. Its icon is 16px at every size.
 const fn text(size: Size) -> f32 {
     match size {
+        // GPUI Kit sets no text size for a size given in pixels: its words stay the default's.
         Size::Medium | Size::Size(_) | Size::Large => 14.,
         Size::Small | Size::XSmall => 12.,
     }
@@ -350,6 +356,11 @@ pub struct Button {
     tip: Option<SharedString>,
     tip_at: Placement,
     selected: Option<bool>,
+    aria_selected: Option<bool>,
+    toggled: Option<bool>,
+    role: RoleOverride,
+    accessibility_id: Option<SharedString>,
+    selector: Option<String>,
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
@@ -379,6 +390,11 @@ impl Button {
             tip: None,
             tip_at: Placement::Bottom,
             selected: None,
+            aria_selected: None,
+            toggled: None,
+            role: RoleOverride::default(),
+            accessibility_id: None,
+            selector: None,
             expanded: None,
             focus: Focusing {
                 shared: None,
@@ -502,6 +518,44 @@ impl Button {
     /// Its id, for a menu it opens.
     pub(crate) fn id(&self) -> ElementId {
         self.id.clone()
+    }
+
+    /// Tell assistive technology it is `role` in place of a button (or a link), as GPUI Kit's `role`: a tree item, an
+    /// option of a list. `None` takes its role away.
+    #[must_use]
+    pub fn role(mut self, role: impl Into<RoleOverride>) -> Self {
+        self.role = role.into();
+        self
+    }
+
+    /// The identifier assistive technology and tests find it by, as GPUI Kit's `accessibility_id`.
+    #[must_use]
+    pub fn accessibility_id(mut self, id: impl Into<SharedString>) -> Self {
+        self.accessibility_id = Some(id.into());
+        self
+    }
+
+    /// Say whether it is the chosen one of a set, as GPUI Kit's `aria_selected`: apart from
+    /// [`Selectable::selected`], which draws it chosen and says so unless this says otherwise.
+    #[must_use]
+    pub fn aria_selected(mut self, selected: bool) -> Self {
+        self.aria_selected = Some(selected);
+        self
+    }
+
+    /// Tell assistive technology it is a toggle, pressed while `toggled`, as GPUI Kit's `toggled`. It changes nothing
+    /// drawn: [`Selectable::selected`] draws it on.
+    #[must_use]
+    pub fn toggled(mut self, toggled: bool) -> Self {
+        self.toggled = Some(toggled);
+        self
+    }
+
+    /// The name a test finds it by, as GPUI's `debug_selector`, in place of its id.
+    #[must_use]
+    pub fn debug_selector(mut self, selector: impl FnOnce() -> String) -> Self {
+        self.selector = Some(selector());
+        self
     }
 
     /// Report whether the content this button discloses is visible.
@@ -911,20 +965,33 @@ impl RenderOnce for Button {
         };
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
-        let selector = id.clone();
+        let selector = self.selector.clone().unwrap_or_else(|| id.to_string());
         // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
-            .debug_selector(move || selector.to_string())
+            .debug_selector(move || selector)
             .accessibility_label(if armed {
                 label.clone()
             } else {
                 self.name.clone().unwrap_or_else(|| label.clone())
             })
             .when_some(
-                self.selected,
+                self.aria_selected.or(self.selected),
                 gpui::StatefulInteractiveElement::aria_selected,
             )
+            .when_some(self.toggled, |b, toggled| {
+                b.aria_toggled(if toggled {
+                    gpui::accesskit::Toggled::True
+                } else {
+                    gpui::accesskit::Toggled::False
+                })
+            })
+            .when_some(self.accessibility_id.clone(), |b, id| b.accessibility_id(id))
+            .map(|b| match self.role {
+                RoleOverride::Implicit => b,
+                RoleOverride::Presentational => b.role(gpui::Role::GenericContainer),
+                RoleOverride::Role(role) => b.role(role),
+            })
             .when_some(
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,

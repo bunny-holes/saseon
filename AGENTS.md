@@ -84,6 +84,9 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
      Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` builds them, and a gap it
      shows is filled in saseon, never in the stories.
+  7. A Kit case is done as Kit does it or not taken at all: a size, a variant or a builder Kit has is never folded into
+     another of saseon's just to compile (`Size::Size(px)` drawn as `Medium`, a builder that does nothing). Until it is
+     done it is a gap, filed as an issue, and an app that reaches it learns so at compile time.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
@@ -118,7 +121,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   `site/tests`, after `vp build`), `vp run types` runs svelte-check and `vp check` formats, lints and checks types with
   Oxc. No package manager is named: Vite+ (`vp install`, `vp dev`, `vp build`, `vp test`, `vp check`, `vp run`, `vpx`)
   runs it. The page's Svelte is runes only.
-- A change is done when `cargo xtask check` passes (the crates, the gallery, xtask and the site); CI runs it on macOS,
+- While a change is made, `cargo check` checks it; the tests run once, at the end. A change is done when
+  `cargo xtask check` passes (the crates, the gallery, xtask and the site); CI runs it on macOS,
   Linux and Windows, with the iOS and web builds. saseon's own work is
   Rust in `xtask/`, the same command on every system; it keeps no shell scripts. It starts from an issue and
   reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in

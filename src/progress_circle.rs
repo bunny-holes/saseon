@@ -183,7 +183,9 @@ impl RenderOnce for ProgressCircle {
             Size::XSmall => (16., 2.),
             Size::Small => (20., 2.),
             Size::Large => (32., 3.),
-            Size::Medium | Size::Size(_) => (24., 2.5),
+            Size::Medium => (24., 2.5),
+            // Three quarters of a size given in pixels, as GPUI Kit's.
+            Size::Size(side) => (f32::from(side) * 0.75, 2.5),
         };
         let ring = Ring {
             side,

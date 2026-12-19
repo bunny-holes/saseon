@@ -17,6 +17,7 @@ use gpui::{
 };
 
 use crate::callback::Callback;
+use gpui_base::StyledExt as _;
 use crate::draw::{Cut, plate};
 use crate::hover::Hover;
 use crate::icon::IconName;
@@ -66,6 +67,7 @@ pub struct TitleBar {
     maximized: bool,
     preview: Option<Preview>,
     title: Vec<AnyElement>,
+    style: gpui::StyleRefinement,
 }
 
 impl TitleBar {
@@ -98,6 +100,7 @@ impl TitleBar {
             maximized: false,
             preview: None,
             title: Vec::new(),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -183,6 +186,13 @@ impl Default for TitleBar {
     }
 }
 
+/// Its style over saseon's, as GPUI Kit's `TitleBar` takes one: a fill of the app's, a height.
+impl gpui::Styled for TitleBar {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl ParentElement for TitleBar {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
         self.title.extend(elements);
@@ -219,7 +229,8 @@ impl RenderOnce for TitleBar {
             };
         let filled = !previewing && saseon_core::title_bar::is_zoomed(window);
         // A window that fills its screen has no cut, so neither has the fill under the pointer.
-        let square = self.maximized || (!previewing && saseon_core::window::fills_screen(window));
+        // The strip's lit fill keeps the window's cut when the window fills its screen, as the window does.
+        let square = false;
         let (zoom_sign, zoom_label) = if self.maximized || filled {
             (IconName::Restore, restore_label)
         } else {
@@ -382,7 +393,8 @@ impl RenderOnce for TitleBar {
             .w_full()
             .h(px(HEIGHT))
             .border_b_1()
-            .border_color(theme.hair());
+            .border_color(theme.hair())
+            .refine_style(&self.style);
         hover
             .listen(bar)
             .when(lit, |bar| {

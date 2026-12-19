@@ -15,12 +15,14 @@ use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable, component::Size};
 
 /// How wide a side of an avatar is at `size`.
-const fn side(size: Size) -> f32 {
+fn side(size: Size) -> f32 {
     match size {
         Size::XSmall => 20.,
         Size::Small => 24.,
         Size::Large => 40.,
-        Size::Medium | Size::Size(_) => 32.,
+        Size::Medium => 32.,
+        // A side given in pixels is that side, as GPUI Kit's avatar takes it.
+        Size::Size(side) => f32::from(side),
     }
 }
 
@@ -53,6 +55,7 @@ pub struct Avatar {
     placeholder: SharedString,
     size: Size,
     style: gpui::StyleRefinement,
+    selector: Option<String>,
 }
 
 impl Default for Avatar {
@@ -70,7 +73,15 @@ impl Avatar {
             placeholder: IconName::User.path().into(),
             size: Size::Medium,
             style: gpui::StyleRefinement::default(),
+            selector: None,
         }
+    }
+
+    /// The name a test finds it by, as GPUI's `debug_selector`, in place of `avatar`.
+    #[must_use]
+    pub fn debug_selector(mut self, selector: impl FnOnce() -> String) -> Self {
+        self.selector = Some(selector());
+        self
     }
 
     /// The person's picture, filling the square.
@@ -156,7 +167,7 @@ impl RenderOnce for Avatar {
         let name = self.name.unwrap_or_default();
         div()
             .id(ElementId::Name(format!("avatar: {name}").into()))
-            .debug_selector(|| "avatar".to_owned())
+            .debug_selector(move || self.selector.unwrap_or_else(|| "avatar".to_owned()))
             .role(Role::Image)
             .when(!name.is_empty(), |host| host.aria_label(name))
             .flex_none()
