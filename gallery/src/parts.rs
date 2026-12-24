@@ -857,6 +857,8 @@ mod tests {
                     format!("structure_{}_{example}", part.name()),
                     test::a11y_tree(&mut window)
                 );
+                // Every window still open is drawn again when the next one binds its keys.
+                window.update(|window, _| window.remove_window());
             }
         }
     }
