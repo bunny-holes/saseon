@@ -34,17 +34,19 @@ use saseon_os::pointer::{self, Hidden};
 pub struct Tile {
     left: u32,
     top: u32,
+    size: Size<u32>,
     image: Arc<RenderImage>,
 }
 
 impl Tile {
     /// The tile `left` and `top` pixels into the picture, of `width` by `height` pixels. `bgra` has blue, green, red and
     /// an alpha the colours are not multiplied by for each pixel, row after row. None when it has more or fewer.
-    pub fn new(left: u32, top: u32, width: u32, height: u32, bgra: Vec<u8>) -> Option<Self> {
+    pub fn new(left: u32, top: u32, width: u32, height: u32, bgra: &[u8]) -> Option<Self> {
         Some(Self {
             left,
             top,
-            image: render_image(width, height, bgra)?,
+            size: size(width, height),
+            image: edged(width, height, bgra)?,
         })
     }
 }
@@ -85,27 +87,41 @@ pub enum Pointer {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PointerShape {
     tip: Point<u32>,
+    size: Size<u32>,
     image: Arc<RenderImage>,
 }
 
 impl PointerShape {
     /// A pointer of `width` by `height` pixels that points with the pixel at `tip`. `bgra` is as for [`Tile::new`], and
     /// so is what comes back.
-    pub fn new(width: u32, height: u32, tip: Point<u32>, bgra: Vec<u8>) -> Option<Self> {
+    pub fn new(width: u32, height: u32, tip: Point<u32>, bgra: &[u8]) -> Option<Self> {
         Some(Self {
             tip,
-            image: render_image(width, height, bgra)?,
+            size: size(width, height),
+            image: edged(width, height, bgra)?,
         })
     }
 }
 
-fn render_image(width: u32, height: u32, bgra: Vec<u8>) -> Option<Arc<RenderImage>> {
-    let bytes = usize::try_from(u64::from(width) * u64::from(height) * 4).ok()?;
-    if bytes == 0 || bgra.len() != bytes {
+/// The pixels as a picture with one more on each side, the same as the one beside it. The atlas puts pictures side by
+/// side, and one drawn larger or smaller takes in half a pixel past its edge: that half is its own colour this way, not
+/// the neighbour's, so tiles meet with no line between them. None unless `bgra` has `width` by `height` pixels.
+fn edged(width: u32, height: u32, bgra: &[u8]) -> Option<Arc<RenderImage>> {
+    let side = |pixels: u32| usize::try_from(pixels).ok().filter(|pixels| *pixels > 0);
+    let (across, down) = (side(width)?, side(height)?);
+    let row = across.checked_mul(4)?;
+    if bgra.len() != row.checked_mul(down)? {
         return None;
     }
+    let mut pixels = Vec::with_capacity((row + 8) * (down + 2));
+    for line in std::iter::once(0).chain(0..down).chain([down - 1]) {
+        let line = &bgra[line * row..][..row];
+        pixels.extend_from_slice(&line[..4]);
+        pixels.extend_from_slice(line);
+        pixels.extend_from_slice(&line[row - 4..]);
+    }
     // GPUI keeps its pictures blue first, whatever the buffer's type says.
-    let pixels = RgbaImage::from_raw(width, height, bgra)?;
+    let pixels = RgbaImage::from_raw(width + 2, height + 2, pixels)?;
     Some(Arc::new(RenderImage::new([Frame::new(pixels)])))
 }
 
@@ -295,7 +311,6 @@ fn paint(
     // Points for each pixel of the picture.
     let scale = painted.size.width / px(picture.width as f32);
     for tile in &picture.tiles {
-        let pixels = tile.image.size(0);
         // Each edge is on a pixel of the window, so two tiles side by side share it with no gap between.
         let edge = |start: Pixels, pixels: u32| {
             px((f32::from(start + px(pixels as f32) * scale) * device).round() / device)
@@ -304,20 +319,19 @@ fn paint(
         let bounds = Bounds::from_corners(
             point(edge(left, tile.left), edge(top, tile.top)),
             point(
-                edge(left, tile.left + u32::from(pixels.width)),
-                edge(top, tile.top + u32::from(pixels.height)),
+                edge(left, tile.left + tile.size.width),
+                edge(top, tile.top + tile.size.height),
             ),
         );
-        paint_image(bounds, &tile.image, window);
+        paint_edged(bounds, tile.size, &tile.image, window);
     }
     if let Some(shape) = state.read(cx).drawn_pointer() {
-        let pixels = shape.image.size(0);
-        let tip = point(px(shape.tip.x as f32), px(shape.tip.y as f32)) * scale;
+        let tip = shape.tip.map(|pixels| px(pixels as f32 * scale));
         let bounds = Bounds::new(
             window.mouse_position() - tip,
-            pixels.map(|side| px(u32::from(side) as f32 * scale)),
+            shape.size.map(|side| px(side as f32 * scale)),
         );
-        paint_image(bounds, &shape.image, window);
+        paint_edged(bounds, shape.size, &shape.image, window);
         let state = state.clone();
         window.on_mouse_event(move |_: &MouseMoveEvent, _, _, cx| {
             state.update(cx, |_, cx| cx.notify());
@@ -325,11 +339,25 @@ fn paint(
     }
 }
 
-fn paint_image(bounds: Bounds<Pixels>, image: &Arc<RenderImage>, window: &mut Window) {
+/// Paints the `pixels` of an [`edged`] picture into `bounds`, its edge just outside them where it is not seen.
+fn paint_edged(
+    bounds: Bounds<Pixels>,
+    pixels: Size<u32>,
+    image: &Arc<RenderImage>,
+    window: &mut Window,
+) {
+    let edge = size(
+        bounds.size.width / pixels.width as f32,
+        bounds.size.height / pixels.height as f32,
+    );
+    let with_edge = Bounds::from_corners(
+        bounds.origin - point(edge.width, edge.height),
+        bounds.bottom_right() + point(edge.width, edge.height),
+    );
     // It fails only when the atlas has no room left, and then the frame goes without this part.
     let _ = window.paint_image(
         bounds,
-        bounds,
+        with_edge,
         Corners::default(),
         Arc::clone(image),
         0,
@@ -371,11 +399,11 @@ mod tests {
 
     fn tile(left: u32, top: u32, side: u32) -> Tile {
         let pixels = RED.repeat((side * side) as usize);
-        Tile::new(left, top, side, side, pixels).expect("as many pixels as it says")
+        Tile::new(left, top, side, side, &pixels).expect("as many pixels as it says")
     }
 
     fn arrow() -> PointerShape {
-        PointerShape::new(4, 6, point(1, 2), RED.repeat(4 * 6)).expect("as many pixels as it says")
+        PointerShape::new(4, 6, point(1, 2), &RED.repeat(4 * 6)).expect("as many pixels as it says")
     }
 
     /// A picture in a box of 100 by 60 points, 20 from the left and 10 from the top.
@@ -414,13 +442,26 @@ mod tests {
 
     #[test]
     fn a_tile_has_as_many_pixels_as_it_says() {
-        assert!(Tile::new(0, 0, 2, 2, vec![0; 16]).is_some());
-        assert!(Tile::new(0, 0, 2, 2, vec![0; 12]).is_none());
-        assert!(Tile::new(0, 0, 2, 2, vec![0; 20]).is_none());
-        assert!(Tile::new(0, 0, 0, 2, Vec::new()).is_none());
+        assert!(Tile::new(0, 0, 2, 2, &[0; 16]).is_some());
+        assert!(Tile::new(0, 0, 2, 2, &[0; 12]).is_none());
+        assert!(Tile::new(0, 0, 2, 2, &[0; 20]).is_none());
+        assert!(Tile::new(0, 0, 0, 2, &[]).is_none());
         let one = tile(0, 0, 2);
         assert_eq!(one, one.clone());
         assert_ne!(one, tile(0, 0, 2), "the same pixels are another tile");
+    }
+
+    #[test]
+    fn a_tile_goes_to_the_atlas_with_its_edge_once_more_around_it() {
+        // One row: a red pixel and a blue one.
+        let blue = [0xff, 0, 0, 0xff];
+        let tile = Tile::new(0, 0, 2, 1, &[RED, blue].concat()).expect("two pixels");
+        let row = [RED, RED, blue, blue].concat();
+        assert_eq!(
+            tile.image.as_bytes(0),
+            Some(row.repeat(3).as_slice()),
+            "four wide and three high"
+        );
     }
 
     #[test]

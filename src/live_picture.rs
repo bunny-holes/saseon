@@ -35,7 +35,7 @@ mod tests {
     fn picture() -> Picture {
         let tiles = [(0, 0), (64, 0), (0, 64), (64, 64)].map(|(left, top)| {
             let pixels = [0x20, 0x80, 0xff, 0xff].repeat(64 * 64);
-            Tile::new(left, top, 64, 64, pixels).expect("as many pixels as it says")
+            Tile::new(left, top, 64, 64, &pixels).expect("as many pixels as it says")
         });
         Picture::new(128, 128, tiles.to_vec())
     }
