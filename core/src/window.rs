@@ -147,6 +147,35 @@ pub fn fills_screen(window: &Window) -> bool {
     window.is_maximized() || window.is_fullscreen()
 }
 
+/// Takes `window` off the screen and keeps it, with its view and its place, as an app does that stays in the menu bar
+/// when its window is closed. `Window::activate_window` brings it back, and nothing else does. `App::hide` is another
+/// thing: it hides every window of the app, and the system shows them all again when the app comes forward.
+///
+/// It goes once the update at hand is over. Whether it goes at all: only macOS puts a window away so, and elsewhere it
+/// stays as it is.
+pub fn put_away(window: &Window, cx: &App) -> bool {
+    #[cfg(target_os = "macos")]
+    return macos::put_away(window, cx);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (window, cx);
+        false
+    }
+}
+
+/// Whether `window` is off the screen since [`put_away`] took it, or since the whole app is hidden. A minimized window is
+/// not: it stands in the Dock. `App::window_stack` does not tell, for the system keeps a window it does not show among
+/// the app's.
+pub fn is_put_away(window: &Window) -> bool {
+    #[cfg(target_os = "macos")]
+    return macos::is_put_away(window);
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 /// Tells the window that a frame cut by `cut` stands at `bounds`. When the frame is the window's whole edge, the window
 /// takes its shape where the system cuts a window by a region (Windows); a frame drawn smaller, in a picture of a
 /// window, changes nothing.
@@ -280,7 +309,7 @@ fn frameless_for(options: WindowOptions, showing: Showing) -> WindowOptions {
 
 #[cfg(target_os = "macos")]
 mod macos {
-    use gpui::{AnyWindowHandle, AsyncApp, Window, WindowBounds};
+    use gpui::{AnyWindowHandle, App, AsyncApp, Window, WindowBounds};
     use objc2::MainThreadMarker;
     use objc2::rc::Retained;
     use objc2_app_kit::{
@@ -333,6 +362,23 @@ mod macos {
             Some(WindowBounds::Fullscreen(_)) => window.toggle_fullscreen(),
             Some(WindowBounds::Windowed(_)) | None => {}
         });
+    }
+
+    /// Orders the window out, outside GPUI's update as in [`take_frame_off`]: `AppKit` may tell GPUI of it before the
+    /// call returns.
+    pub(super) fn put_away(window: &Window, cx: &App) -> bool {
+        // The test platform's windows have no AppKit view.
+        let Some(native) = Native::of(window) else {
+            return false;
+        };
+        cx.spawn(async move |_| native.window.orderOut(None))
+            .detach();
+        true
+    }
+
+    pub(super) fn is_put_away(window: &Window) -> bool {
+        Native::of(window)
+            .is_some_and(|native| !native.window.isVisible() && !native.window.isMiniaturized())
     }
 
     /// The `AppKit` window behind a GPUI window, and GPUI's view in it.
@@ -504,9 +550,20 @@ mod windows {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, TitlebarOptions, point, px, size};
+    use gpui::{Bounds, TestAppContext, TitlebarOptions, point, px, size};
 
     use super::*;
+
+    /// The test platform has no `AppKit` window, so this is what every system but macOS says.
+    #[gpui::test]
+    fn a_window_the_system_does_not_put_away_stays(cx: &mut TestAppContext) {
+        let window = cx.add_empty_window();
+
+        assert!(!window.update(|window, cx| put_away(window, cx)));
+
+        assert!(!window.update(|window, _| is_put_away(window)));
+        assert_eq!(window.windows().len(), 1);
+    }
 
     #[test]
     fn the_window_has_no_system_frame_and_keeps_what_the_app_asked() {

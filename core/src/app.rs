@@ -31,13 +31,14 @@
 use std::rc::Rc;
 
 use gpui::{
-    Action, AnyWindowHandle, App, Global, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction,
-    PlatformTarget, SharedString, SystemMenuType, Window,
+    Action, App, Global, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction, PlatformTarget,
+    SharedString, SystemMenuType, Window,
 };
 
 use gpui_base::input;
 
 use crate::keys;
+use crate::window::is_put_away;
 
 gpui::actions!(
     saseon,
@@ -745,14 +746,17 @@ fn cycle(cx: &mut App, forward: bool) {
     let Some(active) = cx.active_window() else {
         return;
     };
-    // The system's front-to-back order of the windows on screen, where it has one, leaves out the hidden and the
-    // minimized.
+    // The system's front-to-back order of the windows, where it has one, leaves out the minimized, and not those put
+    // away.
     let shown = cx.window_stack();
-    let windows: Vec<AnyWindowHandle> = cx
-        .windows()
-        .into_iter()
-        .filter(|window| shown.as_ref().is_none_or(|shown| shown.contains(window)))
-        .collect();
+    let mut windows = cx.windows();
+    windows.retain(|window| {
+        shown.as_ref().is_none_or(|shown| shown.contains(window))
+            // The active window is in use while its action runs, and it is on the screen.
+            && !window
+                .update(cx, |_, window, _| is_put_away(window))
+                .unwrap_or(false)
+    });
     let Some(at) = windows.iter().position(|window| *window == active) else {
         return;
     };
