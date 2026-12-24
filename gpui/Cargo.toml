@@ -12,6 +12,11 @@ readme = "README.md"
 keywords = ["gpui", "ui"]
 categories = ["gui"]
 
+# GPUI re-exported and nothing else: a test program would link all of GPUI to run no test.
+[lib]
+test = false
+bench = false
+
 [dependencies]
 # The release saseon pins, from the workspace's table.
 gpui.workspace = true

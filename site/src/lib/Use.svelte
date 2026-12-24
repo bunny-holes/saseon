@@ -25,7 +25,7 @@
     };
   } = $props();
 
-  const run = "cargo run -p saseon-gallery";
+  const run = "cargo xtask dev";
   const linuxPackages =
     "sudo apt install build-essential pkg-config clang cmake libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1 mesa-vulkan-drivers";
 </script>

@@ -15,6 +15,9 @@ categories = ["gui"]
 
 [lib]
 proc-macro = true
+# The derive is tested where it is used, in `saseon::plot`.
+test = false
+bench = false
 
 [dependencies]
 # Finds the name an app gives saseon in its manifest, as GPUI Kit's derive finds Kit's.

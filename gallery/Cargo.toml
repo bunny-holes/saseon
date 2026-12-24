@@ -7,9 +7,16 @@ description = "Every part of saseon in one window: the pictures and the live win
 license.workspace = true
 publish = false
 
+# It has no test of its own, and its test program would link everything.
+[[bin]]
+name = "saseon-gallery"
+path = "src/main.rs"
+test = false
+bench = false
+
 [features]
-# Desktop diagnostics only. Production gallery builds do not need the scene inspection API.
-trace = ["saseon/test-support", "dep:jiff"]
+# Desktop diagnostics: the log of input and paint beside the window (`cargo xtask dev --trace`).
+trace = ["dep:jiff"]
 
 # GPUI only through saseon, as an app takes it: `gpui` is saseon's re-export under the name GPUI's macros write, and the
 # platform the gallery starts on is `saseon::platform`. No GPUI version is written here.
@@ -18,15 +25,18 @@ jiff = { version = "0.2", optional = true }
 gpui = { package = "saseon-gpui", path = "../gpui" }
 saseon.workspace = true
 
+# On a desktop the gallery has saseon's test support too: the text the tests leave (its scene drawn with no GPU and no
+# window, its accessibility tree, the contrast of what it draws itself) and `#[gpui::test]`. The tests need it, and with
+# it the window and the tests share one build of GPUI and saseon. The phone and the browser go without.
+[target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
+saseon = { workspace = true, features = ["test-support"] }
+
 [target.'cfg(target_family = "wasm")'.dependencies]
 # The entry the browser calls; the version GPUI's web platform uses.
 wasm-bindgen = "0.2"
 
 [dev-dependencies]
 jiff = "0.2"
-# The text the tests leave: the gallery's scene drawn with no GPU and no window, its accessibility tree, and the contrast
-# of what it draws itself. It turns on GPUI's test support too, for `#[gpui::test]`.
-saseon = { workspace = true, features = ["test-support"] }
 insta = "1"
 
 # The macOS pictures are drawn headless, with the Metal renderer and CoreText text system the window uses (both from
