@@ -73,6 +73,7 @@ pub mod label;
 pub mod link;
 pub mod linked_text;
 pub mod list;
+pub mod live_picture;
 pub mod marker;
 pub mod menu;
 pub mod message;
