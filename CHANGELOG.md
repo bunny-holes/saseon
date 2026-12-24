@@ -410,6 +410,8 @@ says so here with how to move.
 - A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
   `LinkedText`, a `List`, a `Tree` and a `DataTable` that Tab reaches out of sight, as it does to every other control
   (#156).
+- `DatePicker` opens its calendar on what the field shows. The month in view, the day the arrow keys had gone to and the
+  first day of a span stayed from the last time, so Return could choose a day nobody meant (#161).
 
 ## [0.6.0] - 2026-12-16
 
