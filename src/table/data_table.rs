@@ -210,6 +210,7 @@ impl<D: TableDelegate> RenderOnce for DataTable<D> {
                 table.rule(Side::Around, Tone::Hair, theme)
             })
             .child(self.state)
+            .map(crate::a11y::brought_into_view)
     }
 }
 

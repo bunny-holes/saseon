@@ -625,6 +625,7 @@ impl<D: ListDelegate> Render for ListState<D> {
             .when(keyboard, |list| {
                 list.child(focus_ring(Cut::default(), theme.ring()))
             })
+            .map(crate::a11y::brought_into_view)
     }
 }
 

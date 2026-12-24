@@ -348,7 +348,7 @@ impl RenderOnce for StepperItem {
         let trigger = if disabled {
             crate::a11y::disabled(trigger).into_any_element()
         } else {
-            trigger.into_any_element()
+            crate::a11y::brought_into_view(trigger).into_any_element()
         };
         // The line to the next step: ink once that step is reached, hair before.
         let line = (!last).then(|| {

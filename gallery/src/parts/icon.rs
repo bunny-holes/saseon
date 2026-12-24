@@ -50,7 +50,8 @@ fn all(cx: &Context<Demo>) -> impl IntoElement {
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::DRAWN.map(|name| {
+        // One by one: an array of them all, handed on by value, takes nearly all of a thread's stack in a debug build.
+        .children(IconName::DRAWN.iter().map(|name| {
             gpui::svg()
                 .path(name.path())
                 .size(px(20.))

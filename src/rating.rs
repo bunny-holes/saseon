@@ -232,7 +232,7 @@ impl RenderOnce for Rating {
                 if disabled {
                     crate::a11y::disabled(star).into_any_element()
                 } else {
-                    star.into_any_element()
+                    crate::a11y::brought_into_view(star).into_any_element()
                 }
             })
             .collect();
