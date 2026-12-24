@@ -44,6 +44,8 @@ saseon-theme.workspace = true
 saseon-core.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
 accesskit = "0.24"
+# When a hold began (`button::Button::on_hold`), as GPUI's clock gives it, which is this crate's on the web.
+web-time.workspace = true
 # The dates and times of the calendar, the date picker and the time field, which the behaviour layer works in;
 # re-exported as `calendar::civil`. The version gpui-base uses.
 jiff = "1"

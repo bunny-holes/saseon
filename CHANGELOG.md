@@ -208,6 +208,12 @@ says so here with how to move.
   `Card`. The fill, the line and the focus ring go along the cut in every state (#134).
 - `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
   `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
+- `Button::on_hold(time, action)`: a button that runs only once it has been held for `time`, for a command that is hard
+  to take back. The pointer, a finger, or Space or Return on the focused button holds it; let go early and nothing runs.
+  A ring stands in for the pointer on it and fills with the accent over `time`, whole at once under reduced motion.
+  Assistive technology reads its tooltip after its name ("Hold to stop") and how far the hold has come, 0 to 100 (#117).
+- `saseon::test::SceneTest::draw_after_waiting`, with `test-support`: draws the frame after the app's clock has moved on
+  from the input, so what is halfway through its time shows (#117).
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
   icon made from bytes.
 - `Input::list` offers a `ListState`'s rows under the input as the text is typed, as GPUI Kit's and an HTML

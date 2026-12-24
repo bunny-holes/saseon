@@ -1,9 +1,11 @@
 //! Commands with the primary, outlined and ghost treatments of the web buttons, and the danger treatment of a command
-//! that destroys: [`Button`], drawn as [`ButtonVariants`] says. A [`Toggle`] stays on or off, and a [`ToggleGroup`] is a
-//! row of choices of which one is on, as GPUI Kit's `button` module has them.
+//! that destroys: [`Button`], drawn as [`ButtonVariants`] says, pressed or, for what is hard to take back, held
+//! ([`Button::on_hold`]). A [`Toggle`] stays on or off, and a [`ToggleGroup`] is a row of choices of which one is on, as
+//! GPUI Kit's `button` module has them.
 
 mod button_group;
 mod dropdown_button;
+mod hold;
 mod toggle;
 pub(crate) mod toggle_group;
 
@@ -11,6 +13,9 @@ pub use button_group::ButtonGroup;
 pub use dropdown_button::DropdownButton;
 pub use toggle::{Toggle, ToggleVariant, ToggleVariants};
 pub use toggle_group::ToggleGroup;
+
+use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
@@ -287,6 +292,12 @@ pub trait ButtonVariants: Sized {
     }
 }
 
+/// What a button runs: on a press, or once it has been held for a time.
+enum Action {
+    Click(Callback<ClickEvent>),
+    Hold(Duration, hold::Action),
+}
+
 /// How a button takes focus: its own handle or the host's, whether Tab stops at it, and whether it takes focus at mount.
 struct Focusing {
     shared: Option<FocusHandle>,
@@ -337,8 +348,8 @@ impl From<ProgressCircle> for ButtonIconVariant {
 ///
 /// Under it is the behaviour layer's `Button`, which takes the pointer, Enter and Space, the focus and the Tab order, and
 /// tells assistive technology its role, its name and whether it is disabled. saseon draws it, names it by its words (or
-/// [`Self::accessibility_label`]), and adds what the layer has not: the variants, the sizes, the danger steps and
-/// [`Self::guarded`].
+/// [`Self::accessibility_label`]), and adds what the layer has not: the variants, the sizes, the danger steps,
+/// [`Self::guarded`] and [`Self::on_hold`].
 #[derive(IntoElement)]
 pub struct Button {
     id: ElementId,
@@ -358,7 +369,7 @@ pub struct Button {
     confirm: Option<SharedString>,
     area: Option<WindowControlArea>,
     disabled: bool,
-    action: Option<Callback<ClickEvent>>,
+    action: Option<Action>,
     trim: Trim,
     cut: Cut,
     held: Option<StyleRefinement>,
@@ -588,13 +599,42 @@ impl Button {
         self
     }
 
-    /// Run an action once on activation.
+    /// Run an action once on activation. It takes the place of [`Self::on_hold`]: a button has one action, the last it
+    /// is given.
     #[must_use]
     pub fn on_click(
         mut self,
         action: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
-        self.action = Some(Box::new(action));
+        self.action = Some(Action::Click(Box::new(action)));
+        self
+    }
+
+    /// Run `action` only once the button has been held down for `time`, for a command that is hard to take back. The
+    /// pointer, a finger or Space or Return on the focused button holds it; let go before `time` is up and nothing
+    /// runs.
+    ///
+    /// A ring stands in for the pointer on it, as the line language draws a hold: a circle of the panel with an ink line
+    /// and dot, and an arc of the accent that fills it clockwise from the top over `time`. Held by the keys, the ring
+    /// stands in the middle of the button, and the button looks held down as under the pointer. Let go early, the
+    /// pointer's ring empties and the keys' goes; the hold ends too when the pointer or the finger leaves the button,
+    /// when the focus leaves it while the keys hold it, or when the window goes to the back. Done, the ring goes until
+    /// the pointer moves again. Under reduced motion
+    /// ([`follow_system_reduce_motion`](crate::motion::follow_system_reduce_motion)) it still asks for the hold, but the
+    /// arc is full at once. A finger holds it from when the system takes the touch for a long press. GPUI cannot hide
+    /// the pointer, so the arrow stays under the ring.
+    ///
+    /// Assistive technology reads its [`Self::tooltip`] after its name: say there what holding does ("Hold to stop").
+    /// While it is held, its value is how far the hold has come, from 0 to 100. It offers no press of its own, as a
+    /// press cannot be held. It takes the place of [`Self::on_click`], as the last action given does, and asks no second
+    /// press: [`Self::guarded`] is left out.
+    #[must_use]
+    pub fn on_hold(
+        mut self,
+        time: Duration,
+        action: impl Fn(&(), &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.action = Some(Action::Hold(time, Rc::new(action)));
         self
     }
 }
@@ -743,12 +783,19 @@ impl Look {
         style
     }
 
-    /// As the plate of a button with cut corners, over one that is `rest`.
-    fn face(self, rest: Self) -> Face {
-        Face {
+    /// With what it does not give as `rest` has it.
+    fn over(self, rest: Self) -> Self {
+        Self {
             fill: self.fill.or(rest.fill),
             line: self.line.or(rest.line),
+            words: self.words.or(rest.words),
         }
+    }
+
+    /// As the plate of a button with cut corners, over one that is `rest`.
+    fn face(self, rest: Self) -> Face {
+        let Self { fill, line, .. } = self.over(rest);
+        Face { fill, line }
     }
 
     /// Of a button in no role, at rest.
@@ -912,9 +959,11 @@ impl RenderOnce for Button {
         // As GPUI Kit's, a button is live unless disabled, with an action or without: one without is pressed for what
         // holds it, such as a dialog's `DialogAction` or a popup that takes the press as it passes the button by.
         let loading = self.trim.loading && !self.disabled;
+        let holds = matches!(self.action, Some(Action::Hold(..)));
         let action = (!self.disabled && !self.trim.loading).then(|| {
-            self.action
-                .unwrap_or_else(|| Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}))
+            self.action.unwrap_or_else(|| {
+                Action::Click(Box::new(|_: &ClickEvent, _: &mut Window, _: &mut App| {}))
+            })
         });
         let tab_stop = self.focus.tab_stop;
         let state = window.use_keyed_state(id.clone(), cx, |window, cx| {
@@ -942,11 +991,21 @@ impl RenderOnce for Button {
             state.held &= action.is_some();
             state.guard.keep(
                 self.confirm.is_some(),
-                action.is_some(),
+                matches!(action, Some(Action::Click(_))),
                 focus.is_focused(window),
                 &self.label,
             )
         });
+        // A button that holds keeps the hold under way and where the pointer is on it.
+        let holding = holds.then(|| hold::Hold::of(&id, window, cx));
+        if let Some(holding) = &holding {
+            hold::settle(holding, action.is_some(), focus.is_focused(window), cx);
+        }
+        let hold_under_way = holding
+            .as_ref()
+            .and_then(|holding| hold::under_way(holding, cx));
+        // GPUI draws a button held down only under the pointer: held by the keys or a finger, the button says so itself.
+        let held_by_hand = hold_under_way.is_some_and(|(by, _)| by != hold::By::Pointer);
         let kind = if self.selected == Some(true) {
             Kind::Primary
         } else {
@@ -971,6 +1030,13 @@ impl RenderOnce for Button {
             .filter(|_| armed)
             .unwrap_or(&self.label)
             .clone();
+        let name = if armed {
+            label.clone()
+        } else {
+            self.name.clone().unwrap_or_else(|| label.clone())
+        };
+        // A button that holds is read with its tip after its name, unless the tip is its name: what holding it does.
+        let hint = self.tip.clone().filter(|tip| holds && *tip != name);
         // GPUI draws an icon only in the colour set on the icon itself, so the icon takes the colour the label has in each
         // state: at rest, under the pointer and while pressed.
         let group = SharedString::from(format!("button-{id}"));
@@ -997,6 +1063,11 @@ impl RenderOnce for Button {
                 Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => theme.onplate(),
             };
             (rest, hover, held)
+        };
+        let (icon_color, icon_hover) = if held_by_hand {
+            (icon_held, icon_held)
+        } else {
+            (icon_color, icon_hover)
         };
         let bare = matches!(kind, Kind::Link | Kind::Text);
         let room = if bare {
@@ -1046,6 +1117,11 @@ impl RenderOnce for Button {
         } else {
             over
         };
+        let (rest, over) = if held_by_hand {
+            (held.over(rest), held.over(rest))
+        } else {
+            (rest, over)
+        };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
         let cut = (self.cut != Cut::default()).then_some(self.cut);
         let plates = cut.map(|cut| {
@@ -1072,10 +1148,14 @@ impl RenderOnce for Button {
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
             .debug_selector(move || selector.to_string())
-            .accessibility_label(if armed {
-                label.clone()
-            } else {
-                self.name.clone().unwrap_or_else(|| label.clone())
+            .accessibility_label(name)
+            .when_some(hint, gpui::StatefulInteractiveElement::aria_description)
+            // How far a hold has come, as the behaviour layer's progress tells it: 0 to 100.
+            .when_some(hold_under_way, |button, (_, share)| {
+                button
+                    .aria_numeric_value(f64::from((share * 100.).round()))
+                    .aria_min_numeric_value(0.)
+                    .aria_max_numeric_value(100.)
             })
             .when_some(
                 self.selected,
@@ -1182,12 +1262,16 @@ impl RenderOnce for Button {
         let button = button.when(keyboard, |b| {
             b.relative().child(focus_ring(self.cut, theme.ring()))
         });
+        let ring = holding
+            .as_ref()
+            .and_then(|holding| hold::ring(holding, &id, window, cx));
+        let name = SharedString::from(id.to_string());
         let button = if let Some(text) = self.tip.filter(|_| !armed) {
             with_tooltip(button, id, text, self.tip_at, keyboard, window, cx)
         } else {
             button
         };
-        button
+        let button = button
             .group(group)
             .track_focus(&focus)
             .tab_stop(tab_stop)
@@ -1232,7 +1316,6 @@ impl RenderOnce for Button {
             .when_some(self.trim.hover, |button, hover| {
                 button.on_hover(move |hovered, window, cx| hover(hovered, window, cx))
             })
-            .cursor_pointer()
             .hover(move |style| {
                 let style = on_plates(over).on(style);
                 if matches!(kind, Kind::Link) && steps.is_none() && !close && !armed {
@@ -1254,25 +1337,37 @@ impl RenderOnce for Button {
                     gpui::Refineable::refine(&mut style, held);
                 }
                 style
-            })
-            .on_click(move |event, window, cx| {
-                if self.confirm.is_some() {
-                    if event.click_count() > 1 {
-                        return;
-                    }
-                    focus.focus(window, cx);
-                    let confirmed = state.update(cx, |s, cx| {
-                        cx.notify();
-                        s.guard.press(armed, self.label.clone())
-                    });
-                    if !confirmed {
-                        return;
-                    }
-                }
-                #[cfg(feature = "test-support")]
-                crate::test::ControlTrace::activated(&trace_id, window, cx);
-                action(event, window, cx);
-            })
+            });
+        let (time, run) = match action {
+            Action::Hold(time, run) => (time, run),
+            Action::Click(action) => {
+                return button
+                    .cursor_pointer()
+                    .on_click(move |event, window, cx| {
+                        if self.confirm.is_some() {
+                            if event.click_count() > 1 {
+                                return;
+                            }
+                            focus.focus(window, cx);
+                            let confirmed = state.update(cx, |s, cx| {
+                                cx.notify();
+                                s.guard.press(armed, self.label.clone())
+                            });
+                            if !confirmed {
+                                return;
+                            }
+                        }
+                        #[cfg(feature = "test-support")]
+                        crate::test::ControlTrace::activated(&trace_id, window, cx);
+                        action(event, window, cx);
+                    })
+                    .into_any_element();
+            }
+        };
+        // The ring stands in for the pointer, so the pointer takes no hand.
+        let holding = holding.expect("a button that holds made its hold's state above");
+        hold::listen(button, &holding, time, run, name)
+            .children(ring)
             .into_any_element()
     }
 }
