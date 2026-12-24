@@ -225,6 +225,11 @@ says so here with how to move.
   `<input list>`: the list searches with the text, Down and Up go along the rows, Return chooses one (the delegate's
   `confirm` writes it) and Escape puts it away; Return with no row selected sends `PressEnter` with the typed text.
   It floats in saseon's box, as wide as the input.
+- A long press on an `Input`, a `Textarea` or an `Editor` shows a handle at each end of the word it chose, which the
+  finger drags, and in a row over them Cut, Copy, Paste and Select All, those that do something now, as GPUI Kit's do.
+  It chose the word and showed nothing (#120).
+- The menus of an input, at a right press and at a long one, have Cut, Copy, Paste and Select All in the words the app
+  gives `app::install` and `app::set_words`. They were in English in every app (#120).
 - `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
   `input::AnyInputState`, as GPUI Kit's; each input files itself as it is drawn. An app's own type that implements
   `WindowExt` adds the two methods. `TabBar::context_menu` opens a menu for a tab from its place, and
