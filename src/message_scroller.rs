@@ -637,6 +637,8 @@ mod tests {
         head: bool,
         /// Whether the list is made with its hooks at the ends.
         listening: bool,
+        /// What the app does when the list asks for older rows.
+        load_older: Option<Hook>,
         /// The room above and below the rows.
         inset: Pixels,
         /// The room between two rows.
@@ -673,6 +675,7 @@ mod tests {
                 pressed: Rc::new(Cell::new(0)),
                 head: false,
                 listening: true,
+                load_older: None,
                 inset: px(0.),
                 gap: px(0.),
                 shows_itself: Rc::new(Cell::new(None)),
@@ -746,6 +749,7 @@ mod tests {
             let pressed = Rc::clone(&self.pressed);
             let shows_itself = Rc::clone(&self.shows_itself);
             let listening = self.listening;
+            let load_older = self.load_older.clone();
             let head = self.head.then_some(|_: &mut Window, _: &mut App| {
                 div()
                     .id("start")
@@ -804,8 +808,13 @@ mod tests {
             .on_visible_range_change(move |rows, _, _| seen.borrow_mut().push(rows.clone()))
             .on_jump_to_latest(move |_, _| pressed.set(pressed.get() + 1))
             .when(listening, |list| {
-                list.on_reach_first(move |_, _| first.borrow_mut().push("first"))
-                    .on_reach_last(move |_, _| last.borrow_mut().push("last"))
+                list.on_reach_first(move |window, cx| {
+                    first.borrow_mut().push("first");
+                    if let Some(load_older) = &load_older {
+                        load_older(window, cx);
+                    }
+                })
+                .on_reach_last(move |_, _| last.borrow_mut().push("last"))
             });
             div().size_full().map(|this| match self.clip {
                 Some(height) => this.child(
@@ -1438,6 +1447,40 @@ mod tests {
         draw(&mut window);
         draw(&mut window);
         assert_eq!(*heard.borrow(), ["first", "first", "first"]);
+    }
+
+    #[gpui::test]
+    fn older_pages_requested_at_the_top_keep_the_inset_rows_in_place(cx: &mut TestAppContext) {
+        let (inset, gap) = (16., 12.);
+        let (probe, mut window) = open(cx, |cx| {
+            Probe::new(100..130, cx).with_inset(inset).with_gap(gap)
+        });
+        let pages = Rc::new(RefCell::new([98..100, 96..98, 66..96].into_iter()));
+        let pending = Rc::clone(&pages);
+        let weak = probe.downgrade();
+        probe.update(&mut window, |probe, _| {
+            probe.load_older = Some(Rc::new(move |_, cx| {
+                weak.update(cx, |probe, cx| {
+                    let older = pending.borrow_mut().next().expect("one request per page");
+                    if older.end == 100 {
+                        assert_eq!(probe.state.read(cx).top(), px(0.));
+                    }
+                    probe.prepend(older, cx);
+                })
+                .expect("the list is open");
+            }));
+        });
+
+        // Jump from the bottom to exactly zero, not just into the range where paging starts.
+        act(&probe, &mut window, MessageScrollerState::scroll_to_start);
+        // Each short page leaves the reader near enough to the top to ask for the next one.
+        for _ in 0..3 {
+            draw(&mut window);
+            assert_eq!(top_of(&mut window, line(100)), Some(px(inset)));
+            assert_eq!(top_of(&mut window, line(101)), Some(px(inset + ROW + gap)));
+        }
+        assert_eq!(pages.borrow().len(), 0);
+        assert_eq!(rows(&probe, &mut window), 64);
     }
 
     #[gpui::test]
