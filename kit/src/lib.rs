@@ -40,6 +40,7 @@ pub mod system_notification;
 pub mod table_column;
 #[cfg(feature = "test-support")]
 pub mod test;
+pub mod touch_selection;
 pub mod window_border;
 pub mod window_layers;
 

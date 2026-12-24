@@ -48,7 +48,7 @@ pub use saseon_kit::input::{
     ContextMenuItems, InputContentType, default_context_menu, spelling_context_menu,
 };
 use saseon_kit::input::{
-    accessibility_role, exposes_accessibility_value, sync_native_content_type,
+    accessibility_role, context_menu_in, exposes_accessibility_value, sync_native_content_type,
 };
 pub use textarea::{Textarea, TextareaState};
 pub use token::InputToken;
@@ -60,6 +60,7 @@ mod number_input;
 mod otp_input;
 mod textarea;
 mod token;
+mod touch;
 
 /// Copies the selection: ⌘C, Control-C elsewhere.
 pub use gpui_base::input::Copy;
@@ -488,6 +489,7 @@ impl RenderOnce for Input {
             .id
             .unwrap_or_else(|| ("input", state.entity_id()).into());
         let selector = id.clone();
+        let touched = touch::chosen(&id, &state, &theme, cx);
         let button_size = if small { Size::XSmall } else { Size::Small };
         // Cleaning writes over a read-only state too, so an input that can't be edited shows no clear button.
         let clear = (self.cleanable && editable && !empty).then(|| {
@@ -608,6 +610,7 @@ impl RenderOnce for Input {
             })
             .children(reveal)
             .children(clear)
+            .children(touched)
             .when_some(paste, |input, handler| {
                 input.capture_action(move |_: &Paste, window, cx| {
                     if let Some(clipboard) = cx.read_from_clipboard()
@@ -784,7 +787,8 @@ pub(crate) fn open_context_menu<M: InputModeKind>(
                 let misspelling = input
                     .upgrade()
                     .and_then(|input| input.read(cx).context_menu_misspelling(cx));
-                default_context_menu(
+                context_menu_in(
+                    &crate::app::edit_words(cx),
                     spelling_context_menu(NativeMenu::new(), misspelling.as_ref()),
                     capabilities,
                 )
