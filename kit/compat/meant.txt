@@ -1,0 +1,76 @@
+# What GPUI Kit 1.0 has and saseon has another way on purpose, or not at all. One name a line, as `cargo xtask compat`
+# gives it: a type and its member, or a path. An app that moves from Kit changes these by hand. All else that Kit's
+# stories use has to compile, and a name that no error is about any more has to go.
+
+# Kit's theme: its colours, corners, shadows and fonts. saseon's own are `Theme` and `Scheme`.
+Theme.accent
+Theme.accent_foreground
+Theme.background
+Theme.blue
+Theme.border
+Theme.chart_1
+Theme.chart_2
+Theme.chart_3
+Theme.chart_4
+Theme.chart_5
+Theme.chart_bearish
+Theme.chart_bullish
+Theme.cyan
+Theme.danger
+Theme.font_family
+Theme.foreground
+Theme.green
+Theme.green_light
+Theme.group_box
+Theme.highlight_theme
+Theme.info
+Theme.info_foreground
+Theme.input
+Theme.link
+Theme.magenta
+Theme.mode
+Theme.mono_font_family
+Theme.mono_font_size
+Theme.muted
+Theme.muted_foreground
+Theme.primary
+Theme.primary_foreground
+Theme.radius
+Theme.radius_2xl
+Theme.radius_4xl
+Theme.radius_full
+Theme.radius_lg
+Theme.radius_tokens
+Theme.red
+Theme.red_light
+Theme.ring
+Theme.secondary
+Theme.secondary_foreground
+Theme.shadow
+Theme.success
+Theme.success_foreground
+Theme.tab_active
+Theme.table_even
+Theme.table_hover
+Theme.transparent
+Theme.warning
+Theme.yellow
+
+# Kit's colours by name, and the trait it works on a colour with.
+component::ColorName
+component::Colorize
+component::indigo_50
+component::indigo_500
+component::neutral_500
+component::red_500
+component::white
+Hsla.to_hex
+
+# Corners as round as Kit's theme has them.
+Div.rounded_full_style
+Skeleton.rounded_full_style
+
+# A part in any colour the app gives: saseon leaves colour variants out (#132).
+Switch.color
+Tag::color
+Tag::custom

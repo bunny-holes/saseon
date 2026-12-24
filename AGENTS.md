@@ -83,8 +83,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `gpui_component` puts at its root, at Kit's names, with Kit's builders, traits, delegates and events. Colour is
      the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
      Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
-     shows is filled in saseon, never in the stories. What it says of colour is meant, so it does not pass and is no part
-     of `check` or CI.
+     shows is filled in saseon, never in the stories. What differs on purpose is named in `kit/compat/meant.txt`: it
+     fails on an error about anything else. It is no part of `check` or CI.
 - An app can leave parts out with saseon's features, all on by default. A part no other one stands on is behind `parts`,
   in `src/lib.rs` and `src/component.rs`; one the window, a dialog, a button, an input, a list or a menu stands on is in
   every app. The charts, the diff, the carousel and speech have a feature each, since `saseon-kit` is mostly those.
