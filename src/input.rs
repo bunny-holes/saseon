@@ -15,6 +15,15 @@
 //! // In `render`:
 //! Input::new(&self.search).prefix(IconName::Search).cleanable(true).clear_label("Clear the search")
 //! ```
+//!
+//! A state made `masked(true)` hides its text. [`Input::mask_toggle`] puts a key after it that shows the text and hides
+//! it again, named once in the app's words:
+//!
+//! ```ignore
+//! let token = cx.new(|cx| InputState::new(window, cx).placeholder("Token").masked(true));
+//! // In `render`:
+//! Input::new(&self.token).mask_toggle().mask_toggle_label("Show the token")
+//! ```
 
 pub use editor::{Editor, EditorState};
 use gpui::{
@@ -111,6 +120,7 @@ pub struct Input {
     cleanable: bool,
     clear_label: SharedString,
     mask_toggle: bool,
+    mask_toggle_label: SharedString,
     content_type: Option<InputContentType>,
     role: RoleOverride,
     accessibility_id: Option<SharedString>,
@@ -149,6 +159,7 @@ impl Input {
             cleanable: false,
             clear_label: SharedString::new_static("Clear"),
             mask_toggle: false,
+            mask_toggle_label: SharedString::new_static("Show password"),
             content_type: None,
             role: RoleOverride::default(),
             accessibility_id: None,
@@ -259,10 +270,22 @@ impl Input {
         self
     }
 
-    /// Show a button at the end that reveals a masked input's text and hides it again.
+    /// Show a key at the end that shows a masked input's text and hides it again: an eye while the text is hidden, an
+    /// eye struck through while it shows. It is a toggle button in the tab order, after the text, with one name
+    /// ([`Self::mask_toggle_label`]) and pressed while the text shows. A press of the pointer leaves the focus in the
+    /// text; Space or Return on the key keeps it on the key. It is disabled with the input, and a read-only input still
+    /// shows its text.
     #[must_use]
     pub fn mask_toggle(mut self) -> Self {
         self.mask_toggle = true;
+        self
+    }
+
+    /// What the key of [`Self::mask_toggle`] is called, for assistive technology and in its tip, in the app's language:
+    /// "Show password" until given. It names what the key turns on, and stays the same while the key is pressed.
+    #[must_use]
+    pub fn mask_toggle_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.mask_toggle_label = label.into();
         self
     }
 
@@ -502,28 +525,23 @@ impl RenderOnce for Input {
                     state.update(cx, |state, cx| state.clean(window, cx));
                 })
         });
+        // Its name stays as the text shows and hides: whether it is pressed says which, as its eye does.
         let reveal = self.mask_toggle.then(|| {
             let reveal_id = ElementId::Name(format!("{id}-reveal").into());
             let state = state.clone();
-            Button::icon_only(
-                reveal_id,
-                if masked {
-                    IconName::Eye
-                } else {
-                    IconName::EyeOff
-                },
-                if masked {
-                    "Show password"
-                } else {
-                    "Hide password"
-                },
-            )
-            .ghost()
-            .tab_stop(false)
-            .with_size(button_size)
-            .on_click(move |_, window, cx| {
-                state.update(cx, |state, cx| state.toggle_masked(window, cx));
-            })
+            let icon = if masked {
+                IconName::Eye
+            } else {
+                IconName::EyeOff
+            };
+            Button::icon_only(reveal_id, icon, self.mask_toggle_label)
+                .ghost()
+                .toggled(!masked)
+                .with_size(button_size)
+                .disabled(disabled)
+                .on_click(move |_, window, cx| {
+                    state.update(cx, |state, cx| state.toggle_masked(window, cx));
+                })
         });
         let ends_in_button = clear.is_some() || reveal.is_some();
         let paste = self.on_paste.filter(|_| editable);
@@ -1306,6 +1324,161 @@ mod tests {
         assert_eq!(focused(&mut window), Some("search"));
     }
 
+    /// Inputs with the key that shows what they mask, the text hidden and shown.
+    struct Secret {
+        hidden: Entity<InputState>,
+        shown: Entity<InputState>,
+        /// Whether the hidden one is drawn disabled.
+        off: bool,
+    }
+
+    impl Secret {
+        fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self {
+                hidden: cx.new(|cx| {
+                    InputState::new(window, cx)
+                        .placeholder("Token")
+                        .masked(true)
+                }),
+                shown: cx.new(|cx| InputState::new(window, cx).placeholder("Key")),
+                off: false,
+            }
+        }
+    }
+
+    impl Render for Secret {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .p(px(8.))
+                .w(px(240.))
+                .child(
+                    Input::new(&self.hidden)
+                        .id("hidden")
+                        .mask_toggle()
+                        .mask_toggle_label("Show the token")
+                        .cleanable(true)
+                        .clear_label("Clear the token")
+                        .disabled(self.off),
+                )
+                .child(Input::new(&self.shown).id("shown").small().mask_toggle())
+        }
+    }
+
+    const SECRET_BOXES: [&str; 6] = [
+        "hidden",
+        "hidden-reveal",
+        "hidden-clear",
+        "shown",
+        "shown-reveal",
+        "focus-ring",
+    ];
+
+    fn secret(cx: &mut TestAppContext) -> (Entity<Secret>, VisualTestContext) {
+        cx.set_platform_info(PlatformInfo {
+            os: OperatingSystem::Mac,
+            target: PlatformTarget::Native,
+        });
+        cx.update(ready);
+        let (secret, window) = test::open(cx, Secret::new);
+        window.run_until_parked();
+        (secret, window)
+    }
+
+    fn secret_structure(window: &mut VisualTestContext) -> String {
+        format!(
+            "{}\n{}",
+            test::a11y_tree(window),
+            test::boxes(window, &SECRET_BOXES)
+        )
+    }
+
+    fn focused(window: &mut VisualTestContext, id: &'static str) -> bool {
+        window.update(|window, _| window.find(id).focused()) == Some(true)
+    }
+
+    fn click_on(window: &mut VisualTestContext, id: &'static str) {
+        let at = window.debug_bounds(id).expect("it is drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        window.run_until_parked();
+    }
+
+    /// The key is a toggle button in the tab order, after the text: one name whatever its state, pressed while the text
+    /// shows, by Space, Return and the pointer. The pointer leaves the focus in the text.
+    #[gpui::test]
+    fn the_key_shows_and_hides_what_is_masked(cx: &mut TestAppContext) {
+        let (secret, mut window) = secret(cx);
+        let hidden = secret.read_with(&window, |s, _| s.hidden.clone());
+        let press = |window: &mut VisualTestContext, keys: &str| {
+            window.simulate_keystrokes(keys);
+            window.run_until_parked();
+        };
+        // Pressed, by its one name, while the text shows.
+        let shows = |window: &mut VisualTestContext| {
+            let key = window.update(|window, _| window.find("hidden-reveal"));
+            assert_eq!(key.role(), Some(Role::Button));
+            assert_eq!(key.label(), Some("Show the token"));
+            let masked = hidden.read_with(window, |state, _| state.presentation().is_masked());
+            assert_eq!(key.checked(), Some(!masked));
+            !masked
+        };
+        insta::assert_snapshot!("structure_secret", secret_structure(&mut window));
+        assert!(!shows(&mut window));
+        // Tab reaches the text, then the key: the clear button stays out of the way.
+        press(&mut window, "tab");
+        window.simulate_input("s3cr3t");
+        press(&mut window, "tab");
+        assert!(focused(&mut window, "hidden-reveal"));
+        // Space shows the text, and assistive technology reads it.
+        window.update(|window, cx| window.press("space", cx));
+        window.run_until_parked();
+        assert!(shows(&mut window));
+        assert!(focused(&mut window, "hidden-reveal"));
+        let text = window.update(|window, _| window.find("hidden"));
+        assert_eq!(text.role(), Some(Role::TextInput));
+        assert_eq!(text.value(), Some("s3cr3t"));
+        insta::assert_snapshot!("structure_secret_shown", secret_structure(&mut window));
+        // Return hides it again: it is a password again.
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert!(!shows(&mut window));
+        assert_eq!(
+            window.update(|window, _| window.find("hidden")).role(),
+            Some(Role::PasswordInput)
+        );
+        press(&mut window, "shift-tab");
+        assert!(focused(&mut window, "hidden"));
+        press(&mut window, "tab tab");
+        assert!(focused(&mut window, "shown"));
+
+        click_on(&mut window, "hidden-reveal");
+        assert!(shows(&mut window));
+        assert!(focused(&mut window, "hidden"));
+        assert_eq!(value(&mut window, &hidden), "s3cr3t");
+    }
+
+    #[gpui::test]
+    fn a_disabled_input_keeps_what_it_masks_hidden(cx: &mut TestAppContext) {
+        let (secret, mut window) = secret(cx);
+        let hidden = secret.read_with(&window, |s, _| s.hidden.clone());
+        secret.update(&mut window, |secret, cx| {
+            secret.off = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        let key = window.update(|window, _| window.find("hidden-reveal"));
+        assert_eq!(key.disabled(), Some(true));
+
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert!(focused(&mut window, "shown"), "Tab passes both");
+
+        click_on(&mut window, "hidden-reveal");
+        assert!(hidden.read_with(&window, |state, _| state.presentation().is_masked()));
+    }
+
     #[gpui::test]
     fn a_mask_pattern_formats_and_does_not_name(cx: &mut TestAppContext) {
         let (probe, mut window) = opened(cx);
@@ -1523,6 +1696,41 @@ mod tests {
                 }
             },
         )
+    }
+
+    /// What is masked as a scene draws it: hidden, with the keyboard's focus on its key, and shown.
+    fn drawn_secret(look: ThemeMode) -> String {
+        let mut scene = SceneTest::new(Assets);
+        scene.app().update(|cx| {
+            ready(cx);
+            cx.set_global(Theme::new(&Scheme::SASEON, look));
+        });
+        scene.draw_after(
+            size(px(240.), px(100.)),
+            |window, cx| {
+                window.activate_window();
+                cx.new(|cx| {
+                    let secret = Secret::new(window, cx);
+                    for state in [&secret.hidden, &secret.shown] {
+                        state.update(cx, |state, cx| state.set_value("s3cr3t", window, cx));
+                    }
+                    secret
+                })
+            },
+            |window, cx| {
+                // To the token, then to its key.
+                for _ in 0..2 {
+                    window.dispatch_keystroke(Keystroke::parse("tab").expect("a key"), cx);
+                }
+            },
+        )
+    }
+
+    #[test]
+    fn what_is_masked_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            insta::assert_snapshot!(format!("scene_secret_{name}"), drawn_secret(look));
+        }
     }
 
     #[test]
