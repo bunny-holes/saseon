@@ -84,6 +84,7 @@ type Builder<T> = Rc<dyn Fn(&mut Notification, &mut Window, &mut Context<Notific
 pub struct Notification {
     id: Option<NotificationId>,
     style: StyleRefinement,
+    cut: Cut,
     type_: Option<NotificationType>,
     title: Option<SharedString>,
     message: Option<SharedString>,
@@ -138,6 +139,7 @@ impl Notification {
         Self {
             id: None,
             style: StyleRefinement::default(),
+            cut: Cut::bottom_right(CUT),
             type_: None,
             title: None,
             message: None,
@@ -160,6 +162,13 @@ impl Notification {
     #[must_use]
     pub fn message(mut self, message: impl Into<SharedString>) -> Self {
         self.message = Some(message.into());
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 9px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -456,7 +465,7 @@ impl Notification {
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
+            .child(plate(self.cut, Some(theme.plate()), None))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);
         for (index, part) in self.parts.iter().enumerate() {

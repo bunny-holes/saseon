@@ -14,14 +14,15 @@ pub use toggle_group::ToggleGroup;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
+    IntoElement, MouseButton, ParentElement, RenderOnce, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, WindowControlArea,
+    prelude::FluentBuilder as _, px, svg,
 };
 
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Face, Faces, focus_ring, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::progress_circle::ProgressCircle;
 use crate::spinner::Spinner;
@@ -49,6 +50,8 @@ struct Trim {
 struct Interaction {
     focus: FocusHandle,
     guard: Guard,
+    /// The pointer holds it down: known only of a button with cut corners, which paints that itself.
+    held: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -358,6 +361,7 @@ pub struct Button {
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
     trim: Trim,
+    cut: Cut,
     held: Option<StyleRefinement>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -392,6 +396,7 @@ impl Button {
             disabled: false,
             action: None,
             trim: Trim::default(),
+            cut: Cut::default(),
             held: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -561,6 +566,15 @@ impl Button {
         self
     }
 
+    /// Which corners are cut: none unless told. Its fill, its line and its focus ring go along the cut, in every state.
+    /// Its colours are its variant's then ([`ButtonVariants::custom`] for an app's own): a ground or a border that a
+    /// style sets is a rectangle, and shows in the corners.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
+        self
+    }
+
     /// Register a platform hit area. The host supplies the action.
     #[must_use]
     pub fn window_control(mut self, area: WindowControlArea) -> Self {
@@ -707,12 +721,109 @@ struct Paint {
     words: Hsla,
 }
 
-impl Paint {
-    fn on<S: Styled>(self, style: S) -> S {
-        let style = style.border_color(self.line).text_color(self.words);
-        match self.fill {
-            Some(fill) => style.bg(fill),
-            None => style,
+/// What a button is painted with in one state; what is not given stays as it is at rest.
+#[derive(Clone, Copy, Default)]
+struct Look {
+    fill: Option<Hsla>,
+    line: Option<Hsla>,
+    words: Option<Hsla>,
+}
+
+impl From<Paint> for Look {
+    fn from(paint: Paint) -> Self {
+        Self {
+            fill: paint.fill,
+            line: Some(paint.line),
+            words: Some(paint.words),
+        }
+    }
+}
+
+impl Look {
+    fn on<S: Styled>(self, mut style: S) -> S {
+        if let Some(fill) = self.fill {
+            style = style.bg(fill);
+        }
+        if let Some(line) = self.line {
+            style = style.border_color(line);
+        }
+        if let Some(words) = self.words {
+            style = style.text_color(words);
+        }
+        style
+    }
+
+    /// As the plate of a button with cut corners, over one that is `rest`.
+    fn face(self, rest: Self) -> Face {
+        Face {
+            fill: self.fill.or(rest.fill),
+            line: self.line.or(rest.line),
+        }
+    }
+
+    /// Of a button in no role, at rest.
+    fn rest(kind: Kind, theme: &Theme) -> Self {
+        let (fill, line, words) = match kind {
+            Kind::Line => (Some(theme.panel()), Some(theme.ink()), None),
+            Kind::Primary => (
+                Some(theme.accent()),
+                Some(theme.accent()),
+                Some(theme.onaccent()),
+            ),
+            Kind::Plate => (
+                Some(theme.plate()),
+                Some(theme.plate()),
+                Some(theme.onplate()),
+            ),
+            Kind::Ghost | Kind::Text => (None, Some(theme.panel().opacity(0.)), None),
+            Kind::Link => (None, Some(theme.panel().opacity(0.)), Some(theme.signal())),
+            Kind::Custom(custom) => (
+                Some(custom.color.opacity(custom.color.a * 0.2)),
+                Some(custom.color),
+                Some(custom.foreground),
+            ),
+        };
+        Self { fill, line, words }
+    }
+
+    /// Of a button in no role, under the pointer.
+    fn hover(kind: Kind, theme: &Theme) -> Self {
+        let (fill, line, words) = match kind {
+            Kind::Line => (Some(theme.panel2()), None, None),
+            Kind::Ghost => (None, Some(theme.ink()), None),
+            Kind::Primary => (
+                Some(theme.hover(theme.plate())),
+                Some(theme.ink()),
+                Some(theme.onplate()),
+            ),
+            Kind::Plate => (
+                Some(theme.hover(theme.plate())),
+                Some(theme.hover(theme.plate())),
+                None,
+            ),
+            Kind::Link | Kind::Text => (None, None, None),
+            Kind::Custom(custom) => (
+                Some(custom.hover),
+                None,
+                Some(custom.hover_foreground.unwrap_or(custom.foreground)),
+            ),
+        };
+        Self { fill, line, words }
+    }
+
+    /// Of a button in no role, held down.
+    fn held(kind: Kind, theme: &Theme) -> Self {
+        match kind {
+            Kind::Link | Kind::Text => Self::default(),
+            Kind::Custom(custom) => Self {
+                fill: Some(custom.active),
+                ..Self::default()
+            },
+            Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => Self {
+                fill: Some(theme.plate()),
+                line: Some(theme.plate()),
+                words: Some(theme.onplate()),
+            },
         }
     }
 }
@@ -828,6 +939,7 @@ impl RenderOnce for Button {
             Interaction {
                 focus,
                 guard: Guard::default(),
+                held: false,
             }
         });
         // GPUI takes a handle's own flag for the Tab order, and a shared one was made by the host: the button says.
@@ -837,6 +949,7 @@ impl RenderOnce for Button {
             .unwrap_or_else(|| state.read(cx).focus.clone())
             .tab_stop(tab_stop);
         let armed = state.update(cx, |state, _| {
+            state.held &= action.is_some();
             state.guard.keep(
                 self.confirm.is_some(),
                 action.is_some(),
@@ -919,6 +1032,49 @@ impl RenderOnce for Button {
         } else {
             self.icon.clone()
         };
+        let keyboard = focus_visible(&focus, window);
+        // A guard that is armed and the key that closes a window are red under the pointer.
+        let (rest, over, held) = match steps {
+            Some(steps) => (steps.rest.into(), steps.hover.into(), steps.held.into()),
+            None => (
+                Look::rest(kind, &theme),
+                Look::hover(kind, &theme),
+                Look::held(kind, &theme),
+            ),
+        };
+        let red = Look {
+            fill: Some(danger),
+            line: Some(danger),
+            words: Some(theme.onplate()),
+        };
+        let rest = if armed { red } else { rest };
+        let over = if steps.is_none() && (close || armed) {
+            Look {
+                line: Some(theme.ink()),
+                ..red
+            }
+        } else {
+            over
+        };
+        // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
+        let cut = (self.cut != Cut::default()).then_some(self.cut);
+        let plates = cut.map(|cut| {
+            let live = action.is_some();
+            let at_rest = Face {
+                line: if keyboard && live {
+                    Some(edge)
+                } else {
+                    rest.line
+                },
+                ..rest.face(rest)
+            };
+            Faces {
+                rest: at_rest,
+                hover: over.face(rest),
+                held: held.face(rest),
+            }
+            .plates(cut, &group, live, state.read(cx).held)
+        });
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
         let selector = id.clone();
@@ -966,6 +1122,7 @@ impl RenderOnce for Button {
             .line_height(px(text(self.size)))
             .whitespace_nowrap()
             .text_color(theme.ink())
+            .when_some(plates, |button, plates| button.relative().child(plates))
             .when_some(glyph, |row, icon| {
                 let glyph = svg()
                     .path(icon)
@@ -1011,31 +1168,21 @@ impl RenderOnce for Button {
                         .text_color(icon_color),
                 )
             });
-        let button = if let Some(steps) = steps {
-            steps.rest.on(button)
-        } else {
-            match kind {
-                Kind::Line => button.border_color(theme.ink()).bg(theme.panel()),
-                Kind::Primary => button
-                    .border_color(theme.accent())
-                    .bg(theme.accent())
-                    .text_color(theme.onaccent()),
-                Kind::Plate => button
-                    .border_color(theme.plate())
-                    .bg(theme.plate())
-                    .text_color(theme.onplate()),
-                Kind::Ghost | Kind::Text => button.border_color(theme.panel().opacity(0.)),
-                Kind::Link => button
-                    .border_color(theme.panel().opacity(0.))
-                    .text_color(theme.signal()),
-                Kind::Custom(custom) => button
-                    .border_color(custom.color)
-                    .bg(custom.color.opacity(custom.color.a * 0.2))
-                    .text_color(custom.foreground),
+        // The plates of a button with cut corners have its fill and its line in every state; it keeps the words' colour.
+        let on_plates = move |look: Look| {
+            if cut.is_some() {
+                Look {
+                    fill: None,
+                    line: Some(gpui::transparent_black()),
+                    ..look
+                }
+            } else {
+                look
             }
         };
+        let button = on_plates(rest).on(button);
         let button = base::StyledExt::refine_style(button, &self.style);
-        let held = self.held;
+        let held_style = self.held;
         #[cfg(feature = "test-support")]
         let trace_id = id.clone();
         #[cfg(feature = "test-support")]
@@ -1049,10 +1196,8 @@ impl RenderOnce for Button {
                 button.opacity(0.45).into_any_element()
             };
         };
-        let keyboard = focus_visible(&focus, window);
         let button = button.when(keyboard, |b| {
-            b.relative()
-                .child(focus_ring(Cut::bottom_right(0.), theme.ring()))
+            b.relative().child(focus_ring(self.cut, theme.ring()))
         });
         let button = if let Some(text) = self.tip.filter(|_| !armed) {
             with_tooltip(button, id, text, self.tip_at, keyboard, window, cx)
@@ -1067,9 +1212,8 @@ impl RenderOnce for Button {
             .when(armed, |b| {
                 let outside = state.clone();
                 let escape = state.clone();
-                b.bg(danger)
-                    .border_color(danger)
-                    .text_color(theme.onplate())
+                on_plates(red)
+                    .on(b)
                     .on_mouse_down_out(move |_, _, cx| {
                         outside.update(cx, |s, cx| {
                             s.guard.disarm();
@@ -1086,49 +1230,44 @@ impl RenderOnce for Button {
                         }
                     })
             })
+            .when(cut.is_some(), |button| {
+                let is_down = |down: bool| {
+                    let state = state.clone();
+                    move |cx: &mut App| {
+                        state.update(cx, |state, cx| {
+                            state.held = down;
+                            cx.notify();
+                        });
+                    }
+                };
+                let (press, release, release_out) = (is_down(true), is_down(false), is_down(false));
+                button
+                    .on_mouse_down(MouseButton::Left, move |_, _, cx| press(cx))
+                    .on_mouse_up(MouseButton::Left, move |_, _, cx| release(cx))
+                    .on_mouse_up_out(MouseButton::Left, move |_, _, cx| release_out(cx))
+            })
             .when_some(self.trim.hover, |button, hover| {
                 button.on_hover(move |hovered, window, cx| hover(hovered, window, cx))
             })
             .cursor_pointer()
             .hover(move |style| {
-                if let Some(steps) = steps {
-                    steps.hover.on(style)
-                } else if close || armed {
-                    style
-                        .bg(danger)
-                        .text_color(theme.onplate())
-                        .border_color(theme.ink())
+                let style = on_plates(over).on(style);
+                if matches!(kind, Kind::Link) && steps.is_none() && !close && !armed {
+                    style.underline()
                 } else {
-                    match kind {
-                        Kind::Line => style.bg(theme.panel2()),
-                        Kind::Ghost => style.border_color(theme.ink()),
-                        Kind::Primary => style
-                            .bg(theme.hover(theme.plate()))
-                            .border_color(theme.ink())
-                            .text_color(theme.onplate()),
-                        Kind::Plate => style
-                            .bg(theme.hover(theme.plate()))
-                            .border_color(theme.hover(theme.plate())),
-                        Kind::Link => style.underline(),
-                        Kind::Text => style,
-                        Kind::Custom(custom) => style
-                            .bg(custom.hover)
-                            .text_color(custom.hover_foreground.unwrap_or(custom.foreground)),
-                    }
+                    style
                 }
             })
-            .focus_visible(move |style| style.underline().border_color(edge))
-            .active(move |style| {
-                let mut style = match (steps, kind) {
-                    (Some(steps), _) => steps.held.on(style),
-                    (None, Kind::Link | Kind::Text) => style,
-                    (None, Kind::Custom(custom)) => style.bg(custom.active),
-                    (None, _) => style
-                        .bg(theme.plate())
-                        .border_color(theme.plate())
-                        .text_color(theme.onplate()),
+            .focus_visible(move |style| {
+                let edge = Look {
+                    line: Some(edge),
+                    ..Look::default()
                 };
-                if let Some(held) = &held {
+                on_plates(edge).on(style.underline())
+            })
+            .active(move |style| {
+                let mut style = on_plates(held).on(style);
+                if let Some(held) = &held_style {
                     gpui::Refineable::refine(&mut style, held);
                 }
                 style
@@ -1601,6 +1740,160 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{name}"), frames);
         }
+    }
+
+    /// A button painted each way a button is, with corners cut or square.
+    struct CutProbe {
+        cut: bool,
+    }
+
+    impl Render for CutProbe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let button = |id: &'static str, label: &'static str, cut: Cut| {
+                Button::new(id)
+                    .label(label)
+                    .cut(if self.cut { cut } else { Cut::default() })
+                    .on_click(|_, _, _| {})
+            };
+            let corner = Cut::bottom_right(9.);
+            div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(4.))
+                .child(button("line", "Edit", corner))
+                .child(button("primary", "Apply", Cut::top_right_and_bottom_left(9.)).primary())
+                .child(button("ghost", "Undo", corner).ghost())
+                .child(button("danger", "Remove", corner).danger().outline())
+                .child(button("disabled", "Save", corner).disabled(true))
+        }
+    }
+
+    /// What the pointer does to one of the buttons.
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    enum Touch {
+        Away,
+        Over,
+        Held,
+        LetGo,
+    }
+
+    fn cut_scene(look: ThemeMode, cut: bool, row: usize, touch: Touch) -> String {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+        scene.draw_after(
+            size(px(140.), px(240.)),
+            move |_, cx| cx.new(|_| CutProbe { cut }),
+            move |window, cx| {
+                let position = match touch {
+                    Touch::Away => point(px(130.), px(230.)),
+                    _ => point(px(10.), px(40. * row as f32 + 15.)),
+                };
+                let mut send = |event| window.dispatch_event(event, cx);
+                send(PlatformInput::MouseMove(MouseMoveEvent {
+                    position,
+                    ..Default::default()
+                }));
+                if matches!(touch, Touch::Held | Touch::LetGo) {
+                    send(PlatformInput::MouseDown(MouseDownEvent {
+                        position,
+                        button: MouseButton::Left,
+                        ..Default::default()
+                    }));
+                }
+                if touch == Touch::LetGo {
+                    send(PlatformInput::MouseUp(gpui::MouseUpEvent {
+                        position,
+                        button: MouseButton::Left,
+                        ..Default::default()
+                    }));
+                }
+            },
+        )
+    }
+
+    /// The colours of the fill, the line and the words of the button in `row`: the last of each that is drawn there, as
+    /// one over another hides it.
+    fn colours_in(frame: &str, row: usize) -> [Option<String>; 3] {
+        let mut colours = [const { None }; 3];
+        let top = row * 40;
+        for line in frame.lines() {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let [kind, colour, at, size, rest @ ..] = &words[..] else {
+                continue;
+            };
+            let place = match (*kind, rest.first()) {
+                ("path", Some(&"corners")) if *at == format!("0,{top}") => 0,
+                ("path", Some(&"edges")) if *at == format!("0,{top}") => 1,
+                ("quad", _) if *at == format!("0,{top}") && size.ends_with("x36") => 0,
+                ("quad", _) if *at == format!("0,{top}") && size.ends_with("x1") => 1,
+                ("text", _) if *at == format!("17,{}", top + 17) => 2,
+                _ => continue,
+            };
+            // What is wholly clear is not seen.
+            colours[place] =
+                (!(colour.len() == 9 && colour.ends_with("00"))).then(|| (*colour).to_owned());
+        }
+        colours
+    }
+
+    /// In every state a button with cut corners has the colours it has when it is square, and nothing of it is a
+    /// rectangle.
+    #[test]
+    fn a_cut_button_is_painted_as_a_square_one_along_its_cut() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut frames = String::new();
+            for (row, id) in ["line", "primary", "ghost", "danger", "disabled"]
+                .into_iter()
+                .enumerate()
+            {
+                for touch in [Touch::Away, Touch::Over, Touch::Held, Touch::LetGo] {
+                    let frame = cut_scene(look, true, row, touch);
+                    let state = format!("{id}, {touch:?}");
+                    assert!(!frame.contains("quad"), "{state}\n{frame}");
+                    assert_eq!(
+                        colours_in(&frame, row),
+                        colours_in(&cut_scene(look, false, row, touch), row),
+                        "{state}\n{frame}"
+                    );
+                    if id == "line" {
+                        frames.push_str(&state);
+                        frames.push('\n');
+                        frames.push_str(&frame);
+                    }
+                }
+            }
+            insta::assert_snapshot!(format!("scene_cut_{name}"), frames);
+        }
+    }
+
+    /// The ring goes along the cut, and the line takes the colour it has on a square button.
+    #[test]
+    fn a_cut_button_has_its_ring_along_the_cut() {
+        let mut scene = SceneTest::new(Assets);
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+        scene.app().update(|cx| cx.set_global(theme));
+        let frame = scene.draw_after(
+            size(px(140.), px(240.)),
+            |_, cx| cx.new(|_| CutProbe { cut: true }),
+            |window, cx| {
+                // To the second: the ring round the first goes past the window's edge.
+                for _ in 0..2 {
+                    let tab = gpui::Keystroke::parse("tab").expect("a key GPUI knows");
+                    window.dispatch_keystroke(tab, cx);
+                }
+            },
+        );
+        let ring = test::hex(theme.ring());
+        let ring = frame.lines().find(|line| line.contains(&ring));
+        // A square one has 17 edges, and this one two corners cut.
+        assert!(
+            ring.is_some_and(|ring| ring.ends_with("edges 25")),
+            "{frame}"
+        );
+        assert_eq!(colours_in(&frame, 1)[1], Some(test::hex(theme.ink())));
     }
 
     /// A plate button, a small one with its own name, and a small icon button with its tip over it.

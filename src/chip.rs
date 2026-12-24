@@ -10,7 +10,7 @@ use gpui_base as base;
 
 use crate::button::height;
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Face, Faces, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
@@ -37,6 +37,7 @@ pub struct Chip {
     size: Size,
     tip: Option<SharedString>,
     tip_at: Placement,
+    cut: Cut,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
 }
@@ -58,6 +59,7 @@ impl Chip {
             size: Size::Small,
             tip: None,
             tip_at: Placement::Bottom,
+            cut: Cut::default(),
             disabled: false,
             action: None,
         }
@@ -137,6 +139,13 @@ impl Chip {
     #[must_use]
     pub fn tooltip_placement(mut self, at: Placement) -> Self {
         self.tip_at = at;
+        self
+    }
+
+    /// Which corners are cut: none unless told. Its fill, its line and its focus ring go along the cut.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -252,20 +261,47 @@ impl Chip {
                 },
             )
         };
+        // A chip in a tone keeps its line under the pointer; a plain one darkens it to ink.
+        let (back_over, line_over) = if chosen {
+            (theme.hover(theme.plate()), theme.hover(theme.plate()))
+        } else {
+            (theme.panel2(), if toned { line } else { theme.ink() })
+        };
+        // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
+        let is_cut = self.cut != Cut::default();
+        let group = SharedString::from(format!("chip-{id}"));
+        let plates = is_cut.then(|| {
+            let face = |fill, line| Face {
+                fill: Some(fill),
+                line: Some(line),
+            };
+            Faces {
+                rest: face(back, line),
+                hover: face(back_over, line_over),
+                held: face(back_over, line_over),
+            }
+            .plates(self.cut, &group, action.is_some(), false)
+        });
         let height = height(self.size);
         let small = height < 36.;
         let selector = id.clone();
         let chip = chip
             .debug_selector(move || selector.to_string())
+            .group(group)
             .relative()
             .flex_none()
             .flex()
             .items_center()
             .h(px(height))
             .border_1()
-            .border_color(line)
-            .bg(back)
+            .border_color(if is_cut {
+                gpui::transparent_black()
+            } else {
+                line
+            })
+            .when(!is_cut, |chip| chip.bg(back))
             .text_color(fore)
+            .children(plates)
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(if small { 12. } else { 14. }))
@@ -322,19 +358,14 @@ impl Chip {
             .focused_by(&focus)
             .cursor_pointer()
             .hover(move |style| {
-                if chosen {
+                if is_cut {
                     style
-                        .bg(theme.hover(theme.plate()))
-                        .border_color(theme.hover(theme.plate()))
                 } else {
-                    // A chip in a tone keeps its line; a plain one darkens it to ink.
-                    style
-                        .bg(theme.panel2())
-                        .border_color(if toned { line } else { theme.ink() })
+                    style.bg(back_over).border_color(line_over)
                 }
             })
             .when(keyboard, |chip| {
-                chip.child(focus_ring(Cut::default(), theme.ring()))
+                chip.child(focus_ring(self.cut, theme.ring()))
             })
             .acting({
                 #[cfg(feature = "test-support")]

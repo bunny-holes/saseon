@@ -3,14 +3,15 @@
 use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
+use saseon::draw::Cut;
 use saseon::icon::IconName;
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
 
 use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 7] = [
-    "button", "variants", "danger", "sizes", "icon", "chosen", "disabled",
+pub(super) const EXAMPLES: [&str; 8] = [
+    "button", "variants", "danger", "sizes", "icon", "cut", "chosen", "disabled",
 ];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
@@ -27,6 +28,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         "danger" => danger().into_any_element(),
         "sizes" => sizes().into_any_element(),
         "icon" => icon().into_any_element(),
+        "cut" => cut().into_any_element(),
         "chosen" => chosen(demo, cx).into_any_element(),
         "disabled" => disabled().into_any_element(),
         _ => button(demo, cx).into_any_element(),
@@ -125,6 +127,23 @@ fn icon() -> impl IntoElement {
                 .on_click(|_, _, _| {}),
         )
         .child(Button::icon_only("settings", IconName::Settings, "Settings").on_click(|_, _, _| {}))
+}
+
+fn cut() -> impl IntoElement {
+    row()
+        .child(
+            Button::new("go")
+                .label("Go ahead")
+                .plate()
+                .cut(Cut::bottom_right(9.))
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("later")
+                .label("Later")
+                .cut(Cut::top_right_and_bottom_left(9.))
+                .on_click(|_, _, _| {}),
+        )
 }
 
 fn chosen(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
