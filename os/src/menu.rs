@@ -87,10 +87,11 @@ mod mac {
     use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, NSObject};
     use objc2::{AllocAnyThread as _, DefinedClass, MainThreadMarker, define_class, msg_send, sel};
-    use objc2_app_kit::{NSApplication, NSImage, NSMenu, NSMenuItem, NSView};
+    use objc2_app_kit::{NSImage, NSMenu, NSMenuItem};
     use objc2_foundation::{NSData, NSPoint, NSSize, NSString};
 
     use super::Entry;
+    use crate::view::view_at;
 
     /// The side a picture is drawn at beside the words: `AppKit` draws it at its own size otherwise.
     const IMAGE_SIDE: f64 = 16.;
@@ -126,17 +127,7 @@ mod mac {
 
     pub(super) fn pop_up(view: usize, entries: &[Entry], at: (f64, f64)) -> Option<usize> {
         let main_thread = MainThreadMarker::new()?;
-        // The view is found among the app's windows by its address, which needs no `unsafe` and keeps a view that is
-        // gone from being read.
-        let view: Retained<NSView> = NSApplication::sharedApplication(main_thread)
-            .windows()
-            .iter()
-            .find_map(|window| {
-                let content = window.contentView()?;
-                std::iter::once(content.clone())
-                    .chain(content.subviews().iter())
-                    .find(|candidate| std::ptr::from_ref::<NSView>(candidate) as usize == view)
-            })?;
+        let view = view_at(view, main_thread)?;
         let target = Target::new();
         let mut count = 0;
         let menu = build(entries, &target, main_thread, &mut count);
