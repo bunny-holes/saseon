@@ -9,6 +9,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::callback::Callback;
+use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
@@ -217,6 +218,11 @@ impl RenderOnce for Switch {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let style = std::mem::take(&mut self.style);
+        let focus = window
+            .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
+        let keyboard = focus_visible(&focus, window);
         let checked = self.checked;
         let measures = Measures::of(self.size);
         let name = self.name();
@@ -228,6 +234,7 @@ impl RenderOnce for Switch {
         let change = self.change.filter(|_| !self.disabled);
         let id = self.id.clone();
         let control = switch(self.id, name, checked, self.disabled, measures, &theme)
+            .track_focus(&focus)
             .disabled(change.is_none())
             .when(row.is_none(), |control| control.refine_style(&style));
         let control = match self.tip {
@@ -236,7 +243,7 @@ impl RenderOnce for Switch {
                 id,
                 tip,
                 crate::tooltip::Placement::Bottom,
-                false,
+                keyboard,
                 window,
                 cx,
             ),
@@ -255,7 +262,9 @@ impl RenderOnce for Switch {
                         theme.panel2()
                     })
                 })
-                .focus_visible(|style| style.border_color(theme.ink()).shadow_sm())
+                .when(keyboard, |control| {
+                    control.child(focus_ring(Cut::default(), theme.ring()))
+                })
                 .active(|style| style.opacity(0.75))
                 .on_change(move |checked, _, window, cx| {
                     #[cfg(feature = "test-support")]
@@ -427,6 +436,30 @@ mod tests {
         window.run_until_parked();
         assert_eq!(found(&mut window).checked(), Some(true));
         assert_eq!(host.read_with(&window, |host, _| host.changes), 3);
+    }
+
+    #[gpui::test]
+    fn the_keyboard_s_focus_shows_as_a_ring_whether_the_switch_is_on_or_off(
+        cx: &mut TestAppContext,
+    ) {
+        let (_host, mut window) = host(cx, false);
+        let ring = |window: &mut VisualTestContext| window.debug_bounds("focus-ring").is_some();
+        window.run_until_parked();
+        assert!(!ring(&mut window), "nothing has the focus yet");
+
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert_eq!(found(&mut window).checked(), Some(false));
+        assert!(ring(&mut window), "off");
+        window.update(|window, cx| window.press("space", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window).checked(), Some(true));
+        assert!(ring(&mut window), "on");
+        // A press leaves the focus where it is, and the pointer needs no ring.
+        window.update(|window, cx| window.click("Share the clipboard", cx));
+        window.run_until_parked();
+        assert_eq!(found(&mut window).focused(), Some(true));
+        assert!(!ring(&mut window), "after a press");
     }
 
     #[gpui::test]

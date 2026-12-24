@@ -29,6 +29,7 @@ says so here with how to move.
   compiles.
 - `AccordionItem::title` takes any element, as GPUI Kit's; words still name the section, and a title drawn otherwise
   is named with `AccordionItem::accessibility_label`.
+- `Switch` draws the focus ring when the keyboard reaches it, as every other control does. It had a faint shadow (#154).
 - **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
   that came are `with_jump_button_count_label`.** Move: `.with_jump_button_label(|unseen| …)` becomes
   `.with_jump_button_count_label(|unseen| …)`.
@@ -329,7 +330,8 @@ says so here with how to move.
   markers), a `DiffState` holds its files, and `Diff` draws them split or unified, with folds, inline changes, hunk
   separators, conflicts and their resolution, decorations, gutter markers, annotations, line and text selection and
   copy, all taken into `saseon-kit` with Kit's tests. Drawn in the line language: the mono face on the panel, added
-  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons.
+  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons, the
+  focus ring around it while the keys go to it (#154).
   `highlighter` is Kit's without a parser (`SyntaxHighlighter`, `Language`, `LanguageConfig`, `LanguageRegistry`), so
   a diff is not syntax-highlighted unless the app gives it `DiffState::with_syntax_highlighter`; Kit's
   `HighlightTheme` is its colour, which saseon's theme replaces. `IconName::ArrowDown` and
