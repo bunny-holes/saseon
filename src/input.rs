@@ -60,7 +60,7 @@ mod number_input;
 mod otp_input;
 mod textarea;
 mod token;
-mod touch;
+pub(crate) mod touch;
 
 /// Copies the selection: ⌘C, Control-C elsewhere.
 pub use gpui_base::input::Copy;

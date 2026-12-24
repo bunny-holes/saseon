@@ -214,6 +214,8 @@ says so here with how to move.
 - A long press on an `Input`, a `Textarea` or an `Editor` shows a handle at each end of the word it chose, which the
   finger drags, and in a row over them Cut, Copy, Paste and Select All, those that do something now, as GPUI Kit's do.
   It chose the word and showed nothing (#120).
+- Text a finger chose in a selectable `TextView` has a row over it with Copy and Select All. It had its handles, and no
+  way to copy it (#147).
 - The menus of an input, at a right press and at a long one, have Cut, Copy, Paste and Select All in the words the app
   gives `app::install` and `app::set_words`. They were in English in every app (#120).
 - `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
