@@ -269,6 +269,7 @@ impl RenderOnce for Tree {
             .when(keyboard, |tree| {
                 tree.child(focus_ring(Cut::default(), theme.ring()))
             })
+            .map(crate::a11y::brought_into_view)
     }
 }
 

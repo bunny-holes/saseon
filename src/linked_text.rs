@@ -141,11 +141,18 @@ impl RenderOnce for LinkedText {
                     .on_click(move |_, window, cx| press(&at, window, cx))
             })
             .collect();
-        div()
-            .relative()
-            .child(static_text(self.id, self.text, text))
-            .children(links)
-            .into_any_element()
+        // The links have no size, so the text as a whole is what is brought into view.
+        crate::a11y::brought_into_view(
+            div()
+                .id(ElementId::NamedChild(
+                    std::sync::Arc::new(self.id.clone()),
+                    "box".into(),
+                ))
+                .relative()
+                .child(static_text(self.id, self.text, text))
+                .children(links),
+        )
+        .into_any_element()
     }
 }
 

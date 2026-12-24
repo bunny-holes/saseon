@@ -407,6 +407,9 @@ says so here with how to move.
 ### Fixed
 
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+- A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
+  `LinkedText`, a `List`, a `Tree` and a `DataTable` that Tab reaches out of sight, as it does to every other control
+  (#156).
 
 ## [0.6.0] - 2026-12-16
 
