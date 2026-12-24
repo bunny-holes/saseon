@@ -7,7 +7,7 @@ use gpui::{
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 
-use super::{Button, ButtonVariant};
+use super::{Action, Button, ButtonVariant};
 use crate::{Disableable, component::Size};
 
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
@@ -182,10 +182,7 @@ impl RenderOnce for ButtonGroup {
                         if let Some(clicks) = self.on_click.clone() {
                             let own = button.action.take();
                             let (multiple, selected) = (self.multiple, selected.clone());
-                            button.action = Some(Box::new(move |event, window, cx| {
-                                if let Some(own) = &own {
-                                    own(event, window, cx);
-                                }
+                            let report = move |window: &mut Window, cx: &mut App| {
                                 let pressed = if multiple {
                                     let mut now = selected.clone();
                                     if let Some(at) = now.iter().position(|&it| it == ix) {
@@ -199,7 +196,23 @@ impl RenderOnce for ButtonGroup {
                                     vec![ix]
                                 };
                                 clicks(&pressed, window, cx);
-                            }));
+                            };
+                            button.action = Some(match own {
+                                // One that is held is pressed once it was held for its time.
+                                Some(Action::Hold(time, run)) => Action::Hold(
+                                    time,
+                                    Rc::new(move |held, window, cx| {
+                                        run(held, window, cx);
+                                        report(window, cx);
+                                    }),
+                                ),
+                                own => Action::Click(Box::new(move |event, window, cx| {
+                                    if let Some(Action::Click(own)) = &own {
+                                        own(event, window, cx);
+                                    }
+                                    report(window, cx);
+                                })),
+                            });
                         }
                         // Each button after the first lies over the line of the one before, so the lines are shared.
                         div()

@@ -1,0 +1,18 @@
+---
+source: gallery/src/parts/button.rs
+expression: frame
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #460b0b  24,24 107x36
+quad  #460b0b  24,24 107x1
+quad  #460b0b  24,25 1x34
+quad  #460b0b  130,25 1x34
+quad  #460b0b  24,59 107x1
+icon  #f5f5f3  41,34 16x16
+text  #f5f5f3  63,41 50.5x10          glyphs 6
+text  #0d0d0f  143,41.5 115x11        glyphs 12
+path  #ed5f1e  39.5,21 21x42          edges 11 curved
+path  #0d0d0f  19.75,22.25 39.5x39.5  edges 19 curved
+path  #f5f5f3  20.5,23 38x38          edges 10 curved
+path  #0d0d0f  37,39.5 5x5            edges 8 curved
