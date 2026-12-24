@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 # The words every repository of ours has, and build output that stays small (bunny-holes/jeopseon#57).
-jeopseon-tasks = { git = "https://github.com/bunny-holes/jeopseon", rev = "fe854979c0fd57a30ea1e5d84b74cd1eeb5273f3" }
+jeopseon-tasks = { git = "https://github.com/bunny-holes/jeopseon", rev = "ac763d14c6ebc9591b9ec97d3e637489e1e7ad13" }
 
 # The Windows pictures are read from the window's own pixels by saseon-os, where saseon keeps its calls to the system
 # that Rust cannot make safe, and written as PNG with the version GPUI's crates lock already.
