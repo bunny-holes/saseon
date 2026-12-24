@@ -5,7 +5,7 @@
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/diff/mod.rs.
 // Changed by saseon: Kit's `t!` translations are its English words (`english`); its theme, `Button` and `Icon` are
 // `style::DiffTheme`, which the design layer sets; `init` is public; the tests start the behaviour layer and this module
-// alone; the items Kit left bare are documented for `missing_docs`.
+// alone; the items Kit left bare are documented for `missing_docs`; the keyboard's focus shows, as a ring the theme draws.
 
 //! Readonly, virtualized patch display inspired by Diffs from Pierre.
 //! Parse an externally supplied patch into [`DiffFile`]s, retain one
@@ -44,7 +44,7 @@ pub use document::{
 pub use parser::{DiffParseError, DiffParseOptions};
 pub use presentation::DiffInlineUnit;
 pub use state::{DiffEvent, DiffState};
-pub use style::{DiffButton, DiffIcon, DiffTheme, DrawButton, DrawIcon};
+pub use style::{DiffButton, DiffIcon, DiffTheme, DrawButton, DrawIcon, DrawRing};
 
 mod style;
 
@@ -1047,8 +1047,14 @@ fn render_diff(
         .role(gpui::accesskit::Role::Document)
         .aria_label(label)
         .track_control_focus(&state.focus_handle(cx));
+    let focus_visible =
+        state.focus_handle(cx).is_focused(window) && window.last_input_was_keyboard();
+    let ring = focus_visible
+        .then(|| cx.theme().focus_ring.clone())
+        .map(|ring| ring(window, cx));
     v_flex()
         .id(("diff", cx.entity_id()))
+        .relative()
         .size_full()
         .min_w_0()
         .min_h_0()
@@ -1058,6 +1064,7 @@ fn render_diff(
         .border_1()
         .border_color(cx.theme().border)
         .child(body)
+        .children(ring)
         .refine_style(&props.style)
         .into_any_element()
 }
