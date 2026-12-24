@@ -4,8 +4,9 @@
 //
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/input/content_type.rs and input.rs.
 // Changed by saseon: the content type's mapping, the role, and the default and spelling context menus are public, for
-// saseon's `Input` to call; the menus' words are English where Kit looked them up; the two menus take any
-// `ContextMenuItems`, so saseon's `NativeMenu` too; Kit's tests, which need its `init`, are left out.
+// saseon's `Input` to call; the menus' words are English where Kit looked them up, and Cut, Copy, Paste and Select All
+// may be the caller's (`EditWords`); the two menus take any `ContextMenuItems`, so saseon's `NativeMenu` too; Kit's
+// tests, which need its `init`, are left out.
 
 //! What an input holds and the menu a right press opens on it, as GPUI Kit has them: [`InputContentType`],
 //! [`default_context_menu`] and [`spelling_context_menu`].
@@ -297,12 +298,45 @@ impl ContextMenuItems for NativeMenu {
     }
 }
 
+/// The words of the commands an input's menus show, English until the app gives its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EditWords {
+    /// Cut.
+    pub cut: SharedString,
+    /// Copy.
+    pub copy: SharedString,
+    /// Paste.
+    pub paste: SharedString,
+    /// Select All.
+    pub select_all: SharedString,
+}
+
+impl Default for EditWords {
+    fn default() -> Self {
+        Self {
+            cut: SharedString::new_static("Cut"),
+            copy: SharedString::new_static("Copy"),
+            paste: SharedString::new_static("Paste"),
+            select_all: SharedString::new_static("Select All"),
+        }
+    }
+}
+
 /// Append the input's built-in context menu items to `menu` and return it.
 ///
 /// A custom context menu, which starts from an empty menu, uses this to keep
 /// the default items after its own; read `capabilities` from the state with
 /// `context_menu_capabilities()`.
 pub fn default_context_menu<M: ContextMenuItems>(
+    menu: M,
+    capabilities: InputContextMenuCapabilities,
+) -> M {
+    context_menu_in(&EditWords::default(), menu, capabilities)
+}
+
+/// [`default_context_menu`] with Cut, Copy, Paste and Select All in `words`.
+pub fn context_menu_in<M: ContextMenuItems>(
+    words: &EditWords,
     mut menu: M,
     capabilities: InputContextMenuCapabilities,
 ) -> M {
@@ -325,21 +359,28 @@ pub fn default_context_menu<M: ContextMenuItems>(
             .separator();
     }
     menu.menu_with_disabled(
-        "Cut",
+        words.cut.clone(),
         !(editable && capabilities.is_copyable()),
         Box::new(gpui_base::input::Cut),
     )
     .menu_with_disabled(
-        "Copy",
+        words.copy.clone(),
         !capabilities.is_copyable(),
         Box::new(gpui_base::input::Copy),
     )
     // Offered whenever the text can change, without peeking
     // at the clipboard: the synchronous read is always empty
     // on the web, and an empty clipboard pastes nothing.
-    .menu_with_disabled("Paste", !editable, Box::new(gpui_base::input::Paste))
+    .menu_with_disabled(
+        words.paste.clone(),
+        !editable,
+        Box::new(gpui_base::input::Paste),
+    )
     .separator()
-    .menu("Select All", Box::new(gpui_base::input::SelectAll))
+    .menu(
+        words.select_all.clone(),
+        Box::new(gpui_base::input::SelectAll),
+    )
 }
 
 /// Append what can be done about `misspelling` to `menu` and return it: each

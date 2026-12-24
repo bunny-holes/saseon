@@ -1,0 +1,48 @@
+---
+source: src/input/touch.rs
+expression: drawn
+---
+window 320x320
+quad    #1a1a1e    0,0 320x320
+quad    #fd7f44    16,58 10x1.96          corners 5
+quad    #fd7f44    16,59.96 1.96x6.07     corners 5
+quad    #fd7f44    17.96,59.96 6.07x6.07
+quad    #fd7f44    24.04,59.96 1.96x6.07  corners 5
+quad    #1a1a1e    8,60 304x36
+quad    #f5f5f3    8,60 304x1
+quad    #f5f5f3    8,61 1x34
+quad    #f5f5f3    311,61 1x34
+quad    #fd7f44    58,89.96 1.96x6.07     corners 5
+quad    #fd7f44    59.96,89.96 6.07x6.07
+quad    #fd7f44    66.04,89.96 1.96x6.07  corners 5
+quad    #f5f5f3    8,95 304x1
+quad    #fd7f44    58,96.04 10x1.96       corners 5
+quad    #1a1a1e    8,156 304x36
+quad    #88888e    8,156 304x1
+quad    #88888e    8,157 1x34
+quad    #88888e    311,157 1x34
+quad    #88888e    8,191 304x1
+quad    #1a1a1e    8,252 304x38
+quad    #88888e    8,252 304x1
+quad    #88888e    8,253 1x36
+quad    #88888e    311,253 1x36
+quad    #88888e    8,289 304x1
+path    #8c3016    21,68 42x20            corners 21,68 63,68 63,88 21,88
+text    #f5f5f3    21,77 142.5x10         glyphs 17
+text    #f5f5f3    21,173 50.5x10         glyphs 6
+text    #f5f5f3    21,270 126x10          glyphs 15
+quad    #fd7f44    16,66.04 10x1.96       corners 5
+quad    #fd7f44    20,68 2x20
+quad    #fd7f44    62,68 2x20
+quad    #f5f5f3    63,69.5 1x17
+quad    #fd7f44    58,88 10x1.96          corners 5
+shadow  #00000040  4,12 304x46            blur 24
+path    #1a1a1e    4,4 304x46             corners 4,4 308,4 308,42 300,50 4,50
+path    #f5f5f3    4,4 304x46             edges 21
+text    #f5f5f3    22,26 25x10            glyphs 3
+text    #f5f5f3    75,26 33.5x10          glyphs 4
+text    #f5f5f3    136,26 42x10           glyphs 5
+text    #f5f5f3    205,26 84x10           glyphs 10
+quad    #88888e    61,9 1x36
+quad    #88888e    122,9 1x36
+quad    #88888e    191,9 1x36

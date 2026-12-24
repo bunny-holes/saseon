@@ -36,6 +36,7 @@ use gpui::{
 };
 
 use gpui_base::input;
+use saseon_kit::input::EditWords;
 
 use crate::keys;
 use crate::window::is_put_away;
@@ -223,6 +224,15 @@ impl Words {
             help: "도움말".into(),
             app_help: format!("{name} 도움말").into(),
             name,
+        }
+    }
+
+    fn in_inputs(&self) -> EditWords {
+        EditWords {
+            cut: self.cut.clone(),
+            copy: self.copy.clone(),
+            paste: self.paste.clone(),
+            select_all: self.select_all.clone(),
         }
     }
 
@@ -434,6 +444,19 @@ struct Closing(OnClose);
 
 impl Global for Closing {}
 
+/// The words an input's own menus take from the app's.
+struct InInputs(EditWords);
+
+impl Global for InInputs {}
+
+/// Cut, Copy, Paste and Select All in the words the app gave [`install`] or [`set_words`], English before that: for the
+/// menus an input opens itself.
+#[doc(hidden)]
+pub fn edit_words(cx: &App) -> EditWords {
+    cx.try_global::<InInputs>()
+        .map_or_default(|words| words.0.clone())
+}
+
 /// Does to `window` what the app's Close does ([`Commands::on_close`]): closes it, until the app says otherwise. The Close
 /// key of a window's title strip calls it.
 pub fn close(window: &mut Window, cx: &mut App) {
@@ -594,6 +617,7 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
         items,
     } = commands;
     cx.set_global(Closing(close.clone()));
+    cx.set_global(InInputs(words.in_inputs()));
     let info = cx.platform_info();
     let os = info.os;
     let given = Given {
@@ -649,8 +673,9 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
 
 /// Writes the menu bar again in `words`, as an app does when its people choose another language while it runs. What
 /// `install` was given stays: the items and what each does, their keys, and the app's own menus and items, which keep
-/// the words they were given in. Where there is no menu bar, as off macOS, it does nothing.
+/// the words they were given in. Where there is no menu bar, as off macOS, only the menus of an input take them.
 pub fn set_words(cx: &mut App, words: Words) {
+    cx.set_global(InInputs(words.in_inputs()));
     if let Some(bar) = cx.try_global::<MenuBar>() {
         bar.set(words, cx);
     }
