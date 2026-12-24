@@ -26,7 +26,7 @@ use std::process::{Command, ExitCode};
 
 use jeopseon_tasks::{Builds, Outcome, Tasks};
 
-/// What the builds may take together: over it goes what was not used for longest. The commands of a day need 5 GB.
+/// What the builds may take together: over it goes what was not used for longest. The commands of a day need 4 GB.
 const LIMIT: u64 = 12 << 30;
 
 fn main() -> ExitCode {

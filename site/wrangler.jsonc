@@ -1,6 +1,6 @@
 {
-  // saseon's homepage at saseon.xiyo.dev: `vp run deploy` builds it into build/ and sends it, served as it is, with no
-  // Worker code.
+  // saseon's homepage at saseon.xiyo.dev: `cargo xtask site --deploy` builds it into build/ and sends it, served as it is,
+  // with no Worker code.
   "name": "bunny-holes-saseon",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
