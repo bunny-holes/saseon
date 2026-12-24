@@ -32,12 +32,14 @@ mod sealed {
         }
     }
 
+    #[cfg(feature = "parts")]
     impl Trigger for crate::sidebar::SidebarHeader {
         fn trigger_id(&self) -> gpui::ElementId {
             "sidebar-header".into()
         }
     }
 
+    #[cfg(feature = "parts")]
     impl Trigger for crate::sidebar::SidebarFooter {
         fn trigger_id(&self) -> gpui::ElementId {
             "sidebar-footer".into()
@@ -92,9 +94,11 @@ impl DropdownMenu for Button {}
 impl DropdownMenu for crate::input::InputGroupButton {}
 
 /// A sidebar's header opens a menu, such as a switcher, as GPUI Kit's.
+#[cfg(feature = "parts")]
 impl DropdownMenu for crate::sidebar::SidebarHeader {}
 
 /// A sidebar's footer opens a menu, such as the account's, as GPUI Kit's.
+#[cfg(feature = "parts")]
 impl DropdownMenu for crate::sidebar::SidebarFooter {}
 
 /// What hears the box open and close.

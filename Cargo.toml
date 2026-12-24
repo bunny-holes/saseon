@@ -15,6 +15,19 @@ categories = ["gui"]
 include = ["/src/**/*.rs", "/LICENSE-*", "/README.md", "/CHANGELOG.md", "/Cargo.toml"]
 
 [features]
+default = ["carousel", "chart", "diff", "parts", "speech"]
+# What an app can leave out, to compile less: `default-features = false`, and then the ones it wants. What is behind none
+# of them every app has, since the window and its dialogs, sheets and notices stand on it: buttons, inputs, lists and
+# menus, the drawing, the text and the icons.
+#
+# Every part nothing else stands on, from `accordion` to `tree` (`src/component.rs` lists them).
+parts = []
+# `chart` and `plot`.
+chart = ["saseon-kit/chart", "dep:saseon-kit-macros"]
+# `diff` and `highlighter`.
+diff = ["saseon-kit/diff"]
+carousel = ["saseon-kit/carousel"]
+speech = ["saseon-kit/speech"]
 # `saseon::test`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes, the
 # scene drawn with no GPU and no window, as text a test can snapshot, and GPUI Kit's helpers that click, press and type
 # in a window. It turns on GPUI's own test support too, for `#[gpui::test]`, and the headless renderer and CoreText of
@@ -34,8 +47,8 @@ gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
 saseon-kit.workspace = true
-# GPUI Kit's derive macros, under Kit's licence: `plot::IntoPlot`.
-saseon-kit-macros.workspace = true
+# GPUI Kit's derive macros, under Kit's licence: `plot::IntoPlot`, with `chart`.
+saseon-kit-macros = { workspace = true, optional = true }
 # The fonts and the icons, compiled in, and the asset source that holds them.
 saseon-assets.workspace = true
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
@@ -145,7 +158,8 @@ unicode-width = "0.2"
 saseon = { path = ".", version = "0.6.0" }
 saseon-assets = { path = "assets", version = "0.6.0" }
 saseon-core = { path = "core", version = "0.6.0" }
-saseon-kit = { path = "kit", version = "0.6.0" }
+# Without its charts, diff, carousel and speech, which `saseon` turns on by the features of the same names.
+saseon-kit = { path = "kit", version = "0.6.0", default-features = false }
 saseon-kit-macros = { path = "kit/macros", version = "0.6.0" }
 saseon-os = { path = "os", version = "0.6.0" }
 saseon-test = { path = "test", version = "0.6.0" }
