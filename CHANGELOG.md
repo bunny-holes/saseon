@@ -400,6 +400,10 @@ says so here with how to move.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
 
+### Fixed
+
+- A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+
 ## [0.6.0] - 2026-12-16
 
 saseon is now a workspace of crates published together on crates.io, at one version, with `web/` on npm as `saseon`.

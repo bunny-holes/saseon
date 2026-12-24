@@ -871,6 +871,12 @@ mod tests {
                     .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
+                    // The palette shows the keys of its commands, and Redo's are others on Windows and Linux.
+                    cx.bind_keys([gpui::KeyBinding::new(
+                        "cmd-shift-z",
+                        saseon::input::Redo,
+                        None,
+                    )]);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
                     cx.set_reduce_motion(true);
                 });
