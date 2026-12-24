@@ -4,6 +4,7 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   Button "Delete"  description="Hold to delete" on_action=Focus  focused
+    Status
   Label  value="Held once"
   Tooltip
     Label  value="Hold to delete"

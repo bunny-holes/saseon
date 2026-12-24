@@ -212,6 +212,9 @@ says so here with how to move.
   to take back. The pointer, a finger, or Space or Return on the focused button holds it; let go early and nothing runs.
   A ring stands in for the pointer on it and fills with the accent over `time`, whole at once under reduced motion.
   Assistive technology reads its tooltip after its name ("Hold to stop") and how far the hold has come, 0 to 100 (#117).
+- `Button::hold_hint` says for a moment that a hold ended early ("Keep holding"), in place of the tooltip and to
+  assistive technology, while the button's icon swings, held still under reduced motion. `Button::on_let_go` tells the
+  app (#131).
 - `saseon::test::SceneTest::draw_after_waiting`, with `test-support`: draws the frame after the app's clock has moved on
   from the input, so what is halfway through its time shows (#117).
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
