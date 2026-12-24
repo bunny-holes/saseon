@@ -4,7 +4,10 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::rc::Rc;
 
-use gpui::{AppContext as _, OwnedMenuItem, PlatformInfo, TestAppContext, VisualTestContext};
+use gpui::{
+    AnyWindowHandle, AppContext as _, OwnedMenuItem, PlatformInfo, TestAppContext,
+    VisualTestContext,
+};
 
 use super::*;
 

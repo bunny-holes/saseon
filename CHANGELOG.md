@@ -176,6 +176,10 @@ says so here with how to move.
 
 ### Added
 
+- `window::put_away(window, cx)` takes one window off the screen and keeps it, on macOS, as an app does that stays in the
+  menu bar when its window is closed. `Window::activate_window` brings it back. `App::hide` hides every window of the app
+  and lets the system show them all again. `window::is_put_away` says whether one is, and Cycle Through Windows passes it
+  by. (#138)
 - `live_picture`: a picture that changes in parts while it is shown, as another computer's screen, a camera or a game
   does. The app gives it as `Tile`s; one that is a clone of a tile shown before is not uploaded again, and one that is
   gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,

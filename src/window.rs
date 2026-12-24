@@ -17,7 +17,7 @@ use gpui::{
     Window, WindowId, WindowOptions, div, prelude::FluentBuilder as _,
 };
 use saseon_core::window::SYSTEM_FRAME;
-pub use saseon_core::window::view;
+pub use saseon_core::window::{is_put_away, put_away, view};
 
 use crate::label::Label;
 use crate::theme::ActiveTheme as _;
