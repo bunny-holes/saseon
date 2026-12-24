@@ -406,6 +406,8 @@ says so here with how to move.
 
 ### Fixed
 
+- The line of a `Card` that can be pressed is ink under the pointer, along its cut, as its documentation says. Nothing of
+  it showed (#145).
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 
 ## [0.6.0] - 2026-12-16
