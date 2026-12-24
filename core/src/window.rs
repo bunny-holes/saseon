@@ -307,6 +307,24 @@ fn frameless_for(options: WindowOptions, showing: Showing) -> WindowOptions {
     }
 }
 
+/// GPUI's view in the `AppKit` window behind `window` by its address, as `saseon-os` takes it. The test platform's
+/// windows have none.
+#[cfg(target_os = "macos")]
+pub(crate) fn appkit_view(window: &Window) -> Option<usize> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+    match HasWindowHandle::window_handle(window).ok()?.as_raw() {
+        RawWindowHandle::AppKit(appkit) => Some(appkit.ns_view.as_ptr() as usize),
+        _ => None,
+    }
+}
+
+/// There is none on this system.
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn appkit_view(_: &Window) -> Option<usize> {
+    None
+}
+
 #[cfg(target_os = "macos")]
 mod macos {
     use gpui::{AnyWindowHandle, App, AsyncApp, Window, WindowBounds};
