@@ -10,11 +10,11 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    AnchoredPositionMode, Animation, AnimationExt as _, AnyElement, App, ElementId, Entity,
-    HitboxBehavior, InteractiveElement, IntoElement, Keystroke, LongPressEvent, MouseButton,
-    MouseExitEvent, MouseMoveEvent, ParentElement, PathBuilder, Pixels, Point, RenderOnce,
-    SharedString, Styled as _, Subscription, Task, TouchPhase, Window, anchored, canvas, deferred,
-    div, point, px,
+    AnchoredPositionMode, Animation, AnimationExt as _, AnyElement, App, Context, ElementId,
+    Entity, HitboxBehavior, InteractiveElement, IntoElement, Keystroke, LongPressEvent,
+    MouseButton, MouseExitEvent, MouseMoveEvent, ParentElement, PathBuilder, Pixels, Point,
+    RenderOnce, SharedString, Styled as _, Subscription, Task, TouchPhase, Window, anchored,
+    canvas, deferred, div, point, px,
 };
 use web_time::Instant;
 
@@ -32,7 +32,14 @@ const DOT: f32 = 2.5;
 /// How long the ring takes to empty when the pointer lets go early.
 const LET_GO: Duration = Duration::from_millis(150);
 
-/// What a hold button runs once it has been held for its time.
+/// How long the button says to keep holding after a hold ended early.
+const HINT_FOR: Duration = Duration::from_millis(1600);
+/// The icon's swing while it does: twice to each side and home.
+const SWING: Duration = Duration::from_millis(720);
+const SWINGS: f32 = 2.;
+const SWING_REACH: f32 = 3.;
+
+/// What a hold button runs once it has been held for its time, or when a hold ended before it.
 pub(super) type Action = Rc<dyn Fn(&(), &mut Window, &mut App)>;
 
 /// What holds the button down.
@@ -80,8 +87,10 @@ pub(super) struct Hold {
     /// Where the pointer or the finger is on the button, in the window: the ring stands there.
     pointer: Option<Point<Pixels>>,
     letting_go: Option<LettingGo>,
-    /// The holds let go early so far.
+    /// The holds that ended early so far.
     short: u64,
+    /// The last hold that ended early, while the button says so, and what ends that.
+    hint: Option<(u64, Task<()>)>,
     /// A window that goes to the back ends a hold: the key that holds it is let go elsewhere.
     _activation: Subscription,
 }
@@ -98,6 +107,7 @@ impl Hold {
                 pointer: None,
                 letting_go: None,
                 short: 0,
+                hint: None,
                 _activation: cx.observe_window_activation(window, |hold: &mut Self, window, cx| {
                     if !window.is_window_active() && (hold.held.is_some() || hold.pointer.is_some())
                     {
@@ -116,22 +126,85 @@ impl Hold {
         self.timer = None;
         self.letting_go = None;
     }
+
+    /// The hold was let go early: the button says so for a while.
+    fn hint(&mut self, cx: &mut Context<Self>) {
+        self.short += 1;
+        let timer = cx.background_executor().timer(HINT_FOR);
+        let over = cx.spawn(async move |hold, cx| {
+            timer.await;
+            // The button may be gone by then.
+            let _ = hold.update(cx, |hold, cx| {
+                // This runs in the hint's own task, which ends with it.
+                if let Some((_, task)) = hold.hint.take() {
+                    task.detach();
+                }
+                cx.notify();
+            });
+        });
+        self.hint = Some((self.short, over));
+    }
+}
+
+/// The hold that ended early, by its number, while the button is to say so.
+pub(super) fn hinting(state: &Entity<Hold>, cx: &App) -> Option<u64> {
+    state.read(cx).hint.as_ref().map(|(number, _)| *number)
+}
+
+/// How far the icon is from its place `progress` of the way through its swings, in pixels, left below zero: to the left,
+/// to the right and home, each stretch easing in and out.
+fn swing(progress: f32) -> f32 {
+    if progress >= 1. {
+        return 0.;
+    }
+    let along = (progress * SWINGS).fract();
+    let (from, to, starts, ends) = if along < 0.25 {
+        (0., -SWING_REACH, 0., 0.25)
+    } else if along < 0.75 {
+        (-SWING_REACH, SWING_REACH, 0.25, 0.75)
+    } else {
+        (SWING_REACH, 0., 0.75, 1.)
+    };
+    from + (to - from) * motion::ease_in_out((along - starts) / (ends - starts))
+}
+
+/// `icon` swinging, after the hold `number` ended early.
+pub(super) fn swinging(icon: gpui::Stateful<gpui::Svg>, number: u64) -> AnyElement {
+    icon.relative()
+        .with_animation(
+            ElementId::NamedInteger("hold-swing".into(), number),
+            Animation::new(SWING),
+            |icon, progress| icon.left(px(swing(progress))),
+        )
+        .into_any_element()
 }
 
 /// Ends the hold under way when it cannot go on: the button went disabled, or the focus left it while the keys held it.
-/// Called as the button draws, before it reads the hold.
-pub(super) fn settle(state: &Entity<Hold>, enabled: bool, focused: bool, cx: &mut App) {
-    state.update(cx, |hold, _| {
-        if hold
-            .held
-            .is_some_and(|held| !enabled || (held.by == By::Keys && !focused))
-        {
+/// Called as the button draws, before it reads the hold; `ended_early` hears of the second once it is drawn.
+pub(super) fn settle(
+    state: &Entity<Hold>,
+    enabled: bool,
+    focused: bool,
+    ended_early: Option<&Action>,
+    window: &Window,
+    cx: &mut App,
+) {
+    let left = state.update(cx, |hold, cx| {
+        let left = enabled && !focused && hold.held.is_some_and(|held| held.by == By::Keys);
+        if left {
             hold.end();
+            hold.hint(cx);
         }
         if !enabled {
+            hold.end();
+            hold.hint = None;
             hold.pointer = None;
         }
+        left
     });
+    if left && let Some(ended_early) = ended_early.cloned() {
+        window.defer(cx, move |window, cx| ended_early(&(), window, cx));
+    }
 }
 
 /// The hold under way, if one is: what holds it, and how far it has come at the clock's now, from 0 to 1.
@@ -146,15 +219,21 @@ fn holds(keystroke: &Keystroke) -> bool {
 }
 
 /// Puts on `host`, the button, what holds it and lets it go: the pointer's main button, Space and Return, a finger's long
-/// press, and the pointer or the finger moving off it. `action` runs once it has been held for `time`; `name` is the
-/// button's id, as a test reads what it ran.
+/// press, and the pointer or the finger moving off it. `action` runs once it has been held for `time`, and
+/// `ended_early` when a hold ended before that; `name` is the button's id, as a test reads what it ran.
 pub(super) fn listen<E: InteractiveElement + ParentElement>(
     host: E,
     state: &Entity<Hold>,
     time: Duration,
     action: Action,
+    ended_early: Option<Action>,
     name: SharedString,
 ) -> E {
+    let ended = Rc::new(move |early: bool, window: &mut Window, cx: &mut App| {
+        if early && let Some(ended_early) = &ended_early {
+            ended_early(&(), window, cx);
+        }
+    });
     let press = Rc::new({
         let state = state.clone();
         move |by: By, at: Option<Point<Pixels>>, window: &mut Window, cx: &mut App| {
@@ -176,8 +255,8 @@ pub(super) fn listen<E: InteractiveElement + ParentElement>(
         move |event, window, cx| press(By::Pointer, Some(event.position), window, cx)
     })
     .on_mouse_up(MouseButton::Left, {
-        let state = state.clone();
-        move |_, _, cx| let_go(&state, cx)
+        let (state, ended) = (state.clone(), ended.clone());
+        move |_, window, cx| ended(let_go(&state, cx), window, cx)
     })
     .on_key_down({
         let press = press.clone();
@@ -192,11 +271,11 @@ pub(super) fn listen<E: InteractiveElement + ParentElement>(
         }
     })
     .on_key_up({
-        let state = state.clone();
-        move |event, _, cx| {
+        let (state, ended) = (state.clone(), ended.clone());
+        move |event, window, cx| {
             if holds(&event.keystroke) {
                 cx.stop_propagation();
-                let_go(&state, cx);
+                ended(let_go(&state, cx), window, cx);
             }
         }
     })
@@ -207,22 +286,22 @@ pub(super) fn listen<E: InteractiveElement + ParentElement>(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             move |_, hitbox, window, _| {
                 window.on_mouse_event({
-                    let (state, hitbox) = (state.clone(), hitbox.clone());
+                    let (state, hitbox, ended) = (state.clone(), hitbox.clone(), ended.clone());
                     move |event: &MouseMoveEvent, phase, window, cx| {
                         if phase.bubble() {
                             if hitbox.is_hovered(window) {
                                 rest_at(&state, event.position, cx);
                             } else {
-                                leave(&state, cx);
+                                ended(leave(&state, cx), window, cx);
                             }
                         }
                     }
                 });
                 window.on_mouse_event({
-                    let state = state.clone();
-                    move |_: &MouseExitEvent, phase, _, cx| {
+                    let (state, ended) = (state.clone(), ended.clone());
+                    move |_: &MouseExitEvent, phase, window, cx| {
                         if phase.bubble() {
-                            leave(&state, cx);
+                            ended(leave(&state, cx), window, cx);
                         }
                     }
                 });
@@ -247,16 +326,17 @@ pub(super) fn listen<E: InteractiveElement + ParentElement>(
                             if hitbox.is_hovered(window) {
                                 rest_at(&state, event.position, cx);
                             } else {
-                                leave(&state, cx);
+                                ended(leave(&state, cx), window, cx);
                             }
                         }
                         // The finger's ring goes with it, at once.
                         TouchPhase::Ended | TouchPhase::Cancelled if by_finger => {
-                            let_go(&state, cx);
+                            let early = let_go(&state, cx);
                             state.update(cx, |hold, cx| {
                                 hold.pointer = None;
                                 cx.notify();
                             });
+                            ended(early, window, cx);
                         }
                         TouchPhase::Moved | TouchPhase::Ended | TouchPhase::Cancelled => {}
                     }
@@ -295,6 +375,7 @@ fn start(
             time,
         });
         hold.letting_go = None;
+        hold.hint = None;
         if at.is_some() {
             hold.pointer = at;
         }
@@ -344,21 +425,22 @@ fn done(
 }
 
 /// The press ended before its time, and nothing runs. Under the pointer the ring empties; the keys' ring, on the button,
-/// goes at once. A press with nothing held, after the hold was done, is no early end.
-fn let_go(state: &Entity<Hold>, cx: &mut App) {
+/// goes at once. A press with nothing held, after the hold was done, is no early end: whether it was one comes back.
+fn let_go(state: &Entity<Hold>, cx: &mut App) -> bool {
     let now = cx.background_executor().now();
     state.update(cx, |hold, cx| {
         let Some(held) = hold.held.take() else {
-            return;
+            return false;
         };
         hold.timer = None;
-        hold.short += 1;
+        hold.hint(cx);
         hold.letting_go = (held.by == By::Pointer).then_some(LettingGo {
             filled: held.share(now),
             number: hold.short,
         });
         cx.notify();
-    });
+        true
+    })
 }
 
 /// The pointer or the finger is at `at` on the button.
@@ -371,19 +453,21 @@ fn rest_at(state: &Entity<Hold>, at: Point<Pixels>, cx: &mut App) {
     });
 }
 
-/// The pointer or the finger left the button: its ring goes, and so does a hold it made.
-fn leave(state: &Entity<Hold>, cx: &mut App) {
+/// The pointer or the finger left the button: its ring goes, and so does a hold it made. Whether it ended one comes back.
+fn leave(state: &Entity<Hold>, cx: &mut App) -> bool {
     state.update(cx, |hold, cx| {
         let ends = hold.held.is_some_and(|held| held.by != By::Keys);
         if hold.pointer.is_none() && !ends {
-            return;
+            return false;
         }
         hold.pointer = None;
         if ends {
             hold.end();
+            hold.hint(cx);
         }
         cx.notify();
-    });
+        ends
+    })
 }
 
 /// The ring to put on the button `id`, if it shows: in the middle of the button while the keys hold it, at the pointer
@@ -551,8 +635,9 @@ fn arc(center: Point<Pixels>, held: f32) -> Option<gpui::Path> {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, KeyDownEvent, KeyUpEvent, Modifiers, MouseDownEvent,
-        MouseUpEvent, PlatformInput, Render, TestAppContext, VisualTestContext, size,
+        AppContext as _, KeyDownEvent, KeyUpEvent, Modifiers, MouseDownEvent, MouseUpEvent,
+        PlatformInput, Render, TestAppContext, VisualTestContext, prelude::FluentBuilder as _,
+        size,
     };
 
     use super::*;
@@ -571,6 +656,10 @@ mod tests {
     struct Probe {
         stopped: usize,
         forgotten: usize,
+        /// How many holds on the first button ended early.
+        short: usize,
+        /// Whether the first button says so.
+        hints: bool,
         disabled: bool,
     }
 
@@ -589,6 +678,8 @@ mod tests {
                         .primary()
                         .tooltip("Hold to stop")
                         .disabled(self.disabled)
+                        .when(self.hints, |button| button.hold_hint("Keep holding"))
+                        .on_let_go(cx.listener(|probe, (): &(), _, _| probe.short += 1))
                         .on_hold(
                             HOLD,
                             cx.listener(|probe, (): &(), _, cx| {
@@ -760,6 +851,70 @@ mod tests {
         mouse(&mut window, at, true);
         wait(&mut window, 800);
         assert_eq!(stopped(&probe, &window), 1);
+    }
+
+    #[gpui::test]
+    fn a_hold_that_ends_early_is_told(cx: &mut TestAppContext) {
+        let (probe, mut window) = open(cx);
+        probe.update(&mut window, |probe, cx| {
+            probe.hints = true;
+            cx.notify();
+        });
+        window.run_until_parked();
+        let short = |window: &VisualTestContext| probe.read_with(window, |probe, _| probe.short);
+        let says = |window: &mut VisualTestContext| {
+            let tree = test::a11y_tree(window);
+            tree.contains("Status \"Keep holding\"")
+        };
+        let at = middle(&mut window, "stop");
+        assert!(!says(&mut window));
+
+        mouse(&mut window, at, true);
+        wait(&mut window, 300);
+        assert!(!says(&mut window), "it is still held");
+        mouse(&mut window, at, false);
+        assert_eq!(short(&window), 1);
+        assert!(says(&mut window), "{}", test::a11y_tree(&mut window));
+        insta::assert_snapshot!("structure_hold_short", tree_and_boxes(&mut window));
+        wait(&mut window, 1600);
+        assert!(!says(&mut window), "only for a while");
+
+        // Held again, it stops saying so. The pointer that leaves ends a hold too.
+        mouse(&mut window, at, true);
+        mouse(&mut window, at, false);
+        mouse(&mut window, at, true);
+        assert!(!says(&mut window));
+        window.simulate_mouse_move(point(px(600.), px(400.)), None, Modifiers::none());
+        window.run_until_parked();
+        assert_eq!(short(&window), 3);
+
+        // So does the focus that leaves the keys, and one held for its time does not. The press gave it the focus.
+        key(&mut window, "space", true, false);
+        window.update(Window::focus_next);
+        window.run_until_parked();
+        assert_eq!(short(&window), 4);
+        window.update(Window::focus_prev);
+        window.run_until_parked();
+        key(&mut window, "space", false, false);
+        key(&mut window, "space", true, false);
+        wait(&mut window, 800);
+        key(&mut window, "space", false, false);
+        assert_eq!((short(&window), stopped(&probe, &window)), (4, 1));
+    }
+
+    #[test]
+    fn the_icon_swings_to_the_left_to_the_right_and_home_twice() {
+        for (progress, offset) in [
+            (0., 0.),
+            (0.125, -3.),
+            (0.25, 0.),
+            (0.375, 3.),
+            (0.5, 0.),
+            (0.625, -3.),
+            (1., 0.),
+        ] {
+            assert!((swing(progress) - offset).abs() < 0.01, "at {progress}");
+        }
     }
 
     #[gpui::test]

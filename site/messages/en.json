@@ -193,7 +193,7 @@
   "example_button_danger": "Danger",
   "example_button_danger_says": "A command that destroys: filled red, outlined red, or a red ghost.",
   "example_button_hold": "Hold",
-  "example_button_hold_says": "A command that runs only once it is held for its time, 800 ms here, by the pointer, a finger, Space or Return. A ring stands in for the pointer and fills while it is held; let go early and nothing runs.",
+  "example_button_hold_says": "A command that runs only once it is held for its time, 800 ms here, by the pointer, a finger, Space or Return. A ring stands in for the pointer and fills while it is held; let go early and nothing runs but a word that says to keep holding.",
   "example_button_sizes": "Sizes",
   "example_button_sizes_says": "Medium, small and extra small, by Kit's Sizable.",
   "example_button_icon": "Icon",

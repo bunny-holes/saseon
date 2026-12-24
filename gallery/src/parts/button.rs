@@ -121,6 +121,7 @@ fn hold(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 .icon(IconName::Trash)
                 .danger()
                 .tooltip("Hold to delete")
+                .hold_hint("Keep holding")
                 .on_hold(
                     Duration::from_millis(800),
                     cx.listener(|demo, (): &(), _, cx| {

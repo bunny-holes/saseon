@@ -29,6 +29,7 @@ use saseon_core::guard::Guard;
 use crate::callback::Callback;
 use crate::draw::{Cut, Face, Faces, focus_ring, focus_visible};
 use crate::icon::{Icon, IconName};
+use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
 use crate::spinner::Spinner;
 use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
@@ -298,6 +299,15 @@ enum Action {
     Hold(Duration, hold::Action),
 }
 
+/// What a button does when a hold on it ends early.
+#[derive(Default)]
+struct EndedEarly {
+    /// What it says for a moment.
+    words: Option<SharedString>,
+    /// What the app hears.
+    listener: Option<hold::Action>,
+}
+
 /// How a button takes focus: its own handle or the host's, whether Tab stops at it, and whether it takes focus at mount.
 struct Focusing {
     shared: Option<FocusHandle>,
@@ -371,6 +381,7 @@ pub struct Button {
     area: Option<WindowControlArea>,
     disabled: bool,
     action: Option<Action>,
+    ended_early: EndedEarly,
     trim: Trim,
     cut: Cut,
     held: Option<StyleRefinement>,
@@ -406,6 +417,7 @@ impl Button {
             area: None,
             disabled: false,
             action: None,
+            ended_early: EndedEarly::default(),
             trim: Trim::default(),
             cut: Cut::default(),
             held: None,
@@ -645,6 +657,22 @@ impl Button {
         action: impl Fn(&(), &mut Window, &mut App) + 'static,
     ) -> Self {
         self.action = Some(Action::Hold(time, Rc::new(action)));
+        self
+    }
+
+    /// Say `words` for a moment, in place of the tooltip, when a hold on it ends early: "Keep holding". Its icon swings
+    /// meanwhile, except under reduced motion, and assistive technology hears the words. It says nothing without them.
+    #[must_use]
+    pub fn hold_hint(mut self, words: impl Into<SharedString>) -> Self {
+        self.ended_early.words = Some(words.into());
+        self
+    }
+
+    /// Run `listener` when a hold on it ends early: let go, or the pointer, the finger or the focus gone from the button.
+    /// A button that goes disabled and a window that goes to the back end a hold too, and nobody is told.
+    #[must_use]
+    pub fn on_let_go(mut self, listener: impl Fn(&(), &mut Window, &mut App) + 'static) -> Self {
+        self.ended_early.listener = Some(Rc::new(listener));
         self
     }
 }
@@ -1009,8 +1037,24 @@ impl RenderOnce for Button {
         // A button that holds keeps the hold under way and where the pointer is on it.
         let holding = holds.then(|| hold::Hold::of(&id, window, cx));
         if let Some(holding) = &holding {
-            hold::settle(holding, action.is_some(), focus.is_focused(window), cx);
+            hold::settle(
+                holding,
+                action.is_some(),
+                focus.is_focused(window),
+                self.ended_early.listener.as_ref(),
+                window,
+                cx,
+            );
         }
+        let ended_early = holding
+            .as_ref()
+            .and_then(|holding| hold::hinting(holding, cx))
+            .filter(|_| self.ended_early.words.is_some());
+        let said = self
+            .ended_early
+            .words
+            .clone()
+            .filter(|_| ended_early.is_some());
         let hold_under_way = holding
             .as_ref()
             .and_then(|holding| hold::under_way(holding, cx));
@@ -1213,12 +1257,16 @@ impl RenderOnce for Button {
                     row.child(crate::spinner::turning(glyph, None, cx))
                 } else {
                     let held_group = icon_group.clone();
-                    row.child(
-                        glyph
-                            .id(icon_id)
-                            .group_hover(icon_group, move |style| style.text_color(icon_hover))
-                            .group_active(held_group, move |style| style.text_color(icon_held)),
-                    )
+                    let glyph = glyph
+                        .id(icon_id)
+                        .group_hover(icon_group, move |style| style.text_color(icon_hover))
+                        .group_active(held_group, move |style| style.text_color(icon_held));
+                    match ended_early {
+                        Some(number) if !cx.reduce_motion() => {
+                            row.child(hold::swinging(glyph, number))
+                        }
+                        _ => row.child(glyph),
+                    }
                 }
             })
             .when_some(shown, |row, shown| {
@@ -1283,8 +1331,19 @@ impl RenderOnce for Button {
             .as_ref()
             .and_then(|holding| hold::ring(holding, &id, window, cx));
         let name = SharedString::from(id.to_string());
-        let button = if let Some(text) = self.tip.filter(|_| !armed) {
-            with_tooltip(button, id, text, self.tip_at, keyboard, window, cx)
+        let button = button.when(self.ended_early.words.is_some(), |button| {
+            // It is there before it says anything, or nobody hears it change.
+            let hint = ElementId::Name(format!("{id}-hint").into());
+            button.child(
+                LiveRegion::new(hint, said.clone().unwrap_or_default())
+                    .absolute()
+                    .size_0()
+                    .overflow_hidden(),
+            )
+        });
+        let shown = keyboard || said.is_some();
+        let button = if let Some(text) = said.or(self.tip).filter(|_| !armed) {
+            with_tooltip(button, id, text, self.tip_at, shown, window, cx)
         } else {
             button
         };
@@ -1383,7 +1442,7 @@ impl RenderOnce for Button {
         };
         // The ring stands in for the pointer, so the pointer takes no hand.
         let holding = holding.expect("a button that holds made its hold's state above");
-        hold::listen(button, &holding, time, run, name)
+        hold::listen(button, &holding, time, run, self.ended_early.listener, name)
             .children(ring)
             .into_any_element()
     }

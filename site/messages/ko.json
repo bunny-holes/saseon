@@ -193,7 +193,7 @@
   "example_button_danger": "위험",
   "example_button_danger_says": "무언가를 없애는 명령: 빨갛게 채우거나, 빨간 선이거나, 빨간 ghost.",
   "example_button_hold": "누르고 있기",
-  "example_button_hold_says": "정해진 시간(여기서는 800 ms) 동안 누르고 있어야 실행되는 명령. 포인터, 손가락, Space, Return으로 누릅니다. 포인터 자리에 고리가 서서 누르는 동안 차오르고, 일찍 떼면 아무것도 실행되지 않습니다.",
+  "example_button_hold_says": "정해진 시간(여기서는 800 ms) 동안 누르고 있어야 실행되는 명령. 포인터, 손가락, Space, Return으로 누릅니다. 포인터 자리에 고리가 서서 누르는 동안 차오르고, 일찍 떼면 실행하지 않고 더 누르고 있으라고 알립니다.",
   "example_button_sizes": "크기",
   "example_button_sizes_says": "Kit의 Sizable로 보통, 작게, 아주 작게.",
   "example_button_icon": "아이콘",
