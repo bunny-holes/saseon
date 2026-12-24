@@ -895,10 +895,12 @@ impl SidebarMenuItem {
             crate::a11y::disabled(row.opacity(0.45)).into_any_element()
         } else if let Some(menu) = self.context_menu.clone() {
             use crate::menu::ContextMenuExt as _;
-            row.context_menu(move |popup, window, cx| menu(popup, window, cx))
+            // The menu goes into the row as its child, so a box as large as the row says where it is.
+            let row = row.context_menu(move |popup, window, cx| menu(popup, window, cx));
+            crate::a11y::brought_into_view(div().id("sidebar-item-box").child(row))
                 .into_any_element()
         } else {
-            row.into_any_element()
+            crate::a11y::brought_into_view(row).into_any_element()
         };
         let submenu = open.then(|| {
             let children: Vec<AnyElement> = self
@@ -1179,7 +1181,11 @@ mod tests {
                                     SidebarMenuItem::new("Old").disable(true),
                                 ]),
                         )
-                        .child(SidebarMenuItem::new("Starred").icon(IconName::Star)),
+                        .child(
+                            SidebarMenuItem::new("Starred")
+                                .icon(IconName::Star)
+                                .context_menu(|menu, _, _| menu.label("Remove")),
+                        ),
                 ),
             )
             .footer(SidebarFooter::new().child("Ann"))
@@ -1245,6 +1251,26 @@ mod tests {
             focused(&mut window).contains("Starred"),
             "the closed submenu's rows are passed by"
         );
+    }
+
+    /// The last row has a menu of its own, which is one more box around it.
+    #[gpui::test]
+    fn a_row_out_of_sight_comes_into_view_with_the_focus(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        window.simulate_resize(gpui::size(px(340.), px(130.)));
+        window.run_until_parked();
+        let is_in_view = |window: &mut VisualTestContext| {
+            let mut bounds = |selector| window.debug_bounds(selector).expect(selector);
+            let (row, rows) = (bounds("places-0-0-2"), bounds("scrollbar-overlay"));
+            row.top() >= rows.top() && row.bottom() <= rows.bottom()
+        };
+        assert!(!is_in_view(&mut window));
+        for key in ["tab", "down", "down", "down"] {
+            window.update(|window, cx| window.press(key, cx));
+            window.run_until_parked();
+        }
+        assert!(focused(&mut window).contains("Starred"));
+        assert!(is_in_view(&mut window));
     }
 }
 
