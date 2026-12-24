@@ -47,6 +47,14 @@ gpui::actions!(
     ]
 );
 
+/// The key of the key event being handled, a modifier's too, by its place on the keyboard: its usage on the keyboard
+/// page of the USB HID tables, where A is 0x04 and the left Shift 0xE1. A [`gpui::Keystroke`] names a key by what it
+/// types here; this is for what is typed into elsewhere, where another layout or input method reads the key. None
+/// outside a key event's handler, and on systems other than macOS, which do not say yet.
+pub fn pressed_key() -> Option<u16> {
+    saseon_os::key::pressed()
+}
+
 /// Whether `os` takes Command for its shortcuts, as macOS and iOS do, or Control, as the others do.
 pub fn takes_command(os: OperatingSystem) -> bool {
     matches!(os, OperatingSystem::Mac | OperatingSystem::Ios)

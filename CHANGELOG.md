@@ -176,6 +176,13 @@ says so here with how to move.
 
 ### Added
 
+- `live_picture`: a picture that changes in parts while it is shown, as another computer's screen, a camera or a game
+  does. The app gives it as `Tile`s; one that is a clone of a tile shown before is not uploaded again, and one that is
+  gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,
+  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` draws the app's own pointer
+  over it in place of the system's (macOS and Windows) (#135).
+- `keys::pressed_key`: the key of the key event being handled by its place on the keyboard, left and right apart, for
+  what is typed into elsewhere (macOS) (#135).
 - `IconName` names GPUI Kit 1.0's whole icon catalog, 1830 names: saseon's glyphs, and Lucide 1.43.0's for the rest,
   their lines in the line's stroke (ISC; `assets/LICENSE-LUCIDE`). `Assets` still holds only saseon's; `AllAssets`
   holds every one and `icon_assets!(Extra, [Coffee, Bike])` only those named, as GPUI Kit's, at `saseon::assets`.
@@ -392,6 +399,10 @@ says so here with how to move.
   error in the danger colour.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
+
+### Fixed
+
+- A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 
 ## [0.6.0] - 2026-12-16
 

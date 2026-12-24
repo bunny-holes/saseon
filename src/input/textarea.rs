@@ -291,6 +291,18 @@ mod tests {
     use super::*;
     use crate::test::TestWindowExt as _;
 
+    /// The keys of the system the tests are built for, which the behaviour layer binds.
+    const TEXT_END: &str = if cfg!(target_os = "macos") {
+        "cmd-down"
+    } else {
+        "ctrl-end"
+    };
+    const PASTE: &str = if cfg!(target_os = "macos") {
+        "cmd-v"
+    } else {
+        "ctrl-v"
+    };
+
     struct Probe {
         note: Entity<TextareaState>,
     }
@@ -330,7 +342,7 @@ mod tests {
         });
         let (probe, mut window) = crate::test::open(cx, Probe::new);
         window.update(|window, cx| window.press("tab", cx));
-        window.update(|window, cx| window.press("cmd-down", cx));
+        window.update(|window, cx| window.press(TEXT_END, cx));
         window.update(|window, cx| window.press("enter", cx));
         window.simulate_input("Third");
         window.run_until_parked();
@@ -355,7 +367,7 @@ mod tests {
         window.update(|window, cx| window.press("tab", cx));
         window
             .update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("image".into())));
-        window.update(|window, cx| window.press("cmd-v", cx));
+        window.update(|window, cx| window.press(PASTE, cx));
         window.run_until_parked();
         let text = probe.read_with(&window, |probe, cx| probe.note.read(cx).value().to_string());
         assert!(seen.get(), "the handler saw the paste");

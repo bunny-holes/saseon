@@ -694,15 +694,13 @@ mod kit_shape {
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
             ));
+            // The key is written as the system writes it: ⌘I here, on every system the test runs on.
+            crate::test::system(cx, gpui::OperatingSystem::Mac);
             cx.bind_keys([gpui::KeyBinding::new("cmd-i", Info, None)]);
         });
         let (_, mut window) = crate::test::open(cx, |_, _| Probe);
         window.run_until_parked();
         let tree = crate::test::a11y_tree(&mut window);
-        assert!(tree.contains("Info"), "{tree}");
-        assert!(
-            tree.contains("Info ⌘I") || tree.contains("Info cmd-i") || tree.contains("Info Ctrl+I"),
-            "{tree}"
-        );
+        assert!(tree.contains("Info ⌘I"), "{tree}");
     }
 }

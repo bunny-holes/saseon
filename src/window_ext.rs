@@ -403,6 +403,8 @@ impl Layers {
                     .motion(motion())
                     .placement(anchor)
                     .focus_handle(focus)
+                    // A press on a notification is not one on what lies under it.
+                    .occlude()
                     .absolute()
                     .w(width);
                 let stack = match anchor {
@@ -1092,6 +1094,58 @@ mod tests {
         pass(&mut window, going());
         assert_eq!(*ran.borrow(), ["click", "closed", "retry", "gone"]);
         assert!(!test::a11y_tree(&mut window).contains("Something"));
+    }
+
+    /// What lies under a notification hears nothing of the pointer while it is on the notification.
+    #[gpui::test]
+    fn a_notification_keeps_the_pointer_from_what_lies_under_it(cx: &mut TestAppContext) {
+        struct Under {
+            heard: Rc<RefCell<Vec<&'static str>>>,
+        }
+        impl Render for Under {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let hear = |what: &'static str| {
+                    let heard = self.heard.clone();
+                    move || heard.borrow_mut().push(what)
+                };
+                let (moved, pressed, turned) = (hear("moved"), hear("pressed"), hear("turned"));
+                div()
+                    .id("under")
+                    .size_full()
+                    .on_mouse_move(move |_, _, _| moved())
+                    .on_any_mouse_down(move |_, _, _| pressed())
+                    .on_scroll(move |_, _, _| turned())
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let heard = Rc::new(RefCell::new(Vec::new()));
+        let under = Under {
+            heard: heard.clone(),
+        };
+        let (_, mut window) = test::open(cx, |_, _| under);
+        window.simulate_resize(size(px(480.), px(360.)));
+        window.update(|window, cx| {
+            window.push_notification(Notification::info("Over it.").autohide(false), cx);
+        });
+        pass(&mut window, motion().duration + ADVANCE);
+        let hears_at = |at: gpui::Point<gpui::Pixels>, window: &mut VisualTestContext| {
+            heard.borrow_mut().clear();
+            window.simulate_mouse_move(at, None, gpui::Modifiers::none());
+            window.simulate_click(at, gpui::Modifiers::none());
+            window.simulate_event(gpui::ScrollEvent {
+                position: at,
+                delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(-10.))),
+                ..Default::default()
+            });
+            heard.borrow().clone()
+        };
+        let beside = gpui::point(px(40.), px(300.));
+        assert_eq!(
+            hears_at(beside, &mut window),
+            ["moved", "pressed", "turned"]
+        );
+        let toast = window.debug_bounds("toast").expect("the toast is drawn");
+        assert_eq!(hears_at(toast.center(), &mut window), [""; 0]);
     }
 
     /// Delivered to the system, a notification is posted with its title and message, and no toast is shown.
