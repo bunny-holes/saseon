@@ -125,6 +125,8 @@ struct Layers {
     /// The key of the next toast given no id.
     next_unnamed: u64,
     _focus_lost: Subscription,
+    /// Draws the row over what a finger chose in the window's text each time that changes.
+    _touched_text: Subscription,
 }
 
 const ROOT_MISSING: &str = "the window has no layers: call saseon::init before saseon::open_window";
@@ -141,6 +143,13 @@ impl Layers {
             _focus_lost: cx.on_focus_lost(window, |this, window, cx| {
                 this.dialogs.restore_modal_focus(window, cx);
             }),
+            _touched_text: {
+                let layers = cx.weak_entity();
+                gpui_base::TextSelection::observe_touch_selection(window, cx, move |cx| {
+                    // The window may be closing.
+                    let _ = layers.update(cx, |_, cx| cx.notify());
+                })
+            },
         }
     }
 
@@ -354,6 +363,7 @@ impl Render for Layers {
                     .inset_0()
                     .child(drawn)
             }))
+            .children(crate::input::touch::over_text(window, cx))
             .children(stacks.into_iter().map(|stack| {
                 // Drawn after the dialogs, which the behaviour layer's host defers, so a toast stays over the scrim.
                 deferred(stack).with_priority(NOTIFICATION_PRIORITY)
