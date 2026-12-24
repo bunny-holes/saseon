@@ -37,6 +37,7 @@ use crate::{Disableable as _, Sizable as _, component::Size};
 #[derive(IntoElement)]
 pub struct AlertDialog {
     style: StyleRefinement,
+    cut: Cut,
     trigger: Option<AnyElement>,
     content: Option<ContentBuilder>,
     footer: Option<AnyElement>,
@@ -64,6 +65,7 @@ impl AlertDialog {
     pub fn new(_: &mut App) -> Self {
         Self {
             style: StyleRefinement::default(),
+            cut: Cut::bottom_right(CUT),
             trigger: None,
             content: None,
             footer: None,
@@ -96,6 +98,13 @@ impl AlertDialog {
     #[must_use]
     pub fn confirm(mut self) -> Self {
         self.button_props.show_cancel = Some(true);
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 18px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -420,11 +429,7 @@ impl RenderOnce for AlertDialog {
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(
-                Cut::bottom_right(CUT),
-                Some(theme.panel()),
-                Some(theme.ink()),
-            ))
+            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             .refine_style(&self.style)
             .children(words)
             .children(content)

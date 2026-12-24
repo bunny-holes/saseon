@@ -5,7 +5,8 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt as _, App, Bounds, FocusHandle, Hsla, InteractiveElement, IntoElement,
-    ParentElement, PathBuilder, Pixels, Point, RenderOnce, Styled, Window, canvas, div, point, px,
+    ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled, Window, canvas,
+    div, point, prelude::FluentBuilder as _, px,
 };
 
 use crate::motion::ease_out;
@@ -128,6 +129,62 @@ const BORDER_DASH: [f32; 2] = [3.4, 1.6];
 /// A cut-corner plate: a fill, then a 1px border that follows the cut. Use it as the first child of a relative box.
 pub fn plate(cut: Cut, fill: Option<Hsla>, border: Option<Hsla>) -> impl IntoElement {
     edged_plate(cut, fill, border.map(Border::Solid))
+}
+
+/// A plate's fill and line, what a control with cut corners has in one of its states.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Face {
+    pub(crate) fill: Option<Hsla>,
+    pub(crate) line: Option<Hsla>,
+}
+
+impl Face {
+    fn plate(self, cut: Cut) -> gpui::Div {
+        div()
+            .absolute()
+            // Over the control's border, which draws nothing.
+            .top(px(-1.))
+            .left(px(-1.))
+            .right(px(-1.))
+            .bottom(px(-1.))
+            .child(plate(cut, self.fill, self.line))
+    }
+}
+
+/// How a control with cut corners is drawn at rest, under the pointer and held down. A fill and a border of GPUI's are a
+/// rectangle, so what they would paint of a square control these paint of a cut one.
+#[derive(Clone, Copy)]
+pub(crate) struct Faces {
+    pub(crate) rest: Face,
+    pub(crate) hover: Face,
+    pub(crate) held: Face,
+}
+
+impl Faces {
+    /// The first children of a control that is `group`, is `relative` and has a 1px border. One that is not `live` stays
+    /// as it is at rest. Whether it is `held` down the control says: GPUI tells nothing that is not drawn of a press.
+    pub(crate) fn plates(
+        self,
+        cut: Cut,
+        group: &SharedString,
+        live: bool,
+        held: bool,
+    ) -> impl IntoElement + use<> {
+        let over = group.clone();
+        div()
+            .absolute()
+            .inset_0()
+            .child(self.rest.plate(cut))
+            .when(live && !held, |plates| {
+                plates.child(
+                    self.hover
+                        .plate(cut)
+                        .invisible()
+                        .group_hover(over, gpui::StyleRefinement::visible),
+                )
+            })
+            .when(held, |plates| plates.child(self.held.plate(cut)))
+    }
 }
 
 /// A plate whose border may be dashed.

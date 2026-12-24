@@ -195,6 +195,8 @@
   "example_button_sizes_says": "Medium, small and extra small, by Kit's Sizable.",
   "example_button_icon": "Icon",
   "example_button_icon_says": "An icon before the words, or the icon alone, named by its tooltip.",
+  "example_button_cut": "Cut corners",
+  "example_button_cut_says": "The corners you choose, cut: its fill, its line and its focus ring go along them.",
   "example_button_chosen": "Chosen",
   "example_button_chosen_says": "A button that shows it is chosen, by Kit's Selectable: filled while on, read as selected.",
   "example_button_disabled": "Disabled",

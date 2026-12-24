@@ -238,6 +238,7 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
 pub struct Dialog {
     id: ElementId,
     style: StyleRefinement,
+    cut: Cut,
     trigger: Option<AnyElement>,
     title: Option<AnyElement>,
     accessible_title: Option<SharedString>,
@@ -263,6 +264,7 @@ impl Dialog {
         Self {
             id: "dialog".into(),
             style: StyleRefinement::default(),
+            cut: Cut::bottom_right(CUT),
             trigger: None,
             title: None,
             accessible_title: None,
@@ -285,6 +287,13 @@ impl Dialog {
     #[must_use]
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 18px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -678,11 +687,7 @@ impl RenderOnce for Dialog {
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(
-                Cut::bottom_right(CUT),
-                Some(theme.panel()),
-                Some(theme.ink()),
-            ))
+            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .refine_style(&self.style)

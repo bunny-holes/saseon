@@ -203,6 +203,9 @@ says so here with how to move.
   `IconName` are `Into<Tab>`), as GPUI Kit's.
 - `CommandItem` and `CommandGroup` are `Into<CommandEntry>`, as GPUI Kit's.
 - `Size` and `DialogEntrance` are read and written with serde, as GPUI Kit's, for an action that carries one.
+- `cut(Cut)` on `Button`, `Chip` and `Toggle`, square unless told, and on `Popover`, `Dialog`, `AlertDialog` and
+  `Notification`, which keep their bottom right corner cut unless told: the app chooses the corners, as it does on a
+  `Card`. The fill, the line and the focus ring go along the cut in every state (#134).
 - `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
   `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
