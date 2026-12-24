@@ -1,6 +1,5 @@
 //! A choice of one among a few, drawn as one box: the chosen cell filled with the plate, a hair between the cells.
 
-use std::any::type_name;
 use std::rc::Rc;
 
 use gpui::{
@@ -333,37 +332,6 @@ impl ToggleGroup {
             .refine_style(&self.style)
             .children(cells)
             .into_any_element()
-    }
-}
-
-/// The focus of the behaviour layer's tab `tab` in the list `list`, which the tab keeps for itself. The tab keeps it as
-/// element state under its own id, where GPUI renders it: under the list's component and the list's id, then the tab's
-/// component, each component scoped by its type's name. Read from there it is the same handle, which the tab list's test
-/// shows by the ring following the focus.
-pub(crate) fn tab_focus(
-    list: &ElementId,
-    tab: &ElementId,
-    window: &mut Window,
-    cx: &mut App,
-) -> FocusHandle {
-    let path = [
-        ElementId::from(type_name::<base::Tabs>()),
-        list.clone(),
-        ElementId::from(type_name::<base::Tab>()),
-    ];
-    within(&path, window, |window| {
-        window
-            .use_keyed_state(tab.clone(), cx, |_, cx| cx.focus_handle().tab_stop(false))
-            .read(cx)
-            .clone()
-    })
-}
-
-/// Runs `f` with the ids of `path` on the element id stack.
-fn within<R>(path: &[ElementId], window: &mut Window, f: impl FnOnce(&mut Window) -> R) -> R {
-    match path.split_first() {
-        Some((id, rest)) => window.with_id(id.clone(), |window| within(rest, window, f)),
-        None => f(window),
     }
 }
 

@@ -88,6 +88,10 @@ fn main() -> ExitCode {
             publish,
         )
         .verified_by(
+            "saseon as an app has it that leaves every feature out",
+            without_features,
+        )
+        .verified_by(
             "the homepage: its build, tests, types, formatting and lint",
             page,
         )
@@ -229,6 +233,27 @@ fn homepage(tasks: &Tasks) -> Outcome {
 /// (`site/vite.config.ts`).
 fn page(tasks: &Tasks) -> Outcome {
     tasks.with_env("SASEON_SITE_ONLY", "1", homepage)
+}
+
+/// saseon with none of its default features, which nothing else here compiles. The test support and the macros are named so
+/// that GPUI has the features it has for the other tasks, and is not compiled for this one.
+fn without_features(tasks: &Tasks) -> Outcome {
+    tasks.cargo(&[
+        "clippy",
+        "--locked",
+        "-p",
+        "saseon",
+        "-p",
+        "saseon-kit-macros",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "saseon/test-support",
+        "--",
+        "-D",
+        "warnings",
+    ])?;
+    Ok(())
 }
 
 /// Compiles GPUI Kit 1.0's own stories against saseon with `gpui_kit` renamed and nothing else (`kit/compat`, a

@@ -1,16 +1,17 @@
 //! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`, drawn in saseon's look as one box, the chosen tab filled with
 //! the plate and a hair between the tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is.
 
+use std::any::type_name;
 use std::rc::Rc;
 
 use gpui::{
-    App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    App, Axis, ElementId, FocusHandle, InteractiveElement as _, IntoElement, ParentElement as _,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
 };
 use gpui_base as base;
 
 use crate::button::height;
-use crate::button::toggle_group::{Cell, Extra, Face, Look, Select, tab_focus};
+use crate::button::toggle_group::{Cell, Extra, Face, Look, Select};
 use crate::callback::Callback;
 use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
@@ -525,6 +526,32 @@ impl RenderOnce for TabBar {
             .children(self.prefix)
             .children(cells)
             .children(self.suffix)
+    }
+}
+
+/// The focus of the behaviour layer's tab `tab` in the list `list`, which the tab keeps for itself. The tab keeps it as
+/// element state under its own id, where GPUI renders it: under the list's component and the list's id, then the tab's
+/// component, each component scoped by its type's name. Read from there it is the same handle, which the tab list's test
+/// shows by the ring following the focus.
+fn tab_focus(list: &ElementId, tab: &ElementId, window: &mut Window, cx: &mut App) -> FocusHandle {
+    let path = [
+        ElementId::from(type_name::<base::Tabs>()),
+        list.clone(),
+        ElementId::from(type_name::<base::Tab>()),
+    ];
+    within(&path, window, |window| {
+        window
+            .use_keyed_state(tab.clone(), cx, |_, cx| cx.focus_handle().tab_stop(false))
+            .read(cx)
+            .clone()
+    })
+}
+
+/// Runs `f` with the ids of `path` on the element id stack.
+fn within<R>(path: &[ElementId], window: &mut Window, f: impl FnOnce(&mut Window) -> R) -> R {
+    match path.split_first() {
+        Some((id, rest)) => window.with_id(id.clone(), |window| within(rest, window, f)),
+        None => f(window),
     }
 }
 
