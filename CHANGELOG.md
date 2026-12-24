@@ -95,7 +95,8 @@ says so here with how to move.
   take the area from `dock_area`'s pair.
 - **`Input` is GPUI Kit's**, with all its builders: `prefix` and `suffix` take any element (`IconName` draws itself
   as a 16px glyph in the text's colour, so `.prefix(IconName::Search)` still works), `appearance`, `bordered`,
-  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text),
+  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text; saseon's is in
+  the tab order, pressed while the text shows, and has one name in the app's words, `mask_toggle_label`; #114),
   `content_type` (`InputContentType`: the system's autofill and a password's secure role), `role`,
   `accessibility_id`, `aria_label`, `tab_index`, `on_paste`, `token`, `on_token_click`, `on_token_hover`,
   `context_menu`, with `Styled`, `Selectable` and `FocusableExt`. Read-only is now the input's to say, as in Kit: it

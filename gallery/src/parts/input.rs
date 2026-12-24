@@ -11,14 +11,19 @@ use saseon::input::{Input, InputState};
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["input", "masked", "disabled"];
+pub(super) const EXAMPLES: [&str; 5] = ["input", "masked", "shown", "suffix", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "the site reads it out of this file")
 )]
-pub(super) const KEYS: [(&str, &str); 2] = [("Tab", "focus_field"), ("Escape", "clear")];
+pub(super) const KEYS: [(&str, &str); 4] = [
+    ("Tab", "focus_field"),
+    ("Escape", "clear"),
+    ("Space", "show_hide"),
+    ("Return", "show_hide"),
+];
 
 /// The text the example holds, made the first time it is drawn: an input's state needs the window.
 pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &mut Context<Demo>) {
@@ -29,9 +34,17 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
         "masked" => cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder("Token")
+                .default_value("s3cr3t")
                 .masked(true)
                 .clean_on_escape()
         }),
+        "shown" => cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder("Token")
+                .default_value("s3cr3t")
+                .clean_on_escape()
+        }),
+        "suffix" => cx.new(|cx| InputState::new(window, cx).placeholder("0")),
         "disabled" => cx.new(|cx| InputState::new(window, cx).default_value("Read only here")),
         _ => cx.new(|cx| {
             InputState::new(window, cx)
@@ -46,7 +59,8 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
         return div().into_any_element();
     };
     match example {
-        "masked" => masked(field).into_any_element(),
+        "masked" | "shown" => masked(field).into_any_element(),
+        "suffix" => suffix(field).into_any_element(),
         "disabled" => disabled(field).into_any_element(),
         _ => input(field).into_any_element(),
     }
@@ -66,8 +80,19 @@ fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
     div().w(px(320.)).child(
         Input::new(token)
             .id("token")
+            .mask_toggle()
+            .mask_toggle_label("Show the token")
             .cleanable(true)
             .clear_label("Clear the token"),
+    )
+}
+
+fn suffix(timeout: &gpui::Entity<InputState>) -> impl IntoElement {
+    div().w(px(320.)).child(
+        Input::new(timeout)
+            .id("timeout")
+            .accessibility_label("Timeout in seconds")
+            .suffix("seconds"),
     )
 }
 
@@ -103,6 +128,32 @@ mod tests {
         // Escape
         window.simulate_keystrokes("escape");
         assert_eq!(text(&mut window), "");
+    }
+
+    /// Tab goes on from the text to the key after it, and Space and Return on it show the token and hide it again.
+    #[gpui::test]
+    fn space_and_return_show_and_hide_the_token(cx: &mut TestAppContext) {
+        let (demo, mut window) = open(cx, Part::Input, "masked");
+        let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));
+        let shows = |window: &mut gpui::VisualTestContext| {
+            window.run_until_parked();
+            let key = window.update(|window, _| window.find("token-reveal"));
+            assert_eq!(key.label(), Some("Show the token"));
+            let masked = field.read_with(window, |field, _| field.presentation().is_masked());
+            assert_eq!(key.checked(), Some(!masked));
+            !masked
+        };
+        // Tab
+        window.simulate_keystrokes("tab tab");
+        let key = window.update(|window, _| window.find("token-reveal"));
+        assert_eq!(key.focused(), Some(true));
+        assert!(!shows(&mut window));
+        // Space
+        window.update(|window, cx| window.press("space", cx));
+        assert!(shows(&mut window));
+        // Return
+        window.update(|window, cx| window.press("enter", cx));
+        assert!(!shows(&mut window));
     }
 
     /// Tab and Shift-Tab pass a disabled input by, and what is typed then does not reach it.

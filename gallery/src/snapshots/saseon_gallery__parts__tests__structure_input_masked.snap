@@ -4,3 +4,5 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
+  Button "Show the token"  on_action=Click,Focus toggled=False
+  Button "Clear the token"  on_action=Click,Focus

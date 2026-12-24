@@ -9,4 +9,6 @@ quad  #88888e  24,24 320x1
 quad  #88888e  24,25 1x34
 quad  #88888e  343,25 1x34
 quad  #88888e  24,59 320x1
-text  #5a5a5f  37,41 42x10   glyphs 5
+icon  #0d0d0f  282,34 16x16
+icon  #0d0d0f  318,34 16x16
+text  #0d0d0f  37,41 50.5x10  glyphs 6

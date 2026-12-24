@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  TextInput "Timeout in seconds"  on_action=Focus,SetValue placeholder=0 value=""
+    TextRun  value=""
