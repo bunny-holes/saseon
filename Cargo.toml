@@ -151,10 +151,11 @@ saseon-os = { path = "os", version = "0.6.0" }
 saseon-test = { path = "test", version = "0.6.0" }
 saseon-theme = { path = "theme", version = "0.6.0" }
 
-# While developing: quick to build again and small on disk. A panic still tells its file and line. A backtrace with
-# lines needs `--config 'profile.dev.debug="line-tables-only"' --config 'profile.dev.split-debuginfo="unpacked"'`.
+# While developing: quick to build again and small on disk. On macOS a backtrace has lines for our libraries, and only
+# names for what is linked last, an app or a test program: `--config 'profile.dev.split-debuginfo="unpacked"'` gives it
+# lines too. A debugger that is to show variables needs `--config profile.dev.debug=2` with it.
 [profile.dev]
-debug = false
+debug = "line-tables-only"
 # Unpacked, on macOS every compilation leaves its object files behind, under new names (rust-lang/rust#161824).
 split-debuginfo = "off"
 
