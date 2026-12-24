@@ -44,10 +44,13 @@ pub trait ContextMenuExt:
         f: impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + 'static,
     ) -> ContextMenu<Self> {
         let caller = std::panic::Location::caller();
-        let id = self.interactivity().element_id.clone().map_or_else(
-            || ElementId::CodeLocation(*caller),
-            |id| ElementId::Name(format!("context-menu-{id}").into()),
-        );
+        let id = self
+            .interactivity()
+            .element_id
+            .clone()
+            .map_or(ElementId::CodeLocation(*caller), |id| {
+                ElementId::Name(format!("context-menu-{id}").into())
+            });
         ContextMenu {
             id,
             element: self,

@@ -209,7 +209,10 @@ impl AlertDialog {
     }
 
     /// A press on the scrim never answers an alert dialog: kept for GPUI Kit's call.
-    #[deprecated(note = "an alert dialog never closes from a press on the scrim")]
+    #[deprecated(
+        since = "0.7.0",
+        note = "an alert dialog never closes from a press on the scrim"
+    )]
     #[must_use]
     pub fn overlay_closable(self, _: bool) -> Self {
         self
