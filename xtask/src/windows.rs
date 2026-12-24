@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use saseon_os::picture;
 
-use crate::Outcome;
+use jeopseon_tasks::Outcome;
 
 /// Opens `app` in `look`, waits for its window, and writes the inside of the window to `path` as PNG.
 pub(crate) fn picture(app: &Path, look: &str, path: &Path) -> Outcome {
@@ -35,7 +35,8 @@ pub(crate) fn picture(app: &Path, look: &str, path: &Path) -> Outcome {
     encoder
         .write_header()
         .and_then(|mut writer| writer.write_image_data(&taken.rgba))
-        .map_err(|error| format!("{}: {error}", path.display()))
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(())
 }
 
 /// The visible window of the process `id`, once it has one, waiting up to 30 seconds.

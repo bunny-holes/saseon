@@ -73,8 +73,8 @@ must come from one source. The GPUI release that brings all three drops the tabl
 
 ### Supported Rust
 
-saseon follows the latest stable Rust: `rust-version` is the release GPUI's makers build the pinned GPUI with, and a
-new saseon may raise it. The channel is in [`rust-toolchain.toml`](rust-toolchain.toml).
+`rust-version` is the release GPUI's makers build the pinned GPUI with, and a new saseon may raise it. saseon itself is
+built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolchain.toml)).
 
 ## The crates
 
@@ -177,13 +177,13 @@ saseon = { version = "0.6", features = ["test-support"] }
 
 ## Working on saseon
 
-`cargo xtask check` is the one check: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny,
-then the homepage's build, tests and checks (Vite+, `vp`). `cargo run --locked -p saseon-gallery` opens the gallery.
-`cargo xtask` lists the rest. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`cargo xtask check` (Clippy) and `cargo xtask test` are the quick checks while a change is made, and `cargo xtask dev`
+opens the gallery. `cargo xtask verify` is the one check: rustfmt, cargo-deny, the first two, the examples in the
+documentation, then the homepage's build, tests and checks (Vite+, `vp`). `cargo xtask` lists the rest. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-saseon is 0.x and follows semver as Cargo reads it: a change that breaks an app is a new minor version, and
-`cargo-semver-checks` compares each pull request with the last release. `CHANGELOG.md` says what each release changes
-and, for a break, how to move.
+saseon is 0.x and follows semver as Cargo reads it: a change that breaks an app is a new minor version. `CHANGELOG.md`
+says what each release changes and, for a break, how to move.
 
 ## Licence
 

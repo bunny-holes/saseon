@@ -3,9 +3,13 @@ name = "xtask"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
-description = "saseon's own work, one command on macOS, Linux and Windows: `cargo xtask check`, `compare`, `web`, `ios`, `shots`, `webp`."
+description = "saseon's developer commands, the same on macOS, Linux and Windows: `cargo xtask`."
 license.workspace = true
 publish = false
+
+[dependencies]
+# The words every repository of ours has, and build output that stays small (bunny-holes/jeopseon#57).
+jeopseon-tasks = { git = "https://github.com/bunny-holes/jeopseon", rev = "fe854979c0fd57a30ea1e5d84b74cd1eeb5273f3" }
 
 # The Windows pictures are read from the window's own pixels by saseon-os, where saseon keeps its calls to the system
 # that Rust cannot make safe, and written as PNG with the version GPUI's crates lock already.

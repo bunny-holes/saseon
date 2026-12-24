@@ -28,11 +28,14 @@ issue what you need and which app needs it: a new part comes when it is on the r
 ## Checking
 
 ```sh
-cargo xtask check
+cargo xtask check    # Clippy on the code and its tests, warnings as errors
+cargo xtask test     # the tests, through cargo-nextest; `-p saseon-kit` or `-- button` for some of them
+cargo xtask dev      # the gallery, in a window
+cargo xtask verify   # the one check
 ```
 
-runs rustfmt, clippy with warnings denied, the tests (cargo-nextest), cargo-deny, and the site's build, tests and checks
-(Vite+, `vp`). A change is done when it passes. Accept a snapshot change with `cargo insta review`.
+`verify` runs rustfmt, cargo-deny, the first two, the examples in the documentation, and the site's build, tests and
+checks (Vite+, `vp`). A change is done when it passes. Accept a snapshot change with `cargo insta review`.
 
 ## Licence
 

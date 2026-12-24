@@ -113,7 +113,7 @@
   "step_plate_note": "Put the cut plate first inside a {#term}relative{/term} box. Controls read the global theme, so all they need from you is text and state.",
   "step_targets": "Platforms",
   "step_targets_title": "Run on five platforms",
-  "step_targets_note": "On all three desktops, {#term}cargo run{/term} is enough. For iOS, build an app bundle. For the web, build the wasm module and its JavaScript.",
+  "step_targets_note": "On all three desktops, {#term}cargo xtask dev{/term} is enough. For iOS, build an app bundle. For the web, build the wasm module and its JavaScript.",
   "step_tailwind": "Web pages",
   "step_tailwind_title": "Draw the same lines with Tailwind",
   "step_tailwind_note": "Saseon also works with Tailwind CSS v4 and Skeleton v5. Import the palette ({#term}theme.css{/term}) and the tokens and utilities ({#term}line.css{/term}) to use classes like {#term}bg-panel{/term}, {#term}text-ink{/term}, {#term}cut-tr-14{/term}, {#term}hatch{/term} and {#term}cmd{/term}. This page and Burrow’s draft use them.",
