@@ -50,8 +50,12 @@ raw-window-handle = "0.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-app-kit = "0.3"
-objc2-foundation = "0.3"
+# Only what `app` and `window` call. The defaults are bindings for all of AppKit and Foundation: 17 s to compile and
+# 582 MB, where what GPUI, gpui-base and saseon call takes 6 s and 129 MB. gpui-base still asks for the defaults, so this
+# counts only once it does not.
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow"] }
+# Named by no code here: `NSEnumerator` lets an array of windows, views or menu items be walked.
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator"] }
 # For `platform` with `test-support`: CoreText, the text system a window on macOS uses, for pictures drawn headless.
 gpui_platform_apple = { workspace = true, optional = true }
 
