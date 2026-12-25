@@ -773,6 +773,15 @@
       padding: 0 0.625rem 0.5rem;
     }
   }
+  /* What a script puts under a text that is written: its buttons stand beside each other, and a list opens under its own. */
+  textarea ~ .menu {
+    position-area: block-end span-inline-end;
+    max-height: 18rem;
+    overflow: auto;
+    + .link {
+      margin-inline-start: 0.875rem;
+    }
+  }
   @supports not (position-area: block-end) {
     .menu {
       inset: 4rem 1rem auto auto;
