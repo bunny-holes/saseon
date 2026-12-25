@@ -416,6 +416,8 @@ says so here with how to move.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
   on its way out is not pressed again. (#166)
+- Assistive technology reads the description of a form's `Field`, and its error, which is announced as it appears. A
+  `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
 
 ## [0.6.0] - 2026-12-16
 
