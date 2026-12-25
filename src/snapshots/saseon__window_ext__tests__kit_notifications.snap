@@ -5,11 +5,11 @@ expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mu
 Window
   Group
     Button "Settings"  on_action=Click,Focus
-  Alert "This is a notification."
+  Alert "This is a notification."  on_action=Focus
     Button "Close"  on_action=Click,Focus
-  Alert "Payment received."
+  Alert "Payment received."  on_action=Focus
     Button "Close"  on_action=Click,Focus
-  Alert "Request failed. Check your connection."
+  Alert "Request failed. Check your connection."  on_action=Focus
     Button "Close"  on_action=Click,Focus
 
 toast-title    69,291.5 286x21

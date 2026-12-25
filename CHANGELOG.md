@@ -413,6 +413,9 @@ says so here with how to move.
 ### Fixed
 
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+- Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
+  shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
+  on its way out is not pressed again. (#166)
 
 ## [0.6.0] - 2026-12-16
 
