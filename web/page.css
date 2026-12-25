@@ -560,8 +560,9 @@
     &:hover {
       border-color: var(--ink);
     }
+    /* A radio is that too while none of its group is chosen. */
     &:checked,
-    &:indeterminate {
+    &[type="checkbox"]:indeterminate {
       border-color: var(--ink);
       background: var(--accent);
     }
@@ -812,6 +813,11 @@
   }
   .bar .sure[open] > .form {
     min-width: 16rem;
+  }
+  /* What scrolls cuts what hangs out of it: there the row grows. */
+  .scroll .sure[open] > form {
+    position: static;
+    box-shadow: none;
   }
 
   .right,
