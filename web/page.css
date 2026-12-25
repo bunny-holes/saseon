@@ -8,7 +8,7 @@
     the frame    .top (.mark, nav, .find) · .side in <nav popover> · .place (.crumbs) · main · .foot
     text         .soft .micro .section .tag .prose .plain .path
     layout       .bar (.grow, .end) · .pair · .sides (with an aside) · .narrow .reading · .counts-grid · .scroll
-    controls     .button (.main .small .danger .chosen) · .link · .check · .form · .copy · .attach · .switch · .parts
+    controls     .button (.main .small .danger .chosen) · .link .bare · .check · .form · .copy · .attach · .switch · .parts
     boxes        .card (header) · .menu[popover] · details.sure · details.add · .right .wrong · .empty
     lists        .rows · table.list · .pager · .files
     marks        .avatar (.square .big) · .state .run (.good .bad .busy .done) · .dot
@@ -137,7 +137,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.1875rem 0.75rem 0.1875rem 0.5rem;
+      padding: 0.1875rem 0.75rem;
       background: var(--accent);
       color: var(--onaccent);
       font: 600 1.125rem/1.5 var(--font-display);
@@ -350,8 +350,11 @@
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
+  /* The mono face has no letters for it, and spaced syllables fall apart. */
   :is(.micro, .section):lang(ko) {
-    letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0;
   }
   .section {
     margin-block: 1.75rem 0.5rem;
@@ -483,6 +486,16 @@
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* A button that is only what is in it. */
+  .bare {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
   }
 
