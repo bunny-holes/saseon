@@ -576,6 +576,8 @@ impl RenderOnce for Dialog {
                                     row.child(
                                         div()
                                             .id(heading_id.clone())
+                                            // Narrower than its line, so a long one wraps.
+                                            .min_w_0()
                                             .role(Role::Heading)
                                             .aria_level(2)
                                             .when_some(name.clone(), |heading, name| {
@@ -866,6 +868,42 @@ mod tests {
                     )
                 })
         }
+    }
+
+    /// A dialog narrower than its title.
+    struct Long;
+
+    impl Render for Long {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(
+                Dialog::new(cx)
+                    .id("long")
+                    .title("Another computer wants to share this keyboard and mouse")
+                    .note("1.2.0")
+                    .width(320.),
+            )
+        }
+    }
+
+    /// A title longer than its line wraps between the dialog's edge and its close button.
+    #[gpui::test]
+    fn a_long_title_wraps_inside_the_dialog(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, mut window) = test::open(cx, |_, _| Long);
+        window.simulate_resize(size(px(480.), px(360.)));
+        window.run_until_parked();
+        let mut bounds = |selector: &'static str| {
+            window
+                .debug_bounds(selector)
+                .unwrap_or_else(|| panic!("{selector} is drawn"))
+        };
+        let (title, close) = (bounds("long-title"), bounds("long-close"));
+        assert!(title.left() >= bounds("long").left(), "{title:?}");
+        assert!(title.right() < close.left(), "{title:?} beside {close:?}");
+        assert!(
+            title.size.height > px(Step::Title.line_height()),
+            "{title:?}"
+        );
     }
 
     const BOXES: [&str; 6] = [

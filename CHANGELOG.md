@@ -418,6 +418,7 @@ says so here with how to move.
   on its way out is not pressed again. (#166)
 - Assistive technology reads the description of a form's `Field`, and its error, which is announced as it appears. A
   `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
+- A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
 
 ## [0.6.0] - 2026-12-16
 
