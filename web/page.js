@@ -6,17 +6,43 @@
  * @param {{ done: string, failed: string }} words
  */
 export function copies({ done, failed }) {
+  // What each button says otherwise, while it says that.
+  const says = new WeakMap();
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
     if (!button) return;
-    const before = button.textContent;
+    const told = says.get(button) ?? { before: button.textContent };
+    says.set(button, told);
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
       button.textContent = done;
     } catch {
       button.textContent = failed;
     }
-    setTimeout(() => (button.textContent = before), 1500);
+    clearTimeout(told.timer);
+    told.timer = setTimeout(() => {
+      button.textContent = told.before;
+      says.delete(button);
+    }, 1500);
+  });
+}
+
+/**
+ * A form that is on its way is not sent once more: people press twice, and hold keys. One that is answered with a file leaves the page as it
+ * is, so after a while it can be sent again.
+ */
+export function sendsOnce() {
+  let sent = new WeakSet();
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || form.getAttribute("method")?.toLowerCase() !== "post") return;
+    if (sent.has(form)) return event.preventDefault();
+    sent.add(form);
+    setTimeout(() => sent.delete(form), 8000);
+  });
+  // A page that the browser kept is as it was when it was left.
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) sent = new WeakSet();
   });
 }
 
@@ -43,7 +69,7 @@ export function showsPasswords() {
 /** Command or Control with Enter sends the form of a text area, but not while a syllable is still being put together. */
 export function sendsByKey() {
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.isComposing) return;
+    if (event.key !== "Enter" || event.repeat || !(event.metaKey || event.ctrlKey) || event.isComposing) return;
     const field = event.target.closest("textarea");
     if (!field?.form) return;
     event.preventDefault();
@@ -109,7 +135,10 @@ export function takesFiles(field, { to, read, busy, failed }) {
     event.preventDefault();
     send([...from.files]);
   };
-  field.addEventListener("paste", (event) => takes(event, event.clipboardData));
+  // What is copied from a table is a text and a picture of it: the text is meant.
+  field.addEventListener("paste", (event) => {
+    if (!event.clipboardData.types.includes("text/plain")) takes(event, event.clipboardData);
+  });
   field.addEventListener("drop", (event) => takes(event, event.dataTransfer));
   field.addEventListener("dragover", (event) => {
     if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
