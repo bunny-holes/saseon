@@ -13,7 +13,7 @@
     lists        .rows · table.list · .pager · .files
     marks        .avatar (.square .big) · .state .run (.good .bad .busy .done) · .dot
     pictures     table.bars · figure.line · .picture
-    code         pre.code · table.diff · pre.log (.t-red …)
+    code         pre.code · table.diff (.beside) · pre.log (.t-red …)
 
   Everything is in the layers below, so what a page writes in no layer goes before it.
 */
@@ -877,6 +877,10 @@
       text-align: start;
       white-space: nowrap;
     }
+    /* A form that opens in a row is read as it is anywhere else. */
+    .form {
+      white-space: normal;
+    }
     thead th {
       background: var(--panel2);
       color: var(--muted);
@@ -1286,9 +1290,30 @@
         content: attr(data-no);
       }
     }
+    /* The text takes what the numbers leave, however short its lines are. */
     .text {
+      width: 100%;
       padding-inline: 0.75rem;
       white-space: pre;
+    }
+    /* The old text beside the new, as `<colgroup><col class="no"><col><col class="no"><col></colgroup>` says the columns: each half is as wide
+       as the other and breaks its long lines. The kind is on the cells, and `.gone` where the other side has a line and this one has none. */
+    &.beside {
+      table-layout: fixed;
+      .no {
+        width: 3.5rem;
+      }
+      .text {
+        width: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .no + .text + .no {
+        border-inline-start: 1px solid var(--hair);
+      }
+      .gone {
+        background: var(--panel2);
+      }
     }
     .add {
       background: color-mix(in oklab, var(--success) 14%, var(--panel));
@@ -1296,13 +1321,13 @@
     .del {
       background: color-mix(in oklab, var(--error) 13%, var(--panel));
     }
-    .add .text::before {
+    :is(.add .text, .text.add)::before {
       content: "+";
     }
-    .del .text::before {
+    :is(.del .text, .text.del)::before {
       content: "−";
     }
-    .same .text::before {
+    :is(.same .text, .text.same)::before {
       content: " ";
     }
     .hunk {
