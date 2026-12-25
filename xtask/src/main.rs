@@ -14,6 +14,7 @@
 )]
 
 mod compare;
+mod compat;
 mod ios;
 mod shots;
 #[cfg(windows)]
@@ -24,7 +25,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-use jeopseon_tasks::{Builds, Outcome, Tasks};
+use jeopseon_tasks::{Outcome, Tasks};
 
 /// What the builds may take together: over it goes what was not used for longest. The commands of a day need 4 GB.
 const LIMIT: u64 = 12 << 30;
@@ -78,8 +79,9 @@ fn main() -> ExitCode {
         .task(
             "compat",
             "",
-            "Compiles GPUI Kit 1.0's stories against saseon (kit/compat): what an app written for Kit would miss.",
-            compat,
+            "Compiles GPUI Kit 1.0's stories against saseon (kit/compat). It fails on an error about what \
+             kit/compat/meant.txt does not name.",
+            compat::command,
         )
         .task(
             "publish",
@@ -253,21 +255,6 @@ fn without_features(tasks: &Tasks) -> Outcome {
         "-D",
         "warnings",
     ])?;
-    Ok(())
-}
-
-/// Compiles GPUI Kit 1.0's own stories against saseon with `gpui_kit` renamed and nothing else (`kit/compat`, a
-/// workspace of its own that builds in this one's folder). An error is something an app written for Kit would miss, or
-/// colour, which is meant to differ. So it never passes, and is no part of `check`.
-fn compat(_: &Tasks, words: &[&str]) -> Outcome {
-    if !words.is_empty() {
-        return usage("compat");
-    }
-    let swept =
-        Builds::of("kit/compat")?
-            .limit(LIMIT)
-            .cargo(&["check", "--all-targets", "--locked"])?;
-    eprintln!("{swept}");
     Ok(())
 }
 
