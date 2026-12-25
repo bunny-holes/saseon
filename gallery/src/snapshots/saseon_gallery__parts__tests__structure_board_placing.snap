@@ -1,0 +1,18 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "Desk"
+    Label  value="2 ms"
+    Button "studio"  on_action=Click,Focus toggled=False
+    Button "tower"  on_action=Click,Focus toggled=False
+    Button "laptop"  on_action=Click,Focus toggled=False
+    Button "Put pi here"  on_action=Click,Focus
+    Button "Taken by studio"
+    Button "Taken by tower"
+    Button "Put pi here"  on_action=Click,Focus
+    Button "Put pi here"  on_action=Click,Focus
+    Button "Taken by laptop"
+    Button "Put pi here"  on_action=Click,Focus
+    Button "Put pi here"  on_action=Click,Focus

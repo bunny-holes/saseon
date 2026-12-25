@@ -35,3 +35,8 @@ onplate on the danger fill lit: a filled danger button or a danger choice on, un
 onplate on the danger fill held: a danger button held down                                                                              #0d0d0f    on #fef2f2  17.72  text >= 4.5   ok
 muted on panel: a message list's scrollbar thumb                                                                                        #a1a1a1    on #1a1a1e   6.73  graphic >= 3  ok
 ink on panel: the thumb under the pointer or held                                                                                       #f5f5f3    on #1a1a1e  15.89  graphic >= 3  ok
+muted on panel2: what a join on a board says                                                                                            #a1a1a1    on #26262a   5.86  text >= 4.5   ok
+muted at 75% on panel2: a join that is down                                                                                             #a1a1a1bf  on #26262a   3.95  graphic >= 3  ok
+muted at 80% on panel2: the hatching of a taken cell                                                                                    #a1a1a1cc  on #26262a   4.30  graphic >= 3  ok
+ink on accent at 20% over panel2: the name in a free cell                                                                               #f5f5f3    on #51382f   9.88  text >= 4.5   ok
+on_veil on veil over panel2: the cross on a taken cell                                                                                  #ffffff    on #0f0f11  19.13  graphic >= 3  ok

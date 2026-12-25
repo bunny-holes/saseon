@@ -185,6 +185,12 @@ says so here with how to move.
   gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,
   `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` draws the app's own pointer
   over it in place of the system's (macOS and Windows) (#135).
+- `board`: a grid of cells things stand in, for a reader to arrange. A `Board` holds a `Piece` in each cell, a `Join`
+  between two neighbours (live with a word over it, or down) and, while something is being placed, a `Slot` over each
+  cell that takes it or refuses. A `Shelf` beside it holds what has no cell yet. A piece is there, in the accent, not
+  settled, out of reach, new or set aside (`PieceVariant`), stands on a foot if asked, and has small commands under it;
+  the pointer picks it up and the arrow keys move it, and what a move does is the app's (`Board::on_drag`,
+  `Piece::on_nudge`). (#165)
 - `keys::pressed_key`: the key of the key event being handled by its place on the keyboard, left and right apart, for
   what is typed into elsewhere (macOS) (#135).
 - `IconName` names GPUI Kit 1.0's whole icon catalog, 1830 names: saseon's glyphs, and Lucide 1.43.0's for the rest,
