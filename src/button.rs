@@ -911,6 +911,8 @@ impl RenderOnce for Button {
         };
         let icon_group = group.clone();
         let icon_id = ElementId::Name(format!("{id}-icon").into());
+        let caret_group = group.clone();
+        let caret_id = ElementId::Name(format!("{id}-caret").into());
         let selector = id.clone();
         // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
@@ -986,12 +988,16 @@ impl RenderOnce for Button {
                 }
             })
             .when(self.trim.caret, |row| {
+                let held_group = caret_group.clone();
                 row.child(
                     svg()
                         .path(IconName::ChevronDown.path())
                         .size(px(16.))
                         .flex_none()
-                        .text_color(icon_color),
+                        .text_color(icon_color)
+                        .id(caret_id)
+                        .group_hover(caret_group, move |style| style.text_color(icon_hover))
+                        .group_active(held_group, move |style| style.text_color(icon_held)),
                 )
             });
         let button = if let Some(steps) = steps {
@@ -1583,6 +1589,64 @@ mod tests {
                 frames.push_str(&frame);
             }
             insta::assert_snapshot!(format!("scene_{name}"), frames);
+        }
+    }
+
+    /// The trigger of an open menu: chosen, with its icon, its words and its caret.
+    struct Trigger;
+
+    impl Render for Trigger {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().flex().p(px(8.)).child(
+                Button::new("trigger")
+                    .label("Sort")
+                    .icon(IconName::Folder)
+                    .dropdown_caret(true)
+                    .selected(true)
+                    .on_click(|_, _, _| {}),
+            )
+        }
+    }
+
+    /// The caret has the icon's colour at rest, under the pointer and held down.
+    #[test]
+    fn a_caret_follows_the_icon_through_the_states() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let mut frames = String::new();
+            for (state, x) in [("idle", 300.), ("hover", 20.), ("held", 20.)] {
+                let frame = scene.draw_after(
+                    size(px(320.), px(60.)),
+                    |_, cx| cx.new(|_| Trigger),
+                    |window, cx| {
+                        let position = point(px(x), px(20.));
+                        window.dispatch_event(
+                            PlatformInput::MouseMove(MouseMoveEvent {
+                                position,
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                        if state == "held" {
+                            window.dispatch_event(
+                                PlatformInput::MouseDown(MouseDownEvent {
+                                    position,
+                                    button: MouseButton::Left,
+                                    ..Default::default()
+                                }),
+                                cx,
+                            );
+                        }
+                    },
+                );
+                frames.push_str(state);
+                frames.push('\n');
+                frames.push_str(&frame);
+            }
+            insta::assert_snapshot!(format!("caret_{name}"), frames);
         }
     }
 
