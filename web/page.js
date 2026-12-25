@@ -168,6 +168,58 @@ export function previews(field, { ask, words }) {
 }
 
 /**
+ * A button under `field` opens a list of texts that somebody keeps, and the one they choose goes in where they were writing. They are asked for
+ * when it opens first.
+ * @param {HTMLTextAreaElement} field
+ * @param {{ ask: () => Promise<{ name: string, text: string }[]>, words: { open: string, none: string, failed: string } }} how
+ */
+export function inserts(field, { ask, words }) {
+  const button = document.createElement("button");
+  const list = document.createElement("div");
+  button.type = "button";
+  button.className = "link";
+  button.textContent = words.open;
+  list.className = "menu";
+  list.popover = "auto";
+  list.ariaLabel = words.open;
+  list.setAttribute("role", "group");
+  button.popoverTargetElement = list;
+  field.after(button, list);
+  const says = (text) => {
+    const told = document.createElement("p");
+    told.textContent = text;
+    list.replaceChildren(told);
+  };
+  const choice = ({ name, text }) => {
+    const one = document.createElement("button");
+    one.type = "button";
+    one.textContent = name;
+    one.title = text;
+    one.addEventListener("click", () => {
+      field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      list.hidePopover();
+      field.focus();
+    });
+    return one;
+  };
+  let asked = false;
+  list.addEventListener("beforetoggle", async (event) => {
+    if (event.newState !== "open" || asked) return;
+    asked = true;
+    says("…");
+    try {
+      const texts = await ask();
+      if (texts.length) list.replaceChildren(...texts.map(choice));
+      else says(words.none);
+    } catch {
+      asked = false;
+      says(words.failed);
+    }
+  });
+}
+
+/**
  * While a word that begins with one of the marks of `kinds` is written in `field`, what fits it is offered under the field.
  * @param {HTMLTextAreaElement} field
  * @param {Record<string, (written: string) => Promise<{ text: string, about?: string }[]>>} kinds what a mark stands for, as `{ "@": find }`

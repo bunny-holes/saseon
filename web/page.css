@@ -748,7 +748,8 @@
       font-weight: 600;
     }
     a,
-    form button {
+    form button,
+    > button {
       display: block;
       width: 100%;
       padding: 0.3125rem 0.625rem;
@@ -760,7 +761,8 @@
       text-decoration: none;
       cursor: pointer;
     }
-    :is(a, form button):hover {
+    :is(a, form button):hover,
+    > button:hover {
       background: var(--panel2);
     }
     a[aria-current] {
