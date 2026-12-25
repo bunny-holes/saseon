@@ -409,6 +409,7 @@ says so here with how to move.
   error in the danger colour.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
+- `ThemeStyled::faint` draws a picture as a `Card` draws its own while it is out of reach. (#169)
 
 ### Fixed
 
