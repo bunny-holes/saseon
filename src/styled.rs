@@ -29,6 +29,9 @@ pub enum Side {
     Around,
 }
 
+/// How much of itself a faint picture keeps.
+const FAINT: f32 = 0.6;
+
 /// saseon's look on an element, by name. Every method is a token or a step of the line language, so the look an
 /// element takes this way follows the theme and the scheme as saseon's own parts do.
 pub trait ThemeStyled: Styled + Sized {
@@ -108,6 +111,13 @@ pub trait ThemeStyled: Styled + Sized {
     #[must_use]
     fn pad_y(self, space: Space) -> Self {
         self.py(px(space.px()))
+    }
+
+    /// Draws a picture faint, as a [`Card`](crate::card::Card) draws its own while its thing is out of reach: what it
+    /// shows is no longer how things are. For a picture alone, since words drawn faint fall under the contrast they need.
+    #[must_use]
+    fn faint(self) -> Self {
+        self.opacity(FAINT)
     }
 
     /// GPUI Kit's look of a box that floats over the window, in saseon's: the panel, its text in the ink, a 1px ink
@@ -240,6 +250,11 @@ mod tests {
                 scene.draw(size(px(320.), px(360.)), |_, cx| cx.new(|_| Probe))
             );
         }
+    }
+
+    #[test]
+    fn a_faint_picture_keeps_a_share_of_itself() {
+        assert_eq!(div().faint().style().opacity, Some(FAINT));
     }
 
     #[gpui::test]

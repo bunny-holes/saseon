@@ -12,7 +12,7 @@ use std::time::Duration;
 use gpui::{
     Anchor, App, AppContext as _, ClickEvent, Context, ElementId, Entity, FocusHandle,
     InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Subscription,
-    Window, deferred, div, px,
+    WeakFocusHandle, Window, deferred, div, px,
 };
 use gpui_base::{
     ToastManager, ToastMotion, ToastOptions, ToastStack, ToastStackState, ToastTransitionStatus,
@@ -118,6 +118,8 @@ struct Layers {
     /// What each place's stack keeps between frames: each toast's height, whether the pointer or the focus opened it,
     /// and its focus.
     stacks: Vec<(Anchor, ToastStackState, FocusHandle)>,
+    /// What had the focus before a toast took it, which gives it back as it goes.
+    before_toasts: Option<WeakFocusHandle>,
     /// What closes each toast when it asks to.
     asks: Vec<(NotificationId, Subscription)>,
     /// Whether the toasts' clock runs; it stops itself when no toast has time to keep.
@@ -137,6 +139,7 @@ impl Layers {
             dialogs: WindowLayers::new(),
             toasts: ToastManager::new(motion()),
             stacks: Vec::new(),
+            before_toasts: None,
             asks: Vec::new(),
             advancing: false,
             next_unnamed: 0,
@@ -213,9 +216,16 @@ impl Layers {
         let options = ToastOptions {
             timeout: note.hides_by_itself().then_some(AUTOHIDE),
         };
+        // One that takes another's place takes the focus from it too.
+        let focus = self
+            .toasts
+            .get(&id)
+            .and_then(|replaced| replaced.read(cx).focus())
+            .unwrap_or_else(|| cx.focus_handle());
         let note = cx.new(|_| note);
         note.update(cx, |note, _| {
             note.set_phase(ToastTransitionStatus::Starting);
+            note.set_focus(focus);
         });
         let asked = id.clone();
         let ask = cx.subscribe_in(
@@ -250,15 +260,27 @@ impl Layers {
             .collect();
         saseon_kit::system_notification::dismiss(window.window_handle().window_id(), &matches, cx);
         let mut changed = false;
+        let mut had_focus = false;
         for id in ids {
             if self.toasts.dismiss(&id, now) {
                 changed = true;
                 if let Some(note) = self.toasts.get(&id) {
+                    had_focus |= note.read(cx).has_focus(window, cx);
                     note.update(cx, |note, cx| {
                         note.set_phase(ToastTransitionStatus::Ending);
                         cx.notify();
                     });
                 }
+            }
+        }
+        if had_focus {
+            match self
+                .before_toasts
+                .as_ref()
+                .and_then(WeakFocusHandle::upgrade)
+            {
+                Some(before) => window.focus(&before, cx),
+                None => window.blur(cx),
             }
         }
         if changed {
@@ -379,6 +401,14 @@ impl Layers {
     fn stacks(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         if self.toasts.is_empty() {
             return Vec::new();
+        }
+        // Drawn again whenever the focus moves, so this is what had it last.
+        if !self
+            .stacks
+            .iter()
+            .any(|(_, _, stack)| stack.contains_focused(window, cx))
+        {
+            self.before_toasts = window.focused(cx).map(|focused| focused.downgrade());
         }
         let settings = notification_settings(cx);
         let mut groups: Vec<Group> = Vec::new();
@@ -1053,6 +1083,95 @@ mod tests {
             tree.contains("The newest.") && !tree.contains("Payment"),
             "{tree}"
         );
+    }
+
+    /// Tab goes on to a notification after everything in the window, then to its close button, and it waits while it has
+    /// the focus. Space and Return press it once, Escape closes it from anywhere in it, and what had the focus before has
+    /// it again.
+    #[gpui::test]
+    fn the_keyboard_reaches_a_notification(cx: &mut TestAppContext) {
+        let (behind, mut window) = opened(cx);
+        let opener = behind.read_with(&window, |behind, _| behind.opener.clone());
+        let ran: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+        let push = |window: &mut VisualTestContext| {
+            let click = ran.clone();
+            window.update(|window, cx| {
+                window.push_notification(
+                    Notification::info("Press me.")
+                        .on_click(move |_, _, _| click.borrow_mut().push("click")),
+                    cx,
+                );
+            });
+            pass(window, motion().duration + ADVANCE);
+        };
+        push(&mut window);
+        press(&mut window, "tab");
+        assert!(window.update(|window, _| opener.is_focused(window)));
+        press(&mut window, "tab");
+        // It waits, so its place is still in the tree once its time is over.
+        pass(&mut window, AUTOHIDE + going());
+        insta::assert_snapshot!(
+            "notification_focused",
+            format!(
+                "{}\n{}",
+                test::a11y_tree(&mut window),
+                test::boxes(&mut window, &["toast", "toast-close", "focus-ring"])
+            )
+        );
+        press(&mut window, "tab");
+        assert_eq!(
+            focused(&mut window).as_deref(),
+            Some("Button \"Close\"  on_action=Click,Focus  focused")
+        );
+        press(&mut window, "shift-tab");
+        for keys in ["space", "enter"] {
+            press(&mut window, keys);
+            assert!(window.update(|window, _| opener.is_focused(window)));
+            // On its way out it is no stop, so Tab stays in the window.
+            press(&mut window, "tab");
+            assert!(window.update(|window, _| opener.is_focused(window)));
+            pass(&mut window, going());
+            assert!(!test::a11y_tree(&mut window).contains("Press me."));
+            push(&mut window);
+            press(&mut window, "tab");
+        }
+        press(&mut window, "tab");
+        press(&mut window, "escape");
+        pass(&mut window, going());
+        assert!(!test::a11y_tree(&mut window).contains("Press me."));
+        assert!(window.update(|window, _| opener.is_focused(window)));
+        assert_eq!(*ran.borrow(), ["click", "click"]);
+    }
+
+    /// A notification that takes another's place takes the focus from it, and one pressed twice runs its press once.
+    #[gpui::test]
+    fn a_notification_keeps_the_focus_of_the_one_it_replaces(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        let ran: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+        let push = |window: &mut VisualTestContext, words: &'static str| {
+            let click = ran.clone();
+            window.update(|window, cx| {
+                window.push_notification(
+                    Notification::info(words)
+                        .id::<Copied>()
+                        .on_click(move |_, _, _| click.borrow_mut().push(words)),
+                    cx,
+                );
+            });
+            pass(window, motion().duration + ADVANCE);
+        };
+        push(&mut window, "First.");
+        press(&mut window, "tab");
+        press(&mut window, "tab");
+        push(&mut window, "Second.");
+        assert_eq!(
+            focused(&mut window).as_deref(),
+            Some("Alert \"Second.\"  on_action=Click,Focus  focused")
+        );
+        let toast = window.debug_bounds("toast").expect("the toast is drawn");
+        window.simulate_click(toast.center(), gpui::Modifiers::none());
+        window.simulate_click(toast.center(), gpui::Modifiers::none());
+        assert_eq!(*ran.borrow(), ["Second."]);
     }
 
     /// A press on a notification runs `on_click` and closes it; its action closes it with `dismiss`; `on_close` runs

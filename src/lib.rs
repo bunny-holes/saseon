@@ -39,6 +39,8 @@ pub mod avatar;
 #[cfg(feature = "parts")]
 pub mod badge;
 #[cfg(feature = "parts")]
+pub mod board;
+#[cfg(feature = "parts")]
 pub mod breadcrumb;
 #[cfg(feature = "parts")]
 pub mod bubble;
