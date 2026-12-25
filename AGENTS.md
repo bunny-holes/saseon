@@ -16,6 +16,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   | `saseon-kit-macros` | `kit/macros/` | GPUI Kit's derive macros (`IntoPlot`), copied from Kit (Apache-2.0) |
   | `saseon-os` | `os/` | calls to the system Rust cannot make safe |
   | `saseon-gpui` | `gpui/` | GPUI, re-exported |
+  | `saseon-web` | `web/` | the line language for pages a server writes: `page.css` over the tokens of `line.css`, `page.js`, the fonts. Not published: the fonts are the files of `assets/` |
 
   `saseon-gallery` (`gallery/`) and `xtask` are not published.
 - The boundary: a module that knows a colour, a size or a shape is in `saseon`; one that knows none is in

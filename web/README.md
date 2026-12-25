@@ -31,6 +31,22 @@ npm i -D saseon
 
 (or `vp add -D saseon`, `pnpm add -D saseon`). It needs Tailwind CSS v4 and Skeleton v5 beside it.
 
+## A page a server writes
+
+A page that a server writes needs neither Tailwind nor Skeleton, and nothing is built for it. `page.css` has the parts such a
+page is made of (the frame with its menu, commands and fields, cards, lists, tables, tabs, notices, code, a diff, a log, bars and
+lines) as plain CSS over the same tokens, each a class named at the top of the file. `page.js` has what those parts do beyond links
+and forms, as functions a page calls with words in its own language; a page works without it.
+
+The crate `saseon-web`, in this folder, holds them compiled in: `stylesheet(Scheme::Saseon, "/fonts/")` is one stylesheet of a scheme,
+the tokens and the parts, `SCRIPT` the module and `FONTS` the fonts. A server serves them under addresses of its own.
+
+```sh
+cargo run -p saseon-web --example page > page.html # a page with every part on it
+```
+
+It is not on crates.io: its fonts are the files of `assets/fonts`.
+
 ## A scheme of your own
 
 A scheme is one Skeleton theme: seven roles (`primary`, `secondary`, `tertiary`, `success`, `warning`, `error`,

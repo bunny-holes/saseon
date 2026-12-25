@@ -7,6 +7,12 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one stylesheet of a
+  scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the fonts, compiled in. It is not
+  published yet.
+
 ### Changed
 
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
