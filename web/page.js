@@ -55,6 +55,21 @@ export function tellsTimes(locale = document.documentElement.lang) {
   }
 }
 
+/**
+ * Buttons with `data-hides` take away the `.notice` they are in. The server is told not to show it again by a cookie that is called so, until the
+ * time in `data-until`, or for a year.
+ */
+export function hides() {
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-hides]");
+    if (!button) return;
+    const { hides, until } = button.dataset;
+    const ends = until ? new Date(until) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    document.cookie = `${encodeURIComponent(hides)}=true; path=/; expires=${ends.toUTCString()}; samesite=lax`;
+    button.closest(".notice")?.remove();
+  });
+}
+
 /** A label with `data-shows` has a box that shows what is written in the password field of that id. */
 export function showsPasswords() {
   for (const label of document.querySelectorAll("[data-shows]")) {

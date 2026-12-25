@@ -9,8 +9,8 @@
     text         .soft .micro .section .tag .prose .plain .path
     layout       .bar (.grow, .end) · .pair · .sides (with an aside) · .narrow .reading · .counts-grid · .scroll
     controls     .button (.main .small .danger .chosen) · .link .bare · .check · .form · .copy · .attach · .switch · .parts
-    boxes        .card (header) · .menu[popover] · details.sure · details.add · .right .wrong · .empty
-    lists        .rows · table.list · .pager · .files
+    boxes        .card (header) · .menu[popover] · details.sure · details.add · .right .wrong · .empty · .notice
+    lists        .rows · table.list (td.long) · .pager · .files
     marks        .avatar (.square .big) · .state .run (.good .bad .busy .done) · .dot
     pictures     table.bars · figure.line · .picture
     code         pre.code · table.diff (.beside) · pre.log (.t-red …)
@@ -844,6 +844,31 @@
   }
   .wrong {
     color: var(--error);
+  }
+
+  /* What everybody is to read, above or below a page and as wide as it: a plate, which its button takes away. */
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.5rem 1.5rem;
+    background: var(--plate);
+    color: var(--onplate);
+    + .notice {
+      border-block-start: 1px solid var(--muted);
+    }
+    p {
+      margin: 0;
+    }
+  }
+
+  /* A cell for words of any length: they break where they must, and the table stays as wide as it is. */
+  table.list td.long {
+    min-width: 12rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   /* Nothing is there: a plate with nothing behind it. */
