@@ -337,28 +337,46 @@ export function sifts() {
 
 /**
  * Elements with `data-card` are dragged onto those with `data-column`. What a drop does is what the button `data-to="<column>"` in the card does,
- * so a card without it goes nowhere, and whoever does not drag presses it.
+ * so a card without it goes nowhere, and whoever does not drag presses it. Where the form of that button has fields `data-above` and `data-below`,
+ * they get the `data-card` of the cards between which it was dropped, and nothing where there is none.
  */
 export function dragsCards() {
-  const of = (name, value) => `[data-${name}="${CSS.escape(value)}"]`;
+  // The same thing may have a card in more than one column: what is dragged is this one.
+  let dragged = null;
   for (const card of document.querySelectorAll("[data-card]")) {
     card.draggable = Boolean(card.querySelector("[data-to]"));
     card.addEventListener("dragstart", (event) => {
+      dragged = card;
       event.dataTransfer.setData("text/plain", card.dataset.card);
       event.dataTransfer.effectAllowed = "move";
+    });
+    card.addEventListener("dragend", () => {
+      dragged = null;
     });
   }
   for (const column of document.querySelectorAll("[data-column]")) {
     column.addEventListener("dragover", (event) => {
+      if (!dragged) return;
       event.preventDefault();
       column.classList.add("over");
     });
     column.addEventListener("dragleave", () => column.classList.remove("over"));
     column.addEventListener("drop", (event) => {
-      event.preventDefault();
       column.classList.remove("over");
-      const card = document.querySelector(of("card", event.dataTransfer.getData("text/plain")));
-      card?.querySelector(of("to", column.dataset.column))?.click();
+      const button = dragged?.querySelector(`[data-to="${CSS.escape(column.dataset.column)}"]`);
+      if (!button) return;
+      event.preventDefault();
+      const others = [...column.querySelectorAll("[data-card]")].filter((card) => card !== dragged);
+      const middle = (card) => card.getBoundingClientRect().top + card.offsetHeight / 2;
+      const next = others.findIndex((card) => event.clientY < middle(card));
+      const at = next < 0 ? others.length : next;
+      const put = (name, card) => {
+        const field = button.form?.querySelector(`[data-${name}]`);
+        if (field) field.value = card?.dataset.card ?? "";
+      };
+      put("above", others[at - 1]);
+      put("below", others[at]);
+      button.click();
     });
   }
 }
