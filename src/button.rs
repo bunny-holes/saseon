@@ -350,6 +350,7 @@ pub struct Button {
     tip: Option<SharedString>,
     tip_at: Placement,
     selected: Option<bool>,
+    toggled: Option<bool>,
     expanded: Option<bool>,
     focus: Focusing,
     confirm: Option<SharedString>,
@@ -379,6 +380,7 @@ impl Button {
             tip: None,
             tip_at: Placement::Bottom,
             selected: None,
+            toggled: None,
             expanded: None,
             focus: Focusing {
                 shared: None,
@@ -502,6 +504,14 @@ impl Button {
     /// Its id, for a menu it opens.
     pub(crate) fn id(&self) -> ElementId {
         self.id.clone()
+    }
+
+    /// Tell assistive technology it is a toggle, pressed while `toggled`, as GPUI Kit's `toggled`. It changes nothing
+    /// drawn: [`Selectable::selected`] draws it on.
+    #[must_use]
+    pub fn toggled(mut self, toggled: bool) -> Self {
+        self.toggled = Some(toggled);
+        self
     }
 
     /// Report whether the content this button discloses is visible.
@@ -927,6 +937,13 @@ impl RenderOnce for Button {
                 self.selected,
                 gpui::StatefulInteractiveElement::aria_selected,
             )
+            .when_some(self.toggled, |b, toggled| {
+                b.aria_toggled(if toggled {
+                    gpui::accesskit::Toggled::True
+                } else {
+                    gpui::accesskit::Toggled::False
+                })
+            })
             .when_some(
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,
