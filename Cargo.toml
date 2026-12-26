@@ -135,7 +135,8 @@ gpui-base = "=1.0.0"
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 web-time = "1"
-similar = { version = "2.7", features = ["unicode"] }
+# `inline` is what insta asks of it: with it the tests and the gallery share one build of saseon.
+similar = { version = "2.7", features = ["inline", "unicode"] }
 smallvec = "1"
 unicode-bidi = "0.3.18"
 unicode-segmentation = "1"
@@ -149,6 +150,28 @@ saseon-kit-macros = { path = "kit/macros", version = "0.6.0" }
 saseon-os = { path = "os", version = "0.6.0" }
 saseon-test = { path = "test", version = "0.6.0" }
 saseon-theme = { path = "theme", version = "0.6.0" }
+
+# While developing: quick to build again and small on disk. On macOS a backtrace has lines for our libraries, and only
+# names for what is linked last, an app or a test program: `--config 'profile.dev.split-debuginfo="unpacked"'` gives it
+# lines too. A debugger that is to show variables needs `--config profile.dev.debug=2` with it.
+[profile.dev]
+debug = "line-tables-only"
+# Unpacked, on macOS every compilation leaves its object files behind, under new names (rust-lang/rust#161824).
+split-debuginfo = "off"
+
+# Left to itself cargo gives build scripts and macros debug info in some commands and not in others, and builds them
+# twice.
+[profile.dev.build-override]
+debug = false
+
+[profile.dev.package."*"]
+debug = false
+
+# The tasks, apart from what they build, so that one starts while another cargo compiles.
+[profile.xtask]
+inherits = "dev"
+debug = false
+incremental = false
 
 [workspace.lints.rust]
 unreachable_pub = "warn"

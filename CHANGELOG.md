@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
+  `gpui-base` does the same; until then that turns all of them on.
+- **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
+  and `test` the tests, the quick ones; both came with the words all our repositories share. `cargo xtask dev` opens the
+  gallery (it was `cargo run -p saseon-gallery`), and `cargo xtask site --deploy` sends the homepage (it was `vp run
+  deploy`).
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).

@@ -113,7 +113,7 @@
   "step_plate_note": "깎은 판은 {#term}relative{/term} 상자의 첫 자식으로 둡니다. 부품은 테마를 전역에서 읽으니, 넘길 것은 글과 상태뿐입니다.",
   "step_targets": "플랫폼",
   "step_targets_title": "다섯 곳에서 돌리기",
-  "step_targets_note": "데스크톱 셋은 {#term}cargo run{/term} 하나로 됩니다. iOS는 앱 묶음을, 웹은 wasm과 그 자바스크립트를 만드는 단계가 하나 더 있습니다.",
+  "step_targets_note": "데스크톱 셋은 {#term}cargo xtask dev{/term} 하나로 됩니다. iOS는 앱 묶음을, 웹은 wasm과 그 자바스크립트를 만드는 단계가 하나 더 있습니다.",
   "step_tailwind": "웹 페이지",
   "step_tailwind_title": "같은 선을 Tailwind로",
   "step_tailwind_note": "같은 선 언어가 Tailwind CSS v4와 Skeleton v5용으로도 있습니다. 팔레트({#term}theme.css{/term})와 토큰·유틸리티({#term}line.css{/term})를 가져오면 {#term}bg-panel{/term}, {#term}text-ink{/term}, {#term}cut-tr-14{/term}, {#term}hatch{/term}, {#term}cmd{/term} 같은 클래스를 씁니다. 이 페이지와 Burrow의 시안이 이것으로 그렸습니다.",

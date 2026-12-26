@@ -1,0 +1,3 @@
+# This workspace builds in saseon's folder, where `cargo xtask` takes out what nothing uses any more.
+[build]
+target-dir = "../../target"
