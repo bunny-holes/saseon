@@ -2,8 +2,8 @@
 
 use gpui::{
     AnyElement, App, Axis, DefiniteLength, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, relative,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px, relative,
 };
 
 use crate::a11y::static_text;
@@ -106,9 +106,9 @@ impl DescriptionItem {
 /// GPUI Kit's `DescriptionList` in saseon's lines: pairs of a name, muted, and what it holds, in the ink, in rows of
 /// [`Self::columns`]. Laid [`Self::horizontal`] (the default) each name stands at the left of its value,
 /// [`Self::label_width`] wide; [`Self::vertical`], over it. [`Self::bordered`] edges the list and its rows with the hair
-/// and fills the names beside their values with `panel2`. Sizable: the pairs' room grows with the size. Its words are
-/// read by assistive technology under ids made from where they stand, so two lists in one box each stand in a box
-/// with an id of its own.
+/// and fills the names beside their values with `panel2`. Sizable: the pairs' room grows with the size. Assistive
+/// technology reads it as a list of terms, the names, and their definitions, the values, under ids made from where they
+/// stand, so two lists in one box each stand in a box with an id of its own.
 ///
 /// ```
 /// use gpui::IntoElement;
@@ -253,6 +253,8 @@ impl RenderOnce for DescriptionList {
         let mut items: Vec<Option<DescriptionItem>> = self.items.into_iter().map(Some).collect();
         let count = rows.len();
         div()
+            .id("description-list")
+            .role(Role::DescriptionList)
             .debug_selector(|| "description-list".to_owned())
             .flex()
             .flex_col()
@@ -300,6 +302,8 @@ impl RenderOnce for DescriptionList {
                                     })
                                     .child(
                                         div()
+                                            .id(("term", index))
+                                            .role(Role::Term)
                                             .flex_none()
                                             .px(px(pad_x))
                                             .py(px(pad_y))
@@ -314,6 +318,8 @@ impl RenderOnce for DescriptionList {
                                     )
                                     .child(
                                         div()
+                                            .id(("definition", index))
+                                            .role(Role::Definition)
                                             .flex_1()
                                             .min_w_0()
                                             .px(px(pad_x))

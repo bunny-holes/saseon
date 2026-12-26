@@ -17,6 +17,8 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
+use crate::a11y::static_text;
+use crate::live_region::LiveRegion;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -236,7 +238,8 @@ impl Words {
 }
 
 /// A field of a [`Form`], GPUI Kit's `Field`: its control (its children) with its name, a star when it is required, and
-/// under it a muted line about it, or the error in its place. A screen reader reads it as a group named by its name.
+/// under it a muted line about it, or the error in its place. A screen reader reads it as a group named by its name, with
+/// the line in it, and is told of an error as it appears.
 #[derive(IntoElement)]
 pub struct Field {
     ix: usize,
@@ -416,19 +419,24 @@ impl RenderOnce for Field {
         let label = self.label.map(|label| label.draw(window, cx));
         let below = match (self.error, self.description) {
             (Some(error), _) => Some(
-                div()
+                LiveRegion::new("field-error", error)
                     .min_w_0()
                     .step(Step::Small)
                     .tone(Tone::Error, &theme)
-                    .child(error),
+                    .into_any_element(),
             ),
-            (None, Some(description)) => Some(
-                div()
+            (None, Some(description)) => {
+                let words = description.text();
+                let line = div()
                     .min_w_0()
                     .step(Step::Small)
                     .tone(Tone::Muted, &theme)
-                    .child(description.draw(window, cx)),
-            ),
+                    .child(description.draw(window, cx));
+                Some(match words {
+                    Some(words) => static_text("field-description", words, line).into_any_element(),
+                    None => line.into_any_element(),
+                })
+            }
             (None, None) => None,
         };
         div()

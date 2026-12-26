@@ -9,5 +9,6 @@ Window
   Group "Mail"
     TextInput "Mail"  on_action=Focus,SetValue value="ann@"
       TextRun  value="ann@"
+    Status "A mail address has a domain after the @."  value="A mail address has a domain after the @."
   Button "Cancel"  on_action=Click,Focus
   Button "Save"  on_action=Click,Focus

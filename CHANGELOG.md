@@ -409,10 +409,18 @@ says so here with how to move.
   error in the danger colour.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
+- `ThemeStyled::faint` draws a picture as a `Card` draws its own while it is out of reach. (#169)
 
 ### Fixed
 
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+- Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
+  shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
+  on its way out is not pressed again. (#166)
+- Assistive technology reads the description of a form's `Field`, and its error, which is announced as it appears. A
+  `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
+- A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
+- The caret of a filled `Button` turns with its words and its icon under the pointer and while it is held down. (#170)
 
 ## [0.6.0] - 2026-12-16
 
