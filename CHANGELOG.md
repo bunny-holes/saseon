@@ -214,6 +214,10 @@ says so here with how to move.
   pickers are `Focusable`.
 - `Toolbar::child` takes a `ToolbarGroup`, which is `Sizable` and an element of its own, as GPUI Kit's; a group given
   so is the toolbar's group, as with `Toolbar::group`.
+- `TabBar::axis(Axis::Vertical)` runs a bar's tabs down the side of a window: a 64px column of icons on the panel, each
+  tab named in a tooltip at its right, the chosen one a step off the panel with a bar of the signal colour down its left
+  edge. Up and Down move the focus between them. `Tab::dot` marks one whose page has something new. GPUI Kit's `TabBar`
+  runs along a row only (#116).
 - `TabBar::child` and `children` take a tab's words or its glyph (`&str`, `String`, `SharedString`, `Icon`,
   `IconName` are `Into<Tab>`), as GPUI Kit's.
 - `CommandItem` and `CommandGroup` are `Into<CommandEntry>`, as GPUI Kit's.
