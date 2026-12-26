@@ -18,6 +18,12 @@ use crate::theme::{ActiveTheme as _, Theme, Tone};
 
 /// The corner a floating box has cut.
 const CUT: f32 = 8.;
+
+/// The shape of a floating box, unless the app gives it another.
+pub(crate) fn floating_cut() -> Cut {
+    Cut::bottom_right(CUT)
+}
+
 /// The floating box's 1px line, which the plate draws without taking room.
 const BORDER: f32 = 1.;
 /// How far a floating box stands from its control.
@@ -26,6 +32,11 @@ pub(crate) const GAP: f32 = 4.;
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
 /// 1px ink line cut at its bottom right corner, and a soft shadow. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {
+    floating_in(floating_cut(), theme)
+}
+
+/// [`floating`] with its corners cut as `cut` says.
+pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
     div()
         .relative()
         .flex()
@@ -38,11 +49,7 @@ pub(crate) fn floating(theme: &Theme) -> gpui::Div {
             spread_radius: px(0.),
             inset: false,
         }])
-        .child(plate(
-            Cut::bottom_right(CUT),
-            Some(theme.panel()),
-            Some(theme.ink()),
-        ))
+        .child(plate(cut, Some(theme.panel()), Some(theme.ink())))
 }
 
 type Content =
@@ -85,6 +92,7 @@ pub struct Popover {
     track_focus: Option<FocusHandle>,
     boundary: Option<gpui::Bounds<Pixels>>,
     style: gpui::StyleRefinement,
+    cut: Cut,
     children: Vec<AnyElement>,
 }
 
@@ -106,6 +114,7 @@ impl Popover {
             track_focus: None,
             boundary: None,
             style: gpui::StyleRefinement::default(),
+            cut: floating_cut(),
             children: Vec::new(),
         }
     }
@@ -121,6 +130,13 @@ impl Popover {
     /// and not drawn.
     #[must_use]
     pub fn arrow(self, _arrow: bool) -> Self {
+        self
+    }
+
+    /// Which corners of the box are cut: the bottom right one, 8px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -232,6 +248,7 @@ impl RenderOnce for Popover {
         let appearance = self.appearance;
         let content = self.content;
         let style = self.style;
+        let cut = self.cut;
         let children = self.children;
         let mut popover = base::Popover::new(self.id)
             .when_some(self.boundary, base::Popover::boundary)
@@ -251,7 +268,7 @@ impl RenderOnce for Popover {
                 let inner = content.map(|content| content(state, window, cx));
                 if appearance {
                     let theme = *cx.theme();
-                    floating(&theme)
+                    floating_in(cut, &theme)
                         .child(
                             div()
                                 .relative()

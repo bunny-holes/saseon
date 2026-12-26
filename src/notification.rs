@@ -88,6 +88,7 @@ type Builder<T> = Rc<dyn Fn(&mut Notification, &mut Window, &mut Context<Notific
 pub struct Notification {
     id: Option<NotificationId>,
     style: StyleRefinement,
+    cut: Cut,
     type_: Option<NotificationType>,
     title: Option<SharedString>,
     message: Option<SharedString>,
@@ -144,6 +145,7 @@ impl Notification {
         Self {
             id: None,
             style: StyleRefinement::default(),
+            cut: Cut::bottom_right(CUT),
             type_: None,
             title: None,
             message: None,
@@ -167,6 +169,13 @@ impl Notification {
     #[must_use]
     pub fn message(mut self, message: impl Into<SharedString>) -> Self {
         self.message = Some(message.into());
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 9px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -485,7 +494,7 @@ impl Notification {
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
+            .child(plate(self.cut, Some(theme.plate()), None))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);
         for (index, part) in self.parts.iter().enumerate() {
@@ -578,6 +587,7 @@ impl Render for Notification {
         });
         let close = Self::close_button(self.has_focus(window, cx), cx);
         let leaving = self.is_leaving();
+        let cut = self.cut;
         let click = self.on_click.clone().filter(|_| !leaving);
         self.draw(content, action, Some(close), &theme)
             .when_some(self.focus.clone(), |toast, focus| {
@@ -590,9 +600,7 @@ impl Render for Notification {
                             this.dismiss(window, cx);
                         }
                     }))
-                    .when(keyboard, |toast| {
-                        toast.child(focus_ring(Cut::bottom_right(CUT), theme.ring()))
-                    })
+                    .when(keyboard, |toast| toast.child(focus_ring(cut, theme.ring())))
             })
             .when_some(click, |toast, click| {
                 toast.on_click(cx.listener(move |this, event, window, cx| {

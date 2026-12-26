@@ -1,16 +1,19 @@
 //! The examples of [`Button`].
 
+use std::time::Duration;
+
 use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
+use saseon::draw::Cut;
 use saseon::icon::IconName;
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
 
 use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 7] = [
-    "button", "variants", "danger", "sizes", "icon", "chosen", "disabled",
+pub(super) const EXAMPLES: [&str; 9] = [
+    "button", "variants", "danger", "hold", "sizes", "icon", "cut", "chosen", "disabled",
 ];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
@@ -18,15 +21,21 @@ pub(super) const EXAMPLES: [&str; 7] = [
     not(test),
     expect(dead_code, reason = "the site reads it out of this file")
 )]
-pub(super) const KEYS: [(&str, &str); 3] =
-    [("Tab", "focus"), ("Space", "press"), ("Return", "press")];
+pub(super) const KEYS: [(&str, &str); 4] = [
+    ("Tab", "focus"),
+    ("Space", "press"),
+    ("Return", "press"),
+    ("Space Return", "hold"),
+];
 
 pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     match example {
         "variants" => variants().into_any_element(),
         "danger" => danger().into_any_element(),
+        "hold" => hold(demo, cx).into_any_element(),
         "sizes" => sizes().into_any_element(),
         "icon" => icon().into_any_element(),
+        "cut" => cut().into_any_element(),
         "chosen" => chosen(demo, cx).into_any_element(),
         "disabled" => disabled().into_any_element(),
         _ => button(demo, cx).into_any_element(),
@@ -99,6 +108,31 @@ fn danger() -> impl IntoElement {
         )
 }
 
+fn hold(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+    let said = match demo.presses {
+        0 => "Not held yet".to_owned(),
+        1 => "Held once".to_owned(),
+        holds => format!("Held {holds} times"),
+    };
+    row()
+        .child(
+            Button::new("delete")
+                .label("Delete")
+                .icon(IconName::Trash)
+                .danger()
+                .tooltip("Hold to delete")
+                .hold_hint("Keep holding")
+                .on_hold(
+                    Duration::from_millis(800),
+                    cx.listener(|demo, (): &(), _, cx| {
+                        demo.presses += 1;
+                        cx.notify();
+                    }),
+                ),
+        )
+        .child(static_text("said", said.clone(), div().child(said)))
+}
+
 fn sizes() -> impl IntoElement {
     row()
         .child(Button::new("medium").label("Medium").on_click(|_, _, _| {}))
@@ -127,6 +161,23 @@ fn icon() -> impl IntoElement {
         .child(Button::icon_only("settings", IconName::Settings, "Settings").on_click(|_, _, _| {}))
 }
 
+fn cut() -> impl IntoElement {
+    row()
+        .child(
+            Button::new("go")
+                .label("Go ahead")
+                .plate()
+                .cut(Cut::bottom_right(9.))
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("later")
+                .label("Later")
+                .cut(Cut::top_right_and_bottom_left(9.))
+                .on_click(|_, _, _| {}),
+        )
+}
+
 fn chosen(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     Button::new("library")
         .label("Library")
@@ -150,11 +201,18 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
-    use saseon::test::TestWindowExt as _;
+    use std::time::Duration;
 
-    use super::super::Part;
-    use super::super::tests::open;
+    use gpui::{
+        AppContext as _, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
+        MouseDownEvent, MouseMoveEvent, PlatformInput, TestAppContext, VisualTestContext, px, size,
+    };
+    use saseon::assets::Assets;
+    use saseon::test::{self, SceneTest, TestWindowExt};
+    use saseon::theme::{Scheme, Theme, ThemeMode};
+
+    use super::super::tests::{FRAME, open};
+    use super::super::{Demo, Part};
 
     #[gpui::test]
     fn tab_reaches_it_and_space_and_return_press_it(cx: &mut TestAppContext) {
@@ -185,5 +243,126 @@ mod tests {
             window.update(|window, _| window.find("locked")).disabled(),
             Some(true)
         );
+    }
+
+    /// Moves the clock on by `ms` and draws the frame a hold under way asks for.
+    fn wait(window: &mut VisualTestContext, ms: u64) {
+        window.executor().advance_clock(Duration::from_millis(ms));
+        window.update(TestWindowExt::render_frame);
+        window.run_until_parked();
+    }
+
+    fn key(window: &mut VisualTestContext, key: &'static str, down: bool) {
+        let keystroke = Keystroke::parse(key).expect("a key GPUI knows");
+        if down {
+            window.simulate_event(KeyDownEvent {
+                keystroke,
+                is_held: false,
+                prefer_character_input: false,
+            });
+        } else {
+            window.simulate_event(KeyUpEvent { keystroke });
+        }
+        window.run_until_parked();
+    }
+
+    fn held(demo: &gpui::Entity<Demo>, window: &VisualTestContext) -> usize {
+        demo.read_with(window, |demo, _| demo.presses)
+    }
+
+    #[gpui::test]
+    fn space_return_and_the_pointer_held_for_its_time_run_it(cx: &mut TestAppContext) {
+        let (demo, mut window) = open(cx, Part::Button, "hold");
+        // Tab
+        window.simulate_keystrokes("tab");
+        assert_eq!(
+            window.update(|window, _| window.find("delete")).focused(),
+            Some(true)
+        );
+        // Space held: halfway, nothing; its time up, it runs.
+        key(&mut window, "space", true);
+        wait(&mut window, 400);
+        assert_eq!(held(&demo, &window), 0, "halfway");
+        wait(&mut window, 400);
+        key(&mut window, "space", false);
+        assert_eq!(held(&demo, &window), 1, "Space held");
+        // Return let go early, then held.
+        key(&mut window, "enter", true);
+        wait(&mut window, 300);
+        key(&mut window, "enter", false);
+        wait(&mut window, 2000);
+        assert_eq!(held(&demo, &window), 1, "Return let go early");
+        key(&mut window, "enter", true);
+        wait(&mut window, 800);
+        key(&mut window, "enter", false);
+        assert_eq!(held(&demo, &window), 2, "Return held");
+        // A click is no hold; the pointer held is.
+        let at = window
+            .debug_bounds("delete")
+            .expect("the button is drawn")
+            .center();
+        window.simulate_click(at, Modifiers::none());
+        wait(&mut window, 2000);
+        assert_eq!(held(&demo, &window), 2, "a click");
+        window.simulate_mouse_move(at, None, Modifiers::none());
+        window.simulate_event(MouseDownEvent {
+            position: at,
+            button: MouseButton::Left,
+            click_count: 1,
+            ..Default::default()
+        });
+        wait(&mut window, 800);
+        assert_eq!(held(&demo, &window), 3, "the pointer held");
+    }
+
+    /// The example held halfway and done, as a screen reader is told and as it is drawn.
+    #[gpui::test]
+    fn the_hold_example_held_halfway_and_done(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, Part::Button, "hold");
+        window.simulate_keystrokes("tab");
+        key(&mut window, "space", true);
+        wait(&mut window, 400);
+        insta::assert_snapshot!(
+            "structure_button_hold_halfway",
+            test::a11y_tree(&mut window)
+        );
+        wait(&mut window, 400);
+        insta::assert_snapshot!("structure_button_hold_done", test::a11y_tree(&mut window));
+        for (state, ms) in [("halfway", 400), ("done", 800)] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+            scene.app().update(|cx| {
+                saseon::init(cx);
+                cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            });
+            let frame = scene.draw_after_waiting(
+                size(px(FRAME.0), px(FRAME.1)),
+                |_, cx| cx.new(|_| Demo::new(Part::Button, "hold")),
+                |window, cx| {
+                    // The pointer on the button's left part, held down.
+                    let at = gpui::point(px(40.), px(42.));
+                    window.dispatch_event(
+                        PlatformInput::MouseMove(MouseMoveEvent {
+                            position: at,
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                    window.dispatch_event(
+                        PlatformInput::MouseDown(MouseDownEvent {
+                            position: at,
+                            button: MouseButton::Left,
+                            click_count: 1,
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                },
+                Duration::from_millis(ms),
+            );
+            insta::assert_snapshot!(format!("scene_button_hold_{state}"), frame);
+        }
     }
 }

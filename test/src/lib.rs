@@ -23,14 +23,15 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::marker::PhantomData;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use gpui::{
-    AnyView, App, AppContext as _, AssetSource, AtlasKey, AtlasTextureId, AtlasTile, Background,
-    Bounds, Context, Corners, DevicePixels, Edges, Entity, Font, FontId, FontMetrics, FontRun,
-    GlyphId, HeadlessAppContext, HeadlessAtlas, Hsla, LineLayout, NoopTextSystem, Pixels,
-    PlatformAtlas, PlatformHeadlessRenderer, PlatformTextSystem, Point, Render, RenderGlyphParams,
-    Result, Rgba, ScaledPixels, Scene, Size, TestAppContext, TextRenderingMode,
-    TransformationMatrix, VisualTestContext, Window, point, size,
+    AnyView, AnyWindowHandle, App, AppContext as _, AssetSource, AtlasKey, AtlasTextureId,
+    AtlasTile, Background, Bounds, Context, Corners, DevicePixels, Edges, Entity, Font, FontId,
+    FontMetrics, FontRun, GlyphId, HeadlessAppContext, HeadlessAtlas, Hsla, LineLayout,
+    NoopTextSystem, Pixels, PlatformAtlas, PlatformHeadlessRenderer, PlatformTextSystem, Point,
+    Render, RenderGlyphParams, Result, Rgba, ScaledPixels, Scene, Size, TestAppContext,
+    TextRenderingMode, TransformationMatrix, VisualTestContext, Window, point, size,
 };
 use image::RgbaImage;
 use serde_json::Value;
@@ -759,11 +760,53 @@ impl<H: Harness> SceneTest<H> {
                 window.scale_factor()
             })
             .expect("the window is open");
+        self.capture(window.into(), scale)
+    }
+
+    /// Like [`Self::draw_after`], with the app's clock moved on by `wait` after the input, and what comes due in that
+    /// time run, before the frame is drawn: what is halfway through its time, or done.
+    ///
+    /// # Panics
+    ///
+    /// Panics if opening, drawing or recording the headless window fails.
+    pub fn draw_after_waiting<V: Render + 'static>(
+        &mut self,
+        size: Size<Pixels>,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+        input: impl FnOnce(&mut Window, &mut App),
+        wait: Duration,
+    ) -> String {
+        let window = self
+            .cx
+            .open_window(size, |window, cx| {
+                let view = build(window, cx);
+                cx.new(|cx| H::root(view.into(), window, cx))
+            })
+            .expect("the headless platform opens a window");
+        self.cx.run_until_parked();
         self.cx
-            .capture_screenshot(window.into())
+            .update_window(window.into(), |_, window, cx| input(window, cx))
+            .expect("the window is open");
+        // Outside the window, which a task that comes due may need.
+        self.cx.advance_clock(wait);
+        let scale = self
+            .cx
+            .update_window(window.into(), |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+                window.scale_factor()
+            })
+            .expect("the window is open");
+        self.capture(window.into(), scale)
+    }
+
+    /// Records the frame `window` last drew, closes the window and gives the frame as text.
+    fn capture(&mut self, window: AnyWindowHandle, scale: f32) -> String {
+        self.cx
+            .capture_screenshot(window)
             .expect("the recorder takes any frame");
         self.cx
-            .update_window(window.into(), |_, window, _| window.remove_window())
+            .update_window(window, |_, window, _| window.remove_window())
             .expect("the window is open");
         self.cx.run_until_parked();
         let frame = self
