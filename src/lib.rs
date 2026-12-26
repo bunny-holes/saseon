@@ -33,6 +33,7 @@ pub mod assets;
 pub mod attachment;
 pub mod avatar;
 pub mod badge;
+pub mod board;
 pub mod breadcrumb;
 pub mod bubble;
 pub mod button;

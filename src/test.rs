@@ -84,6 +84,11 @@ const ON_DANGER_LIT: &str = "onplate on the danger fill lit: a filled danger but
 const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button held down";
 const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
 const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
+const JOIN_WORDS: &str = "muted on panel2: what a join on a board says";
+const JOIN_DOWN: &str = "muted at 75% on panel2: a join that is down";
+const SLOT_HATCH: &str = "muted at 80% on panel2: the hatching of a taken cell";
+const SLOT_WORDS: &str = "ink on accent at 20% over panel2: the name in a free cell";
+const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell";
 
 /// Every pair of colours saseon's parts draw in `theme`, each with what it is drawn for and the contrast it needs. A
 /// theme an app makes from its own [`Scheme`](crate::theme::Scheme) passes when each one [`Pair::passes`]; give the
@@ -176,6 +181,31 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         ),
         pair(THUMB, theme.muted(), theme.panel(), Need::Graphic),
         pair(THUMB_HELD, theme.ink(), theme.panel(), Need::Graphic),
+        pair(JOIN_WORDS, theme.muted(), theme.panel2(), Need::Text),
+        pair(
+            JOIN_DOWN,
+            theme.muted().opacity(crate::draw::FAINT_RING),
+            theme.panel2(),
+            Need::Graphic,
+        ),
+        pair(
+            SLOT_HATCH,
+            theme.muted().opacity(0.8),
+            theme.panel2(),
+            Need::Graphic,
+        ),
+        pair(
+            SLOT_WORDS,
+            theme.ink(),
+            theme.panel2().blend(theme.accent().opacity(0.2)),
+            Need::Text,
+        ),
+        pair(
+            SLOT_CROSS,
+            crate::theme::Theme::ON_VEIL,
+            theme.panel2().blend(crate::theme::Theme::VEIL),
+            Need::Graphic,
+        ),
     ]
 }
 

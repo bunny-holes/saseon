@@ -1,0 +1,39 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2    0,0 720x240
+quad  #88888e00  24,24 520x1.5           border 1 #88888e dashed
+quad  #88888e00  154.5,25 129.5x0.5      border 0,0,0,1 #88888e dashed
+quad  #88888e00  284,25 129.5x0.5        border 0,0,0,1 #88888e dashed
+quad  #88888e00  413.5,25 129.5x0.5      border 0,0,0,1 #88888e dashed
+quad  #88888e00  24,25.5 1.5x108         border 1 #88888e dashed
+quad  #88888e00  154.5,25.5 1.5x108      border 0,0,0,1 #88888e dashed
+quad  #88888e00  283.5,25.5 0.5x108      border 0,0,0,1 #88888e dashed
+quad  #88888e00  284,25.5 1.5x108        border 0,0,0,1 #88888e dashed
+quad  #88888e00  413,25.5 0.5x108        border 0,0,0,1 #88888e dashed
+quad  #88888e00  413.5,25.5 1.5x108      border 0,0,0,1 #88888e dashed
+quad  #88888e00  542.5,25.5 0.5x108      border 0,0,0,1 #88888e dashed
+quad  #88888e00  542.5,25.5 1.5x108      border 1 #88888e dashed
+quad  #88888e00  24,133.5 520x1.5        border 1 #88888e dashed
+quad  #88888e00  154.5,133.5 129.5x0.5   border 0,0,0,1 #88888e dashed
+quad  #88888e00  284,133.5 129.5x0.5     border 0,0,0,1 #88888e dashed
+quad  #88888e00  413.5,133.5 129.5x0.5   border 0,0,0,1 #88888e dashed
+path  #f5f5f3    39,38.5 101.5x58.5      corners 39,38.5 129.5,38.5 140.5,49.5 140.5,97 39,97
+path  #ed5f1e    39,38.5 101.5x58.5      edges 21
+path  #88888e    169.5,38.5 100.5x58     edges 252
+path  #88888e    299,38.5 100.5x58       edges 252
+path  #5a5a5f    378.54,47.55 9.92x9.9   edges 19 curved
+path  #5a5a5fbf  251.96,50.46 4.08x4.08  edges 19 curved
+path  #5a5a5f    382.04,51.04 2.92x2.92  edges 8 curved
+icon  #5a5a5f    48,45.5 16x16
+icon  #5a5a5f    178.5,45.5 16x16
+icon  #5a5a5f    308,45.5 16x16
+text  #0d0d0f    78.5,72.5 21.5x12.5     glyphs 2
+text  #5a5a5f    192.5,72.5 54x12.5      glyphs 5
+text  #5a5a5f    316.5,72.5 65x12.5      glyphs 6
+icon  #0d0d0f    211.5,107.5 16x16
+icon  #0d0d0f    341,107.5 16x16
+icon  #0d0d0f    65.5,108 16x16
+icon  #0d0d0f    97.5,108 16x16

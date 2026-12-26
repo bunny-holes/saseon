@@ -743,6 +743,19 @@ export const parts: Part[] = [
     use: messages.part_grid_layout,
   },
   {
+    name: "board",
+    types: [
+      { type: "Board", module: "board", file: "src/board.rs" },
+      { type: "Piece", module: "board", file: "src/board/piece.rs" },
+      { type: "Join", module: "board", file: "src/board/join.rs" },
+      { type: "Slot", module: "board", file: "src/board/slot.rs" },
+      { type: "Shelf", module: "board", file: "src/board/shelf.rs" },
+    ],
+    on: ["panel"],
+    room: 260,
+    use: messages.part_board,
+  },
+  {
     name: "kbd",
     types: [{ type: "Kbd", module: "kbd", file: "src/kbd.rs" }],
     kit: "kbd::Kbd",
