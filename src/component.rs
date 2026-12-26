@@ -3,8 +3,12 @@
 //! `saseon::X`, GPUI's own, and `gpui_kit::component::X` is `saseon::component::X`, the part. The two differ where they
 //! must: `saseon::Size` is GPUI's `Size<T>`, as `gpui_kit::Size` is, and a part's size is `component::Size`.
 
+#[cfg(feature = "carousel")]
+pub use crate::carousel;
 pub use crate::icon::IconNamed;
 pub use crate::live_region;
+#[cfg(feature = "speech")]
+pub use crate::speech;
 pub use crate::title_bar::TITLE_BAR_HEIGHT;
 pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
@@ -14,16 +18,23 @@ pub use crate::{
     WindowExt, h_flex, h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
 };
 pub use crate::{
-    a11y, accordion, alert, assets, attachment, avatar, badge, breadcrumb, bubble, button,
-    calendar, card, carousel, chart, checkbox, chip, clipboard, collapsible, color_picker,
-    combobox, command, corner_label, date_picker, description_list, dialog, diff, dock, draw,
-    empty, form, grid_layout, group_box, highlighter, history, hover_card, icon, image, input, kbd,
-    keys, label, link, linked_text, list, marker, menu, message, message_scroller, motion,
-    native_menu, nav_stack, notification, pagination, plot, popover, progress, progress_circle,
-    questionnaire, radio, rating, resizable, scroll, searchable_list, select, separator, setting,
-    sheet, shimmer, sidebar, skeleton, slider, space, speech, spinner, status_bar, stepper, styled,
-    surface, switch, tab, table, tag, text, theme, time_field, title_bar, toolbar, tooltip, tree,
-    virtual_list, window, window_border,
+    a11y, assets, button, card, checkbox, chip, dialog, draw, history, icon, image, input, kbd,
+    keys, label, link, list, menu, motion, native_menu, notification, popover, progress_circle,
+    radio, scroll, separator, sheet, shimmer, space, spinner, styled, surface, switch, text, theme,
+    title_bar, tooltip, virtual_list, window, window_border,
 };
+#[cfg(feature = "parts")]
+pub use crate::{
+    accordion, alert, attachment, avatar, badge, breadcrumb, bubble, calendar, clipboard,
+    collapsible, color_picker, combobox, command, corner_label, date_picker, description_list,
+    dock, empty, form, grid_layout, group_box, hover_card, linked_text, marker, message,
+    message_scroller, nav_stack, pagination, progress, questionnaire, rating, resizable,
+    searchable_list, select, setting, sidebar, skeleton, slider, status_bar, stepper, tab, table,
+    tag, time_field, toolbar, tree,
+};
+#[cfg(feature = "chart")]
+pub use crate::{chart, plot};
+#[cfg(feature = "diff")]
+pub use crate::{diff, highlighter};
 pub use gpui_base::{Edges, Root};
 pub use saseon_kit::Size;

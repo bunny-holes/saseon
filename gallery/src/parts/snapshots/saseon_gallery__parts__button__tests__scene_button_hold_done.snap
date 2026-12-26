@@ -1,0 +1,14 @@
+---
+source: gallery/src/parts/button.rs
+expression: frame
+---
+window 720x240
+quad  #d4d4d2  0,0 720x240
+quad  #460b0b  24,24 107x36
+quad  #460b0b  24,24 107x1
+quad  #460b0b  24,25 1x34
+quad  #460b0b  130,25 1x34
+quad  #460b0b  24,59 107x1
+icon  #f5f5f3  41,34 16x16
+text  #f5f5f3  63,41 50.5x10   glyphs 6
+text  #0d0d0f  143,41.5 86x11  glyphs 9

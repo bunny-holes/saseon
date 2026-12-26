@@ -71,10 +71,29 @@ Cargo reads `[patch]` only in the workspace root it builds, never in a dependenc
 `[patch.crates-io]` table of saseon's [`Cargo.toml`](Cargo.toml) into its own workspace root, whole: every GPUI crate
 must come from one source. The GPUI release that brings all three drops the table.
 
+### Leaving parts out
+
+An app that does not use every part can compile less: turn the defaults off and name what it uses.
+
+```toml
+saseon = { version = "0.6", default-features = false, features = ["chart"] }
+```
+
+| Feature | What it holds |
+| --- | --- |
+| `parts` | Every part no other one stands on: `accordion`, `alert`, `attachment`, `avatar`, `badge`, `breadcrumb`, `bubble`, `calendar`, `clipboard`, `collapsible`, `color_picker`, `combobox`, `command`, `corner_label`, `date_picker`, `description_list`, `dock`, `empty`, `form`, `grid_layout`, `group_box`, `hover_card`, `linked_text`, `marker`, `message`, `message_scroller`, `nav_stack`, `pagination`, `progress`, `questionnaire`, `rating`, `resizable`, `searchable_list`, `select`, `setting`, `sidebar`, `skeleton`, `slider`, `status_bar`, `stepper`, `tab`, `table`, `tag`, `time_field`, `toolbar`, `tree` |
+| `chart` | `chart` and `plot` |
+| `diff` | `diff` and `highlighter` |
+| `carousel` | `carousel` |
+| `speech` | `speech` |
+
+The rest is always there, since the window, its dialogs, sheets and notices stand on it: buttons, checkboxes, radios,
+switches, inputs, lists, menus, links and cards, the drawing, the text and the icons.
+
 ### Supported Rust
 
-saseon follows the latest stable Rust: `rust-version` is the release GPUI's makers build the pinned GPUI with, and a
-new saseon may raise it. The channel is in [`rust-toolchain.toml`](rust-toolchain.toml).
+`rust-version` is the release GPUI's makers build the pinned GPUI with, and a new saseon may raise it. saseon itself is
+built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolchain.toml)).
 
 ## The crates
 
@@ -177,13 +196,13 @@ saseon = { version = "0.6", features = ["test-support"] }
 
 ## Working on saseon
 
-`cargo xtask check` is the one check: rustfmt, clippy with warnings as errors, the tests (cargo-nextest), cargo-deny,
-then the homepage's build, tests and checks (Vite+, `vp`). `cargo run --locked -p saseon-gallery` opens the gallery.
-`cargo xtask` lists the rest. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`cargo xtask check` (Clippy) and `cargo xtask test` are the quick checks while a change is made, and `cargo xtask dev`
+opens the gallery. `cargo xtask verify` is the one check: rustfmt, cargo-deny, the first two, the examples in the
+documentation, then the homepage's build, tests and checks (Vite+, `vp`). `cargo xtask` lists the rest. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-saseon is 0.x and follows semver as Cargo reads it: a change that breaks an app is a new minor version, and
-`cargo-semver-checks` compares each pull request with the last release. `CHANGELOG.md` says what each release changes
-and, for a break, how to move.
+saseon is 0.x and follows semver as Cargo reads it: a change that breaks an app is a new minor version. `CHANGELOG.md`
+says what each release changes and, for a break, how to move.
 
 ## Licence
 

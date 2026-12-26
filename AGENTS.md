@@ -23,9 +23,9 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   the window needs (its cut corners) reaches core as a value from `saseon`. `saseon-test` does not depend on `saseon`,
   which takes it under the feature `test-support`.
 - saseon follows semver from 0.6.0. In 0.x a breaking change raises the minor version and a fix or an addition the
-  patch; raising the supported Rust (the latest stable, `rust-version`) is a minor change. CI runs
-  `cargo-semver-checks` against the last release. Public enums and structs that may grow are `#[non_exhaustive]`, and
-  public structs keep their fields private behind accessors and builders.
+  patch; raising the supported Rust (`rust-version`) is a minor change. No version is on crates.io yet; once one is,
+  `cargo semver-checks` compares the next with it before that is published. Public enums and structs that may grow are
+  `#[non_exhaustive]`, and public structs keep their fields private behind accessors and builders.
 
 - Nothing here knows what an app is about: no business words in names, fields, types or default text. An app's own parts
   (Burrow's logo, for one) stay in the app.
@@ -82,8 +82,13 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `init`, `open_window`, `is_mobile`; `saseon::component` is Kit's `gpui_kit::component`, every part and what
      `gpui_component` puts at its root, at Kit's names, with Kit's builders, traits, delegates and events. Colour is
      the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
-     Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` builds them, and a gap it
-     shows is filled in saseon, never in the stories.
+     Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
+     shows is filled in saseon, never in the stories. What it says of colour is meant, so it does not pass and is no part
+     of `check` or CI.
+- An app can leave parts out with saseon's features, all on by default. A part no other one stands on is behind `parts`,
+  in `src/lib.rs` and `src/component.rs`; one the window, a dialog, a button, an input, a list or a menu stands on is in
+  every app. The charts, the diff, the carousel and speech have a feature each, since `saseon-kit` is mostly those.
+  `cargo xtask verify` compiles saseon without any of them.
 - A View draws from plain values and callbacks, builder style, and has a test that renders each of its states and
   snapshots, for each, its accessibility tree, its boxes and its scene (`saseon::test`).
 - Every public item is documented (`missing_docs`). Smallest visibility that works.
@@ -112,17 +117,24 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
   the page's address and Korean adds `/ko/`. The address alone picks the language. The site's words are in those two
   files alone: it reads no README, and the READMEs (`README.md`, `web/README.md`) are written in English only. Change
-  both message files in the same pull request; code and names stay as written in both. In `site/`, `vp build` builds
-  it with Burrow's draft at `/draft/` and the gallery at `/gallery/` (`cargo xtask web`), and `vp run deploy` checks
-  and sends it. `vp test` runs its tests with Vitest (the extractor and the words in `site/src`, then the built site in
-  `site/tests`, after `vp build`), `vp run types` runs svelte-check and `vp check` formats, lints and checks types with
-  Oxc. No package manager is named: Vite+ (`vp install`, `vp dev`, `vp build`, `vp test`, `vp check`, `vp run`, `vpx`)
-  runs it. The page's Svelte is runes only.
-- A change is done when `cargo xtask check` passes (the crates, the gallery, xtask and the site); CI runs it on macOS,
-  Linux and Windows, with the iOS and web builds. saseon's own work is
-  Rust in `xtask/`, the same command on every system; it keeps no shell scripts. It starts from an issue and
-  reaches `main` through a pull request, never pushed to `main` itself. What an app or a page sees is written in
-  `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how to move.
+  both message files in the same pull request; code and names stay as written in both. `cargo xtask site` builds it with
+  Burrow's draft at `/draft/` and the gallery at `/gallery/` (`cargo xtask web`) and checks it, and with `--deploy`
+  sends it. In `site/`, `vp test` runs its tests with Vitest (the extractor and the words in `site/src`, then the built
+  site in `site/tests`, after `vp build`), `vp run types` runs svelte-check and `vp check` formats, lints and checks
+  types with Oxc. No package manager is named: Vite+ (`vp install`, `vp dev`, `vp build`, `vp test`, `vp check`,
+  `vp run`, `vpx`) runs it. The page's Svelte is runes only.
+- Every developer task is `cargo xtask <word>`, with the words all our repositories share (`jeopseon-tasks`) and a few of
+  saseon's own; `cargo xtask` lists them, and there are no scripts and no other aliases. While a change is made,
+  `cargo xtask check` (Clippy; never `cargo check` beside it) and `cargo xtask test [-p <crate>] [-- <filter>]` are the
+  quick ones, and `cargo xtask dev` opens the gallery. A change is done when `cargo xtask verify` passes (the crates,
+  the gallery, xtask and the site). CI runs it on Linux and the quick two on macOS and Windows, with the
+  iOS and web builds.
+- All of them build with `--workspace` and the same features, so GPUI and what stands on it are compiled once for the
+  tests and the gallery. After a task what no task uses any more is taken out of `target/`, and what is built twice is
+  named with the reason. So nobody cleans after a build; `cargo xtask clean` is for starting anew.
+- A change starts from an issue and reaches `main` through a pull request, never pushed to `main` itself. What an app or
+  a page sees is written in `CHANGELOG.md` under Unreleased in the same pull request: a break says so in bold, with how
+  to move.
 - A change of look is checked with the text the tests leave, not with pictures of a window: the colour and contrast
   tables, each View's accessibility tree and boxes, and the scene drawn with no GPU and no window (`saseon::test`,
   kept with insta in `snapshots/` beside the tests; accept a change with `cargo insta review` or `INSTA_UPDATE=always`).
@@ -135,5 +147,5 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
   `Cargo.toml` (`[workspace.package]` and `[workspace.dependencies]`), `web/package.json` and both READMEs. It reaches
   `main` through a pull request like any change; the tag `vX.Y.Z` is made on `main` once that is merged, then
-  `cargo xtask publish` sends the crates in their order, `npm publish` in `web/` sends the CSS and `vp run deploy` in
-  `site/` the homepage. `main` is always ready for an app to take.
+  `cargo xtask publish` sends the crates in their order, `npm publish` in `web/` sends the CSS and
+  `cargo xtask site --deploy` the homepage. `main` is always ready for an app to take.

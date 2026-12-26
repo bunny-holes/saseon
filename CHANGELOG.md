@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
+  `gpui-base` does the same; until then that turns all of them on.
+- **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
+  and `test` the tests, the quick ones; both came with the words all our repositories share. `cargo xtask dev` opens the
+  gallery (it was `cargo run -p saseon-gallery`), and `cargo xtask site --deploy` sends the homepage (it was `vp run
+  deploy`).
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).
@@ -89,7 +95,8 @@ says so here with how to move.
   take the area from `dock_area`'s pair.
 - **`Input` is GPUI Kit's**, with all its builders: `prefix` and `suffix` take any element (`IconName` draws itself
   as a 16px glyph in the text's colour, so `.prefix(IconName::Search)` still works), `appearance`, `bordered`,
-  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text),
+  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text; saseon's is in
+  the tab order, pressed while the text shows, and has one name in the app's words, `mask_toggle_label`; #114),
   `content_type` (`InputContentType`: the system's autofill and a password's secure role), `role`,
   `accessibility_id`, `aria_label`, `tab_index`, `on_paste`, `token`, `on_token_click`, `on_token_hover`,
   `context_menu`, with `Styled`, `Selectable` and `FocusableExt`. Read-only is now the input's to say, as in Kit: it
@@ -176,6 +183,9 @@ says so here with how to move.
 
 ### Added
 
+- Features that leave parts out, so that an app compiles less: `parts` (every part no other one stands on, from
+  `accordion` to `tree`), `chart`, `diff`, `carousel` and `speech`. All are on by default; an app that uses none of them
+  takes saseon with `default-features = false`. The README says what each holds.
 - `window::put_away(window, cx)` takes one window off the screen and keeps it, on macOS, as an app does that stays in the
   menu bar when its window is closed. `Window::activate_window` brings it back. `App::hide` hides every window of the app
   and lets the system show them all again. `window::is_put_away` says whether one is, and Cycle Through Windows passes it
@@ -205,12 +215,28 @@ says so here with how to move.
   pickers are `Focusable`.
 - `Toolbar::child` takes a `ToolbarGroup`, which is `Sizable` and an element of its own, as GPUI Kit's; a group given
   so is the toolbar's group, as with `Toolbar::group`.
+- `TabBar::axis(Axis::Vertical)` runs a bar's tabs down the side of a window: a 64px column of icons on the panel, each
+  tab named in a tooltip at its right, the chosen one a step off the panel with a bar of the signal colour down its left
+  edge. Up and Down move the focus between them. `Tab::dot` marks one whose page has something new. GPUI Kit's `TabBar`
+  runs along a row only (#116).
 - `TabBar::child` and `children` take a tab's words or its glyph (`&str`, `String`, `SharedString`, `Icon`,
   `IconName` are `Into<Tab>`), as GPUI Kit's.
 - `CommandItem` and `CommandGroup` are `Into<CommandEntry>`, as GPUI Kit's.
 - `Size` and `DialogEntrance` are read and written with serde, as GPUI Kit's, for an action that carries one.
+- `cut(Cut)` on `Button`, `Chip` and `Toggle`, square unless told, and on `Popover`, `Dialog`, `AlertDialog` and
+  `Notification`, which keep their bottom right corner cut unless told: the app chooses the corners, as it does on a
+  `Card`. The fill, the line and the focus ring go along the cut in every state (#134).
 - `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
   `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
+- `Button::on_hold(time, action)`: a button that runs only once it has been held for `time`, for a command that is hard
+  to take back. The pointer, a finger, or Space or Return on the focused button holds it; let go early and nothing runs.
+  A ring stands in for the pointer on it and fills with the accent over `time`, whole at once under reduced motion.
+  Assistive technology reads its tooltip after its name ("Hold to stop") and how far the hold has come, 0 to 100 (#117).
+- `Button::hold_hint` says for a moment that a hold ended early ("Keep holding"), in place of the tooltip and to
+  assistive technology, while the button's icon swings, held still under reduced motion. `Button::on_let_go` tells the
+  app (#131).
+- `saseon::test::SceneTest::draw_after_waiting`, with `test-support`: draws the frame after the app's clock has moved on
+  from the input, so what is halfway through its time shows (#117).
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
   icon made from bytes.
 - `Input::list` offers a `ListState`'s rows under the input as the text is typed, as GPUI Kit's and an HTML
@@ -409,10 +435,18 @@ says so here with how to move.
   error in the danger colour.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
+- `ThemeStyled::faint` draws a picture as a `Card` draws its own while it is out of reach. (#169)
 
 ### Fixed
 
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+- Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
+  shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
+  on its way out is not pressed again. (#166)
+- Assistive technology reads the description of a form's `Field`, and its error, which is announced as it appears. A
+  `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
+- A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
+- The caret of a filled `Button` turns with its words and its icon under the pointer and while it is held down. (#170)
 
 ## [0.6.0] - 2026-12-16
 

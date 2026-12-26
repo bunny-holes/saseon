@@ -1,0 +1,200 @@
+---
+source: src/button/hold.rs
+expression: all
+---
+rest
+window 240x200
+quad  #ed5f1e  24,24 90x36
+quad  #ed5f1e  24,24 90x1
+quad  #ed5f1e  24,25 1x34
+quad  #ed5f1e  113,25 1x34
+quad  #ed5f1e  24,59 90x1
+quad  #f5f5f3  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #f5f5f3  24,136 76x36
+quad  #0d0d0f  24,136 76x1
+quad  #0d0d0f  24,137 1x34
+quad  #0d0d0f  99,137 1x34
+quad  #0d0d0f  24,171 76x1
+icon  #1a0b06  41,34 16x16
+text  #1a0b06  63,41 33.5x10  glyphs 4
+icon  #981a1a  30,90 16x16
+text  #0d0d0f  41,153 42x10   glyphs 5
+the pointer on it
+window 240x200
+quad  #404041    24,24 90x36
+quad  #0d0d0f    24,24 90x1
+quad  #0d0d0f    24,25 1x34
+quad  #0d0d0f    113,25 1x34
+quad  #0d0d0f    24,59 90x1
+quad  #f5f5f3    24,84 28x28
+quad  #981a1a    24,84 28x1
+quad  #981a1a    24,85 1x26
+quad  #981a1a    51,85 1x26
+quad  #981a1a    24,111 28x1
+quad  #f5f5f3    24,136 76x36
+quad  #0d0d0f    24,136 76x1
+quad  #0d0d0f    24,137 1x34
+quad  #0d0d0f    99,137 1x34
+quad  #0d0d0f    24,171 76x1
+icon  #f5f5f3    41,34 16x16
+text  #f5f5f3    63,41 33.5x10          glyphs 4
+text  #f5f5f300  25,75 86x7.5           glyphs 12
+icon  #981a1a    30,90 16x16
+text  #0d0d0f    41,153 42x10           glyphs 5
+path  #0d0d0f    30.25,20.25 39.5x39.5  edges 18 curved
+path  #f5f5f3    31,21 38x38            edges 10 curved
+path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
+held halfway
+window 240x200
+quad  #0d0d0f  24,24 90x36
+quad  #0d0d0f  24,24 90x1
+quad  #0d0d0f  24,25 1x34
+quad  #0d0d0f  113,25 1x34
+quad  #0d0d0f  24,59 90x1
+quad  #f5f5f3  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #f5f5f3  24,136 76x36
+quad  #0d0d0f  24,136 76x1
+quad  #0d0d0f  24,137 1x34
+quad  #0d0d0f  99,137 1x34
+quad  #0d0d0f  24,171 76x1
+icon  #f5f5f3  41,34 16x16
+text  #f5f5f3  63,41 33.5x10          glyphs 4
+icon  #981a1a  30,90 16x16
+text  #0d0d0f  41,153 42x10           glyphs 5
+path  #ed5f1e  50,19 21x42            edges 11 curved
+path  #0d0d0f  30.25,20.25 39.5x39.5  edges 18 curved
+path  #f5f5f3  31,21 38x38            edges 10 curved
+path  #0d0d0f  47.5,37.5 5x5          edges 8 curved
+held halfway by Space
+window 240x200
+quad       #0d0d0f  24,24 90x36
+quad       #0d0d0f  16,65 105.5x21
+quad       #0d0d0f  16,65 105.5x1
+quad       #0d0d0f  16,66 1x19
+quad       #0d0d0f  120.5,66 1x19
+quad       #f5f5f3  24,84 28x28
+quad       #981a1a  24,84 28x1
+quad       #0d0d0f  16,85 105.5x1
+quad       #981a1a  24,85 1x26
+quad       #981a1a  51,85 1x26
+quad       #981a1a  24,111 28x1
+quad       #f5f5f3  24,136 76x36
+quad       #0d0d0f  24,136 76x1
+quad       #0d0d0f  24,137 1x34
+quad       #0d0d0f  99,137 1x34
+quad       #0d0d0f  24,171 76x1
+underline  #f5f5f3  63,48.5 33.5x1         thickness 1
+icon       #f5f5f3  41,34 16x16
+text       #f5f5f3  63,41 33.5x10          glyphs 4
+text       #f5f5f3  25,75 86x7.5           glyphs 12
+icon       #981a1a  30,90 16x16
+text       #0d0d0f  41,153 42x10           glyphs 5
+path       #d54e19  20.5,20.5 97x43        edges 17
+quad       #0d0d0f  24,24 90x1
+quad       #0d0d0f  24,25 1x34
+quad       #0d0d0f  113,25 1x34
+quad       #0d0d0f  24,59 90x1
+path       #ed5f1e  69,21 21x42            edges 11 curved
+path       #0d0d0f  49.25,22.25 39.5x39.5  edges 19 curved
+path       #f5f5f3  50,23 38x38            edges 9 curved
+path       #0d0d0f  66.5,39.5 5x5          edges 8 curved
+let go at half, emptying
+window 240x200
+quad  #404041    24,24 90x36
+quad  #0d0d0f    24,24 90x1
+quad  #0d0d0f    24,25 1x34
+quad  #0d0d0f    113,25 1x34
+quad  #0d0d0f    24,59 90x1
+quad  #f5f5f3    24,84 28x28
+quad  #981a1a    24,84 28x1
+quad  #981a1a    24,85 1x26
+quad  #981a1a    51,85 1x26
+quad  #981a1a    24,111 28x1
+quad  #f5f5f3    24,136 76x36
+quad  #0d0d0f    24,136 76x1
+quad  #0d0d0f    24,137 1x34
+quad  #0d0d0f    99,137 1x34
+quad  #0d0d0f    24,171 76x1
+icon  #f5f5f3    41,34 16x16
+text  #f5f5f3    63,41 33.5x10          glyphs 4
+icon  #981a1a    30,90 16x16
+text  #0d0d0f    41,153 42x10           glyphs 5
+path  #ed5f1e50  50,19 17.57x11.68      edges 6 curved
+path  #0d0d0f    30.25,20.25 39.5x39.5  edges 18 curved
+path  #f5f5f3    31,21 38x38            edges 10 curved
+path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
+done
+window 240x200
+quad  #0d0d0f  24,24 90x36
+quad  #0d0d0f  24,24 90x1
+quad  #0d0d0f  24,25 1x34
+quad  #0d0d0f  113,25 1x34
+quad  #0d0d0f  24,59 90x1
+quad  #f5f5f3  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #f5f5f3  24,136 76x36
+quad  #0d0d0f  24,136 76x1
+quad  #0d0d0f  24,137 1x34
+quad  #0d0d0f  99,137 1x34
+quad  #0d0d0f  24,171 76x1
+icon  #f5f5f3  41,34 16x16
+text  #f5f5f3  63,41 33.5x10  glyphs 4
+icon  #981a1a  30,90 16x16
+text  #0d0d0f  41,153 42x10   glyphs 5
+small danger held a quarter
+window 240x200
+quad  #ed5f1e  24,24 90x36
+quad  #ed5f1e  24,24 90x1
+quad  #ed5f1e  24,25 1x34
+quad  #ed5f1e  113,25 1x34
+quad  #ed5f1e  24,59 90x1
+quad  #460b0b  24,84 28x28
+quad  #460b0b  24,84 28x1
+quad  #460b0b  24,85 1x26
+quad  #460b0b  51,85 1x26
+quad  #460b0b  24,111 28x1
+quad  #f5f5f3  24,136 76x36
+quad  #0d0d0f  24,136 76x1
+quad  #0d0d0f  24,137 1x34
+quad  #0d0d0f  99,137 1x34
+quad  #0d0d0f  24,171 76x1
+icon  #1a0b06  41,34 16x16
+text  #1a0b06  63,41 33.5x10          glyphs 4
+icon  #f5f5f3  30,90 16x16
+text  #0d0d0f  41,153 42x10           glyphs 5
+path  #ed5f1e  36,75 21x21            edges 6 curved
+path  #0d0d0f  16.25,76.25 39.5x39.5  edges 17 curved
+path  #f5f5f3  17,77 38x38            edges 8 curved
+path  #0d0d0f  33.5,93.5 5x5          edges 8 curved
+small danger done
+window 240x200
+quad  #ed5f1e  24,24 90x36
+quad  #ed5f1e  24,24 90x1
+quad  #ed5f1e  24,25 1x34
+quad  #ed5f1e  113,25 1x34
+quad  #ed5f1e  24,59 90x1
+quad  #460b0b  24,84 28x28
+quad  #460b0b  24,84 28x1
+quad  #460b0b  24,85 1x26
+quad  #460b0b  51,85 1x26
+quad  #460b0b  24,111 28x1
+quad  #f5f5f3  24,136 76x36
+quad  #0d0d0f  24,136 76x1
+quad  #0d0d0f  24,137 1x34
+quad  #0d0d0f  99,137 1x34
+quad  #0d0d0f  24,171 76x1
+icon  #1a0b06  41,34 16x16
+text  #1a0b06  63,41 33.5x10  glyphs 4
+icon  #f5f5f3  30,90 16x16
+text  #0d0d0f  41,153 42x10   glyphs 5

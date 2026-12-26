@@ -67,13 +67,18 @@ fn hand_to_base(theme: &Theme, cx: &mut App) {
     gpui_base::TextViewDefaults::new()
         .with_style(crate::text::text_view_style(theme))
         .install(cx);
+    #[cfg(feature = "chart")]
     cx.set_global(crate::plot::colors(theme));
+    #[cfg(feature = "diff")]
     cx.set_global(crate::diff::theme(theme));
     let (appearance, colors) = (base_appearance(theme), base_colors(theme));
     if !cx.has_global::<gpui_base::Theme>() {
         return;
     }
-    cx.global_mut::<gpui_base::Theme>().plot = crate::plot::motion();
+    #[cfg(feature = "chart")]
+    {
+        cx.global_mut::<gpui_base::Theme>().plot = crate::plot::motion();
+    }
     let base = cx.global::<gpui_base::Theme>();
     if base.appearance == appearance && base.tokens.colors == colors {
         return;

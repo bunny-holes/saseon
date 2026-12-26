@@ -7,15 +7,16 @@ use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, Context, ElementId, EventEmitter, FontWeight,
-    InteractiveElement as _, IntoElement, ParentElement as _, Render, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point, px, svg,
+    AnyElement, App, BoxShadow, ClickEvent, Context, ElementId, EventEmitter, FocusHandle,
+    FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Render,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
+    div, point, px, svg,
 };
 use gpui_base::{StyledExt as _, Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, plate};
+use crate::draw::{Cut, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
@@ -78,12 +79,16 @@ type Builder<T> = Rc<dyn Fn(&mut Notification, &mut Window, &mut Context<Notific
 /// pointer, closes it; [`Self::on_close`] runs once it has gone. A screen reader is told it as an alert, by its
 /// [`Self::accessibility_label`], or its title and message, or its parts.
 ///
+/// Tab reaches it after everything else in the window, and it stays while it has the focus, its close button shown.
+/// Space and Return press it, Escape closes it, and the focus goes back to what had it before.
+///
 /// Drawn in a view instead, as a specimen, it shows its icon, words and parts; its action and content need the window's
 /// layers, which hold it as a view of its own.
 #[derive(IntoElement, Clone)]
 pub struct Notification {
     id: Option<NotificationId>,
     style: StyleRefinement,
+    cut: Cut,
     type_: Option<NotificationType>,
     title: Option<SharedString>,
     message: Option<SharedString>,
@@ -100,6 +105,8 @@ pub struct Notification {
     phase: ToastTransitionStatus,
     /// Whether it fills the width it is given, as it does in the window's stack.
     fills: bool,
+    /// Its place in the tab order, which only the window's stack gives it.
+    focus: Option<FocusHandle>,
 }
 
 impl From<String> for Notification {
@@ -138,6 +145,7 @@ impl Notification {
         Self {
             id: None,
             style: StyleRefinement::default(),
+            cut: Cut::bottom_right(CUT),
             type_: None,
             title: None,
             message: None,
@@ -153,6 +161,7 @@ impl Notification {
             on_close: None,
             phase: ToastTransitionStatus::Starting,
             fills: false,
+            focus: None,
         }
     }
 
@@ -160,6 +169,13 @@ impl Notification {
     #[must_use]
     pub fn message(mut self, message: impl Into<SharedString>) -> Self {
         self.message = Some(message.into());
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 9px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -373,6 +389,28 @@ impl Notification {
         self.fills = true;
     }
 
+    /// Puts it in the window's tab order.
+    pub(crate) fn set_focus(&mut self, focus: FocusHandle) {
+        self.focus = Some(focus.tab_stop(true));
+    }
+
+    /// Its place in the window's tab order, if the window's stack has it.
+    pub(crate) fn focus(&self) -> Option<FocusHandle> {
+        self.focus.clone()
+    }
+
+    /// Whether the focus is on it or in it.
+    pub(crate) fn has_focus(&self, window: &Window, cx: &App) -> bool {
+        self.focus
+            .as_ref()
+            .is_some_and(|focus| focus.contains_focused(window, cx))
+    }
+
+    /// Whether it is on its way out, when nothing presses it any more.
+    fn is_leaving(&self) -> bool {
+        self.phase == ToastTransitionStatus::Ending
+    }
+
     /// The sentence a screen reader is told.
     fn sentence(&self) -> SharedString {
         if let Some(say) = &self.say {
@@ -456,7 +494,7 @@ impl Notification {
                 spread_radius: px(0.),
                 inset: false,
             }])
-            .child(plate(Cut::bottom_right(CUT), Some(theme.plate()), None))
+            .child(plate(self.cut, Some(theme.plate()), None))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);
         for (index, part) in self.parts.iter().enumerate() {
@@ -466,18 +504,32 @@ impl Notification {
             row = row.child(text(index, part.clone()));
         }
         row.children(action)
-            .when_some(close, |row, close| {
-                row.child(
-                    div()
-                        .absolute()
-                        .top(px(2.))
-                        .right(px(2.))
-                        .invisible()
-                        .group_hover("toast", gpui::StyleRefinement::visible)
-                        .child(close),
-                )
-            })
+            .children(close)
             .refine_style(&self.style)
+    }
+
+    /// Its close button, at its top right corner: shown under the pointer, and while the focus is on the notification
+    /// or in it, so that Tab goes on to the button.
+    fn close_button(shown: bool, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .absolute()
+            .top(px(2.))
+            .right(px(2.))
+            .when(!shown, |corner| {
+                corner
+                    .invisible()
+                    .group_hover("toast", gpui::StyleRefinement::visible)
+            })
+            .child(
+                Button::icon_only("toast-close", IconName::Close, "Close")
+                    .ghost()
+                    .with_size(Size::XSmall)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        cx.stop_propagation();
+                        this.dismiss(window, cx);
+                    })),
+            )
+            .into_any_element()
     }
 }
 
@@ -533,16 +585,23 @@ impl Render for Notification {
                 .with_size(Size::Small)
                 .into_any_element()
         });
-        let close = Button::icon_only("toast-close", IconName::Close, "Close")
-            .ghost()
-            .with_size(Size::XSmall)
-            .on_click(cx.listener(|this, _, window, cx| {
-                cx.stop_propagation();
-                this.dismiss(window, cx);
-            }))
-            .into_any_element();
-        let click = self.on_click.clone();
+        let close = Self::close_button(self.has_focus(window, cx), cx);
+        let leaving = self.is_leaving();
+        let cut = self.cut;
+        let click = self.on_click.clone().filter(|_| !leaving);
         self.draw(content, action, Some(close), &theme)
+            .when_some(self.focus.clone(), |toast, focus| {
+                let keyboard = focus_visible(&focus, window);
+                toast
+                    .track_focus(&focus.tab_stop(!leaving))
+                    .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                        if event.keystroke.key == "escape" {
+                            cx.stop_propagation();
+                            this.dismiss(window, cx);
+                        }
+                    }))
+                    .when(keyboard, |toast| toast.child(focus_ring(cut, theme.ring())))
+            })
             .when_some(click, |toast, click| {
                 toast.on_click(cx.listener(move |this, event, window, cx| {
                     this.dismiss(window, cx);

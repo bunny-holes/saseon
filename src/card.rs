@@ -15,7 +15,7 @@ use crate::callback::Callback;
 use crate::draw::{
     Border, Corner, Cut, cut_away, edged_plate, focus_ring, focus_visible, marks_inside_plate,
 };
-use crate::styled::ThemeStyled as _;
+use crate::styled::ThemeStyled;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Disableable, Selectable};
@@ -303,7 +303,7 @@ impl RenderOnce for Card {
                         .relative()
                         .w_full()
                         .overflow_hidden()
-                        .when(state.offline, |media| media.opacity(0.6))
+                        .when(state.offline, ThemeStyled::faint)
                         .child(media),
                 )
             })
