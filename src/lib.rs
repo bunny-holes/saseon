@@ -27,43 +27,70 @@
 #![forbid(unsafe_code)]
 
 pub mod a11y;
+#[cfg(feature = "parts")]
 pub mod accordion;
+#[cfg(feature = "parts")]
 pub mod alert;
 pub mod assets;
+#[cfg(feature = "parts")]
 pub mod attachment;
+#[cfg(feature = "parts")]
 pub mod avatar;
+#[cfg(feature = "parts")]
 pub mod badge;
+#[cfg(feature = "parts")]
 pub mod board;
+#[cfg(feature = "parts")]
 pub mod breadcrumb;
+#[cfg(feature = "parts")]
 pub mod bubble;
 pub mod button;
+#[cfg(feature = "parts")]
 pub mod calendar;
 mod callback;
 pub mod card;
+#[cfg(feature = "carousel")]
 pub mod carousel;
+#[cfg(feature = "chart")]
 pub mod chart;
 pub mod checkbox;
 pub mod chip;
+#[cfg(feature = "parts")]
 pub mod clipboard;
+#[cfg(feature = "parts")]
 pub mod collapsible;
+#[cfg(feature = "parts")]
 pub mod color_picker;
+#[cfg(feature = "parts")]
 pub mod combobox;
+#[cfg(feature = "parts")]
 pub mod command;
 pub mod component;
+#[cfg(feature = "parts")]
 pub mod corner_label;
+#[cfg(feature = "parts")]
 pub mod date_picker;
+#[cfg(feature = "parts")]
 pub mod description_list;
 pub mod dialog;
+#[cfg(feature = "diff")]
 pub mod diff;
+#[cfg(feature = "parts")]
 pub mod dock;
 pub mod draw;
+#[cfg(feature = "parts")]
 pub mod empty;
+#[cfg(feature = "parts")]
 pub mod form;
+#[cfg(feature = "parts")]
 pub mod grid_layout;
+#[cfg(feature = "parts")]
 pub mod group_box;
+#[cfg(feature = "diff")]
 pub mod highlighter;
 pub mod history;
 mod hover;
+#[cfg(feature = "parts")]
 pub mod hover_card;
 pub mod icon;
 pub mod image;
@@ -72,57 +99,83 @@ pub mod kbd;
 pub mod keys;
 pub mod label;
 pub mod link;
+#[cfg(feature = "parts")]
 pub mod linked_text;
 pub mod list;
 pub mod live_picture;
+#[cfg(feature = "parts")]
 pub mod marker;
 pub mod menu;
+#[cfg(feature = "parts")]
 pub mod message;
+#[cfg(feature = "parts")]
 pub mod message_scroller;
 pub mod motion;
 pub mod native_menu;
+#[cfg(feature = "parts")]
 pub mod nav_stack;
 pub mod notification;
+#[cfg(feature = "parts")]
 pub mod pagination;
+#[cfg(feature = "chart")]
 pub mod plot;
 pub mod popover;
+#[cfg(feature = "parts")]
 pub mod progress;
 pub mod progress_circle;
+#[cfg(feature = "parts")]
 pub mod questionnaire;
 pub mod radio;
+#[cfg(feature = "parts")]
 pub mod rating;
+#[cfg(feature = "parts")]
 pub mod resizable;
 pub mod scroll;
+#[cfg(feature = "parts")]
 pub mod searchable_list;
+#[cfg(feature = "parts")]
 pub mod select;
 pub mod separator;
+#[cfg(feature = "parts")]
 pub mod setting;
 pub mod sheet;
 pub mod shimmer;
+#[cfg(feature = "parts")]
 pub mod sidebar;
 #[cfg(test)]
 mod site;
+#[cfg(feature = "parts")]
 pub mod skeleton;
+#[cfg(feature = "parts")]
 pub mod slider;
 pub mod space;
+#[cfg(feature = "speech")]
 pub mod speech;
 pub mod spinner;
+#[cfg(feature = "parts")]
 pub mod status_bar;
+#[cfg(feature = "parts")]
 pub mod stepper;
 pub mod styled;
 pub mod surface;
 pub mod switch;
+#[cfg(feature = "parts")]
 pub mod tab;
+#[cfg(feature = "parts")]
 pub mod table;
+#[cfg(feature = "parts")]
 pub mod tag;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test;
 pub mod text;
 pub mod theme;
+#[cfg(feature = "parts")]
 pub mod time_field;
 pub mod title_bar;
+#[cfg(feature = "parts")]
 pub mod toolbar;
 pub mod tooltip;
+#[cfg(feature = "parts")]
 pub mod tree;
 pub mod virtual_list;
 pub mod window;
@@ -202,8 +255,11 @@ pub fn init(app: &mut App) {
     saseon_kit::system_notification::init(app);
     menu::init(app);
     list::init(app);
+    #[cfg(feature = "parts")]
     table::init(app);
+    #[cfg(feature = "carousel")]
     carousel::init(app);
+    #[cfg(feature = "diff")]
     diff::init(app);
     native_menu::init(app);
 }
