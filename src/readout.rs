@@ -273,7 +273,7 @@ impl RenderOnce for Readout {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AnyElement, Context, InteractiveElement as _, Render};
+    use gpui::{Context, Render};
 
     use super::*;
 
@@ -345,98 +345,99 @@ mod tests {
         assert_eq!(groups("", 3, " ", ", "), "");
     }
 
-    /// A value, and what stands beside it.
-    struct Beside(&'static str);
+    /// Drawn with the system's own letters, since the test text system measures every one alike.
+    #[cfg(target_os = "macos")]
+    mod in_its_own_letters {
+        use gpui::{AnyElement, InteractiveElement as _};
 
-    impl Render for Beside {
-        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            let mark = |id: &'static str| -> AnyElement {
+        use super::*;
+
+        /// A value, and what stands beside it.
+        struct Beside(&'static str);
+
+        impl Render for Beside {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let mark = |id: &'static str| -> AnyElement {
+                    div()
+                        .debug_selector(move || id.to_owned())
+                        .size(px(8.))
+                        .into_any_element()
+                };
                 div()
-                    .debug_selector(move || id.to_owned())
-                    .size(px(8.))
-                    .into_any_element()
-            };
-            div()
-                .flex()
-                .flex_col()
-                .items_start()
-                .child(
-                    div()
-                        .flex()
-                        .child(
-                            Readout::new("labelled")
-                                .label("Latency")
-                                .value(self.0)
-                                .unit("ms")
-                                .widest("100"),
-                        )
-                        .child(mark("after")),
-                )
-                .child(
-                    div()
-                        .flex()
-                        .w(px(300.))
-                        .justify_end()
-                        .child(Readout::new("at-the-end").value(self.0).unit("ms"))
-                        .child(mark("end")),
-                )
+                    .flex()
+                    .flex_col()
+                    .items_start()
+                    .child(
+                        div()
+                            .flex()
+                            .child(
+                                Readout::new("labelled")
+                                    .label("Latency")
+                                    .value(self.0)
+                                    .unit("ms")
+                                    .widest("100"),
+                            )
+                            .child(mark("after")),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .w(px(300.))
+                            .justify_end()
+                            .child(Readout::new("at-the-end").value(self.0).unit("ms"))
+                            .child(mark("end")),
+                    )
+            }
         }
-    }
 
-    /// The platform's own text system is used, since the test one measures every letter alike.
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn a_value_that_grows_moves_nothing_beside_it() {
-        let mut app = gpui::TestAppContext::build_with_text_system(
-            gpui::TestDispatcher::new(0),
-            None,
-            std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
-        );
-        app.update(crate::init);
-        app.update(|cx| {
-            cx.set_global(crate::theme::Theme::new(
-                &crate::theme::Scheme::SASEON,
-                crate::theme::ThemeMode::Light,
-            ));
-        });
-        let mut places = Vec::new();
-        for value in ["9", "10", "11", "100"] {
-            let (_, window) = app.add_window_view(|_, _| Beside(value));
-            window.run_until_parked();
-            places.push(["after", "end"].map(|id| window.debug_bounds(id).expect("drawn").origin));
+        fn app() -> gpui::TestAppContext {
+            let mut app = gpui::TestAppContext::build_with_text_system(
+                gpui::TestDispatcher::new(0),
+                None,
+                std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
+            );
+            app.update(crate::init);
+            app.update(|cx| {
+                cx.set_global(crate::theme::Theme::new(
+                    &crate::theme::Scheme::SASEON,
+                    crate::theme::ThemeMode::Light,
+                ));
+            });
+            app
         }
-        assert!(
-            places.windows(2).all(|pair| pair[0] == pair[1]),
-            "{places:?}"
-        );
-    }
 
-    /// The figures and the small words beside them stand on one line, at every size.
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn the_unit_stands_on_the_line_the_figures_do() {
-        let mut app = gpui::TestAppContext::build_with_text_system(
-            gpui::TestDispatcher::new(0),
-            None,
-            std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
-        );
-        app.update(crate::init);
-        app.update(|cx| {
-            cx.set_global(crate::theme::Theme::new(
-                &crate::theme::Scheme::SASEON,
-                crate::theme::ThemeMode::Light,
-            ));
-        });
-        let (_, window) = app.add_window_view(|_, _| Beside("9"));
-        window.update(|window, _| {
-            // A capital of the lettering is seven tenths of its size and stands in the middle of its line.
-            for step in [Step::Figure, Step::Sign] {
-                let below = (step.line_height() - step.size() * 0.7) / 2.;
-                assert!(
-                    (f32::from(under(step, window)) - below).abs() < 0.1,
-                    "{step:?}"
+        #[test]
+        fn a_value_that_grows_moves_nothing_beside_it() {
+            let mut app = app();
+            let mut places = Vec::new();
+            for value in ["9", "10", "11", "100"] {
+                let (_, window) = app.add_window_view(|_, _| Beside(value));
+                window.run_until_parked();
+                places.push(
+                    ["after", "end"].map(|id| window.debug_bounds(id).expect("drawn").origin),
                 );
             }
-        });
+            assert!(
+                places.windows(2).all(|pair| pair[0] == pair[1]),
+                "{places:?}"
+            );
+        }
+
+        /// The figures and the small words beside them stand on one line, at every size.
+        #[test]
+        fn the_unit_stands_on_the_line_the_figures_do() {
+            let mut app = app();
+            let (_, window) = app.add_window_view(|_, _| Beside("9"));
+            window.update(|window, _| {
+                // A capital of the lettering is seven tenths of its size and stands in the middle of its line.
+                for step in [Step::Figure, Step::Sign] {
+                    let below = (step.line_height() - step.size() * 0.7) / 2.;
+                    assert!(
+                        (f32::from(under(step, window)) - below).abs() < 0.1,
+                        "{step:?}"
+                    );
+                }
+            });
+        }
     }
 }
