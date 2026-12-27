@@ -12,7 +12,7 @@ quad  #0d0d0f    32.5,82.5 95x25
 quad  #0d0d0f    202.5,82.5 75x25
 quad  #0d0d0f    367.5,82.5 65x25
 quad  #f5f5f3    18,155 124x6
-path  #0d0d0f    449,44 22x22            edges 9 curved
+path  #0d0d0f    449,44 22x22            edges 8 curved
 path  #f5f5f3    453,48 14x14            edges 8 curved
 path  #f5f5f3    338,51.36 125.64x85.64  edges 696 curved
 path  #f5f5f3    18,53 124x99            edges 664 curved

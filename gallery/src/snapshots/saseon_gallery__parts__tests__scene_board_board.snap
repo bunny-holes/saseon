@@ -29,12 +29,12 @@ path  #88888eb3  413,25 1x193               edges 100
 path  #88888e    413,25 1x4                 corners 413,21 414,21 414,29 413,29
 path  #88888e    539,25 4x0.5               corners 539,24.5 547,24.5 547,25.5 539,25.5
 path  #88888e    542.5,25 0.5x4             corners 542.5,21 543.5,21 543.5,29 542.5,29
-path  #b13c16    276,59.46 16x16            edges 19 curved
+path  #b13c16    276,59.46 16x16            edges 16 curved
 path  #ebebe9    276.5,59.96 15x15          edges 8 curved
 path  #b13c16    281.5,64.96 5x5            edges 8 curved
 path  #b13c16    269.76,66.96 28.49x1       corners 269.76,66.96 298.24,66.96 298.24,67.96 269.76,67.96
 path  #5a5a5fbf  218.75,105.41 1x27         edges 20
-path  #5a5a5fbf  211.27,112.26 15.98x15.95  edges 57 curved
+path  #5a5a5fbf  211.27,112.26 15.98x15.95  edges 56 curved
 path  #ebebe9    211.75,112.71 15x15        edges 8 curved
 path  #88888e    25,117.5 0.5x8             corners 24.5,117.5 25.5,117.5 25.5,125.5 24.5,125.5
 path  #88888e    154,117.5 1x8              corners 154,117.5 155,117.5 155,125.5 154,125.5

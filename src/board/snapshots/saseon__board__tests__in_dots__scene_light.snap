@@ -52,46 +52,46 @@ quad  #0d0d0f    442,703.5 12.5x2
 path  #5a5a5f    48.36,45.86 111.78x89.28    edges 208 curved
 path  #b13c16    192.45,45.95 111.6x89.1     edges 552 curved
 path  #0d0d0f    336.45,45.95 111.6x89.1     edges 560 curved
-path  #5a5a5f    168.5,76 15.5x15.5          edges 33 curved
-path  #0d0d0f    312.5,76 15.5x15.5          edges 19 curved
-path  #d4d4d2    169.5,77 13.5x13.5          edges 9 curved
+path  #5a5a5f    168.5,76 15.5x15.5          edges 32 curved
+path  #0d0d0f    312.5,76 15.5x15.5          edges 16 curved
+path  #d4d4d2    169.5,77 13.5x13.5          edges 8 curved
 path  #d4d4d2    313.5,77 13.5x13.5          edges 8 curved
-path  #0d0d0f    317.91,81.41 4.68x4.67      edges 10 curved
+path  #0d0d0f    317.91,81.41 4.68x4.67      edges 8 curved
 path  #5a5a5f    163.88,82.75 24.75x2        edges 16
 path  #0d0d0f    307.88,82.75 24.75x2        corners 307.88,82.75 332.63,82.75 332.63,84.75 307.88,84.75
 path  #0d0d0f    247.25,138.88 2x29.25       corners 247.25,138.88 249.25,138.88 249.25,168.13 247.25,168.13
-path  #0d0d0f    240.5,145.75 15.5x15.5      edges 20 curved
-path  #d4d4d2    241.5,146.75 13.5x13.5      edges 9 curved
-path  #0d0d0f    245.91,151.16 4.68x4.67     edges 10 curved
+path  #0d0d0f    240.5,145.75 15.5x15.5      edges 16 curved
+path  #d4d4d2    241.5,146.75 13.5x13.5      edges 8 curved
+path  #0d0d0f    245.91,151.16 4.68x4.67     edges 8 curved
 path  #0d0d0f    192.45,171.95 111.6x89.1    edges 112 curved
 path  #5a5a5f    48.36,332.36 111.78x89.28   edges 208 curved
 path  #5a5a5f    192.36,332.36 111.78x89.28  edges 208 curved
 path  #5a5a5f    336.36,332.36 111.78x89.28  edges 208 curved
 path  #b13c16    481.13,333.13 110.25x74.25  edges 160 curved
 path  #b13c16    535.25,358.23 2x6.17        corners 535.25,358.23 537.25,358.23 537.25,364.4 535.25,364.4
-path  #b13c16    527.73,361.74 17.03x17.03   edges 18 curved
-path  #5a5a5f    168.5,362.5 15.5x15.5       edges 33 curved
-path  #0d0d0f    312.5,362.5 15.5x15.5       edges 19 curved
-path  #d4d4d2    169.5,363.5 13.5x13.5       edges 9 curved
+path  #b13c16    527.73,361.74 17.03x17.03   edges 16 curved
+path  #5a5a5f    168.5,362.5 15.5x15.5       edges 32 curved
+path  #0d0d0f    312.5,362.5 15.5x15.5       edges 16 curved
+path  #d4d4d2    169.5,363.5 13.5x13.5       edges 8 curved
 path  #d4d4d2    313.5,363.5 13.5x13.5       edges 8 curved
-path  #0d0d0f    317.91,367.91 4.68x4.67     edges 10 curved
+path  #0d0d0f    317.91,367.91 4.68x4.67     edges 8 curved
 path  #5a5a5f    163.88,369.25 24.75x2       edges 16
 path  #0d0d0f    307.88,369.25 24.75x2       corners 307.88,369.25 332.63,369.25 332.63,371.25 307.88,371.25
 path  #b13c16    524.23,369.25 6.17x2        corners 524.23,369.25 530.4,369.25 530.4,371.25 524.23,371.25
 path  #b13c16    542.1,369.25 6.17x2         corners 542.1,369.25 548.27,369.25 548.27,371.25 542.1,371.25
 path  #b13c16    535.25,376.1 2x6.17         corners 535.25,376.1 537.25,376.1 537.25,382.27 535.25,382.27
 path  #0d0d0f    247.25,425.38 2x29.25       corners 247.25,425.38 249.25,425.38 249.25,454.63 247.25,454.63
-path  #0d0d0f    240.5,432.25 15.5x15.5      edges 19 curved
-path  #d4d4d2    241.5,433.25 13.5x13.5      edges 9 curved
-path  #0d0d0f    245.91,437.66 4.68x4.67     edges 10 curved
+path  #0d0d0f    240.5,432.25 15.5x15.5      edges 16 curved
+path  #d4d4d2    241.5,433.25 13.5x13.5      edges 8 curved
+path  #0d0d0f    245.91,437.66 4.68x4.67     edges 8 curved
 path  #0d0d0f    192.45,458.45 111.6x89.1    edges 112 curved
 path  #b13c16    480.45,458.45 111.6x75.6    edges 672 curved
 path  #b13c16    48.45,623.45 111.6x75.6     edges 152 curved
 path  #b13c1699  336.45,623.45 111.6x75.6    edges 160 curved
 path  #5a5a5f    193.13,624.13 110.25x74.25  edges 76 curved
-path  #5a5a5f    148.33,624.84 10.33x10.33   edges 22 curved
-path  #5a5a5fbf  295.25,627.75 4.5x4.5       edges 17 curved
-path  #5a5a5f    152.04,628.55 2.92x2.91     edges 11 curved
+path  #5a5a5f    148.33,624.84 10.33x10.33   edges 19 curved
+path  #5a5a5fbf  295.25,627.75 4.5x4.5       edges 16 curved
+path  #5a5a5f    152.04,628.55 2.92x2.91     edges 8 curved
 icon  #1a0b06    288.5,45.5 16x16
 text  #0d0d0f    305.5,62.5 28.5x8.5         glyphs 4
 icon  #5a5a5f    59.5,75.5 16x16
