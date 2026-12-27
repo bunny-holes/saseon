@@ -909,12 +909,13 @@ mod tests {
                     .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
-                    // The palette shows the keys of its commands, and Redo's are others on Windows and Linux.
-                    cx.bind_keys([gpui::KeyBinding::new(
-                        "cmd-shift-z",
-                        saseon::input::Redo,
-                        None,
-                    )]);
+                    // The scene uses Mac labels on every host. Windows and Linux also bind
+                    // Ctrl+Insert and Shift+Insert in Input, and have a different Redo key.
+                    cx.bind_keys([
+                        gpui::KeyBinding::new("cmd-shift-z", saseon::input::Redo, None),
+                        gpui::KeyBinding::new("cmd-c", saseon::input::Copy, Some("Input")),
+                        gpui::KeyBinding::new("cmd-v", saseon::input::Paste, Some("Input")),
+                    ]);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
                     cx.set_reduce_motion(true);
                 });
