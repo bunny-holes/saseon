@@ -21,10 +21,21 @@ Window
   Label  value=PLATE
   Label  value=ONACCENT
   Label  value=TYPE
+  Label  value="A PLACE"
+  Label  value=Desk
+  Label  value="A MEASURE"
+  Label  value="7.2 98% 12:45"
+  Label  value="A NAME"
   Label  value="Chakra Petch"
+  Label  value="A SENTENCE"
   Label  value="Inter Tight sets what a window says."
-  Label  value="JetBrains Mono  0123456789  {}[]=>"
-  Label  value="Micro: small, spaced, mono"
+  Label  value="A FACT"
+  Label  value="JetBrains Mono 10.0.1.24:24800"
+  Label  value=LETTERING
+  Label  value="ABCDEFGHI JKLMNOPQR STUVWXYZ"
+  Label  value="0123456789 — + − = ×"
+  Label  value=". , : ; … · • ! ? ( ) / % ° - – ← ↑ → ↓"
+  Label  value="ÀÁÂÃÄÅ ÆÇÐÑØÞẞ"
   Label  value=FORM
   Label  value="KEY 8"
   Label  value="ROW 14"
@@ -109,9 +120,13 @@ Window
   Label  value=Strong
   Label  value=Lead
   Label  value=Title
+  Label  value=Name
   Label  value=Heading
+  Label  value=Banner
   Label  value=Figure
+  Label  value=Sign
   Label  value=Mono
+  Label  value=Value
   Label  value=SPACE
   Label  value="Hair 2"
   Label  value="Tight 4"

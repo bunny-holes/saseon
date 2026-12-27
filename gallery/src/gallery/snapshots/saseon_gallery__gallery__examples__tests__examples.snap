@@ -45,15 +45,15 @@ Window
   Button "System"  on_action=Click,Focus
   Label  value="Compare hover, focus and selection in both looks."
 
-pages-tab-0          522.5,18 96x34
-pages-tab-1          618.5,18 88x34
-window-bar-minimize  115,168 30x22
-window-bar-zoom      146,168 30x22
-window-bar-close     84,168 30x22
-target               554,142 36x36
-two                  115,416 53x22
-pin                  46,484 42x28
-check                96,487 116x22
-details              510,416 157x36
-remove               46,602 166x36
-night                597,609 62x22
+pages-tab-0          565.5,29 96x34
+pages-tab-1          661.5,29 88x34
+window-bar-minimize  115,190 30x22
+window-bar-zoom      146,190 30x22
+window-bar-close     84,190 30x22
+target               554,164 36x36
+two                  115,438 53x22
+pin                  46,506 42x28
+check                96,509 116x22
+details              510,438 157x36
+remove               46,624 166x36
+night                597,631 62x22

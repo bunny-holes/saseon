@@ -41,6 +41,11 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
   where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
   differ.
+- A font has one job (`theme/src/step.rs`, `web/line.css`): a place and a measure are in saseon's lettering, a thing's
+  name in Chakra Petch, a sentence in Inter Tight, a fact in JetBrains Mono. A line takes a `Step`, never a size. The
+  lettering is never set under 20px. It is drawn in `xtask/src/lettering/drawing.rs`, which says what every letter keeps
+  to, and made with `cargo xtask lettering`; Korean falls to the system's font, bold, since on the same grid a syllable
+  such as 결 has no room for a stem and its cuts.
 - Dots say whether a thing is there: a full screen of them is there, hatching in dots is away, a broken edge waits, the
   bare field is nothing. They stand on one lattice at 45 degrees whose half step is a whole number of the screen's
   pixels (`src/draw/dots.rs`). The dots of a thing are one path and the field one repeated picture, never an element or a

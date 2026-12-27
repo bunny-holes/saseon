@@ -213,6 +213,51 @@ export function formSteps(formRs: string, scale: string, read: string): FormStep
   return steps;
 }
 
+/** One step of text: its name in the crate, its font and its measures in pixels. */
+export interface TextStep {
+  name: string;
+  family: string;
+  size: number;
+  line: number;
+}
+
+/** The steps of text in theme/src/step.rs, in the order `Step::ALL` gives them. */
+export function textSteps(stepRs: string): TextStep[] {
+  const path = "theme/src/step.rs";
+  const given = (read: string) => {
+    const body = between(stepRs, `pub const fn ${read}(self)`, "\n    }\n", path);
+    const arms = body.matchAll(/((?:\|?\s*Self::\w+\s*)+)=>\s*\{?\s*([\w.]+)/g);
+    return new Map(
+      [...arms].flatMap(([, names, value]) =>
+        [...names.matchAll(/Self::(\w+)/g)].map(([, name]) => [name, value] as const),
+      ),
+    );
+  };
+  const [families, sizes, lines] = ["family", "size", "line_height"].map(given);
+  const all = between(stepRs, "pub const ALL:", "];", path);
+  return [...all.matchAll(/Self::(\w+)/g)].map(([, name]) => {
+    const [family, size, line] = [families.get(name), sizes.get(name), lines.get(name)];
+    if (!family || !size || !line) throw new Error(`${path}: Step::${name} is not whole`);
+    return { name, family, size: Number(size), line: Number(line) };
+  });
+}
+
+/** The characters saseon's own font is drawn for (xtask/src/lettering/drawing.rs), but for the small letters. */
+export function lettering(drawingRs: string): string[] {
+  const path = "xtask/src/lettering/drawing.rs";
+  const drawn = ["CAPITALS", "FIGURES", "MARKS", "ACCENTED"].map((list) => {
+    const rows = between(drawingRs, `const ${list}:`, "\n];", path);
+    const letters = [...rows.matchAll(/\(\s*'(\\u\{[0-9a-f]+\}|\\?.)',/gu)].map(([, letter]) =>
+      letter
+        .replace(/\\u\{([0-9a-f]+)\}/, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+        .replace(/^\\(.)$/, "$1"),
+    );
+    if (letters.length === 0) throw new Error(`${path}: ${list} draws no letter`);
+    return letters.join("");
+  });
+  return drawn;
+}
+
 /** The `version` of the first `[package]` in a Cargo.toml. */
 export function crateVersion(cargoToml: string): string {
   const version = /^version = "([^"]+)"$/m.exec(cargoToml)?.[1];

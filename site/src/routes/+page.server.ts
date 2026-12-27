@@ -4,19 +4,23 @@ import galleryView from "../../../gallery/src/gallery.rs?raw";
 import formRs from "../../../theme/src/form.rs?raw";
 import iconRs from "../../../assets/src/icon.rs?raw";
 import schemeRs from "../../../theme/src/scheme.rs?raw";
+import stepRs from "../../../theme/src/step.rs?raw";
 import themeRs from "../../../theme/src/theme.rs?raw";
 import tokenRs from "../../../theme/src/token.rs?raw";
+import drawingRs from "../../../xtask/src/lettering/drawing.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
 import { dependencies, version } from "#lib/install.ts";
 import {
   formSteps,
   glyphs,
+  lettering,
   linesStarting,
   pairings,
   rustItem,
   rustItemHolding,
   schemes,
+  textSteps,
   themePairs,
 } from "#lib/source.ts";
 import type { PageServerLoad } from "./$types";
@@ -40,6 +44,7 @@ export const load: PageServerLoad = () => {
     schemes: schemes(schemeRs, byFileName(schemeFiles)),
     pairings: pairings(lineCss),
     tokens: themePairs(tokenRs),
+    type: { steps: textSteps(stepRs), lettering: lettering(drawingRs) },
     form: {
       cuts: formSteps(formRs, "Chamfer", "px"),
       strokes: formSteps(formRs, "Stroke", "px"),

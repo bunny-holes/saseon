@@ -42,7 +42,7 @@ pub use form::{Chamfer, Dot, Fade, Hatch, Pace, Stroke};
 pub use notification::{NotificationDelivery, NotificationSettings};
 pub use scheme::{Palette, Role, Scheme, Shade};
 pub use space::Space;
-pub use step::{DISPLAY, MONO, SANS, Step};
+pub use step::{DISPLAY, MONO, SANS, STENCIL, Step};
 #[cfg(feature = "gpui")]
 pub use theme::{ActiveTheme, Danger, Theme};
 pub use token::{Pairing, ThemeMode, Token};

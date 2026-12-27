@@ -28,13 +28,13 @@ quad  #88888e  192,25 1x34
 quad  #88888e  227,25 1x34
 quad  #88888e  232,25 1x34
 quad  #88888e  267,25 1x34
+quad  #88888e  192,59 36x1
+quad  #88888e  232,59 36x1
+text  #0d0d0f  33,40.5 18x21   glyphs 1
+text  #0d0d0f  73,40.5 18x21   glyphs 1
+text  #0d0d0f  113,40.5 18x21  glyphs 1
+text  #0d0d0f  161,40.5 18x21  glyphs 1
 quad  #88888e  24,59 36x1
 quad  #88888e  64,59 36x1
 quad  #88888e  104,59 36x1
 quad  #88888e  152,59 36x1
-quad  #88888e  192,59 36x1
-quad  #88888e  232,59 36x1
-text  #0d0d0f  36.5,41 11x12.5   glyphs 1
-text  #0d0d0f  76.5,41 11x12.5   glyphs 1
-text  #0d0d0f  116.5,41 11x12.5  glyphs 1
-text  #0d0d0f  164.5,41 11x12.5  glyphs 1

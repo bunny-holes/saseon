@@ -36,7 +36,7 @@
     <Platforms numeral="II" />
     <Index numeral="III" />
     <Colour numeral="IV" schemes={data.schemes} pairings={data.pairings} tokens={data.tokens} />
-    <Type numeral="V" />
+    <Type numeral="V" {...data.type} />
     <Form numeral="VI" {...data.form} />
     <Drawing numeral="VII" />
     <Icons numeral="VIII" glyphs={data.glyphs} />

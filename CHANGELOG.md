@@ -25,6 +25,10 @@ says so here with how to move.
 - An `Empty` place stands on a field of dots, which leave what it says clear.
 - The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
   faint as any picture that is no longer how things are, 0.6 where it was 0.4.
+- **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
+  all one width, so a value that changes moves nothing. `OtpInput` shows its digits in the lettering, and `NumberInput`
+  and `TimeField` theirs in figures of one width. Move: a line that keeps the old look takes `Step::Banner`.
+- **`Step::ALL` holds thirteen steps.** Move: an array written `[Step; 9]` becomes `[Step; 13]`.
 - `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
 - `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
   accent.
@@ -214,6 +218,15 @@ says so here with how to move.
 
 ### Added
 
+- **saseon's own lettering, Saseon Stencil**, for the name of a place and for what is measured: a font cut as a stencil
+  is, drawn for saseon (OFL-1.1). It has the capitals of the languages written in Latin letters, which small letters
+  show, so a title is written `Desk` and read as a word; figures all one width with the signs beside them, a dash for a
+  value not known and a space (U+2007) for a figure that is not there; and the marks and arrows an instrument needs.
+  Korean is set in the system's font beside it, as bold. `saseon-assets` compiles it in (`fonts::STENCIL`) and
+  `web/line.css` brings it (`font-stencil`). `cargo xtask lettering` makes the file from its drawing.
+- `Step::Sign` (50px, the name of a place), `Step::Banner` and `Step::Name` (36px and 18px, a thing's name) and
+  `Step::Value` (14px mono, a fact that is looked for), and `Step::name`. `web/line.css` has every step as a utility:
+  `step-sign`, `step-figure`, `step-body` and the rest.
 - **A board in dots.** `Board::with_variant(BoardVariant::Dots)`, and `Shelf`'s, draws one field of faint dots on a lattice
   at 45 degrees and each `Piece` as a small screen of lit ones. Which dots are lit tells its state: all of them when it is
   there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with

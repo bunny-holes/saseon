@@ -127,6 +127,7 @@ impl RenderOnce for TimeField {
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
             .line_height(px(if small { 16. } else { 20. }))
+            .tabular()
             .when(disabled, |field| field.fade(Fade::Disabled));
         // The behaviour layer's field takes no children: the ring goes round it from a box of its size.
         div()

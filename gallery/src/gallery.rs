@@ -5,9 +5,8 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AppContext as _, ClickEvent, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
-    div, px, svg,
+    AppContext as _, ClickEvent, Context, Div, Entity, Hsla, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
@@ -41,7 +40,7 @@ use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
-use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
+use saseon::theme::{Fill, SANS, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
@@ -201,6 +200,7 @@ impl Render for Gallery {
                             .gap(px(GAP))
                             .child(card("COLOUR", tokens(theme), theme))
                             .child(card("TYPE", type_specimen(theme), theme))
+                            .child(card("LETTERING", lettering(theme), theme))
                             .child(card("FORM", form(theme), theme))
                             .child(card("DRAWING", drawing(theme), theme))
                             .child(card("CONTROLS", controls(self.switches, cx), theme))
@@ -246,12 +246,9 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                             "name",
                             "Saseon",
                             div()
-                                .font_family(DISPLAY)
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_size(px(26.))
-                                .line_height(px(34.))
+                                .step(Step::Sign)
                                 .text_color(theme.onaccent())
-                                .child("SASEON"),
+                                .child("Saseon"),
                         )),
                 )
                 .child(static_text(
@@ -346,39 +343,54 @@ fn swatch(name: &str, color: Hsla, theme: &Theme) -> impl IntoElement {
         .child(said_name("swatch", name, theme))
 }
 
+/// A line in each font, under the job it has.
 fn type_specimen(theme: &Theme) -> impl IntoElement {
+    let jobs = [
+        ("A PLACE", Step::Sign, "Desk"),
+        ("A MEASURE", Step::Figure, "7.2 98% 12:45"),
+        ("A NAME", Step::Heading, "Chakra Petch"),
+        (
+            "A SENTENCE",
+            Step::Lead,
+            "Inter Tight sets what a window says.",
+        ),
+        ("A FACT", Step::Value, "JetBrains Mono 10.0.1.24:24800"),
+    ];
     div()
         .flex()
         .flex_col()
-        .gap(px(10.))
-        .child(said(
-            "display",
-            "Chakra Petch",
+        .gap_by(Space::Gap)
+        .children(jobs.map(|(job, step, line)| {
             div()
-                .font_family(DISPLAY)
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(30.))
-                .line_height(px(36.)),
-        ))
-        .child(said(
-            "sans",
-            "Inter Tight sets what a window says.",
-            div().text_size(px(16.)).line_height(px(24.)),
-        ))
-        .child(said(
-            "mono",
-            "JetBrains Mono  0123456789  {}[]=>",
-            div()
-                .font_family(MONO)
-                .text_size(px(13.))
-                .line_height(px(20.))
-                .text_color(theme.muted()),
-        ))
-        .child(static_text(
-            "micro",
-            "Micro: small, spaced, mono",
-            Label::micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted()),
-        ))
+                .flex()
+                .flex_col()
+                .gap_by(Space::Tight)
+                .child(said_name("job", job, theme))
+                .child(said(job, line, div().step(step)))
+        }))
+}
+
+/// Every letter of saseon's own lettering but the capitals with an accent, of which there is one of each accent.
+const LETTERING: [(&str, &str); 4] = [
+    ("capitals", "ABCDEFGHI JKLMNOPQR STUVWXYZ"),
+    ("figures", "0123456789 \u{2014} + \u{2212} = \u{d7}"),
+    (
+        "marks",
+        ". , : ; \u{2026} \u{b7} \u{2022} ! ? ( ) / % \u{b0} - \u{2013} \u{2190} \u{2191} \u{2192} \u{2193}",
+    ),
+    (
+        "accents",
+        "\u{c0}\u{c1}\u{c2}\u{c3}\u{c4}\u{c5} \u{c6}\u{c7}\u{d0}\u{d1}\u{d8}\u{de}\u{1e9e}",
+    ),
+];
+
+/// saseon's own lettering, letter by letter.
+fn lettering(theme: &Theme) -> impl IntoElement {
+    div().flex().flex_col().gap_by(Space::Gap).children(
+        LETTERING.map(|(id, letters)| {
+            said(id, letters, div().step(Step::Figure).tone(Tone::Ink, theme))
+        }),
+    )
 }
 
 /// `line` drawn in `style` and read as it is drawn.
@@ -1531,7 +1543,7 @@ mod tests {
         let (gallery, window) = cx.add_window_view(|_, _| library());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 2.)));
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
         window.run_until_parked();
         let click = |window: &mut VisualTestContext, id| {
             let at = window
@@ -1586,7 +1598,7 @@ mod tests {
         cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, mut window) = test::open(cx, |_, _| library());
         let window = &mut window;
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 4.)));
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 5.)));
         window.run_until_parked();
         let at = window
             .debug_bounds("dialog-open")
@@ -1652,14 +1664,14 @@ mod tests {
         window.run_until_parked();
         let mut trace = String::new();
         for (step, x, y, expected) in [
-            ("outside", 480., 80., theme.panel()),
-            ("blank", 480., 35., theme.panel2()),
-            ("label", 280., 35., theme.panel2()),
-            ("leave", 480., 80., theme.panel()),
-            ("padding", 500., 63., theme.panel2()),
-            ("tab", 600., 35., theme.panel2()),
-            ("blank again", 480., 35., theme.panel2()),
-            ("outside again", 480., 80., theme.panel()),
+            ("outside", 480., 100., theme.panel()),
+            ("blank", 480., 46., theme.panel2()),
+            ("label", 280., 46., theme.panel2()),
+            ("leave", 480., 100., theme.panel()),
+            ("padding", 500., 85., theme.panel2()),
+            ("tab", 600., 46., theme.panel2()),
+            ("blank again", 480., 46., theme.panel2()),
+            ("outside again", 480., 100., theme.panel()),
             ("top edge", 480., 1., theme.panel2()),
             ("exit above", 480., -1., theme.panel()),
             ("return", 480., 1., theme.panel2()),
@@ -1680,7 +1692,7 @@ mod tests {
                     .painted_quads()
                     .iter()
                     .find(|quad| {
-                        quad.bounds.size == size(px(WINDOW.0), px(70.)).scale(window.scale_factor())
+                        quad.bounds.size == size(px(WINDOW.0), px(92.)).scale(window.scale_factor())
                     })
                     .and_then(|quad| quad.background.as_solid())
                     .expect("full-width title fill")
@@ -1694,7 +1706,7 @@ mod tests {
     const LINE: &str = "ink on panel: the header's micro line";
     const RING: &str = "ink on panel: the header's live ring";
     const HOVER: &str = "ink on hovered panel: the header's micro line and ring";
-    const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
+    const NAME: &str = "onaccent on accent: the name in the header, 50px bold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
     fn pairs_drawn(theme: &Theme) -> [Pair; 8] {

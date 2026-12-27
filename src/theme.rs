@@ -13,8 +13,8 @@ use gpui::{
     LayoutId, Pixels, Window,
 };
 pub use saseon_theme::{
-    ActiveTheme, DISPLAY, Danger, Fill, MONO, Oklch, Pairing, Palette, Role, SANS, Scheme, Shade,
-    Theme, ThemeMode, Token, Tone, kit, oklch, palettes,
+    ActiveTheme, DISPLAY, Danger, Fill, MONO, Oklch, Pairing, Palette, Role, SANS, STENCIL, Scheme,
+    Shade, Theme, ThemeMode, Token, Tone, kit, oklch, palettes,
 };
 
 /// The theme as the behaviour layer under the parts (GPUI Kit's `gpui-base`) takes it: light or dark. With

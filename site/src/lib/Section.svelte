@@ -18,7 +18,7 @@
 >
   <header class="lg:sticky lg:top-8 lg:self-start">
     <p class="micro tabular-nums" aria-hidden="true">{numeral}</p>
-    <h2 {id} class="mt-2 font-display text-[26px] leading-tight font-semibold text-balance">{title}</h2>
+    <h2 {id} class="mt-2 step-heading text-balance">{title}</h2>
   </header>
   <div class="min-w-0">
     {#if lede}

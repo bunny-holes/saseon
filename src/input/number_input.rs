@@ -11,7 +11,7 @@ use super::{InputState, dress};
 use crate::button::height;
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
-use crate::styled::StyledExt as _;
+use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -163,6 +163,7 @@ impl RenderOnce for NumberInput {
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
             .line_height(px(if small { 16. } else { 20. }))
+            .tabular()
             .text_color(theme.ink())
             .refine_style(&self.style)
             .when(self.disabled, |frame| frame.opacity(Fade::Disabled.share()))

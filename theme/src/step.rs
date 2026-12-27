@@ -1,13 +1,22 @@
 //! The steps of text: a font, a size, a line height and a weight for each use, so an app names what a line is and never
 //! sets a size.
+//!
+//! A font has one job. A place or a measure is set in saseon's own lettering ([`STENCIL`]), a thing's name in
+//! [`DISPLAY`], a sentence in [`SANS`] and a fact in [`MONO`].
 
-/// The font of names and titles.
+/// The font of a place and of a measure: saseon's own lettering, cut as a stencil is, whose figures are all one width.
+/// It has the capitals of the languages written in Latin letters, which small letters show, the figures and the marks
+/// beside them. A letter it lacks, Korean among them, is set in the system's font as bold as it is. It is never set
+/// under 20px, where its cuts close.
+pub const STENCIL: &str = "Saseon Stencil";
+
+/// The font of names.
 pub const DISPLAY: &str = "Chakra Petch";
 
-/// The font of the words a control says: option titles.
+/// The font of sentences: the words a window and its controls say.
 pub const SANS: &str = "Inter Tight";
 
-/// The font of the small upper-case lines under a name.
+/// The font of facts: an address, a value, a unit, the small upper-case lines under a name.
 pub const MONO: &str = "JetBrains Mono";
 
 /// A named step of text: its font, size, weight and line height. saseon's `ThemeStyled::step` sets one on any element;
@@ -27,27 +36,58 @@ pub enum Step {
     Lead,
     /// 18px on 24px, semibold: the title of a section or a dialog.
     Title,
-    /// 26px on 34px in the display face: the name of a screen.
+    /// 18px on 24px in the display face: the name of a thing among others, such as a device in a list.
+    Name,
+    /// 26px on 34px in the display face: the name of what is on the screen.
     Heading,
-    /// 34px on 40px in the display face: a figure read from afar, such as a code.
+    /// 36px on 44px in the display face: the name of the one thing a panel is about.
+    Banner,
+    /// 40px on 40px in saseon's lettering: a measure read from across a room, such as a latency or a code.
     Figure,
-    /// 12px on 16px in the mono face: a value, an address, a line of facts.
+    /// 50px on 56px in saseon's lettering: the name of a place, such as a screen.
+    Sign,
+    /// 12px on 16px in the mono face: an address, a unit, a line of facts.
     Mono,
+    /// 14px on 20px in the mono face, medium: a fact that is looked for, such as a value beside its label.
+    Value,
 }
 
 impl Step {
-    /// Every step, from the smallest.
-    pub const ALL: [Self; 9] = [
+    /// Every step, a font at a time, each from its smallest.
+    pub const ALL: [Self; 13] = [
         Self::Small,
         Self::Label,
         Self::Body,
         Self::Strong,
         Self::Lead,
         Self::Title,
+        Self::Name,
         Self::Heading,
+        Self::Banner,
         Self::Figure,
+        Self::Sign,
         Self::Mono,
+        Self::Value,
     ];
+
+    /// The step's name, as the web writes it (`step-sign`).
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Small => "small",
+            Self::Label => "label",
+            Self::Body => "body",
+            Self::Strong => "strong",
+            Self::Lead => "lead",
+            Self::Title => "title",
+            Self::Name => "name",
+            Self::Heading => "heading",
+            Self::Banner => "banner",
+            Self::Figure => "figure",
+            Self::Sign => "sign",
+            Self::Mono => "mono",
+            Self::Value => "value",
+        }
+    }
 
     /// The step's font family.
     pub const fn family(self) -> &'static str {
@@ -55,20 +95,24 @@ impl Step {
             Self::Small | Self::Label | Self::Body | Self::Strong | Self::Lead | Self::Title => {
                 SANS
             }
-            Self::Heading | Self::Figure => DISPLAY,
-            Self::Mono => MONO,
+            Self::Name | Self::Heading | Self::Banner => DISPLAY,
+            Self::Figure | Self::Sign => STENCIL,
+            Self::Mono | Self::Value => MONO,
         }
     }
 
-    /// The size of its letters in pixels.
+    /// The size of its letters in pixels. A capital of [`STENCIL`] is seven tenths of it, so in both its steps it is a
+    /// whole number of pixels tall.
     pub const fn size(self) -> f32 {
         match self {
             Self::Small | Self::Label | Self::Mono => 12.,
-            Self::Body | Self::Strong => 14.,
+            Self::Body | Self::Strong | Self::Value => 14.,
             Self::Lead => 16.,
-            Self::Title => 18.,
+            Self::Title | Self::Name => 18.,
             Self::Heading => 26.,
-            Self::Figure => 34.,
+            Self::Banner => 36.,
+            Self::Figure => 40.,
+            Self::Sign => 50.,
         }
     }
 
@@ -76,19 +120,27 @@ impl Step {
     pub const fn line_height(self) -> f32 {
         match self {
             Self::Small | Self::Label | Self::Mono => 16.,
-            Self::Body | Self::Strong => 20.,
-            Self::Lead | Self::Title => 24.,
+            Self::Body | Self::Strong | Self::Value => 20.,
+            Self::Lead | Self::Title | Self::Name => 24.,
             Self::Heading => 34.,
             Self::Figure => 40.,
+            Self::Banner => 44.,
+            Self::Sign => 56.,
         }
     }
 
-    /// Its weight as CSS writes it: 400 regular, 500 medium, 600 semibold.
+    /// Its weight as CSS writes it: 400 regular, 500 medium, 600 semibold, 700 bold.
     pub const fn weight(self) -> u16 {
         match self {
             Self::Small | Self::Body | Self::Mono => 400,
-            Self::Lead => 500,
-            Self::Label | Self::Strong | Self::Title | Self::Heading | Self::Figure => 600,
+            Self::Lead | Self::Value => 500,
+            Self::Label
+            | Self::Strong
+            | Self::Title
+            | Self::Name
+            | Self::Heading
+            | Self::Banner => 600,
+            Self::Figure | Self::Sign => 700,
         }
     }
 
@@ -109,8 +161,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_steps_grow_from_the_smallest() {
-        let sizes = Step::ALL.map(Step::size);
-        assert!(sizes[..8].windows(2).all(|pair| pair[0] <= pair[1]));
+    fn the_steps_of_a_font_grow_from_the_smallest() {
+        for pair in Step::ALL.windows(2) {
+            assert!(
+                pair[0].family() != pair[1].family() || pair[0].size() <= pair[1].size(),
+                "{pair:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_lettering_is_large_enough_for_its_cuts_and_a_whole_number_of_pixels_tall() {
+        let set_in = Step::ALL
+            .into_iter()
+            .filter(|step| step.family() == STENCIL);
+        for step in set_in {
+            let capital = step.size() * 0.7;
+            assert!(
+                step.size() >= 20. && (capital - capital.round()).abs() < 1e-3,
+                "{step:?}: a capital is {capital}px"
+            );
+        }
     }
 }

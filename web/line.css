@@ -121,6 +121,14 @@
   }
 }
 
+/* saseon's own lettering, the one font this package brings, since no other place has it (OFL-1.1). */
+@font-face {
+  font-family: "Saseon Stencil";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/saseon-stencil-700.ttf") format("truetype");
+}
+
 @theme inline {
   --color-ground: var(--ground);
   --color-panel: var(--panel);
@@ -142,6 +150,7 @@
   --color-error: var(--error);
   --color-onerror: var(--onerror);
   --color-selection: var(--selection);
+  --font-stencil: "Saseon Stencil", "Chakra Petch", "Pretendard Variable", system-ui, sans-serif;
   --font-sans: "Inter Tight", "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-display: "Chakra Petch", "Pretendard Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -309,6 +318,49 @@
     border-bottom-left-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
+}
+
+/* The steps of text: a font, a size, a line and a weight by what a line is, so a page names it and never sets a size. A
+   place and a measure are in saseon's lettering, a thing's name in the display face, a sentence in the sans, a fact in
+   the mono. */
+@utility step-small {
+  font: 400 12px/16px var(--font-sans);
+}
+@utility step-label {
+  font: 600 12px/16px var(--font-sans);
+}
+@utility step-body {
+  font: 400 14px/20px var(--font-sans);
+}
+@utility step-strong {
+  font: 600 14px/20px var(--font-sans);
+}
+@utility step-lead {
+  font: 500 16px/24px var(--font-sans);
+}
+@utility step-title {
+  font: 600 18px/24px var(--font-sans);
+}
+@utility step-name {
+  font: 600 18px/24px var(--font-display);
+}
+@utility step-heading {
+  font: 600 26px/34px var(--font-display);
+}
+@utility step-banner {
+  font: 600 36px/44px var(--font-display);
+}
+@utility step-figure {
+  font: 700 40px/40px var(--font-stencil);
+}
+@utility step-sign {
+  font: 700 50px/56px var(--font-stencil);
+}
+@utility step-mono {
+  font: 400 12px/16px var(--font-mono);
+}
+@utility step-value {
+  font: 500 14px/20px var(--font-mono);
 }
 
 /* Something that is not there: hatched like a plate with nothing behind it. */

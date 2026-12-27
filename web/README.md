@@ -63,5 +63,11 @@ name of your own, change the numbers, import it after `theme.css`, and take it w
 To keep a scheme the same in an app, give the GPUI crate the same numbers as a `Scheme` (`saseon_theme::Scheme::new`),
 and check its contrast with `saseon::test::pairs`.
 
-The page loads the fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
+A line of text takes a step, which is its font, size, line and weight: `step-sign` the name of a place, `step-figure` a
+measure, `step-name`, `step-heading` and `step-banner` the name of a thing, `step-small`, `step-label`, `step-body`,
+`step-strong`, `step-lead` and `step-title` a sentence, `step-mono` and `step-value` a fact. They are the GPUI crate's
+`Step`.
+
+`line.css` brings saseon's own lettering, Saseon Stencil 700 (`fonts/`, OFL-1.1), which is nowhere else. The page loads
+the other fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
 `assets/fonts` of this repository, OFL-1.1).

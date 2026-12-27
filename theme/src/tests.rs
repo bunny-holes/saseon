@@ -5,8 +5,8 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::{
-    ActiveTheme as _, Chamfer, Dot, Fade, Hatch, Oklch, Pace, Role, Scheme, Shade, Stroke, Theme,
-    ThemeMode, Token, oklch,
+    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Oklch, Pace, Role, SANS, STENCIL, Scheme,
+    Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
 };
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
@@ -236,6 +236,26 @@ fn token(theme: &Theme, name: &str) -> Hsla {
         .find(|(token_name, _)| *token_name == name)
         .unwrap_or_else(|| panic!("the theme has a token named {name}"))
         .1
+}
+
+#[test]
+fn the_web_sets_each_step_of_text_in_the_same_font_size_line_and_weight() {
+    for step in Step::ALL {
+        let font = match step.family() {
+            STENCIL => "stencil",
+            DISPLAY => "display",
+            SANS => "sans",
+            _ => "mono",
+        };
+        let written = format!(
+            "@utility step-{} {{\n  font: {} {}px/{}px var(--font-{font});\n}}",
+            step.name(),
+            step.weight(),
+            step.size(),
+            step.line_height()
+        );
+        assert!(LINE_CSS.contains(&written), "line.css has {written}");
+    }
 }
 
 #[test]
