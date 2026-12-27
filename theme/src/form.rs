@@ -1,5 +1,5 @@
-//! Form: how deep a corner is cut, how thick a line is, how close hatching stands, how long a change takes and how much
-//! a thing that is not now keeps of itself. Each step is named by its use, as [`Space`](crate::Space) and
+//! Form: how deep a corner is cut, how thick a line is, how close hatching stands, how large a dot is, how long a change
+//! takes and how much a thing that is not now keeps of itself. Each step is named by its use, as [`Space`](crate::Space) and
 //! [`Step`](crate::Step) are, so an app's own drawing stands beside saseon's parts and a part never picks a number.
 //!
 //! **A fill is a plate, and a plate has one cut**, at its top right ([`Chamfer`]). A shape that is only a line is
@@ -116,6 +116,67 @@ impl Hatch {
     pub const LINE: f32 = 1.4;
 }
 
+/// How large a dot is, by what it says: its diameter in half steps of the lattice the dots stand on.
+///
+/// The lattice is at 45 degrees, as hatching is: along a row a dot stands every second half step, and in the next row,
+/// half a step down, half way between those. So what is drawn in dots is told apart by which dots are there, not by
+/// colour alone.
+///
+/// | Step | Half steps | Dot |
+/// | --- | --- | --- |
+/// | `Field` | 0.47 | the field nothing stands in |
+/// | `Edge` | 0.5 | the edge of a place that is free |
+/// | `Lit` | 0.8 | what is there |
+/// | `Hatched` | 0.84 | what is away: fewer dots, quieter, so a little larger |
+/// | `Swollen` | 2 | right under the pointer, where the dots run together |
+#[non_exhaustive]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Dot {
+    /// 0.47 of a half step: the field nothing stands in.
+    Field,
+    /// 0.5: the edge of a place that is free.
+    Edge,
+    /// 0.8: what is there.
+    Lit,
+    /// 0.84: what is away, drawn as hatching.
+    Hatched,
+    /// 2: right under the pointer, where the dots run together.
+    Swollen,
+}
+
+impl Dot {
+    /// Every step, from the smallest.
+    pub const ALL: [Self; 5] = [
+        Self::Field,
+        Self::Edge,
+        Self::Lit,
+        Self::Hatched,
+        Self::Swollen,
+    ];
+
+    /// The step's name in `web/line.css`: `lit` in `--dot-lit`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Field => "field",
+            Self::Edge => "edge",
+            Self::Lit => "lit",
+            Self::Hatched => "hatched",
+            Self::Swollen => "swollen",
+        }
+    }
+
+    /// The dot's diameter, in half steps of its lattice.
+    pub const fn share(self) -> f32 {
+        match self {
+            Self::Field => 0.47,
+            Self::Edge => 0.5,
+            Self::Lit => 0.8,
+            Self::Hatched => 0.84,
+            Self::Swollen => 2.,
+        }
+    }
+}
+
 /// How long a change takes, by what changes. A change that says nothing takes no time at all, and under the system's
 /// Reduce Motion none does.
 ///
@@ -229,6 +290,11 @@ mod tests {
         assert!(Chamfer::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Stroke::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Pace::ALL.windows(2).all(|two| two[0].ms() < two[1].ms()));
+        assert!(
+            Dot::ALL
+                .windows(2)
+                .all(|two| two[0].share() < two[1].share())
+        );
         assert!(
             Fade::ALL
                 .windows(2)

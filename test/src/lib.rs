@@ -1186,6 +1186,7 @@ impl Frame {
             );
         }
         let mut glyphs = Vec::new();
+        let mut pictures = Vec::new();
         let sprites = scene
             .monochrome_sprites
             .iter()
@@ -1221,23 +1222,38 @@ impl Frame {
                     bounds,
                     mask: device(mask),
                 }),
-                held => push(
+                held => pictures.push(Picture {
                     order,
                     rank,
-                    if held == Some(Held::Image) {
+                    kind: if held == Some(Held::Image) {
                         "image"
                     } else {
                         "icon"
                     },
-                    hex(color),
+                    texture: tile.texture_id.index,
+                    color: hex(color),
                     bounds,
-                    if turned {
-                        vec![Detail::Word("transformed")]
-                    } else {
-                        Vec::new()
-                    },
-                ),
+                    turned,
+                    count: 1,
+                }),
             }
+        }
+        for picture in patterns(pictures) {
+            let mut details = Vec::new();
+            if picture.turned {
+                details.push(Detail::Word("transformed"));
+            }
+            if picture.count > 1 {
+                details.push(Detail::Count("tiles", picture.count));
+            }
+            push(
+                picture.order,
+                picture.rank,
+                picture.kind,
+                picture.color,
+                picture.bounds,
+                details,
+            );
         }
         for run in runs(glyphs) {
             push(
@@ -1327,6 +1343,67 @@ fn scene_order_of_path(path: &gpui::PaintedPath) -> u32 {
         .and_then(|(_, rest)| rest.split(|letter: char| !letter.is_ascii_digit()).next())
         .and_then(|order| order.parse().ok())
         .unwrap_or(0)
+}
+
+/// An icon or an image as a sprite drew it, or a few of them that make one pattern.
+struct Picture {
+    order: u32,
+    rank: u8,
+    kind: &'static str,
+    /// Tells one picture from another: see [`KeptAtlas`].
+    texture: u32,
+    color: String,
+    bounds: Bounds<f32>,
+    turned: bool,
+    count: usize,
+}
+
+/// The pictures, with one that is repeated edge to edge, such as a field of dots, as one pattern: the same picture in
+/// the same colour, drawn at once, whose boxes fill the box round them all.
+fn patterns(pictures: Vec<Picture>) -> Vec<Picture> {
+    let area = |bounds: &Bounds<f32>| f64::from(bounds.size.width) * f64::from(bounds.size.height);
+    // Each group is one picture in one colour, every box touching another of it.
+    let mut groups: Vec<Vec<Picture>> = Vec::new();
+    for picture in pictures.into_iter().filter(|one| !is_empty(&one.bounds)) {
+        let reach = picture.bounds.dilate(0.01);
+        let touches = |group: &Vec<Picture>| {
+            group.iter().any(|one| {
+                one.order == picture.order
+                    && one.texture == picture.texture
+                    && one.turned == picture.turned
+                    && one.color == picture.color
+                    && one.bounds.intersects(&reach)
+            })
+        };
+        let (joined, apart): (Vec<_>, Vec<_>) = groups.into_iter().partition(touches);
+        groups = apart;
+        groups.push(joined.into_iter().flatten().chain([picture]).collect());
+    }
+    groups
+        .into_iter()
+        .flat_map(|group| {
+            let round = group
+                .iter()
+                .map(|one| one.bounds)
+                .reduce(|one, other| one.union(&other))
+                .unwrap_or_default();
+            let filled: f64 = group.iter().map(|one| area(&one.bounds)).sum();
+            if group.len() < 2 || (filled - area(&round)).abs() > area(&round) * 1e-3 {
+                return group;
+            }
+            let count = group.len();
+            group
+                .into_iter()
+                .next()
+                .map(|first| Picture {
+                    bounds: round,
+                    count,
+                    ..first
+                })
+                .into_iter()
+                .collect()
+        })
+        .collect()
 }
 
 /// A letter's block as a sprite drew it.
@@ -1718,6 +1795,33 @@ mod tests {
                 size: size(100., 100.),
             },
         }
+    }
+
+    #[test]
+    fn a_picture_repeated_edge_to_edge_is_one_pattern() {
+        let picture = |x: f32, y: f32, texture: u32| Picture {
+            order: 1,
+            rank: MONOCHROME,
+            kind: "icon",
+            texture,
+            color: "#0d0d0f".to_owned(),
+            bounds: Bounds::new(point(x, y), size(8., 8.)),
+            turned: false,
+            count: 1,
+        };
+        let field = [(0., 0.), (8., 0.), (0., 8.), (8., 8.)].map(|(x, y)| picture(x, y, 1));
+        let joined = patterns(field.into_iter().chain([picture(4., 4., 2)]).collect());
+        assert_eq!(joined.len(), 2, "another picture over it stays itself");
+        assert_eq!((joined[0].count, joined[1].count), (4, 1));
+        assert_eq!(joined[0].bounds, Bounds::new(point(0., 0.), size(16., 16.)));
+        let apart = patterns(vec![picture(0., 0., 1), picture(12., 0., 1)]);
+        assert_eq!(apart.len(), 2, "two of an icon side by side stay two");
+        let two_fields = [(0., 0.), (8., 0.), (40., 0.), (48., 0.)].map(|(x, y)| picture(x, y, 1));
+        let counts: Vec<usize> = patterns(two_fields.into())
+            .iter()
+            .map(|one| one.count)
+            .collect();
+        assert_eq!(counts, [2, 2], "each field is a pattern of its own");
     }
 
     #[test]

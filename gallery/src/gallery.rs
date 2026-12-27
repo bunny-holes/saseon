@@ -20,8 +20,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Chamfer, Corner, Cut, NewRing, Stroke, cut, edged_plate, empty_ring, hatch, live_ring,
-    marks_inside_plate, offline_ring, plate,
+    Border, Chamfer, Corner, Cut, Dot, NewRing, Stroke, cut, edged_plate, empty_ring, field, hatch,
+    live_ring, marks_inside_plate, offline_ring, plate,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -449,11 +449,30 @@ fn form(theme: &Theme) -> impl IntoElement {
         let length = pace.ms() as f32 / 16.;
         (format!("{pace:?}"), pace.ms().to_string(), length, 2.)
     });
+    // Each dot on its own, 20px to half a step.
+    let dots = Dot::ALL.map(|dot| {
+        let side = px(dot.share() * 20.);
+        div()
+            .flex()
+            .flex_col()
+            .justify_end()
+            .gap_by(Space::Near)
+            .child(div().size(side).rounded_full().bg(theme.ink()))
+            .child(named("dot", format!("{dot:?}"), dot.share().to_string()))
+    });
     div()
         .flex()
         .flex_col()
         .gap_by(Space::Margin)
         .child(cuts)
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_end()
+                .gap_by(Space::Margin)
+                .children(dots),
+        )
         .child(
             div()
                 .flex()
@@ -492,6 +511,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             hatch(cut(Chamfer::Row), theme.hair(), theme.panel()),
             theme,
         ))
+        .child(tile("FIELD", width, field(6., theme.field()), theme))
         .child(tile(
             "MARKS",
             width,

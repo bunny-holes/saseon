@@ -48,6 +48,8 @@
   --onerror: light-dark(var(--color-error-contrast-700), var(--color-error-contrast-400));
   /* What is chosen in a field, behind the ink. */
   --selection: var(--color-primary-200-800);
+  /* A field of dots, where nothing stands: a decoration, under 3:1. */
+  --field: color-mix(in oklab, var(--hair) 34%, transparent);
 }
 
 /* Form: the steps the GPUI build names Chamfer, Stroke, Hatch, Pace and Fade, by their use. A test there fails when the
@@ -62,6 +64,13 @@
   /* Hatching: from one line to the next, and how thick a line is. */
   --hatch-period: 6px;
   --hatch-line: 1.4px;
+  /* How large a dot is, in half steps of its lattice: the field, the edge of a free place, what is there, what is away,
+     right under the pointer. */
+  --dot-field: 0.47;
+  --dot-edge: 0.5;
+  --dot-lit: 0.8;
+  --dot-hatched: 0.84;
+  --dot-swollen: 2;
   /* How long a change takes: what answers the pointer, a thing that takes its place, a page or a box that comes in, one
      turn of what is under way, one sweep of what has just come. */
   --pace-answer: 150ms;
@@ -309,6 +318,19 @@
     var(--color-hair) 0 var(--hatch-line),
     var(--color-panel) var(--hatch-line) var(--hatch-period)
   );
+}
+
+/* The field of dots nothing stands in, on a lattice at 45 degrees: dots-6 has 6px to half a step. Nothing to be read
+   stands on it. */
+@utility dots-* {
+  --half: calc(--value(integer) * 1px);
+  --r: calc(var(--half) * var(--dot-field) / 2);
+  --d: radial-gradient(circle, var(--field) calc(var(--r) - 0.25px), transparent calc(var(--r) + 0.25px));
+  background-image: var(--d), var(--d);
+  background-size: calc(var(--half) * 2) calc(var(--half) * 2);
+  background-position:
+    0 0,
+    var(--half) var(--half);
 }
 
 /* A crosshair mark for the square corners of a panel. */

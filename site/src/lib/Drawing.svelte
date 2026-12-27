@@ -27,6 +27,7 @@
 {#snippet plate()}<div class="{shape} border border-ink bg-panel cut-tr-22"></div>{/snippet}
 {#snippet dashed()}<div class="{shape} border border-dashed border-hair"></div>{/snippet}
 {#snippet hatched()}<div class="{shape} hatch border border-hair cut-tr-22"></div>{/snippet}
+{#snippet field()}<div class="h-full w-full dots-6"></div>{/snippet}
 {#snippet marked()}<div class="{shape} border border-hair cut-tr-14"><Marks /></div>{/snippet}
 {#snippet focus()}<span class="cmd cmd-line outline-[1.5px] outline-offset-3 outline-accent outline-solid">{m.focus()}</span>{/snippet}
 {#snippet live()}<circle cx="12" cy="12" r="8" /><circle class="fill-ink stroke-none" cx="12" cy="12" r="2.5" />{/snippet}
@@ -50,6 +51,7 @@
     {@render tile("draw::plate", m.draw_plate(), plate)}
     {@render tile("draw::edged_plate", m.draw_edged_plate(), dashed)}
     {@render tile("draw::hatch", m.draw_hatch(), hatched)}
+    {@render tile("draw::field", m.draw_field(), field)}
     {@render tile("draw::marks_inside_plate", m.draw_marks_inside_plate(), marked)}
     {@render tile("draw::focus_ring", m.draw_focus_ring(), focus)}
     {@render tile("draw", m.draw_rings(), rings)}

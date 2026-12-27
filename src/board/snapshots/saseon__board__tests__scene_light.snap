@@ -1,37 +1,37 @@
 ---
 source: src/board/tests.rs
-expression: "scene.draw(gpui :: size(gpui :: px(640.), gpui :: px(720.)), | window, cx |\n{ cx.new(| cx | (|_, _| States)(window, cx)) })"
+expression: "scene.draw(gpui :: size(gpui :: px(640.), gpui :: px(720.)), | window, cx |\n{ cx.new(| cx | (|_, _| States(BoardVariant::Plates))(window, cx)) })"
 ---
 window 640x720
 quad  #f5f5f3    0,0 640x720
 quad  #ebebe9    20,20 600x225
 quad  #88888e    619,21 1x223
-quad  #d54e19    330.5,30.5 9x2
-quad  #d54e19    330.5,30.5 2x9
-quad  #d54e19    450,30.5 9x2
-quad  #d54e19    457,30.5 2x9
-quad  #d54e19    330.5,100.5 2x9
-quad  #d54e19    457,100.5 2x9
-quad  #d54e19    330.5,107.5 9x2
-quad  #d54e19    450,107.5 9x2
+quad  #0d0d0f    330.5,30.5 9x2
+quad  #0d0d0f    330.5,30.5 2x9
+quad  #0d0d0f    450,30.5 9x2
+quad  #0d0d0f    457,30.5 2x9
+quad  #0d0d0f    330.5,100.5 2x9
+quad  #0d0d0f    457,100.5 2x9
+quad  #0d0d0f    330.5,107.5 9x2
+quad  #0d0d0f    450,107.5 9x2
 quad  #0d0d0f    80.5,112.5 30x1
 quad  #0d0d0f    379.5,112.5 30x1
 quad  #0d0d0f    230,224 30x1
 quad  #88888e    20,244 600x1
 quad  #ebebe9    20,269 600x225
 quad  #88888e    619,270 1x223
-quad  #d54e19    330.5,279.5 9x2
-quad  #d54e19    330.5,279.5 2x9
-quad  #d54e19    450,279.5 9x2
-quad  #d54e19    457,279.5 2x9
+quad  #0d0d0f    330.5,279.5 9x2
+quad  #0d0d0f    330.5,279.5 2x9
+quad  #0d0d0f    450,279.5 9x2
+quad  #0d0d0f    457,279.5 2x9
 quad  #b13c1600  486,285.5 116.5x1.5        border 1 #b13c16 dashed
 quad  #b13c1600  486,287 1.5x64             border 1 #b13c16 dashed
 quad  #b13c1600  601,287 1.5x64             border 1 #b13c16 dashed
-quad  #d54e19    330.5,349.5 2x9
-quad  #d54e19    457,349.5 2x9
+quad  #0d0d0f    330.5,349.5 2x9
+quad  #0d0d0f    457,349.5 2x9
 quad  #b13c1600  486,351 116.5x1.5          border 1 #b13c16 dashed
-quad  #d54e19    330.5,356.5 9x2
-quad  #d54e19    450,356.5 9x2
+quad  #0d0d0f    330.5,356.5 9x2
+quad  #0d0d0f    450,356.5 9x2
 quad  #0d0d0f    80.5,361.5 30x1
 quad  #0d0d0f    379.5,361.5 30x1
 quad  #ed5f1e33  486,397 116.5x67
@@ -53,14 +53,14 @@ quad  #88888e00  469,519.5 0.5x123          border 0,0,0,1 #88888e dashed
 quad  #88888e00  469.5,519.5 1.5x123        border 0,0,0,1 #88888e dashed
 quad  #88888e00  618.5,519.5 0.5x123        border 0,0,0,1 #88888e dashed
 quad  #88888e00  618.5,519.5 1.5x123        border 1 #88888e dashed
-quad  #d54e19    331.5,528.5 9x2
-quad  #d54e19    331.5,528.5 2x9
-quad  #d54e19    450,528.5 9x2
-quad  #d54e19    457,528.5 2x9
-quad  #d54e19    331.5,598.5 2x9
-quad  #d54e19    457,598.5 2x9
-quad  #d54e19    331.5,605.5 9x2
-quad  #d54e19    450,605.5 9x2
+quad  #0d0d0f    331.5,528.5 9x2
+quad  #0d0d0f    331.5,528.5 2x9
+quad  #0d0d0f    450,528.5 9x2
+quad  #0d0d0f    457,528.5 2x9
+quad  #0d0d0f    331.5,598.5 2x9
+quad  #0d0d0f    457,598.5 2x9
+quad  #0d0d0f    331.5,605.5 9x2
+quad  #0d0d0f    450,605.5 9x2
 quad  #88888e00  20,642.5 600x1.5           border 1 #88888e dashed
 quad  #88888e00  170.5,642.5 149.5x0.5      border 0,0,0,1 #88888e dashed
 quad  #88888e00  320,642.5 149.5x0.5        border 0,0,0,1 #88888e dashed
@@ -219,8 +219,8 @@ path  #88888e    615,492.5 4x0.5            corners 615,492.5 623,492.5 623,493.
 path  #f5f5f3    37.5,534.5 116.5x67.5      corners 37.5,534.5 140,534.5 154,548.5 154,602 37.5,602
 path  #ed5f1e    37.5,534.5 116.5x67.5      edges 21
 path  #88888e    188,534.5 115.5x67         edges 300
-path  #f5f5f366  337.5,534.5 115.5x67       corners 337.5,534.5 439,534.5 453,548.5 453,601.5 337.5,601.5
-path  #ed5f1e66  337.5,534.5 115.5x67       edges 21
+path  #f5f5f399  337.5,534.5 115.5x67       corners 337.5,534.5 439,534.5 453,548.5 453,601.5 337.5,601.5
+path  #ed5f1e99  337.5,534.5 115.5x67       edges 21
 path  #5a5a5f    133.04,543.54 9.92x9.91    edges 23 curved
 path  #5a5a5fbf  285.46,546.46 4.08x4.08    edges 20 curved
 path  #5a5a5f    136.54,547.05 2.92x2.91    edges 11 curved
@@ -252,9 +252,9 @@ text  #0d0d0f    533,429.5 21.5x12.5        glyphs 2
 text  #5a5a5f    219.5,447.5 50x7.5         glyphs 7
 icon  #5a5a5f    46.5,541.5 16x16
 icon  #5a5a5f    197,541.5 16x16
-icon  #5a5a5f66  346.5,541.5 16x16
+icon  #5a5a5f99  346.5,541.5 16x16
 text  #5a5a5f    218.5,573 54x12.5          glyphs 5
-text  #0d0d0f66  373,573 43x12.5            glyphs 4
+text  #0d0d0f99  373,573 43x12.5            glyphs 4
 text  #0d0d0f    84.5,573.5 21.5x12.5       glyphs 2
 icon  #0d0d0f    71.5,613 16x16
 icon  #0d0d0f    103.5,613 16x16

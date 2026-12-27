@@ -4,7 +4,9 @@ expression: "test::contrast_table(&pairs)"
 ---
 ink on panel: text, the switch's line while on, the live ring, a window control's line and sign                                         #0b0b0c    on #f8f8f7  18.58  text >= 4.5   ok
 ink on panel2: a control under the pointer                                                                                              #0b0b0c    on #ebece6  16.52  text >= 4.5   ok
-ink on ground: the page                                                                                                                 #0b0b0c    on #e0e2db  15.09  text >= 4.5   ok
+ink on ground: the page, the dots of what is there                                                                                      #0b0b0c    on #e0e2db  15.09  text >= 4.5   ok
+muted on ground: the hatching in dots of what is away and its name, a join that is down                                                 #545656    on #e0e2db   5.70  text >= 4.5   ok
+signal on ground: the dots of the one piece, the edge of a free cell                                                                    #885700    on #e0e2db   4.71  graphic >= 3  ok
 muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side                                       #545656    on #f8f8f7   7.02  text >= 4.5   ok
 onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer                                            #f8f8f7    on #0b0b0c  18.58  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down  #0b0b0c    on #c68102   6.16  text >= 4.5   ok

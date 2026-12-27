@@ -6,6 +6,7 @@ use gpui::{
     canvas, div, point, px, relative, size,
 };
 
+use super::dots::Way;
 use super::{Cell, Grid, MARGIN_SIDE};
 use crate::a11y::static_text;
 use crate::draw::{FAINT_RING, circle};
@@ -83,16 +84,27 @@ impl Join {
         self.from
     }
 
-    /// Its words, placed by shares of the board, since how large the board is, is known only when it is drawn.
-    pub(super) fn words_over(
+    pub(super) fn is_live(&self) -> bool {
+        self.live
+    }
+
+    /// Where it runs on a board in dots, from a piece on a `foot` or without one.
+    pub(super) fn way(&self, foot: bool) -> Way {
+        Way {
+            from: self.from,
+            toward: self.toward,
+            foot,
+        }
+    }
+
+    /// What it says while it is live, in `tone`, as an element of its own.
+    pub(super) fn said(
         &self,
         board: &ElementId,
-        grid: Grid,
-        drop: f32,
+        tone: Tone,
         theme: &Theme,
-    ) -> Option<Div> {
+    ) -> Option<impl IntoElement + use<>> {
         let words = self.words.clone().filter(|_| self.live)?;
-        let Middle { share, offset } = self.middle(grid, drop);
         let toward = match self.toward {
             Axis::Horizontal => "right",
             Axis::Vertical => "below",
@@ -103,16 +115,28 @@ impl Join {
             self.from.row()
         );
         let selector = key.clone();
-        let words = static_text(
+        Some(static_text(
             ElementId::Name(key.into()),
             words.clone(),
             div()
                 .debug_selector(move || selector)
                 .whitespace_nowrap()
                 .step(Step::Mono)
-                .tone(Tone::Muted, theme)
+                .tone(tone, theme)
                 .child(words),
-        );
+        ))
+    }
+
+    /// Its words, placed by shares of the board, since how large the board is, is known only when it is drawn.
+    pub(super) fn words_over(
+        &self,
+        board: &ElementId,
+        grid: Grid,
+        drop: f32,
+        theme: &Theme,
+    ) -> Option<Div> {
+        let words = self.said(board, Tone::Muted, theme)?;
+        let Middle { share, offset } = self.middle(grid, drop);
         let line = Step::Mono.line_height();
         let placed = div().absolute().top(relative(share.y));
         Some(match self.toward {

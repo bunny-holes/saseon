@@ -6,14 +6,14 @@ window 720x240
 quad  #d4d4d2    0,0 720x240
 quad  #ebebe9    24,24 520x195
 quad  #88888e    543,25 1x193
-quad  #d54e19    292,32.5 9x2
-quad  #d54e19    292,32.5 2x9
-quad  #d54e19    396.5,32.5 9x2
-quad  #d54e19    403.5,32.5 2x9
-quad  #d54e19    292,93 2x9
-quad  #d54e19    403.5,93 2x9
-quad  #d54e19    292,100 9x2
-quad  #d54e19    396.5,100 9x2
+quad  #0d0d0f    292,32.5 9x2
+quad  #0d0d0f    292,32.5 2x9
+quad  #0d0d0f    396.5,32.5 9x2
+quad  #0d0d0f    403.5,32.5 2x9
+quad  #0d0d0f    292,93 2x9
+quad  #0d0d0f    403.5,93 2x9
+quad  #0d0d0f    292,100 9x2
+quad  #0d0d0f    396.5,100 9x2
 quad  #0d0d0f    333.5,105 30x1
 quad  #0d0d0f    204,201.5 30x1
 path  #88888e    25,25 4x0.5                corners 21,24.5 29,24.5 29,25.5 21,25.5

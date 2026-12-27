@@ -43,6 +43,7 @@ export const load: PageServerLoad = () => {
     form: {
       cuts: formSteps(formRs, "Chamfer", "px"),
       strokes: formSteps(formRs, "Stroke", "px"),
+      dots: formSteps(formRs, "Dot", "share"),
       paces: formSteps(formRs, "Pace", "ms"),
     },
     glyphs: glyphs(iconRs, byFileName(icons)),

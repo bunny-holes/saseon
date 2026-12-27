@@ -1,0 +1,31 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2    0,0 720x240
+quad  #d4d4d2    24,24 520x151.5
+icon  #88888e57  24,24 520x151.5       tiles 24
+text  #5a5a5f    24,195 100.5x8.5      glyphs 14
+text  #0d0d0f    24,219.5 202.5x18     glyphs 13
+quad  #d4d4d2    346.5,67.5 35x15
+quad  #d4d4d2    81.5,82.5 85x25
+quad  #d4d4d2    236.5,82.5 95x25
+quad  #d4d4d2    401.5,82.5 85x25
+path  #5a5a5f    61.9,52.9 124.2x99.2  edges 252 curved
+path  #b13c16    222,53 124x99         edges 664 curved
+path  #0d0d0f    382,53 124x99         edges 688 curved
+path  #5a5a5f    195.5,86.5 17x16.89   edges 35 curved
+path  #0d0d0f    355.5,86.5 17x17      edges 21 curved
+path  #d4d4d2    196.5,87.5 15x15      edges 8 curved
+path  #d4d4d2    356.5,87.5 15x15      edges 8 curved
+path  #0d0d0f    361.4,92.4 5.2x5.2    edges 8 curved
+path  #5a5a5f    190.25,94 27.5x2      edges 16
+path  #0d0d0f    350.25,94 27.5x2      corners 350.25,94 377.75,94 377.75,96 350.25,96
+text  #0d0d0f    349.5,73 28.5x8.5     glyphs 4
+text  #5a5a5f    97,94 54x12.5         glyphs 5
+text  #0d0d0f    251.5,94 65x12.5      glyphs 6
+text  #0d0d0f    417,94 54x12.5        glyphs 5
+quad  #0d0d0f    213,53 6x84
+path  #d4d4d2    213,108 22x22         edges 9 curved
+path  #0d0d0f    217,112 14x14         edges 9 curved

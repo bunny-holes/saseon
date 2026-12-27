@@ -6,10 +6,15 @@ use gpui::{
     Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 
+use super::BoardVariant;
+use super::dots::{self, Lit, Screen};
 use super::join::stroke;
-use super::piece::CUT;
+use super::piece::{CUT, over, placed};
 use crate::callback::Callback;
-use crate::draw::{Cut, Stroke, focus_ring, focus_visible, hatch_lines, polygon};
+use crate::draw::{
+    Cut, Dot, Room, Stroke, focus_ring, focus_ring_round, focus_visible, hatch_lines, paint_field,
+    polygon,
+};
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
 use crate::styled::{Side, ThemeStyled as _};
@@ -29,10 +34,14 @@ const LINE: f32 = 1.;
 /// A cell of a [`Board`](super::Board) while something is being placed: a free one takes it, a taken one refuses. A free
 /// one is a dashed box with a crosshair, a button once it is given [`Self::on_click`]; what is dragged over it shows its
 /// [`Self::words`] there. A taken one is hatched, and shows a cross under the pointer.
+///
+/// On a board in dots ([`BoardVariant::Dots`]) a free one is the edge of a screen, its dots small until the pointer is on
+/// it and all of them lit while something is over it, and the piece in a taken one is drawn as hatching.
 #[derive(IntoElement)]
 pub struct Slot {
     id: ElementId,
     name: SharedString,
+    look: BoardVariant,
     taken: bool,
     over: bool,
     words: Option<SharedString>,
@@ -45,6 +54,7 @@ impl Slot {
         Self {
             id: id.into(),
             name: name.into(),
+            look: BoardVariant::default(),
             taken: false,
             over: false,
             words: None,
@@ -84,10 +94,20 @@ impl Slot {
         self
     }
 
+    pub(super) fn is_taken(&self) -> bool {
+        self.taken
+    }
+
+    pub(super) fn in_dots(mut self) -> Self {
+        self.look = BoardVariant::Dots;
+        self
+    }
+
     fn draw_taken(self, theme: &Theme) -> impl IntoElement + use<> {
         let group = SharedString::from(format!("{}-group", self.id));
         let selector = self.id.to_string();
         let over = self.over;
+        let in_dots = self.look == BoardVariant::Dots;
         let layer = || div().absolute().top_0().left_0().size_full();
         crate::a11y::disabled(
             div()
@@ -99,21 +119,30 @@ impl Slot {
                 .group(group.clone())
                 .occlude()
                 .cursor_not_allowed()
-                .child(
-                    layer()
-                        .when(over, gpui::Styled::invisible)
-                        .group_hover(group.clone(), gpui::Styled::invisible)
-                        .child(hatch_lines(
-                            Cut::top_right(CUT),
-                            theme.muted().opacity(HATCHING),
-                            HATCH,
-                        )),
-                )
+                // In dots the piece under it is the hatching.
+                .when(!in_dots, |slot| {
+                    slot.child(
+                        layer()
+                            .when(over, gpui::Styled::invisible)
+                            .group_hover(group.clone(), gpui::Styled::invisible)
+                            .child(hatch_lines(
+                                Cut::top_right(CUT),
+                                theme.muted().opacity(HATCHING),
+                                HATCH,
+                            )),
+                    )
+                })
                 .child(
                     layer()
                         .when(!over, gpui::Styled::invisible)
                         .group_hover(group, gpui::Styled::visible)
-                        .child(crossed_out()),
+                        .map(|layer| {
+                            if in_dots {
+                                layer.child(refused(theme))
+                            } else {
+                                layer.child(crossed_out())
+                            }
+                        }),
                 ),
         )
     }
@@ -135,8 +164,10 @@ impl Slot {
         let keyboard = focus
             .as_ref()
             .is_some_and(|focus| focus_visible(focus, window));
+        let in_dots = self.look == BoardVariant::Dots;
+        let group = SharedString::from(format!("{}-group", self.id));
         let words = self.words.filter(|_| over);
-        div()
+        let slot = div()
             .id(self.id)
             .debug_selector(move || selector)
             .role(Role::Button)
@@ -146,7 +177,23 @@ impl Slot {
             .flex()
             .items_center()
             .justify_center()
-            .rule(Side::Around, Tone::Signal, &theme)
+            .when_some(focus, |slot, focus| slot.track_focus(&focus))
+            .when_some(self.on_click, |slot, click| {
+                slot.cursor_pointer()
+                    .on_click(move |event, window, cx| click(event, window, cx))
+            });
+        if in_dots {
+            return slot
+                .group(group.clone())
+                .child(free_in_dots(over, words, group, &theme))
+                .when(keyboard, |slot| {
+                    slot.child(focus_ring_round(
+                        |slot| Cut::top_right(f32::from(slot.size.width) * dots::CUT),
+                        theme.ring(),
+                    ))
+                });
+        }
+        slot.rule(Side::Around, Tone::Signal, &theme)
             .map(|slot| {
                 if over {
                     slot.bg(theme.accent().opacity(OVER))
@@ -154,11 +201,6 @@ impl Slot {
                     slot.border_dashed()
                         .hover(move |style| style.bg(theme.accent().opacity(HOVER)))
                 }
-            })
-            .when_some(focus, |slot, focus| slot.track_focus(&focus))
-            .when_some(self.on_click, |slot, click| {
-                slot.cursor_pointer()
-                    .on_click(move |event, window, cx| click(event, window, cx))
             })
             .child(match words {
                 Some(words) => Label::title(words)
@@ -184,6 +226,92 @@ impl Slot {
                 )
             })
     }
+}
+
+/// A free cell in dots: the edge of a screen with a crosshair in it, its dots larger while the pointer is on `group`, or
+/// the whole screen with the `words` of what is over it.
+fn free_in_dots(
+    is_over: bool,
+    words: Option<SharedString>,
+    group: SharedString,
+    theme: &Theme,
+) -> impl IntoElement + use<> {
+    let (color, ground) = (theme.signal(), theme.ground());
+    let screen = |lit, dot| Screen {
+        lit,
+        dot,
+        color,
+        foot: false,
+        swell: None,
+    };
+    let frame = div().size_full().flex().items_center().justify_center();
+    if !is_over {
+        let edge = |dot| {
+            let screen = screen(Lit::Edge, dot);
+            over(move |bounds, window| {
+                let lattice = dots::lattice_of(bounds);
+                screen.paint(lattice, &[], window);
+                dots::paint_crosshair(lattice, color, window);
+            })
+        };
+        let layer = || div().absolute().top_0().left_0().size_full();
+        return frame.child(edge(Dot::Edge)).child(
+            layer()
+                .invisible()
+                .group_hover(group, gpui::Styled::visible)
+                .child(edge(Dot::Lit)),
+        );
+    }
+    let place = super::piece::Place::default();
+    let named = std::rc::Rc::clone(&place);
+    let screen = screen(Lit::All, Dot::Lit);
+    frame
+        .child(over(move |bounds, window| {
+            let lattice = dots::lattice_of(bounds);
+            let rooms: Vec<Room> = named
+                .get()
+                .map(|bounds| dots::room_for_name(lattice, bounds))
+                .into_iter()
+                .collect();
+            for room in &rooms {
+                room.clear(lattice, ground, window);
+            }
+            screen.paint(lattice, &rooms, window);
+        }))
+        .children(words.map(|words| {
+            div()
+                .relative()
+                .max_w(gpui::relative(dots::NAME))
+                .child(placed(&place))
+                .child(
+                    Label::title(words)
+                        .max_w_full()
+                        .truncate()
+                        .tone(Tone::Ink, theme),
+                )
+        }))
+}
+
+/// A taken cell in dots under the pointer: the field again in place of the piece, with a cross in its middle.
+fn refused(theme: &Theme) -> impl IntoElement + use<> {
+    let theme = *theme;
+    canvas(
+        |_, _, _| (),
+        move |bounds, (), window: &mut Window, cx: &mut App| {
+            let lattice = dots::lattice_of(bounds);
+            window.paint_quad(gpui::fill(bounds, theme.ground()));
+            paint_field(lattice, bounds, theme.field(), window, cx);
+            let screen = Screen {
+                lit: Lit::Crossed,
+                dot: Dot::Lit,
+                color: theme.ink(),
+                foot: false,
+                swell: None,
+            };
+            screen.paint(lattice, &[], window);
+        },
+    )
+    .size_full()
 }
 
 impl RenderOnce for Slot {

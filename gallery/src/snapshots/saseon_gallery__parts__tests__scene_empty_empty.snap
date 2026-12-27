@@ -4,17 +4,55 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #d4d4d2    0,0 720x240
-quad  #88888e00  24,24 672x1.5       border 1 #88888e dashed
-quad  #88888e00  24,25.5 1.5x195     border 1 #88888e dashed
-quad  #88888e00  694.5,25.5 1.5x195  border 1 #88888e dashed
 quad  #ebebe9    340,49 40x40
 quad  #88888e    340,49 40x1
 quad  #88888e    340,50 1x38
 quad  #88888e    379,50 1x38
 quad  #88888e    340,88 40x1
-quad  #88888e00  24,220.5 672x1.5    border 1 #88888e dashed
 path  #ed5f1e    305,161 110x36      corners 305,161 407,161 415,169 415,197 305,197
+icon  #88888e57  25,25 93x15
+icon  #88888e57  118,25 96x15
+icon  #88888e57  214,25 96x15
+icon  #88888e57  310,25 96x15
+icon  #88888e57  406,25 96x15
+icon  #88888e57  502,25 96x15
+icon  #88888e57  598,25 96x15
+icon  #88888e57  694,25 1x15
+icon  #88888e57  25,40 93x78
+icon  #88888e57  118,40 96x78
+icon  #88888e57  214,40 24x78
+icon  #88888e57  484,40 18x78
+icon  #88888e57  502,40 96x78
+icon  #88888e57  598,40 96x78
+icon  #88888e57  694,40 1x78
 icon  #5a5a5f    350,59 20x20
 text  #0d0d0f    313.5,110 92.5x10   glyphs 11
+icon  #88888e57  25,118 93x90
+icon  #88888e57  118,118 96x90
+icon  #88888e57  214,118 24x90
+icon  #88888e57  484,118 18x90
+icon  #88888e57  502,118 96x90
+icon  #88888e57  598,118 96x90
+icon  #88888e57  694,118 1x90
 text  #5a5a5f    255,134 210x10      glyphs 25
 text  #1a0b06    322,178 75.5x10     glyphs 9
+icon  #88888e57  25,208 93x6
+icon  #88888e57  118,208 96x6
+icon  #88888e57  214,208 96x6
+icon  #88888e57  310,208 96x6
+icon  #88888e57  406,208 96x6
+icon  #88888e57  502,208 96x6
+icon  #88888e57  598,208 96x6
+icon  #88888e57  694,208 1x6
+icon  #88888e57  25,214 93x7
+icon  #88888e57  118,214 96x7
+icon  #88888e57  214,214 96x7
+icon  #88888e57  310,214 96x7
+icon  #88888e57  406,214 96x7
+icon  #88888e57  502,214 96x7
+icon  #88888e57  598,214 96x7
+icon  #88888e57  694,214 1x7
+quad  #88888e00  24,24 672x1.5       border 1 #88888e dashed
+quad  #88888e00  24,25.5 1.5x195     border 1 #88888e dashed
+quad  #88888e00  694.5,25.5 1.5x195  border 1 #88888e dashed
+quad  #88888e00  24,220.5 672x1.5    border 1 #88888e dashed

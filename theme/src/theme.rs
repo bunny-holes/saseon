@@ -261,6 +261,12 @@ impl Theme {
         }
     }
 
+    /// What a field of dots is drawn in, where nothing stands: the hair at a third. It is a decoration, under the 3:1 a
+    /// mark that says something needs, so nothing is told by it alone.
+    pub fn field(&self) -> Hsla {
+        self.hair().opacity(0.34)
+    }
+
     /// The colour `tone` names in this theme.
     pub const fn tone(&self, tone: Tone) -> Hsla {
         match tone {

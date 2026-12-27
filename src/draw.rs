@@ -11,8 +11,15 @@ use crate::motion::{Pace, ease_out};
 
 pub use saseon_core::geometry::Cut;
 /// The steps of form, from `saseon-theme`: how deep a corner is cut ([`Chamfer`]), how thick a line is ([`Stroke`]), how
-/// close hatching stands ([`Hatch`]) and how much of itself a thing that is not now keeps ([`Fade`]).
-pub use saseon_theme::{Chamfer, Fade, Hatch, Stroke};
+/// close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself a thing that is not now keeps
+/// ([`Fade`]).
+pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Stroke};
+
+mod dots;
+
+pub use dots::field;
+#[cfg(feature = "parts")]
+pub(crate) use dots::{Hole, Lattice, Room, field_round, paint_field};
 
 /// How high a filled shape is, in pixels, before its corner is cut: a mark under it is square.
 #[cfg(feature = "parts")]
@@ -99,6 +106,14 @@ pub fn focus_visible(handle: &FocusHandle, window: &Window) -> bool {
 /// cuts. Draw it in [`crate::theme::Theme::ring`], the one colour of the focus ring. The parent must be `relative` and
 /// `cut` its own.
 pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
+    focus_ring_round(move |_| cut, color)
+}
+
+/// [`focus_ring`] round an element whose cuts are known once its box is.
+pub(crate) fn focus_ring_round(
+    cut: impl Fn(Bounds<Pixels>) -> Cut + 'static,
+    color: Hsla,
+) -> impl IntoElement {
     div()
         .absolute()
         .top(px(-RING_REACH))
@@ -112,7 +127,7 @@ pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
                 move |bounds, (), window: &mut Window, _: &mut App| {
                     let element = bounds.dilate(px(-RING_REACH));
                     if let Some(path) = polygon(
-                        &focus_ring_outline(element, cut),
+                        &focus_ring_outline(element, cut(element)),
                         PathBuilder::stroke(px(RING_WIDTH)),
                     ) {
                         window.paint_path(path, color);

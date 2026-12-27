@@ -8,6 +8,10 @@
 //! [`GridLayout`](crate::grid_layout::GridLayout), whose cards take any size and make room for each other: here one
 //! thing stands in one cell.
 //!
+//! It is drawn as plates in cells, or in dots ([`BoardVariant::Dots`]): one field of faint dots on a lattice at 45
+//! degrees, each thing a small screen of lit ones. There a thing's state is told by which of its dots are lit: all of
+//! them when it is there, hatching when it is away, a broken edge while it waits.
+//!
 //! ```
 //! use gpui::IntoElement;
 //! use saseon::IconName;
@@ -22,6 +26,7 @@
 //! # let _ = desk;
 //! ```
 
+mod dots;
 mod join;
 mod piece;
 mod shelf;
@@ -32,12 +37,14 @@ use std::rc::Rc;
 use gpui::{
     App, Bounds, CursorStyle, Div, ElementId, Entity, InteractiveElement as _, IntoElement,
     MouseButton, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _,
-    Pixels, Point, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Window, canvas, div, prelude::FluentBuilder as _, px, relative,
+    Pixels, Point, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
+    StyleRefinement, Styled, Window, canvas, div, prelude::FluentBuilder as _, px, relative,
 };
+use gpui_base::StyledExt as _;
 
+use self::dots::OnLattice;
 use crate::styled::{Side, ThemeStyled as _};
-use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 
 pub use join::Join;
 pub use piece::{Piece, PieceVariant};
@@ -78,6 +85,18 @@ impl Cell {
     }
 }
 
+/// How a [`Board`] and a [`Shelf`] draw what stands on them.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
+#[non_exhaustive]
+pub enum BoardVariant {
+    /// Plates in cells four to three, dashed lines between the cells.
+    #[default]
+    Plates,
+    /// Screens of dots on one field of dots, in cells eight to seven, with nothing between the cells. The dots fall on
+    /// whole pixels of the screen, so the cells are as large as those let them be, in the middle of the board.
+    Dots,
+}
+
 /// What the pointer does with what was pressed, on the board or on a [`Shelf`] beside it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[non_exhaustive]
@@ -92,13 +111,17 @@ pub enum BoardDrag {
 
 type OnDrag = Rc<dyn Fn(&BoardDrag, &mut Window, &mut App)>;
 
-/// A grid of cells, four to three, with dashed lines between them and a cross where they meet. [`Piece`]s stand in the
-/// cells, a [`Join`] runs between two neighbours, and while something is being placed a [`Slot`] over each cell says
-/// whether it can go there. It is as wide as the room it is given, and as tall as its cells make it.
+/// A grid of cells, four to three, with dashed lines between them and a cross where they meet, or one field of dots
+/// ([`Self::with_variant`]). [`Piece`]s stand in the cells, a [`Join`] runs between two neighbours, and while something is
+/// being placed a [`Slot`] over each cell says whether it can go there. It is as wide as the room it is given, and as tall
+/// as its cells make it unless its style gives it a height: in dots the field then goes on round the cells, which stand
+/// in its middle.
 #[derive(IntoElement)]
 pub struct Board {
     id: ElementId,
     grid: Grid,
+    variant: BoardVariant,
+    style: StyleRefinement,
     name: Option<SharedString>,
     pieces: Vec<(Cell, Piece)>,
     joins: Vec<Join>,
@@ -112,12 +135,21 @@ impl Board {
         Self {
             id: id.into(),
             grid: Grid { columns, rows },
+            variant: BoardVariant::default(),
+            style: StyleRefinement::default(),
             name: None,
             pieces: Vec::new(),
             joins: Vec::new(),
             slots: Vec::new(),
             on_drag: None,
         }
+    }
+
+    /// Draws it and all that stands on it as plates, as it is unless told, or in dots.
+    #[must_use]
+    pub fn with_variant(mut self, variant: BoardVariant) -> Self {
+        self.variant = variant;
+        self
     }
 
     /// The name assistive technology says for the board, which it reads as a group.
@@ -180,67 +212,138 @@ impl Board {
     }
 }
 
+/// What the app styles is laid over how it is drawn: a height, a margin.
+impl Styled for Board {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Board {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let Self {
-            id,
-            grid,
-            name,
-            mut pieces,
-            joins,
-            slots,
-            on_drag,
-        } = self;
-        let lifted = pieces.iter().any(|(_, piece)| piece.is_lifted());
+        let grid = self.grid;
+        let lifted = self.pieces.iter().any(|(_, piece)| piece.is_lifted());
         // What is drawn later lies on top: the piece in the hand goes over the one whose cell it is in.
-        pieces.sort_by_key(|(_, piece)| piece.is_lifted());
+        self.pieces.sort_by_key(|(_, piece)| piece.is_lifted());
+        let variant = self.variant;
+        let follows = self.on_drag.take().map(|on_drag| {
+            let held = window.use_keyed_state(
+                ElementId::Name(format!("{}-held", self.id).into()),
+                cx,
+                |_, _| false,
+            );
+            follow_pointer(grid, variant, held, on_drag, lifted)
+        });
+        let selector = self.id.to_string();
+        let style = std::mem::take(&mut self.style);
+        let board = div()
+            .id(self.id.clone())
+            .debug_selector(move || selector)
+            .when_some(self.name.take(), |board, name| {
+                board.role(Role::Group).aria_label(name)
+            })
+            .relative()
+            .w_full();
+        match variant {
+            BoardVariant::Plates => self.in_plates(board, follows, &theme),
+            BoardVariant::Dots => self.in_dots(board, follows, &theme),
+        }
+        .refine_style(&style)
+    }
+}
+
+impl Board {
+    /// The piece a join in `cell` starts from.
+    fn upper(&self, cell: Cell) -> Option<&Piece> {
+        self.pieces
+            .iter()
+            .find(|(at, _)| *at == cell)
+            .map(|(_, piece)| piece)
+    }
+
+    fn in_plates(
+        self,
+        board: Stateful<Div>,
+        follows: Option<impl IntoElement>,
+        theme: &Theme,
+    ) -> Stateful<Div> {
+        let grid = self.grid;
         // A join down starts under what its upper piece stands on.
-        let joins: Vec<(Join, f32)> = joins
-            .into_iter()
+        let joins: Vec<(Join, f32)> = self
+            .joins
+            .iter()
             .map(|join| {
-                let upper = pieces.iter().find(|(cell, _)| *cell == join.from());
-                (join, upper.map_or(0., |(_, piece)| piece.drop()))
+                let drop = self.upper(join.from()).map_or(0., Piece::drop);
+                (join.clone(), drop)
             })
             .collect();
         let words = joins
             .iter()
-            .filter_map(|(join, drop)| join.words_over(&id, grid, *drop, &theme))
+            .filter_map(|(join, drop)| join.words_over(&self.id, grid, *drop, theme))
             .collect::<Vec<_>>();
-        let follows = on_drag.map(|on_drag| {
-            let held =
-                window.use_keyed_state(ElementId::Name(format!("{id}-held").into()), cx, |_, _| {
-                    false
-                });
-            follow_pointer(grid, held, on_drag, lifted)
-        });
-        let selector = id.to_string();
-        div()
-            .id(id)
-            .debug_selector(move || selector)
-            .when_some(name, |board, name| board.role(Role::Group).aria_label(name))
-            .relative()
+        board
             .grid()
             .grid_cols(grid.columns)
             .grid_rows(grid.rows)
-            .w_full()
             .aspect_ratio(CELL_ASPECT * f32::from(grid.columns) / f32::from(grid.rows))
-            .fill(Fill::Panel2, &theme)
-            .rule(Side::Around, Tone::Hair, &theme)
-            .child(join::lines(grid, joins, &theme))
+            .fill(Fill::Panel2, theme)
+            .rule(Side::Around, Tone::Hair, theme)
+            .child(join::lines(grid, joins, theme))
             .children(follows)
             .children(words)
             .children(
-                pieces
+                self.pieces
                     .into_iter()
                     .map(|(cell, piece)| in_cell(cell).child(piece)),
             )
             // Over the pieces, so a taken cell's hatching lies on what stands in it.
             .children(
-                slots
+                self.slots
                     .into_iter()
                     .map(|(cell, slot)| in_cell(cell).child(slot)),
             )
+    }
+
+    fn in_dots(
+        self,
+        board: Stateful<Div>,
+        follows: Option<impl IntoElement>,
+        theme: &Theme,
+    ) -> Stateful<Div> {
+        let grid = self.grid;
+        let joins: dots::Joins = self
+            .joins
+            .iter()
+            .map(|join| {
+                let foot = self.upper(join.from()).is_some_and(Piece::has_foot);
+                let said = join
+                    .said(&self.id, Tone::Ink, theme)
+                    .map(IntoElement::into_any_element);
+                (join.way(foot), join.is_live(), said)
+            })
+            .collect();
+        let refused: Vec<Cell> = self
+            .slots
+            .iter()
+            .filter(|(_, slot)| slot.is_taken())
+            .map(|(cell, _)| *cell)
+            .collect();
+        let standing = OnLattice::new(grid, theme).joins(joins);
+        let standing = self.pieces.into_iter().fold(standing, |on, (cell, piece)| {
+            let lifted = piece.is_lifted();
+            on.screen(cell, piece.in_dots(refused.contains(&cell)), lifted)
+        });
+        let standing = self.slots.into_iter().fold(standing, |on, (cell, slot)| {
+            on.screen(cell, slot.in_dots(), true)
+        });
+        board
+            .aspect_ratio(
+                dots::ACROSS * f32::from(grid.columns) / (dots::DOWN * f32::from(grid.rows)),
+            )
+            .fill(Fill::Ground, theme)
+            .children(follows)
+            .child(standing)
     }
 }
 
@@ -285,6 +388,7 @@ impl Grid {
 /// the drag too. `held` keeps, from frame to frame, whether a press in the window is still down.
 fn follow_pointer(
     grid: Grid,
+    variant: BoardVariant,
     held: Entity<bool>,
     on_drag: OnDrag,
     lifted: bool,
@@ -295,11 +399,16 @@ fn follow_pointer(
             if lifted {
                 window.set_window_cursor_style(CursorStyle::ClosedHand);
             }
-            let board = inner.dilate(px(LINE));
             let clip = window.content_mask().bounds;
+            let lattice = grid.lattice(inner, window.scale_factor());
             let at = move |position: Point<Pixels>| {
                 clip.contains(&position)
-                    .then(|| grid.cell_at(board, position))
+                    .then(|| match variant {
+                        BoardVariant::Plates => grid.cell_at(inner.dilate(px(LINE)), position),
+                        BoardVariant::Dots => inner
+                            .contains(&position)
+                            .then(|| grid.cell_on(lattice, position)),
+                    })
                     .flatten()
             };
             let pressed = held.clone();

@@ -48,7 +48,10 @@ pub fn system(cx: &mut gpui::App, os: gpui::OperatingSystem) {
 
 const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
 const INK_HOVER: &str = "ink on panel2: a control under the pointer";
-const INK_PAGE: &str = "ink on ground: the page";
+const INK_PAGE: &str = "ink on ground: the page, the dots of what is there";
+const MUTED_DOTS: &str =
+    "muted on ground: the hatching in dots of what is away and its name, a join that is down";
+const SIGNAL_DOTS: &str = "signal on ground: the dots of the one piece, the edge of a free cell";
 const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side";
 const ONPLATE: &str =
     "onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer";
@@ -119,6 +122,8 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(INK, theme.ink(), theme.panel(), Need::Text),
         pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
         pair(INK_PAGE, theme.ink(), theme.ground(), Need::Text),
+        pair(MUTED_DOTS, theme.muted(), theme.ground(), Need::Text),
+        pair(SIGNAL_DOTS, theme.signal(), theme.ground(), Need::Graphic),
         pair(MUTED, theme.muted(), theme.panel(), Need::Text),
         pair(ONPLATE, theme.onplate(), theme.plate(), Need::Text),
         pair(ONACCENT, theme.onaccent(), theme.accent(), Need::Text),

@@ -1,0 +1,24 @@
+---
+source: src/board/tests.rs
+expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Bounded(BoardVariant::Dots))(window, cx)) })"
+---
+window 480x200
+quad  #0d0d0f    0,0 480x200
+icon  #88888e57  0,0 480x200             tiles 28
+quad  #f5f5f3    18,44 124x6
+quad  #f5f5f3    9,53 6x84
+quad  #f5f5f3    145,53 6x84
+quad  #0d0d0f    32.5,82.5 95x25
+quad  #0d0d0f    202.5,82.5 75x25
+quad  #0d0d0f    367.5,82.5 65x25
+quad  #f5f5f3    18,155 124x6
+path  #0d0d0f    449,44 22x22            edges 9 curved
+path  #f5f5f3    453,48 14x14            edges 8 curved
+path  #f5f5f3    338,51.36 125.64x85.64  edges 696 curved
+path  #f5f5f3    18,53 124x99            edges 664 curved
+path  #fd7f44    175.16,53 126.84x99.48  edges 704 curved
+path  #0d0d0f    169,116 22x22           edges 8 curved
+path  #f5f5f3    173,120 14x14           edges 8 curved
+text  #f5f5f3    47.5,94 65x12.5         glyphs 6
+text  #f5f5f3    218,94 43x12.5          glyphs 4
+text  #f5f5f3    383.5,94 32.5x12.5      glyphs 3

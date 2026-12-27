@@ -1,0 +1,11 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "Screens"
+    Label  value="3 ms"
+    Group "attic"
+    Group "studio"
+    Group "tower"
+  Label  value="No way through: attic is away"

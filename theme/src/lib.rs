@@ -8,9 +8,9 @@
 //! - A [`Token`] is a colour every part draws with, named by what it does, and its [`Pairing`] says which shade it takes
 //!   in light and in dark, the way `web/line.css` pairs it, so light and dark are two looks ([`ThemeMode`]) of one
 //!   scheme, not two schemes. [`Tone`] and [`Fill`] name a line and a box by what they say.
-//! - [`Space`] is the scale of gaps and paddings, [`Step`] the steps of text, and [`Chamfer`], [`Stroke`], [`Pace`] and
-//!   [`Fade`] the steps of form: how deep a corner is cut, how thick a line is, how long a change takes and how much a
-//!   thing that is not now keeps of itself.
+//! - [`Space`] is the scale of gaps and paddings, [`Step`] the steps of text, and [`Chamfer`], [`Stroke`], [`Dot`],
+//!   [`Pace`] and [`Fade`] the steps of form: how deep a corner is cut, how thick a line is, how large a dot is, how long
+//!   a change takes and how much a thing that is not now keeps of itself.
 //! - [`kit`] writes a scheme as a GPUI Kit theme, for an app drawn with Kit's parts.
 //!
 //! With the `gpui` feature, on by default, the tokens are GPUI colours: [`Theme`] is one scheme's tokens in one look,
@@ -37,7 +37,7 @@ mod token;
 mod tone;
 
 pub use color::{Oklch, oklch};
-pub use form::{Chamfer, Fade, Hatch, Pace, Stroke};
+pub use form::{Chamfer, Dot, Fade, Hatch, Pace, Stroke};
 #[cfg(feature = "gpui")]
 pub use notification::{NotificationDelivery, NotificationSettings};
 pub use scheme::{Palette, Role, Scheme, Shade};

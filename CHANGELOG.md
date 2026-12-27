@@ -22,6 +22,9 @@ says so here with how to move.
   row follow by themselves, and so do an app's own colours read from `cx.theme()` while a `List`, a `Tree` or a
   `DataTable` asks its delegate for a chosen row, or in `ListItem::suffix`. Move: a colour an app reads elsewhere for a
   child of a chosen row comes from `cx.theme().inverted()`.
+- An `Empty` place stands on a field of dots, which leave what it says clear.
+- The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
+  faint as any picture that is no longer how things are, 0.6 where it was 0.4.
 - `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
 - `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
   accent.
@@ -211,6 +214,17 @@ says so here with how to move.
 
 ### Added
 
+- **A board in dots.** `Board::with_variant(BoardVariant::Dots)`, and `Shelf`'s, draws one field of faint dots on a lattice
+  at 45 degrees and each `Piece` as a small screen of lit ones. Which dots are lit tells its state: all of them when it is
+  there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with
+  a crosshair, and what stands in a taken one steps back to hatching. Plates stay the default. The dots fall on whole
+  pixels of the screen, so each looks as the next.
+- `Piece::pointer` shows a pointer on a piece, and in dots those round it swell until they run together, still under
+  Reduce Motion. `Piece::wall` shows a bar on a side where nothing goes on. `Board` takes a style, such as a height, and in
+  dots the field goes on round its cells.
+- `draw::field`, a field of dots for a place nothing stands in, `Theme::field`, its colour, and `draw::Dot`, how large a dot
+  is by what it says. `web/line.css` has `--field`, `--dot-*` and the utility `dots-6`.
+- `saseon::test`: a scene writes a picture repeated edge to edge as one line with how many `tiles` it is.
 - `theme::on_plate`, which draws an element and what is in it as it stands on the plate, `Theme::inverted`, the theme it
   is drawn in, `Theme::floating`, that of a box which opens over the window from there, and `Theme::scope`, which has
   `cx.theme()` be a theme while something is made.

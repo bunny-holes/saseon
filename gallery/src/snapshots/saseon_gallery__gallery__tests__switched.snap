@@ -30,6 +30,11 @@ Window
   Label  value="ROW 14"
   Label  value="PLATE 22"
   Label  value="WINDOW 30"
+  Label  value="FIELD 0.47"
+  Label  value="EDGE 0.5"
+  Label  value="LIT 0.8"
+  Label  value="HATCHED 0.84"
+  Label  value="SWOLLEN 2"
   Label  value="HAIR 1"
   Label  value="LINE 1.5"
   Label  value="MARK 2"
@@ -44,6 +49,7 @@ Window
   Label  value=PLATE
   Label  value=DASHED
   Label  value=HATCH
+  Label  value=FIELD
   Label  value=MARKS
   Label  value=RINGS
   Button "Close"  on_action=Click

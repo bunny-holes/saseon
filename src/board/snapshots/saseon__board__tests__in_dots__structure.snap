@@ -1,0 +1,51 @@
+---
+source: src/board/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & BOXES))"
+---
+Window
+  Group "Desk"
+    Label  value="2 ms"
+    Label  value="3 ms"
+    Group "studio"
+    Group "tower"
+    Group "laptop"
+    Group "air, waits for its code, 482 913"
+  Label  value="2 ms"
+  Label  value="3 ms"
+  Group "studio"
+  Group "tower"
+  Group "laptop"
+  Group "air, waits for its code, 482 913"
+  Button "B1 is taken by studio"
+  Button "C1 is taken by tower"
+  Button "Put pi here"  on_action=Click,Focus
+  Button "Put pi here"
+  Region "Found nearby"  description="1 waiting"
+    Group "pi"
+      Button "Ignore pi"  on_action=Click,Focus
+      Button "Place pi"  on_action=Click,Focus
+    Group "kiosk"
+    Group "loft"
+
+refuses  disabled
+taken    disabled
+
+board                 20,20 600x262.5
+board-studio          192,45.5 112.5x76.5
+board-tower           336,45.5 112.5x76.5
+board-laptop          48,45.5 112.5x76.5
+board-air             192,171.5 112.5x76.5
+board-join-1-0-right  305.5,55 29x16
+board-join-1-0-below  269,145.5 29x16
+board-join-0-0-right  -
+placing               20,306.5 600x262.5
+taken                 192,332 112.5x76.5
+refuses               336,332 112.5x76.5
+free                  480,332 112.5x76.5
+under                 480,458 112.5x76.5
+shelf                 20,593 600x145
+new                   48,623 112.5x76.5
+ignore                74,701.5 28x28
+place                 106,701.5 28x28
+aside                 192,623 112.5x76.5
+away                  336,623 112.5x76.5

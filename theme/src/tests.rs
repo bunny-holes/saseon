@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::{
-    ActiveTheme as _, Chamfer, Fade, Hatch, Oklch, Pace, Role, Scheme, Shade, Stroke, Theme,
+    ActiveTheme as _, Chamfer, Dot, Fade, Hatch, Oklch, Pace, Role, Scheme, Shade, Stroke, Theme,
     ThemeMode, Token, oklch,
 };
 
@@ -164,6 +164,10 @@ fn line_css() -> (Vec<CssToken<'static>>, Vec<CssMix<'static>>) {
         else {
             continue;
         };
+        if value.ends_with("%, transparent)") {
+            // A colour let through, the field of dots, which a test of its own reads.
+            continue;
+        }
         if let Some(sides) = value
             .strip_prefix("light-dark(")
             .and_then(|rest| rest.strip_suffix(')'))
@@ -333,6 +337,13 @@ fn line_css_writes_the_steps_of_form() {
     assert_eq!(named("--stroke-"), Stroke::ALL.map(Stroke::name).into());
     assert_eq!(px("--hatch-period".to_owned()), Ok(Hatch::PERIOD));
     assert_eq!(px("--hatch-line".to_owned()), Ok(Hatch::LINE));
+    for dot in Dot::ALL {
+        assert_eq!(
+            declared(&format!("--dot-{}", dot.name())).parse(),
+            Ok(dot.share())
+        );
+    }
+    assert_eq!(named("--dot-"), Dot::ALL.map(Dot::name).into());
     for pace in Pace::ALL {
         assert_eq!(
             declared(&format!("--pace-{}", pace.name())),
@@ -497,6 +508,17 @@ fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAp
     window.update(|window, cx| Theme::change(None, Some(window), cx));
     window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
     assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Light));
+}
+
+/// What is told by it alone would need 3:1; a field is there to say nothing stands in it, and is quieter.
+#[test]
+fn a_field_of_dots_is_the_hair_at_a_third_in_the_crate_and_on_the_web() {
+    let theme = Theme::new(&Scheme::SASEON, ThemeMode::Dark);
+    assert_eq!(theme.field(), theme.hair().opacity(0.34));
+    assert_eq!(
+        declared("--field"),
+        "color-mix(in oklab, var(--hair) 34%, transparent)"
+    );
 }
 
 #[test]
