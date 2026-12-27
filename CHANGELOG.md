@@ -29,6 +29,8 @@ says so here with how to move.
   all one width, so a value that changes moves nothing. `OtpInput` shows its digits in the lettering, and `NumberInput`
   and `TimeField` theirs in figures of one width. Move: a line that keeps the old look takes `Step::Banner`.
 - **`Step::ALL` holds thirteen steps.** Move: an array written `[Step; 9]` becomes `[Step; 13]`.
+- The rings (`draw::live_ring` and the others) are drawn in the icons' line, 1.25 units of 24 and never under a pixel. At
+  16px they were two thirds of one.
 - `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
 - `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
   accent.
@@ -224,6 +226,15 @@ says so here with how to move.
   value not known and a space (U+2007) for a figure that is not there; and the marks and arrows an instrument needs.
   Korean is set in the system's font beside it, as bold. `saseon-assets` compiles it in (`fonts::STENCIL`) and
   `web/line.css` brings it (`font-stencil`). `cargo xtask lettering` makes the file from its drawing.
+- `readout::Readout`, one measured value: its figures in saseon's lettering, its unit small beside them on the same line,
+  its name over them. It keeps room for the `widest` value it will show, so nothing beside it moves; a code is shown and
+  read in groups (`grouped`), an old value says how old it is (`stale`), and one not known is a dash.
+- `meter::Meter`, where a value stands in its range: a row of slanted strokes lit up to it. Past its `limit` they are
+  thicker, lit or not. It has the role of a meter, with its value and its range.
+- `lamp::Lamp`, what state a thing is in: on, waiting, away, new, failed or off (`LampState`), each a ring of its own
+  shape with its word beside it, or only read (`ring_only`). `draw::WaitingRing` and `draw::failed_ring` are its new
+  rings.
+- `DescriptionList::strip` puts every pair in one row, each as wide as it is, a fact under its name.
 - `Step::Sign` (50px, the name of a place), `Step::Banner` and `Step::Name` (36px and 18px, a thing's name) and
   `Step::Value` (14px mono, a fact that is looked for), and `Step::name`. `web/line.css` has every step as a utility:
   `step-sign`, `step-figure`, `step-body` and the rest.
@@ -502,6 +513,8 @@ says so here with how to move.
 
 ### Fixed
 
+- A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
+  short. A separator between ruled rows is a band, where it was a third line beside two.
 - The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
   short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
   what it stood on.

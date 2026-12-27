@@ -20,6 +20,8 @@ signal on panel2: a link under the pointer                                      
 success on panel: what went well                                                                                                        #3d5e08    on #f8f8f7   7.07  text >= 4.5   ok
 warning on panel: what asks for a look                                                                                                  #6b480a    on #f8f8f7   7.77  text >= 4.5   ok
 error on panel: what failed                                                                                                             #a32f4c    on #f8f8f7   6.43  text >= 4.5   ok
+warning on ground: a meter past its limit                                                                                               #6b480a    on #e0e2db   6.31  graphic >= 3  ok
+error on ground: the ring of a lamp for what failed                                                                                     #a32f4c    on #e0e2db   5.22  graphic >= 3  ok
 onsuccess on success: a notice of what went well                                                                                        #f1f8eb    on #3d5e08   6.90  text >= 4.5   ok
 onwarning on warning: a notice of what asks for a look                                                                                  #fbf4eb    on #6b480a   7.54  text >= 4.5   ok
 onerror on error: a notice of what failed                                                                                               #fff1f3    on #a32f4c   6.21  text >= 4.5   ok

@@ -1,0 +1,22 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  DescriptionList
+    Term
+      Label  value=Address
+    Definition
+      Label  value="192.168.0.12"
+    Term
+      Label  value=Port
+    Definition
+      Label  value=24800
+    Term
+      Label  value=Cipher
+    Definition
+      Label  value=ML-KEM
+    Term
+      Label  value=Uptime
+    Definition
+      Label  value="14 days"

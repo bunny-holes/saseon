@@ -400,6 +400,27 @@ export const parts: Part[] = [
     use: messages.part_progress_circle,
   },
   {
+    name: "meter",
+    types: [{ type: "Meter", module: "meter", file: "src/meter.rs" }],
+    on: ["ground", "panel"],
+    use: messages.part_meter,
+  },
+  {
+    name: "readout",
+    types: [{ type: "Readout", module: "readout", file: "src/readout.rs" }],
+    on: ["ground", "panel"],
+    use: messages.part_readout,
+  },
+  {
+    name: "lamp",
+    types: [
+      { type: "Lamp", module: "lamp", file: "src/lamp.rs" },
+      { type: "LampState", module: "lamp", file: "src/lamp.rs" },
+    ],
+    on: ["ground", "panel"],
+    use: messages.part_lamp,
+  },
+  {
     name: "chart",
     types: [
       { type: "LineChart", module: "chart", file: "kit/src/chart/line_chart.rs" },

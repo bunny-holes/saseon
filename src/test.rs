@@ -67,6 +67,8 @@ const SIGNAL_HOVER: &str = "signal on panel2: a link under the pointer";
 const SUCCESS: &str = "success on panel: what went well";
 const WARNING: &str = "warning on panel: what asks for a look";
 const ERROR: &str = "error on panel: what failed";
+const WARNING_PAGE: &str = "warning on ground: a meter past its limit";
+const ERROR_PAGE: &str = "error on ground: the ring of a lamp for what failed";
 const ON_SUCCESS: &str = "onsuccess on success: a notice of what went well";
 const ON_WARNING: &str = "onwarning on warning: a notice of what asks for a look";
 const ON_ERROR: &str = "onerror on error: a notice of what failed";
@@ -142,6 +144,8 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(SUCCESS, theme.success(), theme.panel(), Need::Text),
         pair(WARNING, theme.warning(), theme.panel(), Need::Text),
         pair(ERROR, theme.error(), theme.panel(), Need::Text),
+        pair(WARNING_PAGE, theme.warning(), theme.ground(), Need::Graphic),
+        pair(ERROR_PAGE, theme.error(), theme.ground(), Need::Graphic),
         pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),
         pair(ON_WARNING, theme.onwarning(), theme.warning(), Need::Text),
         pair(ON_ERROR, theme.onerror(), theme.error(), Need::Text),

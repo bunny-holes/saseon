@@ -1,0 +1,18 @@
+---
+source: src/meter.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"charge\", \"load\", \"over\", \"signal\"]))"
+---
+Window
+  Meter "Charge"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=42.0 value="42%"
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=72.0
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=91.0 value="91%, over the limit"
+  Meter "Signal"  max_numeric_value=-30.0 min_numeric_value=-90.0 numeric_value=-60.0 value="-60 dBm"
+  Meter "Size"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=50.0
+  Meter "Size"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=50.0
+  Meter "Size"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=50.0
+
+
+charge  10,10 200x16
+load    10,36 200x16
+over    10,62 200x16
+signal  10,88 200x16

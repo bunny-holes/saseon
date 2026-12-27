@@ -475,9 +475,13 @@ pub fn circle(center: Point<Pixels>, radius: f32, mut builder: PathBuilder) -> O
     builder.build().ok()
 }
 
-/// The rings are drawn on the web draft's 24-unit grid, where a line is one unit wide.
+/// How thick the line of a ring is: 1.25 units of the 24 it is drawn on, as an icon's, but never thinner than a pixel.
+const fn ring_width(size: f32) -> f32 {
+    (size * 1.25 / 24.).max(Stroke::Hair.px())
+}
+
 fn ring_line(size: f32) -> PathBuilder {
-    PathBuilder::stroke(px(size / 24.))
+    PathBuilder::stroke(px(ring_width(size)))
 }
 
 fn paint_circle(
@@ -596,12 +600,96 @@ impl RenderOnce for SweptRing {
                 window,
                 center,
                 10. * unit * sweep.scale,
-                PathBuilder::stroke(px(unit * sweep.scale)),
+                PathBuilder::stroke(px(ring_width(size) * sweep.scale)),
                 accent.opacity(sweep.opacity),
             );
             paint_circle(window, center, 4.5 * unit, ring_line(size), accent);
         })
     }
+}
+
+/// The ring of something that waits for an answer: a circle open at one place, where a dot stands, and the two go round.
+/// With reduced motion the dot stands still at the top.
+#[derive(IntoElement)]
+pub struct WaitingRing {
+    size: f32,
+    color: Hsla,
+}
+
+impl WaitingRing {
+    /// A ring `size` pixels square in `color`.
+    pub fn new(size: f32, color: Hsla) -> Self {
+        Self { size, color }
+    }
+}
+
+impl RenderOnce for WaitingRing {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        // Under reduced motion GPUI draws a repeating animation at its start: the dot at the top.
+        TurnedRing {
+            size: self.size,
+            color: self.color,
+            turn: 0.,
+        }
+        .with_animation(
+            "wait",
+            Animation::new(Pace::Sweep.duration()).repeat(),
+            |ring, turn| TurnedRing { turn, ..ring },
+        )
+    }
+}
+
+/// The waiting ring with its dot a share of a turn on from the top.
+#[derive(IntoElement)]
+struct TurnedRing {
+    size: f32,
+    color: Hsla,
+    turn: f32,
+}
+
+/// How far to each side of its dot the waiting ring is open, as an angle.
+const OPEN: f32 = 0.75;
+
+impl RenderOnce for TurnedRing {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let Self { size, color, turn } = self;
+        ring_canvas(size, move |window, center, unit| {
+            let radius = 8. * unit;
+            let on_ring = |angle: f32| {
+                let (across, down) = (turn * std::f32::consts::TAU + angle).sin_cos();
+                point(center.x + px(radius * across), center.y - px(radius * down))
+            };
+            let mut line = ring_line(size);
+            line.move_to(on_ring(OPEN));
+            line.arc_to(
+                point(px(radius), px(radius)),
+                px(0.),
+                true,
+                true,
+                on_ring(-OPEN),
+            );
+            if let Ok(path) = line.build() {
+                window.paint_path(path, color);
+            }
+            paint_circle(window, on_ring(0.), 2.5 * unit, PathBuilder::fill(), color);
+        })
+    }
+}
+
+/// The ring of something that failed: a circle with a cross in it.
+pub fn failed_ring(size: f32, color: Hsla) -> impl IntoElement {
+    ring_canvas(size, move |window, center, unit| {
+        paint_circle(window, center, 8. * unit, ring_line(size), color);
+        let arm = px(3.2 * unit);
+        let mut cross = ring_line(size);
+        for side in [1., -1.] {
+            cross.move_to(point(center.x - arm, center.y - arm * side));
+            cross.line_to(point(center.x + arm, center.y + arm * side));
+        }
+        if let Ok(path) = cross.build() {
+            window.paint_path(path, color);
+        }
+    })
 }
 
 /// How much of its colour a faint ring keeps: the set-aside and the offline rings. Drawn in `muted`, they keep 3:1 on

@@ -1,0 +1,11 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value=Connected
+  Label  value="Waiting for an answer"
+  Label  value=Offline
+  Label  value="Found nearby"
+  Label  value="Could not connect"
+  Label  value="Switched off"
