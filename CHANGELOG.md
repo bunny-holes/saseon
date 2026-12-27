@@ -26,6 +26,8 @@ says so here with how to move.
 - The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
   on the ground as on a panel.
 - A `GroupBox` given a height fills it: its fill or its frame takes all of it, where it kept to its content.
+- **The web gallery's `start` takes a screen after the example: `start(part, example, screen, look, scheme)`.** Move: a
+  page that loads `saseon_gallery.js` itself passes `null` there, or the name of a screen.
 - The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
   faint as any picture that is no longer how things are, 0.6 where it was 0.4.
 - **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
