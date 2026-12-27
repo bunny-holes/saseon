@@ -6,7 +6,11 @@ all-features = true
 [advisories]
 unmaintained = "workspace"
 yanked = "deny"
-ignore = []
+ignore = [
+  { id = "RUSTSEC-2026-0724", reason = """
+On Linux a local program that may send an app a message can cut it off from D-Bus (#193). zbus 5 has no corrected \
+release, and accesskit_unix up to 0.24.2 and GPUI 0.3.0 ask for it. Remove this and the ban below when all paths use a fixed release.""" },
+]
 
 [licenses]
 # A new id here is a licence decision: ask the owner first.
@@ -29,6 +33,11 @@ confidence-threshold = 0.93
 unused-allowed-license = "allow"
 
 [bans]
+# Advisory ignores cover every version. Keep #193 limited to the 5.19.0 still needed by the Linux stack.
+deny = [
+  { name = "zbus", version = "<5.19.0" },
+  { name = "zbus", version = ">5.19.0, <6.9.0" },
+]
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true

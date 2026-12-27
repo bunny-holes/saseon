@@ -439,6 +439,10 @@ says so here with how to move.
 
 ### Fixed
 
+- On Linux, `zbus` 6.9.0: a message it does not understand no longer cuts an app off from D-Bus
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724), #193). GPUI 0.3.0 brings `zbus` 5 beside it, for
+  assistive technology and the desktop's dialogs, and that one has no corrected release yet. Move: an app takes 6.9.0
+  with `cargo update -p zbus@6.6.0`.
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
