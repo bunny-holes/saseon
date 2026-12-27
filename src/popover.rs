@@ -10,18 +10,15 @@ use gpui::{
 use gpui_base as base;
 use gpui_base::Selectable;
 
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, cut, plate};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
 
-/// The corner a floating box has cut.
-const CUT: f32 = 8.;
-
 /// The shape of a floating box, unless the app gives it another.
 pub(crate) fn floating_cut() -> Cut {
-    Cut::bottom_right(CUT)
+    cut(Chamfer::Row)
 }
 
 /// The floating box's 1px line, which the plate draws without taking room.
@@ -30,7 +27,7 @@ const BORDER: f32 = 1.;
 pub(crate) const GAP: f32 = 4.;
 
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
-/// 1px ink line cut at its bottom right corner, and a soft shadow. Its children go over the plate.
+/// 1px ink line cut at its top right corner, and a soft shadow. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {
     floating_in(floating_cut(), theme)
 }

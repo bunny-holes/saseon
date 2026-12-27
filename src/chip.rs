@@ -10,7 +10,7 @@ use gpui_base as base;
 
 use crate::button::height;
 use crate::callback::Callback;
-use crate::draw::{Cut, Face, Faces, focus_ring, focus_visible};
+use crate::draw::{Cut, Face, Faces, Fade, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
@@ -351,7 +351,7 @@ impl Chip {
         #[cfg(feature = "test-support")]
         let chip = crate::test::ControlTrace::watch(chip, id.to_string(), Some(focus.clone()), cx);
         let Some(action) = action else {
-            return chip.opacity(0.45).off();
+            return chip.opacity(Fade::Disabled.share()).off();
         };
         let keyboard = focus_visible(&focus, window);
         let chip = chip

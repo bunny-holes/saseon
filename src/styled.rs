@@ -10,6 +10,7 @@
 use gpui::{Styled, px};
 pub use gpui_base::{StyledExt, h_flex, v_flex};
 
+use crate::draw::Fade;
 use crate::space::Space;
 use crate::text::Step;
 use crate::theme::{Fill, Theme, Tone};
@@ -28,9 +29,6 @@ pub enum Side {
     /// All four edges.
     Around,
 }
-
-/// How much of itself a faint picture keeps.
-const FAINT: f32 = 0.6;
 
 /// saseon's look on an element, by name. Every method is a token or a step of the line language, so the look an
 /// element takes this way follows the theme and the scheme as saseon's own parts do.
@@ -117,7 +115,13 @@ pub trait ThemeStyled: Styled + Sized {
     /// shows is no longer how things are. For a picture alone, since words drawn faint fall under the contrast they need.
     #[must_use]
     fn faint(self) -> Self {
-        self.opacity(FAINT)
+        self.fade(Fade::Faint)
+    }
+
+    /// Draws the box as faint as `fade` says: a control that does nothing now, what the pointer carries.
+    #[must_use]
+    fn fade(self, fade: Fade) -> Self {
+        self.opacity(fade.share())
     }
 
     /// GPUI Kit's look of a box that floats over the window, in saseon's: the panel, its text in the ink, a 1px ink
@@ -254,7 +258,7 @@ mod tests {
 
     #[test]
     fn a_faint_picture_keeps_a_share_of_itself() {
-        assert_eq!(div().faint().style().opacity, Some(FAINT));
+        assert_eq!(div().faint().style().opacity, Some(Fade::Faint.share()));
     }
 
     #[gpui::test]

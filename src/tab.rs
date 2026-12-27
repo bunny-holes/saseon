@@ -16,7 +16,7 @@ use gpui_base as base;
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, Theme};
 use crate::tooltip::{Placement, with_tooltip};
@@ -691,7 +691,7 @@ fn side_tab(
         .children(suffix)
         .children(dot);
     let Some(select) = select else {
-        return tab.opacity(0.45).off();
+        return tab.opacity(Fade::Disabled.share()).off();
     };
     let keyboard = focus_visible(&handle, window);
     let tab = tab.cursor_pointer();

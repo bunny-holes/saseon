@@ -1,6 +1,7 @@
 import galleryLib from "../../../gallery/src/lib.rs?raw";
 import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
+import formRs from "../../../theme/src/form.rs?raw";
 import iconRs from "../../../assets/src/icon.rs?raw";
 import schemeRs from "../../../theme/src/scheme.rs?raw";
 import themeRs from "../../../theme/src/theme.rs?raw";
@@ -9,6 +10,7 @@ import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
 import { dependencies, version } from "#lib/install.ts";
 import {
+  formSteps,
   glyphs,
   linesStarting,
   pairings,
@@ -38,6 +40,11 @@ export const load: PageServerLoad = () => {
     schemes: schemes(schemeRs, byFileName(schemeFiles)),
     pairings: pairings(lineCss),
     tokens: themePairs(tokenRs),
+    form: {
+      cuts: formSteps(formRs, "Chamfer", "px"),
+      strokes: formSteps(formRs, "Stroke", "px"),
+      paces: formSteps(formRs, "Pace", "ms"),
+    },
     glyphs: glyphs(iconRs, byFileName(icons)),
     code: {
       dependencies,

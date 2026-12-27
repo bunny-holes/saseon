@@ -4,6 +4,7 @@
   import Colour from "#lib/Colour.svelte";
   import Drawing from "#lib/Drawing.svelte";
   import Figures from "#lib/Figures.svelte";
+  import Form from "#lib/Form.svelte";
   import Hero from "#lib/Hero.svelte";
   import Icons from "#lib/Icons.svelte";
   import Index from "#lib/Index.svelte";
@@ -36,10 +37,11 @@
     <Index numeral="III" />
     <Colour numeral="IV" schemes={data.schemes} pairings={data.pairings} tokens={data.tokens} />
     <Type numeral="V" />
-    <Drawing numeral="VI" />
-    <Icons numeral="VII" glyphs={data.glyphs} />
-    <Kit numeral="VIII" />
-    <Use numeral="IX" code={data.code} />
+    <Form numeral="VI" {...data.form} />
+    <Drawing numeral="VII" />
+    <Icons numeral="VIII" glyphs={data.glyphs} />
+    <Kit numeral="IX" />
+    <Use numeral="X" code={data.code} />
   </main>
   <footer class="mt-[clamp(72px,10vw,136px)] grid gap-x-14 gap-y-5 border-t border-hair pt-7 lg:grid-cols-[13rem_minmax(0,1fr)]">
     <p class="micro">{m.colophon()}</p>

@@ -8,8 +8,9 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
   greys), `silseon` (blue on cool greys) and `gwangseon` (amber on ink and paper, dark first). Import one beside
   `theme.css` and take it with `data-theme`, on the page or on one box.
 - `line.css`: the tokens (`--ground`, `--panel`, `--ink`, `--accent` …, also as Tailwind colours `bg-panel`,
-  `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, and the utilities `cut-tr-14` (and `tl`,
-  `br`, `bl`), `hatch`, `cross`, `brackets`, `stack`.
+  `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, the steps of form
+  (`--cut-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `cut-tr-row` (`key`, `row`, `plate`, `window` or a
+  number of pixels; and `tl`, `br`, `bl`), `hatch`, `cross`, `brackets`, `stack`.
 
 ```css
 @import "tailwindcss";

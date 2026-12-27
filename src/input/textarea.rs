@@ -9,7 +9,7 @@ pub use gpui_base::input::TextareaState;
 use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
@@ -259,7 +259,7 @@ impl RenderOnce for Textarea {
             .line_height(px(if small { 16. } else { 20. }))
             .text_color(theme.ink())
             .cursor_text()
-            .when(disabled, |frame| frame.opacity(0.45))
+            .when(disabled, |frame| frame.opacity(Fade::Disabled.share()))
             .refine_style(&self.style)
             .when_some(paste, |frame, paste| {
                 frame.capture_action(move |_: &super::Paste, window, cx| {

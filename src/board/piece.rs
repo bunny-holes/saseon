@@ -8,7 +8,9 @@ use gpui::{
 };
 
 use crate::callback::Callback;
-use crate::draw::{Border, Cut, edged_plate, focus_ring, focus_visible, hatch};
+use crate::draw::{
+    Border, Chamfer, Cut, Fade, Stroke, edged_plate, focus_ring, focus_visible, hatch,
+};
 use crate::icon::Icon;
 use crate::label::Label;
 use crate::space::Space;
@@ -18,19 +20,19 @@ use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::{Placement, Selectable, Sizable as _};
 
 /// How much a piece's top right corner is cut.
-pub(super) const CUT: f32 = 11.;
+pub(super) const CUT: f32 = Chamfer::Row.px();
 /// The stand under a piece: a stem down from its middle and a foot across the stem's end.
 const STEM: f32 = 9.;
 const FOOT: f32 = 30.;
 /// The brackets round a chosen piece: four corners of two bars each, standing this far outside of it.
 const BRACKET_LENGTH: f32 = 9.;
-const BRACKET_WIDTH: f32 = 1.5;
+const BRACKET_WIDTH: f32 = Stroke::Mark.px();
 const BRACKET_REACH: f32 = 6.;
 /// How far under the piece its commands stand.
 const COMMANDS_TOP: f32 = 5.;
 /// What a piece keeps of itself while the pointer moves it over the board, so the one under it shows, and what stays of
 /// it on the shelf meanwhile.
-const LIFTED: f32 = 0.8;
+const LIFTED: f32 = Fade::Lifted.share();
 const LEFT_BEHIND: f32 = 0.4;
 
 /// What a [`Piece`] says of the thing it stands for, apart from its words.

@@ -45,6 +45,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Example.svelte", INK_PAGE),
     ("lib/Example.svelte", MUTED_PAGE),
     ("lib/Figures.svelte", MUTED_PAGE),
+    ("lib/Form.svelte", INK_BOX),
+    ("lib/Form.svelte", MUTED_BOX),
     ("lib/Hero.svelte", INK_BOX),
     ("lib/Hero.svelte", INK_PAGE),
     ("lib/Hero.svelte", MUTED_PAGE),

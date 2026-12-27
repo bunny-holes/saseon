@@ -11,7 +11,7 @@ use gpui::{
 use gpui_base::{IndexPath, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _, height};
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
 use crate::popover::{GAP, floating};
@@ -375,7 +375,7 @@ pub(crate) fn list<S: Chooser>(
                 .step(Step::Body)
                 .tone(Tone::Ink, theme)
                 .when(lit && !disabled, |option| option.bg(theme.panel2()))
-                .when(disabled, |option| option.opacity(0.45))
+                .when(disabled, |option| option.fade(Fade::Disabled))
                 .child(content)
                 .when(!disabled, |option| {
                     option
@@ -643,7 +643,7 @@ pub(crate) fn field<S: Chooser>(
                     });
                 })
         })
-        .when(this.disabled, |field| field.opacity(0.45))
+        .when(this.disabled, |field| field.fade(Fade::Disabled))
         .when_some(this.icon, |field, icon| {
             field.child(
                 svg()

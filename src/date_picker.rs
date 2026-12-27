@@ -40,7 +40,7 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date, Matcher};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
 use crate::theme::{ActiveTheme as _, SANS};
@@ -643,7 +643,7 @@ impl RenderOnce for DatePicker {
                         });
                     })
             })
-            .when(self.disabled, |field| field.opacity(0.45))
+            .when(self.disabled, |field| field.opacity(Fade::Disabled.share()))
             .child(
                 svg()
                     .flex_none()

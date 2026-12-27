@@ -1,17 +1,24 @@
 //! CSS gave the web draft these shapes for free: 45-degree cut corners and rings. GPUI draws them as paths, each in a
 //! canvas that fills its parent.
 
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt as _, App, Bounds, FocusHandle, Hsla, InteractiveElement, IntoElement,
     ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled, Window, canvas,
     div, point, prelude::FluentBuilder as _, px,
 };
 
-use crate::motion::ease_out;
+use crate::motion::{Pace, ease_out};
 
 pub use saseon_core::geometry::Cut;
+/// The steps of form, from `saseon-theme`: how deep a corner is cut ([`Chamfer`]), how thick a line is ([`Stroke`]), how
+/// close hatching stands ([`Hatch`]) and how much of itself a thing that is not now keeps ([`Fade`]).
+pub use saseon_theme::{Chamfer, Fade, Hatch, Stroke};
+
+/// The one cut a plate has, at its top right, as deep as `chamfer` says. A shape that is only a line has none
+/// ([`Cut::default`]).
+pub fn cut(chamfer: Chamfer) -> Cut {
+    Cut::top_right(chamfer.px())
+}
 
 /// The corners of a box shrunk by `inset`, with the cuts.
 fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
@@ -68,7 +75,7 @@ pub fn polygon(corners: &[Point<Pixels>], mut builder: PathBuilder) -> Option<gp
 
 /// The gap between an element and its focus ring, and the ring's line width, as in the draft's `:focus-visible`.
 const RING_GAP: f32 = 3.;
-const RING_WIDTH: f32 = 1.5;
+const RING_WIDTH: f32 = Stroke::Line.px();
 /// How far the ring's outer edge is from the element: the canvas that draws it is this much bigger on every side.
 const RING_REACH: f32 = RING_GAP + RING_WIDTH;
 
@@ -147,7 +154,12 @@ impl Face {
             .left(px(-1.))
             .right(px(-1.))
             .bottom(px(-1.))
-            .child(plate(cut, self.fill, self.line))
+            // A line of the fill's own colour says nothing, and over it, where both are faded, it would show.
+            .child(plate(
+                cut,
+                self.fill,
+                self.line.filter(|line| Some(*line) != self.fill),
+            ))
     }
 }
 
@@ -158,6 +170,17 @@ pub(crate) struct Faces {
     pub(crate) rest: Face,
     pub(crate) hover: Face,
     pub(crate) held: Face,
+}
+
+/// How much deeper a plate's cut goes while it is held down: what is pressed gives, with no shadow to say so.
+const GIVES: f32 = 4.;
+
+/// `cut` with each corner that is cut cut `by` deeper.
+fn deepened(cut: Cut, by: f32) -> Cut {
+    let [top_left, top_right, bottom_right, bottom_left] = cut
+        .corners()
+        .map(|size| if size > 0. { size + by } else { 0. });
+    Cut::new(top_left, top_right, bottom_right, bottom_left)
 }
 
 impl Faces {
@@ -174,7 +197,7 @@ impl Faces {
         div()
             .absolute()
             .inset_0()
-            .child(self.rest.plate(cut))
+            .when(!held, |plates| plates.child(self.rest.plate(cut)))
             .when(live && !held, |plates| {
                 plates.child(
                     self.hover
@@ -183,7 +206,9 @@ impl Faces {
                         .group_hover(over, gpui::StyleRefinement::visible),
                 )
             })
-            .when(held, |plates| plates.child(self.held.plate(cut)))
+            .when(held, |plates| {
+                plates.child(self.held.plate(deepened(cut, GIVES)))
+            })
     }
 }
 
@@ -199,10 +224,10 @@ pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl
             }
             if let Some(border) = border {
                 let (color, line) = match border {
-                    Border::Solid(color) => (color, PathBuilder::stroke(px(1.))),
+                    Border::Solid(color) => (color, PathBuilder::stroke(px(Stroke::Hair.px()))),
                     Border::Dashed(color) => (
                         color,
-                        PathBuilder::stroke(px(1.)).dash_array(&BORDER_DASH.map(px)),
+                        PathBuilder::stroke(px(Stroke::Hair.px())).dash_array(&BORDER_DASH.map(px)),
                     ),
                 };
                 if let Some(path) = polygon(&outline(bounds, 0.5, cut), line) {
@@ -301,11 +326,6 @@ pub fn mark(corner: Corner, color: Hsla) -> impl IntoElement {
     }
 }
 
-/// The draft's `hatch`, `repeating-linear-gradient(135deg, hair 0 1.4px, panel 1.4px 6px)`: lines at 45 degrees, 6px
-/// apart along their normal, each 1.4px thick, counted from the box's top left.
-const HATCH_PERIOD: f32 = 6.;
-const HATCH_LINE: f32 = 1.4;
-
 type Xy = (f32, f32);
 
 /// The part of a convex polygon that keeps `side(point) >= 0` (Sutherland-Hodgman, one edge of the clip).
@@ -334,7 +354,8 @@ fn clip_to_band(polygon: &[Xy], low: f32, high: f32) -> Vec<Xy> {
     clip_to_side(&above, |(x, y)| high - (x + y))
 }
 
-/// Paints the hatch lines of `line` across a cut-corner box, each `thickness` thick across the line.
+/// Paints the hatch lines of `line` across a cut-corner box, each `thickness` thick across the line: the draft's `hatch`,
+/// `repeating-linear-gradient(135deg, hair 0 1.4px, panel 1.4px 6px)`, whose lines are counted from the box's top left.
 fn paint_hatch_lines(
     window: &mut Window,
     bounds: Bounds<Pixels>,
@@ -349,7 +370,7 @@ fn paint_hatch_lines(
         .collect();
     // A line's thickness is measured across it, which is root 2 shorter than along `x + y`.
     let (step, thickness) = (
-        HATCH_PERIOD * std::f32::consts::SQRT_2,
+        Hatch::PERIOD * std::f32::consts::SQRT_2,
         thickness * std::f32::consts::SQRT_2,
     );
     let reach = f32::from(bounds.size.width + bounds.size.height);
@@ -376,7 +397,7 @@ pub fn hatch(cut: Cut, line: Hsla, ground: Hsla) -> impl IntoElement {
             if let Some(path) = polygon(&outline(bounds, 0., cut), PathBuilder::fill()) {
                 window.paint_path(path, ground);
             }
-            paint_hatch_lines(window, bounds, cut, line, HATCH_LINE);
+            paint_hatch_lines(window, bounds, cut, line, Hatch::LINE);
         },
     )
     .absolute()
@@ -454,9 +475,6 @@ fn ring_canvas(
     .flex_none()
 }
 
-/// How long the new ring's outer circle takes to sweep out, as the draft's `--animate-sweep`.
-const SWEEP: Duration = Duration::from_secs(2);
-
 /// How far the new ring's outer circle has swept out, as the draft's `sweep` keyframes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Sweep {
@@ -510,7 +528,9 @@ impl RenderOnce for NewRing {
         }
         ring.with_animation(
             "sweep",
-            Animation::new(SWEEP).repeat().with_easing(ease_out),
+            Animation::new(Pace::Sweep.duration())
+                .repeat()
+                .with_easing(ease_out),
             |ring, progress| ring.swept(Sweep::at(progress)),
         )
         .into_any_element()

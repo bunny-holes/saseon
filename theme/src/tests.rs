@@ -4,7 +4,10 @@ use std::collections::{BTreeSet, HashMap};
 
 use gpui::{Hsla, WindowAppearance};
 
-use crate::{ActiveTheme as _, Oklch, Role, Scheme, Shade, Theme, ThemeMode, Token, oklch};
+use crate::{
+    ActiveTheme as _, Chamfer, Fade, Hatch, Oklch, Pace, Role, Scheme, Shade, Stroke, Theme,
+    ThemeMode, Token, oklch,
+};
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
@@ -297,6 +300,53 @@ fn line_css_pairs_the_tokens_theme_new_pairs_in_light_and_in_dark() {
             }
         }
     }
+}
+
+/// What `line.css` gives the custom property `name`, without its semicolon.
+fn declared(name: &str) -> &'static str {
+    LINE_CSS
+        .lines()
+        .find_map(|line| line.trim().strip_prefix(name)?.strip_prefix(": "))
+        .unwrap_or_else(|| panic!("line.css declares {name}"))
+        .trim_end_matches(';')
+}
+
+/// The custom properties `line.css` declares whose name starts with `prefix`, each once.
+fn named(prefix: &str) -> BTreeSet<&'static str> {
+    LINE_CSS
+        .lines()
+        .filter_map(|line| line.trim().split_once(": "))
+        .filter_map(|(name, _)| name.strip_prefix(prefix))
+        .collect()
+}
+
+#[test]
+fn line_css_writes_the_steps_of_form() {
+    let px = |name: String| declared(&name).trim_end_matches("px").parse::<f32>();
+    for chamfer in Chamfer::ALL {
+        assert_eq!(px(format!("--cut-{}", chamfer.name())), Ok(chamfer.px()));
+    }
+    assert_eq!(named("--cut-"), Chamfer::ALL.map(Chamfer::name).into());
+    for stroke in Stroke::ALL {
+        assert_eq!(px(format!("--stroke-{}", stroke.name())), Ok(stroke.px()));
+    }
+    assert_eq!(named("--stroke-"), Stroke::ALL.map(Stroke::name).into());
+    assert_eq!(px("--hatch-period".to_owned()), Ok(Hatch::PERIOD));
+    assert_eq!(px("--hatch-line".to_owned()), Ok(Hatch::LINE));
+    for pace in Pace::ALL {
+        assert_eq!(
+            declared(&format!("--pace-{}", pace.name())),
+            format!("{}ms", pace.ms())
+        );
+    }
+    assert_eq!(named("--pace-"), Pace::ALL.map(Pace::name).into());
+    for fade in Fade::ALL {
+        assert_eq!(
+            declared(&format!("--fade-{}", fade.name())).parse(),
+            Ok(fade.share())
+        );
+    }
+    assert_eq!(named("--fade-"), Fade::ALL.map(Fade::name).into());
 }
 
 #[test]

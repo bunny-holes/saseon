@@ -6,15 +6,22 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
-use gpui::{AppContext as _, HeadlessAppContext, px, size};
+use gpui::{AppContext as _, HeadlessAppContext, Render, px, size};
 use image::{Rgba, RgbaImage, imageops};
 use saseon::assets::Assets;
 use saseon::theme::{Theme, ThemeMode};
 
 use crate::gallery::Gallery;
+use crate::parts::{Demo, Part};
 use crate::{WINDOW, scheme};
 
-fn picture(look: ThemeMode, path: &Path) {
+/// Draws what `build` gives in a window of `room` with no window, in `look`, and keeps it at `path`.
+fn picture<V: Render>(
+    look: ThemeMode,
+    room: (f32, f32),
+    path: &Path,
+    build: impl FnOnce() -> V + 'static,
+) {
     let mut cx = HeadlessAppContext::with_platform(
         Arc::new(saseon::platform::AppleTextSystem::new()),
         Arc::new(Assets),
@@ -26,11 +33,9 @@ fn picture(look: ThemeMode, path: &Path) {
         // The new ring then stands whole instead of at some point of its sweep.
         cx.set_reduce_motion(true);
     });
-    let (width, height) = WINDOW;
+    let (width, height) = room;
     let window = cx
-        .open_window(size(px(width), px(height)), |_, cx| {
-            cx.new(|_| Gallery::new())
-        })
+        .open_window(size(px(width), px(height)), |_, cx| cx.new(|_| build()))
         .expect("the headless platform opens a window");
     cx.run_until_parked();
     cx.update_window(window.into(), |_, window, cx| {
@@ -50,9 +55,74 @@ fn macos_pictures() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
     fs::create_dir_all(&folder).expect("the target folder is ours to write");
     for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-        picture(look, &folder.join(format!("macos-{name}.png")));
+        picture(
+            look,
+            WINDOW,
+            &folder.join(format!("macos-{name}.png")),
+            Gallery::new,
+        );
     }
 }
+
+#[test]
+#[ignore = "draws the gallery's library page whole, for the last comparison"]
+fn library_pictures() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
+    fs::create_dir_all(&folder).expect("the target folder is ours to write");
+    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+        picture(
+            look,
+            (WINDOW.0, WINDOW.1 * 5.),
+            &folder.join(format!("library-{name}.png")),
+            || Gallery::opened_at(true),
+        );
+    }
+}
+
+/// How many tests share the parts' pictures, so they are drawn beside each other.
+const SHARES: usize = 6;
+
+/// Draws one share of the parts' examples in both looks into `target/shots/parts`, one picture for each: every part as
+/// its page holds it. `SASEON_PART` draws one part alone.
+fn part_pictures(share: usize) {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots/parts");
+    fs::create_dir_all(&folder).expect("the target folder is ours to write");
+    let only = std::env::var("SASEON_PART").ok();
+    let examples = Part::ALL
+        .into_iter()
+        .filter(|part| only.as_deref().is_none_or(|only| only == part.name()))
+        .flat_map(|part| part.examples().iter().map(move |example| (part, *example)));
+    for (part, example) in examples.skip(share).step_by(SHARES) {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let path = folder.join(format!("{}_{example}-{name}.png", part.name()));
+            picture(look, PART, &path, move || Demo::new(part, example));
+        }
+    }
+}
+
+/// The room a part's example is drawn in: its frame on its page.
+const PART: (f32, f32) = (720., 320.);
+
+macro_rules! part_pictures {
+    ($($name:ident => $share:literal),* $(,)?) => {
+        $(
+            #[test]
+            #[ignore = "draws every part's examples, for the last comparison"]
+            fn $name() {
+                part_pictures($share);
+            }
+        )*
+    };
+}
+
+part_pictures!(
+    parts_pictures_0 => 0,
+    parts_pictures_1 => 1,
+    parts_pictures_2 => 2,
+    parts_pictures_3 => 3,
+    parts_pictures_4 => 4,
+    parts_pictures_5 => 5,
+);
 
 /// The space between the two pictures of a comparison.
 const GAP: u32 = 16;

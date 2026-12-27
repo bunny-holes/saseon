@@ -8,7 +8,9 @@ use gpui::{
     RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 
+use super::button_group::SEAM;
 use super::{Button, ButtonVariant, ButtonVariants};
+use crate::draw::Stroke;
 use crate::icon::IconName;
 use crate::menu::{DropdownMenu as _, PopupMenu};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -164,17 +166,27 @@ impl RenderOnce for DropdownButton {
         );
         let main = self.button.take().map(|button| self.half(button));
         let first = main.is_some();
+        // Filled, the two are one plate: a seam parts them, and the cut is the last one's.
+        let plate = main.as_ref().is_some_and(Button::fills);
+        let split = self.menu.is_some();
+        let main = main.map(|mut button| {
+            button.stand_in(plate, !split);
+            button
+        });
         let selector = self.id.to_string();
         let caret = self.menu.take().map(|menu| {
             let name = self
                 .menu_name
                 .clone()
                 .unwrap_or_else(|| "More options".into());
-            let chevron = self.half(Button::icon_only(
+            let mut chevron = self.half(Button::icon_only(
                 ElementId::NamedChild(Arc::new(self.id.clone()), "menu".into()),
                 IconName::ChevronDown,
                 name,
             ));
+            if first {
+                chevron.stand_in(plate, true);
+            }
             chevron.dropdown_menu_with_anchor(self.anchor, move |popup, window, cx| {
                 menu(popup, window, cx)
             })
@@ -185,8 +197,9 @@ impl RenderOnce for DropdownButton {
             .flex()
             .children(main)
             .when_some(caret, |split, caret| {
-                // The chevron lies over the button's line, so the line is shared.
-                split.child(div().when(first, |joined| joined.ml(px(-1.))).child(caret))
+                // The chevron lies over the button's line, so the line is shared, or a seam from a filled one.
+                let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
+                split.child(div().when(first, |joined| joined.ml(seam)).child(caret))
             })
     }
 }

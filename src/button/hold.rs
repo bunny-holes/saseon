@@ -18,19 +18,17 @@ use gpui::{
 };
 use web_time::Instant;
 
-use crate::draw::circle;
-use crate::motion;
+use crate::draw::{Stroke, circle};
+use crate::motion::{self, Pace};
 use crate::theme::ActiveTheme as _;
 
 /// The ring's box; its circles all share the middle.
 const SIZE: f32 = 48.;
 const RADIUS: f32 = 19.;
 /// The line round the ring, and the thicker arc that fills it.
-const LINE: f32 = 1.5;
-const ARC_LINE: f32 = 4.;
+const LINE: f32 = Stroke::Line.px();
+const ARC_LINE: f32 = Stroke::Bar.px();
 const DOT: f32 = 2.5;
-/// How long the ring takes to empty when the pointer lets go early.
-const LET_GO: Duration = Duration::from_millis(150);
 
 /// How long the button says to keep holding after a hold ended early.
 const HINT_FOR: Duration = Duration::from_millis(1600);
@@ -496,7 +494,7 @@ pub(super) fn ring(
         (None, Some(LettingGo { filled, number })) => Ring::new(selector.clone(), filled)
             .with_animation(
                 ElementId::NamedInteger(format!("{id}-let-go").into(), number),
-                Animation::new(LET_GO).with_easing(motion::ease_out),
+                Animation::new(Pace::Answer.duration()).with_easing(motion::ease_out),
                 move |_, progress| {
                     Ring::new(selector.clone(), filled * (1. - progress)).arc_opacity(1. - progress)
                 },
@@ -1174,9 +1172,13 @@ mod tests {
             .collect()
     }
 
-    /// The accent's paths in a frame: the arc.
+    /// The accent's paths in a frame that are no plate: the arc.
     fn arcs(frame: &str, theme: &Theme) -> Vec<String> {
-        paths(frame, theme.accent())
+        let round: Vec<&str> = frame
+            .lines()
+            .filter(|line| !line.contains(" corners "))
+            .collect();
+        paths(&round.join("\n"), theme.accent())
     }
 
     #[test]

@@ -11,7 +11,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::hover::Hover;
-use crate::motion;
+use crate::motion::{self, Pace};
 use crate::text::spaced_line;
 use crate::theme::{ActiveTheme as _, MONO};
 
@@ -63,10 +63,10 @@ pub(crate) fn tooltip_on<E: ParentElement + Styled>(
 }
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
-const TIP_WAIT: Duration = Duration::from_millis(150);
+const TIP_WAIT: Duration = Pace::Answer.duration();
 
-/// The draft's `transition-opacity`, whose default is 150ms.
-const TIP_FADE: Duration = Duration::from_millis(150);
+/// The draft's `transition-opacity`, whose default is the same.
+const TIP_FADE: Duration = Pace::Answer.duration();
 
 const TEXT_SIZE: f32 = 11.;
 

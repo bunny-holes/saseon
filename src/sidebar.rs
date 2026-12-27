@@ -29,7 +29,7 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
@@ -892,7 +892,7 @@ impl SidebarMenuItem {
             row
         };
         let row = if self.disabled {
-            crate::a11y::disabled(row.opacity(0.45)).into_any_element()
+            crate::a11y::disabled(row.fade(Fade::Disabled)).into_any_element()
         } else if let Some(menu) = self.context_menu.clone() {
             use crate::menu::ContextMenuExt as _;
             row.context_menu(move |popup, window, cx| menu(popup, window, cx))

@@ -32,7 +32,7 @@ use gpui::{
 use gpui_base::{StyledExt as _, TreeEntryState};
 pub use gpui_base::{TreeEntry, TreeEvent, TreeItem, TreeState};
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::list::ListItem;
 use crate::menu::{ContextMenuExt as _, PopupMenu};
@@ -197,7 +197,7 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
         .when(!selected && !disabled, |row| {
             row.hover(move |style| style.bg(theme.panel2()))
         })
-        .when(disabled, |row| row.opacity(0.45))
+        .when(disabled, |row| row.fade(Fade::Disabled))
         .child(
             div()
                 .size(px(CHEVRON))

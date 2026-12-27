@@ -13,7 +13,8 @@ use gpui::{
 use crate::a11y::static_text;
 use crate::callback::Callback;
 use crate::draw::{
-    Border, Corner, Cut, cut_away, edged_plate, focus_ring, focus_visible, marks_inside_plate,
+    Border, Chamfer, Corner, Cut, Fade, cut, cut_away, edged_plate, focus_ring, focus_visible,
+    marks_inside_plate,
 };
 use crate::styled::ThemeStyled;
 use crate::text::Step;
@@ -143,13 +144,10 @@ impl Parts {
     }
 }
 
-/// The opacity of a card or a row that is disabled, as a disabled chip's.
-const DISABLED_OPACITY: f32 = 0.45;
-
 /// `element`, dimmed and read as disabled when `disabled`.
 pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyElement {
     if disabled {
-        crate::a11y::disabled(element.opacity(DISABLED_OPACITY)).into_any_element()
+        crate::a11y::disabled(element.fade(Fade::Disabled)).into_any_element()
     } else {
         element.into_any_element()
     }
@@ -175,7 +173,7 @@ impl Card {
         Self {
             parts: Parts::new(id.into(), title.into()),
             media: None,
-            cut: Cut::bottom_right(12.),
+            cut: cut(Chamfer::Row),
             behind: Fill::Ground,
         }
     }
@@ -194,7 +192,7 @@ impl Card {
         self
     }
 
-    /// Which corners are cut: the bottom right one, 12px, by default.
+    /// Which corners are cut: the top right one, by [`Chamfer::Row`], by default.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
         self.cut = cut;

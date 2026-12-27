@@ -137,6 +137,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::draw::{Chamfer, cut};
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
@@ -162,7 +163,7 @@ mod tests {
                         Skeleton::new()
                             .id("card")
                             .accessibility_label("Loading")
-                            .cut(Cut::bottom_right(10.)),
+                            .cut(cut(Chamfer::Row)),
                     ),
                 )
                 .child(

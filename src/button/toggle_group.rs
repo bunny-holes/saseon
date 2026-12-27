@@ -12,7 +12,7 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::tooltip::{Placement, with_tooltip};
@@ -528,7 +528,7 @@ impl Cell {
         };
         let cell = cell.children(suffix);
         let Some(select) = select else {
-            return cell.opacity(0.45).off();
+            return cell.opacity(Fade::Disabled.share()).off();
         };
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();

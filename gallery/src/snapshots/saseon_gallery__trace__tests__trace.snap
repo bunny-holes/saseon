@@ -1,14 +1,13 @@
 ---
 source: gallery/src/trace.rs
-expression: "format!(\"{}\\n{}\", tree,\ntest::boxes(&mut trace, &[\"trace-latest\", \"trace-clear\", \"history\"]))"
+expression: "format!(\"{}\\n{}\", tree,\nsnap::boxes(&mut trace, &[\"trace-latest\", \"trace-clear\", \"history\"]))"
 ---
 Window "Saseon · Event trace"
   Label  value="Newest first, local time"
   Button "Latest"  on_action=Click,Focus
   Button "Clear"  on_action=Click,Focus
   Label  value="HEADER #f5f5f3"
-  Label  value="12:34:56.789 0019 FILL    target #0d0d0f > #404041"
-  Label  value="12:34:56.789 0018 FILL    select #ed5f1e > none"
+  Label  value="12:34:56.789 0018 FILL    target #0d0d0f > none"
   Label  value="12:34:56.789 0017 PAINT   target"
   Label  value="12:34:56.789 0016 ACTION  target"
   Label  value="12:34:56.789 0015 UP      target"

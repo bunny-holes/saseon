@@ -5,7 +5,7 @@ use std::time::Duration;
 use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
-use saseon::draw::Cut;
+use saseon::draw::{Chamfer, Cut};
 use saseon::icon::IconName;
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
 
@@ -167,13 +167,19 @@ fn cut() -> impl IntoElement {
             Button::new("go")
                 .label("Go ahead")
                 .plate()
-                .cut(Cut::bottom_right(9.))
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("square")
+                .label("Square")
+                .plate()
+                .cut(Cut::default())
                 .on_click(|_, _, _| {}),
         )
         .child(
             Button::new("later")
                 .label("Later")
-                .cut(Cut::top_right_and_bottom_left(9.))
+                .cut(Cut::top_right_and_bottom_left(Chamfer::Key.px()))
                 .on_click(|_, _, _| {}),
         )
 }

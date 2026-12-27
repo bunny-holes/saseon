@@ -145,7 +145,8 @@ Button::icon_only("rocket", "my-icons/rocket.svg", "Launch")
 
 An app's own boxes take saseon's look with `saseon::ThemeStyled`, never with a colour, a size or a weight:
 `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Hair, &theme)`, text with `.step(Step::Small).tone(Tone::Muted,
-&theme)`, and space with `.pad_x(Space::Margin).gap_by(Space::Near)`.
+&theme)`, and space with `.pad_x(Space::Margin).gap_by(Space::Near)`. A filled box of its own is cut as saseon's are with
+`draw::plate(draw::cut(Chamfer::Row), Some(theme.panel2()), None)`, its first child.
 
 ## Keys and menus
 

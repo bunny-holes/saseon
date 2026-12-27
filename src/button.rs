@@ -27,7 +27,7 @@ use gpui::{
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
-use crate::draw::{Cut, Face, Faces, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Face, Faces, Fade, cut, focus_ring, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
@@ -383,7 +383,7 @@ pub struct Button {
     action: Option<Action>,
     ended_early: EndedEarly,
     trim: Trim,
-    cut: Cut,
+    cut: Option<Cut>,
     held: Option<StyleRefinement>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -419,7 +419,7 @@ impl Button {
             action: None,
             ended_early: EndedEarly::default(),
             trim: Trim::default(),
-            cut: Cut::default(),
+            cut: None,
             held: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -589,12 +589,13 @@ impl Button {
         self
     }
 
-    /// Which corners are cut: none unless told. Its fill, its line and its focus ring go along the cut, in every state.
+    /// Which corners are cut. Unless told, a filled button, a plate, has the cut of [`Chamfer::Key`] at its top right and
+    /// one that is only a line has none. Its fill, its line and its focus ring go along the cut, in every state.
     /// Its colours are its variant's then ([`ButtonVariants::custom`] for an app's own): a ground or a border that a
     /// style sets is a rectangle, and shows in the corners.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -747,6 +748,21 @@ impl ButtonVariants for Button {
 }
 
 impl Button {
+    /// Whether it is drawn filled at rest: a plate. A few of them side by side are cut as one.
+    fn fills(&self) -> bool {
+        self.selected == Some(true) || matches!(self.kind().0, Kind::Primary | Kind::Plate)
+    }
+
+    /// Stands it among buttons joined to it: square, but for the one at the `corner` of a group that is one `plate`. A
+    /// cut the app gave stays.
+    fn stand_in(&mut self, plate: bool, corner: bool) {
+        self.cut.get_or_insert(if plate && corner {
+            cut(Chamfer::Key)
+        } else {
+            Cut::default()
+        });
+    }
+
     /// How the button is drawn when it is not a choice that is on, and the role it is toned in, if any: error for a
     /// command that destroys.
     fn kind(&self) -> (Kind, Option<Role>) {
@@ -1177,7 +1193,14 @@ impl RenderOnce for Button {
             (rest, over)
         };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let cut = (self.cut != Cut::default()).then_some(self.cut);
+        let shape = self.cut.unwrap_or_else(|| {
+            if armed || matches!(kind, Kind::Primary | Kind::Plate) {
+                cut(Chamfer::Key)
+            } else {
+                Cut::default()
+            }
+        });
+        let cut = (shape != Cut::default()).then_some(shape);
         let plates = cut.map(|cut| {
             let live = action.is_some();
             let at_rest = Face {
@@ -1327,11 +1350,11 @@ impl RenderOnce for Button {
             return if loading {
                 button.into_any_element()
             } else {
-                button.opacity(0.45).into_any_element()
+                button.opacity(Fade::Disabled.share()).into_any_element()
             };
         };
         let button = button.when(keyboard, |b| {
-            b.relative().child(focus_ring(self.cut, theme.ring()))
+            b.relative().child(focus_ring(shape, theme.ring()))
         });
         let ring = holding
             .as_ref()
@@ -1827,25 +1850,25 @@ mod tests {
                     );
                 },
             );
-            // The armed button's fill and its top line: the quads at its corner, as tall as it and one pixel tall.
-            let at_corner = |height: &str| {
+            // The armed button is a plate: its fill, and its line round it.
+            let at_corner = |drawn_as: &str| {
                 frame.lines().find_map(|line| {
                     let words: Vec<&str> = line.split_whitespace().collect();
-                    (words.len() >= 4
-                        && words[0] == "quad"
+                    (words.len() >= 5
+                        && words[0] == "path"
                         && words[2] == "0,0"
-                        && words[3].ends_with(height))
-                    .then(|| words[1].to_owned())
+                        && words[4] == drawn_as)
+                        .then(|| words[1].to_owned())
                 })
             };
             let fill = theme.danger(Danger::Fill);
             assert_eq!(
-                at_corner("x36"),
+                at_corner("corners"),
                 Some(test::hex(fill)),
                 "{name}: armed\n{frame}"
             );
             assert_eq!(
-                at_corner("x1"),
+                at_corner("edges"),
                 Some(test::hex(theme.onplate())),
                 "{name}: the line takes the words' colour\n{frame}"
             );
@@ -1993,8 +2016,13 @@ mod tests {
                 _ => continue,
             };
             // What is wholly clear is not seen.
-            colours[place] =
+            let seen =
                 (!(colour.len() == 9 && colour.ends_with("00"))).then(|| (*colour).to_owned());
+            // A plate draws no line of its fill's own colour.
+            if place == 0 && *kind == "path" {
+                colours[1].clone_from(&seen);
+            }
+            colours[place] = seen;
         }
         colours
     }
@@ -2543,8 +2571,10 @@ mod tests {
 
     /// How the row that starts at `top` is painted.
     fn painted_row(frame: &str, top: f32) -> Painted {
-        // Each line of the scene: what, colour, x,y, wxh.
-        let drawn: Vec<(&str, &str, f32, f32, f32)> = frame
+        // Each line of the scene: what, colour, x,y, the height, and of a path whether it is a fill (its corners) or a
+        // line.
+        type Drawn<'a> = (&'a str, &'a str, f32, f32, f32, Option<&'a str>);
+        let drawn: Vec<Drawn> = frame
             .lines()
             .filter_map(|line| {
                 let mut words = line.split_whitespace();
@@ -2557,26 +2587,32 @@ mod tests {
                     x.parse().ok()?,
                     y.parse().ok()?,
                     h.parse().ok()?,
+                    words.next(),
                 ))
             })
             .collect();
-        let quad = |height: f32| {
+        let at_corner = |kind: &str, drawn_as: Option<&str>, height: f32| {
             drawn
                 .iter()
-                .find(|(what, _, x, y, h)| {
-                    *what == "quad"
+                .rfind(|(what, _, x, y, h, how)| {
+                    *what == kind
+                        && (kind == "quad" || *how == drawn_as)
                         && x.abs() < 0.5
                         && (y - top).abs() < 0.5
                         && (h - height).abs() < 0.5
                 })
                 .map(|(_, colour, ..)| (*colour).to_owned())
         };
+        // A plate draws no line of its fill's own colour.
+        let plate = at_corner("path", Some("corners"), 36.);
         Painted {
-            fill: quad(36.),
-            line: quad(1.),
+            fill: at_corner("quad", None, 36.).or_else(|| plate.clone()),
+            line: at_corner("quad", None, 1.)
+                .or_else(|| at_corner("path", Some("edges"), 36.))
+                .or(plate),
             words: drawn
                 .iter()
-                .filter(|(what, _, _, y, _)| {
+                .filter(|(what, _, _, y, ..)| {
                     matches!(*what, "icon" | "text") && (top..top + 36.).contains(y)
                 })
                 .map(|(_, colour, ..)| (*colour).to_owned())

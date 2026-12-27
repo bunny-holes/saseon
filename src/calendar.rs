@@ -35,7 +35,7 @@ pub use gpui_base::{CalendarEvent, CalendarState, CalendarView, Date, Matcher};
 pub use jiff::civil;
 use jiff::civil::Weekday;
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -227,7 +227,7 @@ impl RenderOnce for Calendar {
                     )
                     .when(
                         state.is_disabled() && kind == CalendarItemKind::Day,
-                        |item| item.opacity(0.45),
+                        |item| item.fade(Fade::Disabled),
                     )
                     .when(state.is_in_range() && !state.is_active(), |item| {
                         item.fill(Fill::Panel2, &theme)

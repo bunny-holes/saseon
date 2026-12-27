@@ -36,6 +36,11 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   own colours as a `Scheme` of its own (`Scheme::new`, `const`), and checks it with `saseon::test::pairs`.
 - The look is saseon's own: the line language's tokens, the `draw` primitives, the gallery and `web/`. A new part
   is drawn from those; Burrow's draft is no longer the reference.
+- Form has steps and a rule (`theme/src/form.rs`, `web/line.css`). A filled shape is a plate and has one cut, at its top
+  right, by a `Chamfer`; a shape that is only a line is square, and so is a mark under 24px; the window alone has two
+  cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
+  where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
+  differ.
 - GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
   (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
   GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here

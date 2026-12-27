@@ -7,10 +7,11 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
+use crate::draw::{Chamfer, cut, plate};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::theme::{ActiveTheme as _, Tone};
 
 /// How a [`GroupBox`]'s content stands: as it is, on a fill, or in a frame.
 #[derive(Debug, Clone, Default, Copy, PartialEq, Eq, Hash)]
@@ -18,7 +19,7 @@ pub enum GroupBoxVariant {
     /// On the panel, without room around it.
     #[default]
     Normal,
-    /// A step off the panel, with room around it.
+    /// A plate a step off the panel, cut at its top right, with room around it.
     Fill,
     /// In a hair frame, with room around it.
     Outline,
@@ -214,7 +215,11 @@ impl RenderOnce for GroupBox {
                             .step(Step::Body)
                             .tone(Tone::Ink, &theme)
                             .when(self.variant == GroupBoxVariant::Fill, |content| {
-                                content.fill(Fill::Panel2, &theme)
+                                content.relative().child(plate(
+                                    cut(Chamfer::Row),
+                                    Some(theme.panel2()),
+                                    None,
+                                ))
                             })
                             .when(self.variant == GroupBoxVariant::Outline, |content| {
                                 content.border_1().border_color(theme.hair())

@@ -9,7 +9,7 @@ use gpui::{
 use super::join::stroke;
 use super::piece::CUT;
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible, hatch_lines, polygon};
+use crate::draw::{Cut, Stroke, focus_ring, focus_visible, hatch_lines, polygon};
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
 use crate::styled::{Side, ThemeStyled as _};
@@ -19,10 +19,10 @@ use crate::theme::{ActiveTheme as _, Theme, Tone};
 const HOVER: f32 = 0.15;
 const OVER: f32 = 0.2;
 /// The hatching over a taken slot: 1px lines in the muted colour at this share, which stands 3:1 on the board.
-const HATCH: f32 = 1.;
+const HATCH: f32 = Stroke::Hair.px();
 const HATCHING: f32 = 0.8;
 /// The cross over a taken slot: two lines this thick, corner to corner.
-const CROSS: f32 = 2.5;
+const CROSS: f32 = Stroke::Mark.px();
 /// The line of a free slot, which its focus ring stands off.
 const LINE: f32 = 1.;
 

@@ -8,7 +8,7 @@ use gpui::{
 pub use gpui_base::{OtpEvent, OtpState};
 
 use crate::button::height;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, MONO};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -135,7 +135,7 @@ impl RenderOnce for OtpInput {
                     .disabled(self.disabled)
                     .flex()
                     .gap(px(12.))
-                    .when(self.disabled, |field| field.opacity(0.45))
+                    .when(self.disabled, |field| field.opacity(Fade::Disabled.share()))
                     .children(groups),
             )
     }

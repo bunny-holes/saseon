@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Disableable, Sizable, component::Size};
@@ -248,7 +248,7 @@ impl RenderOnce for Rating {
                 self.accessibility_label,
                 gpui::StatefulInteractiveElement::aria_label,
             )
-            .when(disabled, |row| row.opacity(0.45))
+            .when(disabled, |row| row.opacity(Fade::Disabled.share()))
             .refine_style(&self.style)
             .on_hover(
                 window.listener_for(&kept, |kept: &mut Kept, hovered: &bool, _, cx| {

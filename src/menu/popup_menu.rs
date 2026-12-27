@@ -11,6 +11,7 @@ use gpui::{
 };
 
 use crate::Side;
+use crate::draw::Fade;
 use crate::icon::{Icon, IconName, IconNamed};
 use crate::popover::floating;
 use crate::space::Space;
@@ -767,7 +768,7 @@ impl PopupMenu {
                     .step(Step::Body)
                     .text_color(ink)
                     .when(selected && reachable, |row| row.bg(theme.panel2()))
-                    .when(!reachable, |row| row.opacity(0.45))
+                    .when(!reachable, |row| row.fade(Fade::Disabled))
                     .when(checks && !check_end, |row| row.child(check()))
                     .when_some(
                         item.icon.clone().filter(|icon| {

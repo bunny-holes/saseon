@@ -14,7 +14,7 @@ use super::{
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, cut, plate};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
@@ -65,7 +65,7 @@ impl AlertDialog {
     pub fn new(_: &mut App) -> Self {
         Self {
             style: StyleRefinement::default(),
-            cut: Cut::bottom_right(CUT),
+            cut: cut(Chamfer::Plate),
             trigger: None,
             content: None,
             footer: None,
@@ -330,8 +330,6 @@ impl Styled for AlertDialog {
 }
 
 const WIDTH: f32 = 400.;
-/// The corner the dialog has cut.
-const CUT: f32 = 18.;
 /// The draft's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
 /// The draft's `rgb(0 0 0 / .35)` shadow's drop and spread.
@@ -350,6 +348,10 @@ const DETAIL_TOP: f32 = 6.;
 const DETAIL_SIZE: f32 = 14.;
 const DETAIL_LINE_HEIGHT: f32 = 21.;
 
+/// Where the close button stands: clear of the cut corner, as a dialog's does.
+const CLOSE_TOP: f32 = 14.;
+const CLOSE_RIGHT: f32 = 12.;
+
 const FOOTER_PADDING: f32 = 12.;
 const FOOTER_GAP: f32 = 8.;
 
@@ -360,8 +362,6 @@ const COMMAND_BORDER: f32 = 1.;
 const COMMAND_GAP: f32 = 8.;
 const COMMAND_TEXT: f32 = 14.;
 const COMMAND_ICON: f32 = 16.;
-/// The go-ahead button sits in the dialog's cut corner, so it takes the draft's `cut-br-9`.
-const COMMAND_CUT: f32 = 9.;
 
 /// What the go-ahead and Cancel run, `(confirm, cancel)`, when the dialog answers at all.
 type Answers = Option<(Closed, Closed)>;
@@ -440,15 +440,21 @@ impl RenderOnce for AlertDialog {
             .when(props.close_button, |dialog| {
                 let cancel = answer.as_ref().map(|(_, cancel)| cancel.clone());
                 dialog.child(
-                    div().absolute().top(px(8.)).right(px(8.)).child(
-                        Button::icon_only("ask-close", IconName::Close, "Close")
-                            .ghost()
-                            .with_size(Size::Small)
-                            .disabled(cancel.is_none())
-                            .when_some(cancel, |button, cancel| {
-                                button.on_click(move |event, window, cx| cancel(event, window, cx))
-                            }),
-                    ),
+                    div()
+                        .absolute()
+                        .top(px(CLOSE_TOP))
+                        .right(px(CLOSE_RIGHT))
+                        .child(
+                            Button::icon_only("ask-close", IconName::Close, "Close")
+                                .ghost()
+                                .with_size(Size::Small)
+                                .disabled(cancel.is_none())
+                                .when_some(cancel, |button, cancel| {
+                                    button.on_click(move |event, window, cx| {
+                                        cancel(event, window, cx);
+                                    })
+                                }),
+                        ),
                 )
             });
         match host {
@@ -699,11 +705,7 @@ fn command(
             .line_height(px(COMMAND_TEXT))
             .text_color(color)
             .when_some(fill, |button, fill| {
-                button.child(plate(
-                    Cut::bottom_right(COMMAND_CUT),
-                    Some(fill),
-                    Some(fill),
-                ))
+                button.child(plate(cut(Chamfer::Key), Some(fill), Some(fill)))
             })
             .when_some(icon, |button, icon| {
                 button.child(
@@ -942,12 +944,17 @@ mod tests {
         .collect()
     }
 
-    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`).
+    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`): the last, which lies
+    /// over the others, and no plate's line.
     fn colour_at<'a>(frame: &'a str, what: &str, at: &str, size: &str) -> Option<&'a str> {
-        frame.lines().find_map(|line| {
+        frame.lines().rev().find_map(|line| {
             let words: Vec<&str> = line.split_whitespace().collect();
-            (words.len() >= 4 && words[0] == what && words[2] == at && words[3] == size)
-                .then_some(words[1])
+            (words.len() >= 4
+                && words[0] == what
+                && words[2] == at
+                && words[3] == size
+                && words.get(4) != Some(&"edges"))
+            .then_some(words[1])
         })
     }
 
@@ -973,9 +980,9 @@ mod tests {
                 );
                 let (yes, expected) = match *state {
                     "disabled" => (colour_at(frame, "path", "378,208", "109x36"), Danger::Fill),
-                    "rest" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Fill),
-                    "yes hover" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Lit),
-                    _ => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Held),
+                    "rest" => (colour_at(frame, "path", "380,208", "107x36"), Danger::Fill),
+                    "yes hover" => (colour_at(frame, "path", "380,208", "107x36"), Danger::Lit),
+                    _ => (colour_at(frame, "path", "380,208", "107x36"), Danger::Held),
                 };
                 assert_eq!(
                     yes,

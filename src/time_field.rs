@@ -31,7 +31,7 @@ use gpui_base::{StyledExt as _, TimeField as BaseTimeField};
 pub use gpui_base::{HourCycle, TimeFieldEvent, TimeFieldState, TimePrecision, TimeSegment};
 
 use crate::button::height;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::styled::ThemeStyled as _;
 use crate::theme::{ActiveTheme as _, Fill, SANS};
 use crate::{Disableable, Sizable, component::Size};
@@ -127,7 +127,7 @@ impl RenderOnce for TimeField {
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
             .line_height(px(if small { 16. } else { 20. }))
-            .when(disabled, |field| field.opacity(0.45));
+            .when(disabled, |field| field.fade(Fade::Disabled));
         // The behaviour layer's field takes no children: the ring goes round it from a box of its size.
         div()
             .relative()

@@ -3,7 +3,6 @@
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::card::Card;
-use saseon::draw::Cut;
 use saseon::{Disableable as _, Selectable as _};
 
 use super::Demo;
@@ -76,7 +75,6 @@ fn disabled(cx: &Context<Demo>) -> impl IntoElement {
         Card::new("disabled", "Not now")
             .media(picture(cx))
             .meta("Locked")
-            .cut(Cut::top_right(12.))
             .on_click(|_, _, _| {})
             .disabled(true),
     )

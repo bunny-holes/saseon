@@ -14,7 +14,7 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, Danger};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -306,7 +306,7 @@ impl RenderOnce for InputGroup {
             .when(disabled, |group| {
                 // Nothing an app put in an addon gets past a disabled group, but Tab, which moves on.
                 group
-                    .opacity(0.45)
+                    .opacity(Fade::Disabled.share())
                     .capture_any_mouse_down(|_, _, cx| cx.stop_propagation())
                     .capture_key_down(|event, _, cx| {
                         if event.keystroke.key != "tab" {

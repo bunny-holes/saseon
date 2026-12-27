@@ -14,7 +14,7 @@ icon    #5a5a5f    228,18 16x16
 text    #0d0d0f    45,25 134.5x10      glyphs 16
 text    #0d0d0f    252,25 84x10        glyphs 10
 shadow  #00000040  8,56 250x307        blur 24
-path    #f5f5f3    8,48 250x307        corners 8,48 258,48 258,347 250,355 8,355
+path    #f5f5f3    8,48 250x307        corners 8,48 244,48 258,62 258,355 8,355
 path    #0d0d0f    8,48 250x307        edges 21
 quad    #f5f5f3    9,49 248x252
 quad    #ed5f1e    117,161 32x32

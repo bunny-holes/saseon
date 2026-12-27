@@ -9,6 +9,19 @@ says so here with how to move.
 
 ### Changed
 
+- **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
+  `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
+  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
+  while it is held down. `GroupBox`'s filled look has the cut of a row. Move: a part that keeps its old corner takes it
+  with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
+- Filled buttons joined in a `ButtonGroup` or a `DropdownButton` stand a seam apart, where their shared line did not
+  show, and are cut once, as one plate.
+- What is disabled is faded alike in every part, to 0.45. A `Checkbox`, a `Radio` and a `Switch` went to 0.4, and a
+  switch in a line with its label faded twice.
+- The ring of a `ProgressCircle` that cannot say how far it is turns as a `Spinner` does, once in 800 ms, and a chart
+  draws in over 300 ms, as a page slides.
+- `web/`: a filled command (`cmd-primary`) has its corner cut, and `cmd-plate` is the plate's. A line command and a ghost
+  stay square.
 - On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
   `gpui-base` does the same; until then that turns all of them on.
 - **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
@@ -183,6 +196,11 @@ says so here with how to move.
 
 ### Added
 
+- Steps of form, named by their use, beside `Space` and `Step`: `draw::Chamfer` (how deep a corner is cut: a key, a row, a
+  plate, the window), `draw::Stroke` (how thick a line is), `draw::Hatch`, `draw::Fade` (how much of itself a thing that
+  is not now keeps) and `motion::Pace` (how long a change takes). `draw::cut` makes a plate's cut from a `Chamfer`, and
+  `ThemeStyled::fade` draws a box as faint as a `Fade` says. `web/line.css` has the same steps as custom properties
+  (`--cut-row`, `--stroke-mark`, `--pace-answer`, `--fade-disabled`), and `cut-tr-row` takes one.
 - Features that leave parts out, so that an app compiles less: `parts` (every part no other one stands on, from
   `accordion` to `tree`), `chart`, `diff`, `carousel` and `speech`. All are on by default; an app that uses none of them
   takes saseon with `default-features = false`. The README says what each holds.

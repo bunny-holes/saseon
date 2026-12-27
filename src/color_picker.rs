@@ -36,7 +36,7 @@ use gpui_base::{ColorSwatch, StyledExt as _};
 pub use gpui_base::{ColorPickerEvent, ColorPickerState, HslaSliders};
 
 use crate::button::height;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::input::Input;
 use crate::popover::{GAP, floating};
 use crate::styled::ThemeStyled as _;
@@ -468,7 +468,7 @@ impl RenderOnce for ColorPicker {
                         }
                     })
             })
-            .when(disabled, |picker| picker.opacity(0.45))
+            .when(disabled, |picker| picker.fade(Fade::Disabled))
             .relative()
             .flex()
             .items_center()

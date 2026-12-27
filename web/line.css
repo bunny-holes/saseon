@@ -5,6 +5,7 @@
 
   VOICE   a precise instrument panel: quiet, exact, every line carries meaning
   IDEA    a HUD plate: 1px hairlines, 45-degree chamfers, crosshair marks, rings, black plates on grey stock
+  FORM    a fill is a plate and has one cut, at its top right; a line is square; the window alone has two cuts
   COLOUR  grey stock, white panels, black plates, one signal (saseon's orange unless a scheme says otherwise)
   TYPE    Chakra Petch for display and numerals, Inter Tight for text, JetBrains Mono for micro labels and data
 */
@@ -49,6 +50,41 @@
   --selection: var(--color-primary-200-800);
 }
 
+/* Form: the steps the GPUI build names Chamfer, Stroke, Hatch, Pace and Fade, by their use. A test there fails when the
+   two differ. */
+:root {
+  /* How thick a line is: a box's edge, a ring, a line read by itself, one that fills, where nothing goes on. */
+  --stroke-hair: 1px;
+  --stroke-line: 1.5px;
+  --stroke-mark: 2px;
+  --stroke-bar: 4px;
+  --stroke-wall: 6px;
+  /* Hatching: from one line to the next, and how thick a line is. */
+  --hatch-period: 6px;
+  --hatch-line: 1.4px;
+  /* How long a change takes: what answers the pointer, a thing that takes its place, a page or a box that comes in, one
+     turn of what is under way, one sweep of what has just come. */
+  --pace-answer: 150ms;
+  --pace-settle: 200ms;
+  --pace-slide: 300ms;
+  --pace-turn: 800ms;
+  --pace-sweep: 2000ms;
+  /* How much of itself a thing keeps: a control that does nothing now, a picture that is no longer how things are, what
+     the pointer carries. */
+  --fade-disabled: 0.45;
+  --fade-faint: 0.6;
+  --fade-lifted: 0.8;
+}
+
+/* How deep a corner is cut: a command or a chosen tab, a row or a card, the box a window is about, the window. Each is
+   also a value of the cut utilities (cut-tr-row). */
+@theme static {
+  --cut-key: 8px;
+  --cut-row: 14px;
+  --cut-plate: 22px;
+  --cut-window: 30px;
+}
+
 @theme {
   --animate-nudge: nudge 0.36s ease-in-out 2;
   @keyframes nudge {
@@ -63,7 +99,7 @@
       transform: translateX(3px);
     }
   }
-  --animate-sweep: sweep 2s ease-out infinite;
+  --animate-sweep: sweep var(--pace-sweep) ease-out infinite;
   @keyframes sweep {
     from {
       transform: scale(0.35);
@@ -116,7 +152,7 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    outline: 1.5px solid var(--ring);
+    outline: var(--stroke-line) solid var(--ring);
     outline-offset: 3px;
   }
   /* Code is the mono face in the colour around it: Skeleton's tinted chip would be a second signal beside the accent.
@@ -147,8 +183,8 @@
   }
 
   /* A command is a button, or a link drawn as one (hover uses :not(:disabled), which links match and :enabled does not).
-     Commands are square. One that sits in its container's cut corner takes the same cut (cut-tr-9 at the top right,
-     cut-br-9 at the bottom right); anywhere else it stays square. Utilities override these, so h-8 or bg-plate win. */
+     One that is filled is a plate: its top right corner is cut, and cut deeper while it is held down. One that is only a
+     line, or a ghost, is square. Utilities override these, so h-8 or cut-tr-0 win. */
   .cmd {
     display: inline-flex;
     align-items: center;
@@ -163,7 +199,17 @@
     cursor: pointer;
     &:disabled {
       cursor: default;
-      opacity: 0.45;
+      opacity: var(--fade-disabled);
+    }
+  }
+  .cmd-primary,
+  .cmd-plate {
+    @supports (corner-shape: bevel) {
+      border-top-right-radius: var(--cut-key);
+      corner-shape: bevel;
+      &:active:not(:disabled) {
+        border-top-right-radius: calc(var(--cut-key) + 4px);
+      }
     }
   }
   .cmd-line {
@@ -180,6 +226,15 @@
     &:hover:not(:disabled) {
       border-color: var(--accent-hover);
       background-color: var(--accent-hover);
+    }
+  }
+  .cmd-plate {
+    border-color: var(--plate);
+    background-color: var(--plate);
+    color: var(--onplate);
+    &:hover:not(:disabled) {
+      border-color: var(--plate-hover);
+      background-color: var(--plate-hover);
     }
   }
   .cmd-ghost:hover:not(:disabled) {
@@ -214,29 +269,34 @@
 }
 
 /*
-  45-degree cut corners, drawn by the browser: cut-tr-14 cuts 14px off the top-right corner. The border, the shadow and
-  the focus ring follow the cut, and nothing inside is clipped. Engines without corner-shape keep square corners.
+  45-degree cut corners, drawn by the browser: cut-tr-row cuts the top-right corner by a step of form, cut-tr-14 by 14px.
+  The border, the shadow and the focus ring follow the cut, and nothing inside is clipped. Engines without corner-shape
+  keep square corners.
 */
 @utility cut-tl-* {
   @supports (corner-shape: bevel) {
+    border-top-left-radius: --value(--cut-*);
     border-top-left-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
 }
 @utility cut-tr-* {
   @supports (corner-shape: bevel) {
+    border-top-right-radius: --value(--cut-*);
     border-top-right-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
 }
 @utility cut-br-* {
   @supports (corner-shape: bevel) {
+    border-bottom-right-radius: --value(--cut-*);
     border-bottom-right-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
 }
 @utility cut-bl-* {
   @supports (corner-shape: bevel) {
+    border-bottom-left-radius: --value(--cut-*);
     border-bottom-left-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
@@ -246,8 +306,8 @@
 @utility hatch {
   background: repeating-linear-gradient(
     135deg,
-    var(--color-hair) 0 1.4px,
-    var(--color-panel) 1.4px 6px
+    var(--color-hair) 0 var(--hatch-line),
+    var(--color-panel) var(--hatch-line) var(--hatch-period)
   );
 }
 
@@ -263,7 +323,7 @@
 /* Selection brackets: four accent corners around a box. */
 @utility brackets {
   --k: 9px;
-  --t: 1.5px;
+  --t: var(--stroke-mark);
   --c: var(--color-accent);
   background:
     linear-gradient(var(--c), var(--c)) left top / var(--k) var(--t) no-repeat,

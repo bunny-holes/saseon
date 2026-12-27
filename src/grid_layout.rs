@@ -26,8 +26,6 @@
 //! # };
 //! ```
 
-use std::time::Duration;
-
 use gpui::{
     App, ElementId, Entity, InteractiveElement as _, IntoElement as _, ParentElement as _,
     Styled as _, div, prelude::FluentBuilder as _, px,
@@ -38,10 +36,9 @@ pub use gpui_base::grid_layout::{
 use gpui_base::{box_shadow, motion::Transition};
 
 use crate::ActiveTheme as _;
+use crate::motion::Pace;
 use crate::space::Space;
 
-/// How long a card takes to settle into its place.
-const SETTLE: Duration = Duration::from_millis(200);
 /// The resize corner, whose grip darkens under the pointer.
 const GRIP_GROUP: &str = "grid-layout-grip";
 
@@ -63,7 +60,7 @@ pub fn grid_layout(
 
     GridLayout::new(id, state)
         .gap(px(Space::Gap.px()))
-        .transition(Transition::new(SETTLE).ease(crate::motion::standard))
+        .transition(Transition::new(Pace::Settle.duration()).ease(crate::motion::standard))
         .dragging_item(move |style| style.shadow(vec![raised]))
         // Both rings are the card's shadow, so the focus ring takes the place of the chosen ring.
         .when(editable, |grid| {

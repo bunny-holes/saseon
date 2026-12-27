@@ -194,6 +194,25 @@ export function pairings(lineCss: string): Pairing[] {
     });
 }
 
+/** One step of form: its name in the crate, and its number in pixels, milliseconds or shares of one. */
+export interface FormStep {
+  name: string;
+  value: number;
+}
+
+/** The steps of `scale` (`Chamfer`, `Stroke`, `Pace`) in theme/src/form.rs, each with what its `read` (`px`, `ms`) gives. */
+export function formSteps(formRs: string, scale: string, read: string): FormStep[] {
+  const path = "theme/src/form.rs";
+  const item = between(formRs, `impl ${scale} {`, "\n}\n", path);
+  const body = between(`${item}\n`, `pub const fn ${read}(self)`, "\n    }\n", path);
+  const steps = [...body.matchAll(/Self::(\w+) => ([\d.]+)/g)].map(([, name, value]) => ({
+    name,
+    value: Number(value),
+  }));
+  if (steps.length === 0) throw new Error(`${path}: ${scale}::${read} gives no step a number`);
+  return steps;
+}
+
 /** The `version` of the first `[package]` in a Cargo.toml. */
 export function crateVersion(cargoToml: string): string {
   const version = /^version = "([^"]+)"$/m.exec(cargoToml)?.[1];

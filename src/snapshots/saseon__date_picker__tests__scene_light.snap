@@ -34,7 +34,7 @@ text    #5a5a5f    45,25 25x10         glyphs 3
 text    #0d0d0f    213,25 78x10        glyphs 10
 text    #0d0d0f    569,25 84x10        glyphs 10
 shadow  #00000040  502,56 250x254      blur 24
-path    #f5f5f3    502,48 250x254      corners 502,48 752,48 752,294 744,302 502,302
+path    #f5f5f3    502,48 250x254      corners 502,48 738,48 752,62 752,302 502,302
 path    #0d0d0f    502,48 250x254      edges 21
 quad    #f5f5f3    503,49 248x252
 quad    #ed5f1e    707,161 32x32

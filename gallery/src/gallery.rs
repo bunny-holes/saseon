@@ -20,8 +20,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
-    offline_ring, plate,
+    Border, Chamfer, Corner, Cut, NewRing, Stroke, cut, edged_plate, empty_ring, hatch, live_ring,
+    marks_inside_plate, offline_ring, plate,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -30,6 +30,7 @@ use saseon::link::Link;
 use saseon::linked_text::LinkedText;
 use saseon::list::ListItem;
 use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
+use saseon::motion::Pace;
 use saseon::notification::Notification;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
@@ -65,7 +66,6 @@ const GAP: f32 = 24.;
 /// A card's width before it grows into the room left in its row: two side by side in a desktop window, one on a phone.
 const CARD_BASIS: f32 = 400.;
 const CARD_PADDING: f32 = 18.;
-const CARD_CUT: f32 = 12.;
 const SWATCH: (f32, f32) = (68., 40.);
 const TILE: (f32, f32) = (120., 80.);
 const RING: f32 = 36.;
@@ -113,6 +113,16 @@ impl Gallery {
             fields: None,
             lines: None,
         }
+    }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+impl Gallery {
+    /// The gallery on its library page, or on its examples.
+    pub(crate) const fn opened_at(library: bool) -> Self {
+        let mut gallery = Self::new();
+        gallery.library = library;
+        gallery
     }
 }
 
@@ -191,6 +201,7 @@ impl Render for Gallery {
                             .gap(px(GAP))
                             .child(card("COLOUR", tokens(theme), theme))
                             .child(card("TYPE", type_specimen(theme), theme))
+                            .child(card("FORM", form(theme), theme))
                             .child(card("DRAWING", drawing(theme), theme))
                             .child(card("CONTROLS", controls(self.switches, cx), theme))
                             .child(card("ICONS", icons(theme), theme))
@@ -230,7 +241,7 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                         .relative()
                         .px(px(14.))
                         .py(px(4.))
-                        .child(plate(Cut::bottom_right(10.), Some(theme.accent()), None))
+                        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
                         .child(static_text(
                             "name",
                             "Saseon",
@@ -286,7 +297,7 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .gap(px(16.))
         .p(px(CARD_PADDING))
         .child(plate(
-            Cut::bottom_right(CARD_CUT),
+            cut(Chamfer::Row),
             Some(theme.panel()),
             Some(theme.hair()),
         ))
@@ -375,6 +386,84 @@ fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
 }
 
+/// The steps of form: each cut on what it is cut from, each line, and each time as a bar of its length.
+fn form(theme: &Theme) -> impl IntoElement {
+    let named = |kind: &str, name: String, value: String| {
+        let words = format!("{} {value}", name.to_uppercase());
+        said_name(kind, &words, theme)
+    };
+    let cuts = div()
+        .flex()
+        .flex_wrap()
+        .items_end()
+        .gap_by(Space::Gap)
+        .children(Chamfer::ALL.map(|chamfer| {
+            let (width, height) = match chamfer {
+                Chamfer::Key => (64., 36.),
+                Chamfer::Row => (92., 52.),
+                _ => (104., 88.),
+            };
+            let corners = if chamfer == Chamfer::Window {
+                Cut::top_right_and_bottom_left(chamfer.px())
+            } else {
+                cut(chamfer)
+            };
+            div()
+                .flex()
+                .flex_col()
+                .gap_by(Space::Tight)
+                .child(div().relative().w(px(width)).h(px(height)).child(plate(
+                    corners,
+                    Some(theme.panel2()),
+                    None,
+                )))
+                .child(named(
+                    "cut",
+                    format!("{chamfer:?}"),
+                    chamfer.px().to_string(),
+                ))
+        }));
+    let bars = |kind: &'static str, rows: Vec<(String, String, f32, f32)>| {
+        div()
+            .flex()
+            .flex_col()
+            .gap_by(Space::Near)
+            .children(rows.into_iter().map(|(name, value, width, height)| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_by(Space::Gap)
+                    .child(div().w(px(112.)).child(named(kind, name, value)))
+                    .child(div().w(px(width)).h(px(height)).bg(theme.ink()))
+            }))
+    };
+    let lines = Stroke::ALL.map(|stroke| {
+        (
+            format!("{stroke:?}"),
+            stroke.px().to_string(),
+            96.,
+            stroke.px(),
+        )
+    });
+    let times = Pace::ALL.map(|pace| {
+        let length = pace.ms() as f32 / 16.;
+        (format!("{pace:?}"), pace.ms().to_string(), length, 2.)
+    });
+    div()
+        .flex()
+        .flex_col()
+        .gap_by(Space::Margin)
+        .child(cuts)
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_by(Space::Section)
+                .child(bars("stroke", lines.into()))
+                .child(bars("pace", times.into())),
+        )
+}
+
 fn drawing(theme: &Theme) -> impl IntoElement {
     let (width, _) = TILE;
     div()
@@ -384,11 +473,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "PLATE",
             width,
-            plate(
-                Cut::bottom_right(14.),
-                Some(theme.panel2()),
-                Some(theme.ink()),
-            ),
+            plate(cut(Chamfer::Row), Some(theme.panel2()), Some(theme.ink())),
             theme,
         ))
         .child(tile(
@@ -404,7 +489,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "HATCH",
             width,
-            hatch(Cut::bottom_right(14.), theme.hair(), theme.panel()),
+            hatch(cut(Chamfer::Row), theme.hair(), theme.panel()),
             theme,
         ))
         .child(tile(
@@ -412,7 +497,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             width,
             div()
                 .size_full()
-                .child(plate(Cut::top_right(12.), None, Some(theme.hair())))
+                .child(plate(cut(Chamfer::Row), None, Some(theme.hair())))
                 .child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight, Corner::BottomLeft],
                     theme.ink(),
@@ -463,7 +548,7 @@ fn tile(name: &str, width: f32, art: impl IntoElement, theme: &Theme) -> impl In
 
 /// A name in capitals under a swatch or a tile, as a micro line shows it, read as it is shown. `kind` keeps it apart
 /// from the same name of the other kind: the plate has a swatch and a tile.
-fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
+fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement + use<> {
     static_text(
         format!("{kind}-{name}"),
         name.to_owned(),
@@ -511,7 +596,7 @@ fn spacing(theme: &Theme) -> impl IntoElement {
                         .gap_by(Space::Near)
                         .child(
                             div()
-                                .w(px(64.))
+                                .w(px(80.))
                                 .step(Step::Mono)
                                 .tone(Tone::Muted, theme)
                                 .child(static_text(
@@ -1137,7 +1222,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                             )
                             .meta("12:04")
                             .on(Fill::Panel)
-                            .cut(saseon::draw::Cut::top_right(12.))
+                            .cut(cut(Chamfer::Row))
                             .new_mark(true)
                             .on_click(|_, _, _| {}),
                     ),
@@ -1183,7 +1268,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                         Skeleton::new()
                             .id("place-card")
                             .accessibility_label("Loading")
-                            .cut(saseon::draw::Cut::top_right(12.)),
+                            .cut(cut(Chamfer::Row)),
                     ),
                 )
                 .child(
@@ -1440,16 +1525,20 @@ mod tests {
         assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
         click(window, "look-light");
         assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Light);
-        // Centres of the six switches in the gallery scene at WINDOW, including both dimmed switches.
+        // Centres of the six switches in their card, from its first button on, including both dimmed switches.
+        let first = window
+            .debug_bounds("look-light")
+            .expect("the card is visible")
+            .origin;
         for (x, y) in [
-            (531., 427.),
-            (587., 427.),
-            (643., 427.),
-            (699., 427.),
-            (893., 465.),
-            (893., 503.),
+            (21., 63.),
+            (77., 63.),
+            (133., 63.),
+            (189., 63.),
+            (383., 101.),
+            (383., 139.),
         ] {
-            window.simulate_click(gpui::point(px(x), px(y)), gpui::Modifiers::none());
+            window.simulate_click(first + gpui::point(px(x), px(y)), gpui::Modifiers::none());
             window.run_until_parked();
         }
         assert_eq!(

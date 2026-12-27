@@ -12,7 +12,7 @@ use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, cut, plate};
 use crate::icon::IconName;
 #[cfg(doc)]
 use crate::keys;
@@ -46,8 +46,6 @@ type Closed = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// What draws the dialog's content.
 type ContentBuilder = Rc<dyn Fn(DialogContent, &mut Window, &mut App) -> DialogContent>;
 
-/// The corner the frame has cut, as the ask dialog's.
-const CUT: f32 = 18.;
 /// The frame's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
 /// The ask dialog's shadow.
@@ -264,7 +262,7 @@ impl Dialog {
         Self {
             id: "dialog".into(),
             style: StyleRefinement::default(),
-            cut: Cut::bottom_right(CUT),
+            cut: cut(Chamfer::Plate),
             trigger: None,
             title: None,
             accessible_title: None,
@@ -290,7 +288,7 @@ impl Dialog {
         self
     }
 
-    /// Which corners are cut: the bottom right one, 18px, unless told.
+    /// Which corners are cut: the top right one, by [`Chamfer::Plate`], unless told.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
         self.cut = cut;

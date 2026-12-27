@@ -1,7 +1,5 @@
 //! A spinner: something is busy, and how long it takes is not known.
 
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, SharedString, Styled as _, Transformation, Window, percentage,
@@ -10,11 +8,9 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::icon::IconName;
+use crate::motion::Pace;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
-
-/// How long the glyph takes to go round once.
-const TURN: Duration = Duration::from_millis(800);
 
 /// GPUI Kit's `Spinner` in saseon's lines: three quarters of a ring that turns while something is busy, in the muted
 /// tone unless given another. With reduced motion it stands still. It is read to assistive technology as its
@@ -123,7 +119,7 @@ pub(crate) fn turning(glyph: gpui::Svg, ease: Option<Easing>, cx: &App) -> gpui:
     if cx.reduce_motion() {
         glyph.into_any_element()
     } else {
-        let turn = Animation::new(TURN).repeat();
+        let turn = Animation::new(Pace::Turn.duration()).repeat();
         let turn = match ease {
             Some(ease) => turn.with_easing(move |delta| ease(delta)),
             None => turn,

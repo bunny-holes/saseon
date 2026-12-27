@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -390,7 +390,7 @@ impl RenderOnce for StepperItem {
             .when(!last, gpui::Styled::flex_1)
             .when(place.text_center, |item| item.flex_1().justify_center())
             .items_start()
-            .when(disabled, |item| item.opacity(0.45))
+            .when(disabled, |item| item.fade(Fade::Disabled))
             .refine_style(&self.style)
             .child(trigger)
             .children(line)

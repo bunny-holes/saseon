@@ -4,11 +4,6 @@ expression: all
 ---
 rest
 window 240x200
-quad  #ed5f1e  24,24 90x36
-quad  #ed5f1e  24,24 90x1
-quad  #ed5f1e  24,25 1x34
-quad  #ed5f1e  113,25 1x34
-quad  #ed5f1e  24,59 90x1
 quad  #f5f5f3  24,84 28x28
 quad  #981a1a  24,84 28x1
 quad  #981a1a  24,85 1x26
@@ -19,17 +14,13 @@ quad  #0d0d0f  24,136 76x1
 quad  #0d0d0f  24,137 1x34
 quad  #0d0d0f  99,137 1x34
 quad  #0d0d0f  24,171 76x1
+path  #ed5f1e  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
 icon  #1a0b06  41,34 16x16
 text  #1a0b06  63,41 33.5x10  glyphs 4
 icon  #981a1a  30,90 16x16
 text  #0d0d0f  41,153 42x10   glyphs 5
 the pointer on it
 window 240x200
-quad  #404041    24,24 90x36
-quad  #0d0d0f    24,24 90x1
-quad  #0d0d0f    24,25 1x34
-quad  #0d0d0f    113,25 1x34
-quad  #0d0d0f    24,59 90x1
 quad  #f5f5f3    24,84 28x28
 quad  #981a1a    24,84 28x1
 quad  #981a1a    24,85 1x26
@@ -40,6 +31,9 @@ quad  #0d0d0f    24,136 76x1
 quad  #0d0d0f    24,137 1x34
 quad  #0d0d0f    99,137 1x34
 quad  #0d0d0f    24,171 76x1
+path  #ed5f1e    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #404041    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #0d0d0f    24,24 90x36            edges 21
 icon  #f5f5f3    41,34 16x16
 text  #f5f5f3    63,41 33.5x10          glyphs 4
 text  #f5f5f300  25,75 86x7.5           glyphs 12
@@ -50,11 +44,6 @@ path  #f5f5f3    31,21 38x38            edges 10 curved
 path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
 held halfway
 window 240x200
-quad  #0d0d0f  24,24 90x36
-quad  #0d0d0f  24,24 90x1
-quad  #0d0d0f  24,25 1x34
-quad  #0d0d0f  113,25 1x34
-quad  #0d0d0f  24,59 90x1
 quad  #f5f5f3  24,84 28x28
 quad  #981a1a  24,84 28x1
 quad  #981a1a  24,85 1x26
@@ -65,6 +54,7 @@ quad  #0d0d0f  24,136 76x1
 quad  #0d0d0f  24,137 1x34
 quad  #0d0d0f  99,137 1x34
 quad  #0d0d0f  24,171 76x1
+path  #0d0d0f  24,24 90x36            corners 24,24 102,24 114,36 114,60 24,60
 icon  #f5f5f3  41,34 16x16
 text  #f5f5f3  63,41 33.5x10          glyphs 4
 icon  #981a1a  30,90 16x16
@@ -75,7 +65,6 @@ path  #f5f5f3  31,21 38x38            edges 10 curved
 path  #0d0d0f  47.5,37.5 5x5          edges 8 curved
 held halfway by Space
 window 240x200
-quad       #0d0d0f  24,24 90x36
 quad       #0d0d0f  16,65 105.5x21
 quad       #0d0d0f  16,65 105.5x1
 quad       #0d0d0f  16,66 1x19
@@ -91,28 +80,20 @@ quad       #0d0d0f  24,136 76x1
 quad       #0d0d0f  24,137 1x34
 quad       #0d0d0f  99,137 1x34
 quad       #0d0d0f  24,171 76x1
+path       #0d0d0f  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
 underline  #f5f5f3  63,48.5 33.5x1         thickness 1
 icon       #f5f5f3  41,34 16x16
 text       #f5f5f3  63,41 33.5x10          glyphs 4
 text       #f5f5f3  25,75 86x7.5           glyphs 12
 icon       #981a1a  30,90 16x16
 text       #0d0d0f  41,153 42x10           glyphs 5
-path       #d54e19  20.5,20.5 97x43        edges 17
-quad       #0d0d0f  24,24 90x1
-quad       #0d0d0f  24,25 1x34
-quad       #0d0d0f  113,25 1x34
-quad       #0d0d0f  24,59 90x1
+path       #d54e19  20.5,20.5 97x43        edges 21
 path       #ed5f1e  69,21 21x42            edges 11 curved
 path       #0d0d0f  49.25,22.25 39.5x39.5  edges 19 curved
 path       #f5f5f3  50,23 38x38            edges 9 curved
 path       #0d0d0f  66.5,39.5 5x5          edges 8 curved
 let go at half, emptying
 window 240x200
-quad  #404041    24,24 90x36
-quad  #0d0d0f    24,24 90x1
-quad  #0d0d0f    24,25 1x34
-quad  #0d0d0f    113,25 1x34
-quad  #0d0d0f    24,59 90x1
 quad  #f5f5f3    24,84 28x28
 quad  #981a1a    24,84 28x1
 quad  #981a1a    24,85 1x26
@@ -123,6 +104,9 @@ quad  #0d0d0f    24,136 76x1
 quad  #0d0d0f    24,137 1x34
 quad  #0d0d0f    99,137 1x34
 quad  #0d0d0f    24,171 76x1
+path  #ed5f1e    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #404041    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #0d0d0f    24,24 90x36            edges 21
 icon  #f5f5f3    41,34 16x16
 text  #f5f5f3    63,41 33.5x10          glyphs 4
 icon  #981a1a    30,90 16x16
@@ -133,11 +117,6 @@ path  #f5f5f3    31,21 38x38            edges 10 curved
 path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
 done
 window 240x200
-quad  #0d0d0f  24,24 90x36
-quad  #0d0d0f  24,24 90x1
-quad  #0d0d0f  24,25 1x34
-quad  #0d0d0f  113,25 1x34
-quad  #0d0d0f  24,59 90x1
 quad  #f5f5f3  24,84 28x28
 quad  #981a1a  24,84 28x1
 quad  #981a1a  24,85 1x26
@@ -148,17 +127,13 @@ quad  #0d0d0f  24,136 76x1
 quad  #0d0d0f  24,137 1x34
 quad  #0d0d0f  99,137 1x34
 quad  #0d0d0f  24,171 76x1
+path  #0d0d0f  24,24 90x36    corners 24,24 102,24 114,36 114,60 24,60
 icon  #f5f5f3  41,34 16x16
 text  #f5f5f3  63,41 33.5x10  glyphs 4
 icon  #981a1a  30,90 16x16
 text  #0d0d0f  41,153 42x10   glyphs 5
 small danger held a quarter
 window 240x200
-quad  #ed5f1e  24,24 90x36
-quad  #ed5f1e  24,24 90x1
-quad  #ed5f1e  24,25 1x34
-quad  #ed5f1e  113,25 1x34
-quad  #ed5f1e  24,59 90x1
 quad  #460b0b  24,84 28x28
 quad  #460b0b  24,84 28x1
 quad  #460b0b  24,85 1x26
@@ -169,6 +144,7 @@ quad  #0d0d0f  24,136 76x1
 quad  #0d0d0f  24,137 1x34
 quad  #0d0d0f  99,137 1x34
 quad  #0d0d0f  24,171 76x1
+path  #ed5f1e  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
 icon  #1a0b06  41,34 16x16
 text  #1a0b06  63,41 33.5x10          glyphs 4
 icon  #f5f5f3  30,90 16x16
@@ -179,11 +155,6 @@ path  #f5f5f3  17,77 38x38            edges 8 curved
 path  #0d0d0f  33.5,93.5 5x5          edges 8 curved
 small danger done
 window 240x200
-quad  #ed5f1e  24,24 90x36
-quad  #ed5f1e  24,24 90x1
-quad  #ed5f1e  24,25 1x34
-quad  #ed5f1e  113,25 1x34
-quad  #ed5f1e  24,59 90x1
 quad  #460b0b  24,84 28x28
 quad  #460b0b  24,84 28x1
 quad  #460b0b  24,85 1x26
@@ -194,6 +165,7 @@ quad  #0d0d0f  24,136 76x1
 quad  #0d0d0f  24,137 1x34
 quad  #0d0d0f  99,137 1x34
 quad  #0d0d0f  24,171 76x1
+path  #ed5f1e  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
 icon  #1a0b06  41,34 16x16
 text  #1a0b06  63,41 33.5x10  glyphs 4
 icon  #f5f5f3  30,90 16x16

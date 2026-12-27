@@ -17,11 +17,11 @@ use gpui::{
 
 use saseon_kit::window_border::{resize_hit_zones, resize_on_press};
 
-use crate::draw::{Corner, Cut, mark, plate};
+use crate::draw::{Chamfer, Corner, Cut, mark, plate};
 use crate::theme::ActiveTheme as _;
 
 /// How much the window's top right and bottom left corners are cut, as in the draft's window.
-pub const WINDOW_CUT: f32 = 30.;
+pub const WINDOW_CUT: f32 = Chamfer::Window.px();
 
 /// How far either side of the edge a press resizes a window whose frame the app draws, as in GPUI Kit.
 const RESIZE_HIT_SIZE: f32 = 4.;
