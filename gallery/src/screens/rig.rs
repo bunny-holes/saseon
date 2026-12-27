@@ -194,7 +194,7 @@ impl Rig {
             .range(0., most)
             .value(value)
             .value_text(format!("{value:.0} {unit}"));
-        div().flex_1().flex_basis(px(180.)).min_w_0().child(
+        div().flex_1().flex_basis(px(180.)).min_w_0().flex().child(
             GroupBox::new()
                 .id(name)
                 .outline()
@@ -213,13 +213,15 @@ impl Rig {
         )
     }
 
+    /// The last minutes, as high as the window leaves room for.
     fn minutes(reading: Reading) -> impl IntoElement {
         GroupBox::new()
             .id("minutes")
             .title("Last ten minutes")
             .outline()
+            .flex_1()
             .child(
-                div().h(px(140.)).child(
+                div().flex_1().min_h(px(140.)).child(
                     LineChart::new(MINUTES)
                         .x(|(minute, _)| *minute)
                         .y(move |(_, share)| f64::from(reading.temperature * share)),

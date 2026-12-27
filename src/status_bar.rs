@@ -18,7 +18,8 @@ use crate::{Sizable, component::Size};
 /// otherwise, so a bar of children alone reads as a row.
 ///
 /// It is [`Sizable`]: at Large it says what is going on now in words read from across the room, in the display face and
-/// the ink, with room round them; at any other size it is the row of small facts.
+/// the ink, with room round them, and what stands at its end, a value or a key, is never cut short: the words at its
+/// start take another line first. At any other size it is the row of small facts.
 #[derive(IntoElement)]
 pub struct StatusBar {
     style: StyleRefinement,
@@ -123,15 +124,19 @@ impl RenderOnce for StatusBar {
                     .when(has_left && !has_right, gpui::Styled::justify_end)
                     .children(self.children),
             )
-            .when(has_right, |bar| bar.child(region().children(self.right)))
+            .when(has_right, |bar| {
+                let end = region().children(self.right);
+                bar.child(if large { end.flex_none() } else { end })
+            })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Context, InteractiveElement as _, Render, px};
+    use gpui::{Context, InteractiveElement as _, Render, TestAppContext, px};
 
     use super::*;
+    use crate::theme::{Scheme, Theme, ThemeMode};
 
     struct Probe;
 
@@ -163,4 +168,28 @@ mod tests {
     }
 
     crate::test::states!(|_, _| Probe, (360., 96.), ["both", "children"]);
+
+    /// A large bar with more to say at its start than it has room for.
+    struct Long;
+
+    impl Render for Long {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(400.)).child(
+                StatusBar::new()
+                    .large()
+                    .left("A name far too long for one line of a bar as narrow as this one is")
+                    .right(div().debug_selector(|| "end".into()).w(px(160.)).h(px(40.))),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn a_large_bar_never_cuts_what_stands_at_its_end(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, mut window) = crate::test::open(cx, |_, _| Long);
+        window.run_until_parked();
+        let end = window.debug_bounds("end").expect("it is drawn");
+        assert_eq!(end.size.width, px(160.));
+        assert_eq!(end.right(), px(400. - Space::Section.px()));
+    }
 }

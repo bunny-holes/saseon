@@ -25,6 +25,7 @@ says so here with how to move.
 - An `Empty` place stands on a field of dots, which leave what it says clear.
 - The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
   on the ground as on a panel.
+- A `GroupBox` given a height fills it: its fill or its frame takes all of it, where it kept to its content.
 - The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
   faint as any picture that is no longer how things are, 0.6 where it was 0.4.
 - **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
@@ -261,7 +262,8 @@ says so here with how to move.
   at 45 degrees and each `Piece` as a small screen of lit ones. Which dots are lit tells its state: all of them when it is
   there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with
   a crosshair, and what stands in a taken one steps back to hatching. Plates stay the default. The dots fall on whole
-  pixels of the screen, so each looks as the next.
+  pixels of the screen, so each looks as the next, and get no larger than 8px: in a larger board the field goes on round
+  the cells.
 - `Piece::pointer` shows a pointer on a piece, and in dots those round it swell until they run together, still under
   Reduce Motion. `Piece::wall` shows a bar on a side where nothing goes on. `Board` takes a style, such as a height, and in
   dots the field goes on round its cells.

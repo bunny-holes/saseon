@@ -93,7 +93,8 @@ pub enum BoardVariant {
     #[default]
     Plates,
     /// Screens of dots on one field of dots, in cells eight to seven, with nothing between the cells. The dots fall on
-    /// whole pixels of the screen, so the cells are as large as those let them be, in the middle of the board.
+    /// whole pixels of the screen, so the cells are as large as those let them be, in the middle of the board, up to 320
+    /// by 280 pixels: beyond that the dots would be too large to read as one screen, and the field goes on round them.
     Dots,
 }
 
@@ -115,7 +116,7 @@ type OnDrag = Rc<dyn Fn(&BoardDrag, &mut Window, &mut App)>;
 /// ([`Self::with_variant`]). [`Piece`]s stand in the cells, a [`Join`] runs between two neighbours, and while something is
 /// being placed a [`Slot`] over each cell says whether it can go there. It is as wide as the room it is given, and as tall
 /// as its cells make it unless its style gives it a height: in dots the field then goes on round the cells, which stand
-/// in its middle.
+/// in its middle. In a column with other things, `flex_1` and `min_h_0` give it all that they leave.
 #[derive(IntoElement)]
 pub struct Board {
     id: ElementId,

@@ -2,7 +2,7 @@
 
 use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
-    Styled as _, Window, div, prelude::FluentBuilder as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 
 use crate::a11y::static_text;
@@ -67,7 +67,8 @@ impl LampState {
 /// The state of a thing: a ring, and the word that says it, which assistive technology reads. In a narrow place the ring
 /// stands alone ([`Self::ring_only`]) and the word is only read.
 ///
-/// It is [`Sizable`]: the ring is 12, 16 (the default) or 20px across, its word at [`Step::Small`] or [`Step::Body`].
+/// It is [`Sizable`]: the ring is 12, 16 (the default) or 20px across, its word at [`Step::Small`] or [`Step::Body`]. A
+/// word longer than its place takes another line, and the ring stays beside the first.
 ///
 /// ```
 /// use gpui::IntoElement;
@@ -127,12 +128,21 @@ impl RenderOnce for Lamp {
             div()
                 .flex()
                 .flex_none()
-                .items_center()
+                .items_start()
                 .gap_by(Space::Near)
-                .child(self.state.ring(ring, &theme))
+                .child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        // Beside the first line of the word, which may take more than one.
+                        .when(!self.ring_only, |ring| ring.min_h(px(step.line_height())))
+                        .child(self.state.ring(ring, &theme)),
+                )
                 .when(!self.ring_only, |lamp| {
                     lamp.child(
                         div()
+                            .min_w_0()
                             .step(step)
                             .tone(self.state.tone(), &theme)
                             .child(self.word),
@@ -144,9 +154,10 @@ impl RenderOnce for Lamp {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Context, Render, px};
+    use gpui::{Context, InteractiveElement as _, Render, TestAppContext};
 
     use super::*;
+    use crate::theme::{Scheme, Theme, ThemeMode};
 
     /// Every state with its word, and as a ring alone; and the three sizes.
     struct Probe;
@@ -193,4 +204,28 @@ mod tests {
     }
 
     crate::test::states!(|_, _| Probe, (620., 110.), []);
+
+    /// A lamp in a place narrower than its word.
+    struct Narrow;
+
+    impl Render for Narrow {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .w(px(120.))
+                .child(div().debug_selector(|| "lamp".into()).child(Lamp::new(
+                    "lamp",
+                    LampState::Failed,
+                    "No way to the network",
+                )))
+        }
+    }
+
+    #[gpui::test]
+    fn a_word_too_long_for_its_place_takes_another_line(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, mut window) = crate::test::open(cx, |_, _| Narrow);
+        window.run_until_parked();
+        let lamp = window.debug_bounds("lamp").expect("it is drawn");
+        assert_eq!(lamp.size.height, px(2. * Step::Body.line_height()));
+    }
 }

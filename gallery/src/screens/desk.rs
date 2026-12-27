@@ -354,7 +354,9 @@ impl Desk {
             .joins(self.joins())
             .pieces(pieces.collect::<Vec<_>>())
             .slots(slots.collect::<Vec<_>>())
+            // All that the facts and the line at the foot leave, however wide the window is.
             .flex_1()
+            .min_h_0()
     }
 
     fn facts(&self) -> impl IntoElement {
@@ -532,6 +534,15 @@ mod tests {
             !tree.contains("Found nearby") && !tree.contains("Pairing code"),
             "{tree}"
         );
+    }
+
+    #[gpui::test]
+    fn in_a_very_wide_window_the_board_leaves_the_line_at_the_foot_its_room(
+        cx: &mut TestAppContext,
+    ) {
+        let (_, mut window) = open(cx, 2560.);
+        let board = window.debug_bounds("board").expect("it is drawn");
+        assert!(board.bottom() < px(800. - 80.), "{board:?}");
     }
 
     #[gpui::test]

@@ -17,6 +17,9 @@ use crate::theme::Theme;
 /// How many half steps a cell is across and down.
 pub(super) const ACROSS: f32 = 32.;
 pub(super) const DOWN: f32 = 28.;
+/// How large a half step gets, in pixels. In a larger window the field goes on round the cells: a name is as large as
+/// ever, and dots much larger than its strokes are no screen any more.
+const LARGEST: f32 = 10.;
 /// The dots of a screen in its cell, from the first to the last each way.
 const COLUMNS: RangeInclusive<i16> = 4..=28;
 const ROWS: RangeInclusive<i16> = 5..=21;
@@ -44,8 +47,8 @@ pub(super) const CUT: f32 = 5. / WIDTH;
 pub(super) const UNDER_FOOT: f32 = (24. + 2. * ROUND - 4.5) / HEIGHT;
 pub(super) const UNDER_SCREEN: f32 = (21. + 2. * ROUND - 4.5) / HEIGHT;
 
-/// How much of a screen's width its name may take before it is cut short.
-pub(super) const NAME: f32 = 0.92;
+/// How much of a screen's width its name may take before it is cut short: all but the outermost dots of its rows.
+pub(super) const NAME: f32 = 22. / WIDTH;
 /// The room round a name in which no dot stands, across and up and down, in half steps. Across it is less where it would
 /// take the outermost dot of a row, which keeps the screen's shape, down to `CLEAR_LEAST`.
 const CLEAR: (f32, f32) = (2.9, 0.5);
@@ -80,7 +83,8 @@ const WORDS_OVER: f32 = 6.;
 const WORDS_BESIDE: f32 = 14.;
 
 impl Grid {
-    /// The lattice of a board drawn in `board`: the largest whose cells fit in it, with the cells in its middle.
+    /// The lattice of a board drawn in `board`: the largest whose cells fit in it, up to [`LARGEST`], with the cells in
+    /// its middle.
     pub(super) fn lattice(self, board: Bounds<Pixels>, scale: f32) -> Lattice {
         let (across, down) = (
             ACROSS * f32::from(self.columns),
@@ -89,7 +93,8 @@ impl Grid {
         let half = f32::min(
             f32::from(board.size.width) / across,
             f32::from(board.size.height) / down,
-        );
+        )
+        .min(LARGEST);
         // How large a half step is on whole pixels is known first, then where the cells stand.
         let half = Lattice::new(board.origin, half, scale).half();
         let set_in = |room: Pixels, cells: f32| (room - px(cells * half)) / 2.;
@@ -689,6 +694,27 @@ mod tests {
     }
 
     #[test]
+    fn in_a_large_window_the_field_goes_on_round_the_cells() {
+        let grid = Grid {
+            columns: 4,
+            rows: 3,
+        };
+        let board = Bounds::new(point(px(0.), px(0.)), size(px(2000.), px(1200.)));
+        let lattice = grid.lattice(board, 1.);
+        assert_eq!(lattice.half(), LARGEST);
+        // As much of it at one side as at the other.
+        assert_eq!(lattice.at(0., 0.), point(px(360.), px(180.)));
+        assert_eq!(
+            lattice.at(4. * ACROSS, 3. * DOWN),
+            point(px(1640.), px(1020.))
+        );
+        // Off the cells the pointer is in the nearest.
+        let nearest = |x, y| grid.cell_on(lattice, point(px(x), px(y)));
+        assert_eq!(nearest(10., 600.), Cell::new(0, 1));
+        assert_eq!(nearest(1990., 1190.), Cell::new(3, 2));
+    }
+
+    #[test]
     fn a_name_keeps_its_room_clear() {
         let lattice = Lattice::within(point(px(0.), px(0.)), 6.);
         let middle = lattice.at(16., 13.);
@@ -697,7 +723,8 @@ mod tests {
         // A long one takes less room, and leaves the last dot of each row while it can.
         assert_eq!(room_for_name(lattice, name(90.)).columns, (6, 26));
         assert_eq!(room_for_name(lattice, name(118.)).columns, (6, 26));
-        assert_eq!(room_for_name(lattice, name(132.)).columns, (5, 27));
+        let longest = name(super::NAME * WIDTH * lattice.half());
+        assert_eq!(room_for_name(lattice, longest).columns, (5, 27));
     }
 
     #[test]
