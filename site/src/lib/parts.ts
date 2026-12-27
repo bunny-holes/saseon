@@ -513,6 +513,12 @@ export const parts: Part[] = [
     use: messages.part_card,
   },
   {
+    name: "plate",
+    types: [{ type: "Plate", module: "plate", file: "src/plate.rs" }],
+    on: ["ground", "panel"],
+    use: messages.part_plate,
+  },
+  {
     name: "group-box",
     types: [{ type: "GroupBox", module: "group_box", file: "src/group_box.rs" }],
     kit: "group_box::GroupBox",

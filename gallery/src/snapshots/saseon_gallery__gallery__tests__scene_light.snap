@@ -5,10 +5,11 @@ expression: "scene.draw_after(size(px(width), px(height)), |_, cx| cx.new(|_| li
 window 960x870
 quad  #d4d4d2  0,0 960x870
 quad  #f5f5f3  0,0 960x92
-quad  #f5f5f3  564.5,28 186x36
-quad  #88888e  564.5,29 1x34
+quad  #f5f5f3  520.5,28 274x36
+quad  #88888e  520.5,29 1x34
+quad  #88888e  793.5,29 1x34
 path  #ed5f1e  28,14 208x64               corners 28,14 228,14 236,22 236,78 28,78
-path  #0d0d0f  662.5,29 87x34             corners 662.5,29 741.5,29 749.5,37 749.5,63 662.5,63
+path  #0d0d0f  618.5,29 87x34             corners 618.5,29 697.5,29 705.5,37 705.5,63 618.5,63
 path  #0d0d0f  914.81,38.81 14.38x14.38   edges 17 curved
 path  #0d0d0f  919.92,43.93 4.17x4.15     edges 8 curved
 path  #f5f5f3  28,116 440x378             corners 28,116 454,116 468,130 468,494 28,494
@@ -24,8 +25,9 @@ path  #ebebe9  806,566 104x88             corners 806,566 880,566 910,596 910,65
 path  #ebebe9  586,602 92x52              corners 586,602 664,602 678,616 678,654 586,654
 path  #ebebe9  510,618 64x36              corners 510,618 566,618 574,626 574,654 510,654
 text  #1a0b06  42,43.5 180x35             glyphs 6
-text  #0d0d0f  579.5,45 67x10             glyphs 8
-text  #f5f5f3  676.5,45 58.5x10           glyphs 7
+text  #0d0d0f  535.5,45 67x10             glyphs 8
+text  #f5f5f3  632.5,45 58.5x10           glyphs 7
+text  #0d0d0f  720.5,45 58.5x10           glyphs 7
 text  #0d0d0f  252,45.5 202.5x8           glyphs 24
 text  #0d0d0f  859,45.5 41x8              glyphs 5
 text  #5a5a5f  46,140.5 49.5x8            glyphs 6
@@ -70,10 +72,10 @@ text  #0d0d0f  46,808 288x28              glyphs 12
 text  #5a5a5f  510,839.5 49.5x8           glyphs 6
 text  #0d0d0f  46,848 384x22              glyphs 16
 text  #5a5a5f  510,861.5 66.5x8           glyphs 8
-quad  #88888e  564.5,28 186x1
-quad  #88888e  661.5,29 1x34
-quad  #88888e  749.5,29 1x34
-quad  #88888e  564.5,63 186x1
+quad  #88888e  520.5,28 274x1
+quad  #88888e  617.5,29 1x34
+quad  #88888e  705.5,29 1x34
+quad  #88888e  520.5,63 274x1
 quad  #d4d4d2  46,164 68x40
 quad  #88888e  46,164 68x1
 quad  #f5f5f3  126,164 68x40

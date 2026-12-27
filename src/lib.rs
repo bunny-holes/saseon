@@ -121,6 +121,8 @@ pub mod nav_stack;
 pub mod notification;
 #[cfg(feature = "parts")]
 pub mod pagination;
+#[cfg(feature = "parts")]
+pub mod plate;
 #[cfg(feature = "chart")]
 pub mod plot;
 pub mod popover;

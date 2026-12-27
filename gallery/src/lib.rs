@@ -12,6 +12,7 @@ mod gallery;
 mod parts;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
+mod screens;
 #[cfg(any(test, feature = "trace"))]
 mod trace;
 
@@ -25,6 +26,7 @@ use saseon::theme::{Scheme, Theme, ThemeMode};
 
 use crate::gallery::Gallery;
 use crate::parts::{Demo, Part};
+use crate::screens::Screen;
 
 /// The window on a desktop: two columns of cards.
 const WINDOW: (f32, f32) = (960., 870.);
@@ -50,18 +52,21 @@ pub fn run(app: Application) {
 struct Launch {
     /// One example of one part alone, or the whole gallery.
     part: Option<(Part, &'static str)>,
+    /// One screen alone, or the whole gallery.
+    screen: Option<Screen>,
     /// The look held, or none to follow the system's.
     mode: Option<ThemeMode>,
     scheme: &'static Scheme,
 }
 
 impl Launch {
-    /// What the names ask: a part's name (`checkbox`) and one of its examples (`disabled`), a look (`light`, `dark`)
-    /// and a scheme's name (`silseon`). A name that names nothing asks for what is drawn without it: the whole gallery,
+    /// What the names ask: a part's name (`checkbox`) and one of its examples (`disabled`), or a screen's (`desk`), a
+    /// look (`light`, `dark`) and a scheme's name (`silseon`). A name that names nothing asks for what is drawn without it: the whole gallery,
     /// the part's first example, the system's look, saseon's scheme.
     fn named(
         part: Option<&str>,
         example: Option<&str>,
+        screen: Option<&str>,
         look: Option<&str>,
         scheme: Option<&str>,
     ) -> Self {
@@ -69,17 +74,20 @@ impl Launch {
             part: part
                 .and_then(Part::named)
                 .map(|part| (part, part.example(example))),
+            screen: screen.and_then(Screen::named),
             mode: mode_named(look),
             scheme: scheme_named(scheme),
         }
     }
 
-    /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and `SASEON_SCHEME`.
+    /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`, `SASEON_APPEARANCE` and
+    /// `SASEON_SCHEME`.
     fn from_env() -> Self {
         let var = |name| std::env::var(name).ok();
         Self::named(
             var("SASEON_PART").as_deref(),
             var("SASEON_EXAMPLE").as_deref(),
+            var("SASEON_SCREEN").as_deref(),
             var("SASEON_APPEARANCE").as_deref(),
             var("SASEON_SCHEME").as_deref(),
         )
@@ -109,9 +117,10 @@ fn launch(app: Application, launch: Launch) {
             trace::install(window, cx);
             #[cfg(target_os = "ios")]
             follow_status_bar(cx);
-            match launch.part {
-                Some((part, example)) => AnyView::from(cx.new(|_| Demo::new(part, example))),
-                None => AnyView::from(cx.new(|_| Gallery::new())),
+            match (launch.part, launch.screen) {
+                (Some((part, example)), _) => AnyView::from(cx.new(|_| Demo::new(part, example))),
+                (None, Some(screen)) => screen.view(cx),
+                (None, None) => AnyView::from(cx.new(|_| Gallery::new())),
             }
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
@@ -132,7 +141,7 @@ fn launch(app: Application, launch: Launch) {
 }
 
 /// The web build's entry: the page calls it once the module has loaded, with what its address asks (`?part=checkbox`,
-/// `example=disabled`, `look=dark`, `scheme=silseon`; see [`Launch::named`]).
+/// `example=disabled`, `screen=desk`, `look=dark`, `scheme=silseon`; see [`Launch::named`]).
 #[cfg(target_family = "wasm")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 #[expect(
@@ -142,6 +151,7 @@ fn launch(app: Application, launch: Launch) {
 pub fn start(
     part: Option<String>,
     example: Option<String>,
+    screen: Option<String>,
     look: Option<String>,
     scheme: Option<String>,
 ) {
@@ -151,6 +161,7 @@ pub fn start(
         Launch::named(
             part.as_deref(),
             example.as_deref(),
+            screen.as_deref(),
             look.as_deref(),
             scheme.as_deref(),
         ),
@@ -246,27 +257,43 @@ mod tests {
             Launch::named(
                 Some("checkbox"),
                 Some("disabled"),
+                None,
                 Some("dark"),
                 Some("gwangseon")
             ),
             Launch {
                 part: Some((Part::Checkbox, "disabled")),
+                screen: None,
                 mode: Some(ThemeMode::Dark),
                 scheme: &Scheme::GWANGSEON,
             }
         );
         assert_eq!(
-            Launch::named(Some("checkbox"), Some("no such example"), Some("dim"), None),
+            Launch::named(
+                Some("checkbox"),
+                Some("no such example"),
+                None,
+                Some("dim"),
+                None
+            ),
             Launch {
                 part: Some((Part::Checkbox, "checkbox")),
+                screen: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
             }
         );
         assert_eq!(
-            Launch::named(Some("no such part"), None, None, None),
+            Launch::named(
+                Some("no such part"),
+                None,
+                Some("no such screen"),
+                None,
+                None
+            ),
             Launch {
                 part: None,
+                screen: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
             }

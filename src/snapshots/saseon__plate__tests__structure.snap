@@ -1,0 +1,63 @@
+---
+source: src/plate.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & [\"panel\", \"accent\"]))"
+---
+Window
+  Group "panel"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+  Group "plate"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+  Group "accent"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+  Group "success"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+  Group "warning"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+  Group "error"
+    Label  value="Latency, 5 ms"
+    Label  value=On
+    Switch "Share"  toggled=True
+    Meter ""  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Ghost"  on_action=Click,Focus
+    Button "Power"  on_action=Click,Focus
+
+
+panel   8,8 300x242.5
+accent  8,258.5 300x243

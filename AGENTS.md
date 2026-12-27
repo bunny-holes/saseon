@@ -50,6 +50,9 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   bare field is nothing. They stand on one lattice at 45 degrees whose half step is a whole number of the screen's
   pixels (`src/draw/dots.rs`). The dots of a thing are one path and the field one repeated picture, never an element or a
   path for each dot, and no words stand on them: they leave the words a clear room.
+- What stands on a box of colour is drawn in the look that reads on it (`Theme::on`, `theme::on_fill`, `plate::Plate`):
+  on the accent and on a status colour every word, line and mark is in the colour for text on it. A test holds every
+  pair of `saseon::test::pairs` on every fill, in every scheme.
 - What is chosen turns over: the chosen one of several is the plate, with its cut, and all it holds is drawn as it
   stands on the plate (`theme::on_plate`, `Theme::inverted`; what floats over the window from it is not). `panel2` says
   only that the pointer or the keys are there. The accent says on, new or this one, never chosen. A picture that is

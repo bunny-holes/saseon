@@ -169,7 +169,8 @@ impl DescriptionList {
 
     /// A list whose pairs stand in one row, each as wide as it is, a fact under its name: what stands along the top of a
     /// panel. Where the row is too long it goes on in another. [`Self::columns`] and a pair's span mean nothing in it, and
-    /// a [`Self::separator`] is a line down between two pairs.
+    /// a [`Self::separator`] is a line down between two pairs. At [`Size::Large`] the values are in the display face, to be
+    /// read from across the room.
     pub fn strip() -> Self {
         Self {
             layout: Layout::Strip,
@@ -355,6 +356,11 @@ impl DescriptionList {
     fn pairs_in_a_strip(self, theme: &Theme) -> Vec<Div> {
         let bordered = self.bordered;
         let (_, pad_x, pad_y) = room(self.size);
+        let value_step = if self.size == Size::Large {
+            Step::Heading
+        } else {
+            Step::Value
+        };
         self.items
             .into_iter()
             .enumerate()
@@ -362,7 +368,7 @@ impl DescriptionList {
                 let DescriptionItem::Item { label, value, .. } = item else {
                     return div().w(px(1.)).flex_none().bg(theme.hair());
                 };
-                let [name, value] = pair(index, label, value, (Step::Mono, Step::Value), theme);
+                let [name, value] = pair(index, label, value, (Step::Mono, value_step), theme);
                 div()
                     .flex()
                     .flex_col()

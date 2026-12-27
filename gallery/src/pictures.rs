@@ -6,13 +6,16 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
-use gpui::{AppContext as _, HeadlessAppContext, Render, px, size};
+use gpui::{
+    AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, Render, Window, px, size,
+};
 use image::{Rgba, RgbaImage, imageops};
 use saseon::assets::Assets;
 use saseon::theme::{Theme, ThemeMode};
 
 use crate::gallery::Gallery;
 use crate::parts::{Demo, Part};
+use crate::screens::Screen;
 use crate::{WINDOW, scheme};
 
 /// Draws what `build` gives in a window of `room` with no window, in `look`, and keeps it at `path`.
@@ -76,6 +79,33 @@ fn library_pictures() {
             &folder.join(format!("library-{name}.png")),
             || Gallery::opened_at(true),
         );
+    }
+}
+
+/// The window a screen is drawn in: wide enough for its board beside its column.
+const SCREEN: (f32, f32) = (1200., 780.);
+
+/// Draws every screen in both looks into `target/shots`, in the scheme `SASEON_SCHEME` names.
+#[test]
+#[ignore = "draws whole screens, for the last comparison"]
+fn screen_pictures() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
+    fs::create_dir_all(&folder).expect("the target folder is ours to write");
+    for screen in Screen::ALL {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let path = folder.join(format!("{}-{name}.png", screen.name()));
+            picture(look, SCREEN, &path, move || Alone(screen, None));
+        }
+    }
+}
+
+/// A screen alone in its window.
+struct Alone(Screen, Option<AnyView>);
+
+impl Render for Alone {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let screen = self.0;
+        self.1.get_or_insert_with(|| screen.view(cx)).clone()
     }
 }
 

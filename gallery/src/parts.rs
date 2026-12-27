@@ -59,6 +59,7 @@ mod notification;
 mod number_input;
 mod otp_input;
 mod pagination;
+mod plate;
 mod popover;
 mod progress;
 mod progress_circle;
@@ -165,6 +166,7 @@ pub(crate) enum Part {
     CornerLabel,
     Avatar,
     Card,
+    Plate,
     GroupBox,
     Collapsible,
     Accordion,
@@ -205,7 +207,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 91] = [
+    pub(crate) const ALL: [Self; 92] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -261,6 +263,7 @@ impl Part {
         Self::CornerLabel,
         Self::Avatar,
         Self::Card,
+        Self::Plate,
         Self::GroupBox,
         Self::Collapsible,
         Self::Accordion,
@@ -357,6 +360,7 @@ impl Part {
             Self::CornerLabel => "corner-label",
             Self::Avatar => "avatar",
             Self::Card => "card",
+            Self::Plate => "plate",
             Self::GroupBox => "group-box",
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
@@ -459,6 +463,7 @@ impl Part {
             Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Avatar => &avatar::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::Plate => &plate::EXAMPLES,
             Self::GroupBox => &group_box::EXAMPLES,
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
@@ -654,6 +659,7 @@ impl Render for Demo {
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Avatar => avatar::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::Plate => plate::draw(self.example, self, cx),
             Part::GroupBox => group_box::draw(self.example, self, cx),
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
@@ -818,6 +824,7 @@ mod tests {
             &super::corner_label::KEYS[..],
             &super::avatar::KEYS[..],
             &super::card::KEYS[..],
+            &super::plate::KEYS[..],
             &super::group_box::KEYS[..],
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],

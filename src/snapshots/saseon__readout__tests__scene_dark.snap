@@ -8,7 +8,7 @@ text  #a1a1a1  8,15.5 50x8.5       glyphs 7
 text  #a1a1a1  238,15.5 28.5x8.5   glyphs 4
 text  #f5f5f3  8,46 24x28          glyphs 1
 text  #f5f5f3  123,46 72x28        glyphs 3
-text  #f5f5f3  238,46 24x28        glyphs 1
+text  #a1a1a1  238,46 24x28        glyphs 1
 text  #a1a1a1  36,58 14x8.5        glyphs 2
 text  #a1a1a1  199,58 14x8.5       glyphs 2
 text  #a1a1a1  266,58 7x8.5        glyphs 1

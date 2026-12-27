@@ -58,8 +58,13 @@ impl Parts {
         }
     }
 
-    /// The name, up to `lines` lines, then the line about it.
-    pub(crate) fn words(&mut self, lines: usize, theme: &Theme) -> impl IntoElement + use<> {
+    /// The name, up to `lines` lines, then the line about it, each in its step.
+    pub(crate) fn words(
+        &mut self,
+        lines: usize,
+        (name, about): (Step, Step),
+        theme: &Theme,
+    ) -> impl IntoElement + use<> {
         let id = &self.id;
         let tone = if self.state.offline {
             Tone::Muted
@@ -75,7 +80,7 @@ impl Parts {
                 ElementId::Name(format!("{id}-title").into()),
                 self.title.clone(),
                 div()
-                    .step(Step::Strong)
+                    .step(name)
                     .tone(tone, theme)
                     .clamp(lines)
                     .child(self.title.clone()),
@@ -85,7 +90,7 @@ impl Parts {
                     ElementId::Name(format!("{id}-meta").into()),
                     meta.clone(),
                     div()
-                        .step(Step::Small)
+                        .step(about)
                         .tone(Tone::Muted, theme)
                         .truncate()
                         .child(meta),
@@ -278,7 +283,7 @@ impl RenderOnce for Card {
         let theme = *cx.theme();
         let state = self.parts.state;
         let cut = self.cut;
-        let words = self.parts.words(2, &theme);
+        let words = self.parts.words(2, (Step::Strong, Step::Small), &theme);
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
         let off = self.parts.disabled;

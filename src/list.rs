@@ -46,8 +46,9 @@ use crate::card::{NEW, Parts, dimmed};
 use crate::draw::{Chamfer, Cut, Stroke, chosen_plate, cut, focus_ring};
 use crate::icon::Icon;
 use crate::styled::{Side, ThemeStyled as _};
+use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
-use crate::{Disableable, Selectable, Sizable as _};
+use crate::{Disableable, Selectable, Sizable, component::Size};
 
 type MouseDown = Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>;
 type MouseEnter = Box<dyn Fn(&MouseMoveEvent, &mut Window, &mut App)>;
@@ -60,6 +61,10 @@ type Suffix = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 /// a button, one stop in the tab order. A disabled one ([`Disableable`]) is dimmed, out of the tab order and deaf to the
 /// pointer. It takes any style and the pointer's handlers, as a div does.
 ///
+/// It is [`Sizable`]: at Large it is the row of a thing among a few, such as a device, 76px high, its name in the display
+/// face and the line about it, a fact, in the mono face; put a [`Readout`](crate::readout::Readout) at its end. At any
+/// other size it is as high as what it holds, 52px at least with a title.
+///
 /// A chosen one turns over: it is the plate, cut at its top right, and all it holds is drawn as it stands on the plate
 /// ([`crate::theme::on_plate`]). A colour the app put on a child itself stays as it is: an app takes that from
 /// [`Theme::inverted`](crate::theme::Theme::inverted) while the row is chosen. In a [`List`], a [`crate::tree::Tree`] or a
@@ -70,6 +75,7 @@ pub struct ListItem {
     style: StyleRefinement,
     parts: Parts,
     leading: Option<AnyElement>,
+    size: Size,
     separator: bool,
     secondary_selected: bool,
     confirmed: bool,
@@ -89,6 +95,7 @@ impl ListItem {
             style: StyleRefinement::default(),
             parts: Parts::new(id, SharedString::default()),
             leading: None,
+            size: Size::Medium,
             separator: false,
             secondary_selected: false,
             confirmed: false,
@@ -271,6 +278,13 @@ impl Disableable for ListItem {
     }
 }
 
+impl Sizable for ListItem {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 impl RenderOnce for ListItem {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let outer = *cx.theme();
@@ -291,7 +305,13 @@ impl RenderOnce for ListItem {
             outer
         };
         let chamfer = if titled { Chamfer::Row } else { Chamfer::Key };
-        let words = titled.then(|| self.parts.words(1, &theme));
+        let large = self.size == Size::Large;
+        let steps = if large {
+            (Step::Name, Step::Mono)
+        } else {
+            (Step::Strong, Step::Small)
+        };
+        let words = titled.then(|| self.parts.words(1, steps, &theme));
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
         let off = self.parts.disabled;
@@ -320,12 +340,18 @@ impl RenderOnce for ListItem {
             })
             .flex()
             .items_center()
-            .gap(px(12.))
             .w_full()
-            .when(titled, |row| row.min_h(px(52.)))
-            .px(px(12.))
-            .py(px(8.))
-            .step(crate::text::Step::Body)
+            .map(|row| {
+                if large {
+                    row.gap(px(16.)).min_h(px(76.)).px(px(16.)).py(px(12.))
+                } else {
+                    row.gap(px(12.))
+                        .when(titled, |row| row.min_h(px(52.)))
+                        .px(px(12.))
+                        .py(px(8.))
+                }
+            })
+            .step(Step::Body)
             .map(|row| {
                 if state.chosen {
                     // The line under the row keeps its room, with the plate over it.

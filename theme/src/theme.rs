@@ -18,8 +18,10 @@ pub struct Theme {
     scheme: &'static Scheme,
     mode: ThemeMode,
     tokens: [Hsla; Token::ALL.len()],
-    /// The look of the window under the plate this is the theme on: see [`Theme::inverted`]. None when it is on none.
+    /// The look of the window under the fill this is the theme on: see [`Theme::on`]. None when it is on none.
     under: Option<ThemeMode>,
+    /// Whether it is the theme on a colour, where every mark is drawn in the one for text on it.
+    on_colour: bool,
     /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
     pub notification: NotificationSettings,
 }
@@ -128,6 +130,7 @@ impl Theme {
             mode,
             tokens: Token::ALL.map(|token| scheme.token(token, mode).to_hsla()),
             under: None,
+            on_colour: false,
             notification: NotificationSettings::default(),
         }
     }
@@ -152,6 +155,9 @@ impl Theme {
     /// ```
     #[must_use]
     pub fn inverted(&self) -> Self {
+        if self.on_colour {
+            return self.on_colour(self.plate(), self.onplate());
+        }
         let other = match self.mode {
             ThemeMode::Light => ThemeMode::Dark,
             ThemeMode::Dark => ThemeMode::Light,
@@ -163,6 +169,61 @@ impl Theme {
         };
         inverted.tokens[Token::Panel as usize] = self.plate();
         inverted
+    }
+
+    /// The theme of what stands on a box filled with `fill`. On the plate it is [`Self::inverted`]. On the accent and on
+    /// a status colour every word, line and mark is drawn in the colour for text on it, the only one that reads there: the
+    /// muted words and the lines nearer to the fill, a filled button turned over. On the panel and the ground it is this
+    /// theme.
+    ///
+    /// ```
+    /// use saseon_theme::{Fill, Scheme, Theme, ThemeMode};
+    ///
+    /// let theme = Theme::new(&Scheme::SASEON, ThemeMode::Dark);
+    /// let on = theme.on(Fill::Accent);
+    /// assert_eq!((on.panel(), on.ink()), (theme.accent(), theme.onaccent()));
+    /// assert_eq!((on.plate(), on.onplate()), (theme.onaccent(), theme.accent()));
+    /// ```
+    #[must_use]
+    pub fn on(&self, fill: Fill) -> Self {
+        match fill {
+            Fill::Plate => return self.inverted(),
+            Fill::Accent | Fill::Success | Fill::Warning | Fill::Error => {}
+            _ => return *self,
+        }
+        let (back, fore) = self.fill(fill);
+        self.on_colour(back, fore)
+    }
+
+    /// The theme on a box of `back`, all of it drawn from `fore`, the one colour that reads there.
+    fn on_colour(&self, back: Hsla, fore: Hsla) -> Self {
+        let toward = |share: f32| back.blend(fore.opacity(share));
+        // Under the pointer a control steps away from its words, which then stand out more and not less.
+        let away = if fore.l < back.l {
+            gpui::white()
+        } else {
+            gpui::black()
+        };
+        Self {
+            under: Some(self.under.unwrap_or(self.mode)),
+            on_colour: true,
+            tokens: Token::ALL.map(|token| match token {
+                Token::Ground
+                | Token::Panel
+                | Token::OnPlate
+                | Token::OnAccent
+                | Token::OnSuccess
+                | Token::OnWarning
+                | Token::OnError => back,
+                Token::Panel2 | Token::Selection => back.blend(away.opacity(0.2)),
+                // How near to the fill words may be and keep 4.5:1, and a line 3:1, in every scheme.
+                Token::Muted => toward(0.95),
+                Token::Hair => toward(0.7),
+                Token::Faint => toward(0.35),
+                _ => fore,
+            }),
+            ..*self
+        }
     }
 
     /// The theme of what floats over the window: the one round the plate for what stands on one ([`Self::inverted`]),
@@ -255,7 +316,9 @@ impl Theme {
     /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
     pub fn hover(&self, color: Hsla) -> Hsla {
         if color == self.plate() {
-            color.blend(self.panel().opacity(0.22))
+            // On a colour the plate and its words have less between them to give.
+            let share = if self.on_colour { 0.05 } else { 0.22 };
+            color.blend(self.panel().opacity(share))
         } else {
             color.blend(self.ink().opacity(0.18))
         }
@@ -323,6 +386,8 @@ impl Theme {
     /// The colour `danger` names in this theme.
     pub fn danger(&self, danger: Danger) -> Hsla {
         match danger {
+            // Red does not read on a colour: there it is the fill's own ink, and what a command does is said by its words.
+            _ if self.on_colour => self.ink(),
             Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
             Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
             Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),

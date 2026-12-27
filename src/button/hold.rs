@@ -20,7 +20,7 @@ use web_time::Instant;
 
 use crate::draw::{Stroke, circle};
 use crate::motion::{self, Pace};
-use crate::theme::{ActiveTheme as _, floats};
+use crate::theme::{ActiveTheme as _, Theme, floats};
 
 /// The ring's box; its circles all share the middle.
 const SIZE: f32 = 48.;
@@ -468,6 +468,78 @@ fn leave(state: &Entity<Hold>, cx: &mut App) -> bool {
     })
 }
 
+/// What `draw` makes of how far the hold on the button `id` has come, from 0 to 1, and how opaque that is to be: it goes
+/// up with the time held, or is whole at once under reduced motion, and after the pointer lets go early it goes back and
+/// fades. While a hold is under way the window is drawn every frame.
+fn filling<E: IntoElement + 'static>(
+    state: &Entity<Hold>,
+    id: &ElementId,
+    window: &mut Window,
+    cx: &App,
+    draw: impl Fn(f32, f32) -> E + 'static,
+) -> AnyElement {
+    let current = state.read(cx);
+    match (current.held, current.letting_go) {
+        (Some(held), _) => {
+            window.request_animation_frame();
+            let share = if cx.reduce_motion() {
+                1.
+            } else {
+                held.share(cx.background_executor().now())
+            };
+            draw(share, 1.).into_any_element()
+        }
+        (None, Some(LettingGo { filled, number })) => div()
+            .child(draw(filled, 1.))
+            .with_animation(
+                ElementId::NamedInteger(format!("{id}-let-go").into(), number),
+                Animation::new(Pace::Answer.duration()).with_easing(motion::ease_out),
+                move |_, progress| div().child(draw(filled * (1. - progress), 1. - progress)),
+            )
+            .into_any_element(),
+        (None, None) => draw(0., 1.).into_any_element(),
+    }
+}
+
+/// The ring of the round button `id`, `side` across, as a hold fills it: a mark at its top, where it starts, and an arc
+/// on the button's own line.
+pub(super) fn dial(
+    state: &Entity<Hold>,
+    id: &ElementId,
+    side: f32,
+    theme: &Theme,
+    window: &mut Window,
+    cx: &App,
+) -> AnyElement {
+    let (mark, arc_color) = (theme.ink(), theme.accent());
+    let radius = (side - LINE) / 2.;
+    filling(state, id, window, cx, move |share, opacity| {
+        canvas(
+            |_, _, _| (),
+            move |bounds, (), window: &mut Window, _: &mut App| {
+                let middle = bounds.center();
+                let mut top = PathBuilder::stroke(px(LINE));
+                top.move_to(point(middle.x, middle.y - px(radius + MARK)));
+                top.line_to(point(middle.x, middle.y - px(radius - MARK)));
+                if let Ok(path) = top.build() {
+                    window.paint_path(path, mark);
+                }
+                if let Some(path) = arc(middle, radius, share) {
+                    window.paint_path(path, arc_color.opacity(opacity));
+                }
+            },
+        )
+        // Over the button's border, which its children stand inside of.
+        .absolute()
+        .top(px(-LINE))
+        .left(px(-LINE))
+        .size(px(side))
+    })
+}
+
+/// How far the mark at the top of a dial goes to each side of its line.
+const MARK: f32 = 3.;
+
 /// The ring to put on the button `id`, if it shows: in the middle of the button while the keys hold it, at the pointer
 /// or the finger while either is on the button, empty until it is held. It fills with the time held, or at once under
 /// reduced motion. While a hold is under way the window is drawn every frame, for the ring and for what assistive
@@ -479,29 +551,10 @@ pub(super) fn ring(
     cx: &App,
 ) -> Option<AnyElement> {
     let current = state.read(cx);
-    let now = cx.background_executor().now();
     let selector: SharedString = format!("{id}-ring").into();
-    let ring = match (current.held, current.letting_go) {
-        (Some(held), _) => {
-            window.request_animation_frame();
-            let share = if cx.reduce_motion() {
-                1.
-            } else {
-                held.share(now)
-            };
-            Ring::new(selector, share).into_any_element()
-        }
-        (None, Some(LettingGo { filled, number })) => Ring::new(selector.clone(), filled)
-            .with_animation(
-                ElementId::NamedInteger(format!("{id}-let-go").into(), number),
-                Animation::new(Pace::Answer.duration()).with_easing(motion::ease_out),
-                move |_, progress| {
-                    Ring::new(selector.clone(), filled * (1. - progress)).arc_opacity(1. - progress)
-                },
-            )
-            .into_any_element(),
-        (None, None) => Ring::new(selector, 0.).into_any_element(),
-    };
+    let ring = filling(state, id, window, cx, move |share, opacity| {
+        Ring::new(selector.clone(), share).arc_opacity(opacity)
+    });
     let ring = floats(ring);
     if current.held.is_some_and(|held| held.by == By::Keys) {
         return Some(
@@ -585,7 +638,10 @@ impl RenderOnce for Ring {
                                 circle(middle, RADIUS, PathBuilder::stroke(px(LINE))),
                                 theme.ink(),
                             ),
-                            (arc(middle, held), theme.accent().opacity(arc_opacity)),
+                            (
+                                arc(middle, RADIUS, held),
+                                theme.accent().opacity(arc_opacity),
+                            ),
                             (circle(middle, DOT, PathBuilder::fill()), theme.ink()),
                         ];
                         for (path, color) in paths {
@@ -600,33 +656,34 @@ impl RenderOnce for Ring {
     }
 }
 
-/// Where the arc of `held` ends on the ring round `center`: the top at 0, the right at a quarter, the bottom at half.
-fn arc_end(center: Point<Pixels>, held: f32) -> Point<Pixels> {
+/// Where the arc of `held` ends on the ring of `radius` round `center`: the top at 0, the right at a quarter, the bottom
+/// at half.
+fn arc_end(center: Point<Pixels>, radius: f32, held: f32) -> Point<Pixels> {
     let angle = TAU * held;
     point(
-        center.x + px(RADIUS * angle.sin()),
-        center.y - px(RADIUS * angle.cos()),
+        center.x + px(radius * angle.sin()),
+        center.y - px(radius * angle.cos()),
     )
 }
 
 /// The accent arc: `held` of the ring, clockwise from the top. None before the hold starts, the whole ring once it is
 /// done.
-fn arc(center: Point<Pixels>, held: f32) -> Option<gpui::Path> {
+fn arc(center: Point<Pixels>, radius: f32, held: f32) -> Option<gpui::Path> {
     if held <= 0. {
         return None;
     }
     let line = PathBuilder::stroke(px(ARC_LINE));
     if held >= 1. {
-        return circle(center, RADIUS, line);
+        return circle(center, radius, line);
     }
     let mut builder = line;
-    builder.move_to(point(center.x, center.y - px(RADIUS)));
+    builder.move_to(point(center.x, center.y - px(radius)));
     builder.arc_to(
-        point(px(RADIUS), px(RADIUS)),
+        point(px(radius), px(radius)),
         px(0.),
         held > 0.5,
         true,
-        arc_end(center, held),
+        arc_end(center, radius, held),
     );
     builder.build().ok()
 }
@@ -1127,9 +1184,19 @@ mod tests {
     ];
 
     fn frames(look: ThemeMode, reduced: bool) -> Vec<(&'static str, String)> {
-        STATES
-            .into_iter()
-            .map(|(state, input, ms)| {
+        drawn(&STATES, look, reduced, Probe::default)
+    }
+
+    /// The view `make` gives in each of `states`.
+    fn drawn<V: Render>(
+        states: &[(&'static str, Input, u64)],
+        look: ThemeMode,
+        reduced: bool,
+        make: fn() -> V,
+    ) -> Vec<(&'static str, String)> {
+        states
+            .iter()
+            .map(|&(state, input, ms)| {
                 let mut scene = SceneTest::new(Assets);
                 scene.app().update(|cx| {
                     cx.set_global(Theme::new(&Scheme::SASEON, look));
@@ -1137,7 +1204,7 @@ mod tests {
                 });
                 let frame = scene.draw_after_waiting(
                     size(px(240.), px(200.)),
-                    |_, cx| cx.new(|_| Probe::default()),
+                    move |_, cx| cx.new(|_| make()),
                     move |window, cx| input.apply(window, cx),
                     Duration::from_millis(ms),
                 );
@@ -1156,6 +1223,64 @@ mod tests {
                 all.push_str(&frame);
             }
             insta::assert_snapshot!(format!("scene_hold_{name}"), all);
+        }
+    }
+
+    /// A round button held to switch off.
+    struct Dial;
+
+    impl Render for Dial {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .p(px(24.))
+                .child(Button::dial("stop", IconName::Power, "Power").on_hold(HOLD, |(), _, _| {}))
+        }
+    }
+
+    const DIAL: [(&str, Input, u64); 6] = [
+        ("rest", Input::Away, 0),
+        ("the pointer on it", Input::Over("stop"), 0),
+        ("held halfway", Input::Down("stop"), 400),
+        ("held halfway by Space", Input::Space, 400),
+        ("let go at half, emptying", Input::LetGo("stop", 400), 75),
+        ("done", Input::Down("stop"), 800),
+    ];
+
+    #[test]
+    fn a_dial_fills_its_own_ring_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut all = String::new();
+            for (state, frame) in drawn(&DIAL, look, false, || Dial) {
+                all.push_str(state);
+                all.push('\n');
+                all.push_str(&frame);
+            }
+            insta::assert_snapshot!(format!("scene_dial_{name}"), all);
+        }
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+        let frames: std::collections::BTreeMap<_, _> =
+            drawn(&DIAL, ThemeMode::Light, false, || Dial)
+                .into_iter()
+                .collect();
+        for state in ["rest", "the pointer on it", "done"] {
+            assert_eq!(
+                arcs(&frames[state], &theme),
+                Vec::<String>::new(),
+                "{state}"
+            );
+        }
+        // Held by the pointer or by a key, it is the same arc on the same ring, and no other stands at the pointer.
+        let half = arcs(&frames["held halfway"], &theme);
+        assert_eq!(half.len(), 1);
+        assert_eq!(half, arcs(&frames["held halfway by Space"], &theme));
+        assert_eq!(
+            paths(&frames["held halfway"], theme.panel()),
+            Vec::<String>::new()
+        );
+        // Its face does not fill, so its icon keeps the ink.
+        let icon = format!("icon  {}", test::hex(theme.ink()));
+        for (state, frame) in &frames {
+            assert!(frame.contains(&icon), "{state}:\n{frame}");
         }
     }
 
@@ -1250,15 +1375,15 @@ mod tests {
     fn the_arc_runs_clockwise_from_the_top() {
         let middle = point(px(24.), px(24.));
         for (held, x, y) in [(0.25, 43., 24.), (0.5, 24., 43.), (0.75, 5., 24.)] {
-            let end = arc_end(middle, held);
+            let end = arc_end(middle, RADIUS, held);
             assert!(
                 (f32::from(end.x) - x).abs() < 0.01 && (f32::from(end.y) - y).abs() < 0.01,
                 "at {held} the arc ends at {end:?}, not ({x}, {y})"
             );
         }
-        assert!(arc(middle, 0.).is_none());
-        assert!(arc(middle, 0.5).is_some());
-        assert!(arc(middle, 1.).is_some());
+        assert!(arc(middle, RADIUS, 0.).is_none());
+        assert!(arc(middle, RADIUS, 0.5).is_some());
+        assert!(arc(middle, RADIUS, 1.).is_some());
     }
 
     /// The ring is filled with the panel whole, so its arc and its line stand on the panel, as the theme's pairs of the

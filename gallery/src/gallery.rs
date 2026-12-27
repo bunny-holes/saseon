@@ -5,8 +5,9 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AppContext as _, ClickEvent, Context, Div, Entity, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+    AnyView, AppContext as _, ClickEvent, Context, Div, Entity, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
+    div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
@@ -47,6 +48,8 @@ use saseon::tooltip::TooltipLabel;
 use saseon::window_border::WindowBorder;
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
 
+use crate::screens::Screen;
+
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
     "WEB"
@@ -70,12 +73,29 @@ const TILE: (f32, f32) = (120., 80.);
 const RING: f32 = 36.;
 const ICON: f32 = 20.;
 
+/// The gallery's pages, in the order of their tabs.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Page {
+    /// A few parts at work.
+    Examples,
+    /// Every part, the colours and the drawing.
+    Library,
+    /// Whole screens, as a product has them.
+    Screens,
+}
+
+impl Page {
+    const ALL: [Self; 3] = [Self::Examples, Self::Library, Self::Screens];
+}
+
 /// Every part of saseon, in the theme the window's look takes.
 pub(crate) struct Gallery {
     /// The platform the header names, in capitals.
     platform: &'static str,
     examples: Examples,
-    library: bool,
+    page: Page,
+    /// The screen on the Screens page, made the first time it is shown.
+    screen: Option<AnyView>,
     /// The four switches in CONTROLS, then its checkbox.
     switches: [bool; 5],
     answer: Option<bool>,
@@ -100,7 +120,8 @@ impl Gallery {
         Self {
             platform: PLATFORM,
             examples: Examples::new(),
-            library: false,
+            page: Page::Examples,
+            screen: None,
             switches: [false, true, true, false, false],
             answer: None,
             look: 0,
@@ -120,7 +141,9 @@ impl Gallery {
     /// The gallery on its library page, or on its examples.
     pub(crate) const fn opened_at(library: bool) -> Self {
         let mut gallery = Self::new();
-        gallery.library = library;
+        if library {
+            gallery.page = Page::Library;
+        }
         gallery
     }
 }
@@ -163,6 +186,11 @@ impl Render for Gallery {
                 ]
             })
             .clone();
+        let screen = (self.page == Page::Screens).then(|| {
+            self.screen
+                .get_or_insert_with(|| Screen::Desk.view(cx))
+                .clone()
+        });
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -180,9 +208,15 @@ impl Render for Gallery {
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
-            .child(
+            .child(if let Some(screen) = screen {
+                div().flex_1().min_h_0().child(screen).into_any_element()
+            } else {
                 div()
-                    .id(if self.library { "library" } else { "examples" })
+                    .id(if self.page == Page::Library {
+                        "library"
+                    } else {
+                        "examples"
+                    })
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
@@ -192,7 +226,7 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right)
                     .pb(px(PADDING) + safe.bottom)
                     .pl(px(PADDING) + safe.left)
-                    .child(if self.library {
+                    .child(if self.page == Page::Library {
                         div()
                             .flex_none()
                             .flex()
@@ -218,8 +252,9 @@ impl Render for Gallery {
                             .child(card("DIALOG & DARK", dialog_and_dark(), theme))
                     } else {
                         self.examples.cards(theme, cx)
-                    }),
-            )
+                    })
+                    .into_any_element()
+            })
     }
 }
 
@@ -262,9 +297,10 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 .accessibility_label("Pages")
                 .child(Tab::new().label("Examples"))
                 .child(Tab::new().label("Library"))
-                .selected_index(usize::from(gallery.library))
+                .child(Tab::new().label("Screens"))
+                .selected_index(gallery.page as usize)
                 .on_click(cx.listener(|this, at: &usize, _, cx| {
-                    this.library = *at == 1;
+                    this.page = Page::ALL[*at];
                     cx.notify();
                 })),
         )
@@ -1488,7 +1524,7 @@ mod tests {
     fn library() -> Gallery {
         Gallery {
             platform: "MACOS",
-            library: true,
+            page: Page::Library,
             ..Gallery::new()
         }
     }

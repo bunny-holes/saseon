@@ -44,6 +44,8 @@ says so here with how to move.
   switch in a line with its label faded twice.
 - The ring of a `ProgressCircle` that cannot say how far it is turns as a `Spinner` does, once in 800 ms, and a chart
   draws in over 300 ms, as a page slides.
+- `web/`: the utility `brackets` is in the ink, as what is chosen is; it was in the accent. `[--c:var(--color-accent)]`
+  beside it has it as it was.
 - `web/`: a filled command (`cmd-primary`) has its corner cut, and `cmd-plate` is the plate's. A line command and a ghost
   stay square.
 - On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
@@ -226,6 +228,15 @@ says so here with how to move.
   value not known and a space (U+2007) for a figure that is not there; and the marks and arrows an instrument needs.
   Korean is set in the system's font beside it, as bold. `saseon-assets` compiles it in (`fonts::STENCIL`) and
   `web/line.css` brings it (`font-stencil`). `cargo xtask lettering` makes the file from its drawing.
+- `plate::Plate`, a box filled with a `Fill` and cut at its top right, for the one thing a window is about. What stands on
+  it is drawn in the look that reads there: on the accent a button has its line and its words in dark ink, and a filled
+  one turns over. `Theme::on(fill)` is that look, for any fill, and `theme::on_fill` draws an element in it.
+- `Button::dial`, a round key: a ring round an icon, 36, 48 or 56px across. With `on_hold` its own ring fills from the
+  mark at its top while it is held, by the pointer, a finger, Space or Return.
+- `ListItem` at `Size::Large`, the row of a thing among a few, such as a device: 76px high, its name in the display face
+  and a fact under it. `StatusBar` at `Size::Large` says what is going on now in words read from across the room, and so
+  do the values of a `DescriptionList::strip` at `Size::Large`.
+- `draw::brackets`, the four corners round what is chosen where it stands free.
 - `readout::Readout`, one measured value: its figures in saseon's lettering, its unit small beside them on the same line,
   its name over them. It keeps room for the `widest` value it will show, so nothing beside it moves; a code is shown and
   read in groups (`grouped`), an old value says how old it is (`stale`), and one not known is a dash.

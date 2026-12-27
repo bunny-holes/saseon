@@ -84,6 +84,29 @@ pub fn polygon(corners: &[Point<Pixels>], mut builder: PathBuilder) -> Option<gp
     builder.build().ok()
 }
 
+/// The brackets round what is chosen where it stands free, on a board or a canvas: four corners of two bars each, 6px
+/// outside of their parent, which is `relative`. Draw them in the ink. In a list or a bar what is chosen is the plate.
+pub fn brackets(color: Hsla) -> impl IntoElement {
+    let bar = |width: f32, height: f32| div().absolute().w(px(width)).h(px(height)).bg(color);
+    let across = || bar(BRACKET_LENGTH, Stroke::Mark.px());
+    let down = || bar(Stroke::Mark.px(), BRACKET_LENGTH);
+    div()
+        .absolute()
+        .inset(px(-BRACKET_REACH))
+        .child(across().top_0().left_0())
+        .child(down().top_0().left_0())
+        .child(across().top_0().right_0())
+        .child(down().top_0().right_0())
+        .child(across().bottom_0().right_0())
+        .child(down().bottom_0().right_0())
+        .child(across().bottom_0().left_0())
+        .child(down().bottom_0().left_0())
+}
+
+/// How long a bracket's arms are, and how far outside it stands.
+const BRACKET_LENGTH: f32 = 9.;
+const BRACKET_REACH: f32 = 6.;
+
 /// The gap between an element and its focus ring, and the ring's line width, as in the draft's `:focus-visible`.
 const RING_GAP: f32 = 3.;
 const RING_WIDTH: f32 = Stroke::Line.px();
@@ -114,22 +137,40 @@ pub(crate) fn focus_ring_round(
     cut: impl Fn(Bounds<Pixels>) -> Cut + 'static,
     color: Hsla,
 ) -> impl IntoElement {
+    ring_outside(color, move |element| {
+        polygon(
+            &focus_ring_outline(element, cut(element)),
+            PathBuilder::stroke(px(RING_WIDTH)),
+        )
+    })
+}
+
+/// [`focus_ring`] round a round element.
+pub(crate) fn focus_circle(color: Hsla) -> impl IntoElement {
+    ring_outside(color, |element| {
+        let radius = f32::from(element.size.width) / 2. + RING_GAP + RING_WIDTH / 2.;
+        circle(
+            element.center(),
+            radius,
+            PathBuilder::stroke(px(RING_WIDTH)),
+        )
+    })
+}
+
+/// The line `ring` gives for the parent's box, painted in `color` in the room of the focus ring round it.
+fn ring_outside(
+    color: Hsla,
+    ring: impl Fn(Bounds<Pixels>) -> Option<gpui::Path> + 'static,
+) -> impl IntoElement {
     div()
         .absolute()
-        .top(px(-RING_REACH))
-        .left(px(-RING_REACH))
-        .right(px(-RING_REACH))
-        .bottom(px(-RING_REACH))
+        .inset(px(-RING_REACH))
         .debug_selector(|| "focus-ring".to_owned())
         .child(
             canvas(
                 |_, _, _| (),
                 move |bounds, (), window: &mut Window, _: &mut App| {
-                    let element = bounds.dilate(px(-RING_REACH));
-                    if let Some(path) = polygon(
-                        &focus_ring_outline(element, cut(element)),
-                        PathBuilder::stroke(px(RING_WIDTH)),
-                    ) {
+                    if let Some(path) = ring(bounds.dilate(px(-RING_REACH))) {
                         window.paint_path(path, color);
                     }
                 },

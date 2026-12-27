@@ -147,8 +147,26 @@ pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element
 /// # }
 /// ```
 pub fn on_plate<E: IntoElement>(element: E) -> InMode<E::Element> {
+    on_fill(Fill::Plate, element)
+}
+
+/// Draws `element` and everything in it as it stands on a box filled with `fill`, in [`Theme::on`]: the lines of a button
+/// on the accent are then in the dark ink that reads there. [`crate::plate::Plate`] does it for what it holds.
+///
+/// ```
+/// # use gpui::{App, IntoElement, ParentElement as _, Styled as _, div};
+/// use saseon::button::Button;
+/// use saseon::theme::{ActiveTheme as _, Fill, on_fill};
+///
+/// # fn view(cx: &App) -> impl IntoElement {
+/// div()
+///     .bg(cx.theme().accent())
+///     .child(on_fill(Fill::Accent, Button::new("stop").label("Stop")))
+/// # }
+/// ```
+pub fn on_fill<E: IntoElement>(fill: Fill, element: E) -> InMode<E::Element> {
     InMode {
-        look: Look::OnPlate,
+        look: Look::On(fill),
         element: element.into_element(),
     }
 }
@@ -207,8 +225,8 @@ pub(crate) fn making<C: std::borrow::BorrowMut<App>, R>(
 enum Look {
     /// Light or dark, whatever is round it.
     Mode(ThemeMode),
-    /// The one round it, turned over.
-    OnPlate,
+    /// That of what stands on this fill of the one round it.
+    On(Fill),
     /// The window's, where the one round it is that of a plate.
     Floating,
 }
@@ -237,7 +255,10 @@ impl<E> InMode<E> {
                 inner.notification = outer.notification;
                 inner
             }
-            Look::OnPlate => outer.inverted(),
+            Look::On(fill) => match outer.on(fill) {
+                same if same == outer => return draw(&mut self.element, window, cx),
+                on => on,
+            },
             Look::Floating => match outer.floating() {
                 same if same == outer => return draw(&mut self.element, window, cx),
                 floating => floating,
@@ -682,15 +703,32 @@ mod tests {
                     "{} {look_name}: the pairs under what they need",
                     scheme.name()
                 );
-                // Every part may stand on the plate, as on the panel.
-                let on = test::pairs(&Theme::new(scheme, look).inverted());
-                let under: Vec<_> = on.into_iter().filter(|pair| !pair.passes()).collect();
-                assert!(
-                    under.is_empty(),
-                    "{} {look_name}, on the plate:\n{}",
-                    scheme.name(),
-                    test::contrast_table(&under)
-                );
+                // Every part may stand on any fill, as on the panel, and be chosen there.
+                for fill in [
+                    Fill::Plate,
+                    Fill::Accent,
+                    Fill::Success,
+                    Fill::Warning,
+                    Fill::Error,
+                ] {
+                    let on = Theme::new(scheme, look).on(fill);
+                    for (on, what) in [(on, "on"), (on.inverted(), "chosen on")] {
+                        // What is chosen holds words and marks, but no board with its cells.
+                        let held = |pair: &saseon_test::Pair| {
+                            what == "on" || !pair.what().contains("cell")
+                        };
+                        let under: Vec<_> = test::pairs(&on)
+                            .into_iter()
+                            .filter(|pair| held(pair) && !pair.passes())
+                            .collect();
+                        assert!(
+                            under.is_empty(),
+                            "{} {look_name}, {what} {fill:?}:\n{}",
+                            scheme.name(),
+                            test::contrast_table(&under)
+                        );
+                    }
+                }
             }
         }
     }

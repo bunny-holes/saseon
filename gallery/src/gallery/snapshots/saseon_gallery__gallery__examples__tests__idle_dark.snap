@@ -5,10 +5,11 @@ expression: frame
 window 960x870
 quad  #0d0d0f    0,0 960x870
 quad  #1a1a1e    0,0 960x92
-quad  #1a1a1e    564.5,28 186x36
-quad  #88888e    749.5,29 1x34
+quad  #1a1a1e    520.5,28 274x36
+quad  #88888e    705.5,29 1x34
+quad  #88888e    793.5,29 1x34
 path  #fd7f44    28,14 208x64                 corners 28,14 228,14 236,22 236,78 28,78
-path  #f5f5f3    565.5,29 96x34               corners 565.5,29 653.5,29 661.5,37 661.5,63 565.5,63
+path  #f5f5f3    521.5,29 96x34               corners 521.5,29 609.5,29 617.5,37 617.5,63 521.5,63
 path  #f5f5f3    914.81,38.81 14.38x14.38     edges 17 curved
 path  #f5f5f3    919.92,43.93 4.17x4.15       edges 8 curved
 path  #1a1a1e    28,116 440x250               corners 28,116 454,116 468,130 468,366 28,366
@@ -96,8 +97,9 @@ path  #88888e    28,576 440x156               edges 21
 path  #1a1a1e    492,576 440x156              corners 492,576 918,576 932,590 932,732 492,732
 path  #88888e    492,576 440x156              edges 21
 text  #1a0b06    42,43.5 180x35               glyphs 6
-text  #0d0d0f    579.5,45 67x10               glyphs 8
-text  #f5f5f3    676.5,45 58.5x10             glyphs 7
+text  #0d0d0f    535.5,45 67x10               glyphs 8
+text  #f5f5f3    632.5,45 58.5x10             glyphs 7
+text  #f5f5f3    720.5,45 58.5x10             glyphs 7
 text  #f5f5f3    252,45.5 202.5x8             glyphs 24
 text  #f5f5f3    859,45.5 41x8                glyphs 5
 text  #a1a1a1    46,140.5 117.5x8             glyphs 14
@@ -134,10 +136,10 @@ text  #a1a1a1    46,683 386.5x10              glyphs 46
 text  #a1a1a1    510,683 361x10               glyphs 43
 text  #a1a1a1    46,703 218.5x10              glyphs 26
 text  #a1a1a1    510,703 50.5x10              glyphs 6
-quad  #88888e    564.5,28 186x1
-quad  #88888e    564.5,29 1x34
-quad  #88888e    661.5,29 1x34
-quad  #88888e    564.5,63 186x1
+quad  #88888e    520.5,28 274x1
+quad  #88888e    520.5,29 1x34
+quad  #88888e    617.5,29 1x34
+quad  #88888e    520.5,63 274x1
 quad  #1a1a1e73  686,164 36x36
 quad  #f5f5f373  686,164 36x1
 quad  #f5f5f373  686,165 1x34

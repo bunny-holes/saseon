@@ -13,8 +13,8 @@ use super::BoardVariant;
 use super::dots::{self, Lit, Screen};
 use crate::callback::Callback;
 use crate::draw::{
-    Border, Chamfer, Cut, Dot, Fade, Room, Stroke, edged_plate, focus_ring_round, focus_visible,
-    hatch,
+    Border, Chamfer, Cut, Dot, Fade, Room, Stroke, brackets, edged_plate, focus_ring_round,
+    focus_visible, hatch,
 };
 use crate::icon::Icon;
 use crate::label::Label;
@@ -29,10 +29,6 @@ pub(super) const CUT: f32 = Chamfer::Row.px();
 /// The stand under a piece: a stem down from its middle and a foot across the stem's end.
 const STEM: f32 = 9.;
 const FOOT: f32 = 30.;
-/// The brackets round a chosen piece: four corners of two bars each, standing this far outside of it.
-const BRACKET_LENGTH: f32 = 9.;
-const BRACKET_WIDTH: f32 = Stroke::Mark.px();
-const BRACKET_REACH: f32 = 6.;
 /// How far under the piece its commands stand.
 const COMMANDS_TOP: f32 = 5.;
 /// How far from a plate the wall on one of its sides stands.
@@ -683,25 +679,4 @@ fn wall(side: Placement, stands: bool, ink: Hsla) -> impl IntoElement {
             across(bar).top_full().mt(out + stand)
         }
     }
-}
-
-fn brackets(color: Hsla) -> impl IntoElement {
-    let bar = |width: f32, height: f32| div().absolute().w(px(width)).h(px(height)).bg(color);
-    let across = || bar(BRACKET_LENGTH, BRACKET_WIDTH);
-    let down = || bar(BRACKET_WIDTH, BRACKET_LENGTH);
-    let out = px(-BRACKET_REACH);
-    div()
-        .absolute()
-        .top(out)
-        .left(out)
-        .right(out)
-        .bottom(out)
-        .child(across().top_0().left_0())
-        .child(down().top_0().left_0())
-        .child(across().top_0().right_0())
-        .child(down().top_0().right_0())
-        .child(across().bottom_0().right_0())
-        .child(down().bottom_0().right_0())
-        .child(across().bottom_0().left_0())
-        .child(down().bottom_0().left_0())
 }

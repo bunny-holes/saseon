@@ -208,7 +208,7 @@ impl RenderOnce for Readout {
         let theme = *cx.theme();
         let step = self.step();
         let read = self.read();
-        let tone = if self.stale.is_some() {
+        let tone = if self.stale.is_some() || self.value.is_none() {
             Tone::Muted
         } else {
             Tone::Ink

@@ -1,0 +1,17 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Group "desk-pc"  selected=true
+    Label  value=desk-pc
+    Label  value="192.168.0.21"
+    Label  value="Latency, 3 ms"
+  Group "kiosk"
+    Label  value=kiosk
+    Label  value="192.168.0.61"
+    Label  value="Latency, 14 ms"
+  Group "thinkpad"
+    Label  value=thinkpad
+    Label  value="192.168.0.34"
+    Label  value="Latency, —"

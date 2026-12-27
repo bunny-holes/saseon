@@ -27,7 +27,9 @@ use gpui::{
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Face, Faces, Fade, cut, focus_ring, focus_visible};
+use crate::draw::{
+    Chamfer, Cut, Face, Faces, Fade, Stroke, cut, focus_circle, focus_ring, focus_visible,
+};
 use crate::icon::{Icon, IconName};
 use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
@@ -82,6 +84,15 @@ pub const fn height(size: Size) -> f32 {
         Size::Medium | Size::Size(_) | Size::Large => 36.,
         Size::Small => 28.,
         Size::XSmall => 24.,
+    }
+}
+
+/// How far a round button at `size` is across, and its icon.
+const fn round(size: Size) -> (f32, f32) {
+    match size {
+        Size::XSmall | Size::Small => (36., 16.),
+        Size::Medium | Size::Size(_) => (48., 20.),
+        Size::Large => (56., 24.),
     }
 }
 
@@ -371,6 +382,8 @@ pub struct Button {
     icon: Option<SharedString>,
     shown: Option<ButtonIconVariant>,
     display: Label,
+    /// A ring round its icon in place of a box: [`Button::dial`].
+    round: bool,
     tip: Option<SharedString>,
     tip_at: Placement,
     selected: Option<bool>,
@@ -403,6 +416,7 @@ impl Button {
             icon: None,
             shown: None,
             display: Label::Visible,
+            round: false,
             tip: None,
             tip_at: Placement::Bottom,
             selected: None,
@@ -435,6 +449,19 @@ impl Button {
         let mut button = Self::new(id).label(name).icon(icon);
         button.display = Label::IconOnly;
         button.tip = Some(button.label.clone());
+        button
+    }
+
+    /// A round key, a ring round an icon, for the one thing a panel does, such as to switch it on. Its name is both its
+    /// accessible label and its default tip. With [`Self::on_hold`] a mark stands at its top and its own ring fills from
+    /// there while it is held, in place of the one at the pointer. It is 36, 48 (the default) or 56px across.
+    pub fn dial(
+        id: impl Into<ElementId>,
+        icon: impl Into<crate::icon::Icon>,
+        name: impl Into<SharedString>,
+    ) -> Self {
+        let mut button = Self::icon_only(id, icon, name);
+        button.round = true;
         button
     }
 
@@ -1134,12 +1161,20 @@ impl RenderOnce for Button {
             };
             (rest, hover, held)
         };
+        // A hold on a round key fills its ring and not its face, so its icon stays in the ink that reads there.
+        let ring_fills = self.round && holds && steps.is_none() && !armed;
+        let icon_held = if ring_fills { icon_hover } else { icon_held };
         let (icon_color, icon_hover) = if held_by_hand {
             (icon_held, icon_held)
         } else {
             (icon_color, icon_hover)
         };
         let bare = matches!(kind, Kind::Link | Kind::Text);
+        let (side, icon_side) = if self.round {
+            round(self.size)
+        } else {
+            (height(self.size), 16.)
+        };
         let room = if bare {
             0.
         } else if self.trim.compact {
@@ -1187,14 +1222,26 @@ impl RenderOnce for Button {
         } else {
             over
         };
+        // A round key's line is quiet at rest, so that its mark and the ring that fills stand out.
+        let (rest, over, held) = if self.round && steps.is_none() && !armed {
+            let rest = Look {
+                line: rest.line.map(|_| theme.hair()),
+                ..rest
+            };
+            (rest, over, if ring_fills { over } else { held })
+        } else {
+            (rest, over, held)
+        };
         let (rest, over) = if held_by_hand {
             (held.over(rest), held.over(rest))
         } else {
             (rest, over)
         };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let shape = self.cut.unwrap_or_else(|| {
-            if armed || matches!(kind, Kind::Primary | Kind::Plate) {
+        let shape = self.cut.filter(|_| !self.round).unwrap_or_else(|| {
+            if self.round {
+                Cut::default()
+            } else if armed || matches!(kind, Kind::Primary | Kind::Plate) {
                 cut(Chamfer::Key)
             } else {
                 Cut::default()
@@ -1256,15 +1303,21 @@ impl RenderOnce for Button {
             .items_center()
             .justify_center()
             .gap(px(6.))
-            .h(px(height(self.size)))
+            .h(px(side))
             .map(|b| {
                 if self.display == Label::IconOnly && !armed {
-                    b.w(px(height(self.size)))
+                    b.w(px(side))
                 } else {
                     b.px(px(room))
                 }
             })
-            .border_1()
+            .map(|b| {
+                if self.round {
+                    b.border(px(Stroke::Line.px())).rounded_full()
+                } else {
+                    b.border_1()
+                }
+            })
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(text(self.size)))
@@ -1275,7 +1328,7 @@ impl RenderOnce for Button {
             .when_some(glyph, |row, icon| {
                 let glyph = svg()
                     .path(icon)
-                    .size(px(16.))
+                    .size(px(icon_side))
                     .flex_none()
                     .text_color(icon_color);
                 if loading {
@@ -1354,10 +1407,23 @@ impl RenderOnce for Button {
             };
         };
         let button = button.when(keyboard, |b| {
-            b.relative().child(focus_ring(shape, theme.ring()))
+            b.relative().map(|b| {
+                if self.round {
+                    b.child(focus_circle(theme.ring()))
+                } else {
+                    b.child(focus_ring(shape, theme.ring()))
+                }
+            })
         });
+        let button = match holding.as_ref().filter(|_| self.round) {
+            Some(holding) => button
+                .relative()
+                .child(hold::dial(holding, &id, side, &theme, window, cx)),
+            None => button,
+        };
         let ring = holding
             .as_ref()
+            .filter(|_| !self.round)
             .and_then(|holding| hold::ring(holding, &id, window, cx));
         let name = SharedString::from(id.to_string());
         let button = button.when(self.ended_early.words.is_some(), |button| {

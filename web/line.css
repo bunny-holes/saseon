@@ -394,11 +394,11 @@
     linear-gradient(var(--color-hair), var(--color-hair)) center / 100% 1px no-repeat;
 }
 
-/* Selection brackets: four accent corners around a box. */
+/* Selection brackets: four corners around what is chosen where it stands free, in the ink as all that is chosen is. */
 @utility brackets {
   --k: 9px;
   --t: var(--stroke-mark);
-  --c: var(--color-accent);
+  --c: var(--color-ink);
   background:
     linear-gradient(var(--c), var(--c)) left top / var(--k) var(--t) no-repeat,
     linear-gradient(var(--c), var(--c)) left top / var(--t) var(--k) no-repeat,
