@@ -439,10 +439,6 @@ says so here with how to move.
 
 ### Fixed
 
-- On Linux, `zbus` 6.9.0: a message it does not understand no longer cuts an app off from D-Bus
-  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724), #193). GPUI 0.3.0 brings `zbus` 5 beside it, for
-  assistive technology and the desktop's dialogs, and that one has no corrected release yet. Move: an app takes 6.9.0
-  with `cargo update -p zbus@6.6.0`.
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
@@ -451,6 +447,10 @@ says so here with how to move.
   `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
 - A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
 - The caret of a filled `Button` turns with its words and its icon under the pointer and while it is held down. (#170)
+- On Linux, `zbus` 6.9.0 ignores unknown D-Bus header fields so they no longer disconnect that client
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html), #193). Apps can run
+  `cargo update -p zbus@6.6.0`. Assistive technology and desktop dialogs still depend on the vulnerable
+  `zbus` 5.19.0 through GPUI 0.3.0 and its dependencies.
 
 ## [0.6.0] - 2026-12-16
 
