@@ -85,7 +85,7 @@ fn main() -> ExitCode {
         .task(
             "compat",
             "",
-            "Compiles GPUI Kit 1.0's stories against saseon (kit/compat): what an app written for Kit would miss.",
+            "Compiles GPUI Kit 1.1's stories against saseon (kit/compat): what an app written for Kit would miss.",
             compat,
         )
         .task(
@@ -263,7 +263,7 @@ fn without_features(tasks: &Tasks) -> Outcome {
     Ok(())
 }
 
-/// Compiles GPUI Kit 1.0's own stories against saseon with `gpui_kit` renamed and nothing else (`kit/compat`, a
+/// Compiles GPUI Kit 1.1's own stories against saseon with `gpui_kit` renamed and nothing else (`kit/compat`, a
 /// workspace of its own that builds in this one's folder). An error is something an app written for Kit would miss, or
 /// colour, which is meant to differ. So it never passes, and is no part of `check`.
 fn compat(_: &Tasks, words: &[&str]) -> Outcome {

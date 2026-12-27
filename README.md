@@ -11,7 +11,7 @@ calendar, a dock and the rest, each with its keys and what it tells assistive te
 type, drawing, icons, every part with its code), the gallery drawn on macOS, iOS, Windows, Linux and the web, and how to
 use it. The gallery runs in the browser at [saseon.xiyo.dev/gallery](https://saseon.xiyo.dev/gallery/) (WebAssembly).
 
-saseon follows the structure of [GPUI Kit](https://github.com/longbridge/gpui-kit) 1.0: a module for each part at the
+saseon follows the structure of [GPUI Kit](https://github.com/longbridge/gpui-kit) 1.1: a module for each part at the
 crate's root, named as Kit names it, with Kit's builders (`with_size`, `disabled`, `selected`, `on_click`) and Kit's
 shared traits at the root, so an app that knows Kit knows where everything is. Under the parts is Kit's behaviour layer,
 `gpui-base`; the look is saseon's own.

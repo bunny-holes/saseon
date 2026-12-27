@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Changed
 
+- The behaviour layer is now GPUI Kit 1.1.0 (`gpui-base`) on GPUI 0.3.0. Apps can use `SelectionKey`,
+  `SelectionEvents` and `SelectionChange` from `saseon::component` with the tree's multiple selection. Screen readers
+  can focus and activate links in rich text. (#194)
+
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
   depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
