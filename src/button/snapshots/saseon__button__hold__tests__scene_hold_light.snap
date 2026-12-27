@@ -39,8 +39,8 @@ text  #f5f5f3    63,41 33.5x10          glyphs 4
 text  #f5f5f300  25,75 86x7.5           glyphs 12
 icon  #981a1a    30,90 16x16
 text  #0d0d0f    41,153 42x10           glyphs 5
-path  #0d0d0f    30.25,20.25 39.5x39.5  edges 18 curved
-path  #f5f5f3    31,21 38x38            edges 10 curved
+path  #0d0d0f    30.25,20.25 39.5x39.5  edges 16 curved
+path  #f5f5f3    31,21 38x38            edges 8 curved
 path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
 held halfway
 window 240x200
@@ -59,9 +59,9 @@ icon  #f5f5f3  41,34 16x16
 text  #f5f5f3  63,41 33.5x10          glyphs 4
 icon  #981a1a  30,90 16x16
 text  #0d0d0f  41,153 42x10           glyphs 5
-path  #ed5f1e  50,19 21x42            edges 11 curved
-path  #0d0d0f  30.25,20.25 39.5x39.5  edges 18 curved
-path  #f5f5f3  31,21 38x38            edges 10 curved
+path  #ed5f1e  50,19 21x42            edges 10 curved
+path  #0d0d0f  30.25,20.25 39.5x39.5  edges 16 curved
+path  #f5f5f3  31,21 38x38            edges 8 curved
 path  #0d0d0f  47.5,37.5 5x5          edges 8 curved
 held halfway by Space
 window 240x200
@@ -88,9 +88,9 @@ text       #f5f5f3  25,75 86x7.5           glyphs 12
 icon       #981a1a  30,90 16x16
 text       #0d0d0f  41,153 42x10           glyphs 5
 path       #d54e19  20.5,20.5 97x43        edges 21
-path       #ed5f1e  69,21 21x42            edges 11 curved
-path       #0d0d0f  49.25,22.25 39.5x39.5  edges 19 curved
-path       #f5f5f3  50,23 38x38            edges 9 curved
+path       #ed5f1e  69,21 21x42            edges 10 curved
+path       #0d0d0f  49.25,22.25 39.5x39.5  edges 16 curved
+path       #f5f5f3  50,23 38x38            edges 8 curved
 path       #0d0d0f  66.5,39.5 5x5          edges 8 curved
 let go at half, emptying
 window 240x200
@@ -112,8 +112,8 @@ text  #f5f5f3    63,41 33.5x10          glyphs 4
 icon  #981a1a    30,90 16x16
 text  #0d0d0f    41,153 42x10           glyphs 5
 path  #ed5f1e50  50,19 17.57x11.68      edges 6 curved
-path  #0d0d0f    30.25,20.25 39.5x39.5  edges 18 curved
-path  #f5f5f3    31,21 38x38            edges 10 curved
+path  #0d0d0f    30.25,20.25 39.5x39.5  edges 16 curved
+path  #f5f5f3    31,21 38x38            edges 8 curved
 path  #0d0d0f    47.5,37.5 5x5          edges 8 curved
 done
 window 240x200
@@ -150,7 +150,7 @@ text  #1a0b06  63,41 33.5x10          glyphs 4
 icon  #f5f5f3  30,90 16x16
 text  #0d0d0f  41,153 42x10           glyphs 5
 path  #ed5f1e  36,75 21x21            edges 6 curved
-path  #0d0d0f  16.25,76.25 39.5x39.5  edges 17 curved
+path  #0d0d0f  16.25,76.25 39.5x39.5  edges 16 curved
 path  #f5f5f3  17,77 38x38            edges 8 curved
 path  #0d0d0f  33.5,93.5 5x5          edges 8 curved
 small danger done

@@ -786,7 +786,7 @@ quad  #88888e00  1128,654.41 48x8.59         border 1.5 #88888e corners 24
 quad  #1a1a1e    1128,655.47 48x7.53         corners 24
 quad  #1a1a1e    0,697 1200x83
 quad  #88888e    0,697 1200x1
-path  #f5f5f3    1091.81,36.84 14.38x14.33   edges 19 curved
+path  #f5f5f3    1091.81,36.84 14.38x14.33   edges 16 curved
 path  #f5f5f3    1096.92,41.92 4.17x4.17     edges 8 curved
 path  #1a1a1e    24,113 588x268              corners 24,113 590,113 612,135 612,381 24,381
 path  #f5f5f373  516,173 76x36               corners 516,173 584,173 592,181 592,209 516,209

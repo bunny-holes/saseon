@@ -4,13 +4,13 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #d4d4d2    0,0 720x240
-path  #b13c16    133.15,25.16 17.71x17.69  edges 21 curved
+path  #b13c16    133.15,25.16 17.71x17.69  edges 16 curved
 path  #0d0d0f    67.92,25.25 4.17x4.16     edges 8 curved
-path  #0d0d0f    26.81,26.82 14.38x14.37   edges 20 curved
-path  #ba1f1c    170.81,26.81 14.38x14.38  edges 19 curved
-path  #5a5a5fcc  99.28,27.23 13.49x13.54   edges 48 curved
+path  #0d0d0f    26.81,26.82 14.38x14.37   edges 16 curved
+path  #ba1f1c    170.81,26.81 14.38x14.38  edges 16 curved
+path  #5a5a5fcc  99.28,27.23 13.49x13.54   edges 46 curved
 path  #0d0d0f    62.81,28.74 14.39x12.46   edges 22 curved
-path  #b13c16    137.73,29.73 8.54x8.54    edges 21 curved
+path  #b13c16    137.73,29.73 8.54x8.54    edges 16 curved
 path  #ba1f1c    174.97,30.97 6.07x6.07    edges 8
-path  #5a5a5fcc  210.98,30.98 6.04x6.04    edges 20 curved
-path  #0d0d0f    31.92,31.92 4.17x4.16     edges 10 curved
+path  #5a5a5fcc  210.98,30.98 6.04x6.04    edges 16 curved
+path  #0d0d0f    31.92,31.92 4.17x4.16     edges 8 curved

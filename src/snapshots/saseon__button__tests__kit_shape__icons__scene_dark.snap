@@ -19,7 +19,7 @@ quad  #f5f5f3  363,9 1x34
 quad  #f5f5f3  8,43 122x1
 quad  #f5f5f3  138,43 111x1
 quad  #f5f5f3  257,43 107x1
-path  #88888e  155,16 20x20        edges 18 curved
+path  #88888e  155,16 20x20        edges 16 curved
 path  #fd7f44  165,16 10.01x18.09  edges 12 curved
 icon  #f5f5f3  274,18 16x16
 icon  #a1a1a1  25,19 14x14

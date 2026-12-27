@@ -38,6 +38,8 @@ says so here with how to move.
   accent.
 - The chosen card of a `GridLayout` is ringed in the ink. `SpeechButton` is filled with the accent while it listens, and
   is no longer selected: its name says what it does.
+- `saseon::test`: a scene counts only the pieces of an outline that have a length, so a ring has the same `edges` wherever
+  it stands and on every system. Move: accept the scenes with a ring in them again (`cargo insta review`).
 - `theme::in_mode` is no change of the app's theme any more: what observes `Theme` hears nothing, where it was told in
   every frame.
 - Filled buttons joined in a `ButtonGroup` or a `DropdownButton` stand a seam apart, where their shared line did not

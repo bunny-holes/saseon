@@ -15,8 +15,8 @@ quad  #d4d4d2    310,64 76x28
 quad  #d4d4d2    178,176 84x28
 path  #b13c16    170.4,44.4 99.2x79.2       edges 560 curved
 path  #0d0d0f    298.4,44.4 99.2x79.2       edges 592 curved
-path  #0d0d0f    277,71 14x14               edges 19 curved
-path  #d4d4d2    278,72 12x12               edges 9 curved
+path  #0d0d0f    277,71 14x14               edges 16 curved
+path  #d4d4d2    278,72 12x12               edges 8 curved
 path  #0d0d0f    281.92,75.93 4.16x4.15     edges 8 curved
 path  #0d0d0f    273,77 22x2                corners 273,77 295,77 295,79 273,79
 path  #5a5a5f    219,127 2x26               edges 16

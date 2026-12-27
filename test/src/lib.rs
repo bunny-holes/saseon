@@ -1480,6 +1480,10 @@ fn runs(glyphs: Vec<Glyph>) -> Vec<Run> {
 /// A point of a path in 64ths of a device pixel, so the same point is the same key wherever a curve lists it.
 type At = (i64, i64);
 
+/// How long a piece of an outline is at least, in 64ths of a device pixel. Where a stroke closes on itself there are
+/// some with no length at all, how many by where it stands and by how the system rounds: they are nothing one sees.
+const SHORTEST: i64 = 4;
+
 /// How a path's outline is written: its corners when it is one straight-edged ring of at most eight, otherwise how many
 /// pieces it is cut into and whether some are curved.
 fn shape(curves: &[gpui::PathCurve]) -> Vec<Detail> {
@@ -1493,6 +1497,9 @@ fn shape(curves: &[gpui::PathCurve]) -> Vec<Detail> {
     let mut edges: BTreeMap<(At, At), bool> = BTreeMap::new();
     for curve in curves {
         let (from, to) = (quantize(curve.p0), quantize(curve.p1));
+        if (to.0 - from.0).abs().max((to.1 - from.1).abs()) < SHORTEST {
+            continue;
+        }
         let key = if from <= to { (from, to) } else { (to, from) };
         let bent = curve.a.x.abs() > 1e-3 || curve.a.y.abs() > 1e-3;
         *edges.entry(key).or_default() |= bent;
@@ -1745,6 +1752,30 @@ mod tests {
 
     fn at(x: f32, y: f32) -> At {
         ((x * 64.) as i64, (y * 64.) as i64)
+    }
+
+    #[test]
+    fn a_piece_of_an_outline_with_no_length_is_not_counted() {
+        let piece = |(x, y): (f32, f32), (to_x, to_y): (f32, f32), bend: f32| gpui::PathCurve {
+            p0: point(x, y),
+            p1: point(to_x, to_y),
+            a: point(bend, 0.),
+            b: Point::default(),
+            sign: 1.,
+            pad: 0,
+        };
+        let outline = [
+            piece((0., 0.), (6., 4.), 1.),
+            piece((6., 4.), (0., 8.), 1.),
+            piece((0., 8.), (0., 0.02), 0.),
+            // Where it closes on itself.
+            piece((0., 0.02), (0., 0.), 0.),
+        ];
+        let written = shape(&outline);
+        assert!(matches!(
+            written[..],
+            [Detail::Count("edges", 3), Detail::Word("curved")]
+        ));
     }
 
     #[test]

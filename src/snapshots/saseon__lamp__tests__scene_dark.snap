@@ -5,30 +5,30 @@ expression: "scene.draw(gpui :: size(gpui :: px(620.), gpui :: px(110.)), | wind
 window 620x110
 quad  #1a1a1e    0,0 620x110
 path  #f5f5f3    130.33,11 3.33x3.33       edges 8 curved
-path  #f5f5f3    10.17,12.17 11.67x11.66   edges 19 curved
-path  #f87171    406.17,12.17 11.67x11.66  edges 21 curved
-path  #a1a1a1cc  225.54,12.5 10.96x11      edges 47 curved
+path  #f5f5f3    10.17,12.17 11.67x11.66   edges 16 curved
+path  #f87171    406.17,12.17 11.67x11.66  edges 16 curved
+path  #a1a1a1cc  225.54,12.5 10.96x11      edges 46 curved
 path  #f5f5f3    126.16,13.73 11.68x10.11  edges 22 curved
-path  #fd7f44    326.5,14.5 7x7            edges 17 curved
+path  #fd7f44    326.5,14.5 7x7            edges 16 curved
 path  #fd7f44    327.49,15.49 5.02x5.02    edges 16 curved
-path  #a1a1a1cc  500.5,15.5 5x5            edges 20 curved
+path  #a1a1a1cc  500.5,15.5 5x5            edges 16 curved
 path  #f87171    409.51,15.51 4.97x4.97    edges 8
-path  #f5f5f3    14.33,16.33 3.33x3.33     edges 10 curved
+path  #f5f5f3    14.33,16.33 3.33x3.33     edges 8 curved
 path  #f5f5f3    46.33,41 3.33x3.33        edges 8 curved
-path  #f5f5f3    10.17,42.17 11.67x11.66   edges 21 curved
-path  #f87171    138.17,42.17 11.67x11.65  edges 20 curved
-path  #a1a1a1cc  74.54,42.5 10.96x11       edges 47 curved
+path  #f5f5f3    10.17,42.17 11.67x11.66   edges 16 curved
+path  #f87171    138.17,42.17 11.67x11.65  edges 16 curved
+path  #a1a1a1cc  74.54,42.5 10.96x11       edges 46 curved
 path  #f5f5f3    42.16,43.73 11.68x10.11   edges 22 curved
-path  #fd7f44    108.5,44.5 7x7            edges 18 curved
-path  #fd7f44    109.49,45.49 5.02x5.01    edges 22 curved
+path  #fd7f44    108.5,44.5 7x7            edges 16 curved
+path  #fd7f44    109.49,45.49 5.02x5.01    edges 16 curved
 path  #a1a1a1cc  173.5,45.5 5x5            edges 16 curved
 path  #f87171    141.51,45.51 4.97x4.97    edges 8
-path  #f5f5f3    14.33,46.33 3.33x3.33     edges 9 curved
-path  #f5f5f3    118.81,70.81 14.38x14.38  edges 20 curved
-path  #f5f5f3    61.17,72.17 11.67x11.66   edges 22 curved
-path  #f5f5f3    9.5,73.5 9x9              edges 18 curved
-path  #f5f5f3    123.92,75.92 4.17x4.16    edges 9 curved
-path  #f5f5f3    65.33,76.34 3.33x3.33     edges 10 curved
+path  #f5f5f3    14.33,46.33 3.33x3.33     edges 8 curved
+path  #f5f5f3    118.81,70.81 14.38x14.38  edges 16 curved
+path  #f5f5f3    61.17,72.17 11.67x11.66   edges 16 curved
+path  #f5f5f3    9.5,73.5 9x9              edges 16 curved
+path  #f5f5f3    123.92,75.92 4.17x4.16    edges 8 curved
+path  #f5f5f3    65.33,76.34 3.33x3.33     edges 8 curved
 path  #f5f5f3    12.75,76.75 2.5x2.5       edges 8 curved
 text  #f5f5f3    32,17 75.5x10             glyphs 9
 text  #f5f5f3    148,17 58.5x10            glyphs 7

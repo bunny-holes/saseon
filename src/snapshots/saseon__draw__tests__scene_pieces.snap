@@ -21,11 +21,11 @@ path  #88888e    234.85,34.85 15.15x15.15  corners 250,34.85 250,36 236,50 234.8
 path  #f5f5f3    10,60 60x60               corners 10,60 70,60 70,120 10,120
 path  #88888e    10,60 60x60               edges 17
 path  #d54e19    85.5,65.5 49x33           edges 21
-path  #ed5f1e    151.26,71.26 19.48x19.48  edges 19 curved
-path  #0d0d0f    183.09,73.1 15.81x15.79   edges 20 curved
-path  #5a5a5fcc  213.61,73.55 14.84x14.9   edges 52 curved
-path  #ed5f1e    156.3,76.3 9.4x9.4        edges 22 curved
-path  #5a5a5fcc  247.68,77.68 6.65x6.65    edges 21 curved
+path  #ed5f1e    151.26,71.26 19.48x19.48  edges 16 curved
+path  #0d0d0f    183.09,73.1 15.81x15.79   edges 16 curved
+path  #5a5a5fcc  213.61,73.55 14.84x14.9   edges 46 curved
+path  #ed5f1e    156.3,76.3 9.4x9.4        edges 16 curved
+path  #5a5a5fcc  247.68,77.68 6.65x6.65    edges 16 curved
 path  #0d0d0f    188.71,78.71 4.58x4.58    edges 8 curved
 quad  #88888e    21,67 1x9
 quad  #88888e    17,71 9x1

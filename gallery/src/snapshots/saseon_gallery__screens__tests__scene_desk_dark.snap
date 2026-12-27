@@ -22,8 +22,8 @@ path  #fd7f44    84,92 279x172                corners 84,92 341,92 363,114 363,2
 path  #f5f5f3    84,280 279x76                corners 84,280 349,280 363,294 363,356 84,356
 path  #a1a1a1cc  266.54,540 10.96x11          edges 46 curved
 path  #f5f5f3    271,619.5 76x36              corners 271,619.5 339,619.5 347,627.5 347,655.5 271,655.5
-path  #fd7f44    104.5,634 7x7                edges 18 curved
-path  #fd7f44    105.49,634.99 5.02x5.01      edges 20 curved
+path  #fd7f44    104.5,634 7x7                edges 16 curved
+path  #fd7f44    105.49,634.99 5.02x5.01      edges 16 curved
 text  #a1a1a1    408,23.5 64.5x8.5            glyphs 9
 text  #a1a1a1    497,23.5 79x8.5              glyphs 11
 text  #a1a1a1    606,23.5 50x8.5              glyphs 7
@@ -88,23 +88,23 @@ quad  #0d0d0f    831,530 114x30
 path  #f5f5f3    621.6,158.6 148.8x118.8      edges 704 curved
 path  #1a0b06    314.25,185.75 1.5x6          corners 314.25,185.75 315.75,185.75 315.75,191.75 314.25,191.75
 path  #f5f5f3    695,282.5 2x39               corners 695,282.5 697,282.5 697,321.5 695,321.5
-path  #f5f5f3    686,292 20x20                edges 20 curved
+path  #f5f5f3    686,292 20x20                edges 16 curved
 path  #0d0d0f    687,293 18x18                edges 8 curved
-path  #f5f5f3    692.88,298.89 6.24x6.23      edges 10 curved
+path  #f5f5f3    692.88,298.89 6.24x6.23      edges 8 curved
 path  #a1a1a1    429.48,326.48 149.04x119.04  edges 240 curved
 path  #fd7f44    621.6,326.6 148.8x118.8      edges 648 curved
 path  #f5f5f3    813.6,326.6 148.8x118.8      edges 664 curved
-path  #a1a1a1    590,367 20x20                edges 49 curved
-path  #f5f5f3    782,367 20x20                edges 17 curved
+path  #a1a1a1    590,367 20x20                edges 47 curved
+path  #f5f5f3    782,367 20x20                edges 16 curved
 path  #0d0d0f    591,368 18x18                edges 8 curved
 path  #0d0d0f    783,368 18x18                edges 8 curved
-path  #f5f5f3    788.88,373.89 6.24x6.23      edges 10 curved
+path  #f5f5f3    788.88,373.89 6.24x6.23      edges 8 curved
 path  #a1a1a1    583.5,376 33x2               edges 20
 path  #f5f5f3    775.5,376 33x2               corners 775.5,376 808.5,376 808.5,378 775.5,378
 path  #f5f5f3    887,450.5 2x39               corners 887,450.5 889,450.5 889,489.5 887,489.5
 path  #f5f5f3    878,460 20x20                edges 16 curved
 path  #0d0d0f    879,461 18x18                edges 8 curved
-path  #f5f5f3    884.88,466.89 6.24x6.23      edges 10 curved
+path  #f5f5f3    884.88,466.89 6.24x6.23      edges 8 curved
 path  #f5f5f3    813.6,494.6 148.8x118.8      edges 664 curved
 icon  #1a0b06    303,204 24x24
 text  #f5f5f3    669,208 54x12.5              glyphs 5
