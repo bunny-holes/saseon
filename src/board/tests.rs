@@ -1,15 +1,19 @@
 use std::cell::RefCell;
 
 use gpui::{
-    Context, KeyUpEvent, Keystroke, Modifiers, Render, TestAppContext, VisualTestContext, point,
+    AppContext as _, Context, KeyUpEvent, Keystroke, Modifiers, Render, TestAppContext,
+    VisualTestContext, point, size,
 };
 
 use super::*;
+use crate::assets::Assets;
 use crate::button::{Button, ButtonVariants as _};
 use crate::component::Size;
 use crate::draw::{empty_ring, live_ring};
 use crate::icon::{Icon, IconName};
 use crate::space::Space;
+use crate::test::SceneTest;
+use crate::theme::{Scheme, ThemeMode};
 use crate::{Placement, Selectable as _, Sizable as _};
 
 const COLUMNS: u16 = 4;
@@ -210,6 +214,43 @@ mod bounded_in_dots {
         (480., 200.),
         ["board", "walled", "here", "off"]
     );
+}
+
+/// A board with one name of ten letters on it.
+struct Named;
+
+impl Render for Named {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(
+            Board::new("board", COLUMNS, 1)
+                .with_variant(BoardVariant::Dots)
+                .piece(cell(0, 0), Piece::new("named", "studio-mac")),
+        )
+    }
+}
+
+/// In small cells a name in dots is as large as a row's, so that one of ten letters is whole there too.
+#[test]
+fn a_name_is_whole_in_small_cells_too() {
+    for half in [4., 7.] {
+        let mut scene = SceneTest::new(Assets);
+        scene
+            .app()
+            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let board = size(
+            px(f32::from(COLUMNS) * dots::ACROSS * half),
+            px(dots::DOWN * half),
+        );
+        let drawn = scene.draw(board, |_, cx| cx.new(|_| Named));
+        let name = drawn
+            .lines()
+            .find(|line| line.starts_with("text"))
+            .expect("the name is drawn");
+        assert!(
+            name.ends_with("glyphs 10"),
+            "{half}px to a half step: {name}"
+        );
+    }
 }
 
 /// Both looks: what a board hears and tells is the same in each.

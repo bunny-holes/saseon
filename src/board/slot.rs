@@ -18,6 +18,7 @@ use crate::draw::{
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
 use crate::styled::{Side, ThemeStyled as _};
+use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
 
 /// How much of the accent fills a free slot under the pointer, and one something is dragged over.
@@ -42,6 +43,7 @@ pub struct Slot {
     id: ElementId,
     name: SharedString,
     look: BoardVariant,
+    half: dots::HalfStep,
     taken: bool,
     over: bool,
     words: Option<SharedString>,
@@ -55,6 +57,7 @@ impl Slot {
             id: id.into(),
             name: name.into(),
             look: BoardVariant::default(),
+            half: dots::HalfStep::default(),
             taken: false,
             over: false,
             words: None,
@@ -98,8 +101,9 @@ impl Slot {
         self.taken
     }
 
-    pub(super) fn in_dots(mut self) -> Self {
+    pub(super) fn in_dots(mut self, half: dots::HalfStep) -> Self {
         self.look = BoardVariant::Dots;
+        self.half = half;
         self
     }
 
@@ -185,7 +189,13 @@ impl Slot {
         if in_dots {
             return slot
                 .group(group.clone())
-                .child(free_in_dots(over, words, group, &theme))
+                .child(free_in_dots(
+                    over,
+                    words,
+                    dots::name_step(self.half.get()),
+                    group,
+                    &theme,
+                ))
                 .when(keyboard, |slot| {
                     slot.child(focus_ring_round(
                         |slot| Cut::top_right(f32::from(slot.size.width) * dots::CUT),
@@ -229,10 +239,11 @@ impl Slot {
 }
 
 /// A free cell in dots: the edge of a screen with a crosshair in it, its dots larger while the pointer is on `group`, or
-/// the whole screen with the `words` of what is over it.
+/// the whole screen with the `words` of what is over it, set in `step`.
 fn free_in_dots(
     is_over: bool,
     words: Option<SharedString>,
+    step: Step,
     group: SharedString,
     theme: &Theme,
 ) -> impl IntoElement + use<> {
@@ -284,7 +295,8 @@ fn free_in_dots(
                 .max_w(gpui::relative(dots::NAME))
                 .child(placed(&place))
                 .child(
-                    Label::title(words)
+                    Label::new(words)
+                        .step(step)
                         .max_w_full()
                         .truncate()
                         .tone(Tone::Ink, theme),

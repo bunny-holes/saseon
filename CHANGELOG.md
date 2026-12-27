@@ -265,7 +265,7 @@ says so here with how to move.
   there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with
   a crosshair, and what stands in a taken one steps back to hatching. Plates stay the default. The dots fall on whole
   pixels of the screen, so each looks as the next, and get no larger than 8px: in a larger board the field goes on round
-  the cells.
+  the cells. In small cells a name is as large as in a row, 14px.
 - `Piece::pointer` shows a pointer on a piece, and in dots those round it swell until they run together, still under
   Reduce Motion. `Piece::wall` shows a bar on a side where nothing goes on. `Board` takes a style, such as a height, and in
   dots the field goes on round its cells.

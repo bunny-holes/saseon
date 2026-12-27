@@ -6,11 +6,11 @@ window 720x240
 quad  #d4d4d2    0,0 720x240
 quad  #d4d4d2    24,24 520x216
 icon  #88888e57  24,24 520x216              tiles 40
-quad  #d4d4d2    178,64 84x28
-quad  #d4d4d2    310,64 76x28
-quad  #d4d4d2    178,176 84x28
-path  #5a5a5f    170.32,44.32 99.36x79.36   edges 208 curved
-path  #5a5a5f    298.32,44.32 99.36x79.36   edges 220 curved
+quad  #d4d4d2    182,64 76x28
+quad  #d4d4d2    314,64 68x28
+quad  #d4d4d2    182,176 76x28
+path  #5a5a5f    170.32,44.32 99.36x79.36   edges 220 curved
+path  #5a5a5f    298.32,44.32 99.36x79.36   edges 228 curved
 path  #b13c16    43,45 98x66                edges 160 curved
 path  #b13c16    427,45 98x66               edges 160 curved
 path  #b13c16    91,67.32 2x5.48            corners 91,67.32 93,67.32 93,72.8 91,72.8
@@ -29,7 +29,7 @@ path  #b13c16    475,83.2 2x5.48            corners 475,83.2 477,83.2 477,88.68 
 path  #5a5a5f    219,127 2x26               edges 16
 path  #5a5a5f    213.15,133 13.85x14        edges 30 curved
 path  #d4d4d2    214,134 12x12              edges 8 curved
-path  #5a5a5f    170.32,156.32 99.36x79.36  edges 208 curved
+path  #5a5a5f    170.32,156.32 99.36x79.36  edges 220 curved
 path  #b13c16    43,157 98x66               edges 160 curved
 path  #b13c16    299,157 98x66              edges 160 curved
 path  #b13c16    427,157 98x66              edges 160 curved
@@ -48,6 +48,6 @@ path  #b13c16    481.2,189 5.48x2           corners 481.2,189 486.68,189 486.68,
 path  #b13c16    91,195.2 2x5.48            corners 91,195.2 93,195.2 93,200.68 91,200.68
 path  #b13c16    347,195.2 2x5.48           corners 347,195.2 349,195.2 349,200.68 347,200.68
 path  #b13c16    475,195.2 2x5.48           corners 475,195.2 477,195.2 477,200.68 475,200.68
-text  #0d0d0f    187.5,77 65x12.5           glyphs 6
-text  #5a5a5f    321,77 54x12.5             glyphs 5
-text  #5a5a5f    187.5,189 65x12.5          glyphs 6
+text  #0d0d0f    194.5,77 50.5x10           glyphs 6
+text  #5a5a5f    327,77 42x10               glyphs 5
+text  #5a5a5f    194.5,189 50.5x10          glyphs 6

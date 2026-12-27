@@ -30,6 +30,9 @@ use crate::screens::Screen;
 
 /// The window on a desktop: two columns of cards.
 const WINDOW: (f32, f32) = (960., 870.);
+/// The window of a screen alone, wide enough for its board beside its column.
+#[cfg(not(any(target_os = "ios", target_family = "wasm")))]
+const SCREEN: (f32, f32) = (1200., 850.);
 /// saseon's homepage, which Help opens.
 const HOMEPAGE: &str = "https://saseon.xiyo.dev";
 
@@ -125,13 +128,15 @@ fn launch(app: Application, launch: Launch) {
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
         #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
-        saseon::open_window(window_options(cx), cx, move |window, cx| {
+        let room = launch.screen.map_or(WINDOW, |_| SCREEN);
+        #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
+        saseon::open_window(window_options(room, cx), cx, move |window, cx| {
             let gallery = build(window, cx);
             cx.new(|_| frame::Framed::new(gallery))
         })
         .detach_and_log_err(cx);
         #[cfg(any(target_os = "ios", target_family = "wasm"))]
-        saseon::open_window(window_options(cx), cx, move |window, cx| {
+        saseon::open_window(window_options(WINDOW, cx), cx, move |window, cx| {
             let shown = build(window, cx);
             cx.new(|_| Unframed(shown))
         })
@@ -183,8 +188,7 @@ impl gpui::Render for Unframed {
     }
 }
 
-fn window_options(cx: &App) -> WindowOptions {
-    let (width, height) = WINDOW;
+fn window_options((width, height): (f32, f32), cx: &App) -> WindowOptions {
     WindowOptions {
         window_bounds: Some(WindowBounds::centered(
             None,

@@ -333,10 +333,12 @@ impl Board {
         let standing = OnLattice::new(grid, theme).joins(joins);
         let standing = self.pieces.into_iter().fold(standing, |on, (cell, piece)| {
             let lifted = piece.is_lifted();
-            on.screen(cell, piece.in_dots(refused.contains(&cell)), lifted)
+            let piece = piece.in_dots(on.half(), refused.contains(&cell));
+            on.screen(cell, piece, lifted)
         });
         let standing = self.slots.into_iter().fold(standing, |on, (cell, slot)| {
-            on.screen(cell, slot.in_dots(), true)
+            let slot = slot.in_dots(on.half());
+            on.screen(cell, slot, true)
         });
         board
             .aspect_ratio(

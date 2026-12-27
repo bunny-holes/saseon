@@ -176,7 +176,8 @@ fn in_dots(pieces: impl Iterator<Item = Piece>, count: usize, columns: u16, them
     let standing = (0..count)
         .zip(pieces)
         .fold(standing, |on, (column, piece)| {
-            on.screen(Cell::new(column, 0), piece.on_shelf().in_dots(false), true)
+            let piece = piece.on_shelf().in_dots(on.half(), false);
+            on.screen(Cell::new(column, 0), piece, true)
         });
     div()
         .relative()

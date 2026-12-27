@@ -101,7 +101,7 @@ impl PieceVariant {
 /// A thing on a [`Board`](super::Board) or a [`Shelf`](super::Shelf): a plate cut at its top right corner, with an icon
 /// at its left and marks at its right, its name in the middle and a line under the name. On a board in dots
 /// ([`BoardVariant::Dots`]) it is a screen of dots, which leave its name a clear room, the icon is beside the name and the
-/// marks stand where the corner is cut away. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
+/// marks stand where the corner is cut away; in a small cell the name is as large as in a row. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
 /// stands in brackets.
 ///
 /// It only says until it is given something to do: with [`Self::on_click`] or [`Self::on_nudge`] it is one stop in the
@@ -128,6 +128,7 @@ pub struct Piece {
     /// Handed by the board or the shelf it stands on.
     on_shelf: bool,
     look: BoardVariant,
+    half: dots::HalfStep,
     refused: bool,
     on_click: Option<Callback<ClickEvent>>,
     on_lift: Option<Callback<MouseDownEvent>>,
@@ -153,6 +154,7 @@ impl Piece {
             walls: Vec::new(),
             on_shelf: false,
             look: BoardVariant::default(),
+            half: dots::HalfStep::default(),
             refused: false,
             on_click: None,
             on_lift: None,
@@ -281,9 +283,11 @@ impl Piece {
         self
     }
 
-    /// Drawn as a screen of dots, and as one that is away where its cell `refuses` what is being placed.
-    pub(super) fn in_dots(mut self, refuses: bool) -> Self {
+    /// Drawn as a screen of dots on a lattice of that `half` step, and as one that is away where its cell `refuses` what
+    /// is being placed.
+    pub(super) fn in_dots(mut self, half: dots::HalfStep, refuses: bool) -> Self {
         self.look = BoardVariant::Dots;
+        self.half = half;
         self.refused = refuses && !self.lifted;
         self
     }
@@ -596,7 +600,12 @@ impl Piece {
                             .flex()
                             .flex_col()
                             .items_center()
-                            .child(Label::title(self.name.clone()).max_w_full().truncate())
+                            .child(
+                                Label::new(self.name.clone())
+                                    .step(dots::name_step(self.half.get()))
+                                    .max_w_full()
+                                    .truncate(),
+                            )
                             .children(self.meta.take().map(|meta| {
                                 div()
                                     .max_w_full()

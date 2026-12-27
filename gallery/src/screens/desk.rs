@@ -5,8 +5,9 @@
 use std::time::Duration;
 
 use gpui::{
-    AnyElement, Axis, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
-    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    AnyElement, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
 };
 use saseon::a11y::static_text;
 use saseon::board::{Board, BoardVariant, Cell, Join, Piece, PieceVariant, Slot};
@@ -24,6 +25,8 @@ use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
 use saseon::{ActiveTheme as _, Selectable as _, Sizable as _};
+
+use super::settings::Settings;
 
 /// How long the power is held.
 const HOLD: Duration = Duration::from_millis(800);
@@ -43,9 +46,22 @@ struct Machine {
     at: Cell,
 }
 
+/// What went on at the desk, the last first.
+const LOG: [(&str, &str); 6] = [
+    ("12:45", "The pointer went to desk-pc"),
+    ("12:44", "The pointer came back from surface"),
+    ("12:41", "surface was reached in 5 ms"),
+    ("12:38", "thinkpad went away"),
+    ("12:31", "kiosk was reached in 14 ms"),
+    ("12:30", "Sharing began"),
+];
+
 /// What the app behind the screen keeps.
 pub(super) struct Desk {
+    /// The page the rail is on: the desk, the settings or the log.
     page: usize,
+    /// The settings, made the first time their page is opened.
+    settings: Option<Entity<Settings>>,
     sharing: bool,
     machines: Vec<Machine>,
     chosen: usize,
@@ -66,6 +82,7 @@ impl Desk {
         };
         Self {
             page: 0,
+            settings: None,
             sharing: true,
             machines: vec![
                 machine("studio-mac", "192.168.0.12", Some(0), IconName::Mac, (1, 1)),
@@ -399,10 +416,41 @@ impl Desk {
     }
 }
 
+impl Desk {
+    fn settings(&mut self, cx: &mut Context<Self>) -> Entity<Settings> {
+        self.settings
+            .get_or_insert_with(|| cx.new(|cx| Settings::new(cx)))
+            .clone()
+    }
+
+    fn log() -> impl IntoElement {
+        div()
+            .id("desk-log")
+            .size_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap_by(Space::Inset)
+            .pad(Space::Section)
+            .child(static_text(
+                "log-name",
+                "Log",
+                div().step(Step::Sign).child("Log"),
+            ))
+            .children(LOG.map(|(at, what)| ListItem::new(at).title(what).meta(at)))
+    }
+}
+
 impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         let narrow = window.viewport_size().width < px(NARROW);
+        // A narrow window has no rail, and shows the desk.
+        let other = match self.page {
+            1 if !narrow => Some(self.settings(cx).into_any_element()),
+            2 if !narrow => Some(Self::log().into_any_element()),
+            _ => None,
+        };
         let column = self.column(cx);
         let main = div()
             .flex()
@@ -430,6 +478,10 @@ impl Render for Desk {
                         .overflow_y_scroll()
                         .child(column.flex_none())
                         .child(main.flex_none())
+                } else if let Some(page) = other {
+                    screen
+                        .child(self.rail(cx))
+                        .child(div().flex_1().min_w_0().h_full().child(page))
                 } else {
                     screen
                         .child(self.rail(cx))
@@ -487,6 +539,20 @@ mod tests {
         assert!(after.contains("surface"), "{tree}");
         click(&mut window, "kiosk");
         assert_eq!(desk.read_with(&window, |desk, _| desk.chosen), 2);
+    }
+
+    #[gpui::test]
+    fn each_tab_of_the_rail_opens_its_page(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, 1200.);
+        for (tab, holds) in [
+            ("rail-tab-1", "Share the clipboard"),
+            ("rail-tab-2", "thinkpad went away"),
+            ("rail-tab-0", "Found nearby"),
+        ] {
+            click(&mut window, tab);
+            let tree = a11y_tree(&mut window);
+            assert!(tree.contains(holds), "{tab}: {tree}");
+        }
     }
 
     #[gpui::test]

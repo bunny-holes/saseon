@@ -2,6 +2,7 @@
 //! screen of dots on it.
 
 use std::ops::RangeInclusive;
+use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Axis, Bounds, ElementId, FillOptions, FillRule, GlobalElementId, Hsla,
@@ -12,6 +13,7 @@ use gpui::{
 use super::{Cell, Grid};
 use crate::Placement;
 use crate::draw::{Dot, Lattice, Room, Stroke, circle, paint_field};
+use crate::text::Step;
 use crate::theme::Theme;
 
 /// How many half steps a cell is across and down.
@@ -49,6 +51,8 @@ pub(super) const UNDER_SCREEN: f32 = (21. + 2. * ROUND - 4.5) / HEIGHT;
 
 /// How much of a screen's width its name may take before it is cut short: all but the outermost dots of its rows.
 pub(super) const NAME: f32 = 22. / WIDTH;
+/// The least half step, in pixels, whose screens have room for a name in the size of a thing's.
+const ROOMY: f32 = 5.;
 /// The room round a name in which no dot stands, across and up and down, in half steps. Across it is less where it would
 /// take the outermost dot of a row, which keeps the screen's shape, down to `CLEAR_LEAST`.
 const CLEAR: (f32, f32) = (2.9, 0.5);
@@ -117,6 +121,19 @@ impl Grid {
             index(from.x, ACROSS, self.columns),
             index(from.y, DOWN, self.rows),
         )
+    }
+}
+
+/// How large a half step is, in pixels, for what stands on a lattice to know when it is laid out.
+pub(super) type HalfStep = Rc<std::cell::Cell<f32>>;
+
+/// The step of a name on a screen whose half step is `half`. In a small cell it is as large as in a row, so that the
+/// name is whole and the dots round it are still a screen.
+pub(super) fn name_step(half: f32) -> Step {
+    if half < ROOMY {
+        Step::Strong
+    } else {
+        Step::Name
     }
 }
 
@@ -469,6 +486,7 @@ pub(super) struct OnLattice {
     theme: Theme,
     joins: Joins,
     screens: Vec<Standing>,
+    half: HalfStep,
 }
 
 /// A screen in its cell, under the words of the joins or over them.
@@ -479,13 +497,19 @@ struct Standing {
 }
 
 impl OnLattice {
-    pub(super) const fn new(grid: Grid, theme: &Theme) -> Self {
+    pub(super) fn new(grid: Grid, theme: &Theme) -> Self {
         Self {
             grid,
             theme: *theme,
             joins: Vec::new(),
             screens: Vec::new(),
+            half: HalfStep::default(),
         }
+    }
+
+    /// How large its half step is, known once its screens are laid out.
+    pub(super) fn half(&self) -> HalfStep {
+        Rc::clone(&self.half)
     }
 
     /// Runs `joins` under the screens.
@@ -550,6 +574,7 @@ impl gpui::Element for OnLattice {
         cx: &mut App,
     ) -> Self::PrepaintState {
         let lattice = self.grid.lattice(bounds, window.scale_factor());
+        self.half.set(lattice.half());
         let words = self
             .joins
             .iter_mut()
