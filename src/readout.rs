@@ -391,7 +391,7 @@ mod tests {
         }
 
         fn app() -> gpui::TestAppContext {
-            let mut app = gpui::TestAppContext::build_with_text_system(
+            let app = gpui::TestAppContext::build_with_text_system(
                 gpui::TestDispatcher::new(0),
                 None,
                 std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()),
