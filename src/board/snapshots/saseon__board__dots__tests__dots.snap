@@ -1,6 +1,6 @@
 ---
 source: src/board/dots.rs
-expression: "format!(\"there\\n{}\\naway\\n{}\\nwaits\\n{}\\na free cell\\n{}\\na cell that refuses\\n{}\",\npicture(Lit::All, true, &[NAME]), picture(Lit::Hatching, true, &[NAME]),\npicture(Lit::BrokenEdge, true, &[NAME]), picture(Lit::Edge, false, &[]),\npicture(Lit::Crossed, false, &[]),)"
+expression: "format!(\"there\\n{}\\naway\\n{}\\nwaits\\n{}\\nnew\\n{}\\na free cell\\n{}\\na cell that refuses\\n{}\",\npicture(Lit::All, true, &[NAME]), picture(Lit::Hatching, true, &[NAME]),\npicture(Lit::BrokenEdge, true, &[NAME]), picture(Lit::Edge, true, &[NAME]),\npicture(Lit::Edge, false, &[]), picture(Lit::Crossed, false, &[]),)"
 ---
 there
  . . . . . . . . . . . . . .
@@ -72,6 +72,31 @@ waits
  . . . . . . . . . . . . . .
 . @ . . . . . . . . . . . @ .
  . . @ . @ . @ . @ . @ . @ .
+. . . . . . . @ . . . . . . .
+ . . . . . . @ @ . . . . . .
+. . . . . @ @ @ @ @ . . . . .
+ . . . . . . . . . . . . . .
+
+new
+ . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . .
+ . @ @ @ @ @ @ @ @ @ @ . . .
+. @ . . . . . . . . . @ . . .
+ . . . . . . . . . . . @ . .
+. @ . . . . . . . . . . @ . .
+ . . . . . . . . . . . . @ .
+. @ . . . . . . . . . . . @ .
+ . . . .             . . . .
+. @ . .               . . @ .
+ . . . .             . . . .
+. @ . .               . . @ .
+ . . . .             . . . .
+. @ . . . . . . . . . . . @ .
+ . . . . . . . . . . . . . .
+. @ . . . . . . . . . . . @ .
+ . . . . . . . . . . . . . .
+. @ . . . . . . . . . . . @ .
+ . @ @ @ @ @ @ @ @ @ @ @ @ .
 . . . . . . . @ . . . . . . .
  . . . . . . @ @ . . . . . .
 . . . . . @ @ @ @ @ . . . . .

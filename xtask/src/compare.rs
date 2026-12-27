@@ -1,8 +1,10 @@
 //! The last comparison, for a release pull request or when asked; a change of look is otherwise checked with the text
 //! snapshots the tests leave. Draws the gallery headless with Metal (the renderer and text system its window uses) on
-//! the base, `main` unless a ref is given, and on this checkout, in every scheme and look, and puts side by side, the
-//! base on the left, only the pictures that changed, in target/compare/changed. With `--attach` it attaches them to
-//! this branch's pull request. macOS only: GPUI 0.3.0 has no headless renderer on Windows.
+//! the base, `main` unless a ref is given, and on this checkout: its window in every scheme and look, its library page,
+//! its whole screens and every part's examples in both looks. It puts side by side, the base on the left, only the
+//! pictures that changed, in target/compare/changed. With `--attach` it attaches the windows, the page and the screens to
+//! this branch's pull request; the parts' stay in the folder, some hundreds when a look changes. macOS only: GPUI 0.3.0
+//! has no headless renderer on Windows.
 
 use std::fs;
 use std::io;
@@ -11,6 +13,7 @@ use std::process::Command;
 
 use jeopseon_tasks::{Builds, Outcome, Tasks};
 
+use crate::shots::PLATFORMS;
 use crate::{LIMIT, PUBLISHED, copy, folder, read, target, usage};
 
 pub(crate) fn command(tasks: &Tasks, words: &[&str]) -> Outcome {
@@ -54,26 +57,45 @@ pub(crate) fn command(tasks: &Tasks, words: &[&str]) -> Outcome {
         println!("No picture changed from {base}.");
         return Ok(());
     }
-    println!("Changed from {base}, before on the left:");
-    for picture in &changed {
-        println!("  {}", picture.display());
+    let (parts, windows): (Vec<PathBuf>, Vec<PathBuf>) = changed
+        .into_iter()
+        .partition(|picture| name(picture).starts_with(PART));
+    println!("Changed from {base}, before on the left, in target/compare/changed:");
+    for picture in &windows {
+        println!("  {}", name(picture));
     }
-    if attach {
+    println!(
+        "  {} pictures of the parts' examples ({PART}*)",
+        parts.len()
+    );
+    if attach && !windows.is_empty() {
         let number =
             read(Command::new("gh").args(["pr", "view", "--json", "number", "--jq", ".number"]))?;
         let mut words = vec!["pr".to_owned(), "edit".to_owned(), number];
-        for picture in &changed {
-            let name = picture.file_stem().unwrap_or_default().to_string_lossy();
+        for picture in &windows {
             words.push("--attach".to_owned());
             words.push(format!(
-                "{}#{name}: {base} on the left, this branch on the right",
-                picture.display()
+                "{}#{}: {base} on the left, this branch on the right",
+                picture.display(),
+                name(picture)
             ));
         }
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
         tasks.program("gh", &words)?;
     }
     Ok(())
+}
+
+/// What the name of a picture of a part's example begins with.
+const PART: &str = "part-";
+
+/// The name of `picture`, without its folder and its extension.
+fn name(picture: &Path) -> String {
+    picture
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
 }
 
 fn text(path: &Path) -> Result<&str, String> {
@@ -114,10 +136,21 @@ fn build_beside_this_checkout(compare: &Path) -> Result<[&'static str; 2], io::E
     Ok(["--config", "../base.toml"])
 }
 
-/// Draws the pictures of the checkout at `checkout` into `out`, one for each scheme and look.
+/// The gallery's ignored tests that draw all but its window, in both looks. A base from before one of them has none of its
+/// pictures, and then they are new.
+const REST: [&str; 3] = ["library_pictures", "screen_pictures", "parts_pictures"];
+
+/// Draws the pictures of the checkout at `checkout` into `out`: its window for each scheme and look, and in saseon's all
+/// that [`REST`] draws.
 fn pictures(checkout: &Path, its_own: &[&str], out: &Path) -> Outcome {
     let run = [&["nextest", "run", "--workspace", "--locked"], its_own].concat();
-    for scheme in ["saseon", "silseon", "gwangseon"] {
+    let shots = checkout.join("target/shots");
+    // What an earlier run drew of a screen or a part that is gone since would look unchanged.
+    for (picture, _) in rest(&shots)? {
+        fs::remove_file(&picture).map_err(|error| format!("{}: {error}", picture.display()))?;
+    }
+    // saseon's comes last, so the pictures left in target/shots are the ones the homepage shows.
+    for scheme in ["silseon", "gwangseon", "saseon"] {
         let builds = Builds::of(checkout)?
             .limit(LIMIT)
             .env("SASEON_SCHEME", scheme);
@@ -125,10 +158,45 @@ fn pictures(checkout: &Path, its_own: &[&str], out: &Path) -> Outcome {
         eprintln!("{swept}");
         for look in ["light", "dark"] {
             copy(
-                &checkout.join(format!("target/shots/macos-{look}.png")),
+                &shots.join(format!("macos-{look}.png")),
                 &out.join(format!("{scheme}-{look}.png")),
             )?;
         }
     }
+    let swept = Builds::of(checkout)?
+        .limit(LIMIT)
+        .cargo(&[&*run, &["--no-tests=pass", "--", "--ignored"], &REST].concat())?;
+    eprintln!("{swept}");
+    for (picture, before) in rest(&shots)? {
+        copy(
+            &picture,
+            &out.join(format!("{before}{}.png", name(&picture))),
+        )?;
+    }
     Ok(())
+}
+
+/// The pictures in `shots` that [`REST`] draws, each with what its name in the comparison begins with. The gallery's
+/// window on a platform is none of them: a release takes it (`cargo xtask shots`), some of it on other machines.
+fn rest(shots: &Path) -> Result<Vec<(PathBuf, &'static str)>, String> {
+    let mut drawn = Vec::new();
+    for (folder, before) in [(shots.to_owned(), ""), (shots.join("parts"), PART)] {
+        if !folder.exists() {
+            continue;
+        }
+        let entries =
+            fs::read_dir(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
+        for entry in entries {
+            let picture = entry
+                .map_err(|error| format!("{}: {error}", folder.display()))?
+                .path();
+            let of_a_platform = PLATFORMS
+                .iter()
+                .any(|platform| name(&picture).starts_with(&format!("{platform}-")));
+            if picture.is_file() && (before == PART || !of_a_platform) {
+                drawn.push((picture, before));
+            }
+        }
+    }
+    Ok(drawn)
 }

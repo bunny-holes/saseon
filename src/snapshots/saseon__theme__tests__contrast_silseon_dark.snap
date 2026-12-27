@@ -14,12 +14,13 @@ hair on panel: a switch's line and knob while off, the line of a bar down the si
 accent on panel: the new ring, the dot of a tab down the side                                                                           #60a4f9    on #1b1d21   6.55  graphic >= 3  ok
 ring on panel: the focus ring                                                                                                           #60a4f9    on #1b1d21   6.55  graphic >= 3  ok
 ring on panel2: the focus ring round a control under the pointer                                                                        #60a4f9    on #2b2e36   5.29  graphic >= 3  ok
-muted at 75% on panel: the offline and empty rings                                                                                      #a8aab6bf  on #1b1d21   4.70  graphic >= 3  ok
+muted at 80% on panel: the offline and empty rings                                                                                      #a8aab6cc  on #1b1d21   5.16  graphic >= 3  ok
 signal on panel: a link, what is under way                                                                                              #60a4f9    on #1b1d21   6.55  text >= 4.5   ok
 signal on panel2: a link under the pointer                                                                                              #60a4f9    on #2b2e36   5.29  text >= 4.5   ok
 success on panel: what went well                                                                                                        #32d298    on #1b1d21   8.70  text >= 4.5   ok
 warning on panel: what asks for a look                                                                                                  #fdc027    on #1b1d21  10.22  text >= 4.5   ok
 error on panel: what failed                                                                                                             #f87171    on #1b1d21   6.09  text >= 4.5   ok
+muted at 80% on ground: the offline and empty rings, a meter's strokes past its limit                                                   #a8aab6cc  on #111213   5.58  graphic >= 3  ok
 warning on ground: a meter past its limit                                                                                               #fdc027    on #111213  11.38  graphic >= 3  ok
 error on ground: the ring of a lamp for what failed                                                                                     #f87171    on #111213   6.78  graphic >= 3  ok
 onsuccess on success: a notice of what went well                                                                                        #012c22    on #32d298   7.85  text >= 4.5   ok
@@ -45,7 +46,7 @@ onplate on the danger fill held: a danger button held down                      
 muted on panel: a message list's scrollbar thumb                                                                                        #a8aab6    on #1b1d21   7.31  graphic >= 3  ok
 ink on panel: the thumb under the pointer or held                                                                                       #f5f5f7    on #1b1d21  15.48  graphic >= 3  ok
 muted on panel2: what a join on a board says                                                                                            #a8aab6    on #2b2e36   5.91  text >= 4.5   ok
-muted at 75% on panel2: a join that is down                                                                                             #a8aab6bf  on #2b2e36   4.02  graphic >= 3  ok
+muted at 80% on panel2: a join that is down                                                                                             #a8aab6cc  on #2b2e36   4.36  graphic >= 3  ok
 muted at 80% on panel2: the hatching of a taken cell                                                                                    #a8aab6cc  on #2b2e36   4.36  graphic >= 3  ok
 ink on accent at 20% over panel2: the name in a free cell                                                                               #f5f5f7    on #35455d   8.88  text >= 4.5   ok
 on_veil on veil over panel2: the cross on a taken cell                                                                                  #ffffff    on #111215  18.70  graphic >= 3  ok

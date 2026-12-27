@@ -1,0 +1,65 @@
+---
+source: gallery/src/screens.rs
+expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
+---
+window 1200x780
+quad  #f5f5f3  0,0 1200x780
+quad  #f5f5f3  0,0 220x780
+quad  #88888e  219,0 1x780
+quad  #88888e  220,0 1x780
+quad  #f5f5f3  12,12 195x36
+quad  #88888e  12,12 195x1
+quad  #88888e  12,13 1x34
+quad  #88888e  206,13 1x34
+quad  #88888e  12,47 195x1
+quad  #88888e  220,56 980x1
+quad  #ed5f1e  1142,113 42x22
+quad  #0d0d0f  1142,113 42x1
+quad  #0d0d0f  1142,114 1x20
+quad  #0d0d0f  1183,114 1x20
+quad  #1a0b06  1168,118 12x12
+quad  #0d0d0f  1142,134 42x1
+quad  #ed5f1e  1142,167 42x22
+quad  #0d0d0f  1142,167 42x1
+quad  #0d0d0f  1142,168 1x20
+quad  #0d0d0f  1183,168 1x20
+quad  #1a0b06  1168,172 12x12
+quad  #0d0d0f  1142,188 42x1
+quad  #f5f5f3  1060,262 124x36
+quad  #0d0d0f  1060,262 124x1
+quad  #0d0d0f  1060,263 1x34
+quad  #0d0d0f  1183,263 1x34
+quad  #0d0d0f  1060,297 124x1
+quad  #f5f5f3  1056,316 128x36
+quad  #88888e  1056,316 128x1
+quad  #88888e  1056,317 1x34
+quad  #88888e  1183,317 1x34
+quad  #88888e  1056,351 128x1
+path  #0d0d0f  12,60 195x28       corners 12,60 199,60 207,68 207,88 12,88
+icon  #5a5a5f  25,22 16x16
+text  #0d0d0f  236,27 75.5x12.5   glyphs 7
+text  #5a5a5f  49,29 50.5x10      glyphs 6
+icon  #f5f5f3  20,66 16x16
+icon  #a1a1a1  185,67 14x14
+text  #f5f5f3  44,73 58.5x10      glyphs 7
+text  #5a5a5f  236,80.5 35.5x8.5  glyphs 5
+icon  #5a5a5f  20,96 16x16
+icon  #5a5a5f  185,97 14x14
+text  #0d0d0f  44,103 58.5x10     glyphs 7
+text  #0d0d0f  236,114 252x10     glyphs 30
+text  #5a5a5f  236,134.5 273x8.5  glyphs 38
+text  #5a5a5f  20,143.5 28.5x8.5  glyphs 4
+icon  #5a5a5f  20,164 16x16
+text  #0d0d0f  236,168 159.5x10   glyphs 19
+text  #0d0d0f  44,171 42x10       glyphs 5
+text  #5a5a5f  236,188.5 381x8.5  glyphs 53
+text  #5a5a5f  236,236.5 50x8.5   glyphs 7
+text  #0d0d0f  236,270 67x10      glyphs 8
+icon  #5a5a5f  1153,273 14x14
+text  #0d0d0f  1077,279 67x10     glyphs 8
+text  #5a5a5f  236,290.5 338x8.5  glyphs 47
+text  #0d0d0f  236,324 134.5x10   glyphs 16
+icon  #0d0d0f  1066,326 16x16
+icon  #0d0d0f  1158,326 16x16
+text  #0d0d0f  1099,333 25x10     glyphs 3
+text  #5a5a5f  236,344.5 439x8.5  glyphs 61

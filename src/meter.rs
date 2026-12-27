@@ -6,7 +6,7 @@ use gpui::{
     Styled as _, Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 
-use crate::draw::Stroke;
+use crate::draw::{FAINT_RING, Stroke};
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -215,7 +215,8 @@ impl RenderOnce for Meter {
                         row.paint(0..lit.min(before), thick, bounds, ink, window);
                         row.paint(lit.min(before)..before, thick, bounds, bare, window);
                         // Where the limit is must be seen before the value gets there: 3:1 on any ground.
-                        let (warning, waiting) = (theme.tone(Tone::Warning), theme.muted());
+                        let warning = theme.tone(Tone::Warning);
+                        let waiting = theme.muted().opacity(FAINT_RING);
                         row.paint(before..lit.max(before), over, bounds, warning, window);
                         row.paint(lit.max(before)..row.count, over, bounds, waiting, window);
                     },

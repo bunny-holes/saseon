@@ -1,6 +1,8 @@
 import galleryLib from "../../../gallery/src/lib.rs?raw";
 import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
+import dotsRs from "../../../src/board/dots.rs?raw";
+import dotsSnap from "../../../src/board/snapshots/saseon__board__dots__tests__dots.snap?raw";
 import formRs from "../../../theme/src/form.rs?raw";
 import iconRs from "../../../assets/src/icon.rs?raw";
 import schemeRs from "../../../theme/src/scheme.rs?raw";
@@ -12,6 +14,7 @@ import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
 import { dependencies, version } from "#lib/install.ts";
 import {
+  dotScreens,
   formSteps,
   glyphs,
   lettering,
@@ -19,6 +22,7 @@ import {
   pairings,
   rustItem,
   rustItemHolding,
+  rustNumber,
   schemes,
   textSteps,
   themePairs,
@@ -48,8 +52,12 @@ export const load: PageServerLoad = () => {
     form: {
       cuts: formSteps(formRs, "Chamfer", "px"),
       strokes: formSteps(formRs, "Stroke", "px"),
-      dots: formSteps(formRs, "Dot", "share"),
       paces: formSteps(formRs, "Pace", "ms"),
+    },
+    dots: {
+      screens: dotScreens(dotsSnap),
+      sizes: formSteps(formRs, "Dot", "share"),
+      swell: rustNumber(dotsRs, "SWELL", "src/board/dots.rs"),
     },
     glyphs: glyphs(iconRs, byFileName(icons)),
     code: {

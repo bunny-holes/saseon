@@ -1,0 +1,46 @@
+---
+source: gallery/src/screens.rs
+expression: a11y_tree(&mut window)
+---
+Window
+  Label  value="Rig 4"
+  DescriptionList
+    Term
+      Label  value=Uptime
+    Definition
+      Label  value="14 days"
+    Term
+      Label  value=Firmware
+    Definition
+      Label  value="2.1.0"
+    Term
+      Label  value=Hall
+    Definition
+      Label  value=B
+  Label  value=Running
+  Group "Temperature"
+    Label  value="Temperature, 56.5 °C"
+    Button "Quiet"
+    Meter "Temperature"  max_numeric_value=100.0 min_numeric_value=20.0 numeric_value=56.52000045776367 value="56.5 °C, within its limit"
+    Label  value="Limit 80 °C"
+  Group "Load"
+    Label  value="Load, 46 %"
+    Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=46.0 value="46 %"
+  Group "Fan"
+    Label  value="Fan, 1904 rpm"
+    Meter "Fan"  max_numeric_value=3200.0 min_numeric_value=0.0 numeric_value=1904.0 value="1904 rpm"
+  Group "Power"
+    Label  value="Power, 99 W"
+    Meter "Power"  max_numeric_value=240.0 min_numeric_value=0.0 numeric_value=99.4000015258789 value="99 W"
+  Group "Flow"
+    Label  value="Flow, 6 l/min"
+    Meter "Flow"  max_numeric_value=12.0 min_numeric_value=0.0 numeric_value=5.840000152587891 value="6 l/min"
+  Group
+  Label  value=Load
+  Slider "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=46.0 numeric_value_step=1.0 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal value="46%"
+  Button "Stop"  description="Hold to stop the machine" on_action=Focus
+  DescriptionList
+    Term
+      Label  value=Now
+    Definition
+      Label  value="All within limits"

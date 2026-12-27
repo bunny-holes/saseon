@@ -671,15 +671,17 @@ mod tests {
         rows: (11, 15),
     };
 
+    /// The homepage draws its screens from this snapshot (`site/src/lib/Dots.svelte`), by the line over each.
     #[test]
     fn each_state_is_told_by_which_dots_are_lit() {
         insta::assert_snapshot!(
             "dots",
             format!(
-                "there\n{}\naway\n{}\nwaits\n{}\na free cell\n{}\na cell that refuses\n{}",
+                "there\n{}\naway\n{}\nwaits\n{}\nnew\n{}\na free cell\n{}\na cell that refuses\n{}",
                 picture(Lit::All, true, &[NAME]),
                 picture(Lit::Hatching, true, &[NAME]),
                 picture(Lit::BrokenEdge, true, &[NAME]),
+                picture(Lit::Edge, true, &[NAME]),
                 picture(Lit::Edge, false, &[]),
                 picture(Lit::Crossed, false, &[]),
             )

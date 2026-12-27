@@ -35,6 +35,7 @@ fn rows(cx: &Context<Demo>) -> impl IntoElement {
             range
                 .map(|row| {
                     div()
+                        .w_full()
                         .h(px(28.))
                         .px(px(12.))
                         .flex()

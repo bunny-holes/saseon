@@ -23,6 +23,8 @@ says so here with how to move.
   `DataTable` asks its delegate for a chosen row, or in `ListItem::suffix`. Move: a colour an app reads elsewhere for a
   child of a chosen row comes from `cx.theme().inverted()`.
 - An `Empty` place stands on a field of dots, which leave what it says clear.
+- The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
+  on the ground as on a panel.
 - The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
   faint as any picture that is no longer how things are, 0.6 where it was 0.4.
 - **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
@@ -53,7 +55,7 @@ says so here with how to move.
 - **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
   and `test` the tests, the quick ones; both came with the words all our repositories share. `cargo xtask dev` opens the
   gallery (it was `cargo run -p saseon-gallery`), and `cargo xtask site --deploy` sends the homepage (it was `vp run
-  deploy`).
+  deploy`). `cargo xtask compare` draws the gallery's whole screens and every part's examples beside its window.
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).
@@ -198,10 +200,10 @@ says so here with how to move.
   completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
   `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and
   `live_region`; `assets` has `IconName`; `progress` has `ProgressCircle`.
-- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
-  numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
-  folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the
-  parts index and the parts' pages say it.
+- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, twelve
+  numbered chapters (the principles as a list, whole screens, the platforms, an index of every part, colour with its
+  token table folded, type, form, dots, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules
+  list is gone; the parts index and the parts' pages say it.
 - The gallery's web build is made for size (opt-level `s`, LTO, one codegen unit, no debug info or name section):
   16 MB, down from 30 MB, under the 25 MiB a host takes for one file.
 - **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
@@ -222,6 +224,10 @@ says so here with how to move.
 
 ### Added
 
+- **Whole screens in the gallery**, to begin an app from (`gallery/src/screens/`): a control desk, instruments with an
+  alarm, settings, and every state a part has on one page. They are made of saseon's parts alone, with no shape, colour
+  or size of a letter of their own, work with the keyboard and stand in a phone's window too. The gallery's Screens page
+  shows each in every scheme and look, `/gallery/?screen=desk` one alone, and the homepage has a chapter of them.
 - **saseon's own lettering, Saseon Stencil**, for the name of a place and for what is measured: a font cut as a stencil
   is, drawn for saseon (OFL-1.1). It has the capitals of the languages written in Latin letters, which small letters
   show, so a title is written `Desk` and read as a word; figures all one width with the signs beside them, a dash for a

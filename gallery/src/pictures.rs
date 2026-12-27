@@ -2,9 +2,13 @@
 //! in both looks, into `target/shots/`. They are drawn for the last comparison (`cargo xtask compare`, which puts the
 //! base's and this checkout's side by side) and, at a release, for saseon.xiyo.dev (`cargo xtask shots macos`).
 
+use std::ffi::OsStr;
 use std::fs;
+use std::num::NonZero;
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
 
 use gpui::{
     AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, Render, Window, px, size,
@@ -82,10 +86,11 @@ fn library_pictures() {
     }
 }
 
-/// The window a screen is drawn in: wide enough for its board beside its column.
+/// The window a screen is drawn in, wide enough for its board beside its column, and a phone's.
 const SCREEN: (f32, f32) = (1200., 780.);
+const PHONE: (f32, f32) = (390., 844.);
 
-/// Draws every screen in both looks into `target/shots`, in the scheme `SASEON_SCHEME` names.
+/// Draws every screen in both looks, and as a phone has it, into `target/shots`, in the scheme `SASEON_SCHEME` names.
 #[test]
 #[ignore = "draws whole screens, for the last comparison"]
 fn screen_pictures() {
@@ -96,6 +101,8 @@ fn screen_pictures() {
             let path = folder.join(format!("{}-{name}.png", screen.name()));
             picture(look, SCREEN, &path, move || Alone(screen, None));
         }
+        let path = folder.join(format!("{}-phone.png", screen.name()));
+        picture(ThemeMode::Dark, PHONE, &path, move || Alone(screen, None));
     }
 }
 
@@ -181,25 +188,38 @@ fn compare_pictures() {
         fs::remove_dir_all(&changed).expect("the comparison's folder is ours to clear");
     }
     fs::create_dir_all(&changed).expect("the target folder is ours to write");
-    let mut names: Vec<_> = fs::read_dir(folder.join("head"))
+    let names: Vec<_> = fs::read_dir(folder.join("head"))
         .expect("cargo xtask compare drew this checkout's pictures first")
         .map(|entry| entry.expect("the folder can be read").file_name())
         .collect();
-    names.sort();
-    for name in names {
-        let after = image::open(folder.join("head").join(&name))
-            .expect("the picture is a PNG")
-            .to_rgba8();
-        let before = image::open(folder.join("base").join(&name))
-            .ok()
-            .map(|picture| picture.to_rgba8());
-        if before.as_ref() == Some(&after) {
-            continue;
+    // A development build takes seconds to read a window's picture and to write one, and there are hundreds.
+    let next = AtomicUsize::new(0);
+    thread::scope(|scope| {
+        for _ in 0..thread::available_parallelism().map_or(1, NonZero::get) {
+            scope.spawn(|| {
+                while let Some(name) = names.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    compare_picture(&folder, name);
+                }
+            });
         }
-        side_by_side(before.as_ref(), &after)
-            .save(changed.join(&name))
-            .expect("the comparison's folder takes a PNG");
+    });
+}
+
+/// Puts the picture `name` of the base beside this checkout's in `folder`'s `changed`, unless they are the same.
+fn compare_picture(folder: &Path, name: &OsStr) {
+    let [before, after] = ["base", "head"].map(|side| folder.join(side).join(name));
+    // The same pixels are written as the same bytes, which are read at once.
+    if fs::read(&before).ok() == fs::read(&after).ok() {
+        return;
     }
+    let after = image::open(after).expect("the picture is a PNG").to_rgba8();
+    let before = image::open(before).ok().map(|picture| picture.to_rgba8());
+    if before.as_ref() == Some(&after) {
+        return;
+    }
+    side_by_side(before.as_ref(), &after)
+        .save(folder.join("changed").join(name))
+        .expect("the comparison's folder takes a PNG");
 }
 
 #[test]

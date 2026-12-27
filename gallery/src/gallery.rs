@@ -5,9 +5,9 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyView, AppContext as _, ClickEvent, Context, Div, Entity, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
-    div, px, svg,
+    AnyView, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
@@ -41,7 +41,7 @@ use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
-use saseon::theme::{Fill, SANS, Theme, ThemeMode, Tone, in_mode};
+use saseon::theme::{Fill, SANS, Scheme, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
@@ -94,8 +94,8 @@ pub(crate) struct Gallery {
     platform: &'static str,
     examples: Examples,
     page: Page,
-    /// The screen on the Screens page, made the first time it is shown.
-    screen: Option<AnyView>,
+    /// The screen on the Screens page, with its view, made when it is shown.
+    screen: (Screen, Option<AnyView>),
     /// The four switches in CONTROLS, then its checkbox.
     switches: [bool; 5],
     answer: Option<bool>,
@@ -121,7 +121,7 @@ impl Gallery {
             platform: PLATFORM,
             examples: Examples::new(),
             page: Page::Examples,
-            screen: None,
+            screen: (Screen::Desk, None),
             switches: [false, true, true, false, false],
             answer: None,
             look: 0,
@@ -133,6 +133,83 @@ impl Gallery {
             fields: None,
             lines: None,
         }
+    }
+}
+
+impl Gallery {
+    /// The Screens page: which of them is shown, in which scheme and look, over the screen itself.
+    fn screens(&mut self, cx: &mut Context<Self>) -> Div {
+        let theme = *cx.theme();
+        let (shown, view) = &mut self.screen;
+        let shown = *shown;
+        let view = view.get_or_insert_with(|| shown.view(cx)).clone();
+        let choice = |id: &'static str, name: &'static str| {
+            ToggleGroup::new(id)
+                .segmented()
+                .single()
+                .with_size(saseon::component::Size::Small)
+                .accessibility_label(name)
+        };
+        let of = choice("screen", "Screen")
+            .children(Screen::ALL.map(|screen| {
+                Toggle::new(ElementId::Name(format!("screen-{}", screen.name()).into()))
+                    .label(screen.title())
+                    .checked(screen == shown)
+            }))
+            .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                this.screen = (Screen::ALL[chosen(cells)], None);
+                cx.notify();
+            }));
+        let schemes = choice("scheme", "Scheme")
+            .children(Scheme::ALL.map(|scheme| {
+                Toggle::new(ElementId::Name(format!("scheme-{}", scheme.name()).into()))
+                    .label(scheme.name())
+                    .checked(scheme == theme.scheme())
+            }))
+            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
+                let mode = cx.theme().mode();
+                let scheme = Scheme::ALL[chosen(cells)];
+                Theme::sync_system_appearance(scheme, Some(mode), window, cx);
+                cx.notify();
+            }));
+        let looks = choice("screen-look", "Look")
+            .children(ThemeMode::ALL.map(|mode| {
+                Toggle::new(ElementId::Name(format!("screen-{}", mode.name()).into()))
+                    .label(mode.name())
+                    .checked(mode == theme.mode())
+            }))
+            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
+                Theme::change(ThemeMode::ALL[chosen(cells)], Some(window), cx);
+                cx.notify();
+            }));
+        div()
+            .flex_1()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .flex_none()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .justify_between()
+                    .gap_by(Space::Near)
+                    .px(px(PADDING))
+                    .pad_y(Space::Near)
+                    .fill(Fill::Panel, &theme)
+                    .rule(Side::Bottom, Tone::Hair, &theme)
+                    .child(of)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_by(Space::Near)
+                            .child(schemes)
+                            .child(looks),
+                    ),
+            )
+            .child(div().flex_1().min_h_0().child(view))
     }
 }
 
@@ -186,11 +263,7 @@ impl Render for Gallery {
                 ]
             })
             .clone();
-        let screen = (self.page == Page::Screens).then(|| {
-            self.screen
-                .get_or_insert_with(|| Screen::Desk.view(cx))
-                .clone()
-        });
+        let screens = (self.page == Page::Screens).then(|| self.screens(cx));
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -208,8 +281,8 @@ impl Render for Gallery {
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
-            .child(if let Some(screen) = screen {
-                div().flex_1().min_h_0().child(screen).into_any_element()
+            .child(if let Some(screens) = screens {
+                screens.into_any_element()
             } else {
                 div()
                     .id(if self.page == Page::Library {
@@ -1684,6 +1757,46 @@ mod tests {
                 "{id}"
             );
         }
+    }
+
+    #[gpui::test]
+    fn the_screens_page_shows_each_screen_in_each_scheme_and_look(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (gallery, mut window) = test::open(cx, |_, _| Gallery {
+            page: Page::Screens,
+            ..Gallery::new()
+        });
+        let window = &mut window;
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        window.run_until_parked();
+        let click = |window: &mut VisualTestContext, id: &'static str| {
+            let at = window.debug_bounds(id).expect(id).center();
+            window.simulate_click(at, gpui::Modifiers::none());
+            window.run_until_parked();
+        };
+        for (id, screen) in [
+            ("screen-rig", Screen::Rig),
+            ("screen-settings", Screen::Settings),
+            ("screen-states", Screen::States),
+            ("screen-desk", Screen::Desk),
+        ] {
+            click(window, id);
+            assert_eq!(
+                gallery.read_with(window, |gallery, _| gallery.screen.0),
+                screen
+            );
+        }
+        click(window, "scheme-silseon");
+        click(window, "screen-dark");
+        let theme = window.update(|_, cx| *cx.theme());
+        assert_eq!(
+            (theme.scheme().name(), theme.mode()),
+            ("silseon", ThemeMode::Dark)
+        );
+        assert!(
+            test::a11y_tree(window).contains("Tab \"Desk\""),
+            "the screen stays"
+        );
     }
 
     #[gpui::test]

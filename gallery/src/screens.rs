@@ -2,6 +2,9 @@
 //! what is drawn alone at `?screen=desk` or, on a desktop, with `SASEON_SCREEN`.
 
 mod desk;
+mod rig;
+mod settings;
+mod states;
 
 use gpui::{AnyView, App, AppContext as _};
 
@@ -10,16 +13,35 @@ use gpui::{AnyView, App, AppContext as _};
 pub(crate) enum Screen {
     /// Computers that share one keyboard and one pointer.
     Desk,
+    /// A machine under load, read off its instruments.
+    Rig,
+    /// An app's settings.
+    Settings,
+    /// Every state a part has.
+    States,
 }
 
 impl Screen {
     /// Every screen, in the order of the page.
-    pub(crate) const ALL: [Self; 1] = [Self::Desk];
+    pub(crate) const ALL: [Self; 4] = [Self::Desk, Self::Rig, Self::Settings, Self::States];
 
     /// Its name in an address and in `SASEON_SCREEN`.
     pub(crate) const fn name(self) -> &'static str {
         match self {
             Self::Desk => "desk",
+            Self::Rig => "rig",
+            Self::Settings => "settings",
+            Self::States => "states",
+        }
+    }
+
+    /// Its name on the page.
+    pub(crate) const fn title(self) -> &'static str {
+        match self {
+            Self::Desk => "Desk",
+            Self::Rig => "Rig",
+            Self::Settings => "Settings",
+            Self::States => "States",
         }
     }
 
@@ -32,6 +54,65 @@ impl Screen {
     pub(crate) fn view(self, cx: &mut App) -> AnyView {
         match self {
             Self::Desk => cx.new(|_| desk::Desk::new()).into(),
+            Self::Rig => cx.new(|_| rig::Rig::at(46.)).into(),
+            Self::Settings => cx.new(|cx| settings::Settings::new(cx)).into(),
+            Self::States => cx.new(|_| states::States::new()).into(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Context, IntoElement, Render, TestAppContext, Window, px, size};
+    use saseon::assets::Assets;
+    use saseon::test::{SceneTest, a11y_tree};
+    use saseon::theme::{Scheme, Theme, ThemeMode};
+
+    use super::*;
+
+    /// A screen alone in its window.
+    struct Alone(Screen, Option<AnyView>);
+
+    impl Render for Alone {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let screen = self.0;
+            self.1.get_or_insert_with(|| screen.view(cx)).clone()
+        }
+    }
+
+    #[gpui::test]
+    fn each_screen_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
+        for screen in Screen::ALL {
+            cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+            let (_, mut window) = saseon::test::open(cx, |_, _| Alone(screen, None));
+            window.simulate_resize(size(px(1200.), px(780.)));
+            window.run_until_parked();
+            insta::assert_snapshot!(
+                format!("structure_{}", screen.name()),
+                a11y_tree(&mut window)
+            );
+        }
+    }
+
+    /// In a desktop's window, in both looks, and in a phone's.
+    #[test]
+    fn each_screen_keeps_its_scene() {
+        for screen in Screen::ALL {
+            for (look, width, name) in [
+                (ThemeMode::Light, 1200., "light"),
+                (ThemeMode::Dark, 1200., "dark"),
+                (ThemeMode::Dark, 390., "phone"),
+            ] {
+                let mut scene = SceneTest::new(Assets);
+                scene
+                    .app()
+                    .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+                insta::assert_snapshot!(
+                    format!("scene_{}_{name}", screen.name()),
+                    scene.draw(size(px(width), px(780.)), |_, cx| cx
+                        .new(|_| Alone(screen, None)))
+                );
+            }
         }
     }
 }

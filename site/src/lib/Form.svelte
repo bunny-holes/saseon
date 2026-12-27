@@ -8,9 +8,8 @@
     numeral,
     cuts,
     strokes,
-    dots,
     paces,
-  }: { numeral: string; cuts: FormStep[]; strokes: FormStep[]; dots: FormStep[]; paces: FormStep[] } = $props();
+  }: { numeral: string; cuts: FormStep[]; strokes: FormStep[]; paces: FormStep[] } = $props();
 
   const uses: Record<string, string> = {
     Key: m.form_key(),
@@ -22,11 +21,6 @@
     Mark: m.form_mark(),
     Bar: m.form_bar(),
     Wall: m.form_wall(),
-    Field: m.form_field(),
-    Edge: m.form_edge(),
-    Lit: m.form_lit(),
-    Hatched: m.form_hatched(),
-    Swollen: m.form_swollen(),
     Answer: m.form_answer(),
     Settle: m.form_settle(),
     Slide: m.form_slide(),
@@ -84,26 +78,5 @@
         {/each}
       </Panel>
     </div>
-    <Panel class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-x-6 gap-y-7 px-6 py-6">
-      {#each dots as dot (dot.name)}
-        <figure class="m-0 grid content-start gap-2.5">
-          <div class="lattice h-16" style:--share="var(--dot-{dot.name.toLowerCase()})"></div>
-          <figcaption class="grid gap-0.5 text-sm text-muted">{@render step("Dot", dot, "")}</figcaption>
-        </figure>
-      {/each}
-    </Panel>
   </div>
 </Section>
-
-<style>
-  /* Dots of a step on their lattice, 8px to half a step. */
-  .lattice {
-    --r: calc(8px * var(--share) / 2);
-    --dot: radial-gradient(circle, var(--ink) calc(var(--r) - 0.25px), transparent calc(var(--r) + 0.25px));
-    background-image: var(--dot), var(--dot);
-    background-size: 16px 16px;
-    background-position:
-      0 0,
-      8px 8px;
-  }
-</style>

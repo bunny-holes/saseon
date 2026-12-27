@@ -61,12 +61,14 @@ const HAIR: &str =
 const ACCENT: &str = "accent on panel: the new ring, the dot of a tab down the side";
 const RING: &str = "ring on panel: the focus ring";
 const RING_HOVER: &str = "ring on panel2: the focus ring round a control under the pointer";
-const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
+const FAINT_RINGS: &str = "muted at 80% on panel: the offline and empty rings";
 const SIGNAL: &str = "signal on panel: a link, what is under way";
 const SIGNAL_HOVER: &str = "signal on panel2: a link under the pointer";
 const SUCCESS: &str = "success on panel: what went well";
 const WARNING: &str = "warning on panel: what asks for a look";
 const ERROR: &str = "error on panel: what failed";
+const FAINT_RINGS_PAGE: &str =
+    "muted at 80% on ground: the offline and empty rings, a meter's strokes past its limit";
 const WARNING_PAGE: &str = "warning on ground: a meter past its limit";
 const ERROR_PAGE: &str = "error on ground: the ring of a lamp for what failed";
 const ON_SUCCESS: &str = "onsuccess on success: a notice of what went well";
@@ -96,7 +98,7 @@ const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button h
 const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
 const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
 const JOIN_WORDS: &str = "muted on panel2: what a join on a board says";
-const JOIN_DOWN: &str = "muted at 75% on panel2: a join that is down";
+const JOIN_DOWN: &str = "muted at 80% on panel2: a join that is down";
 const SLOT_HATCH: &str = "muted at 80% on panel2: the hatching of a taken cell";
 const SLOT_WORDS: &str = "ink on accent at 20% over panel2: the name in a free cell";
 const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell";
@@ -144,6 +146,12 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(SUCCESS, theme.success(), theme.panel(), Need::Text),
         pair(WARNING, theme.warning(), theme.panel(), Need::Text),
         pair(ERROR, theme.error(), theme.panel(), Need::Text),
+        pair(
+            FAINT_RINGS_PAGE,
+            theme.muted().opacity(crate::draw::FAINT_RING),
+            theme.ground(),
+            Need::Graphic,
+        ),
         pair(WARNING_PAGE, theme.warning(), theme.ground(), Need::Graphic),
         pair(ERROR_PAGE, theme.error(), theme.ground(), Need::Graphic),
         pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),

@@ -213,6 +213,52 @@ export function formSteps(formRs: string, scale: string, read: string): FormStep
   return steps;
 }
 
+/** A screen of dots, counted in half steps of its lattice from the top left of its picture: which are lit, and the room
+ * round its name, in which none stands. */
+export interface DotScreen {
+  lit: [x: number, y: number][];
+  room?: { left: number; top: number; right: number; bottom: number };
+}
+
+/**
+ * The screens a test of the crate draws in letters (src/board/snapshots/saseon__board__dots__tests__dots.snap), by the
+ * line over each. `@` is a lit dot and `.` one of the field; where neither stands on the lattice is the name's room.
+ */
+export function dotScreens(snapshot: string): Record<string, DotScreen> {
+  const path = "src/board/snapshots/saseon__board__dots__tests__dots.snap";
+  const pictures = snapshot.slice(snapshot.lastIndexOf("---\n") + 4).trimEnd();
+  return Object.fromEntries(
+    pictures.split("\n\n").map((picture) => {
+      const [says, ...rows] = picture.split("\n");
+      const lit: DotScreen["lit"] = [];
+      const free: DotScreen["lit"] = [];
+      for (const [y, row] of rows.entries()) {
+        for (let x = 0; x < row.length; x += 1) {
+          if (row[x] === "@") lit.push([x, y]);
+          // The first dot of the first row is one half step in, so a dot stands where the two add up to an odd number.
+          else if (row[x] === " " && (x + y) % 2 === 1) free.push([x, y]);
+        }
+      }
+      if (lit.length === 0) throw new Error(`${path}: no dot is lit under "${says}"`);
+      const [across, down] = [free.map(([x]) => x), free.map(([, y]) => y)];
+      const room = free.length > 0 && {
+        left: Math.min(...across),
+        top: Math.min(...down),
+        right: Math.max(...across),
+        bottom: Math.max(...down),
+      };
+      return [says, { lit, ...(room && { room }) }];
+    }),
+  );
+}
+
+/** The number a constant of a Rust file holds. */
+export function rustNumber(source: string, name: string, path: string): number {
+  const found = new RegExp(`const ${name}: \\w+ = ([\\d.]+);`).exec(source);
+  if (!found) throw new Error(`${path}: no number ${name}`);
+  return Number(found[1]);
+}
+
 /** One step of text: its name in the crate, its font and its measures in pixels. */
 export interface TextStep {
   name: string;

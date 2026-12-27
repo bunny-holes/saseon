@@ -59,20 +59,13 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .value(|month| month.sold)
             .label(|month| month.sold.to_string())
             .into_any_element(),
-        "pie" => {
-            let colors = series(&saseon::plot::colors(cx.theme()));
-            PieChart::new(
-                MONTHS
-                    .iter()
-                    .enumerate()
-                    .map(|(at, month)| (at, month.sold)),
-            )
-            .value(|(_, sold)| *sold as f32)
-            .color(move |(at, _)| colors[at % colors.len()])
+        // A slice for each colour and no more: a colour used again would stand beside itself.
+        "pie" => PieChart::new(MONTHS.iter().zip(series(&saseon::plot::colors(cx.theme()))))
+            .value(|(month, _)| month.sold as f32)
+            .color(|(_, color)| *color)
             .inner_radius_ratio(0.6)
             .pad_angle(0.02)
-            .into_any_element()
-        }
+            .into_any_element(),
         "radar" => RadarChart::new(MONTHS)
             .value(|month| month.sold)
             .label(|month| month.name)
