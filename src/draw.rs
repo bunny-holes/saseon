@@ -14,6 +14,10 @@ pub use saseon_core::geometry::Cut;
 /// close hatching stands ([`Hatch`]) and how much of itself a thing that is not now keeps ([`Fade`]).
 pub use saseon_theme::{Chamfer, Fade, Hatch, Stroke};
 
+/// How high a filled shape is, in pixels, before its corner is cut: a mark under it is square.
+#[cfg(feature = "parts")]
+pub(crate) const SMALLEST_PLATE: f32 = 24.;
+
 /// The one cut a plate has, at its top right, as deep as `chamfer` says. A shape that is only a line has none
 /// ([`Cut::default`]).
 pub fn cut(chamfer: Chamfer) -> Cut {
@@ -170,6 +174,19 @@ pub(crate) struct Faces {
     pub(crate) rest: Face,
     pub(crate) hover: Face,
     pub(crate) held: Face,
+}
+
+/// The plate under a row that is chosen, cut as deep as `chamfer` says: the row's first child, which is `relative`. It
+/// goes `foot` below the inside of the row, over the line there. The row's words are drawn as they stand on it
+/// ([`crate::theme::on_plate`]).
+pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl IntoElement {
+    div()
+        .absolute()
+        .top_0()
+        .left_0()
+        .right_0()
+        .bottom(px(-foot))
+        .child(plate(cut(chamfer), Some(fill), None))
 }
 
 /// How much deeper a plate's cut goes while it is held down: what is pressed gives, with no shadow to say so.

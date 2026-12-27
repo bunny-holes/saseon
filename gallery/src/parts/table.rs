@@ -108,7 +108,11 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
     let releases = Releases {
         minors: (1..=60).rev().collect(),
     };
-    let state: Entity<TableState<Releases>> = cx.new(|cx| TableState::new(releases, window, cx));
+    let state: Entity<TableState<Releases>> = cx.new(|cx| {
+        let mut state = TableState::new(releases, window, cx);
+        state.set_selected_row(1, cx);
+        state
+    });
     demo.held = Some(state.into_any());
 }
 
@@ -189,9 +193,10 @@ mod tests {
         window.update(|window, cx| window.press("tab", cx));
         window.run_until_parked();
         assert!(line(&mut window, "Every release").contains("focused"));
-        window.update(|window, cx| window.press("down", cx));
-        window.update(|window, cx| window.press("down", cx));
-        window.update(|window, cx| window.press("up", cx));
+        // The second row is chosen: down to the third, and back up to the first.
+        for key in ["down", "up", "up"] {
+            window.update(|window, cx| window.press(key, cx));
+        }
         window.run_until_parked();
         assert!(line(&mut window, "0.60.0, 2026-01-05, 7.0 MB").contains("selected=true"));
         window.update(|window, cx| window.press("end", cx));

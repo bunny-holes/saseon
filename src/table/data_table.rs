@@ -65,8 +65,9 @@ impl Default for TableOptions {
 
 /// A table of many rows over a [`TableState`], as GPUI Kit's `DataTable`: only the rows in view are drawn, the header
 /// stays as they scroll, and the keys move the selection while it has the focus. On the panel in the line language:
-/// the column names muted over an ink rule, a hair between rows, the selection filled, a selected cell ringed in the
-/// accent; edged with a hair unless [`Self::bordered`] is off. A screen reader reads it as a table, or a grid when rows
+/// the column names muted over an ink rule, a hair between rows; the row or the cell selected turned over, a plate cut
+/// at its top right, and of a selected column its name, with its cells a step off the panel; edged with a hair unless
+/// [`Self::bordered`] is off. A screen reader reads it as a table, or a grid when rows
 /// or cells can be selected.
 #[derive(IntoElement)]
 pub struct DataTable<D: TableDelegate> {

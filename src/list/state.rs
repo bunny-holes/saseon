@@ -21,7 +21,7 @@ use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Tone};
+use crate::theme::{ActiveTheme as _, Tone, making};
 use crate::{IndexPath, Selectable, Sizable, component::Size};
 
 /// The key context of a list.
@@ -449,8 +449,7 @@ impl<D: ListDelegate> ListState<D> {
             .relative()
             .overflow_hidden()
             .children(
-                self.delegate
-                    .render_item(ix, window, cx)
+                making(selected, cx, |cx| self.delegate.render_item(ix, window, cx))
                     .map(|item| item.selected(selected)),
             )
             .on_mouse_down(

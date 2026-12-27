@@ -9,6 +9,7 @@ use gpui::{
 };
 
 use super::PopupMenu;
+use crate::theme::floats;
 
 gpui::actions!(
     menu,
@@ -162,7 +163,7 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Ren
                     anchored()
                         .position(at)
                         .snap_to_window_with_margin(px(8.))
-                        .child(div().child(menu)),
+                        .child(div().child(floats(menu))),
                 )
                 .with_priority(1)
             }))

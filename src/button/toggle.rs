@@ -62,7 +62,7 @@ pub struct Toggle {
     pub(super) name: Option<SharedString>,
     pub(super) tip: Option<SharedString>,
     tip_at: Option<Placement>,
-    cut: Cut,
+    cut: Option<Cut>,
     dot: Option<Tone>,
     count: Option<usize>,
     room: Option<usize>,
@@ -84,7 +84,7 @@ impl Toggle {
             name: None,
             tip: None,
             tip_at: None,
-            cut: Cut::default(),
+            cut: None,
             dot: None,
             count: None,
             room: None,
@@ -143,7 +143,7 @@ impl Toggle {
     /// group draws the cells, square.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -263,7 +263,11 @@ impl RenderOnce for Toggle {
         if let Some(size) = self.size {
             tag = tag.with_size(size);
         }
-        let tag = tag.cut(self.cut).disabled(self.disabled).chosen(checked);
+        let tag = match self.cut {
+            Some(cut) => tag.cut(cut),
+            None => tag,
+        };
+        let tag = tag.disabled(self.disabled).chosen(checked);
         let tag = match self.change {
             Some(change) => tag.on_click(move |_, window, cx| change(&!checked, window, cx)),
             None => tag,

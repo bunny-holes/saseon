@@ -19,15 +19,17 @@ const INK_BOX: &str = "ink on panel: text in a box, names and code, the line com
 const MUTED_BOX: &str = "muted on panel: details in a box, micro lines, code comments";
 const INK_HOVER: &str = "ink on panel2: an icon under the pointer";
 const MUTED_HOVER: &str = "muted on panel2: an icon's name under the pointer, an address bar";
+const ON_PLATE: &str = "onplate on plate: the part one reads, in the list of them";
 
 /// The pairs the homepage writes text in: what they are, the token of the text, the token under it, and what it needs.
-const PAIRS: [(&str, &str, &str, Need); 6] = [
+const PAIRS: [(&str, &str, &str, Need); 7] = [
     (INK_PAGE, "ink", "ground", Need::Text),
     (MUTED_PAGE, "muted", "ground", Need::Text),
     (INK_BOX, "ink", "panel", Need::Text),
     (MUTED_BOX, "muted", "panel", Need::Text),
     (INK_HOVER, "ink", "panel2", Need::Text),
     (MUTED_HOVER, "muted", "panel2", Need::Text),
+    (ON_PLATE, "onplate", "plate", Need::Text),
 ];
 
 /// Where each pair is written: a file, by its path from `site/src`, and a pair it writes text in.
@@ -64,6 +66,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Note.svelte", MUTED_PAGE),
     ("lib/PartsNav.svelte", INK_PAGE),
     ("lib/PartsNav.svelte", MUTED_PAGE),
+    ("lib/PartsNav.svelte", ON_PLATE),
     ("lib/Platforms.svelte", INK_PAGE),
     ("lib/Platforms.svelte", MUTED_PAGE),
     ("lib/Principles.svelte", MUTED_PAGE),

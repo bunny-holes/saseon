@@ -700,7 +700,7 @@ impl Sizable for Button {
     }
 }
 
-/// Highlight this choice and expose selection (checked for radio and check controls).
+/// Draw this choice as the plate, whatever its variant, and expose selection (checked for radio and check controls).
 impl Selectable for Button {
     fn selected(mut self, selected: bool) -> Self {
         self.selected = Some(selected);
@@ -736,7 +736,7 @@ impl Disableable for Button {
 /// ([`ButtonVariant::DangerGhost`]). At rest its words, its icon and its line are red (error 800 in light, 400 in dark,
 /// which read on the panel, `panel2` and the ground), and a filled one takes the error fill. Under the pointer an
 /// outlined one or a ghost fills, and a filled one takes a step toward the panel; held down, any takes a step toward the
-/// ink. A choice ([`Selectable::selected`]) fills only while it is on: off, it steps to `panel2`
+/// ink. A choice ([`Selectable::selected`]) is the plate only while it is on: off, it steps to `panel2`
 /// under the pointer and to the ground held down, and stays red. Disabled, it has no red: an outlined one is the
 /// default's disabled look, a filled one the plate's, a ghost a ghost's. With [`Button::guarded`] it is red at rest
 /// and armed as any guard is.
@@ -1077,7 +1077,7 @@ impl RenderOnce for Button {
         // GPUI draws a button held down only under the pointer: held by the keys or a finger, the button says so itself.
         let held_by_hand = hold_under_way.is_some_and(|(by, _)| by != hold::By::Pointer);
         let kind = if self.selected == Some(true) {
-            Kind::Primary
+            Kind::Plate
         } else {
             kind
         };

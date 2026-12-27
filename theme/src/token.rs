@@ -61,9 +61,9 @@ pub enum Token {
     Hair,
     /// The line of a box that only says something, quieter than `Hair`.
     Faint,
-    /// The one colour that calls the eye: what is on, chosen or new.
+    /// The one colour that calls the eye: what is on, new or this one. What is chosen of several is `Plate`.
     Accent,
-    /// The filled surface of a notice: the ink colour, so it stands out from the panel.
+    /// What is chosen, and the filled surface of a notice: the ink colour, so it stands out from the panel.
     Plate,
     /// Text and lines on the plate.
     OnPlate,

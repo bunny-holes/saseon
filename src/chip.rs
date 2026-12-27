@@ -10,7 +10,7 @@ use gpui_base as base;
 
 use crate::button::height;
 use crate::callback::Callback;
-use crate::draw::{Cut, Face, Faces, Fade, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Face, Faces, Fade, cut, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
@@ -37,7 +37,8 @@ pub struct Chip {
     size: Size,
     tip: Option<SharedString>,
     tip_at: Placement,
-    cut: Cut,
+    /// None until told: a chosen one is then a plate, cut as any, and one that is only a line square.
+    cut: Option<Cut>,
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
 }
@@ -59,7 +60,7 @@ impl Chip {
             size: Size::Small,
             tip: None,
             tip_at: Placement::Bottom,
-            cut: Cut::default(),
+            cut: None,
             disabled: false,
             action: None,
         }
@@ -142,10 +143,11 @@ impl Chip {
         self
     }
 
-    /// Which corners are cut: none unless told. Its fill, its line and its focus ring go along the cut.
+    /// Which corners are cut. Unless told, a toggle that is on has its top right corner cut, by [`Chamfer::Key`], as any
+    /// plate has, and the rest are square. Its fill, its line and its focus ring go along the cut.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -268,7 +270,14 @@ impl Chip {
             (theme.panel2(), if toned { line } else { theme.ink() })
         };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let is_cut = self.cut != Cut::default();
+        let shape = self.cut.unwrap_or_else(|| {
+            if chosen {
+                cut(Chamfer::Key)
+            } else {
+                Cut::default()
+            }
+        });
+        let is_cut = shape != Cut::default();
         let group = SharedString::from(format!("chip-{id}"));
         let plates = is_cut.then(|| {
             let face = |fill, line| Face {
@@ -280,7 +289,7 @@ impl Chip {
                 hover: face(back_over, line_over),
                 held: face(back_over, line_over),
             }
-            .plates(self.cut, &group, action.is_some(), false)
+            .plates(shape, &group, action.is_some(), false)
         });
         let height = height(self.size);
         let small = height < 36.;
@@ -364,9 +373,7 @@ impl Chip {
                     style.bg(back_over).border_color(line_over)
                 }
             })
-            .when(keyboard, |chip| {
-                chip.child(focus_ring(self.cut, theme.ring()))
-            })
+            .when(keyboard, |chip| chip.child(focus_ring(shape, theme.ring())))
             .acting({
                 #[cfg(feature = "test-support")]
                 let trace = id.clone();

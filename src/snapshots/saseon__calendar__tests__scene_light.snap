@@ -17,18 +17,15 @@ quad  #ebebe9  515,98 28x28
 quad  #ebebe9  543,98 28x28
 quad  #ebebe9  571,98 28x28
 quad  #ebebe9  599,98 28x28
-quad  #ed5f1e  627,98 28x28
-quad  #ed5f1e  213,121 32x32
-quad  #ed5f1e  423,182 28x28
-quad  #ebebe9  451,182 28x28
 quad  #ebebe9  283,210 28x28
 quad  #ebebe9  311,210 28x28
 quad  #ebebe9  339,210 28x28
 quad  #ebebe9  367,210 28x28
-quad  #ebebe9  395,210 28x28
-quad  #ed5f1e  423,210 28x28
 quad  #88888e  266,250 434x1
 quad  #88888e  8,261 250x1
+path  #0d0d0f  627,98 28x28       corners 627,98 647,98 655,106 655,126 627,126
+path  #0d0d0f  213,121 32x32      corners 213,121 237,121 245,129 245,153 213,153
+path  #0d0d0f  423,182 28x28      corners 423,182 443,182 451,190 451,210 423,210
 icon  #5a5a5f  29,29 16x16
 icon  #5a5a5f  221,29 16x16
 text  #0d0d0f  396.5,31.5 42x10   glyphs 5
@@ -79,7 +76,7 @@ text  #0d0d0f  520.5,111 16.5x10  glyphs 2
 text  #0d0d0f  548.5,111 16.5x10  glyphs 2
 text  #0d0d0f  580.5,111 8.5x10   glyphs 1
 text  #0d0d0f  608.5,111 8.5x10   glyphs 1
-text  #1a0b06  636.5,111 8.5x10   glyphs 1
+text  #f5f5f3  636.5,111 8.5x10   glyphs 1
 text  #0d0d0f  664.5,111 8.5x10   glyphs 1
 text  #0d0d0f  32.5,136 8.5x10    glyphs 1
 text  #0d0d0f  64.5,136 8.5x10    glyphs 1
@@ -87,7 +84,7 @@ text  #0d0d0f  92.5,136 16.5x10   glyphs 2
 text  #0d0d0f  124.5,136 16.5x10  glyphs 2
 text  #0d0d0f  156.5,136 16.5x10  glyphs 2
 text  #0d0d0f  188.5,136 16.5x10  glyphs 2
-text  #1a0b06  220.5,136 16.5x10  glyphs 2
+text  #f5f5f3  220.5,136 16.5x10  glyphs 2
 text  #0d0d0f  292.5,139 8.5x10   glyphs 1
 text  #0d0d0f  320.5,139 8.5x10   glyphs 1
 text  #0d0d0f  344.5,139 16.5x10  glyphs 2
@@ -128,8 +125,7 @@ text  #0d0d0f  316.5,195 16.5x10  glyphs 2
 text  #0d0d0f  344.5,195 16.5x10  glyphs 2
 text  #0d0d0f  372.5,195 16.5x10  glyphs 2
 text  #0d0d0f  400.5,195 16.5x10  glyphs 2
-text  #1a0b06  428.5,195 16.5x10  glyphs 2
-text  #0d0d0f  456.5,195 16.5x10  glyphs 2
+text  #f5f5f3  428.5,195 16.5x10  glyphs 2
 text  #0d0d0f  492.5,195 16.5x10  glyphs 2
 text  #0d0d0f  520.5,195 16.5x10  glyphs 2
 text  #0d0d0f  548.5,195 16.5x10  glyphs 2
@@ -148,8 +144,6 @@ text  #0d0d0f  288.5,223 16.5x10  glyphs 2
 text  #0d0d0f  316.5,223 16.5x10  glyphs 2
 text  #0d0d0f  344.5,223 16.5x10  glyphs 2
 text  #0d0d0f  376.5,223 8.5x10   glyphs 1
-text  #0d0d0f  404.5,223 8.5x10   glyphs 1
-text  #1a0b06  432.5,223 8.5x10   glyphs 1
 text  #5a5a5f  460.5,223 8.5x10   glyphs 1
 text  #0d0d0f  492.5,223 16.5x10  glyphs 2
 text  #0d0d0f  520.5,223 16.5x10  glyphs 2
@@ -165,3 +159,9 @@ text  #5a5a5f  128.5,232 8.5x10   glyphs 1
 text  #5a5a5f  160.5,232 8.5x10   glyphs 1
 text  #5a5a5f  192.5,232 8.5x10   glyphs 1
 text  #5a5a5f  224.5,232 8.5x10   glyphs 1
+quad  #ebebe9  451,182 28x28
+quad  #ebebe9  395,210 28x28
+path  #0d0d0f  423,210 28x28      corners 423,210 443,210 451,218 451,238 423,238
+text  #0d0d0f  456.5,195 16.5x10  glyphs 2
+text  #0d0d0f  404.5,223 8.5x10   glyphs 1
+text  #f5f5f3  432.5,223 8.5x10   glyphs 1

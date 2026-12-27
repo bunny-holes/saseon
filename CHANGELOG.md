@@ -14,6 +14,21 @@ says so here with how to move.
   depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
   while it is held down. `GroupBox`'s filled look has the cut of a row. Move: a part that keeps its old corner takes it
   with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
+- **What is chosen turns over, the same way in every part: it is the plate, cut at its top right, and what it holds is
+  drawn in the other look.** The chosen `ListItem`, `Tree` row, `SidebarMenuItem`, settings page and tab down the side
+  were a step off the panel with a bar. The chosen `Button` (`selected`), `Pagination` page, `Carousel` slide and
+  `Calendar` day were filled with the accent, and the chosen row of a `DataTable` was tinted. The accent now says only
+  that something is on, new or this one, and `panel2` that the pointer or the keys are there. saseon's parts on a chosen
+  row follow by themselves, and so do an app's own colours read from `cx.theme()` while a `List`, a `Tree` or a
+  `DataTable` asks its delegate for a chosen row, or in `ListItem::suffix`. Move: a colour an app reads elsewhere for a
+  child of a chosen row comes from `cx.theme().inverted()`.
+- `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
+- `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
+  accent.
+- The chosen card of a `GridLayout` is ringed in the ink. `SpeechButton` is filled with the accent while it listens, and
+  is no longer selected: its name says what it does.
+- `theme::in_mode` is no change of the app's theme any more: what observes `Theme` hears nothing, where it was told in
+  every frame.
 - Filled buttons joined in a `ButtonGroup` or a `DropdownButton` stand a seam apart, where their shared line did not
   show, and are cut once, as one plate.
 - What is disabled is faded alike in every part, to 0.45. A `Checkbox`, a `Radio` and a `Switch` went to 0.4, and a
@@ -196,6 +211,9 @@ says so here with how to move.
 
 ### Added
 
+- `theme::on_plate`, which draws an element and what is in it as it stands on the plate, `Theme::inverted`, the theme it
+  is drawn in, `Theme::floating`, that of a box which opens over the window from there, and `Theme::scope`, which has
+  `cx.theme()` be a theme while something is made.
 - Steps of form, named by their use, beside `Space` and `Step`: `draw::Chamfer` (how deep a corner is cut: a key, a row, a
   plate, the window), `draw::Stroke` (how thick a line is), `draw::Hatch`, `draw::Fade` (how much of itself a thing that
   is not now keeps) and `motion::Pace` (how long a change takes). `draw::cut` makes a plate's cut from a `Chamfer`, and
@@ -457,6 +475,9 @@ says so here with how to move.
 
 ### Fixed
 
+- The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
+  short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
+  what it stood on.
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is

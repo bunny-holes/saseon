@@ -13,7 +13,7 @@ use crate::a11y::static_text;
 use crate::hover::Hover;
 use crate::motion::{self, Pace};
 use crate::text::spaced_line;
-use crate::theme::{ActiveTheme as _, MONO};
+use crate::theme::{ActiveTheme as _, MONO, floats};
 
 pub use gpui_base::Placement;
 
@@ -155,6 +155,7 @@ impl RenderOnce for Tooltip {
             Animation::new(TIP_WAIT + TIP_FADE),
             |label, progress| label.opacity(fade_in(progress)),
         );
+        let label = floats(label);
         // Deferred, so it is drawn over what comes after its host, such as the panel under the toolbar.
         deferred(match self.placement {
             // The box spans the host and centres the label, which then overflows both sides alike when it is the

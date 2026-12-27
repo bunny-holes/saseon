@@ -35,7 +35,7 @@ pub use gpui_base::{CalendarEvent, CalendarState, CalendarView, Date, Matcher};
 pub use jiff::civil;
 use jiff::civil::Weekday;
 
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Fade, cut, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -72,8 +72,8 @@ const fn cell(size: Size) -> f32 {
 
 /// GPUI Kit's `Calendar`: the behaviour layer's calendar, which pages the months and years and chooses with the
 /// pointer and the keys, drawn in saseon's lines. A month is a grid of square days in ink on the panel, the days of the
-/// next and last months muted; the day chosen is filled with the accent, the days between the two ends of a span with
-/// `panel2`, and today is underlined. A press on the month or the year in its head shows the months or a page of
+/// next and last months muted; the day chosen is a plate, cut at its top right, the days between the two ends of a span
+/// stand on `panel2`, and today is underlined in the accent. A press on the month or the year in its head shows the months or a page of
 /// years to choose from.
 ///
 /// The app holds a [`CalendarState`] and hears [`CalendarEvent::Selected`] once a day, or both ends of a span (a
@@ -193,7 +193,14 @@ impl RenderOnce for Calendar {
                         | CalendarItemKind::MonthToggle
                         | CalendarItemKind::YearToggle
                 );
-                item.h(px(side))
+                let chosen = state.is_active() && kind != CalendarItemKind::Weekday;
+                let today = if chosen {
+                    theme.inverted().accent()
+                } else {
+                    theme.accent()
+                };
+                let item = item
+                    .h(px(side))
                     .map(|item| {
                         if wide {
                             item.px(px(8.))
@@ -218,7 +225,9 @@ impl RenderOnce for Calendar {
                         _ => Step::Body,
                     })
                     .tone(
-                        if state.is_muted() {
+                        if chosen {
+                            Tone::OnPlate
+                        } else if state.is_muted() {
                             Tone::Muted
                         } else {
                             Tone::Ink
@@ -241,11 +250,7 @@ impl RenderOnce for Calendar {
                                 .hover(move |style| style.bg(theme.panel2()))
                         },
                     )
-                    .when(
-                        state.is_active() && kind != CalendarItemKind::Weekday,
-                        |item| item.fill(Fill::Accent, &theme),
-                    )
-                    .when(state.is_today() && !state.is_active(), |item| {
+                    .when(state.is_today(), |item| {
                         item.child(
                             div()
                                 .absolute()
@@ -253,9 +258,22 @@ impl RenderOnce for Calendar {
                                 .left(px(side / 2. - 6.))
                                 .w(px(12.))
                                 .h(px(2.))
-                                .bg(theme.accent()),
+                                .bg(today),
                         )
-                    })
+                    });
+                if !chosen {
+                    return item.into_any_element();
+                }
+                // The plate stands behind the day, which holds its number already.
+                div()
+                    .relative()
+                    .flex_none()
+                    .when(
+                        matches!(kind, CalendarItemKind::Month | CalendarItemKind::Year),
+                        gpui::Styled::w_full,
+                    )
+                    .child(plate(cut(Chamfer::Key), Some(theme.plate()), None))
+                    .child(item)
                     .into_any_element()
             })
             .gap(px(4.))

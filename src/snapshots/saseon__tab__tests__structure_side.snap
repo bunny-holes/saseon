@@ -13,10 +13,10 @@ Window
 
 side              0,0 64x200
 side-tab-0        8,16 48x48
-side-tab-0-mark   8,24 3x32
+side-tab-0-mark   8,16 48x48
 side-tab-1        8,68 48x48
 side-tab-2        8,120 48x48
 side-tab-2-dot    40,128 8x8
 still             64,0 64x200
 still-tab-1       72,68 48x48
-still-tab-1-mark  72,76 3x32
+still-tab-1-mark  72,68 48x48

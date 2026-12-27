@@ -14,7 +14,7 @@ use crate::draw::{Chamfer, Cut, cut, plate};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
 
 /// The shape of a floating box, unless the app gives it another.
 pub(crate) fn floating_cut() -> Cut {
@@ -262,28 +262,26 @@ impl RenderOnce for Popover {
                 popover.on_open_change(move |open, window, cx| change(open, window, cx))
             })
             .content(move |state, window, cx| {
-                let inner = content.map(|content| content(state, window, cx));
-                if appearance {
+                floats(making_floating(cx, |cx| {
+                    let inner = content.map(|content| content(state, window, cx));
+                    if !appearance {
+                        return div()
+                            .refine_style(&style)
+                            .children(inner)
+                            .children(children);
+                    }
                     let theme = *cx.theme();
-                    floating_in(cut, &theme)
-                        .child(
-                            div()
-                                .relative()
-                                .pad(Space::Inset)
-                                .step(Step::Body)
-                                .tone(Tone::Ink, &theme)
-                                .refine_style(&style)
-                                .children(inner)
-                                .children(children),
-                        )
-                        .into_any_element()
-                } else {
-                    div()
-                        .refine_style(&style)
-                        .children(inner)
-                        .children(children)
-                        .into_any_element()
-                }
+                    floating_in(cut, &theme).child(
+                        div()
+                            .relative()
+                            .pad(Space::Inset)
+                            .step(Step::Body)
+                            .tone(Tone::Ink, &theme)
+                            .refine_style(&style)
+                            .children(inner)
+                            .children(children),
+                    )
+                }))
             });
         if let Some(trigger) = self.trigger {
             popover = popover.trigger_with(trigger);

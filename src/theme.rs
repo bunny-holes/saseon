@@ -9,8 +9,8 @@
 //! a theme is set it takes its look and its colours, so what that layer draws itself is saseon's, never Kit's.
 
 use gpui::{
-    App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement, LayoutId,
-    Pixels, Window,
+    AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
+    LayoutId, Pixels, Window,
 };
 pub use saseon_theme::{
     ActiveTheme, DISPLAY, Danger, Fill, MONO, Oklch, Pairing, Palette, Role, SANS, Scheme, Shade,
@@ -105,11 +105,10 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
 /// Draws `element` and everything in it in `mode`, whatever the app's: a player or a picture-in-picture that stays dark
 /// in a light window. The scheme stays the app's.
 ///
-/// Every part reads the theme from the app's global while it is laid out and drawn; the wrapper puts the theme of
-/// `mode` there for that time, and the app's back after. So a part inside takes the colours of `mode` at rest, under
-/// the pointer and in the commands it runs; one that reads the global later, outside a frame, finds the app's. The
-/// behaviour layer under the parts takes `mode` for that time too. An app that observes the theme global hears each
-/// change of a frame; it can watch its look instead.
+/// Every part reads `cx.theme()` while it is laid out and drawn; the wrapper has it be the theme of `mode` for that time
+/// ([`Theme::scope`]). So a part inside takes the colours of `mode` at rest, under the pointer and in the commands it
+/// runs; one that reads the theme later, outside a frame, finds the app's. The behaviour layer under the parts takes
+/// `mode` for that time too. It is no change of the app's theme: what observes that hears nothing.
 ///
 /// ```
 /// # use gpui::{IntoElement, ParentElement as _, div};
@@ -122,19 +121,106 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
 /// ```
 pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element> {
     InMode {
-        mode,
+        look: Look::Mode(mode),
         element: element.into_element(),
     }
 }
 
-/// An element drawn in a look of its own: see [`in_mode`].
+/// Draws `element` and everything in it as it stands on the plate, in [`Theme::inverted`]: what a chosen row holds. Its
+/// words, its lines and its marks keep the contrast they have on the panel. The plate itself is drawn in the app's own
+/// theme, as one of saseon's parts or with [`crate::draw::plate`].
+///
+/// Like [`in_mode`] it reaches what is read while the element is laid out and drawn. A colour the app put on an element
+/// before that stays: take it from [`Theme::inverted`] there.
+///
+/// ```
+/// # use gpui::{App, IntoElement, ParentElement as _, Styled as _, div};
+/// use saseon::draw::{Chamfer, cut, plate};
+/// use saseon::label::Label;
+/// use saseon::theme::{ActiveTheme as _, on_plate};
+///
+/// # fn view(cx: &App) -> impl IntoElement {
+/// div()
+///     .relative()
+///     .child(plate(cut(Chamfer::Row), Some(cx.theme().plate()), None))
+///     .child(on_plate(Label::new("Archive").secondary("12 of 80")))
+/// # }
+/// ```
+pub fn on_plate<E: IntoElement>(element: E) -> InMode<E::Element> {
+    InMode {
+        look: Look::OnPlate,
+        element: element.into_element(),
+    }
+}
+
+/// Draws `element`, a box that floats over the window, as the window is drawn: the menu a button on a chosen row opens
+/// does not stand on the row's plate.
+pub(crate) fn floats<E: IntoElement>(element: E) -> InMode<E::Element> {
+    InMode {
+        look: Look::Floating,
+        element: element.into_element(),
+    }
+}
+
+/// Runs `make`, which makes a box that floats over the window, with the theme [`floats`] draws it in.
+pub(crate) fn making_floating<C: std::borrow::BorrowMut<App>, R>(
+    cx: &mut C,
+    make: impl FnOnce(&mut C) -> R,
+) -> R {
+    let app: &App = std::borrow::Borrow::borrow(&*cx);
+    let theme = *app.theme();
+    let floating = theme.floating();
+    if floating == theme {
+        make(cx)
+    } else {
+        floating.scope(cx, make)
+    }
+}
+
+/// `element` as it stands on the plate while it is `chosen`, and as it is while it is not.
+pub(crate) fn turned(chosen: bool, element: impl IntoElement) -> AnyElement {
+    if chosen {
+        on_plate(element).into_any_element()
+    } else {
+        element.into_any_element()
+    }
+}
+
+/// Runs `make`, which makes what a thing holds, with the theme it will be drawn in as `cx.theme()`: the one turned over
+/// while the thing is `chosen`. An app's delegate then takes the right colours for a chosen row without being told.
+pub(crate) fn making<C: std::borrow::BorrowMut<App>, R>(
+    chosen: bool,
+    cx: &mut C,
+    make: impl FnOnce(&mut C) -> R,
+) -> R {
+    if chosen {
+        let app: &App = std::borrow::Borrow::borrow(&*cx);
+        let theme = app.theme().inverted();
+        theme.scope(cx, make)
+    } else {
+        make(cx)
+    }
+}
+
+/// The look an element is drawn in, by what it is of the one round it.
+#[derive(Clone, Copy, Debug)]
+enum Look {
+    /// Light or dark, whatever is round it.
+    Mode(ThemeMode),
+    /// The one round it, turned over.
+    OnPlate,
+    /// The window's, where the one round it is that of a plate.
+    Floating,
+}
+
+/// An element drawn in a look of its own: see [`in_mode`] and [`on_plate`].
 pub struct InMode<E> {
-    mode: ThemeMode,
+    look: Look,
     element: E,
 }
 
 impl<E> InMode<E> {
-    /// Runs `draw` with the theme of this look in the app's global, and puts the app's back after.
+    /// Runs `draw` in this look, and puts the one round it back after.
     fn within<R>(
         &mut self,
         window: &mut Window,
@@ -142,14 +228,23 @@ impl<E> InMode<E> {
         draw: impl FnOnce(&mut E, &mut Window, &mut App) -> R,
     ) -> R {
         let outer = *cx.theme();
-        if outer.mode() == self.mode {
-            return draw(&mut self.element, window, cx);
-        }
-        let inner = Theme::new(outer.scheme(), self.mode);
-        cx.set_global(inner);
+        let inner = match self.look {
+            Look::Mode(mode) if mode == outer.mode() => {
+                return draw(&mut self.element, window, cx);
+            }
+            Look::Mode(mode) => {
+                let mut inner = Theme::new(outer.scheme(), mode);
+                inner.notification = outer.notification;
+                inner
+            }
+            Look::OnPlate => outer.inverted(),
+            Look::Floating => match outer.floating() {
+                same if same == outer => return draw(&mut self.element, window, cx),
+                floating => floating,
+            },
+        };
         hand_to_base(&inner, cx);
-        let drawn = draw(&mut self.element, window, cx);
-        cx.set_global(outer);
+        let drawn = inner.scope(cx, |cx| draw(&mut self.element, window, cx));
         hand_to_base(&outer, cx);
         drawn
     }
@@ -391,6 +486,148 @@ mod in_mode_tests {
     }
 }
 
+/// What stands on a chosen row, and what floats over the window from it.
+#[cfg(test)]
+mod on_plate_tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    use gpui::{
+        AppContext as _, Context, ParentElement as _, Render, Styled as _, TestAppContext, div, px,
+        size,
+    };
+
+    use super::*;
+    use crate::Sizable as _;
+    use crate::assets::Assets;
+    use crate::badge::Badge;
+    use crate::button::{Button, ButtonVariants as _, Toggle};
+    use crate::icon::{Icon, IconName};
+    use crate::link::Link;
+    use crate::list::ListItem;
+    use crate::popover::Popover;
+    use crate::styled::ThemeStyled as _;
+    use crate::switch::Switch;
+    use crate::test::SceneTest;
+
+    /// A row, a chosen one with a control of each kind and an open box, and a chosen one out of reach.
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = *cx.theme();
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .p(px(8.))
+                .fill(Fill::Ground, &theme)
+                .child(ListItem::new("drafts").title("Drafts").meta("Today"))
+                .child(
+                    ListItem::new("archive")
+                        .title("Archive")
+                        .meta("Yesterday")
+                        .selected(true)
+                        .new_mark(true)
+                        .leading(Icon::new(IconName::Folder))
+                        .suffix(|_, cx| div().text_color(cx.theme().muted()).child("80"))
+                        .action(Link::new("open").label("Open").on_click(|_, _, _| {}))
+                        .action(
+                            Toggle::new("pin")
+                                .label("Pin")
+                                .checked(true)
+                                .on_click(|_, _, _| {}),
+                        )
+                        .action(Switch::new("on").checked(true).on_click(|_, _, _| {}))
+                        .action(Button::new("go").label("Go").small().primary())
+                        .action(
+                            Popover::new("more")
+                                .default_open(true)
+                                .trigger(Button::new("more-button").label("More").small())
+                                .content(|_, _, cx| {
+                                    div()
+                                        .text_color(cx.theme().muted())
+                                        .child("As the window is")
+                                        .child(Button::new("rename").label("Rename").small())
+                                }),
+                        ),
+                )
+                .child(
+                    ListItem::new("away")
+                        .title("Away")
+                        .meta("Not here")
+                        .offline(true)
+                        .selected(true)
+                        .action(Badge::new().count(3).child(div().size(px(16.)))),
+                )
+        }
+    }
+
+    #[test]
+    fn a_chosen_row_and_what_it_holds_turn_over_but_not_what_floats_from_it() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            insta::assert_snapshot!(
+                format!("scene_chosen_{name}"),
+                scene.draw(size(px(480.), px(300.)), |_, cx| cx.new(|_| Probe))
+            );
+        }
+    }
+
+    /// The looks parts found as they were made, by where they stand.
+    type Found = Rc<RefCell<Vec<(&'static str, Theme)>>>;
+
+    /// Writes down the theme it is made in.
+    #[derive(gpui::IntoElement)]
+    struct Reader(&'static str, Found);
+
+    impl gpui::RenderOnce for Reader {
+        fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+            self.1.borrow_mut().push((self.0, *cx.theme()));
+            div()
+        }
+    }
+
+    struct Reading(Found);
+
+    impl Render for Reading {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let found = &self.0;
+            div().child(Reader("window", found.clone())).child(on_plate(
+                div()
+                    .child(Reader("plate", found.clone()))
+                    .child(floats(Reader("floating", found.clone())))
+                    .child(on_plate(Reader("plate on the plate", found.clone()))),
+            ))
+        }
+    }
+
+    #[gpui::test]
+    fn each_part_finds_the_look_it_stands_in(cx: &mut TestAppContext) {
+        let light = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+        cx.update(|cx| cx.set_global(light));
+        let found = Found::default();
+        let (_probe, window) = cx.add_window_view({
+            let found = found.clone();
+            move |_, _| Reading(found)
+        });
+        window.run_until_parked();
+        let found = found.borrow();
+        assert_eq!(
+            found[..4],
+            [
+                ("window", light),
+                ("plate", light.inverted()),
+                ("floating", light),
+                ("plate on the plate", light.inverted().inverted()),
+            ]
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -444,6 +681,15 @@ mod tests {
                     known,
                     "{} {look_name}: the pairs under what they need",
                     scheme.name()
+                );
+                // Every part may stand on the plate, as on the panel.
+                let on = test::pairs(&Theme::new(scheme, look).inverted());
+                let under: Vec<_> = on.into_iter().filter(|pair| !pair.passes()).collect();
+                assert!(
+                    under.is_empty(),
+                    "{} {look_name}, on the plate:\n{}",
+                    scheme.name(),
+                    test::contrast_table(&under)
                 );
             }
         }

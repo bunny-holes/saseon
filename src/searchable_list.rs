@@ -18,7 +18,7 @@ use crate::popover::{GAP, floating};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, SANS, Theme, Tone};
+use crate::theme::{ActiveTheme as _, SANS, Theme, Tone, floats, making_floating};
 use crate::{Sizable as _, component::Size};
 
 /// The height of an item's row.
@@ -693,7 +693,11 @@ pub(crate) fn field<S: Chooser>(
             }
         }));
     let empty = open
-        .then(|| this.empty.as_ref().map(|empty| empty(window, cx)))
+        .then(|| {
+            this.empty
+                .as_ref()
+                .map(|empty| making_floating(cx, |cx| empty(window, cx)))
+        })
         .flatten();
     let popup = open.then(|| {
         let hover = |row: usize| -> OnHover {
@@ -714,6 +718,7 @@ pub(crate) fn field<S: Chooser>(
             })
         };
         let outside = state.clone();
+        let theme = theme.floating();
         let rows = Rows {
             theme: &theme,
             on_hover: &hover,
@@ -727,15 +732,17 @@ pub(crate) fn field<S: Chooser>(
             check_icon: this.check_icon.clone(),
             footer: this.footer.take(),
         };
-        list(
-            state,
-            rows,
-            move |window, cx| {
-                outside.update(cx, |state, cx| state.set_open(false, window, cx));
-            },
-            window,
-            cx,
-        )
+        floats(making_floating(cx, |cx| {
+            list(
+                state,
+                rows,
+                move |window, cx| {
+                    outside.update(cx, |state, cx| state.set_open(false, window, cx));
+                },
+                window,
+                cx,
+            )
+        }))
     });
     let opening = state.clone();
     let confirming = state.clone();

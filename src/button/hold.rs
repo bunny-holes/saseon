@@ -20,7 +20,7 @@ use web_time::Instant;
 
 use crate::draw::{Stroke, circle};
 use crate::motion::{self, Pace};
-use crate::theme::ActiveTheme as _;
+use crate::theme::{ActiveTheme as _, floats};
 
 /// The ring's box; its circles all share the middle.
 const SIZE: f32 = 48.;
@@ -502,6 +502,7 @@ pub(super) fn ring(
             .into_any_element(),
         (None, None) => Ring::new(selector, 0.).into_any_element(),
     };
+    let ring = floats(ring);
     if current.held.is_some_and(|held| held.by == By::Keys) {
         return Some(
             deferred(

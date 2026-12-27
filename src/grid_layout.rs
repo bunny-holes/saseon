@@ -5,8 +5,8 @@
 //! places each [`GridItem`] in its area and turns the pointer and the keys into changes, which the state tells with a
 //! [`GridLayoutEvent`]. [`grid_layout`] gives one drawn in saseon's way: the grid's gap between cards, the standard
 //! curve as they settle, a dashed accent box where a dragged card will land, a grip in the corner of a card that
-//! resizes, the dragged card raised on a shadow, the chosen card ringed in the accent while the grid can be edited, and
-//! the focus ring while the keys drive it.
+//! resizes, the dragged card raised on a shadow, the chosen card ringed in the ink while the grid can be edited, and the
+//! focus ring while the keys drive it.
 //!
 //! ```
 //! use gpui::{AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window};
@@ -36,6 +36,7 @@ pub use gpui_base::grid_layout::{
 use gpui_base::{box_shadow, motion::Transition};
 
 use crate::ActiveTheme as _;
+use crate::draw::Stroke;
 use crate::motion::Pace;
 use crate::space::Space;
 
@@ -54,8 +55,9 @@ pub fn grid_layout(
         let state = state.read(cx);
         state.is_draggable() || state.is_resizable()
     };
-    let chosen = box_shadow(0., 0., 0., px(2.), theme.accent());
-    let ring = box_shadow(0., 0., 0., px(2.), theme.ring());
+    let line = px(Stroke::Mark.px());
+    let chosen = box_shadow(0., 0., 0., line, theme.ink());
+    let ring = box_shadow(0., 0., 0., line, theme.ring());
     let raised = box_shadow(0., 10., 24., 0., theme.shadow());
 
     GridLayout::new(id, state)

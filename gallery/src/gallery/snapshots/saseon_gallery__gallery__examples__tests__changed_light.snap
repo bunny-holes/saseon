@@ -6,13 +6,9 @@ window 960x870
 quad  #d4d4d2    0,0 960x870
 quad  #f5f5f3    0,0 960x70
 quad  #f5f5f3    521.5,17 186x36
-quad  #88888e    521.5,17 186x1
-quad  #88888e    521.5,18 1x34
-quad  #0d0d0f    522.5,18 96x34
-quad  #88888e    618.5,18 1x34
 quad  #88888e    706.5,18 1x34
-quad  #88888e    521.5,52 186x1
 path  #ed5f1e    28,14 122x42                 corners 28,14 142,14 150,22 150,56 28,56
+path  #0d0d0f    522.5,18 96x34               corners 522.5,18 610.5,18 618.5,26 618.5,52 522.5,52
 path  #0d0d0f    914.92,27.92 14.17x14.17     edges 20 curved
 path  #0d0d0f    919.92,32.93 4.17x4.15       edges 8 curved
 path  #f5f5f3    28,94 440x250                corners 28,94 454,94 468,108 468,344 28,344
@@ -70,7 +66,7 @@ path  #88888e    269.35,142 151.98x150        corners 419.35,142 421.34,142 271.
 path  #88888e    277.84,142 151.98x150        corners 427.84,142 429.82,142 279.82,292 277.84,292
 path  #88888e    286.32,142 151.98x150        corners 436.32,142 438.3,142 288.3,292 286.32,292
 path  #88888e    294.81,142 151.98x150        corners 444.8,142 446.79,142 296.79,292 294.8,292
-path  #ed5f1e    510,142 36x36                corners 510,142 538,142 546,150 546,178 510,178
+path  #0d0d0f    510,142 36x36                corners 510,142 538,142 546,150 546,178 510,178
 path  #ebebe9    47,143 402x39                corners 47,143 449,143 449,182 47,182
 path  #88888e    303.29,145.29 146.71x146.71  corners 450,145.3 450,147.27 305.27,292 303.3,292
 path  #f5f5f3    67,151 94x24                 corners 67,151 155,151 161,157 161,175 73,175 67,169
@@ -96,6 +92,7 @@ path  #f5f5f3    28,368 440x162               corners 28,368 454,368 468,382 468
 path  #88888e    28,368 440x162               edges 21
 path  #f5f5f3    492,368 440x162              corners 492,368 918,368 932,382 932,530 492,530
 path  #88888e    492,368 440x162              edges 21
+path  #0d0d0f    46,484 42x28                 corners 46,484 80,484 88,492 88,512 46,512
 path  #f5f5f3    28,554 440x156               corners 28,554 454,554 468,568 468,710 28,710
 path  #88888e    28,554 440x156               edges 21
 path  #f5f5f3    492,554 440x156              corners 492,554 918,554 932,568 932,710 492,710
@@ -107,7 +104,7 @@ text  #0d0d0f    166,34.5 202.5x8             glyphs 24
 text  #0d0d0f    859,34.5 41x8                glyphs 5
 text  #5a5a5f    46,118.5 117.5x8             glyphs 14
 text  #5a5a5f    510,118.5 100.5x8            glyphs 12
-icon  #1a0b06    520,152 16x16
+icon  #f5f5f3    520,152 16x16
 icon  #0d0d0f    564,152 16x16
 icon  #0d0d0f    608,152 16x16
 icon  #0d0d0f    652,152 16x16
@@ -129,6 +126,7 @@ text  #0d0d0f    210,426 45x10.5              glyphs 5
 text  #5a5a5f    510,475 369.5x10             glyphs 44
 text  #5a5a5f    510,495 58.5x10              glyphs 7
 text  #0d0d0f    122,497 90x10.5              glyphs 10
+text  #f5f5f3    56,497.5 21x8.5              glyphs 3
 text  #5a5a5f    46,578.5 117.5x8             glyphs 14
 text  #5a5a5f    510,578.5 83.5x8             glyphs 10
 text  #5a5a5f    46,611 126x10                glyphs 15
@@ -138,6 +136,10 @@ text  #0d0d0f    623,619 36x10.5              glyphs 4
 text  #0d0d0f    706,619 50.5x10              glyphs 6
 text  #5a5a5f    510,661 361x10               glyphs 43
 text  #5a5a5f    510,681 50.5x10              glyphs 6
+quad  #88888e    521.5,17 186x1
+quad  #88888e    521.5,18 1x34
+quad  #88888e    618.5,18 1x34
+quad  #88888e    521.5,52 186x1
 quad  #f5f5f373  686,142 36x36
 quad  #0d0d0f73  686,142 36x1
 quad  #0d0d0f73  686,143 1x34
@@ -190,16 +192,11 @@ quad  #0d0d0f    510,451 157x1
 quad  #ed5f1e    46,452 130.5x18
 quad  #ed5f1e    182.5,452 131x18
 quad  #ed5f1e    319.5,452 130.5x18
-quad  #0d0d0f    46,484 42x28
-quad  #0d0d0f    46,484 42x1
-quad  #0d0d0f    46,485 1x26
-quad  #0d0d0f    87,485 1x26
 quad  #f5f5f3    96,489 18x18
 quad  #88888e    96,489 18x1
 quad  #88888e    96,490 1x16
 quad  #88888e    113,490 1x16
 quad  #88888e    96,506 18x1
-quad  #0d0d0f    46,511 42x1
 quad  #ed5f1e    510,611 18x3.14              corners 9
 quad  #0d0d0f00  510,611 18x3.84              border 1 #0d0d0f corners 9
 quad  #f5f5f3    597,611 18x3.14              corners 9
@@ -231,6 +228,5 @@ quad  #0d0d0f    46,671 90x1
 icon  #0d0d0f73  696,152 16x16
 icon  #0d0d0f    527,426 16x16
 text  #0d0d0f    549,433 100.5x10             glyphs 12
-text  #f5f5f3    56,497.5 21x8.5              glyphs 3
 icon  #0d0d0f    63,646 16x16
 text  #0d0d0f    85,653 33.5x10               glyphs 4

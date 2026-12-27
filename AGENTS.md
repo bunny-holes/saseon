@@ -41,6 +41,10 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
   where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
   differ.
+- What is chosen turns over: the chosen one of several is the plate, with its cut, and all it holds is drawn as it
+  stands on the plate (`theme::on_plate`, `Theme::inverted`; what floats over the window from it is not). `panel2` says
+  only that the pointer or the keys are there. The accent says on, new or this one, never chosen. A picture that is
+  chosen (a card, a piece on a board) keeps its face and is marked round in the ink.
 - GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
   (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
   GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here

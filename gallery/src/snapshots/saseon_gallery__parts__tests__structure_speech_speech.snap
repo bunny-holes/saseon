@@ -3,4 +3,4 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Button "Start dictation"  on_action=Click,Focus selected=false
+  Button "Start dictation"  on_action=Click,Focus

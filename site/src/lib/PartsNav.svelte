@@ -12,7 +12,7 @@
     {#each parts as part (part.name)}
       <li>
         {#if part.name === current}
-          <span class="text-ink underline decoration-accent underline-offset-4" aria-current="page">{title(part)}</span>
+          <span class="-mx-2 block bg-plate px-2 py-1 text-onplate cut-tr-key" aria-current="page">{title(part)}</span>
         {:else}
           <a class="text-muted hover:text-ink" href={localizeHref(`/parts/${part.name}/`)}>{title(part)}</a>
         {/if}

@@ -500,6 +500,57 @@ fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAp
 }
 
 #[test]
+fn what_stands_on_the_plate_is_drawn_in_the_other_look_on_this_looks_plate() {
+    for scheme in Scheme::ALL {
+        for (look, other) in [
+            (ThemeMode::Light, ThemeMode::Dark),
+            (ThemeMode::Dark, ThemeMode::Light),
+        ] {
+            let theme = Theme::new(scheme, look);
+            let on = theme.inverted();
+            assert_eq!((on.scheme(), on.mode()), (theme.scheme(), other));
+            assert_eq!(on.panel(), theme.plate());
+            assert_eq!(on.ink(), theme.onplate());
+            assert_eq!(on.muted(), Theme::new(scheme, other).muted());
+            // What floats over the window does not stand on the plate, however many plates are under it.
+            assert_eq!(on.floating(), theme);
+            assert_eq!(on.inverted().floating(), theme);
+            assert_eq!(on.inverted().panel(), on.plate());
+            assert_eq!(theme.floating(), theme);
+        }
+    }
+}
+
+/// An app that draws its windows again when its theme changes would do so in every frame that draws a chosen row, were
+/// the row's look a change of the theme.
+#[gpui::test]
+fn a_look_a_part_is_drawn_in_is_no_change_of_the_theme(cx: &mut gpui::TestAppContext) {
+    let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+    let heard = std::rc::Rc::new(std::cell::Cell::new(0));
+    cx.update(|cx| {
+        cx.set_global(theme);
+        let heard = heard.clone();
+        cx.observe_global::<Theme>(move |_| heard.set(heard.get() + 1))
+            .detach();
+    });
+    let before = heard.get();
+    cx.update(|cx| {
+        theme.inverted().scope(cx, |cx| {
+            assert_eq!(*cx.theme(), theme.inverted());
+            // The last begun is the one drawn in, and the one before it comes back.
+            theme.scope(cx, |cx| assert_eq!(*cx.theme(), theme));
+            assert_eq!(*cx.theme(), theme.inverted());
+        });
+        assert_eq!(*cx.theme(), theme);
+    });
+    assert_eq!(
+        heard.get(),
+        before,
+        "nothing that observes the theme hears of it"
+    );
+}
+
+#[test]
 fn the_plate_lightens_toward_the_panel_and_other_fills_darken_toward_the_ink() {
     let light = Theme::new(&Scheme::SASEON, ThemeMode::Light);
     assert_eq!(

@@ -44,7 +44,7 @@ use crate::text::Step;
 use crate::theme::palettes::{
     AMBER, BLUE, COOL_GREY, EMERALD, GREEN, ICE, LEAF, MINT, ORANGE, RED, ROSE, YELLOW,
 };
-use crate::theme::{ActiveTheme as _, Palette, Shade, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Palette, Shade, Theme, Tone, floats};
 use crate::{Disableable, Sizable, component::Size};
 
 /// saseon's palettes the picker offers, round the colour wheel and then grey.
@@ -389,6 +389,7 @@ impl RenderOnce for ColorPicker {
         };
         let field = self.field;
         let popup = open.then(|| {
+            let theme = theme.floating();
             let outside = self.state.clone();
             let mut rows = Vec::new();
             if !self.featured.is_empty() {
@@ -413,7 +414,7 @@ impl RenderOnce for ColorPicker {
             div().absolute().top_full().left_0().child(
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
-                        div().mt(px(GAP)).child(
+                        div().mt(px(GAP)).child(floats(
                             floating(&theme).child(
                                 div()
                                     .id("palette")
@@ -428,7 +429,7 @@ impl RenderOnce for ColorPicker {
                                     .children(rows)
                                     .child(Input::new(&hex).with_size(Size::Small)),
                             ),
-                        ),
+                        )),
                     ),
                 )
                 .with_priority(1),

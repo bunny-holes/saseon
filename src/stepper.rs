@@ -1,5 +1,6 @@
-//! A stepper: the steps of a task in order, the ones done and the one at hand filled, each a button to go to it.
+//! A stepper: the steps of a task in order, the ones done and the one at hand filled apart, each a button to go to it.
 
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 use gpui::{
@@ -9,7 +10,7 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Fade, SMALLEST_PLATE, cut, focus_ring, focus_visible, plate};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -20,8 +21,8 @@ use crate::{Disableable, Sizable, component::Size};
 type OnClick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
 /// The steps of a task in a row or a column, GPUI Kit's `Stepper`: each a square with its number (or an icon) and its
-/// words, joined by a line. The steps up to [`Self::selected_index`] are filled with the accent and joined by an ink
-/// line; the ones after are outlined in hair, their words muted. Each step is a button, one stop in the tab order, that
+/// words, joined by a line. The step at hand, [`Self::selected_index`], is filled with the accent, the ones done before
+/// it with the plate, joined by an ink line; the ones after are outlined in hair, their words muted. Each step is a button, one stop in the tab order, that
 /// tells [`Self::on_click`] its place; the app moves the selection. A screen reader reads it as a list.
 #[derive(IntoElement)]
 pub struct Stepper {
@@ -72,7 +73,7 @@ impl Stepper {
         self.layout(Axis::Vertical)
     }
 
-    /// The step at hand, from 0: it and the ones before are filled.
+    /// The step at hand, from 0: the ones before it are done.
     #[must_use]
     pub fn selected_index(mut self, index: usize) -> Self {
         self.selected = index;
@@ -278,33 +279,36 @@ impl RenderOnce for StepperItem {
             .clone()
             .tab_stop(!disabled);
         let keyboard = focus_visible(&focus, window);
+        // What is done is the plate, what is at hand the accent, what is to come a line.
+        let (fill, sign) = match step.cmp(&selected) {
+            Ordering::Less => (Some(theme.plate()), theme.onplate()),
+            Ordering::Equal => (Some(theme.accent()), theme.onaccent()),
+            Ordering::Greater => (None, theme.muted()),
+        };
+        let shape = if side < SMALLEST_PLATE {
+            Cut::default()
+        } else {
+            cut(Chamfer::Key)
+        };
         let square = div()
+            .relative()
             .size(px(side))
             .flex_none()
             .flex()
             .items_center()
             .justify_center()
             .step(Step::Label)
-            .map(|square| {
-                if reached {
-                    square.bg(theme.accent()).text_color(theme.onaccent())
-                } else {
-                    square
-                        .border_1()
-                        .border_color(theme.hair())
-                        .text_color(theme.muted())
-                }
+            .text_color(sign)
+            .map(|square| match fill {
+                Some(fill) => square.child(plate(shape, Some(fill), None)),
+                None => square.border_1().border_color(theme.hair()),
             })
             .when(place.size != Size::XSmall, |square| {
                 square.child(match self.icon {
                     Some(icon) => svg()
                         .path(icon)
                         .size(px(side * 0.6))
-                        .text_color(if reached {
-                            theme.onaccent()
-                        } else {
-                            theme.muted()
-                        })
+                        .text_color(sign)
                         .into_any_element(),
                     None => (step + 1).to_string().into_any_element(),
                 })
@@ -365,13 +369,13 @@ impl RenderOnce for StepperItem {
                     .mx(px(8.))
                     .bg(color)
             } else {
+                // The room at its ends is inside its box, so the step is as high as it says and the next stands clear.
                 div()
-                    .w(px(1.))
-                    .min_h(px(16.))
+                    .min_h(px(24.))
                     .flex_1()
                     .ml(px(side / 2.))
-                    .my(px(4.))
-                    .bg(color)
+                    .py(px(4.))
+                    .child(div().w(px(1.)).h_full().min_h(px(16.)).bg(color))
             }
         });
         div()

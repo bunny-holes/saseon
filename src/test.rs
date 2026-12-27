@@ -47,22 +47,20 @@ pub fn system(cx: &mut gpui::App, os: gpui::OperatingSystem) {
 }
 
 const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
-const INK_HOVER: &str =
-    "ink on panel2: a control under the pointer, the icon of a chosen tab down the side";
+const INK_HOVER: &str = "ink on panel2: a control under the pointer";
 const INK_PAGE: &str = "ink on ground: the page";
 const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side";
 const ONPLATE: &str =
-    "onplate on plate: tips and toasts, a window control's sign under the pointer";
+    "onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer";
 const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
 const HAIR: &str =
     "hair on panel: a switch's line and knob while off, the line of a bar down the side";
 const ACCENT: &str = "accent on panel: the new ring, the dot of a tab down the side";
 const RING: &str = "ring on panel: the focus ring";
-const RING_HOVER: &str =
-    "ring on panel2: the focus ring round a control under the pointer or chosen";
+const RING_HOVER: &str = "ring on panel2: the focus ring round a control under the pointer";
 const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
 const SIGNAL: &str = "signal on panel: a link, what is under way";
-const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer, the bar of a chosen tab down the side";
+const SIGNAL_HOVER: &str = "signal on panel2: a link under the pointer";
 const SUCCESS: &str = "success on panel: what went well";
 const WARNING: &str = "warning on panel: what asks for a look";
 const ERROR: &str = "error on panel: what failed";
@@ -73,6 +71,12 @@ const SELECTION: &str = "ink on selection: what is chosen in a field";
 const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
 const ONPLATE_HOVER: &str =
     "onplate on the plate lightened: a plate button or chosen chip under the pointer";
+const PLATE_MUTED: &str = "muted on plate, turned over: the details of a chosen row";
+const PLATE_HAIR: &str = "hair on plate, turned over: a line on a chosen row";
+const PLATE_ACCENT: &str = "accent on plate, turned over: the new mark of a chosen row";
+const PLATE_SIGNAL: &str = "signal on plate, turned over: a link on a chosen row";
+const PLATE_RING: &str =
+    "ring on plate, turned over: the focus ring round a control on a chosen row";
 const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
 const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
 const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
@@ -109,6 +113,8 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
     let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
     // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
     let veil = gpui::white().blend(crate::theme::Theme::VEIL);
+    // What stands on the plate is drawn in the theme turned over.
+    let on = theme.inverted();
     vec![
         pair(INK, theme.ink(), theme.panel(), Need::Text),
         pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
@@ -142,6 +148,11 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
             theme.hover(theme.plate()),
             Need::Text,
         ),
+        pair(PLATE_MUTED, on.muted(), theme.plate(), Need::Text),
+        pair(PLATE_HAIR, on.hair(), theme.plate(), Need::Graphic),
+        pair(PLATE_ACCENT, on.accent(), theme.plate(), Need::Graphic),
+        pair(PLATE_SIGNAL, on.signal(), theme.plate(), Need::Text),
+        pair(PLATE_RING, on.ring(), theme.plate(), Need::Graphic),
         pair(SUCCESS_HOVER, theme.success(), theme.panel2(), Need::Text),
         pair(WARNING_HOVER, theme.warning(), theme.panel2(), Need::Text),
         pair(ERROR_HOVER, theme.error(), theme.panel2(), Need::Text),

@@ -1,6 +1,8 @@
 //! The tokens as GPUI draws them: [`Theme`], one scheme's tokens in one look, set as the app's global, and set again as
 //! the system's look changes.
 
+use std::borrow::BorrowMut;
+
 use gpui::{App, Global, Hsla, Window};
 
 use crate::notification::NotificationSettings;
@@ -16,6 +18,8 @@ pub struct Theme {
     scheme: &'static Scheme,
     mode: ThemeMode,
     tokens: [Hsla; Token::ALL.len()],
+    /// The look of the window under the plate this is the theme on: see [`Theme::inverted`]. None when it is on none.
+    under: Option<ThemeMode>,
     /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
     pub notification: NotificationSettings,
 }
@@ -52,17 +56,16 @@ accessors! {
     hair => Hair,
     /// The draft's `--faint`: the line of a box that only says something, quieter than `hair`.
     faint => Faint,
-    /// The one colour that calls the eye: what is on, chosen or new.
+    /// The one colour that calls the eye: what is on, new or this one. What is chosen of several is the plate.
     accent => Accent,
-    /// The filled surface of a notice: the ink colour, so it stands out from the panel.
+    /// What is chosen, and the filled surface of a notice: the ink colour, so it stands out from the panel.
     plate => Plate,
     /// Text and lines on the plate.
     onplate => OnPlate,
     /// Text and lines on the accent.
     onaccent => OnAccent,
     /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
-    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
-    /// the pointer.
+    /// line on `panel2`, where the accent itself is too light: a link, what is under way.
     signal => Signal,
     /// The focus ring, the keyboard's mark round the control it is on: the accent, a step darker in light, so it stands
     /// 3:1 on `panel2` as well as on the panel in every scheme.
@@ -124,6 +127,7 @@ impl Theme {
             scheme,
             mode,
             tokens: Token::ALL.map(|token| scheme.token(token, mode).to_hsla()),
+            under: None,
             notification: NotificationSettings::default(),
         }
     }
@@ -133,6 +137,56 @@ impl Theme {
         let result = edit(cx.global_mut::<Theme>());
         cx.refresh_windows();
         result
+    }
+
+    /// The theme of what stands on the plate: the scheme's other look, with this look's plate for its panel. What is
+    /// chosen turns over, so its muted words, its lines and its marks are drawn in these and keep the contrast they have
+    /// on the panel.
+    ///
+    /// ```
+    /// use saseon_theme::{Scheme, Theme, ThemeMode};
+    ///
+    /// let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+    /// assert_eq!(theme.inverted().panel(), theme.plate());
+    /// assert_eq!(theme.inverted().ink(), theme.onplate());
+    /// ```
+    #[must_use]
+    pub fn inverted(&self) -> Self {
+        let other = match self.mode {
+            ThemeMode::Light => ThemeMode::Dark,
+            ThemeMode::Dark => ThemeMode::Light,
+        };
+        let mut inverted = Self {
+            under: Some(self.under.unwrap_or(self.mode)),
+            notification: self.notification,
+            ..Self::new(self.scheme, other)
+        };
+        inverted.tokens[Token::Panel as usize] = self.plate();
+        inverted
+    }
+
+    /// The theme of what floats over the window: the one round the plate for what stands on one ([`Self::inverted`]),
+    /// and this one for the rest. A menu opened from a chosen row is not on the plate, so it looks as any other row's.
+    #[must_use]
+    pub fn floating(&self) -> Self {
+        match self.under {
+            Some(mode) => Self {
+                notification: self.notification,
+                ..Self::new(self.scheme, mode)
+            },
+            None => *self,
+        }
+    }
+
+    /// Runs `draw` with this theme as `cx.theme()`, and the app's again after: for a part of a window that is made or
+    /// drawn in a look of its own. It is no change of the app's theme, so nothing that observes that hears of it.
+    ///
+    /// `saseon::theme::in_mode` and `on_plate` do it for an element, which is laid out and drawn after it is made.
+    pub fn scope<C: BorrowMut<App>, R>(self, cx: &mut C, draw: impl FnOnce(&mut C) -> R) -> R {
+        cx.borrow_mut().default_global::<Drawn>().0.push(self);
+        let drawn = draw(cx);
+        cx.borrow_mut().default_global::<Drawn>().0.pop();
+        drawn
     }
 
     /// The scheme the tokens are paired out of.
@@ -271,6 +325,14 @@ impl Theme {
     }
 }
 
+/// The themes parts of a window are drawn in now, over the app's, the last begun at the end: see [`Theme::scope`]. A
+/// global of its own, since one that is changed tells whoever observes it, and an app that draws its windows again when
+/// its theme changes would do so in every frame.
+#[derive(Default)]
+struct Drawn(Vec<Theme>);
+
+impl Global for Drawn {}
+
 /// The look the app holds whatever the system's, set by [`Theme::sync_system_appearance`] and [`Theme::change`]; `None`
 /// follows the system.
 struct Held(Option<ThemeMode>);
@@ -338,7 +400,8 @@ impl Theme {
 
 /// The theme the app has set, read from anywhere the app is: `cx.theme()`. GPUI Kit's name for reading it.
 pub trait ActiveTheme {
-    /// The theme set as the app's global.
+    /// The theme set as the app's global, or the one of the look a part of a window is drawn in while it is drawn
+    /// ([`Theme::scope`]).
     ///
     /// # Panics
     ///
@@ -349,6 +412,8 @@ pub trait ActiveTheme {
 impl ActiveTheme for App {
     #[inline]
     fn theme(&self) -> &Theme {
-        self.global::<Theme>()
+        self.try_global::<Drawn>()
+            .and_then(|drawn| drawn.0.last())
+            .unwrap_or_else(|| self.global::<Theme>())
     }
 }

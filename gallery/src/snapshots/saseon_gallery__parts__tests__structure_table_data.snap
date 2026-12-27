@@ -12,7 +12,7 @@ Window
       Cell "0.60.0"  column_index=1
       Cell "2026-01-05"  column_index=2
       Cell "7.0 MB"  column_index=3
-    Row "0.59.0, 2026-12-04, 6.9 MB"  on_action=Click row_index=3 selected=false
+    Row "0.59.0, 2026-12-04, 6.9 MB"  on_action=Click row_index=3 selected=true
       Cell "0.59.0"  column_index=1
       Cell "2026-12-04"  column_index=2
       Cell "6.9 MB"  column_index=3

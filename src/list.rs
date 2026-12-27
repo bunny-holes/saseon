@@ -43,10 +43,10 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use crate::card::{NEW, Parts, dimmed};
-use crate::draw::{Cut, focus_ring};
+use crate::draw::{Chamfer, Cut, Stroke, chosen_plate, cut, focus_ring};
 use crate::icon::Icon;
 use crate::styled::{Side, ThemeStyled as _};
-use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
 use crate::{Disableable, Selectable, Sizable as _};
 
 type MouseDown = Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>;
@@ -56,10 +56,14 @@ type Suffix = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 /// A thing in a list, as GPUI Kit's `ListItem`: one row on the panel with a hair line under it, what it holds as its
 /// children, and with saseon's builders its name in one line ([`Self::title`]) and a line about it, something at its
 /// start (an icon, a picture), and commands at its end. A new one carries an accent square before its name, one out of
-/// reach has its name muted, a chosen one is filled with `panel2` with an ink bar at its start, a confirmed one shows its
-/// [`Self::check_icon`] at its end. With [`Self::on_click`] the row is a button, one stop in the tab order. A disabled
-/// one ([`Disableable`]) is dimmed, out of the tab order and deaf to the pointer. It takes any style and the pointer's
-/// handlers, as a div does.
+/// reach has its name muted, a confirmed one shows its [`Self::check_icon`] at its end. With [`Self::on_click`] the row is
+/// a button, one stop in the tab order. A disabled one ([`Disableable`]) is dimmed, out of the tab order and deaf to the
+/// pointer. It takes any style and the pointer's handlers, as a div does.
+///
+/// A chosen one turns over: it is the plate, cut at its top right, and all it holds is drawn as it stands on the plate
+/// ([`crate::theme::on_plate`]). A colour the app put on a child itself stays as it is: an app takes that from
+/// [`Theme::inverted`](crate::theme::Theme::inverted) while the row is chosen. In a [`List`], a [`crate::tree::Tree`] or a
+/// [`crate::table::DataTable`] it need not, since `cx.theme()` is that theme there while the app draws a chosen row.
 #[derive(IntoElement)]
 pub struct ListItem {
     base: gpui::Stateful<gpui::Div>,
@@ -269,18 +273,24 @@ impl Disableable for ListItem {
 
 impl RenderOnce for ListItem {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = *cx.theme();
+        let outer = *cx.theme();
         if self.separator {
             return self
                 .base
                 .py(px(4.))
                 .w_full()
-                .child(div().h(px(1.)).w_full().bg(theme.hair()))
+                .child(div().h(px(1.)).w_full().bg(outer.hair()))
                 .refine_style(&self.style)
                 .into_any_element();
         }
         let state = self.parts.state;
         let titled = !self.parts.title.is_empty();
+        let theme = if state.chosen {
+            outer.inverted()
+        } else {
+            outer
+        };
+        let chamfer = if titled { Chamfer::Row } else { Chamfer::Key };
         let words = titled.then(|| self.parts.words(1, &theme));
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
@@ -288,7 +298,9 @@ impl RenderOnce for ListItem {
         let interactive = self.parts.click.is_some() && !off;
         let roled = titled || self.parts.click.is_some();
         let (host, keyboard) = self.parts.host_on(self.base, window, cx);
-        let suffix = self.suffix.map(|suffix| suffix(window, cx));
+        let suffix = self
+            .suffix
+            .map(|suffix| making(state.chosen, cx, |cx| suffix(window, cx)));
         let check = self.check_icon.map(|icon| {
             // Read as what it marks unless the app named it.
             let icon = if icon.is_named() {
@@ -313,17 +325,19 @@ impl RenderOnce for ListItem {
             .when(titled, |row| row.min_h(px(52.)))
             .px(px(12.))
             .py(px(8.))
-            .fill(
-                if state.chosen {
-                    Fill::Panel2
-                } else {
-                    Fill::Panel
-                },
-                &theme,
-            )
             .step(crate::text::Step::Body)
-            .tone(Tone::Ink, &theme)
-            .rule(Side::Bottom, Tone::Hair, &theme)
+            .map(|row| {
+                if state.chosen {
+                    // The line under the row keeps its room, with the plate over it.
+                    row.tone(Tone::Ink, &theme)
+                        .border_b(px(Stroke::Hair.px()))
+                        .border_color(gpui::transparent_black())
+                        .child(chosen_plate(chamfer, Stroke::Hair.px(), outer.plate()))
+                } else {
+                    row.fill(Fill::Panel, &theme)
+                        .rule(Side::Bottom, Tone::Hair, &theme)
+                }
+            })
             .when(!off, |row| {
                 let row = self
                     .on_mouse_down
@@ -339,17 +353,6 @@ impl RenderOnce for ListItem {
                     }
                     None => row,
                 }
-            })
-            .when(state.chosen, |row| {
-                row.child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top_0()
-                        .bottom_0()
-                        .w(px(3.))
-                        .bg(theme.ink()),
-                )
             })
             .when(self.secondary_selected && !off, |row| {
                 row.child(
@@ -381,9 +384,15 @@ impl RenderOnce for ListItem {
                 row.hover(move |style| style.bg(theme.panel2()))
             })
             .when(keyboard, |row| {
-                row.child(focus_ring(Cut::default(), theme.ring()))
+                let shape = if state.chosen {
+                    cut(chamfer)
+                } else {
+                    Cut::default()
+                };
+                // The ring stands round the row, on what the row stands on.
+                row.child(focus_ring(shape, outer.ring()))
             })
             .refine_style(&self.style);
-        dimmed(row, off)
+        turned(state.chosen, dimmed(row, off))
     }
 }
