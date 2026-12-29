@@ -1,4 +1,4 @@
-# GPUI Kit 1.0's stories, built against saseon with `gpui_kit` renamed: the measure that an app written for Kit moves to
+# GPUI Kit 1.1's stories, built against saseon with `gpui_kit` renamed: the measure that an app written for Kit moves to
 # saseon by its name alone (`cargo xtask compat`). Not published. A workspace of its own, so the stories' dependencies
 # stay out of saseon's lock and its checks.
 [package]

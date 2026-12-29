@@ -22,6 +22,10 @@ says so here with how to move.
 - The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
   follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
   when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
+- The behaviour layer is now GPUI Kit 1.1.0 (`gpui-base`) on GPUI 0.3.0. Apps can use `SelectionKey`,
+  `SelectionEvents` and `SelectionChange` from `saseon::component` with the tree's multiple selection. Screen readers
+  can focus and activate links in rich text. On Windows and Linux, Ctrl+Insert copies from an input and
+  Shift+Insert pastes into it. (#194)
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
   depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens

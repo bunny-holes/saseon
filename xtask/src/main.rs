@@ -86,7 +86,7 @@ fn main() -> ExitCode {
         .task(
             "compat",
             "",
-            "Compiles GPUI Kit 1.0's stories against saseon (kit/compat). It fails on an error about what \
+            "Compiles GPUI Kit 1.1's stories against saseon (kit/compat). It fails on an error about what \
              kit/compat/meant.txt does not name.",
             compat::command,
         )

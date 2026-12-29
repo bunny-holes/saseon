@@ -103,7 +103,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `init`, `open_window`, `is_mobile`; `saseon::component` is Kit's `gpui_kit::component`, every part and what
      `gpui_component` puts at its root, at Kit's names, with Kit's builders, traits, delegates and events. Colour is
      the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
-     Kit 1.0's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
+     Kit 1.1's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
      shows is filled in saseon, never in the stories. What differs on purpose is named in `kit/compat/meant.txt`: it
      fails on an error about anything else. It is no part of `check` or CI.
 - An app can leave parts out with saseon's features, all on by default. A part no other one stands on is behind `parts`,

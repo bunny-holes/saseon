@@ -1,4 +1,4 @@
-//! What an app written for GPUI Kit 1.0 would miss. Compiles Kit's own stories against saseon with `gpui_kit` renamed
+//! What an app written for GPUI Kit 1.1 would miss. Compiles Kit's own stories against saseon with `gpui_kit` renamed
 //! and nothing else (`kit/compat`, a workspace of its own that builds in this one's folder). They never compile whole,
 //! as some of Kit is another way here on purpose: `kit/compat/meant.txt` names it, and an error about anything else
 //! fails the task.

@@ -4,6 +4,7 @@ expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut windo
 ---
 Window
   Document
+    Link "A link"  on_action=Click,Focus
     TextRun  value="Notes\n"
     TextRun  value="A short list with code:\n"
     TextRun  value="one\n"

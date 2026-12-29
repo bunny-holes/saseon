@@ -147,7 +147,7 @@ gpui_platform_apple = { version = "=0.3.0", default-features = false, features =
 gpui_platform_ios = "=0.3.0"
 # GPUI Kit's behaviour layer, which pins the GPUI above exactly: a GPUI bump waits for the release of it that takes the
 # new GPUI. Pinned exactly too (#56).
-gpui-base = "=1.0.0"
+gpui-base = "=1.1.0"
 # What GPUI Kit's speech input reports its errors in, and its clock, which runs on the web too.
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }

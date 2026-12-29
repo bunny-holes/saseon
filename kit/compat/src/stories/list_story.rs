@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/list_story.rs.
+// Taken from longbridge/gpui-kit v1.1.0 (69b14e8f), crates/story/src/stories/list_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use std::{rc::Rc, time::Duration};
@@ -12,7 +12,8 @@ use saseon::prelude::FluentBuilder as _;
 use saseon::*;
 
 use saseon::component::{
-    ActiveTheme, Icon, IconName, IndexPath, Selectable, ThemeStyled as _,
+    ActiveTheme, Icon, IconName, IndexPath, Selectable, SelectionChange, SelectionKey,
+    ThemeStyled as _,
     button::Button,
     h_flex,
     label::Label,
@@ -148,6 +149,12 @@ impl CompanyListItem {
 impl Selectable for CompanyListItem {
     fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self.base = self.base.selected(selected);
+        self
+    }
+
+    fn selected_neighbors(mut self, previous: bool, next: bool) -> Self {
+        self.base = self.base.selected_neighbors(previous, next);
         self
     }
 
@@ -359,6 +366,11 @@ impl ListDelegate for CompanyListDelegate {
         }
 
         self.matched_companies[section].len()
+    }
+
+    fn item_key(&self, ix: IndexPath, _: &App) -> Option<SelectionKey> {
+        let company = self.matched_companies.get(ix.section)?.get(ix.row)?;
+        Some(company.name.clone().into())
     }
 
     fn perform_search(
@@ -616,22 +628,29 @@ impl ListStory {
         };
         delegate.extend_more(100);
 
-        let company_list = cx.new(|cx| ListState::new(delegate, window, cx).searchable(true));
+        let company_list = cx.new(|cx| {
+            ListState::new(delegate, window, cx)
+                .searchable(true)
+                .multiple(true)
+        });
 
-        let _subscriptions =
-            vec![
-                cx.subscribe(&company_list, |_, _, ev: &ListEvent, _| match ev {
-                    ListEvent::Select(ix) => {
-                        println!("List Selected: {:?}", ix);
-                    }
-                    ListEvent::Confirm(ix) => {
-                        println!("List Confirmed: {:?}", ix);
-                    }
-                    ListEvent::Cancel => {
-                        println!("List Cancelled");
-                    }
-                }),
-            ];
+        let selection_events = company_list.read(cx).selection_events().clone();
+        let _subscriptions = vec![
+            cx.subscribe(&selection_events, |_, _, _: &SelectionChange, cx| {
+                cx.notify()
+            }),
+            cx.subscribe(&company_list, |_, _, ev: &ListEvent, _| match ev {
+                ListEvent::Select(ix) => {
+                    println!("List Selected: {:?}", ix);
+                }
+                ListEvent::Confirm(ix) => {
+                    println!("List Confirmed: {:?}", ix);
+                }
+                ListEvent::Cancel => {
+                    println!("List Cancelled");
+                }
+            }),
+        ];
 
         // Spawn a background to random refresh the list
         cx.spawn(async move |this, cx| {
@@ -816,6 +835,13 @@ impl Render for ListStory {
                     .border_1()
                     .border_color(cx.theme().border)
                     .rounded(cx.theme().radius),
+            )
+            .child(
+                Label::new(format!(
+                    "{} selected",
+                    self.company_list.read(cx).selected_indices(cx).len()
+                ))
+                .text_sm(),
             )
     }
 }
