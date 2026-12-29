@@ -37,7 +37,7 @@ quad    #fd7f44    62,68 2x20
 quad    #f5f5f3    63,69.5 1x17
 quad    #fd7f44    58,88 10x1.96          corners 5
 shadow  #00000040  4,12 304x46            blur 24
-path    #1a1a1e    4,4 304x46             corners 4,4 308,4 308,42 300,50 4,50
+path    #1a1a1e    4,4 304x46             corners 4,4 294,4 308,18 308,50 4,50
 path    #f5f5f3    4,4 304x46             edges 21
 text    #f5f5f3    22,26 25x10            glyphs 3
 text    #f5f5f3    75,26 33.5x10          glyphs 4

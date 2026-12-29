@@ -1,9 +1,9 @@
 //! What a cell of a board says while something is being placed.
 
 use gpui::{
-    App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    PathBuilder, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Window, canvas, div, point, prelude::FluentBuilder as _, px,
+    App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
+    PathBuilder, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
+    Styled as _, Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 
 use super::BoardVariant;
@@ -151,7 +151,7 @@ impl Slot {
         )
     }
 
-    fn draw_free(self, window: &mut Window, cx: &mut App) -> impl IntoElement + use<> {
+    fn draw_free(self, window: &mut Window, cx: &mut App) -> Stateful<Div> {
         let theme = *cx.theme();
         let over = self.over;
         let selector = self.id.to_string();
@@ -345,7 +345,7 @@ impl RenderOnce for Slot {
             let shape = outline(cx, self.look, self.half.get());
             self.draw_taken(shape, &theme).into_any_element()
         } else {
-            self.draw_free(window, cx).into_any_element()
+            crate::a11y::brought_into_view(self.draw_free(window, cx)).into_any_element()
         }
     }
 }

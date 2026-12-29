@@ -130,7 +130,7 @@ impl RenderOnce for Shelf {
             .when(keyboard, |frame| {
                 frame.child(focus_ring(Cut::default(), theme.ring()))
             })
-            .child(row)
+            .child(crate::a11y::brought_into_view(row))
     }
 }
 

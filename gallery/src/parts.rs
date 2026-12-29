@@ -872,6 +872,9 @@ mod tests {
         }
     }
 
+    /// What stays out of sight for now: the behaviour layer tells no scroll area where a link in rich text is (#202).
+    const OUT_OF_SIGHT: [&str; 1] = ["text-view/markdown: Link \"the changelog\""];
+
     /// Who presses Tab sees where it went: the page scrolls to each control it reaches.
     #[gpui::test]
     fn a_page_follows_the_keyboard_to_every_control(cx: &mut TestAppContext) {
@@ -911,6 +914,10 @@ mod tests {
                 }
                 window.update(|window, _| window.remove_window());
             }
+        }
+        for known in OUT_OF_SIGHT {
+            let found = out_of_sight.iter().position(|at| at.starts_with(known));
+            out_of_sight.remove(found.expect("a link listed as out of sight comes into view now"));
         }
         assert!(out_of_sight.is_empty(), "{}", out_of_sight.join("\n"));
     }

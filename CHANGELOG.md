@@ -611,8 +611,8 @@ says so here with how to move.
   ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)). `Cargo.lock` takes the corrected 5.19.1
   and 6.9.0, and `deny.toml` needs no exception. An app takes them with `cargo update`. (#193)
 - A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
-  `LinkedText`, a `List`, a `Tree` and a `DataTable` that Tab reaches out of sight, as it does to every other control
-  (#156).
+  `LinkedText`, a `List`, a `Tree`, a `DataTable`, and a `Piece`, a `Slot` and a `Shelf` of a `Board` that Tab reaches out
+  of sight, as it does to every other control (#156). A link in a `TextView` does not come into view yet (#202).
 - `DatePicker` opens its calendar on what the field shows. The month in view, the day the arrow keys had gone to and the
   first day of a span stayed from the last time, so Return could choose a day nobody meant (#161).
 - The English and Korean homepages show the public module paths for `assets::Assets`, `label::Label` and its methods,
