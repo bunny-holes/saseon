@@ -35,8 +35,8 @@ board-studio          192,45.5 112.5x76.5
 board-tower           336,45.5 112.5x76.5
 board-laptop          48,45.5 112.5x76.5
 board-air             192,171.5 112.5x76.5
-board-join-1-0-right  305.5,55 29x16
-board-join-1-0-below  269,145.5 29x16
+board-join-1-0-right  305.5,58.5 29x16
+board-join-1-0-below  259,144.5 29x16
 board-join-0-0-right  -
 placing               20,306.5 600x262.5
 taken                 192,332 112.5x76.5

@@ -122,6 +122,8 @@ impl RenderOnce for Lamp {
             Size::Medium | Size::Size(_) => (16., Step::Body),
             Size::Large => (20., Step::Body),
         };
+        let style = crate::styles::StyleSheet::current(cx).instruments;
+        let step = style.lamp.unwrap_or(step);
         static_text(
             self.id,
             self.word.clone(),
@@ -129,7 +131,7 @@ impl RenderOnce for Lamp {
                 .flex()
                 .flex_none()
                 .items_start()
-                .gap_by(Space::Near)
+                .gap_by(style.lamp_gap.unwrap_or(Space::Near))
                 .child(
                     div()
                         .flex_none()

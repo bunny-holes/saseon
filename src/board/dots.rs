@@ -10,11 +10,12 @@ use gpui::{
     Style, Window, fill, point, px, relative, size,
 };
 
-use super::{Cell, Grid};
+use super::{BoardVariant, Cell, Grid, neural};
 use crate::Placement;
 use crate::draw::{Dot, Lattice, Room, Stroke, circle, paint_field};
 use crate::text::Step;
 use crate::theme::Theme;
+use gpui::{Animation, AnimationExt as _};
 
 /// How many half steps a cell is across and down.
 pub(super) const ACROSS: f32 = 32.;
@@ -27,24 +28,11 @@ const COLUMNS: RangeInclusive<i16> = 4..=28;
 const ROWS: RangeInclusive<i16> = 5..=21;
 /// A dot further right than it is down by more than this is cut away: the corner at the top right.
 const CORNER: i16 = 18;
-/// The dots of the foot a screen stands on.
-const FOOT: [(i16, i16); 8] = [
-    (16, 22),
-    (15, 23),
-    (17, 23),
-    (12, 24),
-    (14, 24),
-    (16, 24),
-    (18, 24),
-    (20, 24),
-];
 /// A screen's box goes this far round its outermost dots.
 const ROUND: f32 = 0.5;
 /// The box, in half steps.
-const WIDTH: f32 = 25.;
-const HEIGHT: f32 = 17.;
-/// How much of its width the box's cut takes: from a line half a step out from the last dots there.
-pub(super) const CUT: f32 = 5. / WIDTH;
+pub(super) const WIDTH: f32 = 25.;
+pub(super) const HEIGHT: f32 = 17.;
 /// Where what stands under a screen begins, as a share of the box's height: under its foot, and with none.
 pub(super) const UNDER_FOOT: f32 = (24. + 2. * ROUND - 4.5) / HEIGHT;
 pub(super) const UNDER_SCREEN: f32 = (21. + 2. * ROUND - 4.5) / HEIGHT;
@@ -66,25 +54,15 @@ const SWELL: f32 = 11.;
 /// The pointer on a screen: its radius, and the ground that shows round it.
 const POINTER: f32 = 7.;
 const POINTER_GAP: f32 = 4.;
-/// How far the brackets round a chosen screen stand out of its box, and how long their arms are, in half steps.
-const BRACKETS_OUT: f32 = 1.3;
-const BRACKETS_ARM: f32 = 2.75;
 /// How far a wall's middle stands out of the last dots, in half steps.
 const WALL_OUT: f32 = 1.56;
 /// The crosshair in a free cell, in half steps: its ring, and where its ticks begin and end.
 const CROSSHAIR: f32 = 1.67;
 const TICKS: (f32, f32) = (1.3, 2.67);
 
-/// How far off the dots of the screens a join between them stops.
-const JOIN_OFF: f32 = 1.25;
-/// The ring of a join and the dot in a live one, in half steps, and what a join that is down skips.
-const RING: f32 = 1.5;
-const RING_DOT: f32 = 0.52;
-const DOWN_DASH: [f32; 2] = [4., 4.];
-const DOWN_RING_DASH: [f32; 2] = [3.5, 3.5];
-/// How far a join's words stand from its ring: over it, and beside it.
+/// How far a join's words stand from its mark: over it, and beside it.
 const WORDS_OVER: f32 = 6.;
-const WORDS_BESIDE: f32 = 14.;
+const WORDS_BESIDE: f32 = 8.;
 
 impl Grid {
     /// The lattice of a board drawn in `board`: the largest whose cells fit in it, up to [`LARGEST`], with the cells in
@@ -271,7 +249,6 @@ pub(super) struct Screen {
     pub(super) lit: Lit,
     pub(super) dot: Dot,
     pub(super) color: Hsla,
-    pub(super) foot: bool,
     /// Where on it, as a share of it each way, the dots swell toward: where the pointer is.
     pub(super) swell: Option<Point<f32>>,
 }
@@ -282,8 +259,34 @@ impl Screen {
         let screen = ROWS.flat_map(|b| COLUMNS.map(move |a| (a, b)));
         screen
             .filter(move |&(a, b)| self.lit.has(a, b))
-            .chain(FOOT.into_iter().filter(move |_| self.foot))
             .filter(|&(a, b)| !clear.iter().any(|room| room.has(a, b)))
+    }
+
+    /// A thin inset leaves the solid frame continuous. The name has a
+    /// straight band across the display, even when the name is short.
+    fn display(self, name: Option<Room>, mark: Option<Room>) -> impl Iterator<Item = (i16, i16)> {
+        let bordered = matches!(self.lit, Lit::All | Lit::Hatching);
+        self.dots(&[]).filter(move |&(a, b)| {
+            (!bordered || ((6..=26).contains(&a) && (7..=19).contains(&b)))
+                && !mark.is_some_and(|area| area.has(a, b))
+                && !name.is_some_and(|area| {
+                    if bordered {
+                        (area.rows.0..=area.rows.1).contains(&b)
+                    } else {
+                        area.has(a, b)
+                    }
+                })
+        })
+    }
+
+    pub(super) fn paint_on(
+        self,
+        lattice: Lattice,
+        name: Option<Room>,
+        mark: Option<Room>,
+        window: &mut Window,
+    ) {
+        self.paint_dots(lattice, self.display(name, mark), window);
     }
 
     /// The radius of the dot at `(a, b)`, in half steps.
@@ -299,8 +302,17 @@ impl Screen {
 
     /// Paints it on `lattice`, its cell's, but for the dots in `clear`.
     pub(super) fn paint(self, lattice: Lattice, clear: &[Room], window: &mut Window) {
+        self.paint_dots(lattice, self.dots(clear), window);
+    }
+
+    fn paint_dots(
+        self,
+        lattice: Lattice,
+        lights: impl Iterator<Item = (i16, i16)>,
+        window: &mut Window,
+    ) {
         let mut dots = Dots::new();
-        for (a, b) in self.dots(clear) {
+        for (a, b) in lights {
             dots.add(
                 lattice.at(f32::from(a), f32::from(b)),
                 self.radius(a, b) * lattice.half(),
@@ -341,29 +353,21 @@ pub(super) fn paint_pointer_at(
     }
 }
 
-/// Paints the brackets round the screen drawn in `bounds`: four corners of two bars each.
-pub(super) fn paint_brackets(bounds: Bounds<Pixels>, color: Hsla, window: &mut Window) {
-    let half = lattice_of(bounds).half();
-    let (arm, line) = (px(BRACKETS_ARM * half), px(Stroke::Mark.px()));
-    let round = bounds.dilate(px(BRACKETS_OUT * half));
-    let (left, right) = (round.left(), round.right());
-    let (top, bottom) = (round.top(), round.bottom());
-    for (x, y) in [
-        (left, top),
-        (right - arm, top),
-        (right - arm, bottom - line),
-        (left, bottom - line),
-    ] {
-        window.paint_quad(fill(Bounds::new(point(x, y), size(arm, line)), color));
-    }
-    for (x, y) in [
-        (left, top),
-        (right - line, top),
-        (right - line, bottom - arm),
-        (left, bottom - arm),
-    ] {
-        window.paint_quad(fill(Bounds::new(point(x, y), size(line, arm)), color));
-    }
+/// A solid stem and crossbar join the display to the same line as a plate.
+pub(super) fn paint_stand(lattice: Lattice, ink: Hsla, window: &mut Window) {
+    let stem = lattice.between((16., 21.5), (16., 24.));
+    let base = lattice.between((12., 24.), (20., 24.));
+    let line = px(Stroke::Line.px() / 2.);
+    let stem = Bounds::from_corners(
+        point(stem.left() - line, stem.top()),
+        point(stem.right() + line, stem.bottom()),
+    );
+    let base = Bounds::from_corners(
+        point(base.left(), base.top() - line),
+        point(base.right(), base.bottom() + line),
+    );
+    window.paint_quad(fill(stem, ink));
+    window.paint_quad(fill(base, ink));
 }
 
 /// Paints the wall on `side` of the screen on `lattice`, which has a `foot` or none: a bar as long as the side.
@@ -421,20 +425,17 @@ pub(super) struct Way {
 }
 
 impl Way {
-    /// Its two ends, off the dots it runs between by less than a wall is, which it does not reach past.
+    /// End the line on the frame, or on the stand for a vertical link.
     fn ends(self) -> [(f32, f32); 2] {
         match self.toward {
             Axis::Horizontal => [
-                in_cell(self.from, 28. + JOIN_OFF, 13.),
-                in_cell(self.from, ACROSS + 4. - JOIN_OFF, 13.),
+                in_cell(self.from, 28.5, 13.),
+                in_cell(self.from, ACROSS + 3.5, 13.),
             ],
-            Axis::Vertical => {
-                let foot = if self.foot { 24. } else { 21. };
-                [
-                    in_cell(self.from, 16., foot + JOIN_OFF),
-                    in_cell(self.from, 16., DOWN + 5. - JOIN_OFF),
-                ]
-            }
+            Axis::Vertical => [
+                in_cell(self.from, 16., if self.foot { 24. } else { 21.5 }),
+                in_cell(self.from, 16., DOWN + 4.5),
+            ],
         }
     }
 
@@ -443,36 +444,9 @@ impl Way {
         lattice.at(f32::midpoint(a, c), f32::midpoint(b, d))
     }
 
-    /// Paints it: a solid line with a dot in its ring in `color` while it is `live`, dashed while it is down.
-    pub(super) fn paint(
-        self,
-        lattice: Lattice,
-        live: bool,
-        color: Hsla,
-        ground: Hsla,
-        window: &mut Window,
-    ) {
-        let pen = |dash: [f32; 2]| {
-            let pen = PathBuilder::stroke(px(Stroke::Mark.px()));
-            if live {
-                pen
-            } else {
-                pen.dash_array(&dash.map(px))
-            }
-        };
-        let [from, to] = self.ends().map(|(a, b)| lattice.at(a, b));
-        super::join::stroke(window, [from, to], pen(DOWN_DASH), color);
-        let (middle, ring) = (self.middle(lattice), RING * lattice.half());
-        let dot = live.then(|| (RING_DOT * lattice.half(), PathBuilder::fill(), color));
-        let rings = [
-            (ring, PathBuilder::fill(), ground),
-            (ring, pen(DOWN_RING_DASH), color),
-        ];
-        for (radius, builder, color) in rings.into_iter().chain(dot) {
-            if let Some(path) = circle(middle, radius, builder) {
-                window.paint_path(path, color);
-            }
-        }
+    fn paint(self, lattice: Lattice, live: bool, color: Hsla, ground: Hsla, window: &mut Window) {
+        let ends = self.ends().map(|(a, b)| lattice.at(a, b));
+        super::join::connection(ends, live, color, ground, window);
     }
 }
 
@@ -487,7 +461,11 @@ pub(super) struct OnLattice {
     joins: Joins,
     screens: Vec<Standing>,
     half: HalfStep,
+    phase: Option<Phase>,
+    pub(super) columns: f32,
 }
+
+pub(super) type Phase = Rc<std::cell::Cell<f32>>;
 
 /// A screen in its cell, under the words of the joins or over them.
 struct Standing {
@@ -497,14 +475,40 @@ struct Standing {
 }
 
 impl OnLattice {
-    pub(super) fn new(grid: Grid, theme: &Theme) -> Self {
+    pub(super) fn new(grid: Grid, theme: &Theme, variant: BoardVariant) -> Self {
         Self {
             grid,
             theme: *theme,
             joins: Vec::new(),
             screens: Vec::new(),
             half: HalfStep::default(),
+            columns: f32::from(grid.columns),
+            phase: (variant == BoardVariant::Neural).then(Phase::default),
         }
+    }
+
+    pub(super) fn phase(&self) -> Option<Phase> {
+        self.phase.clone()
+    }
+
+    pub(super) fn animated(self) -> AnyElement {
+        if let Some(phase) = self.phase()
+            && self.joins.iter().any(|(_, live, _)| *live)
+        {
+            return self
+                .with_animation(
+                    "network-phase",
+                    Animation::new(std::time::Duration::from_secs(12))
+                        .repeat()
+                        .with_max_fps(30.),
+                    move |board, t| {
+                        phase.set(t);
+                        board
+                    },
+                )
+                .into_any_element();
+        }
+        self.into_any_element()
     }
 
     /// How large its half step is, known once its screens are laid out.
@@ -573,7 +577,25 @@ impl gpui::Element for OnLattice {
         window: &mut Window,
         cx: &mut App,
     ) -> Self::PrepaintState {
-        let lattice = self.grid.lattice(bounds, window.scale_factor());
+        let target = self.grid.lattice(bounds, window.scale_factor());
+        let lattice = if (self.columns - f32::from(self.grid.columns)).abs() < f32::EPSILON {
+            target
+        } else {
+            // Interpolate between snapped grids. Snapping each intermediate
+            // frame would make all the labels jump at the same time.
+            let grid_at = |columns| {
+                Grid {
+                    columns,
+                    ..self.grid
+                }
+                .lattice(bounds, window.scale_factor())
+            };
+            let a = grid_at(self.columns.floor() as u16);
+            let b = grid_at(self.columns.ceil() as u16);
+            let t = self.columns.fract();
+            let origin = a.at(0., 0.) + (b.at(0., 0.) - a.at(0., 0.)) * t;
+            Lattice::within(origin, a.half() + (b.half() - a.half()) * t)
+        };
         self.half.set(lattice.half());
         let words = self
             .joins
@@ -581,7 +603,7 @@ impl gpui::Element for OnLattice {
             .filter_map(|(way, _, words)| Some((way, words.as_mut()?)))
             .map(|(way, words)| {
                 let room = words.layout_as_root(gpui::AvailableSpace::min_size(), window, cx);
-                let (middle, ring) = (way.middle(lattice), px(RING * lattice.half()));
+                let (middle, ring) = (way.middle(lattice), px(super::join::NODE / 2.));
                 let at = match way.toward {
                     Axis::Horizontal => point(
                         middle.x - room.width / 2.,
@@ -616,8 +638,31 @@ impl gpui::Element for OnLattice {
         cx: &mut App,
     ) {
         let (ink, muted, ground) = (self.theme.ink(), self.theme.muted(), self.theme.ground());
-        paint_field(*lattice, bounds, self.theme.field(), window, cx);
+        if let Some(phase) = &self.phase {
+            window.with_content_mask(Some(gpui::ContentMask { bounds }), |window| {
+                neural::field(bounds, &self.theme, phase.get(), window);
+            });
+        } else {
+            paint_field(
+                self.grid.lattice(bounds, window.scale_factor()),
+                bounds,
+                self.theme.field(),
+                window,
+                cx,
+            );
+        }
         for (way, live, _) in &self.joins {
+            if let Some(phase) = &self.phase {
+                let (x, y) = in_cell(way.from, 16., 13.);
+                let (dx, dy) = match way.toward {
+                    Axis::Horizontal => (ACROSS, 0.),
+                    Axis::Vertical => (0., DOWN),
+                };
+                let ends = [0.23, 0.77].map(|t| lattice.at(x + t * dx, y + t * dy));
+                let offset = (x + y) / ACROSS;
+                neural::link(ends, *live, phase.get() + offset, &self.theme, window);
+                continue;
+            }
             way.paint(
                 *lattice,
                 *live,
@@ -668,22 +713,21 @@ mod tests {
     use super::*;
 
     /// A cell as it is lit, a letter for each half step: `@` a lit dot, `.` one of the field, a space where none stands.
-    fn picture(lit: Lit, foot: bool, clear: &[Room]) -> String {
+    fn picture(lit: Lit, name: Option<Room>) -> String {
         let screen = Screen {
             lit,
             dot: Dot::Lit,
             color: gpui::black(),
-            foot,
             swell: None,
         };
-        let lights: Vec<_> = screen.dots(clear).collect();
+        let lights: Vec<_> = screen.display(name, None).collect();
         let mut picture = String::new();
         for b in 3..26 {
             let line: String = (2..31)
                 .map(|a| {
                     if lights.contains(&(a, b)) {
                         '@'
-                    } else if (a + b) % 2 == 0 && !clear.iter().any(|room| room.has(a, b)) {
+                    } else if (a + b) % 2 == 0 && !name.is_some_and(|room| room.has(a, b)) {
                         '.'
                     } else {
                         ' '
@@ -708,12 +752,12 @@ mod tests {
             "dots",
             format!(
                 "there\n{}\naway\n{}\nwaits\n{}\nnew\n{}\na free cell\n{}\na cell that refuses\n{}",
-                picture(Lit::All, true, &[NAME]),
-                picture(Lit::Hatching, true, &[NAME]),
-                picture(Lit::BrokenEdge, true, &[NAME]),
-                picture(Lit::Edge, true, &[NAME]),
-                picture(Lit::Edge, false, &[]),
-                picture(Lit::Crossed, false, &[]),
+                picture(Lit::All, Some(NAME)),
+                picture(Lit::Hatching, Some(NAME)),
+                picture(Lit::BrokenEdge, Some(NAME)),
+                picture(Lit::Edge, Some(NAME)),
+                picture(Lit::Edge, None),
+                picture(Lit::Crossed, None),
             )
         );
     }
@@ -758,13 +802,12 @@ mod tests {
             lit: Lit::All,
             dot: Dot::Lit,
             color: gpui::black(),
-            foot: true,
             swell: Some(point(0., 1.)),
         };
         assert!((screen.radius(4, 21) - 1.).abs() < 1e-6);
-        assert!((screen.radius(28, 6) - 0.4).abs() < 1e-6);
+        assert!((screen.radius(28, 6) - Dot::Lit.share() / 2.).abs() < 1e-6);
         let near = screen.radius(8, 18);
-        assert!(near > 0.4 && near < 1., "{near}");
+        assert!(near > Dot::Lit.share() / 2. && near < 1., "{near}");
     }
 
     #[test]

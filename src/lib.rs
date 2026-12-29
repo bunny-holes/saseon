@@ -165,6 +165,7 @@ pub mod status_bar;
 #[cfg(feature = "parts")]
 pub mod stepper;
 pub mod styled;
+pub mod styles;
 pub mod surface;
 pub mod switch;
 #[cfg(feature = "parts")]

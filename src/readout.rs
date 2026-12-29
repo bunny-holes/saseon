@@ -41,7 +41,7 @@ pub struct Readout {
     widest: Option<SharedString>,
     group: Option<usize>,
     stale: Option<SharedString>,
-    size: Size,
+    size: Option<Size>,
 }
 
 impl Readout {
@@ -56,7 +56,7 @@ impl Readout {
             widest: None,
             group: None,
             stale: None,
-            size: Size::Medium,
+            size: None,
         }
     }
 
@@ -110,8 +110,8 @@ impl Readout {
     }
 
     /// The step the figures are set in.
-    const fn step(&self) -> Step {
-        match self.size {
+    const fn step(size: Size) -> Step {
+        match size {
             Size::XSmall | Size::Small => Step::Value,
             Size::Medium | Size::Size(_) => Step::Figure,
             Size::Large => Step::Sign,
@@ -163,7 +163,7 @@ fn groups(code: &str, group: usize, between: &str, apart: &str) -> String {
 
 impl Sizable for Readout {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 }
@@ -206,12 +206,18 @@ fn under(step: Step, window: &Window) -> Pixels {
 impl RenderOnce for Readout {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let step = self.step();
+        let style = crate::styles::StyleSheet::current(cx).readout;
+        let step = self
+            .size
+            .map(Self::step)
+            .or(style.value)
+            .unwrap_or(Step::Figure);
+        let unit = style.unit.unwrap_or(Step::Mono);
         let read = self.read();
         let tone = if self.stale.is_some() || self.value.is_none() {
             Tone::Muted
         } else {
-            Tone::Ink
+            style.tone.unwrap_or(Tone::Ink)
         };
         let shown = self
             .value
@@ -224,13 +230,13 @@ impl RenderOnce for Readout {
             div().flex_none().w(room)
         });
         // Small words beside the figures stand on the same line as they do.
-        let raised = under(step, window) - under(Step::Mono, window);
+        let raised = under(step, window) - under(unit, window);
         let beside = |words: SharedString, apart: Space| {
             div()
                 .flex_none()
                 .pl(px(apart.px()))
                 .pb(raised.max(px(0.)))
-                .step(Step::Mono)
+                .step(unit)
                 .tone(Tone::Muted, &theme)
                 .child(words)
         };
@@ -249,11 +255,11 @@ impl RenderOnce for Readout {
                 .flex()
                 .flex_col()
                 .flex_none()
-                .gap_by(Space::Tight)
+                .gap_by(style.gap.unwrap_or(Space::Tight))
                 .when(at_the_end, gpui::Styled::items_end)
                 .children(self.label.map(|label| {
                     div()
-                        .step(Step::Mono)
+                        .step(style.label.unwrap_or(Step::Mono))
                         .tone(Tone::Muted, &theme)
                         .child(label)
                 }))
@@ -262,7 +268,14 @@ impl RenderOnce for Readout {
                         .flex()
                         .items_end()
                         .children(before)
-                        .child(div().flex_none().step(step).tone(tone, &theme).child(shown))
+                        .child(
+                            div()
+                                .flex_none()
+                                .pb((-raised).max(px(0.)))
+                                .step(step)
+                                .tone(tone, &theme)
+                                .child(shown),
+                        )
                         .children(self.unit.map(|unit| beside(unit, Space::Tight)))
                         .children(self.stale.map(|when| beside(when, Space::Gap)))
                         .children(after),

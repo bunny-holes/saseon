@@ -124,21 +124,21 @@ impl Hatch {
 ///
 /// | Step | Half steps | Dot |
 /// | --- | --- | --- |
-/// | `Field` | 0.47 | the field nothing stands in |
+/// | `Field` | 0.36 | the field nothing stands in |
 /// | `Edge` | 0.5 | the edge of a place that is free |
-/// | `Lit` | 0.8 | what is there |
-/// | `Hatched` | 0.84 | what is away: fewer dots, quieter, so a little larger |
+/// | `Lit` | 0.6 | what is there |
+/// | `Hatched` | 0.68 | what is away: fewer dots, quieter, so a little larger |
 /// | `Swollen` | 2 | right under the pointer, where the dots run together |
 #[non_exhaustive]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Dot {
-    /// 0.47 of a half step: the field nothing stands in.
+    /// 0.36 of a half step: the field nothing stands in.
     Field,
     /// 0.5: the edge of a place that is free.
     Edge,
-    /// 0.8: what is there.
+    /// 0.6: what is there.
     Lit,
-    /// 0.84: what is away, drawn as hatching.
+    /// 0.68: what is away, drawn as hatching.
     Hatched,
     /// 2: right under the pointer, where the dots run together.
     Swollen,
@@ -168,10 +168,10 @@ impl Dot {
     /// The dot's diameter, in half steps of its lattice.
     pub const fn share(self) -> f32 {
         match self {
-            Self::Field => 0.47,
+            Self::Field => 0.36,
             Self::Edge => 0.5,
-            Self::Lit => 0.8,
-            Self::Hatched => 0.84,
+            Self::Lit => 0.6,
+            Self::Hatched => 0.68,
             Self::Swollen => 2.,
         }
     }

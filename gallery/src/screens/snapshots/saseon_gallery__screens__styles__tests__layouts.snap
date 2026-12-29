@@ -1,0 +1,27 @@
+---
+source: gallery/src/screens/styles.rs
+expression: boxes
+---
+reference-plate  245,200 436x132
+preview-plate    731,200 436x124
+preview-path     731,392 436x127
+preview-less     731,340 60x36
+preview-more     799,340 60x36
+preview-restore  867,340 151x36
+preview-power    1095,218 56x56
+
+reference-plate  245,200 316x132
+preview-plate    611,200 316x124
+preview-path     611,392 316x92
+preview-less     611,340 60x36
+preview-more     679,340 60x36
+preview-restore  747,340 151x36
+preview-power    855,218 56x56
+
+reference-plate  33,711.5 324x132
+preview-plate    33,224 324x124
+preview-path     33,416 324x94.5
+preview-less     33,364 60x36
+preview-more     101,364 60x36
+preview-restore  169,364 151x36
+preview-power    285,242 56x56

@@ -167,7 +167,12 @@ impl Theme {
             notification: self.notification,
             ..Self::new(self.scheme, other)
         };
+        // An imported palette may not mirror the two modes. Keep precisely
+        // the ink supplied for this surface, including on a second inversion.
         inverted.tokens[Token::Panel as usize] = self.plate();
+        inverted.tokens[Token::Ink as usize] = self.onplate();
+        inverted.tokens[Token::Plate as usize] = self.onplate();
+        inverted.tokens[Token::OnPlate as usize] = self.plate();
         inverted
     }
 

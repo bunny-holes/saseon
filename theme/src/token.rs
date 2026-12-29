@@ -212,8 +212,19 @@ impl Token {
 }
 
 impl Scheme {
+    /// Give a semantic token its light and dark values. The underlying palettes
+    /// stay available for the roles the app has not changed.
+    #[must_use]
+    pub const fn with_token(mut self, token: Token, light: Oklch, dark: Oklch) -> Self {
+        self.overrides[token as usize] = Some([light, dark]);
+        self
+    }
+
     /// The colour `token` takes in this scheme in `mode`.
     pub const fn token(&self, token: Token, mode: ThemeMode) -> Oklch {
+        if let Some(values) = self.overrides[token as usize] {
+            return values[mode as usize];
+        }
         let pairing = token.pairing();
         let palette = self.palette(pairing.role);
         let shade = pairing.shade(mode);

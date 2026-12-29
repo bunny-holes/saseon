@@ -30,7 +30,7 @@ use saseon::link::Link;
 use saseon::linked_text::LinkedText;
 use saseon::list::ListItem;
 use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
-use saseon::motion::Pace;
+use saseon::motion::{Pace, PageSlide};
 use saseon::notification::Notification;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
@@ -209,7 +209,12 @@ impl Gallery {
                             .child(looks),
                     ),
             )
-            .child(div().flex_1().min_h_0().child(view))
+            .child(div().flex_1().min_h_0().child(PageSlide::new(
+                "sample-travel",
+                shown as usize,
+                gpui::Axis::Horizontal,
+                view,
+            )))
     }
 }
 
@@ -281,53 +286,68 @@ impl Render for Gallery {
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
-            .child(if let Some(screens) = screens {
-                screens.into_any_element()
-            } else {
-                div()
-                    .id(if self.page == Page::Library {
-                        "library"
-                    } else {
-                        "examples"
-                    })
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .flex()
-                    .flex_col()
-                    .pt(px(GAP))
-                    .pr(px(PADDING) + safe.right)
-                    .pb(px(PADDING) + safe.bottom)
-                    .pl(px(PADDING) + safe.left)
-                    .child(if self.page == Page::Library {
-                        div()
-                            .flex_none()
-                            .flex()
-                            .flex_wrap()
-                            .gap(px(GAP))
-                            .child(card("COLOUR", tokens(theme), theme))
-                            .child(card("TYPE", type_specimen(theme), theme))
-                            .child(card("LETTERING", lettering(theme), theme))
-                            .child(card("FORM", form(theme), theme))
-                            .child(card("DRAWING", drawing(theme), theme))
-                            .child(card("CONTROLS", controls(self.switches, cx), theme))
-                            .child(card("ICONS", icons(theme), theme))
-                            .child(card("ASK", ask(self.answer, cx), theme))
-                            .child(card("FILLS & TONES", fills(theme), theme))
-                            .child(card("TEXT STEPS", steps(theme), theme))
-                            .child(card("SPACE", spacing(theme), theme))
-                            .child(card("CHOOSING", choosing(self, cx), theme))
-                            .child(card("TYPING", typing(fields), theme))
-                            .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
-                            .child(card("NOTICES", notices(), theme))
-                            .child(card("CARDS & ROWS", things(theme), theme))
-                            .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme))
-                            .child(card("DIALOG & DARK", dialog_and_dark(), theme))
-                    } else {
-                        self.examples.cards(theme, cx)
-                    })
-                    .into_any_element()
-            })
+            .child(
+                div().flex_1().min_h_0().child(PageSlide::new(
+                    "gallery-travel",
+                    self.page as usize,
+                    gpui::Axis::Horizontal,
+                    div()
+                        .size_full()
+                        .flex()
+                        .flex_col()
+                        .child(if let Some(screens) = screens {
+                            screens.into_any_element()
+                        } else {
+                            div()
+                                .id(if self.page == Page::Library {
+                                    "library"
+                                } else {
+                                    "examples"
+                                })
+                                .flex_1()
+                                .min_h_0()
+                                .overflow_y_scroll()
+                                .flex()
+                                .flex_col()
+                                .pt(px(GAP))
+                                .pr(px(PADDING) + safe.right)
+                                .pb(px(PADDING) + safe.bottom)
+                                .pl(px(PADDING) + safe.left)
+                                .child(if self.page == Page::Library {
+                                    div()
+                                        .flex_none()
+                                        .flex()
+                                        .flex_wrap()
+                                        .gap(px(GAP))
+                                        .child(card("COLOUR", tokens(theme), theme))
+                                        .child(card("TYPE", type_specimen(theme), theme))
+                                        .child(card("LETTERING", lettering(theme), theme))
+                                        .child(card("FORM", form(theme), theme))
+                                        .child(card("DRAWING", drawing(theme), theme))
+                                        .child(card("CONTROLS", controls(self.switches, cx), theme))
+                                        .child(card("ICONS", icons(theme), theme))
+                                        .child(card("ASK", ask(self.answer, cx), theme))
+                                        .child(card("FILLS & TONES", fills(theme), theme))
+                                        .child(card("TEXT STEPS", steps(theme), theme))
+                                        .child(card("SPACE", spacing(theme), theme))
+                                        .child(card("CHOOSING", choosing(self, cx), theme))
+                                        .child(card("TYPING", typing(fields), theme))
+                                        .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
+                                        .child(card("NOTICES", notices(), theme))
+                                        .child(card("CARDS & ROWS", things(theme), theme))
+                                        .child(card(
+                                            "MESSAGE LIST",
+                                            message_list(&lines, theme, cx),
+                                            theme,
+                                        ))
+                                        .child(card("DIALOG & DARK", dialog_and_dark(), theme))
+                                } else {
+                                    self.examples.cards(theme, cx)
+                                })
+                                .into_any_element()
+                        }),
+                )),
+            )
     }
 }
 
@@ -1778,6 +1798,7 @@ mod tests {
             ("screen-rig", Screen::Rig),
             ("screen-settings", Screen::Settings),
             ("screen-states", Screen::States),
+            ("screen-styles", Screen::Styles),
             ("screen-desk", Screen::Desk),
         ] {
             click(window, id);

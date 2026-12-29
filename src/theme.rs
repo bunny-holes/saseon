@@ -12,6 +12,8 @@ use gpui::{
     AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
     LayoutId, Pixels, Window,
 };
+#[cfg(feature = "shadcn")]
+pub use saseon_theme::shadcn;
 pub use saseon_theme::{
     ActiveTheme, DISPLAY, Danger, Fill, MONO, Oklch, Pairing, Palette, Role, SANS, STENCIL, Scheme,
     Shade, Theme, ThemeMode, Token, Tone, kit, oklch, palettes,
@@ -44,8 +46,12 @@ fn base_colors(theme: &Theme) -> gpui_base::ColorTokens {
     colors.surface = theme.panel();
     colors.surface_foreground = theme.ink();
     colors.primary = theme.signal();
-    // The shades `signal` takes.
-    colors.primary_foreground = theme.on_pair(Role::Primary, Shade::S700, Shade::S400);
+    // An external primary pair can replace the palette shades together.
+    colors.primary_foreground = if theme.signal() == theme.accent() {
+        theme.onaccent()
+    } else {
+        theme.on_pair(Role::Primary, Shade::S700, Shade::S400)
+    };
     colors.secondary = theme.panel2();
     colors.secondary_foreground = theme.ink();
     colors.muted = theme.panel2();
@@ -91,8 +97,17 @@ fn hand_to_base(theme: &Theme, cx: &mut App) {
 /// Keeps the behaviour layer in the app's theme from now on: in the one set now, if any, and in each one set after,
 /// however it is set ([`Theme::sync_system_appearance`], [`Theme::change`], or the app's own `set_global`). [`crate::init`] calls it once.
 pub(crate) fn keep_base_in_theme(cx: &mut App) {
+    // The first window can draw before the theme observer runs. A browser has
+    // only the bundled faces, including for inline code and the diff.
+    cx.global_mut::<gpui_base::Theme>().tokens.typography.mono = MONO.into();
     if let Some(theme) = cx.try_global::<Theme>().copied() {
         hand_to_base(&theme, cx);
+    } else {
+        #[cfg(feature = "diff")]
+        cx.set_global(crate::diff::theme(&Theme::new(
+            &Scheme::SASEON,
+            ThemeMode::Light,
+        )));
     }
     cx.observe_global::<Theme>(|cx| {
         if let Some(theme) = cx.try_global::<Theme>().copied() {
@@ -100,6 +115,16 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
         }
     })
     .detach();
+}
+
+/// Draws a subtree with `scheme` in the current light or dark mode. Like [`in_mode`],
+/// this affects tokens read while drawing the subtree, including the behaviour layer.
+/// Colours read by an app before it builds the subtree are already resolved.
+pub fn in_scheme<E: IntoElement>(scheme: &'static Scheme, element: E) -> InMode<E::Element> {
+    InMode {
+        look: Look::Scheme(scheme),
+        element: element.into_element(),
+    }
 }
 
 /// Draws `element` and everything in it in `mode`, whatever the app's: a player or a picture-in-picture that stays dark
@@ -223,6 +248,9 @@ pub(crate) fn making<C: std::borrow::BorrowMut<App>, R>(
 /// The look an element is drawn in, by what it is of the one round it.
 #[derive(Clone, Copy, Debug)]
 enum Look {
+    Scheme(&'static Scheme),
+    Styles(crate::styles::StyleSheet),
+    Isolated(crate::styles::StyleSheet),
     /// Light or dark, whatever is round it.
     Mode(ThemeMode),
     /// That of what stands on this fill of the one round it.
@@ -238,6 +266,20 @@ pub struct InMode<E> {
 }
 
 impl<E> InMode<E> {
+    pub(crate) fn styled(styles: crate::styles::StyleSheet, element: E) -> Self {
+        Self {
+            look: Look::Styles(styles),
+            element,
+        }
+    }
+
+    pub(crate) fn isolated(styles: crate::styles::StyleSheet, element: E) -> Self {
+        Self {
+            look: Look::Isolated(styles),
+            element,
+        }
+    }
+
     /// Runs `draw` in this look, and puts the one round it back after.
     fn within<R>(
         &mut self,
@@ -247,6 +289,17 @@ impl<E> InMode<E> {
     ) -> R {
         let outer = *cx.theme();
         let inner = match self.look {
+            Look::Styles(styles) => {
+                return styles.within(cx, |cx| draw(&mut self.element, window, cx));
+            }
+            Look::Isolated(styles) => {
+                return styles.alone(cx, |cx| draw(&mut self.element, window, cx));
+            }
+            Look::Scheme(scheme) => {
+                let mut inner = Theme::new(scheme, outer.mode());
+                inner.notification = outer.notification;
+                inner
+            }
             Look::Mode(mode) if mode == outer.mode() => {
                 return draw(&mut self.element, window, cx);
             }
@@ -893,6 +946,21 @@ mod tests {
     ) -> (gpui_base::ThemeAppearance, gpui_base::ColorTokens) {
         let theme = Theme::new(scheme, look);
         (base_appearance(&theme), base_colors(&theme))
+    }
+
+    #[gpui::test]
+    fn code_uses_the_bundled_face_before_the_first_theme_notification(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            crate::init(cx);
+            assert_eq!(cx.global::<gpui_base::Theme>().tokens.typography.mono, MONO);
+            #[cfg(feature = "diff")]
+            assert_eq!(
+                cx.global::<saseon_kit::diff::DiffTheme>().mono_font_family,
+                MONO
+            );
+        });
     }
 
     #[gpui::test]

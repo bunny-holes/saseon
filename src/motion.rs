@@ -5,6 +5,9 @@
 //! stands still while `App::reduce_motion` is set: a one-shot motion shows its end at once and a repeating one its
 //! start, and no frame is asked for.
 
+mod page;
+pub use page::PageSlide;
+
 pub use saseon_core::motion::*;
 /// How long a change takes, by what changes, from `saseon-theme`: `Animation::new(Pace::Answer.duration())`, along
 /// [`standard`] for what answers the pointer or takes its place, [`ease_out`] for what lets go or sweeps out.

@@ -16,6 +16,8 @@ pub use saseon_core::geometry::Cut;
 pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Stroke};
 
 mod dots;
+mod outline;
+pub(crate) use outline::Outline;
 
 pub use dots::field;
 #[cfg(feature = "parts")]
@@ -242,7 +244,7 @@ pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl Into
         .left_0()
         .right_0()
         .bottom(px(-foot))
-        .child(plate(cut(chamfer), Some(fill), None))
+        .child(outline::Choice { chamfer, fill })
 }
 
 /// How much deeper a plate's cut goes while it is held down: what is pressed gives, with no shadow to say so.
@@ -287,11 +289,15 @@ impl Faces {
 
 /// A plate whose border may be dashed.
 pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl IntoElement {
+    Outline::Cut(cut).plate(fill, border)
+}
+
+fn shaped_plate(shape: Outline, fill: Option<Hsla>, border: Option<Border>) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
             if let Some(fill) = fill
-                && let Some(path) = polygon(&outline(bounds, 0., cut), PathBuilder::fill())
+                && let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill())
             {
                 window.paint_path(path, fill);
             }
@@ -303,7 +309,7 @@ pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl
                         PathBuilder::stroke(px(Stroke::Hair.px())).dash_array(&BORDER_DASH.map(px)),
                     ),
                 };
-                if let Some(path) = polygon(&outline(bounds, 0.5, cut), line) {
+                if let Some(path) = polygon(&shape.points(bounds, 0.5), line) {
                     window.paint_path(path, color);
                 }
             }
@@ -432,12 +438,13 @@ fn clip_to_band(polygon: &[Xy], low: f32, high: f32) -> Vec<Xy> {
 fn paint_hatch_lines(
     window: &mut Window,
     bounds: Bounds<Pixels>,
-    cut: Cut,
+    shape: Outline,
     line: Hsla,
     thickness: f32,
 ) {
     let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
-    let local: Vec<Xy> = outline(bounds, 0., cut)
+    let local: Vec<Xy> = shape
+        .points(bounds, 0.)
         .iter()
         .map(|corner| (f32::from(corner.x) - left, f32::from(corner.y) - top))
         .collect();
@@ -464,13 +471,24 @@ fn paint_hatch_lines(
 /// A cut-corner box filled with `ground` and crossed by the draft's hatch lines in `line`. Use it as a child of a
 /// relative box, under the border.
 pub fn hatch(cut: Cut, line: Hsla, ground: Hsla) -> impl IntoElement {
+    shaped_hatch(Outline::Cut(cut), Some(ground), line, Hatch::LINE)
+}
+
+pub(crate) fn shaped_hatch(
+    shape: Outline,
+    ground: Option<Hsla>,
+    line: Hsla,
+    thickness: f32,
+) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
-            if let Some(path) = polygon(&outline(bounds, 0., cut), PathBuilder::fill()) {
+            if let Some(ground) = ground
+                && let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill())
+            {
                 window.paint_path(path, ground);
             }
-            paint_hatch_lines(window, bounds, cut, line, Hatch::LINE);
+            paint_hatch_lines(window, bounds, shape, line, thickness);
         },
     )
     .absolute()
@@ -482,16 +500,7 @@ pub fn hatch(cut: Cut, line: Hsla, ground: Hsla) -> impl IntoElement {
 /// The hatch lines alone, with nothing under them: a cut-corner box crossed by lines of `line`, each `thickness`
 /// thick, 6px apart. Use it as a child of a relative box.
 pub fn hatch_lines(cut: Cut, line: Hsla, thickness: f32) -> impl IntoElement {
-    canvas(
-        |_, _, _| (),
-        move |bounds, (), window: &mut Window, _: &mut App| {
-            paint_hatch_lines(window, bounds, cut, line, thickness);
-        },
-    )
-    .absolute()
-    .top_0()
-    .left_0()
-    .size_full()
+    shaped_hatch(Outline::Cut(cut), None, line, thickness)
 }
 
 /// A circle of `radius` around `center`, built with `builder`: a fill or a stroke.

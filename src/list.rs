@@ -43,7 +43,7 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use crate::card::{NEW, Parts, dimmed};
-use crate::draw::{Chamfer, Cut, Stroke, chosen_plate, cut, focus_ring};
+use crate::draw::{Chamfer, Outline, Stroke, chosen_plate};
 use crate::icon::Icon;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -75,7 +75,7 @@ pub struct ListItem {
     style: StyleRefinement,
     parts: Parts,
     leading: Option<AnyElement>,
-    size: Size,
+    size: Option<Size>,
     separator: bool,
     secondary_selected: bool,
     confirmed: bool,
@@ -95,7 +95,7 @@ impl ListItem {
             style: StyleRefinement::default(),
             parts: Parts::new(id, SharedString::default()),
             leading: None,
-            size: Size::Medium,
+            size: None,
             separator: false,
             secondary_selected: false,
             confirmed: false,
@@ -280,7 +280,7 @@ impl Disableable for ListItem {
 
 impl Sizable for ListItem {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 }
@@ -299,13 +299,19 @@ impl RenderOnce for ListItem {
         }
         let state = self.parts.state;
         let titled = !self.parts.title.is_empty();
-        let theme = if state.chosen {
-            outer.inverted()
-        } else {
-            outer
-        };
+        let outlined =
+            crate::styles::StyleSheet::current(cx).outline_selection == Some(true) && titled;
+        let invert = state.chosen && !outlined;
+        let theme = if invert { outer.inverted() } else { outer };
         let chamfer = if titled { Chamfer::Row } else { Chamfer::Key };
-        let large = self.size == Size::Large;
+        let large = self.size.map_or_else(
+            || {
+                crate::styles::StyleSheet::current(cx)
+                    .large_rows
+                    .unwrap_or(false)
+            },
+            |size| size == Size::Large,
+        );
         let steps = if large {
             (Step::Name, Step::Mono)
         } else {
@@ -320,7 +326,7 @@ impl RenderOnce for ListItem {
         let (host, keyboard) = self.parts.host_on(self.base, window, cx);
         let suffix = self
             .suffix
-            .map(|suffix| making(state.chosen, cx, |cx| suffix(window, cx)));
+            .map(|suffix| making(invert, cx, |cx| suffix(window, cx)));
         let check = self.check_icon.map(|icon| {
             // Read as what it marks unless the app named it.
             let icon = if icon.is_named() {
@@ -353,7 +359,18 @@ impl RenderOnce for ListItem {
             })
             .step(Step::Body)
             .map(|row| {
-                if state.chosen {
+                if outlined {
+                    let shape = Outline::current(cx, chamfer, true);
+                    let border = state
+                        .chosen
+                        .then(|| crate::draw::Border::Solid(outer.signal()));
+                    let fill = if state.chosen {
+                        outer.panel2()
+                    } else {
+                        outer.panel()
+                    };
+                    row.child(shape.plate(Some(fill), border))
+                } else if state.chosen {
                     // The line under the row keeps its room, with the plate over it.
                     row.tone(Tone::Ink, &theme)
                         .border_b(px(Stroke::Hair.px()))
@@ -410,15 +427,11 @@ impl RenderOnce for ListItem {
                 row.hover(move |style| style.bg(theme.panel2()))
             })
             .when(keyboard, |row| {
-                let shape = if state.chosen {
-                    cut(chamfer)
-                } else {
-                    Cut::default()
-                };
+                let shape = Outline::current(cx, chamfer, state.chosen);
                 // The ring stands round the row, on what the row stands on.
-                row.child(focus_ring(shape, outer.ring()))
+                row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style);
-        turned(state.chosen, dimmed(row, off))
+        turned(invert, dimmed(row, off))
     }
 }

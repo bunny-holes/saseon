@@ -122,7 +122,7 @@ impl DescriptionItem {
 #[derive(IntoElement)]
 pub struct DescriptionList {
     items: Vec<DescriptionItem>,
-    size: Size,
+    size: Option<Size>,
     layout: Layout,
     label_width: DefiniteLength,
     bordered: bool,
@@ -149,7 +149,7 @@ impl DescriptionList {
     pub fn new() -> Self {
         Self {
             items: Vec::new(),
-            size: Size::Medium,
+            size: None,
             layout: Layout::Rows(Axis::Horizontal),
             label_width: px(120.).into(),
             bordered: false,
@@ -244,7 +244,7 @@ impl DescriptionList {
 
 impl Sizable for DescriptionList {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 }
@@ -287,7 +287,7 @@ fn pair(
 
 impl DescriptionList {
     fn rows(self, axis: Axis, theme: &Theme) -> Vec<Div> {
-        let (gap, pad_x, pad_y) = room(self.size);
+        let (gap, pad_x, pad_y) = room(self.size.unwrap_or(Size::Medium));
         let bordered = self.bordered;
         let (pad_x, pad_y) = if bordered { (pad_x, pad_y) } else { (0., 0.) };
         let horizontal = axis == Axis::Horizontal;
@@ -355,8 +355,8 @@ impl DescriptionList {
 
     fn pairs_in_a_strip(self, theme: &Theme) -> Vec<Div> {
         let bordered = self.bordered;
-        let (_, pad_x, pad_y) = room(self.size);
-        let value_step = if self.size == Size::Large {
+        let (_, pad_x, pad_y) = room(self.size.unwrap_or(Size::Medium));
+        let value_step = if self.size == Some(Size::Large) {
             Step::Heading
         } else {
             Step::Value
@@ -386,10 +386,19 @@ impl DescriptionList {
 }
 
 impl RenderOnce for DescriptionList {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        if self.layout == Layout::Strip
+            && self.size.is_none()
+            && crate::styles::StyleSheet::current(cx)
+                .instruments
+                .large_strip
+                == Some(true)
+        {
+            self.size = Some(Size::Large);
+        }
         let bordered = self.bordered;
-        let (gap, pad_x, _) = room(self.size);
+        let (gap, pad_x, _) = room(self.size.unwrap_or(Size::Medium));
         let list = div()
             .id("description-list")
             .role(Role::DescriptionList)

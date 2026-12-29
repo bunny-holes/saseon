@@ -9,11 +9,10 @@ use gpui::{
 use super::BoardVariant;
 use super::dots::{self, Lit, Screen};
 use super::join::stroke;
-use super::piece::{CUT, over, placed};
+use super::piece::{outline, over, placed};
 use crate::callback::Callback;
 use crate::draw::{
-    Cut, Dot, Room, Stroke, focus_ring, focus_ring_round, focus_visible, hatch_lines, paint_field,
-    polygon,
+    Cut, Dot, Outline, Room, Stroke, focus_ring, focus_visible, paint_field, polygon, shaped_hatch,
 };
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
@@ -101,17 +100,17 @@ impl Slot {
         self.taken
     }
 
-    pub(super) fn in_dots(mut self, half: dots::HalfStep) -> Self {
-        self.look = BoardVariant::Dots;
+    pub(super) fn in_dots(mut self, half: dots::HalfStep, variant: BoardVariant) -> Self {
+        self.look = variant;
         self.half = half;
         self
     }
 
-    fn draw_taken(self, theme: &Theme) -> impl IntoElement + use<> {
+    fn draw_taken(self, shape: Outline, theme: &Theme) -> impl IntoElement + use<> {
         let group = SharedString::from(format!("{}-group", self.id));
         let selector = self.id.to_string();
         let over = self.over;
-        let in_dots = self.look == BoardVariant::Dots;
+        let in_dots = self.look != BoardVariant::Plates;
         let layer = || div().absolute().top_0().left_0().size_full();
         crate::a11y::disabled(
             div()
@@ -129,8 +128,9 @@ impl Slot {
                         layer()
                             .when(over, gpui::Styled::invisible)
                             .group_hover(group.clone(), gpui::Styled::invisible)
-                            .child(hatch_lines(
-                                Cut::top_right(CUT),
+                            .child(shaped_hatch(
+                                shape,
+                                None,
                                 theme.muted().opacity(HATCHING),
                                 HATCH,
                             )),
@@ -144,7 +144,7 @@ impl Slot {
                             if in_dots {
                                 layer.child(refused(theme))
                             } else {
-                                layer.child(crossed_out())
+                                layer.child(crossed_out(shape))
                             }
                         }),
                 ),
@@ -168,7 +168,7 @@ impl Slot {
         let keyboard = focus
             .as_ref()
             .is_some_and(|focus| focus_visible(focus, window));
-        let in_dots = self.look == BoardVariant::Dots;
+        let in_dots = self.look != BoardVariant::Plates;
         let group = SharedString::from(format!("{}-group", self.id));
         let words = self.words.filter(|_| over);
         let slot = div()
@@ -186,7 +186,26 @@ impl Slot {
                 slot.cursor_pointer()
                     .on_click(move |event, window, cx| click(event, window, cx))
             });
+        if self.look == BoardVariant::Neural {
+            let shape = Outline::Rounded(1000.);
+            return slot
+                .child(shape.plate(
+                    Some(theme.panel()),
+                    Some(crate::draw::Border::Dashed(theme.signal())),
+                ))
+                .child(match words {
+                    Some(words) => Label::title(words)
+                        .max_w_full()
+                        .truncate()
+                        .into_any_element(),
+                    None => Icon::new(IconName::Plus)
+                        .tone(Tone::Signal, &theme)
+                        .into_any_element(),
+                })
+                .when(keyboard, |slot| slot.child(shape.focus(theme.ring())));
+        }
         if in_dots {
+            let shape = outline(cx, self.look, self.half.get());
             return slot
                 .group(group.clone())
                 .child(free_in_dots(
@@ -196,12 +215,7 @@ impl Slot {
                     group,
                     &theme,
                 ))
-                .when(keyboard, |slot| {
-                    slot.child(focus_ring_round(
-                        |slot| Cut::top_right(f32::from(slot.size.width) * dots::CUT),
-                        theme.ring(),
-                    ))
-                });
+                .when(keyboard, |slot| slot.child(shape.focus(theme.ring())));
         }
         slot.rule(Side::Around, Tone::Signal, &theme)
             .map(|slot| {
@@ -252,7 +266,6 @@ fn free_in_dots(
         lit,
         dot,
         color,
-        foot: false,
         swell: None,
     };
     let frame = div().size_full().flex().items_center().justify_center();
@@ -317,7 +330,6 @@ fn refused(theme: &Theme) -> impl IntoElement + use<> {
                 lit: Lit::Crossed,
                 dot: Dot::Lit,
                 color: theme.ink(),
-                foot: false,
                 swell: None,
             };
             screen.paint(lattice, &[], window);
@@ -330,7 +342,8 @@ impl RenderOnce for Slot {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         if self.taken {
             let theme = *cx.theme();
-            self.draw_taken(&theme).into_any_element()
+            let shape = outline(cx, self.look, self.half.get());
+            self.draw_taken(shape, &theme).into_any_element()
         } else {
             self.draw_free(window, cx).into_any_element()
         }
@@ -339,27 +352,26 @@ impl RenderOnce for Slot {
 
 /// The veil over a taken cell, cut as the piece under it, with a cross from corner to corner. The line toward the cut
 /// corner ends on the cut.
-fn crossed_out() -> impl IntoElement {
+fn crossed_out(shape: Outline) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
             let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
             let at = |x: f32, y: f32| point(bounds.origin.x + px(x), bounds.origin.y + px(y));
-            let plate = [
-                at(0., 0.),
-                at(width - CUT, 0.),
-                at(width, CUT),
-                at(width, height),
-                at(0., height),
-            ];
-            if let Some(path) = polygon(&plate, PathBuilder::fill()) {
+            if let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill()) {
                 window.paint_path(path, Theme::VEIL);
             }
-            // The line up from the bottom left meets the cut, where x - y is the width less the cut, a share of the way.
-            let share = (width - CUT + height) / (width + height);
+            let (inset, cut) = match shape {
+                Outline::Rounded(radius) => (radius.min(width.min(height) / 2.) / 2., 0.),
+                Outline::Cut(cut) => (0., cut.top_right),
+            };
+            let fraction = 1. - cut / (width + height).max(1.);
             for ends in [
-                [at(0., 0.), at(width, height)],
-                [at(0., height), at(share * width, height - share * height)],
+                [at(inset, inset), at(width - inset, height - inset)],
+                [
+                    at(inset, height - inset),
+                    at(fraction * width - inset, height - fraction * height + inset),
+                ],
             ] {
                 stroke(window, ends, PathBuilder::stroke(px(CROSS)), Theme::ON_VEIL);
             }

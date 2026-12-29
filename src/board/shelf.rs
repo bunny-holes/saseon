@@ -22,7 +22,7 @@ const FOOT: f32 = 12.;
 pub struct Shelf {
     id: ElementId,
     columns: u16,
-    variant: BoardVariant,
+    variant: Option<BoardVariant>,
     name: Option<SharedString>,
     description: Option<SharedString>,
     pieces: Vec<Piece>,
@@ -35,7 +35,7 @@ impl Shelf {
         Self {
             id: id.into(),
             columns: columns.max(1),
-            variant: BoardVariant::default(),
+            variant: None,
             name: None,
             description: None,
             pieces: Vec::new(),
@@ -46,7 +46,7 @@ impl Shelf {
     /// Draws it and what waits on it as plates, as it is unless told, or in dots: as the board it is beside.
     #[must_use]
     pub fn with_variant(mut self, variant: BoardVariant) -> Self {
-        self.variant = variant;
+        self.variant = Some(variant);
         self
     }
 
@@ -113,9 +113,15 @@ impl RenderOnce for Shelf {
             .overflow_x_scroll()
             .rule(Side::Around, Tone::Hair, &theme)
             .border_dashed();
-        let row = match self.variant {
+        let variant = self
+            .variant
+            .or_else(|| crate::styles::StyleSheet::current(cx).instruments.board)
+            .unwrap_or_default();
+        let row = match variant {
             BoardVariant::Plates => row.children(in_plates(pieces, count, width, &theme)),
-            BoardVariant::Dots => row.child(in_dots(pieces, count, self.columns, &theme)),
+            BoardVariant::Dots | BoardVariant::Neural => {
+                row.child(in_dots(pieces, count, self.columns, &theme, variant))
+            }
         };
         // It scrolls, so what it holds is clipped to it: the ring stands round the scrolling box.
         div()
@@ -166,17 +172,23 @@ fn in_plates(
 }
 
 /// The cells of a shelf in dots: one field as long as all of them, the pieces on it.
-fn in_dots(pieces: impl Iterator<Item = Piece>, count: usize, columns: u16, theme: &Theme) -> Div {
+fn in_dots(
+    pieces: impl Iterator<Item = Piece>,
+    count: usize,
+    columns: u16,
+    theme: &Theme,
+    variant: BoardVariant,
+) -> Div {
     let count = u16::try_from(count).unwrap_or(u16::MAX);
     let grid = Grid {
         columns: count,
         rows: 1,
     };
-    let standing = OnLattice::new(grid, theme);
+    let standing = OnLattice::new(grid, theme, variant);
     let standing = (0..count)
         .zip(pieces)
         .fold(standing, |on, (column, piece)| {
-            let piece = piece.on_shelf().in_dots(on.half(), false);
+            let piece = piece.on_shelf().in_dots(on.half(), false, on.phase());
             on.screen(Cell::new(column, 0), piece, true)
         });
     div()
@@ -190,5 +202,5 @@ fn in_dots(pieces: impl Iterator<Item = Piece>, count: usize, columns: u16, them
                 .aspect_ratio(dots::ACROSS * f32::from(count) / dots::DOWN),
         )
         .child(div().h(px(FOOT)))
-        .child(standing)
+        .child(standing.animated())
 }

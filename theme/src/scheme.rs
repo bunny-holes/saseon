@@ -213,6 +213,7 @@ pub struct Scheme {
     warning: Palette,
     error: Palette,
     surface: Palette,
+    pub(crate) overrides: [Option<[Oklch; 2]>; crate::Token::ALL.len()],
 }
 
 impl Scheme {
@@ -252,6 +253,7 @@ impl Scheme {
             warning: YELLOW,
             error: RED,
             surface,
+            overrides: [None; crate::Token::ALL.len()],
         }
     }
 

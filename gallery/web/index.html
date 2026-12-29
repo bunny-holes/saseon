@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="./favicon.svg" />
     <title>saseon gallery</title>
     <style>
       :root {
@@ -18,8 +19,8 @@
   </head>
   <body>
     <!-- ?part=checkbox&example=disabled draws that example of the part alone, as the part's page on the homepage holds
-         it, and the part's first example without example=; ?screen=desk draws that whole screen alone; look=light or dark holds a look, and scheme=silseon or
-         gwangseon another scheme. Without them, the whole gallery in the system's look. -->
+         it, and the part's first example without example=. ?screen=desk or ?screen=styles draws a whole screen alone.
+         look=dark, scheme=shadcn and preset=fluent can be combined. Without them the gallery follows the system. -->
     <script type="module">
       import init, { start } from "./saseon_gallery.js";
       const asked = new URLSearchParams(location.search);
@@ -30,6 +31,7 @@
         asked.get("screen"),
         asked.get("look"),
         asked.get("scheme"),
+        asked.get("preset"),
       );
     </script>
   </body>

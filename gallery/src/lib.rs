@@ -22,7 +22,39 @@ use gpui::{
 };
 use saseon::app::Commands;
 use saseon::assets::Assets;
-use saseon::theme::{Scheme, Theme, ThemeMode};
+use saseon::theme::{Oklch, Scheme, Theme, ThemeMode, Token, palettes};
+
+const LAGOON: Scheme = Scheme::new("lagoon", palettes::EMERALD, palettes::COOL_GREY)
+    .with_token(
+        Token::Ground,
+        Oklch::new(0.968, 0.012, 192.),
+        Oklch::new(0.158, 0.025, 238.),
+    )
+    .with_token(
+        Token::Panel,
+        Oklch::new(0.995, 0.003, 190.),
+        Oklch::new(0.205, 0.029, 231.),
+    )
+    .with_token(
+        Token::Panel2,
+        Oklch::new(0.929, 0.02, 188.),
+        Oklch::new(0.255, 0.036, 225.),
+    )
+    .with_token(
+        Token::Accent,
+        Oklch::new(0.47, 0.087, 182.),
+        Oklch::new(0.84, 0.137, 177.),
+    )
+    .with_token(
+        Token::OnAccent,
+        Oklch::new(0.99, 0.004, 190.),
+        Oklch::new(0.2, 0.03, 200.),
+    )
+    .with_token(
+        Token::Signal,
+        Oklch::new(0.43, 0.083, 182.),
+        Oklch::new(0.84, 0.137, 177.),
+    );
 
 use crate::gallery::Gallery;
 use crate::parts::{Demo, Part};
@@ -45,7 +77,7 @@ gpui::actions!(
 );
 
 /// Opens the gallery's window in `app` and runs it, as `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and
-/// `SASEON_SCHEME` ask (`Launch`); closing the window quits, and so does Quit.
+/// `SASEON_SCHEME` and `SASEON_PRESET` ask (`Launch`). Closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     launch(app, Launch::from_env());
 }
@@ -60,6 +92,8 @@ struct Launch {
     /// The look held, or none to follow the system's.
     mode: Option<ThemeMode>,
     scheme: &'static Scheme,
+    /// On the comparison page only the preview takes the preset.
+    preset: Option<screens::styles::Choice>,
 }
 
 impl Launch {
@@ -72,6 +106,7 @@ impl Launch {
         screen: Option<&str>,
         look: Option<&str>,
         scheme: Option<&str>,
+        preset: Option<&str>,
     ) -> Self {
         Self {
             part: part
@@ -79,12 +114,21 @@ impl Launch {
                 .map(|part| (part, part.example(example))),
             screen: screen.and_then(Screen::named),
             mode: mode_named(look),
-            scheme: scheme_named(scheme),
+            scheme: if scheme.is_none()
+                && screen == Some("desk")
+                && part.is_none()
+                && preset.is_some_and(|name| name.eq_ignore_ascii_case("neural"))
+            {
+                &LAGOON
+            } else {
+                scheme_named(scheme)
+            },
+            preset: preset.and_then(screens::styles::Choice::named),
         }
     }
 
     /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`, `SASEON_APPEARANCE` and
-    /// `SASEON_SCHEME`.
+    /// `SASEON_SCHEME` and `SASEON_PRESET`.
     fn from_env() -> Self {
         let var = |name| std::env::var(name).ok();
         Self::named(
@@ -93,6 +137,7 @@ impl Launch {
             var("SASEON_SCREEN").as_deref(),
             var("SASEON_APPEARANCE").as_deref(),
             var("SASEON_SCHEME").as_deref(),
+            var("SASEON_PRESET").as_deref(),
         )
     }
 }
@@ -100,6 +145,11 @@ impl Launch {
 fn launch(app: Application, launch: Launch) {
     app.with_assets(Assets).run(move |cx| {
         saseon::init(cx);
+        if (launch.part.is_some() || launch.screen != Some(Screen::Styles))
+            && let Some(preset) = launch.preset
+        {
+            preset.sheet().install(cx);
+        }
         // The keys and menus of the system it runs on. Quit quits at once, Event trace included, and Close closes the
         // window the keys went to; the main window's closing quits, below. Help opens the homepage.
         cx.on_action(|_: &OpenHomepage, cx| cx.open_url(HOMEPAGE));
@@ -122,6 +172,7 @@ fn launch(app: Application, launch: Launch) {
             follow_status_bar(cx);
             match (launch.part, launch.screen) {
                 (Some((part, example)), _) => AnyView::from(cx.new(|_| Demo::new(part, example))),
+                (None, Some(Screen::Styles)) => screens::styles::view(launch.preset, cx),
                 (None, Some(screen)) => screen.view(cx),
                 (None, None) => AnyView::from(cx.new(|_| Gallery::new())),
             }
@@ -146,7 +197,7 @@ fn launch(app: Application, launch: Launch) {
 }
 
 /// The web build's entry: the page calls it once the module has loaded, with what its address asks (`?part=checkbox`,
-/// `example=disabled`, `screen=desk`, `look=dark`, `scheme=silseon`; see [`Launch::named`]).
+/// `example=disabled`, `screen=desk`, `look=dark`, `scheme=silseon`, `preset=fluent`; see [`Launch::named`]).
 #[cfg(target_family = "wasm")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 #[expect(
@@ -159,6 +210,7 @@ pub fn start(
     screen: Option<String>,
     look: Option<String>,
     scheme: Option<String>,
+    preset: Option<String>,
 ) {
     saseon::platform::web_init();
     launch(
@@ -169,6 +221,7 @@ pub fn start(
             screen.as_deref(),
             look.as_deref(),
             scheme.as_deref(),
+            preset.as_deref(),
         ),
     );
 }
@@ -237,6 +290,14 @@ fn scheme() -> &'static Scheme {
 }
 
 fn scheme_named(name: Option<&str>) -> &'static Scheme {
+    if name == Some("lagoon") {
+        return &LAGOON;
+    }
+    if name == Some("shadcn")
+        && let Ok(scheme) = screens::styles::EXTERNAL.as_ref()
+    {
+        return scheme;
+    }
     Scheme::ALL
         .into_iter()
         .find(|scheme| Some(scheme.name()) == name)
@@ -249,10 +310,22 @@ mod tests {
 
     #[test]
     fn a_scheme_is_taken_by_its_name_and_saseon_is_the_default() {
+        assert_eq!(scheme_named(Some("shadcn")).name(), "shadcn");
         assert_eq!(scheme_named(Some("silseon")), &Scheme::SILSEON);
         assert_eq!(scheme_named(Some("gwangseon")), &Scheme::GWANGSEON);
         assert_eq!(scheme_named(None), &Scheme::SASEON);
         assert_eq!(scheme_named(Some("no such scheme")), &Scheme::SASEON);
+    }
+
+    #[test]
+    fn lagoon_contrast() {
+        for mode in ThemeMode::ALL {
+            let low: Vec<_> = saseon::test::pairs(&Theme::new(&LAGOON, mode))
+                .into_iter()
+                .filter(|p| !p.passes())
+                .collect();
+            assert!(low.is_empty(), "{}", saseon::test::contrast_table(&low));
+        }
     }
 
     #[test]
@@ -263,13 +336,15 @@ mod tests {
                 Some("disabled"),
                 None,
                 Some("dark"),
-                Some("gwangseon")
+                Some("gwangseon"),
+                Some("fluent"),
             ),
             Launch {
                 part: Some((Part::Checkbox, "disabled")),
                 screen: None,
                 mode: Some(ThemeMode::Dark),
                 scheme: &Scheme::GWANGSEON,
+                preset: screens::styles::Choice::named("Fluent"),
             }
         );
         assert_eq!(
@@ -278,13 +353,15 @@ mod tests {
                 Some("no such example"),
                 None,
                 Some("dim"),
-                None
+                None,
+                Some("unknown"),
             ),
             Launch {
                 part: Some((Part::Checkbox, "checkbox")),
                 screen: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
+                preset: None,
             }
         );
         assert_eq!(
@@ -293,13 +370,15 @@ mod tests {
                 None,
                 Some("no such screen"),
                 None,
-                None
+                None,
+                None,
             ),
             Launch {
                 part: None,
                 screen: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
+                preset: None,
             }
         );
     }

@@ -13,7 +13,7 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Fade, Stroke, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Chamfer, Fade, Outline, Stroke, focus_visible};
 
 use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
@@ -517,19 +517,16 @@ impl Cell {
         } else {
             cell
         };
-        let shape = if chosen {
-            cut(Chamfer::Key)
-        } else {
-            Cut::default()
-        };
+        let shape = Outline::current(cx, Chamfer::Key, chosen);
         let cell = if chosen {
             // The plate lies over the line of a cell that has one of its own.
             let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
-            cell.child(div().absolute().inset(px(over)).child(plate(
-                shape,
-                Some(theme.plate()),
-                None,
-            )))
+            cell.child(
+                div()
+                    .absolute()
+                    .inset(px(over))
+                    .child(shape.plate(Some(theme.plate()), None)),
+            )
         } else {
             cell
         };
@@ -558,7 +555,7 @@ impl Cell {
             cell.hover(move |style| style.bg(theme.panel2()))
         };
         let cell = if keyboard {
-            cell.child(focus_ring(shape, theme.ring()))
+            cell.child(shape.focus(theme.ring()))
         } else {
             cell
         };

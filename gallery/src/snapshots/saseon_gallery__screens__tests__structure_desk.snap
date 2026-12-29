@@ -15,6 +15,7 @@ Window
     Label  value="Sharing with 3 of 4"
     Label  value="192.168.0.12"
     Button "Power"  description="Hold to stop sharing" on_action=Focus
+    Meter "Connected computers"  max_numeric_value=4.0 min_numeric_value=0.0 numeric_value=3.0 value="3 of 4"
   Button "desk-pc"  on_action=Click,Focus selected=true
     Label  value=desk-pc
     Label  value="192.168.0.21"
@@ -32,7 +33,7 @@ Window
     Label  value="192.168.0.34"
     Label  value=Offline
   Group "air-13"
-    Label  value=New
+    Image "New"
     Label  value=air-13
     Label  value="Found nearby"
     Button "Place"  on_action=Click,Focus
@@ -49,14 +50,6 @@ Window
       Label  value=Fastest
     Definition
       Label  value="3 ms"
-    Term
-      Label  value=Port
-    Definition
-      Label  value=24801
-    Term
-      Label  value=Cipher
-    Definition
-      Label  value=ML-KEM
   Group "Desk"
     Label  value="3 ms"
     Label  value="5 ms"
@@ -71,3 +64,12 @@ Window
       Label  value="Pointer on"
     Definition
       Label  value=desk-pc
+  DescriptionList
+    Term
+      Label  value=Port
+    Definition
+      Label  value=24801
+    Term
+      Label  value=Cipher
+    Definition
+      Label  value=ML-KEM

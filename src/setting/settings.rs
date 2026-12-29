@@ -878,7 +878,7 @@ impl RenderOnce for Settings {
                                 } else {
                                     Axis::Horizontal
                                 });
-                            match self.pages.get(selected.page_ix) {
+                            let page = match self.pages.get(selected.page_ix) {
                                 Some(page) if !filter.groups[selected.page_ix].is_empty() => page
                                     .render(
                                         selected.page_ix,
@@ -892,7 +892,14 @@ impl RenderOnce for Settings {
                                     ),
                                 _ if filter.visible_pages().next().is_none() => no_results(cx),
                                 _ => div().into_any_element(),
-                            }
+                            };
+                            crate::motion::PageSlide::new(
+                                "settings-travel",
+                                selected.page_ix,
+                                Axis::Vertical,
+                                page,
+                            )
+                            .into_any_element()
                         }
                     }))),
             )

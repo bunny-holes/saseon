@@ -29,7 +29,7 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, Fade, chosen_plate, cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, chosen_plate, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
@@ -748,8 +748,9 @@ impl SidebarMenuItem {
         cx: &mut App,
     ) -> AnyElement {
         let outer = *cx.theme();
-        // The place the app shows turns over: its row is drawn as it stands on the plate.
-        let theme = if self.active { outer.inverted() } else { outer };
+        let outline = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+        let invert = self.active && !outline;
+        let theme = if invert { outer.inverted() } else { outer };
         let has_submenu = !self.children.is_empty();
         let open_state = has_submenu.then(|| {
             window.use_keyed_state((id.clone(), SharedString::from("open")), cx, {
@@ -782,7 +783,7 @@ impl SidebarMenuItem {
             .then(|| {
                 self.suffix
                     .as_ref()
-                    .map(|suffix| making(self.active, cx, |cx| suffix(window, cx)))
+                    .map(|suffix| making(invert, cx, |cx| suffix(window, cx)))
             })
             .flatten();
         let row = div()
@@ -807,7 +808,14 @@ impl SidebarMenuItem {
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(self.active, |row| {
-                row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                if outline {
+                    row.child(Outline::current(cx, Chamfer::Key, true).plate(
+                        Some(theme.panel2()),
+                        Some(crate::draw::Border::Solid(theme.signal())),
+                    ))
+                } else {
+                    row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                }
             })
             .when(!self.active && !self.disabled, |row| {
                 row.hover(move |style| style.bg(theme.panel2()))
@@ -848,12 +856,8 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                let shape = if self.active {
-                    cut(Chamfer::Key)
-                } else {
-                    Cut::default()
-                };
-                row.child(focus_ring(shape, outer.ring()))
+                let shape = Outline::current(cx, Chamfer::Key, self.active);
+                row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
             .when(!self.disabled, |row| {
@@ -935,7 +939,7 @@ impl SidebarMenuItem {
             .flex()
             .flex_col()
             .gap_by(Space::Hair)
-            .child(turned(self.active, row))
+            .child(turned(invert, row))
             .children(submenu)
             .into_any_element()
     }

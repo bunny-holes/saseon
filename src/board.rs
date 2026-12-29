@@ -11,6 +11,7 @@
 //! It is drawn as plates in cells, or in dots ([`BoardVariant::Dots`]): one field of faint dots on a lattice at 45
 //! degrees, each thing a small screen of lit ones. There a thing's state is told by which of its dots are lit: all of
 //! them when it is there, hatching when it is away, a broken edge while it waits.
+//! [`BoardVariant::Neural`] uses the same grid for a network of soft contours, with motion on live connections.
 //!
 //! ```
 //! use gpui::IntoElement;
@@ -28,6 +29,7 @@
 
 mod dots;
 mod join;
+mod neural;
 mod piece;
 mod shelf;
 mod slot;
@@ -43,8 +45,10 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use self::dots::OnLattice;
+use crate::Selectable as _;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use gpui_base::motion::{Transition, transition};
 
 pub use join::Join;
 pub use piece::{Piece, PieceVariant};
@@ -96,6 +100,9 @@ pub enum BoardVariant {
     /// whole pixels of the screen, so the cells are as large as those let them be, in the middle of the board, up to 320
     /// by 280 pixels: beyond that the dots would be too large to read as one screen, and the field goes on round them.
     Dots,
+    /// Organic nodes on the same lattice as dots. Live joins bend slowly and inactive joins are dotted.
+    /// Only the outline moves. Text, hit targets and cell coordinates stay put under the pointer.
+    Neural,
 }
 
 /// What the pointer does with what was pressed, on the board or on a [`Shelf`] beside it.
@@ -121,7 +128,7 @@ type OnDrag = Rc<dyn Fn(&BoardDrag, &mut Window, &mut App)>;
 pub struct Board {
     id: ElementId,
     grid: Grid,
-    variant: BoardVariant,
+    variant: Option<BoardVariant>,
     style: StyleRefinement,
     name: Option<SharedString>,
     pieces: Vec<(Cell, Piece)>,
@@ -136,7 +143,7 @@ impl Board {
         Self {
             id: id.into(),
             grid: Grid { columns, rows },
-            variant: BoardVariant::default(),
+            variant: None,
             style: StyleRefinement::default(),
             name: None,
             pieces: Vec::new(),
@@ -149,7 +156,7 @@ impl Board {
     /// Draws it and all that stands on it as plates, as it is unless told, or in dots.
     #[must_use]
     pub fn with_variant(mut self, variant: BoardVariant) -> Self {
-        self.variant = variant;
+        self.variant = Some(variant);
         self
     }
 
@@ -227,7 +234,42 @@ impl RenderOnce for Board {
         let lifted = self.pieces.iter().any(|(_, piece)| piece.is_lifted());
         // What is drawn later lies on top: the piece in the hand goes over the one whose cell it is in.
         self.pieces.sort_by_key(|(_, piece)| piece.is_lifted());
-        let variant = self.variant;
+        let variant = self
+            .variant
+            .or_else(|| crate::styles::StyleSheet::current(cx).instruments.board)
+            .unwrap_or_default();
+        let columns = if variant == BoardVariant::Dots && self.on_drag.is_none() {
+            transition(
+                (self.id.clone(), "columns"),
+                f32::from(grid.columns),
+                Transition::new(crate::motion::Pace::Slide.duration())
+                    .ease(crate::motion::standard),
+                window,
+                cx,
+            )
+        } else {
+            f32::from(grid.columns)
+        };
+        if variant == BoardVariant::Dots {
+            let mut selected = self
+                .pieces
+                .iter_mut()
+                .filter(|(_, piece)| piece.is_selected());
+            if let Some((cell, piece)) = selected.next()
+                && selected.next().is_none()
+            {
+                let target = gpui::point(px(f32::from(cell.column)), px(f32::from(cell.row)));
+                let at = transition(
+                    (self.id.clone(), "selection"),
+                    target,
+                    Transition::new(crate::motion::Pace::Settle.duration())
+                        .ease(crate::motion::standard),
+                    window,
+                    cx,
+                );
+                piece.bracket_offset = at - target;
+            }
+        }
         let follows = self.on_drag.take().map(|on_drag| {
             let held = window.use_keyed_state(
                 ElementId::Name(format!("{}-held", self.id).into()),
@@ -248,7 +290,9 @@ impl RenderOnce for Board {
             .w_full();
         match variant {
             BoardVariant::Plates => self.in_plates(board, follows, &theme),
-            BoardVariant::Dots => self.in_dots(board, follows, &theme),
+            BoardVariant::Dots | BoardVariant::Neural => {
+                self.in_dots(board, follows, &theme, variant, columns)
+            }
         }
         .refine_style(&style)
     }
@@ -311,6 +355,8 @@ impl Board {
         board: Stateful<Div>,
         follows: Option<impl IntoElement>,
         theme: &Theme,
+        variant: BoardVariant,
+        columns: f32,
     ) -> Stateful<Div> {
         let grid = self.grid;
         let joins: dots::Joins = self
@@ -330,23 +376,22 @@ impl Board {
             .filter(|(_, slot)| slot.is_taken())
             .map(|(cell, _)| *cell)
             .collect();
-        let standing = OnLattice::new(grid, theme).joins(joins);
+        let mut standing = OnLattice::new(grid, theme, variant).joins(joins);
+        standing.columns = columns;
         let standing = self.pieces.into_iter().fold(standing, |on, (cell, piece)| {
             let lifted = piece.is_lifted();
-            let piece = piece.in_dots(on.half(), refused.contains(&cell));
+            let piece = piece.in_dots(on.half(), refused.contains(&cell), on.phase());
             on.screen(cell, piece, lifted)
         });
         let standing = self.slots.into_iter().fold(standing, |on, (cell, slot)| {
-            let slot = slot.in_dots(on.half());
+            let slot = slot.in_dots(on.half(), variant);
             on.screen(cell, slot, true)
         });
         board
-            .aspect_ratio(
-                dots::ACROSS * f32::from(grid.columns) / (dots::DOWN * f32::from(grid.rows)),
-            )
+            .aspect_ratio(dots::ACROSS * columns / (dots::DOWN * f32::from(grid.rows)))
             .fill(Fill::Ground, theme)
             .children(follows)
-            .child(standing)
+            .child(standing.animated())
     }
 }
 
@@ -408,7 +453,7 @@ fn follow_pointer(
                 clip.contains(&position)
                     .then(|| match variant {
                         BoardVariant::Plates => grid.cell_at(inner.dilate(px(LINE)), position),
-                        BoardVariant::Dots => inner
+                        BoardVariant::Dots | BoardVariant::Neural => inner
                             .contains(&position)
                             .then(|| grid.cell_on(lattice, position)),
                     })

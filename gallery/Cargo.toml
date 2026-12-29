@@ -23,7 +23,7 @@ trace = ["dep:jiff"]
 [dependencies]
 jiff = { version = "0.2", optional = true }
 gpui = { package = "saseon-gpui", path = "../gpui" }
-saseon.workspace = true
+saseon = { workspace = true, features = ["shadcn"] }
 
 # On a desktop the gallery has saseon's test support too: the text the tests leave (its scene drawn with no GPU and no
 # window, its accessibility tree, the contrast of what it draws itself) and `#[gpui::test]`. The tests need it, and with
@@ -34,6 +34,7 @@ saseon = { workspace = true, features = ["test-support"] }
 [target.'cfg(target_family = "wasm")'.dependencies]
 # The entry the browser calls; the version GPUI's web platform uses.
 wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
 
 [dev-dependencies]
 jiff = "0.2"

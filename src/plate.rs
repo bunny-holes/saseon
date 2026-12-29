@@ -7,9 +7,10 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Chamfer, Cut, cut};
+use crate::draw::{Chamfer, Cut, Outline};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
+use crate::styles::StyleSheet;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 
@@ -39,7 +40,7 @@ use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 pub struct Plate {
     id: ElementId,
     fill: Fill,
-    cut: Cut,
+    cut: Option<Cut>,
     name: Option<SharedString>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -51,7 +52,7 @@ impl Plate {
         Self {
             id: id.into(),
             fill,
-            cut: cut(Chamfer::Plate),
+            cut: None,
             name: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -61,7 +62,7 @@ impl Plate {
     /// Cut it otherwise: a low one as a row is, `draw::cut(Chamfer::Row)`.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -89,6 +90,17 @@ impl RenderOnce for Plate {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let fill = self.fill;
+        let sheet = StyleSheet::current(cx);
+        let style = sheet.plate;
+        let shape = self.cut.map_or_else(
+            || {
+                style
+                    .corner
+                    .unwrap_or_else(|| sheet.corner(Chamfer::Plate, true))
+                    .into()
+            },
+            Outline::Cut,
+        );
         let selector = self.id.clone();
         div()
             .id(self.id)
@@ -99,11 +111,12 @@ impl RenderOnce for Plate {
             .relative()
             .flex()
             .flex_col()
-            .pad(Space::Margin)
+            .pad(style.padding.unwrap_or(Space::Margin))
+            .when_some(style.gap, crate::styled::ThemeStyled::gap_by)
             .step(Step::Body)
             .tone(Tone::Ink, &theme.on(fill))
             .refine_style(&self.style)
-            .child(crate::draw::plate(self.cut, Some(theme.fill(fill).0), None))
+            .child(shape.plate(Some(theme.fill(fill).0), None))
             .children(self.children.into_iter().map(|child| on_fill(fill, child)))
     }
 }
@@ -193,7 +206,7 @@ mod tests {
     impl Render for Low {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             Plate::new("low", Fill::Accent)
-                .cut(cut(Chamfer::Row))
+                .cut(crate::draw::cut(Chamfer::Row))
                 .child(Button::new("small").label("Small").with_size(Size::Small))
         }
     }

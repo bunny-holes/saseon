@@ -326,7 +326,7 @@ impl Render for Rig {
                                     ),
                             )
                             .child(
-                                Button::dial("stop", IconName::Power, "Stop")
+                                Button::panel_key("stop", IconName::Power, "Stop")
                                     .tooltip("Hold to stop the machine")
                                     .on_hold(HOLD, {
                                         let slider = slider.clone();

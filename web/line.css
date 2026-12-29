@@ -66,10 +66,10 @@
   --hatch-line: 1.4px;
   /* How large a dot is, in half steps of its lattice: the field, the edge of a free place, what is there, what is away,
      right under the pointer. */
-  --dot-field: 0.47;
+  --dot-field: 0.36;
   --dot-edge: 0.5;
-  --dot-lit: 0.8;
-  --dot-hatched: 0.84;
+  --dot-lit: 0.6;
+  --dot-hatched: 0.68;
   --dot-swollen: 2;
   /* How long a change takes: what answers the pointer, a thing that takes its place, a page or a box that comes in, one
      turn of what is under way, one sweep of what has just come. */

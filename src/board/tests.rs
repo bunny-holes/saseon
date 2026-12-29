@@ -14,7 +14,7 @@ use crate::icon::{Icon, IconName};
 use crate::space::Space;
 use crate::test::SceneTest;
 use crate::theme::{Scheme, ThemeMode};
-use crate::{Placement, Selectable as _, Sizable as _};
+use crate::{Placement, Sizable as _};
 
 const COLUMNS: u16 = 4;
 
@@ -253,8 +253,43 @@ fn a_name_is_whole_in_small_cells_too() {
     }
 }
 
-/// Both looks: what a board hears and tells is the same in each.
-const LOOKS: [BoardVariant; 2] = [BoardVariant::Plates, BoardVariant::Dots];
+/// The drawing must not change the board's input or placement rules.
+const LOOKS: [BoardVariant; 3] = [
+    BoardVariant::Plates,
+    BoardVariant::Dots,
+    BoardVariant::Neural,
+];
+
+struct Network {
+    live: bool,
+}
+
+impl Render for Network {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        Board::new("network", 2, 1)
+            .with_variant(BoardVariant::Neural)
+            .piece(
+                cell(0, 0),
+                Piece::new("local", "studio-mac").with_variant(PieceVariant::Accent),
+            )
+            .piece(cell(1, 0), Piece::new("other", "desk-pc").selected(true))
+            .join(Join::right(cell(0, 0)).live(self.live))
+    }
+}
+
+#[gpui::test]
+fn reduced_motion_and_disconnected_boards_need_no_new_frame(cx: &mut TestAppContext) {
+    for (live, reduced) in [(false, false), (true, true)] {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Dark));
+            cx.set_reduce_motion(reduced);
+        });
+        let (_, mut window) = crate::test::open(cx, |_, _| Network { live });
+        window.run_until_parked();
+        assert!(window.debug_bounds("local").is_some());
+        assert_eq!(window.update(Window::simulate_next_frame), 0);
+    }
+}
 
 /// What the app was told, in order.
 type Told = Rc<RefCell<Vec<String>>>;

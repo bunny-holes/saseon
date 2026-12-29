@@ -29,6 +29,8 @@ pub mod kit;
 mod notification;
 pub mod palettes;
 mod scheme;
+#[cfg(feature = "shadcn")]
+pub mod shadcn;
 pub mod space;
 mod step;
 #[cfg(feature = "gpui")]

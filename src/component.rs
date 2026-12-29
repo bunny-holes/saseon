@@ -20,17 +20,17 @@ pub use crate::{
 pub use crate::{
     a11y, assets, button, card, checkbox, chip, dialog, draw, history, icon, image, input, kbd,
     keys, label, link, list, menu, motion, native_menu, notification, popover, progress_circle,
-    radio, scroll, separator, sheet, shimmer, space, spinner, styled, surface, switch, text, theme,
-    title_bar, tooltip, virtual_list, window, window_border,
+    radio, scroll, separator, sheet, shimmer, space, spinner, styled, styles, surface, switch,
+    text, theme, title_bar, tooltip, virtual_list, window, window_border,
 };
 #[cfg(feature = "parts")]
 pub use crate::{
-    accordion, alert, attachment, avatar, badge, breadcrumb, bubble, calendar, clipboard,
+    accordion, alert, attachment, avatar, badge, board, breadcrumb, bubble, calendar, clipboard,
     collapsible, color_picker, combobox, command, corner_label, date_picker, description_list,
-    dock, empty, form, grid_layout, group_box, hover_card, linked_text, marker, message,
-    message_scroller, nav_stack, pagination, progress, questionnaire, rating, resizable,
-    searchable_list, select, setting, sidebar, skeleton, slider, status_bar, stepper, tab, table,
-    tag, time_field, toolbar, tree,
+    dock, empty, form, grid_layout, group_box, hover_card, lamp, linked_text, marker, message,
+    message_scroller, meter, nav_stack, pagination, plate, progress, questionnaire, rating,
+    readout, resizable, searchable_list, select, setting, sidebar, skeleton, slider, status_bar,
+    stepper, tab, table, tag, time_field, toolbar, tree,
 };
 #[cfg(feature = "chart")]
 pub use crate::{chart, plot};

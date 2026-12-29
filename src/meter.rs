@@ -182,10 +182,22 @@ impl Row {
 const PAST: f32 = 1.5;
 
 impl RenderOnce for Meter {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let (high, thick, apart) = strokes(self.size);
-        let value = self.share(self.value);
+        let active = crate::styles::StyleSheet::current(cx)
+            .instruments
+            .meter
+            .unwrap_or(Tone::Ink);
+        // Keep the accessible value current. Only the painted bars travel.
+        let value = gpui_base::motion::transition(
+            (self.id.clone(), "level"),
+            self.share(self.value),
+            gpui_base::motion::Transition::new(crate::motion::Pace::Settle.duration())
+                .ease(crate::motion::standard),
+            window,
+            cx,
+        );
         let limit = self.limit.map(|limit| self.share(limit));
         let (least, most) = self.range;
         let selector = self.id.clone();
@@ -211,7 +223,7 @@ impl RenderOnce for Meter {
                         let over = thick * PAST;
                         let row = Row::fitting(f32::from(bounds.size.width), high, over, apart);
                         let (lit, before) = (row.lit(value), row.before(limit));
-                        let (ink, bare) = (theme.ink(), theme.hair());
+                        let (ink, bare) = (theme.tone(active), theme.hair());
                         row.paint(0..lit.min(before), thick, bounds, ink, window);
                         row.paint(lit.min(before)..before, thick, bounds, bare, window);
                         // Where the limit is must be seen before the value gets there: 3:1 on any ground.

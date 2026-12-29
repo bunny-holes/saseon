@@ -4,28 +4,35 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Div, ElementId, Hsla, InteractiveElement as _,
-    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, Pixels, Point,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Toggled, Window,
-    canvas, div, point, prelude::FluentBuilder as _, px, relative,
+    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, PathBuilder,
+    Pixels, Point, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Toggled, Window, canvas, div, point, prelude::FluentBuilder as _, px, relative,
 };
 
 use super::BoardVariant;
 use super::dots::{self, Lit, Screen};
 use crate::callback::Callback;
 use crate::draw::{
-    Border, Chamfer, Cut, Dot, Fade, Room, Stroke, brackets, edged_plate, focus_ring_round,
-    focus_visible, hatch,
+    Border, Chamfer, Dot, Fade, Hatch, Outline, Room, Stroke, focus_visible, shaped_hatch,
 };
 use crate::icon::Icon;
 use crate::label::Label;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Placement, Selectable, Sizable as _};
 
-/// How much a piece's top right corner is cut.
-pub(super) const CUT: f32 = Chamfer::Row.px();
+/// The monitor and the row for the same thing use one edge. On a small
+/// lattice use a key's cut, so there is still room for its name.
+pub(super) fn outline(cx: &App, look: BoardVariant, half: f32) -> Outline {
+    let scale = if look == BoardVariant::Dots && half < 4. {
+        Chamfer::Key
+    } else {
+        Chamfer::Row
+    };
+    Outline::current(cx, scale, true)
+}
 /// The stand under a piece: a stem down from its middle and a foot across the stem's end.
 const STEM: f32 = 9.;
 const FOOT: f32 = 30.;
@@ -38,10 +45,10 @@ const WALL_OUT: f32 = 6.;
 /// which of its dots are lit.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum PieceVariant {
-    /// It is there: ink on the panel in an ink line. In dots: all of them, in ink.
+    /// It is there: ink on the panel in an ink line. In dots the display is lit.
     #[default]
     Default,
-    /// The one the others stand round, filled with the accent. In dots: all of them, in the signal colour.
+    /// The one the others stand round, filled with the accent in either view.
     Accent,
     /// It has its cell, but something is still asked for: a dashed ink line. In dots: every other one of its edge.
     Pending,
@@ -88,8 +95,13 @@ impl PieceVariant {
     fn lit(self, theme: &Theme) -> (Lit, Dot, Hsla, Hsla) {
         let (ink, muted, signal) = (theme.ink(), theme.muted(), theme.signal());
         match self {
-            Self::Default => (Lit::All, Dot::Lit, ink, ink),
-            Self::Accent => (Lit::All, Dot::Lit, signal, ink),
+            Self::Default => (Lit::All, Dot::Lit, theme.hair(), ink),
+            Self::Accent => (
+                Lit::All,
+                Dot::Lit,
+                theme.on(Fill::Accent).hair(),
+                theme.onaccent(),
+            ),
             Self::Pending => (Lit::BrokenEdge, Dot::Lit, ink, ink),
             Self::Offline => (Lit::Hatching, Dot::Hatched, muted, muted),
             Self::New => (Lit::Edge, Dot::Lit, signal, ink),
@@ -129,6 +141,8 @@ pub struct Piece {
     on_shelf: bool,
     look: BoardVariant,
     half: dots::HalfStep,
+    phase: Option<dots::Phase>,
+    pub(super) bracket_offset: Point<Pixels>,
     refused: bool,
     on_click: Option<Callback<ClickEvent>>,
     on_lift: Option<Callback<MouseDownEvent>>,
@@ -155,6 +169,8 @@ impl Piece {
             on_shelf: false,
             look: BoardVariant::default(),
             half: dots::HalfStep::default(),
+            phase: None,
+            bracket_offset: Point::default(),
             refused: false,
             on_click: None,
             on_lift: None,
@@ -285,7 +301,13 @@ impl Piece {
 
     /// Drawn as a screen of dots on a lattice of that `half` step, and as one that is away where its cell `refuses` what
     /// is being placed.
-    pub(super) fn in_dots(mut self, half: dots::HalfStep, refuses: bool) -> Self {
+    pub(super) fn in_dots(
+        mut self,
+        half: dots::HalfStep,
+        refuses: bool,
+        phase: Option<dots::Phase>,
+    ) -> Self {
+        self.phase = phase;
         self.look = BoardVariant::Dots;
         self.half = half;
         self.refused = refuses && !self.lifted;
@@ -339,10 +361,17 @@ impl RenderOnce for Piece {
         let stands = self.stands && !self.lifted;
         let bracketed = self.selected || (self.lifted && self.on_shelf);
         let in_dots = self.look == BoardVariant::Dots;
+        let shape = outline(cx, self.look, self.half.get());
+        let neural = self.phase.is_some();
         let face = if in_dots {
-            self.screen(stands, &theme, cx.reduce_motion())
+            self.screen(shape, stands, &theme, cx.reduce_motion(), keyboard)
         } else {
-            self.plate(&theme)
+            let name = if window.viewport_size().width < px(480.) {
+                Step::Strong
+            } else {
+                Step::Name
+            };
+            self.plate(shape, name, &theme)
         };
         let face = face
             .when(self.lifted, |face| {
@@ -370,6 +399,7 @@ impl RenderOnce for Piece {
             .debug_selector(move || selector)
             .role(if is_button { Role::Button } else { Role::Group })
             .aria_label(self.label.take().unwrap_or_else(|| self.name.clone()))
+            .when(is_button && neural, gpui::Styled::cursor_pointer)
             .when(is_button, |piece| {
                 piece.aria_toggled(if self.selected {
                     Toggled::True
@@ -395,16 +425,20 @@ impl RenderOnce for Piece {
             .when(!in_dots, |piece| {
                 piece
                     .when(stands, |piece| piece.child(stand(theme.ink())))
-                    .when(bracketed, |piece| piece.child(brackets(theme.ink())))
                     .children(
                         self.walls
                             .iter()
                             .map(|side| wall(*side, self.stands, theme.ink())),
                     )
             })
-            .when(in_dots && bracketed, |piece| {
-                piece.child(over(move |bounds, window| {
-                    dots::paint_brackets(bounds, theme.ink(), window);
+            .when(bracketed && !neural, |piece| {
+                let delta = self.bracket_offset;
+                piece.child(over(move |mut bounds, window| {
+                    bounds.origin.x +=
+                        bounds.size.width * (f32::from(delta.x) * dots::ACROSS / dots::WIDTH);
+                    bounds.origin.y +=
+                        bounds.size.height * (f32::from(delta.y) * dots::DOWN / dots::HEIGHT);
+                    paint_selection(bounds, shape, theme.ink(), window);
                 }))
             })
             .when(!self.commands.is_empty(), |piece| {
@@ -427,16 +461,50 @@ impl RenderOnce for Piece {
                         .children(std::mem::take(&mut self.commands)),
                 )
             })
-            .when(keyboard, |piece| {
-                let cut = move |bounds: Bounds<Pixels>| {
-                    Cut::top_right(if in_dots {
-                        f32::from(bounds.size.width) * dots::CUT
-                    } else {
-                        CUT
-                    })
-                };
-                piece.child(focus_ring_round(cut, theme.ring()))
+            .when(keyboard && !neural, |piece| {
+                piece.child(shape.focus(theme.ring()))
             })
+    }
+}
+
+/// On a desk a selection is a set of brackets, not a second, rectangular
+/// silhouette fighting the cut of the selected object.
+fn paint_selection(bounds: Bounds<Pixels>, shape: Outline, ink: Hsla, window: &mut Window) {
+    let gap = Space::Near.px().min(f32::from(bounds.size.width) / 16.);
+    let outer = bounds.dilate(px(gap));
+    let arm = px(Space::Gap.px()).min(outer.size.height / 4.);
+    let line = || PathBuilder::stroke(px(Stroke::Mark.px()));
+    match shape {
+        Outline::Rounded(_) => {
+            if let Some(path) = crate::draw::polygon(&shape.points(bounds, -gap), line()) {
+                window.paint_path(path, ink);
+            }
+        }
+        Outline::Cut(cut) => {
+            let depth = px(cut.grown(gap).top_right);
+            let (left, right) = (outer.left(), outer.right());
+            let (top, bottom) = (outer.top(), outer.bottom());
+            let mut path = line();
+            for (corner, x, y) in [
+                (outer.origin, left + arm, top + arm),
+                (outer.bottom_left(), left + arm, bottom - arm),
+                (outer.bottom_right(), right - arm, bottom - arm),
+            ] {
+                path.move_to(point(x, corner.y));
+                path.line_to(corner);
+                path.line_to(point(corner.x, y));
+            }
+            let end = if depth > px(0.) { arm / 2. } else { arm };
+            path.move_to(point(right - depth - end, top));
+            path.line_to(point(right - depth, top));
+            if depth > px(0.) {
+                path.line_to(point(right, top + depth));
+            }
+            path.line_to(point(right, top + depth + end));
+            if let Ok(path) = path.build() {
+                window.paint_path(path, ink);
+            }
+        }
     }
 }
 
@@ -470,14 +538,14 @@ pub(super) fn placed(place: &Place) -> impl IntoElement + use<> {
 
 impl Piece {
     /// It as a plate, with what is on it.
-    fn plate(&mut self, theme: &Theme) -> Div {
+    fn plate(&mut self, shape: Outline, name_step: Step, theme: &Theme) -> Div {
+        let header = self.icon.is_some() || !self.marks.is_empty();
         let Face {
             fill,
             line,
             words,
             icon: glyph,
         } = self.variant.face(theme);
-        let cut = Cut::top_right(CUT);
         let (ink, ground) = (theme.ink(), fill.unwrap_or_else(|| theme.panel()));
         div()
             .relative()
@@ -488,41 +556,50 @@ impl Piece {
             .p(px(1.))
             .text_color(words)
             .when(self.variant == PieceVariant::Offline, |plate| {
-                plate.child(hatch(cut, theme.hair(), theme.panel()))
+                plate.child(shaped_hatch(
+                    shape,
+                    Some(theme.panel()),
+                    theme.hair(),
+                    Hatch::LINE,
+                ))
             })
-            .child(edged_plate(cut, fill, Some(line)))
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_start()
-                    .h(px(20.))
-                    .pad_x(Space::Near)
-                    .pt(px(6.))
-                    .children(self.icon.take().map(|icon| {
-                        icon.with_size(crate::component::Size::Small)
-                            .text_color(glyph)
-                    }))
-                    .child(
-                        div()
-                            .ml_auto()
-                            .flex()
-                            .gap_by(Space::Tight)
-                            .children(std::mem::take(&mut self.marks)),
-                    ),
-            )
+            .child(shape.plate(fill, Some(line)))
+            .when(header, |plate| {
+                plate.child(
+                    div()
+                        .flex()
+                        .flex_none()
+                        .items_start()
+                        .h(px(20.))
+                        .pad_x(Space::Near)
+                        .pt(px(6.))
+                        .children(self.icon.take().map(|icon| {
+                            icon.with_size(crate::component::Size::Small)
+                                .text_color(glyph)
+                        }))
+                        .child(
+                            div()
+                                .ml_auto()
+                                .flex()
+                                .gap_by(Space::Tight)
+                                .children(std::mem::take(&mut self.marks)),
+                        ),
+                )
+            })
             .child(caption(
                 self.name.clone(),
+                name_step,
+                header,
                 self.meta.take(),
                 self.variant,
                 theme,
             ))
             .when_some(self.pointer, |plate, at| {
                 plate.child(over(move |bounds, window| {
-                    let share = |along: f32| along.clamp(0., 1.);
+                    let bounded = |along: f32| along.clamp(0., 1.);
                     let center = point(
-                        bounds.left() + bounds.size.width * share(at.x),
-                        bounds.top() + bounds.size.height * share(at.y),
+                        bounds.left() + bounds.size.width * bounded(at.x),
+                        bounds.top() + bounds.size.height * bounded(at.y),
                     );
                     dots::paint_pointer_at(center, ink, ground, window);
                 }))
@@ -531,24 +608,55 @@ impl Piece {
 
     /// It as a screen of dots, with what is on it: the name in a room the dots leave clear, and the marks where the
     /// corner is cut away.
-    fn screen(&mut self, foot: bool, theme: &Theme, still: bool) -> Div {
-        let (mut lit, mut dot, mut color, mut words) = self.variant.lit(theme);
-        if self.refused {
-            // Whoever has the cell, it takes nothing; only the one the others stand round keeps its name in ink.
-            (lit, dot, color, _) = PieceVariant::Offline.lit(theme);
-            if self.variant != PieceVariant::Accent {
-                words = theme.muted();
-            }
+    fn screen(
+        &mut self,
+        shape: Outline,
+        foot: bool,
+        theme: &Theme,
+        still: bool,
+        keyboard: bool,
+    ) -> Div {
+        let variant = if self.refused {
+            PieceVariant::Offline
+        } else {
+            self.variant
+        };
+        let (lit, dot, color, mut words) = variant.lit(theme);
+        let phase = self.phase.take();
+        let node = super::neural::Node {
+            variant,
+            selected: self.selected || (self.lifted && self.on_shelf),
+            focused: keyboard,
+        };
+        let neural = phase.is_some();
+        if phase.is_some() && variant == PieceVariant::Accent {
+            words = theme.ink();
         }
+        let (surface, border) = match variant {
+            PieceVariant::Default => (theme.panel(), Some(Border::Solid(theme.ink()))),
+            PieceVariant::Accent => (theme.accent(), Some(Border::Solid(theme.signal()))),
+            PieceVariant::Offline => (theme.panel(), Some(Border::Solid(theme.muted()))),
+            // The broken or new edge is itself the border.
+            _ => (theme.panel(), None),
+        };
         let pointer = self.pointer;
         let screen = Screen {
             lit,
             dot,
             color,
-            foot,
             swell: pointer.filter(|_| !still),
         };
         let (ink, ground) = (theme.ink(), theme.ground());
+        let stand = match variant {
+            PieceVariant::Offline | PieceVariant::Aside => theme.muted(),
+            PieceVariant::Accent | PieceVariant::New => theme.signal(),
+            _ => ink,
+        };
+        let detail = if variant == PieceVariant::Accent && phase.is_none() {
+            theme.onaccent()
+        } else {
+            theme.muted()
+        };
         let (name, marks) = (Place::default(), Place::default());
         let (named, marked) = (Rc::clone(&name), Rc::clone(&marks));
         let walls = std::mem::take(&mut self.walls);
@@ -562,22 +670,33 @@ impl Piece {
             .items_center()
             .justify_center()
             .text_color(words)
+            .when(phase.is_none(), |face| {
+                face.child(shape.plate(Some(surface), border))
+            })
+            .when_some(phase, |face, phase| {
+                face.child(node.layer(phase, theme, still))
+            })
             .child(over(move |bounds, window| {
                 let lattice = dots::lattice_of(bounds);
-                let rooms: Vec<Room> = named
-                    .get()
-                    .map(|bounds| dots::room_for_name(lattice, bounds))
-                    .into_iter()
-                    .chain(
-                        marked
-                            .get()
-                            .map(|bounds| Room::of(lattice, bounds, dots::CLEAR_MARK)),
-                    )
-                    .collect();
-                for room in &rooms {
-                    room.clear(lattice, ground, window);
+                if neural {
+                    for side in &walls {
+                        dots::paint_wall(lattice, *side, false, ink, window);
+                    }
+                    return;
                 }
-                screen.paint(lattice, &rooms, window);
+                let mark = marked
+                    .get()
+                    .map(|bounds| Room::of(lattice, bounds, dots::CLEAR_MARK));
+                let name = named
+                    .get()
+                    .map(|bounds| dots::room_for_name(lattice, bounds));
+                if let Some(mark) = mark {
+                    mark.clear(lattice, ground, window);
+                }
+                screen.paint_on(lattice, name, mark, window);
+                if foot {
+                    dots::paint_stand(lattice, stand, window);
+                }
                 for side in &walls {
                     dots::paint_wall(lattice, *side, stands, ink, window);
                 }
@@ -602,7 +721,11 @@ impl Piece {
                             .items_center()
                             .child(
                                 Label::new(self.name.clone())
-                                    .step(dots::name_step(self.half.get()))
+                                    .step(if neural && self.half.get() >= 5. {
+                                        Step::Title
+                                    } else {
+                                        dots::name_step(self.half.get())
+                                    })
                                     .max_w_full()
                                     .truncate(),
                             )
@@ -611,7 +734,7 @@ impl Piece {
                                     .max_w_full()
                                     .truncate()
                                     .step(Step::Mono)
-                                    .tone(Tone::Muted, theme)
+                                    .text_color(detail)
                                     .child(meta)
                             })),
                     ),
@@ -630,7 +753,7 @@ impl Piece {
             })
             .when_some(pointer, |face, at| {
                 face.child(over(move |bounds, window| {
-                    dots::paint_pointer(dots::lattice_of(bounds), at, ink, ground, window);
+                    dots::paint_pointer(dots::lattice_of(bounds), at, words, surface, window);
                 }))
             })
     }
@@ -639,6 +762,8 @@ impl Piece {
 /// The name and the line under it, in the middle of what the row of icons leaves of the plate.
 fn caption(
     name: SharedString,
+    name_step: Step,
+    header: bool,
     meta: Option<SharedString>,
     variant: PieceVariant,
     theme: &Theme,
@@ -651,13 +776,24 @@ fn caption(
         .items_center()
         .justify_center()
         .pad_x(Space::Tight)
-        .pb(px(8.))
-        .child(Label::title(name).max_w_full().truncate())
+        .when(header, |caption| caption.pb(px(8.)))
+        .child(
+            Label::new(name)
+                .step(name_step)
+                .max_w_full()
+                .truncate()
+                .when(variant == PieceVariant::Offline, |label| {
+                    label.bg(theme.panel()).pad_x(Space::Tight)
+                }),
+        )
         .children(meta.map(|meta| {
             div()
                 .max_w_full()
                 .truncate()
                 .step(Step::Mono)
+                .when(variant == PieceVariant::Offline, |line| {
+                    line.bg(theme.panel()).pad_x(Space::Tight)
+                })
                 // On the accent the line keeps the words' colour, which is the one that reads there.
                 .when(variant != PieceVariant::Accent, |line| {
                     line.tone(Tone::Muted, theme)

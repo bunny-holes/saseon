@@ -9,7 +9,7 @@ use gpui::{
 use super::dots::Way;
 use super::{Cell, Grid, MARGIN_SIDE};
 use crate::a11y::static_text;
-use crate::draw::{FAINT_RING, circle};
+use crate::draw::{FAINT_RING, Stroke};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{Theme, Tone};
@@ -26,19 +26,15 @@ const PLATE_WIDTH: f32 = 1. - 2. * MARGIN_SIDE;
 const PLATE_TOP: f32 = 0.14;
 const PLATE_HEIGHT: f32 = 0.6;
 
-/// The ring in the middle of a join, and the dot in a live one.
-const RING_RADIUS: f32 = 7.5;
-const DOT_RADIUS: f32 = 2.5;
-/// The dashes of a join that is down, and of its ring: drawn and skipped alike.
+/// A filled contact on a live line and an open one on a broken line.
+pub(super) const NODE: f32 = 6.;
 const DOWN_DASH: [f32; 2] = [3., 3.];
-const DOWN_RING_DASH: [f32; 2] = [2., 2.];
 
-/// How far over the ring the words of a join across stand, and how far beside it those of a join down.
+/// How far over the mark the words of a join across stand, and how far beside it those of a join down.
 const WORDS_LIFT: f32 = 10.;
 const WORDS_BESIDE: f32 = 14.;
 
-/// The line between two neighbours of a [`Board`](super::Board), with a ring in its middle: live, a solid line with a
-/// dot in the ring, or down, dashed and faint. It may carry a word, such as how long the way takes.
+/// A line between neighbours of a [`Board`](super::Board). A live line has a solid contact. An inactive one is dashed. It may carry a word, such as how long the way takes.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Join {
     from: Cell,
@@ -73,7 +69,7 @@ impl Join {
         self
     }
 
-    /// What stands by its ring while it is live: over the ring of a join across, at the right of one down.
+    /// What stands by its mark while it is live: over the mark of a join across, at the right of one down.
     #[must_use]
     pub fn words(mut self, words: impl Into<SharedString>) -> Self {
         self.words = Some(words.into());
@@ -140,7 +136,7 @@ impl Join {
         let line = Step::Mono.line_height();
         let placed = div().absolute().top(relative(share.y));
         Some(match self.toward {
-            // As wide as the board and moved so that its middle is the ring's, it centres the words on the ring.
+            // As wide as the board and moved so that its middle is the mark's, it centres the words on the mark.
             Axis::Horizontal => placed
                 .left(relative(share.x - 0.5))
                 .ml(px(offset.x))
@@ -202,28 +198,37 @@ impl Join {
     ) {
         let ends = self.ends(cell, drop);
         let on_board = |at: Point<f32>| point(origin.x + px(at.x), origin.y + px(at.y));
-        let middle = on_board(middle_of(ends));
-        let thin = || PathBuilder::stroke(px(1.));
-        let (color, line, ring) = if self.live {
-            (theme.signal(), thin(), thin())
+        let color = if self.live {
+            theme.ink()
         } else {
-            (
-                theme.muted().opacity(FAINT_RING),
-                thin().dash_array(&DOWN_DASH.map(px)),
-                thin().dash_array(&DOWN_RING_DASH.map(px)),
-            )
+            theme.muted().opacity(FAINT_RING)
         };
-        stroke(window, ends.map(on_board), line, color);
-        let dot = self.live.then(|| (DOT_RADIUS, PathBuilder::fill(), color));
-        let rings = [
-            (RING_RADIUS, PathBuilder::fill(), theme.panel2()),
-            (RING_RADIUS, ring, color),
-        ];
-        for (radius, builder, color) in rings.into_iter().chain(dot) {
-            if let Some(path) = circle(middle, radius, builder) {
-                window.paint_path(path, color);
-            }
-        }
+        connection(ends.map(on_board), self.live, color, theme.panel2(), window);
+    }
+}
+
+/// Both board variants use the same small contact. It neither scales up
+/// with the dot field nor reads as another circular control.
+pub(super) fn connection(
+    ends: [Point<Pixels>; 2],
+    live: bool,
+    color: Hsla,
+    background: Hsla,
+    window: &mut Window,
+) {
+    let pen = PathBuilder::stroke(px(Stroke::Line.px()));
+    let pen = if live {
+        pen
+    } else {
+        pen.dash_array(&DOWN_DASH.map(px))
+    };
+    stroke(window, ends, pen, color);
+    let [start, end] = ends;
+    let middle = start + (end - start) / 2.;
+    let node = Bounds::centered_at(middle, size(px(NODE), px(NODE)));
+    window.paint_quad(gpui::fill(node, color));
+    if !live {
+        window.paint_quad(gpui::fill(node.dilate(px(-Stroke::Line.px())), background));
     }
 }
 

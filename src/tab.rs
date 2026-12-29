@@ -15,7 +15,7 @@ use gpui_base as base;
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Fade, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Chamfer, Fade, Outline, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
@@ -569,7 +569,33 @@ impl RenderOnce for TabBar {
             Axis::Horizontal => look.group(list, &theme, bar),
             Axis::Vertical => side(list, &theme, bar),
         };
+        // The pointer and keyboard select immediately. A travelling index
+        // connects the old tab to the new one without flashing the panel.
+        let index = selected
+            .filter(|_| {
+                axis == Axis::Vertical
+                    && self.prefix.is_none()
+                    && crate::styles::StyleSheet::current(cx).outline_selection == Some(true)
+            })
+            .map(|at| {
+                let y = gpui_base::motion::transition(
+                    (self.id, "index"),
+                    px(SIDE_END + (SIDE_TAB + SIDE_GAP) * at as f32),
+                    gpui_base::motion::Transition::new(crate::motion::Pace::Slide.duration())
+                        .ease(crate::motion::standard),
+                    window,
+                    cx,
+                );
+                div()
+                    .absolute()
+                    .left_0()
+                    .top(y)
+                    .w(px(3.))
+                    .h(px(SIDE_TAB))
+                    .bg(theme.signal())
+            });
         list.refine_style(&self.style)
+            .children(index)
             .children(self.prefix)
             .children(cells)
             .children(self.suffix)
@@ -634,15 +660,20 @@ fn side_tab(
         let selector = format!("{name}-{part}");
         div().debug_selector(move || selector).absolute()
     };
-    let shape = if chosen {
-        cut(Chamfer::Key)
-    } else {
-        Cut::default()
-    };
+    let shape = Outline::current(cx, Chamfer::Key, chosen);
+    let outlined = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
     let mark = chosen.then(|| {
+        let (fill, border) = if outlined {
+            (
+                theme.panel2(),
+                Some(crate::draw::Border::Solid(theme.signal())),
+            )
+        } else {
+            (theme.plate(), None)
+        };
         part("mark")
             .inset_0()
-            .child(plate(shape, Some(theme.plate()), None))
+            .child(shape.plate(Some(fill), border))
     });
     let dot = (dot && !chosen).then(|| {
         part("dot")
@@ -651,24 +682,25 @@ fn side_tab(
             .size(px(DOT))
             .bg(theme.accent())
     });
-    let icon = face.icon.map(|icon| {
-        let icon = svg()
-            .path(icon)
-            .flex_none()
-            .size(px(SIDE_ICON))
-            .text_color(if chosen {
-                theme.onplate()
+    let icon =
+        face.icon.map(|icon| {
+            let icon = svg().path(icon).flex_none().size(px(SIDE_ICON)).text_color(
+                if chosen && outlined {
+                    theme.signal()
+                } else if chosen {
+                    theme.onplate()
+                } else {
+                    theme.muted()
+                },
+            );
+            // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
+            if chosen || select.is_none() {
+                icon
             } else {
-                theme.muted()
-            });
-        // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
-        if chosen || select.is_none() {
-            icon
-        } else {
-            let ink = theme.ink();
-            icon.group_hover(name.clone(), move |style| style.text_color(ink))
-        }
-    });
+                let ink = theme.ink();
+                icon.group_hover(name.clone(), move |style| style.text_color(ink))
+            }
+        });
     let selector = name.to_string();
     let Extra {
         prefix,
@@ -686,9 +718,9 @@ fn side_tab(
         .size(px(SIDE_TAB))
         .refine_style(&style)
         .children(mark)
-        .children(prefix.map(|prefix| turned(chosen, prefix)))
+        .children(prefix.map(|prefix| turned(chosen && !outlined, prefix)))
         .children(icon)
-        .children(suffix.map(|suffix| turned(chosen, suffix)))
+        .children(suffix.map(|suffix| turned(chosen && !outlined, suffix)))
         .children(dot);
     let Some(select) = select else {
         return tab.opacity(Fade::Disabled.share()).off();
@@ -702,7 +734,7 @@ fn side_tab(
         tab.hover(move |style| style.bg(raised))
     };
     let tab = if keyboard {
-        tab.child(focus_ring(shape, theme.ring()))
+        tab.child(shape.focus(theme.ring()))
     } else {
         tab
     };

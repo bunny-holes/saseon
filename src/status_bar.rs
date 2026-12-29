@@ -26,7 +26,7 @@ pub struct StatusBar {
     left: Vec<AnyElement>,
     right: Vec<AnyElement>,
     children: Vec<AnyElement>,
-    size: Size,
+    size: Option<Size>,
 }
 
 impl StatusBar {
@@ -38,7 +38,7 @@ impl StatusBar {
             left: Vec::new(),
             right: Vec::new(),
             children: Vec::new(),
-            size: Size::Medium,
+            size: None,
         }
     }
 
@@ -78,7 +78,7 @@ impl Styled for StatusBar {
 
 impl Sizable for StatusBar {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 }
@@ -87,7 +87,15 @@ impl RenderOnce for StatusBar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let (has_left, has_right) = (!self.left.is_empty(), !self.right.is_empty());
-        let large = self.size == Size::Large;
+        let large = self.size.map_or_else(
+            || {
+                crate::styles::StyleSheet::current(cx)
+                    .instruments
+                    .large_status
+                    .unwrap_or(false)
+            },
+            |size| size == Size::Large,
+        );
         let gap = if large { Space::Section } else { Space::Near };
         let region = || {
             div()

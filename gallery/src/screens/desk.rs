@@ -1,4 +1,4 @@
-//! A desk of computers that share one keyboard and one pointer: a rail, a plate, rows, a strip of facts, a board in dots
+//! A desk of computers that share one keyboard and one pointer: a rail, a plate, rows, a strip of facts, a network
 //! and a line at the foot. Every one of them is a part of saseon's; nothing here draws a shape, names a colour or sets
 //! the size of a letter.
 
@@ -11,16 +11,19 @@ use gpui::{
 };
 use saseon::a11y::static_text;
 use saseon::board::{Board, BoardVariant, Cell, Join, Piece, PieceVariant, Slot};
-use saseon::button::{Button, ButtonVariants as _};
+use saseon::button::{Button, ButtonVariants};
 use saseon::description_list::DescriptionList;
 use saseon::icon::{Icon, IconName};
 use saseon::lamp::{Lamp, LampState};
 use saseon::list::ListItem;
+use saseon::meter::Meter;
+use saseon::motion::PageSlide;
 use saseon::plate::Plate;
 use saseon::readout::Readout;
 use saseon::space::Space;
 use saseon::status_bar::StatusBar;
 use saseon::styled::{Side, ThemeStyled as _};
+use saseon::styles::{Preset, StyleSheet};
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
@@ -30,8 +33,8 @@ use super::settings::Settings;
 
 /// How long the power is held.
 const HOLD: Duration = Duration::from_millis(800);
-/// The column at the left, and the width of a window under which it stands over the board.
 const COLUMN: f32 = 320.;
+/// Below this window width the board goes between the overview and the device list.
 const NARROW: f32 = 760.;
 const COLUMNS: u16 = 4;
 const ROWS: u16 = 3;
@@ -124,22 +127,25 @@ impl Desk {
         cx.notify();
     }
 
-    fn rail(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn rail(&self, narrow: bool, cx: &Context<Self>) -> impl IntoElement {
+        let tab = |icon, name: &'static str| {
+            if narrow {
+                Tab::new().label(name)
+            } else {
+                Tab::new().icon(icon).accessibility_label(name)
+            }
+        };
         TabBar::new("rail")
-            .axis(Axis::Vertical)
+            .axis(if narrow {
+                Axis::Horizontal
+            } else {
+                Axis::Vertical
+            })
             .accessibility_label("Pages")
             .selected_index(self.page)
-            .child(
-                Tab::new()
-                    .icon(IconName::Layout)
-                    .accessibility_label("Desk"),
-            )
-            .child(
-                Tab::new()
-                    .icon(IconName::Settings)
-                    .accessibility_label("Settings"),
-            )
-            .child(Tab::new().icon(IconName::Log).accessibility_label("Log"))
+            .child(tab(IconName::Layout, "Desk"))
+            .child(tab(IconName::Settings, "Settings"))
+            .child(tab(IconName::Log, "Log"))
             .on_click(cx.listener(|desk, page: &usize, _, cx| {
                 desk.page = *page;
                 cx.notify();
@@ -147,20 +153,28 @@ impl Desk {
     }
 
     /// This computer, and the one key that starts and stops the sharing.
-    fn this(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn this(&self, neural: bool, cx: &Context<Self>) -> impl IntoElement {
         let this = &self.machines[0];
-        let (fill, state, tip) = if self.sharing {
+        let total = self.machines.len() - 1;
+        let reached = self.reached();
+        let (state, tip) = if self.sharing {
             (
-                Fill::Accent,
-                format!(
-                    "Sharing with {} of {}",
-                    self.reached(),
-                    self.machines.len() - 1
-                ),
+                format!("Sharing with {reached} of {total}"),
                 "Hold to stop sharing",
             )
         } else {
-            (Fill::Panel2, "Not sharing".to_owned(), "Hold to share")
+            ("Not sharing".to_owned(), "Hold to share")
+        };
+        let fill = if self.sharing {
+            Fill::Panel2
+        } else {
+            Fill::Panel
+        };
+        let power = if neural {
+            Button::dial("power", IconName::Power, "Power")
+        } else {
+            Button::panel_key("power", IconName::Power, "Power")
+                .when(self.sharing, ButtonVariants::primary)
         };
         Plate::new("this", fill)
             .accessibility_label("This computer")
@@ -173,7 +187,9 @@ impl Desk {
             .child(static_text(
                 "this-name",
                 this.name,
-                div().step(Step::Banner).child(this.name),
+                div()
+                    .step(if neural { Step::Title } else { Step::Banner })
+                    .child(this.name),
             ))
             .child(
                 div()
@@ -195,30 +211,37 @@ impl Desk {
                                 div().step(Step::Mono).child(this.address),
                             )),
                     )
-                    .child(
-                        Button::dial("power", IconName::Power, "Power")
-                            .large()
-                            .tooltip(tip)
-                            .on_hold(
-                                HOLD,
-                                cx.listener(|desk, (): &(), _, cx| {
-                                    desk.sharing = !desk.sharing;
-                                    cx.notify();
-                                }),
-                            ),
-                    ),
+                    .child(power.large().tooltip(tip).on_hold(
+                        HOLD,
+                        cx.listener(|desk, (): &(), _, cx| {
+                            desk.sharing = !desk.sharing;
+                            cx.notify();
+                        }),
+                    )),
             )
+            .when(!neural, |panel| {
+                panel.child(
+                    div().mt(px(Space::Gap.px())).child(
+                        Meter::new("reached")
+                            .small()
+                            .accessibility_label("Connected computers")
+                            .range(0., total as f32)
+                            .value(reached as f32)
+                            .value_text(format!("{reached} of {total}")),
+                    ),
+                )
+            })
     }
 
     fn rows(&self, cx: &Context<Self>) -> impl IntoElement {
         div()
             .flex()
             .flex_col()
+            .gap_by(Space::Near)
             .children(self.others().map(|(index, machine)| {
                 let name = machine.name;
                 let latency = machine.latency.filter(|_| self.sharing);
                 ListItem::new(format!("row-{name}"))
-                    .large()
                     .title(name)
                     .meta(machine.address)
                     .leading(Icon::new(machine.icon))
@@ -227,6 +250,7 @@ impl Desk {
                     .suffix(move |_, _| -> AnyElement {
                         match latency {
                             Some(latency) => Readout::new(format!("{name}-latency"))
+                                .small()
                                 .accessibility_label("Latency")
                                 .value(latency.to_string())
                                 .unit("ms")
@@ -245,16 +269,15 @@ impl Desk {
             return None;
         }
         let command = if self.placing {
-            Button::new("place").label("Cancel").primary()
+            Button::new("place").label("Cancel").outline()
         } else {
-            Button::new("place").label("Place").plate()
+            Button::new("place").label("Place").primary()
         };
         Some(
             ListItem::new("nearby")
-                .large()
                 .title(NEARBY)
                 .meta("Found nearby")
-                .leading(Lamp::new("nearby-lamp", LampState::New, "New").ring_only())
+                .leading(Icon::new(IconName::Plus).accessibility_label("New"))
                 .action(command.on_click(cx.listener(|desk, _, _, cx| {
                     desk.placing = !desk.placing;
                     cx.notify();
@@ -262,7 +285,7 @@ impl Desk {
         )
     }
 
-    fn column(&self, cx: &Context<Self>) -> gpui::Div {
+    fn overview(&self, neural: bool, cx: &Context<Self>) -> gpui::Div {
         let theme = cx.theme();
         div()
             .flex()
@@ -277,7 +300,9 @@ impl Desk {
                     .child(static_text(
                         "place-name",
                         "Desk",
-                        div().step(Step::Sign).child("Desk"),
+                        div()
+                            .step(if neural { Step::Heading } else { Step::Sign })
+                            .child("Desk"),
                     ))
                     .child(static_text(
                         "where",
@@ -288,13 +313,27 @@ impl Desk {
                             .child("At the office"),
                     )),
             )
-            .child(self.this(cx))
+            .child(self.this(neural, cx))
+    }
+
+    fn devices(&self, neural: bool, cx: &Context<Self>) -> gpui::Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap_by(Space::Inset)
+            .when(neural, |devices| {
+                devices.child(static_text(
+                    "devices",
+                    "Computers",
+                    div().step(Step::Strong).child("Computers"),
+                ))
+            })
             .child(self.rows(cx))
             .children(self.nearby(cx))
     }
 
     /// The way between every two computers that stand side by side, or one over the other, with how long it takes.
-    fn joins(&self) -> Vec<Join> {
+    fn joins(&self, show_latency: bool) -> Vec<Join> {
         let stands = |at: Cell| self.machines.iter().find(|machine| machine.at == at);
         self.machines
             .iter()
@@ -314,7 +353,10 @@ impl Desk {
                     let other = other?;
                     let way = machine.latency.zip(other.latency).filter(|_| self.sharing);
                     Some(match way {
-                        Some((one, two)) => join.live(true).words(format!("{} ms", one.max(two))),
+                        Some((one, two)) if show_latency => {
+                            join.words(format!("{} ms", one.max(two)))
+                        }
+                        Some(_) => join,
                         None => join.live(false),
                     })
                 })
@@ -323,7 +365,9 @@ impl Desk {
             .collect()
     }
 
-    fn board(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn board(&self, neural: bool, window: &Window, cx: &Context<Self>) -> impl IntoElement {
+        let wide =
+            window.viewport_size().width >= px(1090.) && window.viewport_size().height >= px(740.);
         let live = |machine: &Machine| self.sharing && machine.latency.is_some();
         let pieces = self.machines.iter().enumerate().map(|(index, machine)| {
             let variant = match index {
@@ -333,7 +377,8 @@ impl Desk {
             };
             let piece = Piece::new(machine.name, machine.name)
                 .with_variant(variant)
-                .stand(true)
+                .stand(!neural)
+                .when(wide && !neural, |piece| piece.icon(machine.icon))
                 .selected(index == self.chosen && !self.placing)
                 .on_click(cx.listener(move |desk, _, _, cx| {
                     if index > 0 {
@@ -365,10 +410,25 @@ impl Desk {
                 }));
                 (cell, slot)
             });
-        Board::new("board", COLUMNS, ROWS)
-            .with_variant(BoardVariant::Dots)
+        // Leave the spare column out of the centred group until a
+        // placement needs it. Existing machines keep their cell coordinates.
+        let columns = if self.placing {
+            COLUMNS
+        } else {
+            self.machines
+                .iter()
+                .map(|machine| machine.at.column() + 1)
+                .max()
+                .unwrap_or(1)
+        };
+        // A link label needs room between both selection outlines. The
+        // device rows always carry the readings, even on a compact board.
+        let viewport = window.viewport_size();
+        let show_latency = viewport.width >= px(COLUMN + 64. + 224. * f32::from(columns))
+            && viewport.height >= px(760.);
+        Board::new("board", columns, ROWS)
             .accessibility_label("Desk")
-            .joins(self.joins())
+            .joins(self.joins(show_latency))
             .pieces(pieces.collect::<Vec<_>>())
             .slots(slots.collect::<Vec<_>>())
             // All that the facts and the line at the foot leave, however wide the window is.
@@ -376,7 +436,7 @@ impl Desk {
             .min_h_0()
     }
 
-    fn facts(&self) -> impl IntoElement {
+    fn facts(&self, narrow: bool) -> impl IntoElement {
         let fastest = self
             .others()
             .filter_map(|(_, machine)| machine.latency)
@@ -391,20 +451,29 @@ impl Desk {
             )
             .item("Keyboard on", self.machines[0].name, 1)
             .item("Fastest", fastest, 1)
-            .item("Port", "24801", 1)
-            .item("Cipher", "ML-KEM", 1)
+            .when(narrow, |list| {
+                list.item("Port", "24801", 1).item("Cipher", "ML-KEM", 1)
+            })
     }
 
     /// What is going on now: whom the pointer is on, or the code the one that is placed is to be given.
-    fn now(&self) -> impl IntoElement {
+    fn now(&self, narrow: bool) -> impl IntoElement {
         let (what, whom) = if self.placing {
             ("Pick a cell for", NEARBY)
         } else {
             ("Pointer on", self.machines[self.chosen].name)
         };
         StatusBar::new()
-            .large()
             .left(DescriptionList::strip().large().item(what, whom, 1))
+            .when(!self.placing && !narrow, |bar| {
+                bar.right(
+                    div().id("connection-details").child(
+                        DescriptionList::strip()
+                            .item("Port", "24801", 1)
+                            .item("Cipher", "ML-KEM", 1),
+                    ),
+                )
+            })
             .when(self.placing, |bar| {
                 bar.right(
                     Readout::new("code")
@@ -423,7 +492,8 @@ impl Desk {
             .clone()
     }
 
-    fn log() -> impl IntoElement {
+    fn log(cx: &Context<Self>) -> impl IntoElement {
+        let theme = *cx.theme();
         div()
             .id("desk-log")
             .size_full()
@@ -437,7 +507,28 @@ impl Desk {
                 "Log",
                 div().step(Step::Sign).child("Log"),
             ))
-            .children(LOG.map(|(at, what)| ListItem::new(at).title(what).meta(at)))
+            .child(div().flex().flex_col().children(LOG.map(|(at, what)| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_by(Space::Section)
+                    .pad_y(Space::Inset)
+                    .rule(Side::Bottom, Tone::Faint, &theme)
+                    .child(static_text(
+                        format!("time-{at}"),
+                        at,
+                        div()
+                            .flex_none()
+                            .step(Step::Value)
+                            .tone(Tone::Signal, &theme)
+                            .child(at),
+                    ))
+                    .child(static_text(
+                        format!("event-{at}"),
+                        what,
+                        div().step(Step::Lead).child(what),
+                    ))
+            })))
     }
 }
 
@@ -445,27 +536,32 @@ impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         let narrow = window.viewport_size().width < px(NARROW);
-        // A narrow window has no rail, and shows the desk.
         let other = match self.page {
-            1 if !narrow => Some(self.settings(cx).into_any_element()),
-            2 if !narrow => Some(Self::log().into_any_element()),
+            1 => Some(self.settings(cx).into_any_element()),
+            2 => Some(Self::log(cx).into_any_element()),
             _ => None,
         };
-        let column = self.column(cx);
-        let main = div()
-            .flex()
-            .flex_col()
-            .min_w_0()
-            .child(
-                div()
-                    .pad_x(Space::Section)
-                    .pad_y(Space::Inset)
-                    .rule(Side::Bottom, Tone::Hair, &theme)
-                    .child(self.facts()),
+        let sheet = StyleSheet::current(cx).over(Preset::Industrial.sheet());
+        let neural = sheet.board_variant() == Some(BoardVariant::Neural);
+        let overview = self.overview(neural, cx);
+        let devices = self.devices(neural, cx);
+        let facts = div()
+            .pad_x(Space::Section)
+            .pad_y(Space::Inset)
+            .rule(
+                if narrow { Side::Top } else { Side::Bottom },
+                Tone::Faint,
+                &theme,
             )
-            .child(self.board(cx))
-            .child(self.now());
-        div()
+            .child(self.facts(narrow));
+        let board = self.board(neural, window, cx);
+        let main = div().flex().flex_col().min_w_0();
+        let main = if narrow {
+            main.child(board).child(self.now(narrow)).child(facts)
+        } else {
+            main.child(facts).child(board).child(self.now(narrow))
+        };
+        let desk = div()
             .id("desk-screen")
             .size_full()
             .flex()
@@ -473,31 +569,61 @@ impl Render for Desk {
             .step(Step::Body)
             .map(|screen| {
                 if narrow {
+                    let page = other.unwrap_or_else(|| {
+                        div()
+                            .id("desk-scroll")
+                            .size_full()
+                            .flex()
+                            .flex_col()
+                            .overflow_y_scroll()
+                            .child(overview.flex_none())
+                            .child(main.flex_none())
+                            .child(devices.flex_none().pad(Space::Margin))
+                            .into_any_element()
+                    });
                     screen
                         .flex_col()
-                        .overflow_y_scroll()
-                        .child(column.flex_none())
-                        .child(main.flex_none())
-                } else if let Some(page) = other {
-                    screen
-                        .child(self.rail(cx))
-                        .child(div().flex_1().min_w_0().h_full().child(page))
-                } else {
-                    screen
-                        .child(self.rail(cx))
                         .child(
                             div()
-                                .id("desk-column")
-                                .w(px(COLUMN))
                                 .flex_none()
-                                .h_full()
-                                .overflow_y_scroll()
-                                .rule(Side::Right, Tone::Hair, &theme)
-                                .child(column),
+                                .pad(Space::Near)
+                                .child(self.rail(true, cx)),
                         )
-                        .child(main.flex_1().h_full())
+                        .child(div().flex_1().min_h_0().child(PageSlide::new(
+                            "desk-travel",
+                            self.page,
+                            Axis::Horizontal,
+                            page,
+                        )))
+                } else {
+                    let page = other.unwrap_or_else(|| {
+                        div()
+                            .size_full()
+                            .flex()
+                            .child(
+                                div()
+                                    .id("desk-column")
+                                    .w(px(COLUMN))
+                                    .flex_none()
+                                    .h_full()
+                                    .overflow_y_scroll()
+                                    .rule(Side::Right, Tone::Faint, &theme)
+                                    .child(overview.child(devices)),
+                            )
+                            .child(main.flex_1().h_full())
+                            .into_any_element()
+                    });
+                    screen.child(self.rail(false, cx)).child(
+                        div().flex_1().min_w_0().h_full().child(PageSlide::new(
+                            "desk-travel",
+                            self.page,
+                            Axis::Vertical,
+                            page,
+                        )),
+                    )
                 }
-            })
+            });
+        sheet.scope(desk)
     }
 }
 
@@ -539,6 +665,54 @@ mod tests {
         assert!(after.contains("surface"), "{tree}");
         click(&mut window, "kiosk");
         assert_eq!(desk.read_with(&window, |desk, _| desk.chosen), 2);
+    }
+
+    fn advance(window: &mut VisualTestContext, ms: u64) {
+        window.executor().advance_clock(Duration::from_millis(ms));
+        window.update(TestWindowExt::render_frame);
+        window.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn the_page_slides_beside_a_fixed_rail_and_reverses(cx: &mut TestAppContext) {
+        for width in [1200., 390.] {
+            let (_, mut window) = open(cx, width);
+            let page = |window: &mut VisualTestContext| {
+                window
+                    .debug_bounds("desk-travel-page")
+                    .expect("page")
+                    .origin
+            };
+            let origin = page(&mut window);
+            let rail = window.debug_bounds("rail-tab-1");
+            click(&mut window, "rail-tab-1");
+            let start = page(&mut window);
+            advance(&mut window, 100);
+            let halfway = page(&mut window);
+            assert_eq!(rail, window.debug_bounds("rail-tab-1"));
+            let axis =
+                |point: gpui::Point<gpui::Pixels>| if width < NARROW { point.x } else { point.y };
+            assert!(
+                axis(start) > axis(halfway) && axis(halfway) > axis(origin),
+                "{start:?} {halfway:?} {origin:?}"
+            );
+            click(&mut window, "rail-tab-0");
+            assert!(axis(page(&mut window)) < axis(origin));
+            advance(&mut window, 330);
+            assert_eq!(page(&mut window), origin);
+        }
+    }
+
+    #[gpui::test]
+    fn reduced_motion_skips_the_slide_and_opens_all_slots_at_once(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_reduce_motion(true));
+        let (_, mut window) = open(cx, 1200.);
+        let start = window.debug_bounds("desk-travel-page");
+        click(&mut window, "rail-tab-2");
+        assert_eq!(start, window.debug_bounds("desk-travel-page"));
+        click(&mut window, "rail-tab-0");
+        click(&mut window, "place");
+        assert!(window.debug_bounds("slot-3-0").expect("spare cell").right() < px(1200.));
     }
 
     #[gpui::test]
@@ -588,11 +762,55 @@ mod tests {
     }
 
     #[gpui::test]
+    fn the_spare_column_enters_and_leaves_without_moving_the_rail(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, 1200.);
+        let middle = |window: &mut VisualTestContext| {
+            window
+                .debug_bounds("studio-mac")
+                .expect("local computer")
+                .center()
+                .x
+        };
+        let before = middle(&mut window);
+        let rail = window.debug_bounds("rail-tab-0");
+        click(&mut window, "place");
+        advance(&mut window, 100);
+        let during = middle(&mut window);
+        advance(&mut window, 230);
+        let after = middle(&mut window);
+        assert!(
+            before > during && during > after,
+            "{before:?} {during:?} {after:?}"
+        );
+        click(&mut window, "place");
+        advance(&mut window, 330);
+        assert_eq!(middle(&mut window), before);
+        assert_eq!(window.debug_bounds("rail-tab-0"), rail);
+    }
+
+    #[gpui::test]
     fn what_was_found_is_placed_in_a_free_cell(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 1200.);
+        let board = window.debug_bounds("board").expect("board");
+        let middle = window.debug_bounds("studio-mac").expect("middle screen");
+        let reading = window
+            .debug_bounds("board-join-1-1-right")
+            .expect("latency");
+        let right = window.debug_bounds("desk-pc").expect("right screen");
+        assert!(middle.right() < reading.left() && reading.right() < right.left());
+        assert!(
+            (middle.center().x - board.center().x).abs() < px(2.),
+            "{middle:?} {board:?}"
+        );
+        click(&mut window, "place");
+        assert!(window.debug_bounds("slot-3-2").is_some());
+        click(&mut window, "place");
+        assert!(window.debug_bounds("slot-3-2").is_none());
+        assert_eq!(window.debug_bounds("studio-mac"), Some(middle));
         click(&mut window, "place");
         let tree = a11y_tree(&mut window);
         assert!(tree.contains("Pairing code, 4 8 2, 9 1 3"), "{tree}");
+        advance(&mut window, 330);
         click(&mut window, "slot-3-0");
         assert_eq!(desk.read_with(&window, |desk, _| desk.machines.len()), 6);
         let tree = a11y_tree(&mut window);
@@ -612,13 +830,53 @@ mod tests {
     }
 
     #[gpui::test]
-    fn in_a_narrow_window_the_board_stands_under_the_column(cx: &mut TestAppContext) {
-        let (_, mut window) = open(cx, 390.);
+    fn a_desk_follows_the_preset_without_losing_the_selection(cx: &mut TestAppContext) {
+        let (desk, mut window) = open(cx, 390.);
+        click(&mut window, "surface");
+        for preset in [
+            Preset::Minimal,
+            Preset::Fluent,
+            Preset::Brutalist,
+            Preset::Industrial,
+            Preset::Neural,
+        ] {
+            window.update(|_, cx| preset.sheet().install(cx));
+            window.run_until_parked();
+            let board = window.debug_bounds("board").expect("board");
+            // A plate cell is 4:3 and a dot cell is 32:28. The desk has three of each axis.
+            let ratio = if matches!(preset, Preset::Industrial | Preset::Neural) {
+                32. / 28.
+            } else {
+                4. / 3.
+            };
+            assert!(
+                (board.size.height * ratio - board.size.width).abs() < px(2.),
+                "{preset:?} {board:?}"
+            );
+            assert_eq!(desk.read_with(&window, |desk, _| desk.chosen), 3);
+            let piece = window.debug_bounds("surface").expect("selected monitor");
+            assert!(piece.bottom() <= board.bottom() && piece.right() <= board.right());
+        }
+    }
+
+    #[gpui::test]
+    fn a_narrow_window_shows_the_board_between_power_and_devices(cx: &mut TestAppContext) {
+        let (desk, mut window) = open(cx, 390.);
         let bounds =
             |window: &mut VisualTestContext, id| window.debug_bounds(id).expect("it is drawn");
         let plate = bounds(&mut window, "this");
         let board = bounds(&mut window, "board");
         assert!(plate.right() <= px(390.) && board.right() <= px(390.));
+        let row = bounds(&mut window, "row-desk-pc");
+        assert!(window.debug_bounds("board-join-1-1-right").is_none());
+        assert!(a11y_tree(&mut window).contains("Latency, 3 ms"));
         assert!(plate.bottom() < board.top());
+        assert!(
+            board.size.height >= px(200.) && board.bottom() < px(800.),
+            "{board:?}"
+        );
+        assert!(board.bottom() < row.top());
+        click(&mut window, "surface");
+        assert_eq!(desk.read_with(&window, |desk, _| desk.chosen), 3);
     }
 }

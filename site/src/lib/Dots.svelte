@@ -19,21 +19,21 @@
     says: string;
     screen: string;
     size: string;
-    dots: "stroke-ink" | "stroke-muted" | "stroke-signal";
-    word?: "fill-ink" | "fill-muted";
+    dots: "stroke-ink" | "stroke-muted" | "stroke-signal" | "stroke-hair" | "stroke-onaccent";
+    word?: "fill-ink" | "fill-muted" | "fill-onaccent";
     mark?: "crosshair" | "pointer";
   }
 
   const states: State[] = [
-    { name: "PieceVariant::Default", says: m.dots_there(), screen: "there", size: "Lit", dots: "stroke-ink", word: "fill-ink" },
-    { name: "PieceVariant::Accent", says: m.dots_this(), screen: "there", size: "Lit", dots: "stroke-signal", word: "fill-ink" },
+    { name: "PieceVariant::Default", says: m.dots_there(), screen: "there", size: "Lit", dots: "stroke-hair", word: "fill-ink" },
+    { name: "PieceVariant::Accent", says: m.dots_this(), screen: "there", size: "Lit", dots: "stroke-onaccent", word: "fill-onaccent" },
     { name: "PieceVariant::Offline", says: m.dots_away(), screen: "away", size: "Hatched", dots: "stroke-muted", word: "fill-muted" },
     { name: "PieceVariant::Pending", says: m.dots_waits(), screen: "waits", size: "Lit", dots: "stroke-ink", word: "fill-ink" },
     { name: "PieceVariant::New", says: m.dots_new(), screen: "new", size: "Lit", dots: "stroke-signal", word: "fill-ink" },
     { name: "PieceVariant::Aside", says: m.dots_aside(), screen: "waits", size: "Edge", dots: "stroke-muted", word: "fill-muted" },
     { name: "Slot::free", says: m.dots_free(), screen: "a free cell", size: "Edge", dots: "stroke-signal", mark: "crosshair" },
     { name: "Slot::taken", says: m.dots_taken(), screen: "a cell that refuses", size: "Lit", dots: "stroke-ink" },
-    { name: "Piece::pointer", says: m.dots_pointer(), screen: "there", size: "Lit", dots: "stroke-ink", word: "fill-ink", mark: "pointer" },
+    { name: "Piece::pointer", says: m.dots_pointer(), screen: "there", size: "Lit", dots: "stroke-hair", word: "fill-ink", mark: "pointer" },
   ];
 
   const uses: Record<string, string> = {
@@ -86,21 +86,25 @@
   </svg>
   <div class="mt-10 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
     {#each states as state (state.name)}
-      {@const room = known(screens, state.screen).room}
+      {@const accent = state.word === "fill-onaccent"}
+      {@const stroke = accent || state.screen === "new" ? "stroke-signal" : state.word === "fill-muted" ? "stroke-muted" : "stroke-ink"}
       <figure class="m-0 border border-hair bg-panel">
-        <div class="overflow-hidden border-b border-hair">
+        <div class="overflow-hidden border-b border-hair bg-ground">
           <svg viewBox="0 -0.5 28 24" class="block h-35 w-full overflow-visible fill-none" aria-hidden="true">
             <rect x="-60" y="-10" width="150" height="40" fill="url(#dot-field)" />
-            {#if room}
-              <rect
-                class="fill-panel"
-                x={room.left - 0.5}
-                y={room.top - 0.5}
-                width={room.right - room.left + 1}
-                height={room.bottom - room.top + 1}
+            {#if state.word}
+              <path
+                class={[accent ? "fill-accent" : "fill-panel", (state.screen === "there" || state.screen === "away") && stroke]}
+                d="M1.5 1.5H24.1L26.5 3.9V18.5H1.5Z"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class={[stroke, "stroke-(length:--stroke-line)"]}
+                d="M14 18.5V21M10 21H18"
+                vector-effect="non-scaling-stroke"
               />
             {/if}
-            <g class={[state.dots, "[stroke-linecap:round]"]}>
+            <g class={[state.dots, "[stroke-linecap:round]", accent && "opacity-70"]}>
               {#each lines(state) as [thick, line] (thick)}<path stroke-width={thick} d={line} />{/each}
             </g>
             {#if state.mark === "crosshair"}

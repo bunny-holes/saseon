@@ -205,6 +205,10 @@ fn web(tasks: &Tasks, words: &[&str]) -> Outcome {
         ])
         .arg(out)
         .arg(module))?;
+    copy(
+        Path::new("site/src/lib/assets/favicon.svg"),
+        &out.join("favicon.svg"),
+    )?;
     copy(Path::new("gallery/web/index.html"), &out.join("index.html"))
 }
 

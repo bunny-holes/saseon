@@ -7,7 +7,17 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- Diff and Markdown examples use the bundled JetBrains Mono from the first frame, so they also open in the web gallery.
+
 ### Changed
+
+- The Desk gallery screen centres the computers until Place opens the spare column. On small screens the board sits
+  directly below the power panel. Compact boards leave latency readings in the device list to keep the joins clear.
+- The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
+  follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
+  when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
 
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
@@ -228,6 +238,19 @@ says so here with how to move.
   (it was a status), and stays through a short way out when it is taken away.
 
 ### Added
+
+- `BoardVariant::Neural` draws a network of nodes with breathing contours and flexible links. The board
+  respects reduced motion. Selection settles on a spring. Try it with `?screen=desk&preset=neural`.
+- `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.
+  Narrow windows now keep the three pages available across the top. The selection brackets travel between monitors,
+  the spare column slides into place and meters follow new readings. Reduced motion skips these transitions.
+
+- Apps can install a `styles::StyleSheet`, scope overrides to a group and use `Button::appearance` on one command.
+  `StyleSheet::corners` sets a common edge for commands, panels, rows, tabs and monitors.
+  The five presets leave colours to the app. Use `theme::in_scheme` for a local palette and `Scheme::with_token`
+  for one light and dark pair. The optional `shadcn` feature reads literal OKLCH variables from CSS.
+- The gallery's Styles screen puts two working panels side by side. Select a channel or adjust its level in either
+  to see both change. Open it with `SASEON_SCREEN=styles cargo xtask dev` or `/gallery/?screen=styles`.
 
 - **Whole screens in the gallery**, to begin an app from (`gallery/src/screens/`): a control desk, instruments with an
   alarm, settings, and every state a part has on one page. They are made of saseon's parts alone, with no shape, colour

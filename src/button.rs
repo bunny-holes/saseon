@@ -27,13 +27,13 @@ use gpui::{
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
-use crate::draw::{
-    Chamfer, Cut, Face, Faces, Fade, Stroke, cut, focus_circle, focus_ring, focus_visible,
-};
+use crate::draw::{Chamfer, Cut, Face, Faces, Fade, Outline, Stroke, focus_circle, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
 use crate::spinner::Spinner;
+use crate::styled::ThemeStyled;
+use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -43,6 +43,8 @@ use gpui_base as base;
 enum Label {
     Visible,
     IconOnly,
+    PanelKey,
+    Dial,
 }
 
 /// GPUI Kit's extras: half the room, a caret, and whether its work is under way with the glyph that turns meanwhile.
@@ -87,8 +89,8 @@ pub const fn height(size: Size) -> f32 {
     }
 }
 
-/// How far a round button at `size` is across, and its icon.
-const fn round(size: Size) -> (f32, f32) {
+/// A panel key and a dial occupy the same space at each size.
+const fn panel_measures(size: Size) -> (f32, f32) {
     match size {
         Size::XSmall | Size::Small => (36., 16.),
         Size::Medium | Size::Size(_) => (48., 20.),
@@ -382,8 +384,6 @@ pub struct Button {
     icon: Option<SharedString>,
     shown: Option<ButtonIconVariant>,
     display: Label,
-    /// A ring round its icon in place of a box: [`Button::dial`].
-    round: bool,
     tip: Option<SharedString>,
     tip_at: Placement,
     selected: Option<bool>,
@@ -398,6 +398,7 @@ pub struct Button {
     trim: Trim,
     cut: Option<Cut>,
     held: Option<StyleRefinement>,
+    appearance: ButtonStyle,
     style: StyleRefinement,
     children: Vec<AnyElement>,
 }
@@ -416,7 +417,6 @@ impl Button {
             icon: None,
             shown: None,
             display: Label::Visible,
-            round: false,
             tip: None,
             tip_at: Placement::Bottom,
             selected: None,
@@ -435,8 +435,41 @@ impl Button {
             trim: Trim::default(),
             cut: None,
             held: None,
+            appearance: ButtonStyle::default(),
             style: StyleRefinement::default(),
             children: Vec::new(),
+        }
+    }
+
+    /// Override the sheet for this primary or ordinary command. The sheet never
+    /// takes over a toggle, guard, destructive command, window key or dial.
+    #[must_use]
+    pub fn appearance(mut self, style: ButtonStyle) -> Self {
+        self.appearance = style.over(self.appearance);
+        self
+    }
+
+    fn appearance_in(&self, cx: &App) -> ButtonStyle {
+        if self.display == Label::Dial
+            || self.confirm.is_some()
+            || self.area.is_some()
+            || self.selected.is_some()
+        {
+            return ButtonStyle::default();
+        }
+        let sheet = StyleSheet::current(cx);
+        match self.variant {
+            ButtonVariant::Default | ButtonVariant::Secondary => {
+                let mut style = self.appearance.over(sheet.command);
+                // When a line becomes a fill, don't carry that fill's foreground onto
+                // the pale hover surface. Its icon and label must still agree.
+                if style.fill.is_some() && style.hover.is_none() {
+                    style.hover = Some(crate::theme::Fill::Panel2);
+                }
+                style
+            }
+            ButtonVariant::Primary => self.appearance.over(sheet.primary),
+            _ => ButtonStyle::default(),
         }
     }
 
@@ -452,6 +485,19 @@ impl Button {
         button
     }
 
+    /// A single large icon command on a panel. The face follows the same
+    /// edges as a filled button, in the same space as [`Self::dial`]. Its
+    /// name is both the accessible label and the default tip.
+    pub fn panel_key(
+        id: impl Into<ElementId>,
+        icon: impl Into<crate::icon::Icon>,
+        name: impl Into<SharedString>,
+    ) -> Self {
+        let mut button = Self::icon_only(id, icon, name).plate();
+        button.display = Label::PanelKey;
+        button
+    }
+
     /// A round key, a ring round an icon, for the one thing a panel does, such as to switch it on. Its name is both its
     /// accessible label and its default tip. With [`Self::on_hold`] a mark stands at its top and its own ring fills from
     /// there while it is held, in place of the one at the pointer. It is 36, 48 (the default) or 56px across.
@@ -461,7 +507,7 @@ impl Button {
         name: impl Into<SharedString>,
     ) -> Self {
         let mut button = Self::icon_only(id, icon, name);
-        button.round = true;
+        button.display = Label::Dial;
         button
     }
 
@@ -783,11 +829,9 @@ impl Button {
     /// Stands it among buttons joined to it: square, but for the one at the `corner` of a group that is one `plate`. A
     /// cut the app gave stays.
     fn stand_in(&mut self, plate: bool, corner: bool) {
-        self.cut.get_or_insert(if plate && corner {
-            cut(Chamfer::Key)
-        } else {
-            Cut::default()
-        });
+        if !plate || !corner {
+            self.cut.get_or_insert_with(Cut::default);
+        }
     }
 
     /// How the button is drawn when it is not a choice that is on, and the role it is toned in, if any: error for a
@@ -851,6 +895,17 @@ impl From<Paint> for Look {
 }
 
 impl Look {
+    /// A supplied face changes its words and icon together, including on a cut plate.
+    fn filled(self, fill: Option<crate::theme::Fill>, theme: &Theme) -> Self {
+        let Some(fill) = fill else { return self };
+        let (back, fore) = theme.fill(fill);
+        Self {
+            fill: Some(back),
+            line: Some(back),
+            words: Some(fore),
+        }
+    }
+
     fn on<S: Styled>(self, mut style: S) -> S {
         if let Some(fill) = self.fill {
             style = style.bg(fill);
@@ -1035,6 +1090,8 @@ impl RenderOnce for Button {
                 .or_else(|| self.icon.as_ref().map(icon_name))
                 .unwrap_or_default();
         }
+        let dial = self.display == Label::Dial;
+        let appearance = self.appearance_in(cx);
         let (kind, role) = self.kind();
         let id = self.id;
         // As GPUI Kit's, a button is live unless disabled, with an action or without: one without is pressed for what
@@ -1161,8 +1218,17 @@ impl RenderOnce for Button {
             };
             (rest, hover, held)
         };
+        let icon_color = appearance
+            .fill
+            .map_or(icon_color, |fill| theme.fill(fill).1);
+        let icon_hover = appearance
+            .hover
+            .map_or(icon_hover, |fill| theme.fill(fill).1);
+        let icon_held = appearance
+            .pressed
+            .map_or(icon_held, |fill| theme.fill(fill).1);
         // A hold on a round key fills its ring and not its face, so its icon stays in the ink that reads there.
-        let ring_fills = self.round && holds && steps.is_none() && !armed;
+        let ring_fills = dial && holds && steps.is_none() && !armed;
         let icon_held = if ring_fills { icon_hover } else { icon_held };
         let (icon_color, icon_hover) = if held_by_hand {
             (icon_held, icon_held)
@@ -1170,17 +1236,25 @@ impl RenderOnce for Button {
             (icon_color, icon_hover)
         };
         let bare = matches!(kind, Kind::Link | Kind::Text);
-        let (side, icon_side) = if self.round {
-            round(self.size)
+        let (side, icon_side) = if matches!(self.display, Label::Dial | Label::PanelKey) {
+            panel_measures(self.size)
         } else {
             (height(self.size), 16.)
         };
+        let side = appearance
+            .label
+            .map_or(side, |step| side.max(step.line_height() + 2.));
+        let icon_side = appearance
+            .icon
+            .map_or(icon_side, |size| size.px().min(side - 2.));
         let room = if bare {
             0.
         } else if self.trim.compact {
             compact_padding(self.size)
         } else {
-            padding(self.size)
+            appearance
+                .padding
+                .map_or_else(|| padding(self.size), crate::space::Space::px)
         };
         // A spinner or a progress circle shows its own work, so it stays while the button is loading.
         let shown = self.shown.filter(|_| !armed);
@@ -1203,9 +1277,9 @@ impl RenderOnce for Button {
         let (rest, over, held) = match steps {
             Some(steps) => (steps.rest.into(), steps.hover.into(), steps.held.into()),
             None => (
-                Look::rest(kind, &theme),
-                Look::hover(kind, &theme),
-                Look::held(kind, &theme),
+                Look::rest(kind, &theme).filled(appearance.fill, &theme),
+                Look::hover(kind, &theme).filled(appearance.hover, &theme),
+                Look::held(kind, &theme).filled(appearance.pressed, &theme),
             ),
         };
         let red = Look {
@@ -1223,7 +1297,7 @@ impl RenderOnce for Button {
             over
         };
         // A round key's line is quiet at rest, so that its mark and the ring that fills stand out.
-        let (rest, over, held) = if self.round && steps.is_none() && !armed {
+        let (rest, over, held) = if dial && steps.is_none() && !armed {
             let rest = Look {
                 line: rest.line.map(|_| theme.hair()),
                 ..rest
@@ -1238,16 +1312,22 @@ impl RenderOnce for Button {
             (rest, over)
         };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let shape = self.cut.filter(|_| !self.round).unwrap_or_else(|| {
-            if self.round {
-                Cut::default()
-            } else if armed || matches!(kind, Kind::Primary | Kind::Plate) {
-                cut(Chamfer::Key)
-            } else {
-                Cut::default()
-            }
-        });
-        let cut = (shape != Cut::default()).then_some(shape);
+        let filled =
+            armed || matches!(kind, Kind::Primary | Kind::Plate) || appearance.fill.is_some();
+        let shape = if dial {
+            Outline::Cut(Cut::default())
+        } else if let Some(cut) = self.cut {
+            Outline::Cut(cut)
+        } else {
+            appearance
+                .corner
+                .unwrap_or_else(|| StyleSheet::current(cx).corner(Chamfer::Key, filled))
+                .into()
+        };
+        let cut = match shape {
+            Outline::Cut(cut) if cut != Cut::default() => Some(cut),
+            _ => None,
+        };
         let plates = cut.map(|cut| {
             let live = action.is_some();
             let at_rest = Face {
@@ -1302,17 +1382,21 @@ impl RenderOnce for Button {
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(6.))
+            .gap(px(appearance.gap.map_or(6., crate::space::Space::px)))
             .h(px(side))
+            .map(|button| match shape {
+                Outline::Rounded(radius) => button.rounded(px(radius)),
+                Outline::Cut(_) => button,
+            })
             .map(|b| {
-                if self.display == Label::IconOnly && !armed {
+                if self.display != Label::Visible && !armed {
                     b.w(px(side))
                 } else {
                     b.px(px(room))
                 }
             })
             .map(|b| {
-                if self.round {
+                if dial {
                     b.border(px(Stroke::Line.px())).rounded_full()
                 } else {
                     b.border_1()
@@ -1322,6 +1406,7 @@ impl RenderOnce for Button {
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(text(self.size)))
             .line_height(px(text(self.size)))
+            .when_some(appearance.label, ThemeStyled::step)
             .whitespace_nowrap()
             .text_color(theme.ink())
             .when_some(plates, |button, plates| button.relative().child(plates))
@@ -1408,14 +1493,14 @@ impl RenderOnce for Button {
         };
         let button = button.when(keyboard, |b| {
             b.relative().map(|b| {
-                if self.round {
+                if dial {
                     b.child(focus_circle(theme.ring()))
                 } else {
-                    b.child(focus_ring(shape, theme.ring()))
+                    b.child(shape.focus(theme.ring()))
                 }
             })
         });
-        let button = match holding.as_ref().filter(|_| self.round) {
+        let button = match holding.as_ref().filter(|_| dial) {
             Some(holding) => button
                 .relative()
                 .child(hold::dial(holding, &id, side, &theme, window, cx)),
@@ -1423,7 +1508,7 @@ impl RenderOnce for Button {
         };
         let ring = holding
             .as_ref()
-            .filter(|_| !self.round)
+            .filter(|_| !dial)
             .and_then(|holding| hold::ring(holding, &id, window, cx));
         let name = SharedString::from(id.to_string());
         let button = button.when(self.ended_early.words.is_some(), |button| {
@@ -1555,6 +1640,78 @@ mod tests {
     };
     use gpui::{Role, div};
     use std::collections::BTreeSet;
+
+    #[gpui::test]
+    fn a_command_inherits_only_what_it_did_not_set(cx: &mut TestAppContext) {
+        use crate::space::Space;
+        use crate::theme::Fill;
+
+        cx.update(|cx| {
+            let app = StyleSheet::default()
+                .primary(ButtonStyle::default().fill(Fill::Plate).hover(Fill::Panel))
+                .command(ButtonStyle::default().fill(Fill::Accent));
+            app.install(cx);
+            let section = StyleSheet::default().primary(
+                ButtonStyle::default()
+                    .hover(Fill::Accent)
+                    .icon(Space::Inset),
+            );
+            section.within(cx, |cx| {
+                let button = Button::new("one")
+                    .primary()
+                    .appearance(ButtonStyle::default().icon(Space::Section))
+                    .appearance(ButtonStyle::default().pressed(Fill::Panel2));
+                assert_eq!(
+                    button.appearance_in(cx),
+                    ButtonStyle::default()
+                        .fill(Fill::Plate)
+                        .hover(Fill::Accent)
+                        .pressed(Fill::Panel2)
+                        .icon(Space::Section)
+                );
+                let line = Button::new("line").appearance_in(cx);
+                assert_eq!(line.hover, Some(Fill::Panel2));
+                // An action's ink is always supplied by the surface it is on.
+                for mode in ThemeMode::ALL {
+                    let theme = Theme::new(&Scheme::SASEON, mode);
+                    let hover = Look::hover(Kind::Line, &theme).filled(line.hover, &theme);
+                    assert_eq!(hover.words, Some(theme.ink()));
+                    assert_eq!(hover.fill, Some(theme.panel2()));
+                }
+            });
+            assert_eq!(StyleSheet::current(cx), app);
+            StyleSheet::default().install(cx);
+            assert_eq!(
+                Button::new("two").primary().appearance_in(cx),
+                ButtonStyle::default()
+            );
+        });
+    }
+
+    #[gpui::test]
+    fn style_overrides_leave_the_state_of_special_commands_alone(cx: &mut TestAppContext) {
+        use crate::theme::Fill;
+        cx.update(|cx| {
+            let style = ButtonStyle::default()
+                .fill(Fill::Accent)
+                .hover(Fill::Success);
+            StyleSheet::default()
+                .command(style)
+                .primary(style)
+                .install(cx);
+            for protected in [
+                Button::new("delete").danger(),
+                Button::new("confirm").primary().guarded("Sure?"),
+                Button::new("choice").selected(true),
+                Button::dial("run", IconName::Power, "Run"),
+            ] {
+                assert_eq!(
+                    protected.appearance(style).appearance_in(cx),
+                    ButtonStyle::default()
+                );
+            }
+        });
+    }
 
     #[derive(Default)]
     struct Probe(usize);
