@@ -7,14 +7,14 @@ says so here with how to move.
 
 ## [Unreleased]
 
-### Added
-
-- `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one stylesheet of a
-  scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the fonts, compiled in. It is not
-  published yet.
-
 ### Changed
 
+- **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
+- A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
+  `Button` that high with a fifth of it at each side, a `Progress` bar that high, a `ProgressCircle` three quarters of
+  it. Before, each was drawn at `Medium`.
+- A height or other style given to a `SidebarHeader` or `SidebarFooter` is its content's, inside the row's padding, as
+  GPUI Kit's; before, the padding was inside it.
 - **The gallery opens on its library, which lists every part by what it is for.** That page held eighteen cards, colours
   and type in one pile with buttons and a message list, and no page listed the parts. Its first page is now the language.
   Nine groups follow (Actions, Choices, Fields, Navigation, Overlays, Status, Data, Content and Layout), with every
@@ -254,6 +254,14 @@ says so here with how to move.
 
 ### Added
 
+- `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one
+  stylesheet of a scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the
+  fonts, compiled in. It is not published yet.
+- GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, debug_selector}`,
+  `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
+  `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).
+- At GPUI Kit's places: `component::{h_resizable, v_resizable, resizable_panel, ResizableState, …}`,
+  `dialog::{Confirm, Cancel}`, and `locale` and `set_locale` at the root and in `component`.
 - `BoardVariant::Neural` draws a network of nodes with breathing contours and flexible links. The board
   respects reduced motion. Selection settles on a spring. Try it with `?screen=desk&preset=neural`.
 - `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.

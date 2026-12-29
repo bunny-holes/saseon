@@ -6,6 +6,8 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 
+use gpui_base::StyledExt as _;
+
 use crate::a11y::static_text;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -35,6 +37,7 @@ pub struct Kbd {
     label: Option<SharedString>,
     appearance: bool,
     outline: bool,
+    style: gpui::StyleRefinement,
 }
 
 impl From<Keystroke> for Kbd {
@@ -51,6 +54,7 @@ impl Kbd {
             label: None,
             appearance: true,
             outline: false,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -113,6 +117,13 @@ impl Kbd {
     }
 }
 
+/// Its style over saseon's, as GPUI Kit's `Kbd` takes one: the colour of its words.
+impl gpui::Styled for Kbd {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Kbd {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
@@ -137,6 +148,7 @@ impl RenderOnce for Kbd {
                     // The fill carries the ink; a key's words stay muted.
                     .tone(Tone::Muted, &theme)
             })
+            .refine_style(&self.style)
             .child(text.clone());
         static_text(ElementId::Name(format!("kbd: {text}").into()), text, shown)
     }

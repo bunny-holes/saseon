@@ -12,12 +12,14 @@ use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
 /// The height of the bar at `size`: the draft's 6px at Medium.
-const fn height(size: Size) -> f32 {
+fn height(size: Size) -> f32 {
     match size {
         Size::XSmall => 2.,
         Size::Small => 4.,
         Size::Large => 8.,
-        Size::Medium | Size::Size(_) => 6.,
+        Size::Medium => 6.,
+        // A size given in pixels is the bar's height, as GPUI Kit's.
+        Size::Size(height) => f32::from(height),
     }
 }
 

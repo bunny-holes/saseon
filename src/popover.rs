@@ -90,6 +90,7 @@ pub struct Popover {
     boundary: Option<gpui::Bounds<Pixels>>,
     style: gpui::StyleRefinement,
     cut: Cut,
+    trigger_style: Option<gpui::StyleRefinement>,
     children: Vec<AnyElement>,
 }
 
@@ -112,8 +113,17 @@ impl Popover {
             boundary: None,
             style: gpui::StyleRefinement::default(),
             cut: floating_cut(),
+            trigger_style: None,
             children: Vec::new(),
         }
+    }
+
+    /// The style of what holds the trigger, as GPUI Kit's `trigger_style`: it is what the parent lays out and the box is
+    /// placed from, so `w_full` or `flex_1` goes here for the trigger to fill its place.
+    #[must_use]
+    pub fn trigger_style(mut self, style: gpui::StyleRefinement) -> Self {
+        self.trigger_style = Some(style);
+        self
     }
 
     /// The bounds the box keeps inside, the window's unless told.
@@ -285,6 +295,9 @@ impl RenderOnce for Popover {
             });
         if let Some(trigger) = self.trigger {
             popover = popover.trigger_with(trigger);
+        }
+        if let Some(style) = &self.trigger_style {
+            popover = popover.refine_style(style);
         }
         popover
     }

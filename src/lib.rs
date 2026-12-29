@@ -231,6 +231,29 @@ pub use window::open_window;
 pub use window_border::WindowBorder;
 pub use window_ext::WindowExt;
 
+/// The language an app runs in, as GPUI Kit keeps it: a BCP 47 code, `en` until [`set_locale`] says another.
+static LOCALE: std::sync::RwLock<String> = std::sync::RwLock::new(String::new());
+
+/// The language an app runs in, as GPUI Kit's `locale`: `en` unless [`set_locale`] said another.
+pub fn locale() -> String {
+    let held = LOCALE
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if held.is_empty() {
+        "en".to_owned()
+    } else {
+        held.clone()
+    }
+}
+
+/// Set the language an app runs in, as GPUI Kit's `set_locale`, for the whole process.
+pub fn set_locale(locale: &str) {
+    let mut held = LOCALE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    locale.clone_into(&mut held);
+}
+
 /// GPUI, all of it, at the root, as `gpui_kit` has it: an app written for GPUI Kit writes `saseon::div` and
 /// `saseon::Window` where it wrote `gpui_kit::div`, and may name saseon `gpui` (`extern crate saseon as gpui;`) so
 /// GPUI's macros find GPUI through it. saseon's own names come first; `Size` here is GPUI's.

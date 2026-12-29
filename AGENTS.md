@@ -107,6 +107,9 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      Kit 1.1's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
      shows is filled in saseon, never in the stories. What differs on purpose is named in `kit/compat/meant.txt`: it
      fails on an error about anything else. It is no part of `check` or CI.
+  7. A Kit case is done as Kit does it or not taken at all: a size, a variant or a builder Kit has is never folded into
+     another of saseon's just to compile (`Size::Size(px)` drawn as `Medium`, a builder that does nothing). Until it is
+     done it is a gap, filed as an issue, and an app that reaches it learns so at compile time.
 - An app can leave parts out with saseon's features, all on by default. A part no other one stands on is behind `parts`,
   in `src/lib.rs` and `src/component.rs`; one the window, a dialog, a button, an input, a list or a menu stands on is in
   every app. The charts, the diff, the carousel and speech have a feature each, since `saseon-kit` is mostly those.

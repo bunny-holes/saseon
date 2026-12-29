@@ -23,6 +23,7 @@ use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Theme};
 use crate::tooltip::{Placement, tooltip_on};
 use crate::window_border::WINDOW_CUT;
+use gpui_base::StyledExt as _;
 
 /// How tall the strip is, as the draft's title bar.
 const HEIGHT: f32 = 40.;
@@ -66,6 +67,7 @@ pub struct TitleBar {
     maximized: bool,
     preview: Option<Preview>,
     title: Vec<AnyElement>,
+    style: gpui::StyleRefinement,
 }
 
 impl TitleBar {
@@ -98,6 +100,7 @@ impl TitleBar {
             maximized: false,
             preview: None,
             title: Vec::new(),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -180,6 +183,13 @@ impl TitleBar {
 impl Default for TitleBar {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Its style over saseon's, as GPUI Kit's `TitleBar` takes one: a fill of the app's, a height.
+impl gpui::Styled for TitleBar {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -382,7 +392,8 @@ impl RenderOnce for TitleBar {
             .w_full()
             .h(px(HEIGHT))
             .border_b_1()
-            .border_color(theme.hair());
+            .border_color(theme.hair())
+            .refine_style(&self.style);
         hover
             .listen(bar)
             .when(lit, |bar| {
