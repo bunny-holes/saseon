@@ -259,17 +259,6 @@ pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl Into
         .child(outline::Choice { chamfer, fill })
 }
 
-/// How much deeper a plate's cut goes while it is held down: what is pressed gives, with no shadow to say so.
-const GIVES: f32 = 4.;
-
-/// `cut` with each corner that is cut cut `by` deeper.
-fn deepened(cut: Cut, by: f32) -> Cut {
-    let [top_left, top_right, bottom_right, bottom_left] = cut
-        .corners()
-        .map(|size| if size > 0. { size + by } else { 0. });
-    Cut::new(top_left, top_right, bottom_right, bottom_left)
-}
-
 impl Faces {
     /// The first children of a control that is `group`, is `relative` and has a 1px border. One that is not `live` stays
     /// as it is at rest. Whether it is `held` down the control says: GPUI tells nothing that is not drawn of a press.
@@ -293,9 +282,7 @@ impl Faces {
                         .group_hover(over, gpui::StyleRefinement::visible),
                 )
             })
-            .when(held, |plates| {
-                plates.child(self.held.plate(deepened(cut, GIVES)))
-            })
+            .when(held, |plates| plates.child(self.held.plate(cut)))
     }
 }
 

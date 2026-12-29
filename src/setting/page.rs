@@ -178,7 +178,7 @@ impl SettingPage {
             scroll.top = top;
             scroll.shown = Some((query.clone(), group_indices.to_vec()));
         });
-        if moved {
+        if moved && state.read(cx).selected_index.page_ix == ix {
             let group_ix = self.group_at(group_indices, top);
             let selected = state.read(cx).selected_index.group_ix;
             if group_ix != selected {

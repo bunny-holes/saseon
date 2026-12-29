@@ -44,6 +44,7 @@ struct Shown {
 pub(crate) struct Library {
     /// The group on show; the language when there is none.
     group: Option<Group>,
+    leaving: Option<Box<Self>>,
     parts: Vec<Shown>,
     scroll: SmoothScrollHandle,
     previous: Option<(gpui::Size<gpui::Pixels>, gpui::Pixels)>,
@@ -55,6 +56,7 @@ impl Library {
     pub(crate) fn new(group: Option<Group>, cx: &mut App) -> Self {
         Self {
             group,
+            leaving: None,
             parts: shown(group, cx),
             scroll: SmoothScrollHandle::new(),
             previous: None,
@@ -94,7 +96,14 @@ impl Library {
         if self.group == group {
             self.scroll.glide_to(Point::default(), window, cx);
         } else {
-            *self = Self::new(group, cx);
+            let next = self
+                .leaving
+                .take()
+                .filter(|old| old.group == group)
+                .map_or_else(|| Self::new(group, cx), |old| *old);
+            let mut old = std::mem::replace(self, next);
+            old.settle = None;
+            self.leaving = Some(Box::new(old));
             cx.notify();
         }
     }
@@ -268,8 +277,8 @@ fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
         .into_any_element()
 }
 
-impl Render for Library {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl Library {
+    fn page(&self, moving: bool, window: &Window, cx: &Context<Self>) -> gpui::Stateful<gpui::Div> {
         let theme = *cx.theme();
         // The list of groups then folds to its icons, and an example stands under its name.
         let narrow = window.viewport_size().width < px(NARROW);
@@ -288,8 +297,7 @@ impl Render for Library {
             .pr(edge + safe.right)
             .pb(edge + safe.bottom)
             .pl(edge);
-        let page = if let Some(group) = self.group {
-            let moving = self.moving(window, cx);
+        if let Some(group) = self.group {
             let viewport = self.scroll.bounds();
             let offset = self.scroll.offset().y;
             let count = format!("{} PARTS", self.parts.len());
@@ -320,19 +328,34 @@ impl Render for Library {
                 &theme,
             ))
             .child(language(&theme))
-        };
+        }
+    }
+}
+
+impl Render for Library {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(NARROW);
+        let safe = window.insets().safe_area;
+        let moving = self.group.is_some() && self.moving(window, cx);
         let at = self.group.map_or(0, |group| group as usize + 1);
+        let mut slide = PageSlide::new(
+            "library-travel",
+            at,
+            Axis::Vertical,
+            self.page(moving, window, cx),
+        )
+        .paired(window, cx);
+        if let (Some(_), Some(old)) = (slide.previous_index(), &self.leaving) {
+            slide = slide.outgoing(old.page(true, window, cx));
+        } else {
+            self.leaving = None;
+        }
         div()
             .size_full()
             .flex()
             .pl(safe.left)
             .child(self.list(narrow, cx))
-            .child(div().flex_1().min_w_0().h_full().child(PageSlide::new(
-                "library-travel",
-                at,
-                Axis::Vertical,
-                page,
-            )))
+            .child(div().flex_1().min_w_0().h_full().child(slide))
     }
 }
 

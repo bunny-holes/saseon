@@ -104,6 +104,7 @@ pub(crate) struct Gallery {
     examples: Examples,
     /// The screen on the Screens page, with its view, made when it is shown.
     screen: (Screen, Option<AnyView>),
+    leaving_screen: Option<(Screen, AnyView)>,
     /// The four switches in CONTROLS, then its checkbox.
     switches: [bool; 5],
     answer: Option<bool>,
@@ -140,6 +141,7 @@ impl Gallery {
             library: (None, None),
             examples: Examples::new(),
             screen: (Screen::Desk, None),
+            leaving_screen: None,
             switches: [false, true, true, false, false],
             answer: None,
             look: 0,
@@ -247,7 +249,7 @@ impl Gallery {
     }
 
     /// The Screens page: which of them is shown, over the screen itself.
-    fn screens(&mut self, cx: &mut Context<Self>) -> Div {
+    fn screens(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let theme = *cx.theme();
         let (shown, view) = &mut self.screen;
         let shown = *shown;
@@ -266,9 +268,30 @@ impl Gallery {
                     .checked(screen == shown)
             }))
             .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
-                this.screen = (Screen::ALL[chosen(cells)], None);
+                let next = Screen::ALL[chosen(cells)];
+                if next == this.screen.0 {
+                    return;
+                }
+                let returning = this
+                    .leaving_screen
+                    .take()
+                    .filter(|(screen, _)| *screen == next);
+                this.leaving_screen = this.screen.1.take().map(|view| (this.screen.0, view));
+                this.screen = (next, returning.map(|(_, view)| view));
                 cx.notify();
             }));
+        let mut slide = PageSlide::new(
+            "sample-travel",
+            shown as usize,
+            gpui::Axis::Horizontal,
+            view,
+        )
+        .paired(window, cx);
+        if let (Some(_), Some((_, old))) = (slide.previous_index(), &self.leaving_screen) {
+            slide = slide.outgoing(old.clone());
+        } else {
+            self.leaving_screen = None;
+        }
         div()
             .size_full()
             .flex()
@@ -287,12 +310,7 @@ impl Gallery {
                     .rule(Side::Bottom, Tone::Hair, &theme)
                     .child(of),
             )
-            .child(div().flex_1().min_h_0().child(PageSlide::new(
-                "sample-travel",
-                shown as usize,
-                gpui::Axis::Horizontal,
-                view,
-            )))
+            .child(div().flex_1().min_h_0().child(slide))
     }
 }
 
@@ -335,9 +353,9 @@ impl Render for Gallery {
                 ]
             })
             .clone();
-        let page = match self.page {
-            Page::Library => self.library(cx).into_any_element(),
-            Page::Screens => self.screens(cx).into_any_element(),
+        let body = |this: &mut Self, page, window: &mut Window, cx: &mut Context<Self>| match page {
+            Page::Library => this.library(cx).into_any_element(),
+            Page::Screens => this.screens(window, cx).into_any_element(),
             Page::Examples => div()
                 .id("examples")
                 .size_full()
@@ -349,20 +367,31 @@ impl Render for Gallery {
                 .pb(px(PADDING) + safe.bottom)
                 .pl(px(PADDING) + safe.left)
                 .child(
-                    self.examples
+                    this.examples
                         .cards(theme, cx)
-                        .child(card("CHOOSING", choosing(self, cx), theme))
-                        .child(card("TYPING", typing(fields), theme))
-                        .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
+                        .child(card("CHOOSING", choosing(this, cx), theme))
+                        .child(card("TYPING", typing(fields.clone()), theme))
+                        .child(card("SLIDERS", sliders(&pulls, this, cx), theme))
                         .child(card("NOTICES", notices(), theme))
-                        .child(card("CONTROLS", controls(self.switches, cx), theme))
+                        .child(card("CONTROLS", controls(this.switches, cx), theme))
                         .child(card("CARDS & ROWS", things(theme), theme))
-                        .child(card("ASK", ask(self.answer, cx), theme))
+                        .child(card("ASK", ask(this.answer, cx), theme))
                         .child(card("DIALOG & DARK", dialog_and_dark(), theme))
                         .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme)),
                 )
                 .into_any_element(),
         };
+        let index = self.page;
+        let mut slide = PageSlide::new(
+            "gallery-travel",
+            index as usize,
+            gpui::Axis::Horizontal,
+            body(self, index, window, cx),
+        )
+        .paired(window, cx);
+        if let Some(old) = slide.previous_index() {
+            slide = slide.outgoing(body(self, Page::ALL[old], window, cx));
+        }
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -385,12 +414,7 @@ impl Render for Gallery {
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
-            .child(div().flex_1().min_h_0().child(PageSlide::new(
-                "gallery-travel",
-                self.page as usize,
-                gpui::Axis::Horizontal,
-                page,
-            )))
+            .child(div().flex_1().min_h_0().child(slide))
     }
 }
 

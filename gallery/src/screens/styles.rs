@@ -430,7 +430,12 @@ impl Styles {
 }
 
 impl Styles {
-    fn sample(&self, preview: bool, cx: &Context<Self>) -> impl IntoElement {
+    fn sample(
+        &self,
+        preview: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         let outer = *cx.theme();
         let (id, title, sheet, scheme, mode) = if preview {
             (
@@ -450,40 +455,55 @@ impl Styles {
             )
         };
         let theme = Theme::new(scheme, mode);
-        let level = self.levels[self.channel];
-        let (lamp, state) = if !self.live {
-            (LampState::Off, "Off")
-        } else if level > 80 {
-            (LampState::Failed, "Above limit")
-        } else {
-            (LampState::On, "Live")
+        let content = |title: &'static str, cx: &Context<Self>| {
+            let level = self.levels[self.channel];
+            let (lamp, state) = if !self.live {
+                (LampState::Off, "Off")
+            } else if level > 80 {
+                (LampState::Failed, "Above limit")
+            } else {
+                (LampState::On, "Live")
+            };
+            let header = div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap_by(Space::Near)
+                .child(static_text(
+                    format!("{id}-title"),
+                    title,
+                    div().step(Step::Heading).child(title),
+                ))
+                .child(Lamp::new(format!("{id}-lamp"), lamp, state));
+            div()
+                .flex()
+                .flex_col()
+                .gap_by(Space::Inset)
+                .pad(Space::Inset)
+                .child(header)
+                .child(self.level(id, cx))
+                .child(self.adjust(id, cx))
+                .child(self.board(id, cx))
+                .child(
+                    DescriptionList::strip()
+                        .item("Input", format!("{}%", self.levels[0]), 1)
+                        .item("Mix", format!("{}%", self.levels[1]), 1)
+                        .item("Out", format!("{}%", self.levels[2]), 1),
+                )
         };
-        let header = div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_by(Space::Near)
-            .child(static_text(
-                format!("{id}-title"),
-                title,
-                div().step(Step::Heading).child(title),
-            ))
-            .child(Lamp::new(format!("{id}-lamp"), lamp, state));
-        let content = div()
-            .flex()
-            .flex_col()
-            .gap_by(Space::Inset)
-            .pad(Space::Inset)
-            .child(header)
-            .child(self.level(id, cx))
-            .child(self.adjust(id, cx))
-            .child(self.board(id, cx))
-            .child(
-                DescriptionList::strip()
-                    .item("Input", format!("{}%", self.levels[0]), 1)
-                    .item("Mix", format!("{}%", self.levels[1]), 1)
-                    .item("Out", format!("{}%", self.levels[2]), 1),
-            );
+        let body = content(title, cx);
+        let body = if preview {
+            let mut slide =
+                PageSlide::new("preset-slide", self.preset.0, gpui::Axis::Vertical, body)
+                    .fit_content()
+                    .paired(window, cx);
+            if let Some(old) = slide.previous_index() {
+                slide = slide.outgoing(Choice(old).sheet().scope(content(PRESETS[old].0, cx)));
+            }
+            slide.into_any_element()
+        } else {
+            body.into_any_element()
+        };
         let status = format!("{} · {}", Self::palette_name(scheme, cx), mode.name());
         let sample = div()
             .id(id)
@@ -495,13 +515,7 @@ impl Styles {
             .justify_between()
             .fill(Fill::Panel, &theme)
             .rule(Side::Around, Tone::Hair, &theme)
-            .child(if preview {
-                PageSlide::new("preset-slide", self.preset.0, gpui::Axis::Vertical, content)
-                    .fit_content()
-                    .into_any_element()
-            } else {
-                content.into_any_element()
-            })
+            .child(body)
             .child(StatusBar::new().left(static_text(
                 format!("{id}-scheme"),
                 status.clone(),
@@ -521,11 +535,11 @@ impl Render for Styles {
             .items_stretch()
             .gap_by(Space::Inset)
             .when(self.compare && !narrow, |row| {
-                row.child(self.sample(false, cx))
+                row.child(self.sample(false, window, cx))
             })
-            .child(self.sample(true, cx))
+            .child(self.sample(true, window, cx))
             .when(self.compare && narrow, |row| {
-                row.child(self.sample(false, cx))
+                row.child(self.sample(false, window, cx))
             });
         let previews = div()
             .flex_1()

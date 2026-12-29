@@ -18,8 +18,8 @@ pub(super) const SEAM: f32 = Stroke::Mark.px();
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
 /// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
-/// column ([`Self::layout`]). Buttons that are all filled stand as one plate, parted by a seam and cut once, at the
-/// group's top right. A selected button is drawn as one; [`Self::on_click`] gives the app which buttons are
+/// column ([`Self::layout`]). Only the bottom left and top right of the group are cut by default.
+/// Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
 /// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///
@@ -145,7 +145,7 @@ impl crate::Sizable for ButtonGroup {
 }
 
 impl RenderOnce for ButtonGroup {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let selected: Vec<usize> = self
             .children
             .iter()
@@ -180,13 +180,12 @@ impl RenderOnce for ButtonGroup {
                 button
             })
             .collect();
-        let plate = buttons.iter().all(Button::fills);
-        // The plate's one cut is at its top right: in the last of a row, in the first of a column.
-        let corner = if horizontal {
-            buttons.len().saturating_sub(1)
-        } else {
-            0
-        };
+        let plate = buttons
+            .iter()
+            .all(|button| matches!(button.kind().0, super::Kind::Primary | super::Kind::Plate));
+        let case = super::group_cut(cx);
+        let last = buttons.len().saturating_sub(1);
+        let (bottom_left, top_right) = if horizontal { (0, last) } else { (last, 0) };
         let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
         div()
             .id(self.id)
@@ -194,7 +193,9 @@ impl RenderOnce for ButtonGroup {
             .flex()
             .when(!horizontal, gpui::Styled::flex_col)
             .children(buttons.into_iter().enumerate().map(|(ix, mut button)| {
-                button.stand_in(plate, ix == corner);
+                button.cut.get_or_insert_with(|| {
+                    super::end_cut(case, ix == bottom_left, ix == top_right)
+                });
                 if let Some(clicks) = self.on_click.clone() {
                     let own = button.action.take();
                     let (multiple, selected) = (self.multiple, selected.clone());

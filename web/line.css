@@ -210,7 +210,7 @@
   }
 
   /* A command is a button, or a link drawn as one (hover uses :not(:disabled), which links match and :enabled does not).
-     One that is filled is a plate: its top right corner is cut, and cut deeper while it is held down. One that is only a
+     One that is filled is a plate: its top right corner is cut. One that is only a
      line, or a ghost, is square. Utilities override these, so h-8 or cut-tr-0 win. */
   .cmd {
     display: inline-flex;
@@ -234,9 +234,6 @@
     @supports (corner-shape: bevel) {
       border-top-right-radius: var(--cut-key);
       corner-shape: bevel;
-      &:active:not(:disabled) {
-        border-top-right-radius: calc(var(--cut-key) + 4px);
-      }
     }
   }
   .cmd-line {

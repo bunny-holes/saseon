@@ -339,11 +339,10 @@ pub(crate) struct Look {
 
 impl Look {
     pub(crate) fn new(height: f32, wrap: bool, count: usize, cx: &App) -> Self {
-        let case = match Outline::current(cx, Chamfer::Key, true) {
-            Outline::Cut(cut) if !wrap && count > 0 => {
-                Cut::top_right_and_bottom_left(cut.top_right)
-            }
-            _ => Cut::default(),
+        let case = if !wrap && count > 0 {
+            super::group_cut(cx)
+        } else {
+            Cut::default()
         };
         Self {
             height,
@@ -366,14 +365,7 @@ impl Look {
     }
 
     fn cell_cut(&self, at: usize) -> Cut {
-        let mut cut = self.case;
-        if at != 0 {
-            cut.bottom_left = 0.;
-        }
-        if at + 1 != self.count {
-            cut.top_right = 0.;
-        }
-        cut.grown(-Stroke::Hair.px())
+        super::end_cut(self.case, at == 0, at + 1 == self.count).grown(-Stroke::Hair.px())
     }
 
     /// Draws the group's box on `group`.

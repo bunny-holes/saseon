@@ -536,31 +536,72 @@ impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         let narrow = window.viewport_size().width < px(NARROW);
-        let other = match self.page {
-            1 => Some(self.settings(cx).into_any_element()),
-            2 => Some(Self::log(cx).into_any_element()),
-            _ => None,
-        };
         let sheet = StyleSheet::current(cx).over(Preset::Industrial.sheet());
         let neural = sheet.board_variant() == Some(BoardVariant::Neural);
-        let overview = self.overview(neural, cx);
-        let devices = self.devices(neural, cx);
-        let facts = div()
-            .pad_x(Space::Section)
-            .pad_y(Space::Inset)
-            .rule(
-                if narrow { Side::Top } else { Side::Bottom },
-                Tone::Faint,
-                &theme,
-            )
-            .child(self.facts(narrow));
-        let board = self.board(neural, window, cx);
-        let main = div().flex().flex_col().min_w_0();
-        let main = if narrow {
-            main.child(board).child(self.now(narrow)).child(facts)
-        } else {
-            main.child(facts).child(board).child(self.now(narrow))
+        let current = self.page;
+        let mut body = |index, window: &Window, cx: &mut Context<Self>| {
+            match index {
+                1 => return self.settings(cx).into_any_element(),
+                2 => return Self::log(cx).into_any_element(),
+                _ => {}
+            }
+            let overview = self.overview(neural, cx);
+            let devices = self.devices(neural, cx);
+            let facts = div()
+                .pad_x(Space::Section)
+                .pad_y(Space::Inset)
+                .rule(
+                    if narrow { Side::Top } else { Side::Bottom },
+                    Tone::Faint,
+                    &theme,
+                )
+                .child(self.facts(narrow));
+            let board = self.board(neural, window, cx);
+            let main = div().flex().flex_col().min_w_0();
+            let main = if narrow {
+                main.child(board).child(self.now(narrow)).child(facts)
+            } else {
+                main.child(facts).child(board).child(self.now(narrow))
+            };
+            if narrow {
+                div()
+                    .id("desk-scroll")
+                    .size_full()
+                    .flex()
+                    .flex_col()
+                    .overflow_y_scroll()
+                    .child(overview.flex_none())
+                    .child(main.flex_none())
+                    .child(devices.flex_none().pad(Space::Margin))
+                    .into_any_element()
+            } else {
+                div()
+                    .size_full()
+                    .flex()
+                    .child(
+                        div()
+                            .id("desk-column")
+                            .w(px(COLUMN))
+                            .flex_none()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .rule(Side::Right, Tone::Faint, &theme)
+                            .child(overview.child(devices)),
+                    )
+                    .child(main.flex_1().h_full())
+                    .into_any_element()
+            }
         };
+        let axis = if narrow {
+            Axis::Horizontal
+        } else {
+            Axis::Vertical
+        };
+        let mut slide = PageSlide::new("desk-travel", current, axis, body(current, window, cx))
+            .paired(window, cx);
+        if let Some(old) = slide.previous_index() {
+            slide = slide.outgoing(body(old, window, cx));
+        }
         let desk = div()
             .id("desk-screen")
             .size_full()
@@ -569,18 +610,6 @@ impl Render for Desk {
             .step(Step::Body)
             .map(|screen| {
                 if narrow {
-                    let page = other.unwrap_or_else(|| {
-                        div()
-                            .id("desk-scroll")
-                            .size_full()
-                            .flex()
-                            .flex_col()
-                            .overflow_y_scroll()
-                            .child(overview.flex_none())
-                            .child(main.flex_none())
-                            .child(devices.flex_none().pad(Space::Margin))
-                            .into_any_element()
-                    });
                     screen
                         .flex_col()
                         .child(
@@ -589,38 +618,11 @@ impl Render for Desk {
                                 .pad(Space::Near)
                                 .child(self.rail(true, cx)),
                         )
-                        .child(div().flex_1().min_h_0().child(PageSlide::new(
-                            "desk-travel",
-                            self.page,
-                            Axis::Horizontal,
-                            page,
-                        )))
+                        .child(div().flex_1().min_h_0().child(slide))
                 } else {
-                    let page = other.unwrap_or_else(|| {
-                        div()
-                            .size_full()
-                            .flex()
-                            .child(
-                                div()
-                                    .id("desk-column")
-                                    .w(px(COLUMN))
-                                    .flex_none()
-                                    .h_full()
-                                    .overflow_y_scroll()
-                                    .rule(Side::Right, Tone::Faint, &theme)
-                                    .child(overview.child(devices)),
-                            )
-                            .child(main.flex_1().h_full())
-                            .into_any_element()
-                    });
-                    screen.child(self.rail(false, cx)).child(
-                        div().flex_1().min_w_0().h_full().child(PageSlide::new(
-                            "desk-travel",
-                            self.page,
-                            Axis::Vertical,
-                            page,
-                        )),
-                    )
+                    screen
+                        .child(self.rail(false, cx))
+                        .child(div().flex_1().min_w_0().h_full().child(slide))
                 }
             });
         sheet.scope(desk)

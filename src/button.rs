@@ -863,6 +863,25 @@ impl ButtonVariants for Button {
     }
 }
 
+/// The two outside corners of a joined group, independent of selection.
+fn group_cut(cx: &App) -> Cut {
+    match Outline::current(cx, Chamfer::Key, true) {
+        Outline::Cut(cut) => Cut::top_right_and_bottom_left(cut.top_right),
+        _ => Cut::default(),
+    }
+}
+
+/// Keep only the corners that meet the outside of the group.
+fn end_cut(mut cut: Cut, bottom_left: bool, top_right: bool) -> Cut {
+    if !bottom_left {
+        cut.bottom_left = 0.;
+    }
+    if !top_right {
+        cut.top_right = 0.;
+    }
+    cut
+}
+
 impl Button {
     /// Whether it is drawn filled at rest: a plate. A few of them side by side are cut as one.
     fn fills(&self) -> bool {
