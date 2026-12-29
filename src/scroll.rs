@@ -6,6 +6,9 @@
 //! behaviour layer draws it in saseon's tokens; it shows while the area scrolls and under the pointer, and can be
 //! dragged.
 //!
+//! A [`SmoothScrollHandle`] is a scroll handle whose area can glide to a child or an offset, for a list beside a long
+//! page.
+//!
 //! The behaviour layer's own pieces stand here too, as GPUI Kit has them: a [`Scrollbar`] of an app's own handle, a
 //! [`ScrollableMask`] that takes the wheel along one axis for a strip inside an area that scrolls the other way, a
 //! [`ScrollBounce`] that stretches an area at its ends where the platform's own areas do, and [`AutoScroll`], the
@@ -19,6 +22,8 @@
 //! # let _ = rows;
 //! ```
 
+mod smooth;
+
 pub use gpui_base::{
     AutoScroll, HorizontalScrollClaim, RoundedFrameCover, ScrollBounce, ScrollBounceMotion,
     ScrollableMask, Scrollbar, ScrollbarAxis, ScrollbarEntrance, ScrollbarHandle, ScrollbarMode,
@@ -26,6 +31,7 @@ pub use gpui_base::{
     last_horizontal_scroll_claim,
 };
 pub use saseon_kit::scroll::{Scrollable, ScrollableElement};
+pub use smooth::SmoothScrollHandle;
 
 #[cfg(test)]
 mod tests {

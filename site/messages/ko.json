@@ -737,6 +737,8 @@
   "example_scroll_both_says": "상자보다 넓고 긴 격자를 가로세로로 스크롤합니다.",
   "example_scroll_strip": "띠",
   "example_scroll_strip_says": "아래로 스크롤되는 칸 위쪽에서 태그 띠가 옆으로 스크롤됩니다.",
+  "example_scroll_glide": "미끄러지기",
+  "example_scroll_glide_says": "단추를 누르면 그 줄까지 미끄러져 갑니다. 가는 길에 휠을 돌리면 거기서 멈춥니다.",
   "part_list": "같은 종류의 줄을 훑어보고 고르는 목록(파일, 사람, 버전). 보이는 줄만 그려서 수천 줄도 열 줄처럼 빠릅니다.",
   "example_list_list": "목록",
   "example_list_list_says": "검색이 달린 버전 120개.",

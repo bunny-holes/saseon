@@ -6,6 +6,7 @@ use gpui::{
 use super::*;
 use crate::Disableable as _;
 use crate::button::Button;
+use crate::test::TestWindowExt as _;
 use crate::theme::{ActiveTheme as _, Scheme, Theme, ThemeMode};
 
 /// The app's settings the fields read and write.
@@ -258,4 +259,54 @@ fn a_field_resets_to_its_default(cx: &mut TestAppContext) {
         assert!(!prefs(cx).compact);
         assert!(!field.is_resettable(cx));
     });
+}
+
+/// The page glides to the group that was gone to, and the sidebar keeps its mark on it while the page passes another and
+/// when the end of the page stops it short. The wheel moves the mark again.
+#[gpui::test]
+fn the_sidebar_marks_the_group_the_page_goes_to(cx: &mut TestAppContext) {
+    // How high the window is, and how far that lets the page go to its last group: to the top of it, or not.
+    for (height, far) in [(200., 154.), (300., 101.)] {
+        let (probe, mut window) = open(cx);
+        window.simulate_resize(gpui::size(px(880.), px(height)));
+        window.run_until_parked();
+        let state = probe.read_with(&window, |probe, _| probe.state.clone());
+        let marked = |window: &gpui::VisualTestContext| {
+            state.read_with(window, |state, _| state.selected_index().group_ix)
+        };
+        // A button of the last group, which moves with the page.
+        let button = |window: &mut gpui::VisualTestContext| {
+            window.update(|window, _| window.find("decrement").bounds().center())
+        };
+        let start = button(&mut window);
+        let last = SelectIndex {
+            page_ix: 0,
+            group_ix: Some(1),
+        };
+        state.update(&mut window, |state, cx| state.set_selected_index(last, cx));
+        window.run_until_parked();
+        assert_eq!(button(&mut window), start, "it does not jump");
+        let mut asked = 1;
+        while asked > 0 {
+            window
+                .executor()
+                .advance_clock(std::time::Duration::from_millis(10));
+            asked = window.update(Window::simulate_next_frame);
+            window.run_until_parked();
+            assert_eq!(marked(&window), last.group_ix);
+        }
+        let there = button(&mut window);
+        assert_eq!(start.y - there.y, px(far));
+        window.update(|window, _| window.refresh());
+        window.run_until_parked();
+        assert_eq!(marked(&window), last.group_ix, "and drawn again at rest");
+
+        window.simulate_event(gpui::ScrollEvent {
+            position: gpui::point(there.x, px(height - 20.)),
+            delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(far))),
+            ..Default::default()
+        });
+        window.run_until_parked();
+        assert_eq!(marked(&window), Some(0));
+    }
 }

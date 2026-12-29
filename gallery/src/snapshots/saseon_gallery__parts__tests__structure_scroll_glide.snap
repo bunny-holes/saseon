@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "0.20.0"  on_action=Click,Focus
+  Button "0.10.0"  on_action=Click,Focus
+  Button "0.1.0"  on_action=Click,Focus
