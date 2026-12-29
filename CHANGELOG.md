@@ -628,6 +628,7 @@ says so here with how to move.
 
 ### Fixed
 
+- Settings stay in place when the page’s reset button appears or disappears. (#213)
 - A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
   short. A separator between ruled rows is a band, where it was a third line beside two.
 - The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
