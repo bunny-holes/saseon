@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>saseon for a page a server writes</title>
+<style>{{stylesheet}}</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <a class="mark" href="#">Atlas</a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Projects</a><a href="#">Groups</a><a href="#">People</a></nav>
+  <form class="find" role="search"><input type="search" placeholder="Find" aria-label="Find"></form>
+  <button class="button small" type="button" popovertarget="new">New</button>
+  <div class="menu" id="new" popover><a href="#">Project</a><a href="#">Group</a></div>
+  <span class="avatar">K</span>
+</header>
+<nav class="side" id="side" popover aria-label="Menu">
+  <a href="#">Overview</a>
+  <details open><summary>Code</summary><a href="#" aria-current="page">Files</a><a href="#">Branches</a><a class="away" href="#">Graph</a></details>
+  <details><summary>Build</summary><a href="#">Runs</a></details>
+  <details><summary>Settings</summary><a href="#">General</a></details>
+</nav>
+<div class="place"><button class="button small more" type="button" popovertarget="side">Menu</button><nav class="crumbs" aria-label="Place"><a href="#">north</a> <span class="soft">/</span> <a class="name" href="#">atlas</a> <span class="tag">private</span></nav></div>
+<main id="content">
+  <div class="bar"><h1 class="grow">Files</h1><nav class="switch" aria-label="State"><a href="#" aria-current="page">Open 12</a><a href="#">Closed 3</a></nav><button class="button">Compare</button><button class="button main">New file</button></div>
+  <nav class="parts" aria-label="Parts"><a href="#" aria-current="page">Overview</a><a href="#">Commits</a><a href="#">Changes</a></nav>
+  <p class="right" role="status">Saved.</p>
+  <p class="wrong" role="alert">The name is taken.</p>
+  <div class="sides">
+    <div class="flow">
+      <div class="card"><header><b class="path">src/main.rs</b><span class="soft end">2 hours ago</span></header>
+        <pre class="code"><code><span class="line"><a href="#"></a><span class="c1">// Says hello.</span>
+</span><span class="line"><a href="#"></a><span class="k">fn</span> <span class="nf">main</span>() {
+</span><span class="line"><a href="#"></a>    println!(<span class="s">"hello"</span>, <span class="mi">7</span>);
+</span><span class="line"><a href="#"></a>}
+</span></code></pre></div>
+      <div class="card scroll"><table class="list"><thead><tr><th>Name</th><th>State</th><th>When</th><th></th></tr></thead><tbody>
+        <tr><td><a href="#">release/1.0</a></td><td><span class="run good">passed</span></td><td>now</td><td class="acts"><button class="button small">Edit</button></td></tr>
+        <tr><td><a href="#">release/0.9</a></td><td><span class="run bad">failed</span></td><td>yesterday</td><td class="acts"><button class="button small danger">Remove</button></td></tr>
+        <tr><td><a href="#">topic</a></td><td><span class="run busy">running</span></td><td>yesterday</td><td class="acts"><button class="button small">Edit</button></td></tr>
+        <tr><td><a href="#">old</a></td><td><span class="run">skipped</span></td><td>May</td><td class="acts"></td></tr></tbody></table></div>
+      <div class="card scroll"><table class="diff"><tbody><tr class="hunk"><td colspan="2"></td><td class="text">@@ -1,3 +1,3 @@</td></tr><tr class="same"><td class="no" data-no="1"></td><td class="no" data-no="1"></td><td class="text">fn main() {</td></tr><tr class="del"><td class="no" data-no="2"></td><td class="no"></td><td class="text">    one();</td></tr><tr class="add"><td class="no"></td><td class="no" data-no="2"></td><td class="text">    two();</td></tr></tbody></table></div>
+      <div class="card scroll"><table class="diff beside"><colgroup><col class="no"><col><col class="no"><col></colgroup><tbody><tr class="hunk"><td class="no"></td><td class="text" colspan="3">@@ -1,3 +1,4 @@</td></tr><tr><td class="no same" data-no="1"></td><td class="text same">fn main() {</td><td class="no same" data-no="1"></td><td class="text same">fn main() {</td></tr><tr><td class="no del" data-no="2"></td><td class="text del">    one();</td><td class="no add" data-no="2"></td><td class="text add">    two();</td></tr><tr><td class="no gone"></td><td class="text gone"></td><td class="no add" data-no="3"></td><td class="text add">    let a_long_line = that_goes_on("and on until it is broken at the edge of its half of the table, however long it is");</td></tr></tbody></table></div>
+      <form class="card form"><label for="a">Title</label><input id="a" value="A name"><label for="b">Kind</label><select id="b"><option>One</option></select><label for="c">Text</label><textarea id="c" placeholder="Write here"></textarea><label class="check"><input type="checkbox" checked> Tell everybody</label><label class="check"><input type="checkbox"> Only who is here</label><label class="check"><input type="radio" name="r" checked> First</label><label class="check"><input type="radio" name="r"> Second</label><label class="attach">Files <input type="file"></label><button class="button main">Send</button></form>
+      <div class="card prose"><h2>Text</h2><p>A paragraph with a <a href="#">link</a> and <code>code</code>.</p><ul><li>one</li><li>two</li></ul><blockquote>Somebody said so.</blockquote></div>
+      <pre class="log"><span class="t-green">$ make</span>
+building <span class="t-yellow">warning</span>: unused
+<span class="t-red">error</span>: stopped</pre>
+      <p class="empty">Nothing is here yet.</p>
+    </div>
+    <aside><h2>People</h2><p><span class="avatar">M</span> Mina</p><h2>Labels</h2><p><span class="tag label">bug</span> <span class="tag label">later</span></p><h2>Done</h2><p><progress max="10" value="4"></progress></p>
+      <h2>Languages</h2><table class="bars"><tbody><tr><th scope="row">Rust</th><td><meter min="0" max="80" value="80"></meter></td><td class="count">80%</td></tr><tr><th scope="row">CSS</th><td><meter min="0" max="80" value="20"></meter></td><td class="count">20%</td></tr></tbody></table></aside>
+  </div>
+  <dl class="counts-grid"><div class="card"><dt>Projects</dt><dd>128</dd></div><div class="card"><dt>People</dt><dd>7</dd></div></dl>
+  <figure class="line"><figcaption>Runs <span class="soft">most 9</span></figcaption><svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Runs"><polyline points="0,100 100,80 200,90 300,30 400,50 500,10 600,40"/></svg><p class="ends soft"><span>May 1</span><span>May 7</span></p></figure>
+</main>
+<footer class="foot"><details><summary>Made in 12 ms</summary><p>…</p></details></footer>
+</body>
+</html>

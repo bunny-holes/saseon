@@ -124,7 +124,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
 # GPUI as an app takes it from saseon.
 [workspace]
-members = ["assets", "core", "gallery", "gpui", "kit", "kit/macros", "os", "test", "theme", "xtask"]
+members = ["assets", "core", "gallery", "gpui", "kit", "kit/macros", "os", "test", "theme", "web", "xtask"]
 exclude = ["kit/compat"]
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
