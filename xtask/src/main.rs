@@ -11,6 +11,7 @@
 //!                                   the gallery's pictures in both looks, into target/shots
 //! cargo xtask webp                  the pictures in target/shots onto the site, as WebP
 //! cargo xtask publish [--dry-run]   every published crate onto crates.io, in the order they depend on each other
+//! cargo xtask components [page] [light|dark|system]  GPUI Kit and saseon in two desktop windows
 //! cargo xtask compat                GPUI Kit 1.0's stories built against saseon with `gpui_kit` renamed (kit/compat)
 //! ```
 
@@ -21,6 +22,7 @@
 )]
 
 mod compare;
+mod components;
 mod ios;
 mod shots;
 #[cfg(windows)]
@@ -51,6 +53,16 @@ fn main() -> ExitCode {
         ["webp"] => shots::webp(),
         ["publish"] => publish(false),
         ["publish", "--dry-run"] => publish(true),
+        ["components", "--list"] => components::list(),
+        ["components" | "buttons"] => components::launch("button", None),
+        [
+            "components" | "buttons",
+            mode @ ("light" | "dark" | "system"),
+        ] => components::launch("button", Some(mode)),
+        ["components", page] => components::launch(page, None),
+        ["components", page, mode @ ("light" | "dark" | "system")] => {
+            components::launch(page, Some(mode))
+        }
         ["compat"] => compat(),
         _ => Err(USAGE.to_owned()),
     };
@@ -74,6 +86,9 @@ const USAGE: &str = "cargo xtask <command>
                                 the gallery's pictures in both looks, into target/shots
   webp                          the pictures in target/shots onto the site, as WebP
   publish [--dry-run]           every published crate onto crates.io, each after those it depends on
+  components [page] [light|dark|system]  compare GPUI Kit and saseon side by side
+                                components --list shows the available pages
+  buttons [light|dark|system]          alias for components
   compat                        GPUI Kit 1.0's stories built against saseon with `gpui_kit` renamed (kit/compat)";
 
 /// The repository: the folder above this crate.

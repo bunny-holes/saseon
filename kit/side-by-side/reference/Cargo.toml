@@ -1,0 +1,19 @@
+[package]
+name = "gpui-kit-buttons"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "gpui-kit-buttons"
+path = "main.rs"
+
+[dependencies]
+async-channel = "2"
+gpui-kit.workspace = true
+# The same colour presets, exported for Kit without linking the saseon controls.
+saseon-theme = { path = "../../../theme" }
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }

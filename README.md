@@ -16,6 +16,32 @@ crate's root, named as Kit names it, with Kit's builders (`with_size`, `disabled
 shared traits at the root, so an app that knows Kit knows where everything is. Under the parts is Kit's behaviour layer,
 `gpui-base`; the look is saseon's own.
 
+## Compare components
+
+Run `cargo xtask components` from this checkout to open GPUI Kit 1.0 on the left and saseon on the right.
+Each window keeps its own page, selections and appearance. Run `cargo xtask components --list` to see the
+[catalogue](kit/side-by-side/catalog.rs), or open a page directly with `cargo xtask components date-picker dark`.
+The default is Buttons in system mode. Running the command again replaces the pair after a successful build.
+Close both windows to finish.
+
+- Click the magnifying glass or press ⌘K on macOS or Ctrl+K elsewhere. Type a name or category, move with the
+  arrow keys and press Enter. This also works in focus mode. ⌘1–4 or Ctrl+1–4 jump to Buttons, Checkboxes,
+  Radios and Switches.
+- The grid at the right of the component toolbar changes category. The toolbar and sidebar show the current
+  category's pages. Hover for names, or use the left and right arrow keys within the toolbar. Click the grid at
+  the top of the sidebar to show or hide its labels. The icons stay in place.
+- **Colors** changes the palette. The swatch and hex code show the current accent. GPUI Kit starts on
+  **Default** and keeps its own fonts, corners and shadows when using a matching palette. **Appearance**
+  follows the system or fixes the window in light or dark mode. **Background** changes just the page fill.
+- **Focus on samples** hides the sidebar, toolbar and status bar together. Escape restores the previous layout.
+  **View options** (⋯) toggles each region separately and resets the layout.
+- Click a section heading, or focus it with Tab and press Enter or Space, to fold the examples out of the tab
+  order. The examples keep their state. Narrow windows reflow the comparison tables with local state labels.
+
+The **Saseon** category includes Chip, Linked Text, Corner Label, Nav Stack and Surface. The left window
+names the related Kit or GPUI primitive it demonstrates for each. The commands `cargo xtask buttons` and
+`cargo xtask components layout` still open the Buttons page.
+
 ## Install
 
 ```toml

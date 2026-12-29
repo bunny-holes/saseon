@@ -184,6 +184,21 @@ fn open(cx: &mut TestAppContext) -> (Entity<Probe>, gpui::VisualTestContext) {
 }
 
 #[gpui::test]
+fn toggling_the_only_changed_setting_keeps_it_in_place(cx: &mut TestAppContext) {
+    let (_probe, mut window) = open(cx);
+    let toggle = window
+        .debug_bounds("toggle")
+        .expect("Compact rows is visible");
+    assert!(window.debug_bounds("reset").is_some());
+    for changed in [false, true] {
+        window.simulate_click(toggle.center(), gpui::Modifiers::none());
+        window.run_until_parked();
+        assert_eq!(window.debug_bounds("reset").is_some(), changed);
+        assert_eq!(window.debug_bounds("toggle"), Some(toggle));
+    }
+}
+
+#[gpui::test]
 fn a_search_leaves_the_pages_that_hold_it(cx: &mut TestAppContext) {
     let (probe, mut window) = open(cx);
     let state = probe.read_with(&window, |probe, _| probe.state.clone());

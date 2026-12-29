@@ -1,0 +1,183 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Sidebar"
+    Button "Collapse Controls"  expanded=true on_action=Click,Focus
+    Group "Mode"
+      Button "Icon"  on_action=Click,Focus selected=true toggled=True
+      Button "Offcanvas"  on_action=Click,Focus selected=false toggled=False
+      Button "Fixed"  on_action=Click,Focus selected=false toggled=False
+    Group "Placement"
+      Button "Left"  on_action=Click,Focus selected=true toggled=True
+      Button "Right"  on_action=Click,Focus selected=false toggled=False
+      Switch "Toggle demo sidebar collapsed"  on_action=Click,Focus toggled=False
+    Button "Collapse Workspace"  expanded=true on_action=Click,Focus
+    Navigation
+      Group "Workspace"
+        Button "Add draft item"  on_action=Click,Focus
+        List
+          ListItem
+            Button "Inbox"  on_action=Click,Focus selected=true
+          ListItem
+            Button "Starred"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Projects"  expanded=true on_action=Click,Focus selected=false
+            List
+              ListItem
+                Button "Alpha"  on_action=Click,Focus selected=false
+              ListItem
+                Button "Beta"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Archive"  selected=false
+      Group "System"
+        List
+          ListItem
+            Button "Settings"  on_action=Click,Focus selected=false
+    Button "Toggle demo sidebar"  expanded=true on_action=Click,Focus
+    Button "Read one"  on_action=Click,Focus
+    Button "Header"  on_action=Click,Focus selected=false toggled=False
+  Status "Inbox  ·  Icon  ·  Expanded"  value="Inbox  ·  Icon  ·  Expanded"
+
+page-body    48,88 696x776
+examples     48,88 696x514
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3    0,40 744x48
+quad  #ed5f1e    74,50 28x28
+quad  #ed5f1e    74,50 28x1
+quad  #ed5f1e    74,51 1x26
+quad  #ed5f1e    101,51 1x26
+quad  #ed5f1e    74,77 28x1
+quad  #88888e    0,87 744x1
+quad  #f5f5f3    0,88 48x776
+quad  #88888e    47,88 1x776
+quad  #d4d4d2    48,88 696x776
+quad  #88888e    66,133 660x1
+quad  #ed5f1e    170,143.5 51x28
+quad  #ed5f1e    170,143.5 51x1
+quad  #f5f5f3    229,143.5 87x28
+quad  #0d0d0f    229,143.5 87x1
+quad  #f5f5f3    324,143.5 58x28
+quad  #0d0d0f    324,143.5 58x1
+quad  #ed5f1e    170,144.5 1x26
+quad  #ed5f1e    220,144.5 1x26
+quad  #0d0d0f    229,144.5 1x26
+quad  #0d0d0f    315,144.5 1x26
+quad  #0d0d0f    324,144.5 1x26
+quad  #0d0d0f    381,144.5 1x26
+quad  #ed5f1e    170,170.5 51x1
+quad  #0d0d0f    229,170.5 87x1
+quad  #0d0d0f    324,170.5 58x1
+quad  #ed5f1e    170,190.5 51x28
+quad  #ed5f1e    170,190.5 51x1
+quad  #f5f5f3    229,190.5 58x28
+quad  #0d0d0f    229,190.5 58x1
+quad  #ed5f1e    170,191.5 1x26
+quad  #ed5f1e    220,191.5 1x26
+quad  #0d0d0f    229,191.5 1x26
+quad  #0d0d0f    286,191.5 1x26
+quad  #f5f5f3    388,193.5 42x22
+quad  #88888e    388,193.5 42x1
+quad  #88888e    388,194.5 1x20
+quad  #88888e    429,194.5 1x20
+quad  #ebebe9    8,198 31x28
+quad  #0d0d0f    8,198 3x28
+quad  #88888e    393,198.5 12x1
+quad  #88888e    393,199.5 1x10
+quad  #88888e    404,199.5 1x10
+quad  #88888e    393,209.5 12x1
+quad  #88888e    388,214.5 42x1
+quad  #ed5f1e    170,217.5 51x1
+quad  #0d0d0f    229,217.5 58x1
+quad  #88888e    66,273 660x1
+quad  #88888e    66,282 660x1
+quad  #88888e    66,283 1x298
+quad  #f5f5f3    67,283 168x298
+quad  #88888e    234,283 1x298
+quad  #f5f5f3    235,283 490x298
+quad  #88888e    725,283 1x298
+quad  #ebebe9    79,371 143x28
+quad  #0d0d0f    79,371 3x28
+quad  #88888e    93,461 1x58
+quad  #f5f5f3    247,541 80x28
+quad  #0d0d0f    247,541 80x1
+quad  #0d0d0f    247,542 1x26
+quad  #0d0d0f    326,542 1x26
+quad  #0d0d0f    247,568 80x1
+quad  #88888e    66,581 660x1
+quad  #f5f5f3    30,864 714x36
+quad  #88888e    30,864 714x1
+quad  #ed5f1e    664,876 13x13
+quad  #88888e    664,876 13x1
+quad  #88888e    664,877 1x11
+quad  #88888e    676,877 1x11
+quad  #88888e    664,888 13x1
+path  #ebebe9    0,0 744x39          corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3    20,8 94x24          corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f    20,8 94x24          edges 25
+icon  #0d0d0f    136,11.5 16x16
+icon  #0d0d0f    168,11.5 16x16
+icon  #0d0d0f    566,11.5 16x16
+icon  #0d0d0f    598,11.5 16x16
+icon  #0d0d0f    630,11.5 16x16
+icon  #0d0d0f    662,11.5 16x16
+icon  #0d0d0f    28,12 16x16
+icon  #0d0d0f    59,12 16x16
+icon  #0d0d0f    90,12 16x16
+text  #0d0d0f    200,19 125x9        glyphs 16
+icon  #0d0d0f    16,56 16x16
+icon  #0d0d0f    48,56 16x16
+icon  #1a0b06    80,56 16x16
+icon  #0d0d0f    112,56 16x16
+icon  #0d0d0f    144,56 16x16
+icon  #0d0d0f    176,56 16x16
+icon  #0d0d0f    712,56 16x16
+icon  #0d0d0f    72,102.5 16x16
+text  #0d0d0f    94,110 57x8.5       glyphs 8
+icon  #5a5a5f    16,114 16x16
+icon  #5a5a5f    16,144 16x16
+text  #0d0d0f    66,157 31x9         glyphs 4
+text  #1a0b06    181,157 28.5x8.5    glyphs 4
+text  #0d0d0f    240,157 64.5x8.5    glyphs 9
+text  #0d0d0f    335,157 35.5x8.5    glyphs 5
+icon  #5a5a5f    16,174 16x16
+text  #0d0d0f    295,203.5 81x10.5   glyphs 9
+icon  #0d0d0f    16,204 16x16
+text  #0d0d0f    66,204 70x9         glyphs 9
+text  #1a0b06    181,204 28.5x8.5    glyphs 4
+text  #0d0d0f    240,204 35.5x8.5    glyphs 5
+icon  #5a5a5f    16,234 16x16
+icon  #0d0d0f    72,242.5 16x16
+text  #0d0d0f    94,250 64.5x8.5     glyphs 9
+icon  #5a5a5f    16,264 16x16
+icon  #5a5a5f    16,294 16x16
+icon  #0d0d0f    253,301 16x16
+icon  #5a5a5f    87,305 16x16
+text  #0d0d0f    281,308.5 39x9      glyphs 5
+text  #0d0d0f    111,312 50.5x10     glyphs 6
+icon  #5a5a5f    16,324 16x16
+icon  #0d0d0f    194,349 16x16
+text  #5a5a5f    87,356.5 64.5x8.5   glyphs 9
+icon  #0d0d0f    87,377 16x16
+text  #0d0d0f    111,384 42x10       glyphs 5
+text  #5a5a5f    207,384.5 6.5x7.5   glyphs 1
+icon  #5a5a5f    87,407 16x16
+text  #0d0d0f    111,414 58.5x10     glyphs 7
+icon  #5a5a5f    87,437 16x16
+icon  #5a5a5f    200,438 14x14
+text  #0d0d0f    111,444 67x10       glyphs 8
+text  #0d0d0f    110,474 42x10       glyphs 5
+text  #0d0d0f    110,504 33.5x10     glyphs 4
+text  #5a5a5f    247,522.5 223x8.5   glyphs 31
+icon  #5a5a5f73  87,527 16x6
+icon  #5a5a5f    87,543 16x16
+text  #0d0d0f    111,550.5 35.5x8.5  glyphs 5
+text  #0d0d0f    258,554.5 57x8.5    glyphs 8
+text  #0d0d0f    344,554.5 43x8.5    glyphs 6
+text  #5a5a5f    38,882 194x8.5      glyphs 27
+text  #5a5a5f    685,882 50x8.5      glyphs 7
+quad  #0d0d0f    51,9 1x22
+quad  #0d0d0f    82,9 1x22
+quad  #88888e    0,39 744x1

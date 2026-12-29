@@ -388,7 +388,7 @@ impl Button {
             shown: None,
             display: Label::Visible,
             tip: None,
-            tip_at: Placement::Bottom,
+            tip_at: Placement::Top,
             selected: None,
             aria_selected: None,
             toggled: None,
@@ -499,8 +499,8 @@ impl Button {
         self
     }
 
-    /// Float the tooltip at another side of the button than under it: over it at the bottom of a window, beside it in
-    /// a column.
+    /// Prefer this side for the tooltip. It starts above the button by default and
+    /// tries the opposite side and then the other axis when space is short.
     #[must_use]
     pub fn tooltip_placement(mut self, at: Placement) -> Self {
         self.tip_at = at;

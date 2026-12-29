@@ -7,7 +7,15 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings stay in place when the page’s reset button appears or disappears.
+
 ### Changed
+
+- Button tooltips prefer the top. Floating tooltips try the opposite side and then both sides on the other axis
+  when space runs out. They slide along the window edge to stay visible. Use `Button::tooltip_placement` to
+  choose a different first side.
 
 - **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
 - A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
@@ -18,6 +26,11 @@ says so here with how to move.
 
 ### Added
 
+- `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.0 and this checkout side by side.
+  Browse the gallery's parts by category or search with ⌘K on macOS and Ctrl+K elsewhere. The toolbar and
+  folding sidebar use labelled icons. Each window has its own frame, title bar, palette and appearance.
+  Sections fold independently and focus mode hides the surrounding controls. Use `cargo xtask components --list`
+  for the page names. A second launch replaces the previous pair after a successful build.
 - GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, toggled, debug_selector}`,
   `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
   `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).

@@ -108,7 +108,7 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 # GPUI as an app takes it from saseon.
 [workspace]
 members = ["assets", "core", "gallery", "gpui", "kit", "kit/macros", "os", "test", "theme", "xtask"]
-exclude = ["kit/compat"]
+exclude = ["kit/compat", "kit/side-by-side"]
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
 [workspace.package]

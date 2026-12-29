@@ -1,0 +1,133 @@
+---
+source: local/main.rs
+assertion_line: 141
+expression: "format!(\"{tree}\\n{rows}\")"
+---
+Window
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Full Screen"  on_action=Click
+  Toolbar "Navigation"  on_action=Focus orientation=Horizontal
+    Button "Expand sidebar"  expanded=false on_action=Click,Focus
+    Button "Find a component · ⌘K"  expanded=false on_action=Click,Focus
+  Toolbar "Display"  on_action=Focus orientation=Horizontal
+    Button "Focus on samples"  on_action=Click,Focus toggled=False
+    Button "Colors · saseon"  expanded=false on_action=Click,Focus
+    Button "Appearance · Light"  expanded=false on_action=Click,Focus
+    Button "View options"  expanded=false on_action=Click,Focus
+  Toolbar  on_action=Focus orientation=Horizontal
+    Group "Components"
+      Button "Buttons"  on_action=Click,Focus selected=true toggled=True
+      Button "Checkboxes"  on_action=Click,Focus selected=false toggled=False
+      Button "Radios"  on_action=Click,Focus selected=false toggled=False
+      Button "Switches"  on_action=Click,Focus selected=false toggled=False
+    Button "Categories · Controls"  expanded=false on_action=Click,Focus
+  Navigation
+    List
+      ListItem
+        Button "Components · Expand sidebar"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Buttons"  on_action=Click,Focus selected=true
+      ListItem
+        Button "Checkboxes"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Radios"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Switches"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Background"  on_action=Click,Focus selected=false
+  Main "Buttons"
+    Button "Collapse Variant"  expanded=true on_action=Click,Focus
+    Group "Default"
+      Button "Default / Rest"  on_action=Click,Focus
+      Button "Default / Outline"  on_action=Click,Focus
+      Button "Default / Selected"  on_action=Click,Focus selected=true
+      Button "Default / Disabled"
+    Group "Primary"
+      Button "Primary / Rest"  on_action=Click,Focus
+      Button "Primary / Outline"  on_action=Click,Focus
+      Button "Primary / Selected"  on_action=Click,Focus selected=true
+      Button "Primary / Disabled"
+    Group "Secondary"
+      Button "Secondary / Rest"  on_action=Click,Focus
+      Button "Secondary / Outline"  on_action=Click,Focus
+      Button "Secondary / Selected"  on_action=Click,Focus selected=true
+      Button "Secondary / Disabled"
+    Group "Danger"
+      Button "Danger / Rest"  on_action=Click,Focus
+      Button "Danger / Outline"  on_action=Click,Focus
+      Button "Danger / Selected"  on_action=Click,Focus selected=true
+      Button "Danger / Disabled"
+    Group "Info"
+      Button "Info / Rest"  on_action=Click,Focus
+      Button "Info / Outline"  on_action=Click,Focus
+      Button "Info / Selected"  on_action=Click,Focus selected=true
+      Button "Info / Disabled"
+    Group "Success"
+      Button "Success / Rest"  on_action=Click,Focus
+      Button "Success / Outline"  on_action=Click,Focus
+      Button "Success / Selected"  on_action=Click,Focus selected=true
+      Button "Success / Disabled"
+    Group "Warning"
+      Button "Warning / Rest"  on_action=Click,Focus
+      Button "Warning / Outline"  on_action=Click,Focus
+      Button "Warning / Selected"  on_action=Click,Focus selected=true
+      Button "Warning / Disabled"
+    Group "Ghost"
+      Button "Ghost / Rest"  on_action=Click,Focus
+      Button "Ghost / Outline"  on_action=Click,Focus
+      Button "Ghost / Selected"  on_action=Click,Focus selected=true
+      Button "Ghost / Disabled"
+    Group "Link"
+      Button "Link / Rest"  on_action=Click,Focus
+      Button "Link / Outline"  on_action=Click,Focus
+      Button "Link / Selected"  on_action=Click,Focus selected=true
+      Button "Link / Disabled"
+    Group "Text"
+      Button "Text / Rest"  on_action=Click,Focus
+      Button "Text / Outline"  on_action=Click,Focus
+      Button "Text / Selected"  on_action=Click,Focus selected=true
+      Button "Text / Disabled"
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "Primary"
+      Button "Size / XSmall"  on_action=Click,Focus
+      Button "Size / Small"  on_action=Click,Focus
+      Button "Size / Medium"  on_action=Click,Focus
+      Button "Size / Large"  on_action=Click,Focus
+      Button "Size / 42 px"  on_action=Click,Focus
+    Button "Collapse Content"  expanded=true on_action=Click,Focus
+    Group "Primary"
+      Button "Compact"  on_action=Click,Focus
+      Button "Icon"  on_action=Click,Focus
+      Button "With icon"  on_action=Click,Focus
+      Button "Caret"  on_action=Click,Focus
+      Button "Loading"
+  Status "50 samples"  value="50 samples"
+
+window-bar        0,0 390x40
+fold              130,5.5 28x28
+page-picker       162,5.5 28x28
+groups            352,50 28x28
+focus-mode        206,5.5 28x28
+colors            238,5.5 28x28
+appearance        270,5.5 28x28
+view-menu         302,5.5 28x28
+pages             0,40 390x48
+Buttons           10,50 28x28
+Checkboxes        42,50 28x28
+Radios            74,50 28x28
+Switches          106,50 28x28
+nav-Buttons       8,138 31x28
+nav-Checkboxes    8,168 31x28
+nav-Radios        8,198 31x28
+nav-Switches      8,228 31x28
+backgrounds-0     8,258 31x28
+sidebar-top       8,108 31x28
+sidebar-bottom    -
+page-body         48,88 342x596
+page-footer       0,684 390x36
+row-Variant       60,88 318x46
+row-Default       60,134 318x201
+default-rest      60,195.5 159x50
+default-disabled  219,271.5 159x50
+row-Size          60,2144 318x46

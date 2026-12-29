@@ -1,0 +1,83 @@
+---
+source: local/main.rs
+assertion_line: 141
+expression: "format!(\"{tree}\\n{rows}\")"
+---
+Window
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Full Screen"  on_action=Click
+  Toolbar "Navigation"  on_action=Focus orientation=Horizontal
+    Button "Fold sidebar"  expanded=true on_action=Click,Focus
+    Button "Find a component · ⌘K"  expanded=false on_action=Click,Focus
+  Toolbar "Display"  on_action=Focus orientation=Horizontal
+    Button "Focus on samples"  on_action=Click,Focus toggled=False
+    Button "Colors · saseon"  expanded=false on_action=Click,Focus
+    Button "Appearance · Light"  expanded=false on_action=Click,Focus
+    Button "View options"  expanded=false on_action=Click,Focus
+  Toolbar  on_action=Focus orientation=Horizontal
+    Group "Components"
+      Button "Buttons"  on_action=Click,Focus selected=true toggled=True
+      Button "Checkboxes"  on_action=Click,Focus selected=false toggled=False
+      Button "Radios"  on_action=Click,Focus selected=false toggled=False
+      Button "Switches"  on_action=Click,Focus selected=false toggled=False
+    Button "Categories · Controls"  expanded=false on_action=Click,Focus
+  Navigation
+    List
+      ListItem
+        Button "Components · Fold sidebar"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Buttons"  on_action=Click,Focus selected=true
+      ListItem
+        Button "Checkboxes"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Radios"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Switches"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Background"  expanded=false on_action=Click,Focus selected=false
+  Main "Buttons"
+    Button "Expand Variant"  expanded=false on_action=Click,Focus  focused
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "Primary"
+      Button "Size / XSmall"  on_action=Click,Focus
+      Button "Size / Small"  on_action=Click,Focus
+      Button "Size / Medium"  on_action=Click,Focus
+      Button "Size / Large"  on_action=Click,Focus
+      Button "Size / 42 px"  on_action=Click,Focus
+    Button "Collapse Content"  expanded=true on_action=Click,Focus
+    Group "Primary"
+      Button "Compact"  on_action=Click,Focus
+      Button "Icon"  on_action=Click,Focus
+      Button "With icon"  on_action=Click,Focus
+      Button "Caret"  on_action=Click,Focus
+      Button "Loading"
+  Status "Default / Rest  ·  1 click"  value="Default / Rest  ·  1 click"
+
+window-bar        0,0 960x40
+fold              130,5.5 28x28
+page-picker       162,5.5 28x28
+groups            922,50 28x28
+focus-mode        776,5.5 28x28
+colors            808,5.5 28x28
+appearance        840,5.5 28x28
+view-menu         872,5.5 28x28
+pages             0,40 960x48
+Buttons           10,50 28x28
+Checkboxes        42,50 28x28
+Radios            74,50 28x28
+Switches          106,50 28x28
+nav-Buttons       12,138 159x28
+nav-Checkboxes    12,168 159x28
+nav-Radios        12,198 159x28
+nav-Switches      12,228 159x28
+backgrounds-0     12,258 159x28
+sidebar-top       12,108 159x28
+sidebar-bottom    12,636 159x36
+page-body         184,88 776x596
+page-footer       0,684 960x36
+row-Variant       202,88 740x46
+row-Default       -
+default-rest      -
+default-disabled  -
+row-Size          202,134 740x46
