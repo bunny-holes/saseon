@@ -228,6 +228,11 @@ impl SettingPage {
                                     .child(Label::new(self.title.clone()).step(Step::Title))
                                     .children(suffix),
                             )
+                            // Keep the title and groups in place when the reset button disappears.
+                            .when(self.resettable && !resettable, |this| {
+                                let side = crate::button::height(crate::component::Size::Small);
+                                this.child(div().size(gpui::px(side)))
+                            })
                             .when(resettable, |this| {
                                 this.child(
                                     Button::icon_only("reset", IconName::Undo, "Reset all")
