@@ -36,7 +36,7 @@ text  #f87171    17,137 50.5x10  glyphs 6
 text  #ffffff73  17,177 33.5x10  glyphs 4
 line, Held
 window 140x240
-path  #ffffff    0,0 68x36       corners 0,0 68,0 68,23 55,36 0,36
+path  #ffffff    0,0 68x36       corners 0,0 68,0 68,27 59,36 0,36
 path  #f8b162    0,40 76x36      corners 0,40 67,40 76,49 76,76 9,76 0,67
 path  #1f1c1a00  0,80 68x36      edges 21
 path  #1f1c1a    0,120 85x36     corners 0,120 85,120 85,147 76,156 0,156

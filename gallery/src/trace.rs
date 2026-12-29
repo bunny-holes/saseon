@@ -459,6 +459,12 @@ mod tests {
             .center();
         window.simulate_click(tab, Modifiers::none());
         window.run_until_parked();
+        // Wait for the destination to come fully into the viewport before aiming at its tool.
+        window
+            .executor()
+            .advance_clock(saseon::motion::Pace::Slide.duration());
+        window.update(snap::TestWindowExt::render_frame);
+        window.run_until_parked();
         let at = window
             .debug_bounds("target")
             .expect("tool is visible")

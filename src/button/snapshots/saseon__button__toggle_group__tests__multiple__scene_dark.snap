@@ -3,15 +3,12 @@ source: src/button/toggle_group.rs
 expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Marks { on: vec![true, false, true] })(window, cx)) })"
 ---
 window 300x60
-quad  #1f1c1a  10,10 280x36
-quad  #8f8880  289,11 1x34
-path  #ffffff  11,11 62x34     corners 11,11 65,11 73,19 73,45 11,45
-path  #ffffff  154,11 104x34   corners 154,11 250,11 258,19 258,45 154,45
+path  #1f1c1a  10,10 280x36    corners 10,10 282,10 290,18 290,46 18,46 10,38
+path  #8f8880  10,10 280x36    edges 25
+path  #ffffff  11,11 62x34     corners 11,11 73,11 73,45 18.41,45 11,37.59
+path  #ffffff  154,11 104x34   corners 154,11 250.59,11 258,18.41 258,45 154,45
 text  #131110  25,27 33.5x10   glyphs 4
 text  #ffffff  88,27 50.5x10   glyphs 6
 text  #131110  168,27 75.5x10  glyphs 9
-quad  #8f8880  10,10 280x1
-quad  #8f8880  10,11 1x34
 quad  #8f8880  73,11 1x34
 quad  #8f8880  153,11 1x34
-quad  #8f8880  10,45 280x1

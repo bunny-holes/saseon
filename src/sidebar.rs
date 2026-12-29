@@ -562,7 +562,7 @@ impl SidebarItem for SidebarMenu {
 
 /// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
 /// under the pointer; the active row turns over, a plate cut at its top right. A row with children opens a
-/// submenu under it, set in behind a hair line: a press on its chevron, or Right and Left, opens and closes it. Folded,
+/// submenu under it with an optional [guide](Self::submenu_guide): a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]
 #[expect(
@@ -577,6 +577,7 @@ pub struct SidebarMenuItem {
     active: bool,
     disabled: bool,
     collapsed: bool,
+    submenu_guide: bool,
     default_open: bool,
     request_open: bool,
     click_to_open: bool,
@@ -608,6 +609,7 @@ impl SidebarMenuItem {
             active: false,
             disabled: false,
             collapsed: false,
+            submenu_guide: true,
             default_open: false,
             request_open: false,
             click_to_open: false,
@@ -680,6 +682,14 @@ impl SidebarMenuItem {
         handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_click = Some(Rc::new(handler));
+        self
+    }
+
+    /// Whether to draw the vertical line beside this row's children. Shown by default.
+    /// Hiding it keeps the same indentation. Each submenu makes its own choice.
+    #[must_use]
+    pub fn submenu_guide(mut self, visible: bool) -> Self {
+        self.submenu_guide = visible;
         self
     }
 
@@ -931,7 +941,11 @@ impl SidebarMenuItem {
                 .ms(px(14.), cx)
                 .ps(px(8.), cx)
                 .border_s(px(1.), cx)
-                .border_color(outer.hair())
+                .border_color(if self.submenu_guide {
+                    outer.hair()
+                } else {
+                    gpui::transparent_black()
+                })
                 .children(children)
         });
         div()

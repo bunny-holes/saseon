@@ -20,9 +20,9 @@ shared traits at the root, so an app that knows Kit knows where everything is. U
 
 ```toml
 [dependencies]
-saseon = "0.6"
+saseon = "0.7"
 # GPUI as saseon pins it, under the name `gpui`: the app writes no GPUI version of its own.
-gpui = { package = "saseon-gpui", version = "0.6" }
+gpui = { package = "saseon-gpui", version = "0.7" }
 ```
 
 An app reaches GPUI only through saseon, so the GPUI release it runs on is decided once, by saseon. The second line is
@@ -67,16 +67,16 @@ are right that are otherwise wrong:
    floating window (a notice, a picture in picture) takes the focus from the window the user is typing in when it is
    shown.
 
-Cargo reads `[patch]` only in the workspace root it builds, never in a dependency, so to take them an app copies the
-`[patch.crates-io]` table of saseon's [`Cargo.toml`](Cargo.toml) into its own workspace root, whole: every GPUI crate
-must come from one source. The GPUI release that brings all three drops the table.
+To apply all three fixes, copy the entire [`[patch.crates-io]` table](https://github.com/bunny-holes/saseon/blob/v0.7.0/Cargo.toml#L103-L122)
+into the workspace root of your app. Cargo reads patches only from that manifest. Every GPUI crate must come
+from the same source. Remove the table when the pinned GPUI release includes all three fixes.
 
 ### Leaving parts out
 
 An app that does not use every part can compile less: turn the defaults off and name what it uses.
 
 ```toml
-saseon = { version = "0.6", default-features = false, features = ["chart"] }
+saseon = { version = "0.7", default-features = false, features = ["chart"] }
 ```
 
 | Feature | What it holds |
@@ -119,7 +119,7 @@ the homepage.
 ## A scheme and icons of your own
 
 A `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface), each eleven OKLCH shades with
-the colour text takes on each; light and dark are two pairings of one scheme. saseon gives three, named after lines:
+the colour text takes on each. Light and dark are two pairings of one scheme. The six built-in schemes are
 `saseon` (apricot, the default), `jikseon` (orange), `gokseon` (coral), `neungseon` (green), `silseon` (blue) and
 `gwangseon` (amber). An app makes its own from the palettes, or from palettes of its own:
 
@@ -164,6 +164,12 @@ three pages:
 
 `/gallery/?group=status` or `SASEON_GROUP=status cargo xtask dev` opens the library at a group.
 `/gallery/?part=checkbox&example=disabled`, or `SASEON_PART` and `SASEON_EXAMPLE`, draws one example alone.
+
+On desktop, press **Cmd+Shift+F** on macOS or **Ctrl+Shift+F** on Windows and Linux to toggle the frame meter.
+`SASEON_FPS=1 cargo xtask dev` starts with it visible. Scroll steadily to read the last second of gallery renders.
+**FPS** counts render intervals per second, **MAX** is the longest interval and **SLOW** counts intervals longer
+than 1.5 display refresh periods (assuming 60 Hz if unknown). The meter samples existing redraws, so pauses between
+inputs can lower the reading. A gap of one second starts a new sample. It does not measure GPU presentation.
 
 ## Compare styles
 
@@ -300,7 +306,7 @@ state; and the scene of each state drawn with no GPU and no window, on any OS. A
 
 ```toml
 [dev-dependencies]
-saseon = { version = "0.6", features = ["test-support"] }
+saseon = { version = "0.7", features = ["test-support"] }
 ```
 
 ## Working on saseon

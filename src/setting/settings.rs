@@ -893,13 +893,29 @@ impl RenderOnce for Settings {
                                 _ if filter.visible_pages().next().is_none() => no_results(cx),
                                 _ => div().into_any_element(),
                             };
-                            crate::motion::PageSlide::new(
+                            let mut slide = crate::motion::PageSlide::new(
                                 "settings-travel",
                                 selected.page_ix,
                                 Axis::Vertical,
                                 page,
                             )
-                            .into_any_element()
+                            .paired(window, cx);
+                            if let Some(old) = slide.previous_index()
+                                && let Some(previous) = self.pages.get(old)
+                                && !filter.groups[old].is_empty()
+                            {
+                                slide = slide.outgoing(previous.render(
+                                    old,
+                                    &filter.groups[old],
+                                    &state,
+                                    &query,
+                                    None,
+                                    &options,
+                                    window,
+                                    cx,
+                                ));
+                            }
+                            slide.into_any_element()
                         }
                     }))),
             )

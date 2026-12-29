@@ -1,15 +1,61 @@
-//! A page change travels along its navigation axis. Only the current page
-//! participates in focus, input and accessibility while the carriage moves.
+//! Pages sharing one travel distance along the navigation axis.
 
 use gpui::{
     AnyElement, App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _, relative,
 };
-use gpui_base::motion::{Transition, transition};
+use gpui_base::motion::{MotionStatus, Transition, TransitionState, transition};
 
 use super::{Pace, standard};
-use crate::draw::{Cut, hatch};
-use crate::theme::ActiveTheme as _;
+
+/// The endpoints stay fixed on reversal so the two pages retrace their path.
+struct Travel {
+    current: usize,
+    from: usize,
+    to: usize,
+    progress: TransitionState<f32>,
+}
+
+impl Travel {
+    fn new(index: usize) -> Self {
+        Self {
+            current: index,
+            from: index,
+            to: index,
+            progress: TransitionState::default(),
+        }
+    }
+
+    fn sample(&mut self, index: usize, window: &mut Window, cx: &mut App) -> Option<(usize, f32)> {
+        if cx.reduce_motion() || window.is_a11y_active() || window.last_input_was_keyboard() {
+            *self = Self::new(index);
+            return None;
+        }
+        let policy = Transition::new(Pace::Slide.duration()).ease(standard);
+        if index != self.to && index != self.from {
+            self.from = self.current;
+            self.to = index;
+            self.progress = TransitionState::default();
+            self.progress.sample(0., policy.clone(), window, cx);
+        }
+        self.current = index;
+        if self.from == self.to {
+            return None;
+        }
+        let forward = index == self.to;
+        let target = if forward { 1. } else { 0. };
+        let position = self.progress.sample(target, policy, window, cx);
+        if matches!(position.status, MotionStatus::Idle | MotionStatus::Finished) {
+            *self = Self::new(index);
+            return None;
+        }
+        let sign = if self.to > self.from { 1. } else { -1. };
+        Some((
+            if forward { self.from } else { self.to },
+            sign * (target - position.value),
+        ))
+    }
+}
 
 /// A clipped page under a stationary navigation bar. Keep the id fixed and
 /// change the index with the selected tab. First paint and reduced motion
@@ -21,6 +67,9 @@ pub struct PageSlide {
     axis: Axis,
     body: AnyElement,
     fit: bool,
+    paired: bool,
+    travel: Option<(usize, f32)>,
+    outgoing: Option<AnyElement>,
 }
 
 impl PageSlide {
@@ -32,7 +81,36 @@ impl PageSlide {
             axis,
             body: body.into_any_element(),
             fit: false,
+            paired: false,
+            travel: None,
+            outgoing: None,
         }
+    }
+
+    /// Track the previous page for a full push. Call every frame, then supply
+    /// the page requested by [`Self::previous_index`] with [`Self::outgoing`].
+    #[must_use]
+    pub fn paired(mut self, window: &mut Window, cx: &mut App) -> Self {
+        let state = window.use_keyed_state(
+            gpui::SharedString::from(format!("{}-travel-state", self.id)),
+            cx,
+            |_, _| Travel::new(self.index),
+        );
+        self.paired = true;
+        self.travel = state.update(cx, |travel, cx| travel.sample(self.index, window, cx));
+        self
+    }
+
+    /// The page leaving the viewport, only while both pages are visible.
+    pub fn previous_index(&self) -> Option<usize> {
+        self.travel.map(|(index, _)| index)
+    }
+
+    /// Draw the previous body beside the incoming one until the slide ends.
+    #[must_use]
+    pub fn outgoing(mut self, body: impl IntoElement) -> Self {
+        self.outgoing = Some(body.into_any_element());
+        self
     }
 
     /// In a scrolling column use the incoming content's natural height.
@@ -45,81 +123,59 @@ impl PageSlide {
 
 impl RenderOnce for PageSlide {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let target = self.index as f32;
-        let position = transition(
-            (self.id.clone(), "travel"),
-            target,
-            Transition::new(Pace::Slide.duration()).ease(standard),
-            window,
-            cx,
-        );
-        let offset = px((target - position).clamp(-1., 1.) * 112.);
-        let theme = *cx.theme();
-        let horizontal = self.axis == Axis::Horizontal;
-        let entering = offset > px(0.);
+        let offset = if self.paired {
+            self.travel
+                .filter(|_| self.outgoing.is_some())
+                .map_or(0., |(_, offset)| offset)
+        } else {
+            let target = self.index as f32;
+            let position = transition(
+                (self.id.clone(), "travel"),
+                target,
+                Transition::new(Pace::Slide.duration()).ease(standard),
+                window,
+                cx,
+            );
+            (target - position).clamp(-1., 1.) * 0.12
+        };
+        let place = |page: gpui::Div, fraction| {
+            if self.axis == Axis::Horizontal {
+                page.top_0().left(relative(fraction))
+            } else {
+                page.left_0().top(relative(fraction))
+            }
+        };
+        let old_index = self.previous_index().unwrap_or(self.index);
         let selector = format!("{}-page", self.id);
+        let outgoing = format!("{}-outgoing", self.id);
         div()
             .id(self.id)
             .w_full()
             .when(!self.fit, gpui::Styled::h_full)
             .relative()
             .overflow_hidden()
-            .when(offset != px(0.), |stage| {
+            .when_some(self.outgoing.filter(|_| offset != 0.), |stage, old| {
                 stage.child(
-                    div()
-                        .absolute()
-                        .map(|strip| {
-                            if horizontal {
-                                strip
-                                    .top_0()
-                                    .h_full()
-                                    .w(offset.abs())
-                                    .map(|s| if entering { s.left_0() } else { s.right_0() })
-                            } else {
-                                strip
-                                    .left_0()
-                                    .w_full()
-                                    .h(offset.abs())
-                                    .map(|s| if entering { s.top_0() } else { s.bottom_0() })
-                            }
-                        })
-                        .child(hatch(Cut::default(), theme.faint(), theme.panel())),
+                    place(div().absolute().size_full(), offset - offset.signum())
+                        .debug_selector(move || outgoing)
+                        .id(("page", old_index))
+                        .child(old)
+                        .child(div().absolute().inset_0().occlude()),
                 )
             })
             .child(
-                div()
-                    .debug_selector(move || selector)
-                    .w_full()
-                    .map(|page| {
+                place(
+                    div().debug_selector(move || selector).w_full().map(|page| {
                         if self.fit {
                             page.relative()
                         } else {
                             page.absolute().h_full()
                         }
-                    })
-                    .map(|page| {
-                        if horizontal {
-                            page.top_0().left(offset)
-                        } else {
-                            page.left_0().top(offset)
-                        }
-                    })
-                    .child(self.body)
-                    .when(offset != px(0.), |page| {
-                        page.child(div().absolute().bg(theme.signal()).map(|line| {
-                            if horizontal {
-                                line.top_0()
-                                    .h_full()
-                                    .w(px(2.))
-                                    .map(|s| if entering { s.left_0() } else { s.right_0() })
-                            } else {
-                                line.left_0()
-                                    .w_full()
-                                    .h(px(2.))
-                                    .map(|s| if entering { s.top_0() } else { s.bottom_0() })
-                            }
-                        }))
                     }),
+                    offset,
+                )
+                .id(("page", self.index))
+                .child(self.body),
             )
     }
 }

@@ -3,18 +3,18 @@ source: src/tab.rs
 expression: "scene.draw(size(px(256.), px(200.)), |_, cx| cx.new(|_| Sizes))"
 ---
 window 256x200
-quad  #ffffff    8,8 224x24
-quad  #8f8880    231,9 1x22
-quad  #ffffff    8,40 224x28
-quad  #8f8880    231,41 1x26
-quad  #ffffff    8,76 224x36
-quad  #8f8880    231,77 1x34
-quad  #ffffff    8,120 224x36
-quad  #8f8880    231,121 1x34
-path  #13111073  9,9 42x22         corners 9,9 43,9 51,17 51,31 9,31
-path  #13111073  9,41 42x26        corners 9,41 43,41 51,49 51,67 9,67
-path  #13111073  9,77 54x34        corners 9,77 55,77 63,85 63,111 9,111
-path  #13111073  9,121 54x34       corners 9,121 55,121 63,129 63,155 9,155
+path  #ffffff    8,8 224x24        corners 8,8 224,8 232,16 232,32 16,32 8,24
+path  #8f8880    8,8 224x24        edges 25
+path  #13111073  9,9 42x22         corners 9,9 51,9 51,31 16.41,31 9,23.59
+path  #ffffff    8,40 224x28       corners 8,40 224,40 232,48 232,68 16,68 8,60
+path  #8f8880    8,40 224x28       edges 25
+path  #13111073  9,41 42x26        corners 9,41 51,41 51,67 16.41,67 9,59.59
+path  #ffffff    8,76 224x36       corners 8,76 224,76 232,84 232,112 16,112 8,104
+path  #8f8880    8,76 224x36       edges 25
+path  #13111073  9,77 54x34        corners 9,77 63,77 63,111 16.41,111 9,103.59
+path  #ffffff    8,120 224x36      corners 8,120 224,120 232,128 232,156 16,156 8,148
+path  #8f8880    8,120 224x36      edges 25
+path  #13111073  9,121 54x34       corners 9,121 63,121 63,155 16.41,155 9,147.59
 text  #ffffff73  19,19.5 21x8.5    glyphs 3
 text  #13111073  62,19.5 28.5x8.5  glyphs 4
 text  #ffffff73  19,53.5 21x8.5    glyphs 3
@@ -23,19 +23,7 @@ text  #ffffff73  23,93 25x10       glyphs 3
 text  #13111073  78,93 33.5x10     glyphs 4
 text  #ffffff73  23,137 25x10      glyphs 3
 text  #13111073  78,137 33.5x10    glyphs 4
-quad  #8f8880    8,8 224x1
-quad  #8f8880    8,9 1x22
 quad  #8f888073  51,9 1x22
-quad  #8f8880    8,31 224x1
-quad  #8f8880    8,40 224x1
-quad  #8f8880    8,41 1x26
 quad  #8f888073  51,41 1x26
-quad  #8f8880    8,67 224x1
-quad  #8f8880    8,76 224x1
-quad  #8f8880    8,77 1x34
 quad  #8f888073  63,77 1x34
-quad  #8f8880    8,111 224x1
-quad  #8f8880    8,120 224x1
-quad  #8f8880    8,121 1x34
 quad  #8f888073  63,121 1x34
-quad  #8f8880    8,155 224x1

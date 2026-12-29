@@ -7,8 +7,14 @@ says so here with how to move.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Changed
 
+- The gallery and Settings slide the previous page out beside the incoming page. `PageSlide::paired` tracks
+  the outgoing index during the transition. Reversing direction brings the previous page back along the same path.
+- The gallery library keeps the measured height of offscreen examples while scrolling, so it can skip drawing them.
+  The development build optimises GPUI and Taffy.
 - **Removed `Controls::Cut`.** Use `Controls::Instrument`, which the Minimal preset now uses too. (#215)
 - A press on a group in the sidebar of `Settings` takes the page to it over a moment, where it jumped. So does a press on a
   part in the gallery's library, whose list now marks the part gone to, or the one at the top of the page. (#211)
@@ -62,8 +68,9 @@ says so here with how to move.
   Shift+Insert pastes into it. (#194)
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
-  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
-  while it is held down. `GroupBox`'s filled look has the cut of a row. Move: a part that keeps its old corner takes it
+  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, the same at rest, under
+  the pointer and held down: a press is told by colour alone. `GroupBox`'s filled look has the cut of a row. Move: a part
+  that keeps its old corner takes it
   with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
 - **What is chosen turns over, the same way in every part: it is the plate, cut at its top right, and what it holds is
   drawn in the other look.** The chosen `ListItem`, `Tree` row, `SidebarMenuItem`, settings page and tab down the side
@@ -282,6 +289,10 @@ says so here with how to move.
 
 ### Added
 
+- The desktop gallery shows render FPS, the longest frame interval and a count of slow intervals in its footer.
+  Toggle it with Cmd+Shift+F on macOS or Ctrl+Shift+F on Windows and Linux.
+- `SidebarMenuItem::submenu_guide(false)` hides the line beside a submenu without changing its indentation.
+  The Sidebar reference shows both settings.
 - `scroll::SmoothScrollHandle`, a scroll handle whose area can glide: `glide_to_top_of_item` and `glide_to` take it to a
   child or an offset over 300ms, and up to 600ms for what is far off. The wheel, a hand on the scrollbar and a later glide
   take the area over from where it is, and under reduced motion it jumps. `target_item` is the child to mark in a list
@@ -629,6 +640,10 @@ says so here with how to move.
 
 ### Fixed
 
+- Pressing a button keeps its corner cuts at their resting depth on desktop and web. (#217)
+- In the gallery library, clicking the current group returns to its heading and toggles its list.
+  Its chevron toggles the list without moving the page.
+- `ButtonGroup`, segmented toggle groups and horizontal tab bars share one outline. With cut corners, only the bottom left and top right of the group are cut.
 - Settings stay in place when the page’s reset button appears or disappears. (#213)
 - A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
   short. A separator between ruled rows is a band, where it was a third line beside two.
@@ -1812,7 +1827,8 @@ Old names and their new ones, all of which break:
   - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
 - GPUI from crates.io, pinned exactly at `=0.3.0`.
 
-[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/bunny-holes/saseon/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/bunny-holes/saseon/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/bunny-holes/saseon/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/bunny-holes/saseon/compare/v0.3.1...v0.4.0

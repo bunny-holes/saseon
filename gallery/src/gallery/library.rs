@@ -1,6 +1,9 @@
 //! The library page: the language on its first page, then the parts by what they are for ([`Group`]), each with its
 //! examples live beside their names, as on a data sheet.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use gpui::{
     AnyElement, App, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Point, Render, Role, StatefulInteractiveElement as _, Styled as _, Window,
@@ -33,14 +36,19 @@ const NAMES: f32 = 128.;
 /// A part and its examples, each as it was left while its group is on show.
 struct Shown {
     part: Part,
+    // A control may keep state in GPUI's element tree as well as in its Demo.
+    interacted: Rc<Cell<bool>>,
     examples: Vec<(&'static str, Entity<Demo>)>,
 }
 
 pub(crate) struct Library {
     /// The group on show; the language when there is none.
     group: Option<Group>,
+    leaving: Option<Box<Self>>,
     parts: Vec<Shown>,
     scroll: SmoothScrollHandle,
+    previous: Option<(gpui::Size<gpui::Pixels>, gpui::Pixels)>,
+    settle: Option<gpui::Task<()>>,
 }
 
 impl Library {
@@ -48,18 +56,54 @@ impl Library {
     pub(crate) fn new(group: Option<Group>, cx: &mut App) -> Self {
         Self {
             group,
+            leaving: None,
             parts: shown(group, cx),
             scroll: SmoothScrollHandle::new(),
+            previous: None,
+            settle: None,
         }
     }
 
-    /// Shows `group`, or the language, from its top: the one on show glides back up to it, and the examples of another
-    /// are let go.
+    /// During a scroll keep the last measured heights outside the viewport. Restore the
+    /// complete tab order at rest, and always keep the tree intact for a screen reader.
+    fn moving(&mut self, window: &Window, cx: &mut Context<Self>) -> bool {
+        let size = window.viewport_size();
+        let y = self.scroll.offset().y;
+        let previous = self.previous.replace((size, y));
+        if window.is_a11y_active()
+            || window.last_input_was_keyboard()
+            || previous.is_none_or(|(old_size, _)| old_size != size)
+        {
+            self.settle = None;
+            return false;
+        }
+        if previous != Some((size, y)) {
+            self.settle = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_millis(100))
+                    .await;
+                _ = this.update(cx, |library, cx| {
+                    library.settle = None;
+                    cx.notify();
+                });
+            }));
+        }
+        self.settle.is_some()
+    }
+
+    /// Shows a page from its top. A group has its own heading even when it has children.
     fn open(&mut self, group: Option<Group>, window: &mut Window, cx: &mut Context<Self>) {
         if self.group == group {
             self.scroll.glide_to(Point::default(), window, cx);
         } else {
-            *self = Self::new(group, cx);
+            let next = self
+                .leaving
+                .take()
+                .filter(|old| old.group == group)
+                .map_or_else(|| Self::new(group, cx), |old| *old);
+            let mut old = std::mem::replace(self, next);
+            old.settle = None;
+            self.leaving = Some(Box::new(old));
             cx.notify();
         }
     }
@@ -90,15 +134,16 @@ impl Library {
                         .child(group.parts().len().to_string())
                 })
                 .when(self.group == Some(group), |row| {
-                    row.default_open(true)
-                        .children(group.parts().iter().enumerate().map(|(nth, part)| {
+                    row.default_open(true).click_to_toggle(!narrow).children(
+                        group.parts().iter().enumerate().map(|(nth, part)| {
                             SidebarMenuItem::new(part.title())
                                 .id(format!("go-{}", part.name()))
                                 .active(at == Some(nth))
                                 .on_click(cx.listener(move |library, _, window, cx| {
                                     library.scroll.glide_to_top_of_item(nth + 1, window, cx);
                                 }))
-                        }))
+                        }),
+                    )
                 })
         });
         Sidebar::new("groups").w(px(LIST)).collapsed(narrow).child(
@@ -116,6 +161,7 @@ fn shown(group: Option<Group>, cx: &mut App) -> Vec<Shown> {
         .iter()
         .map(|&part| Shown {
             part,
+            interacted: Rc::default(),
             examples: part
                 .examples()
                 .iter()
@@ -190,10 +236,14 @@ fn language(theme: &Theme) -> AnyElement {
 
 /// A part: its name over its examples, each beside the name an address takes it by.
 fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
+    let clicked = shown.interacted.clone();
+    let keyed = shown.interacted.clone();
     let title = shown.part.title();
     let last = shown.examples.len() - 1;
     div()
         .id(shown.part.name())
+        .capture_any_mouse_down(move |_, _, _| clicked.set(true))
+        .capture_key_down(move |_, _, _| keyed.set(true))
         .role(Role::Group)
         .aria_label(title.clone())
         .flex_none()
@@ -227,8 +277,8 @@ fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
         .into_any_element()
 }
 
-impl Render for Library {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl Library {
+    fn page(&self, moving: bool, window: &Window, cx: &Context<Self>) -> gpui::Stateful<gpui::Div> {
         let theme = *cx.theme();
         // The list of groups then folds to its icons, and an example stands under its name.
         let narrow = window.viewport_size().width < px(NARROW);
@@ -247,7 +297,9 @@ impl Render for Library {
             .pr(edge + safe.right)
             .pb(edge + safe.bottom)
             .pl(edge);
-        let page = if let Some(group) = self.group {
+        if let Some(group) = self.group {
+            let viewport = self.scroll.bounds();
+            let offset = self.scroll.offset().y;
             let count = format!("{} PARTS", self.parts.len());
             page.child(heading(
                 group.title(),
@@ -256,7 +308,17 @@ impl Render for Library {
                 narrow,
                 &theme,
             ))
-            .children(self.parts.iter().map(|part| sheet(part, narrow, &theme)))
+            .children(self.parts.iter().enumerate().map(|(ix, part)| {
+                if moving
+                    && !part.interacted.get()
+                    && let Some(bounds) = self.scroll.bounds_for_item(ix + 1)
+                    && (bounds.bottom() + offset < viewport.top() - px(GAP)
+                        || bounds.top() + offset > viewport.bottom() + px(GAP))
+                {
+                    return div().flex_none().h(bounds.size.height).into_any_element();
+                }
+                sheet(part, narrow, &theme)
+            }))
         } else {
             page.child(heading(
                 "Language",
@@ -266,19 +328,34 @@ impl Render for Library {
                 &theme,
             ))
             .child(language(&theme))
-        };
+        }
+    }
+}
+
+impl Render for Library {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(NARROW);
+        let safe = window.insets().safe_area;
+        let moving = self.group.is_some() && self.moving(window, cx);
         let at = self.group.map_or(0, |group| group as usize + 1);
+        let mut slide = PageSlide::new(
+            "library-travel",
+            at,
+            Axis::Vertical,
+            self.page(moving, window, cx),
+        )
+        .paired(window, cx);
+        if let (Some(_), Some(old)) = (slide.previous_index(), &self.leaving) {
+            slide = slide.outgoing(old.page(true, window, cx));
+        } else {
+            self.leaving = None;
+        }
         div()
             .size_full()
             .flex()
             .pl(safe.left)
             .child(self.list(narrow, cx))
-            .child(div().flex_1().min_w_0().h_full().child(PageSlide::new(
-                "library-travel",
-                at,
-                Axis::Vertical,
-                page,
-            )))
+            .child(div().flex_1().min_w_0().h_full().child(slide))
     }
 }
 
@@ -323,6 +400,41 @@ mod tests {
     }
 
     #[gpui::test]
+    fn scrolling_skips_unseen_examples_without_moving_the_page(cx: &mut TestAppContext) {
+        cx.disable_accessibility();
+        let (library, mut window) = open(cx, Some(Group::Navigation), WINDOW);
+        let scroll = library.read_with(&window, |library, _| library.scroll.clone());
+        let extent = scroll.max_offset();
+        let top = window.debug_bounds("pages-tab-0").expect("the first tab");
+        let move_to = |window: &mut VisualTestContext, offset| {
+            window.update(|window, _| {
+                scroll.set_offset(offset);
+                window.refresh();
+            });
+            window.run_until_parked();
+            assert_eq!(scroll.max_offset(), extent);
+        };
+        move_to(&mut window, -extent);
+        assert!(window.debug_bounds("pages-tab-0").is_none());
+        assert!(
+            window.debug_bounds("Sound").is_some(),
+            "the last example stays visible"
+        );
+        window.executor().advance_clock(Duration::from_millis(120));
+        window.run_until_parked();
+        assert!(window.debug_bounds("pages-tab-0").is_some());
+        move_to(&mut window, Point::default());
+        assert_eq!(window.debug_bounds("pages-tab-0"), Some(top));
+        assert!(window.debug_bounds("Sound").is_none());
+        click(&mut window, "pages-tab-1");
+        move_to(&mut window, -extent);
+        assert!(
+            window.debug_bounds("pages-tab-1").is_some(),
+            "keep an interacted sheet mounted"
+        );
+    }
+
+    #[gpui::test]
     fn a_press_on_a_group_shows_its_parts_and_one_on_a_part_goes_to_it(cx: &mut TestAppContext) {
         let (library, mut window) = open(cx, None, WINDOW);
         for group in Group::ALL {
@@ -341,8 +453,24 @@ mod tests {
         click(&mut window, "go-table");
         let table = Group::Data.parts().iter().position(|&p| p == Part::Table);
         assert_eq!(Some(top(&window) - 1), table);
-        click(&mut window, "data");
-        assert_eq!(top(&window), 0, "a press on its row goes back up");
+        // The chevron folds the list without following the group's own link.
+        let position = top(&window);
+        for expanded in [false, true] {
+            let row = window.debug_bounds("data").expect("the group row");
+            let arrow = gpui::point(row.right() - px(15.), row.center().y);
+            window.simulate_click(arrow, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!(window.debug_bounds("go-table").is_some(), expanded);
+            assert_eq!(top(&window), position);
+        }
+        for expanded in [false, true] {
+            click(&mut window, "data");
+            assert_eq!(window.debug_bounds("go-table").is_some(), expanded);
+            assert!(
+                a11y_tree(&mut window).contains(&format!("Button \"Data\"  expanded={expanded}"))
+            );
+            assert_eq!(top(&window), 0, "the row goes to its own heading");
+        }
     }
 
     /// The page runs to a part, and the list marks it from the press on, also when the page ends before the part is at its
