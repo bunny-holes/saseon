@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Changed
 
+- A press on a group in the sidebar of `Settings` takes the page to it over a moment, where it jumped. So does a press on a
+  part in the gallery's library, whose list now marks the part gone to, or the one at the top of the page. (#211)
 - **saseon's own colours are brighter: an apricot signal on white panels and warm paper, where it was a burnt orange on cool
   greys.** The old ones are `palettes::ORANGE` and `palettes::WARM_GREY`. Move: an app that keeps them makes its scheme,
   `Scheme::new("mine", palettes::ORANGE, palettes::WARM_GREY)`. (#209)
@@ -279,6 +281,10 @@ says so here with how to move.
 
 ### Added
 
+- `scroll::SmoothScrollHandle`, a scroll handle whose area can glide: `glide_to_top_of_item` and `glide_to` take it to a
+  child or an offset over 300ms, and up to 600ms for what is far off. The wheel, a hand on the scrollbar and a later glide
+  take the area over from where it is, and under reduced motion it jumps. `target_item` is the child to mark in a list
+  beside it. An element takes it with `track_scroll` as it takes a `ScrollHandle`. (#211)
 - Three more schemes, saseon with another signal: `Scheme::JIKSEON` (직선, orange), `Scheme::GOKSEON` (곡선, coral) and
   `Scheme::NEUNGSEON` (능선, green), and their palettes, with `APRICOT` and `PAPER`. The web has them in `web/themes/`. (#209)
 - `styles::Controls` and `StyleSheet::controls`. An app picks one way of making controls for itself or for a region, beside

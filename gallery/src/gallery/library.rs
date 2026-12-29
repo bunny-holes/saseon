@@ -3,14 +3,15 @@
 
 use gpui::{
     AnyElement, App, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, Role, ScrollHandle, StatefulInteractiveElement as _, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    ParentElement as _, Point, Render, Role, StatefulInteractiveElement as _, Styled as _, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::icon::IconName;
 use saseon::label::Label;
 use saseon::motion::PageSlide;
+use saseon::scroll::SmoothScrollHandle;
 use saseon::sidebar::{Sidebar, SidebarMenu, SidebarMenuItem};
 use saseon::space::Space;
 use saseon::styled::{Side, ThemeStyled as _};
@@ -39,7 +40,7 @@ pub(crate) struct Library {
     /// The group on show; the language when there is none.
     group: Option<Group>,
     parts: Vec<Shown>,
-    scroll: ScrollHandle,
+    scroll: SmoothScrollHandle,
 }
 
 impl Library {
@@ -48,27 +49,37 @@ impl Library {
         Self {
             group,
             parts: shown(group, cx),
-            scroll: ScrollHandle::new(),
+            scroll: SmoothScrollHandle::new(),
         }
     }
 
-    /// Goes to the top of `group`, or of the language. The examples of the group before are let go.
-    fn open(&mut self, group: Option<Group>, cx: &mut Context<Self>) {
-        if self.group != group {
+    /// Shows `group`, or the language, from its top: the one on show glides back up to it, and the examples of another
+    /// are let go.
+    fn open(&mut self, group: Option<Group>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.group == group {
+            self.scroll.glide_to(Point::default(), window, cx);
+        } else {
             *self = Self::new(group, cx);
+            cx.notify();
         }
-        self.scroll.set_offset(gpui::Point::default());
-        cx.notify();
     }
 
     /// The language and the groups, the one on show with its parts under it.
     fn list(&self, narrow: bool, cx: &Context<Self>) -> impl IntoElement {
+        // The mark is on the part the page was taken to, or on the one at its top. The page's first child is its heading:
+        // the group's own row has the mark then, and where the list shows no parts.
+        let child = self.scroll.target_item();
+        let at = child
+            .unwrap_or_else(|| self.scroll.top_item())
+            .checked_sub(1);
         let row = |id: &'static str, title: &'static str, icon, group| {
             SidebarMenuItem::new(title)
                 .id(id)
                 .icon(icon)
-                .active(self.group == group)
-                .on_click(cx.listener(move |library, _, _, cx| library.open(group, cx)))
+                .active(self.group == group && (at.is_none() || group.is_none() || narrow))
+                .on_click(cx.listener(move |library, _, window, cx| {
+                    library.open(group, window, cx);
+                }))
         };
         let groups = Group::ALL.map(|group| {
             row(group.name(), group.title(), group.icon(), Some(group))
@@ -80,13 +91,12 @@ impl Library {
                 })
                 .when(self.group == Some(group), |row| {
                     row.default_open(true)
-                        .children(group.parts().iter().enumerate().map(|(at, part)| {
+                        .children(group.parts().iter().enumerate().map(|(nth, part)| {
                             SidebarMenuItem::new(part.title())
                                 .id(format!("go-{}", part.name()))
-                                .on_click(cx.listener(move |library, _, _, cx| {
-                                    // The page's heading is its first child.
-                                    library.scroll.scroll_to_top_of_item(at + 1);
-                                    cx.notify();
+                                .active(at == Some(nth))
+                                .on_click(cx.listener(move |library, _, window, cx| {
+                                    library.scroll.glide_to_top_of_item(nth + 1, window, cx);
                                 }))
                         }))
                 })
@@ -274,6 +284,8 @@ impl Render for Library {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use gpui::{Modifiers, TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest, a11y_tree};
@@ -331,6 +343,41 @@ mod tests {
         assert_eq!(Some(top(&window) - 1), table);
         click(&mut window, "data");
         assert_eq!(top(&window), 0, "a press on its row goes back up");
+    }
+
+    /// The page runs to a part, and the list marks it from the press on, also when the page ends before the part is at its
+    /// top.
+    #[gpui::test]
+    fn a_press_on_a_part_takes_the_page_and_the_mark_to_it(cx: &mut TestAppContext) {
+        let (library, mut window) = open(cx, Some(Group::Overlays), WINDOW);
+        window.update(|_, cx| cx.set_reduce_motion(false));
+        let marked = |window: &mut VisualTestContext| {
+            let tree = a11y_tree(window);
+            let rows = tree
+                .lines()
+                .filter(|line| line.contains("Button") && line.contains("selected=true"));
+            let names = rows.filter_map(|line| line.split('"').nth(1).map(str::to_owned));
+            names.collect::<Vec<_>>()
+        };
+        assert_eq!(marked(&mut window), ["Overlays"], "at the page's heading");
+        for part in Group::Overlays.parts() {
+            let id: &'static str = format!("go-{}", part.name()).leak();
+            click(&mut window, id);
+            loop {
+                assert_eq!(marked(&mut window), [part.title()]);
+                window.executor().advance_clock(Duration::from_millis(10));
+                if window.update(Window::simulate_next_frame) == 0 {
+                    break;
+                }
+                window.run_until_parked();
+            }
+        }
+        let end = library.read_with(&window, |library, _| {
+            library.scroll.offset().y == -library.scroll.max_offset().y
+        });
+        assert!(end, "the last part is where the page ends");
+        click(&mut window, "overlays");
+        assert_eq!(marked(&mut window), ["Overlays"]);
     }
 
     #[gpui::test]

@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _,
-    Window, div, prelude::FluentBuilder as _,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _, Window, div,
+    prelude::FluentBuilder as _,
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
@@ -14,7 +14,7 @@ use super::{RenderOptions, SettingGroup, SettingsState};
 use crate::button::{Button, ButtonVariants as _};
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
-use crate::scroll::ScrollableElement as _;
+use crate::scroll::{ScrollableElement as _, SmoothScrollHandle};
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -160,18 +160,19 @@ impl SettingPage {
         );
         let handle = scroll.read(cx).handle.clone();
 
-        // Scroll to the group the app or the sidebar went to; else follow the scroll in the sidebar.
+        // Go to the group the app or the sidebar went to: a page on show glides there, and one that comes on show opens
+        // at it. Else follow the scroll in the sidebar.
         let to_group = state.update(cx, |state, _| state.deferred_scroll_group_ix.take());
         let shown = scroll.read(cx).shown.clone();
         let changed = shown.as_ref() != Some(&(query.clone(), group_indices.to_vec()));
-        if let Some(visible_ix) =
-            to_group.and_then(|group_ix| group_indices.iter().position(|&ix| ix == group_ix))
-        {
-            handle.scroll_to_top_of_item(visible_ix);
-        } else if changed {
-            handle.scroll_to_top_of_item(0);
+        let visible_ix =
+            to_group.and_then(|group_ix| group_indices.iter().position(|&ix| ix == group_ix));
+        match visible_ix {
+            _ if changed => handle.scroll_to_top_of_item(visible_ix.unwrap_or(0)),
+            Some(visible_ix) => handle.glide_to_top_of_item(visible_ix, window, cx),
+            None => {}
         }
-        let top = handle.top_item();
+        let top = handle.target_item().unwrap_or_else(|| handle.top_item());
         let moved = to_group.is_none() && !changed && scroll.read(cx).top != top;
         scroll.update(cx, |scroll, _| {
             scroll.top = top;
@@ -276,7 +277,7 @@ impl SettingPage {
 /// How a page scrolls, and what it showed when last drawn.
 #[derive(Default)]
 struct PageScroll {
-    handle: ScrollHandle,
+    handle: SmoothScrollHandle,
     top: usize,
     shown: Option<(SharedString, Vec<usize>)>,
 }

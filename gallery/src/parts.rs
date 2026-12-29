@@ -461,6 +461,8 @@ pub(crate) struct Demo {
     held: Option<gpui::AnyEntity>,
     /// Where the scroll page's strip of tags has been scrolled to.
     strip: gpui::ScrollHandle,
+    /// Where the scroll page's releases have been taken to.
+    releases: saseon::scroll::SmoothScrollHandle,
 }
 
 impl Demo {
@@ -480,6 +482,7 @@ impl Demo {
             lines: None,
             held: None,
             strip: gpui::ScrollHandle::new(),
+            releases: saseon::scroll::SmoothScrollHandle::new(),
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),
