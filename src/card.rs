@@ -149,12 +149,12 @@ impl Parts {
     }
 }
 
-/// `element`, dimmed and read as disabled when `disabled`.
+/// `element`, dimmed and read as disabled when `disabled`, or else brought into view when Tab reaches it.
 pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyElement {
     if disabled {
         crate::a11y::disabled(element.fade(Fade::Disabled)).into_any_element()
     } else {
-        element.into_any_element()
+        crate::a11y::brought_into_view(element).into_any_element()
     }
 }
 

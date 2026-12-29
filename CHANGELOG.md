@@ -591,6 +591,9 @@ says so here with how to move.
 - On Linux a local program could cut an app off from D-Bus with a header field `zbus` did not know
   ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)). `Cargo.lock` takes the corrected 5.19.1
   and 6.9.0, and `deny.toml` needs no exception. An app takes them with `cargo update`. (#193)
+- A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
+  `LinkedText`, a `List`, a `Tree` and a `DataTable` that Tab reaches out of sight, as it does to every other control
+  (#156).
 
 ## [0.6.0] - 2026-12-16
 
