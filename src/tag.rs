@@ -64,7 +64,7 @@ impl TagVariant {
 /// of a box in the accessibility tree; two tags with the same words stand in holders with their own ids. Two sizes: [`Size::Medium`], 24px high, and [`Size::Small`], 20px.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::tag::Tag;
 ///
 /// # fn view() -> impl IntoElement {

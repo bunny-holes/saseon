@@ -1,11 +1,11 @@
 //! The examples of [`Toolbar`].
 
-use gpui::{
-    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
-};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::icon::IconName;
 use saseon::toolbar::{Toolbar, ToolbarGroup};
+use saseon::{
+    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -76,13 +76,13 @@ pub(super) fn draw(_: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_arrows_go_along_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Toolbar, "toolbar");
         window.update(|window, cx| window.press("tab", cx));

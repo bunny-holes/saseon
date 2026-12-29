@@ -1,8 +1,8 @@
 //! The examples of [`Popover`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::popover::Popover;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -42,13 +42,13 @@ pub(super) fn draw(_: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_opens_it_and_escape_closes_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Popover, "popover");
         window.update(|window, cx| window.press("tab", cx));

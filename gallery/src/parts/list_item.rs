@@ -1,9 +1,9 @@
 //! The examples of [`ListItem`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::icon::{Icon, IconName};
 use saseon::list::ListItem;
 use saseon::readout::Readout;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::{Disableable as _, Sizable as _};
 
 use super::Demo;
@@ -29,7 +29,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 }
 
 /// Rows down a column, as a list holds them.
-fn rows() -> gpui::Div {
+fn rows() -> saseon::Div {
     div().w_full().max_w(px(420.)).flex().flex_col().gap(px(4.))
 }
 
@@ -116,13 +116,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_a_row_and_return_opens_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::ListItem, "list-item");
         // Tab
@@ -134,7 +134,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_row_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::ListItem, "disabled");
         assert!(reaches_nothing(&mut window));

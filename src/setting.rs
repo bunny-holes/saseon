@@ -11,7 +11,7 @@
 //! (under it on a page narrower than 480px). A revealed setting is tinted in the selection's fill.
 //!
 //! ```
-//! use gpui::{App, SharedString};
+//! use saseon::{App, SharedString};
 //! use saseon::setting::{SettingField, SettingGroup, SettingItem, SettingPage, Settings};
 //!
 //! Settings::new("settings").page(SettingPage::new("General").group(

@@ -2,7 +2,7 @@
 //! `resizable`, on the behaviour layer's, its dividers drawn in saseon's lines.
 //!
 //! ```
-//! use gpui::{IntoElement, ParentElement as _, px};
+//! use saseon::{IntoElement, ParentElement as _, px};
 //! use saseon::resizable::{h_resizable, resizable_panel};
 //!
 //! # fn view() -> impl IntoElement {

@@ -11,47 +11,59 @@ calendar, a dock and the rest, each with its keys and what it tells assistive te
 type, drawing, icons, every part with its code), the gallery drawn on macOS, iOS, Windows, Linux and the web, and how to
 use it. The gallery runs in the browser at [saseon.xiyo.dev/gallery](https://saseon.xiyo.dev/gallery/) (WebAssembly).
 
-saseon follows the structure of [GPUI Kit](https://github.com/longbridge/gpui-kit) 1.1: a module for each part at the
-crate's root, named as Kit names it, with Kit's builders (`with_size`, `disabled`, `selected`, `on_click`) and Kit's
-shared traits at the root, so an app that knows Kit knows where everything is. Under the parts is Kit's behaviour layer,
-`gpui-base`; the look is saseon's own.
+Saseon follows the [GPUI Kit 1.2](https://github.com/longbridge/gpui-kit/tree/v1.2.0) application interface.
+Controls use Kit's builder names (`with_size`, `disabled`, `selected`, `on_click`) and the behaviour in
+`gpui-base` 1.1.0. Saseon supplies the theme, drawing and icons.
 
 ## Install
 
+Add one UI dependency. The single-dependency macros are available on the development branch following v0.7.0.
+
 ```toml
 [dependencies]
-saseon = "0.7"
-# GPUI as saseon pins it, under the name `gpui`: the app writes no GPUI version of its own.
-gpui = { package = "saseon-gpui", version = "0.7" }
+saseon = { git = "https://github.com/bunny-holes/saseon", branch = "main" }
 ```
 
-An app reaches GPUI only through saseon, so the GPUI release it runs on is decided once, by saseon. The second line is
-named `gpui` because GPUI's macros (`#[gpui::test]`, `#[derive(IntoElement)]`, `actions!`) write `::gpui::…` into the
-code they make, and Rust finds a name with `::` in front only among the crates the app depends on itself. Keep the two on
-the same version. The platform (`Application` on each system) is `saseon::platform`.
+A desktop app uses GPUI at the crate root, with controls under `component`. This example opens a window with a button.
 
 ```rust
-use gpui::{AppContext as _, WindowOptions};
-use saseon::theme::{Scheme, Theme};
+use saseon::{component::button::Button, *};
 
-let app = saseon::platform::application().with_assets(saseon::assets::Assets);
-app.run(|cx| {
-    // The fonts, and the behaviour layer under the parts.
-    saseon::init(cx);
-    // The keys and menus of the system it runs on. The app adds only what is its own.
-    saseon::app::install(cx, saseon::app::Commands::new("My App"));
-    saseon::open_window(WindowOptions::default(), cx, |window, cx| {
-        // saseon's scheme in the window's look, and again each time the system's look changes.
-        Theme::sync_system_appearance(&Scheme::SASEON, None, window, cx);
-        // A view reads the theme with `cx.theme()`, with `saseon::ActiveTheme` in scope.
-        cx.new(|_| MyView)
-    });
-});
+struct Hello;
+
+impl Render for Hello {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(Button::new("hello").label("Hello"))
+    }
+}
+
+fn main() {
+    saseon::application()
+        .with_assets(saseon::assets::Assets)
+        .run(|cx| {
+            saseon::init(cx);
+            saseon::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Hello))
+                .detach_and_log_err(cx);
+        });
+}
 ```
 
-Parts are used by their module's path, as in GPUI Kit: `saseon::button::Button`, `saseon::select::Select`. The shared
-traits stand at the root (`saseon::Sizable`, `saseon::Disableable`), to be brought in scope with `use … as _`, and so does
-what Kit's root holds besides (`saseon::IconName`, `saseon::TitleBar`, `saseon::Placement`). There is no prelude.
+| Path | What an app uses |
+| --- | --- |
+| `saseon::*`, `saseon::prelude::*` | GPUI types, traits and derives. `saseon::Size` is GPUI geometry. |
+| `saseon::base` | GPUI Kit's behaviour layer |
+| `saseon::component` | Saseon controls, their traits and their sizes, including `component::Size` |
+| `saseon::assets` | Icons and fonts |
+| `saseon::platform`, `saseon::web` | The platform selected for the target and the browser backend on WebAssembly |
+| `saseon::test` | UI test helpers with `test-support` enabled |
+
+`actions!`, `#[derive(IntoElement)]` and `#[saseon::test]` use the name Cargo gives the dependency.
+When migrating, remove the extra `gpui` dependency and replace `gpui::` with `saseon::`. Existing
+paths such as `saseon::button::Button` remain available.
+
+`init` preserves a theme the app already set. Otherwise it starts with `Scheme::SASEON` in the current system
+appearance. Use `Theme::sync_system_appearance` in the window builder to follow later changes. Install menus
+and keyboard shortcuts with `saseon::app::install` after `init`.
 
 ### GPUI's patches
 
@@ -76,7 +88,7 @@ from the same source. Remove the table when the pinned GPUI release includes all
 An app that does not use every part can compile less: turn the defaults off and name what it uses.
 
 ```toml
-saseon = { version = "0.7", default-features = false, features = ["chart"] }
+saseon = { git = "https://github.com/bunny-holes/saseon", branch = "main", default-features = false, features = ["chart"] }
 ```
 
 | Feature | What it holds |
@@ -86,6 +98,8 @@ saseon = { version = "0.7", default-features = false, features = ["chart"] }
 | `diff` | `diff` and `highlighter` |
 | `carousel` | `carousel` |
 | `speech` | `speech` |
+| `bench-support` | GPUI scheduler and headless platform for `#[saseon::bench]`, off by default |
+| `inspector` | GPUI inspector support in release builds, off by default |
 | `shadcn` | Optional import of OKLCH colour variables from CSS, off by default |
 
 The rest is always there, since the window, its dialogs, sheets and notices stand on it: buttons, checkboxes, radios,
@@ -98,18 +112,18 @@ built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolc
 
 ## The crates
 
-They are published together, at one version. An app depends on `saseon` and `saseon-gpui`; the rest come with them.
+The eight Rust packages share a release version. Applications declare only `saseon`. Cargo brings in the other
+packages required by the selected features and target.
 
 | Crate | What |
 | --- | --- |
 | `saseon` | Every part, the drawing and the window: what an app uses |
-| `saseon-gpui` | GPUI as saseon pins it, for an app to take under the name `gpui` |
 | `saseon-theme` | The colours and steps: `Scheme` (Skeleton's colour system in OKLCH), `Theme` (its light and dark tokens), `Space`, `Step`, the font families. GPUI's side is behind its default `gpui` feature |
 | `saseon-assets` | The fonts and icons compiled in, as a GPUI asset source an app's own can stand behind |
 | `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
 | `saseon-test` | Tests that keep text instead of pictures: the colour and contrast tables, the accessibility tree, the boxes, the scene drawn with no GPU and no window |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
-| `saseon-kit-macros` | GPUI Kit's derive, `IntoPlot`, under its Apache-2.0 licence, which saseon re-exports as `plot::IntoPlot` |
+| `saseon-kit-macros` | GPUI macros and Kit's `plot::IntoPlot`, adapted to use the application’s dependency name |
 | `saseon-os` | The calls to the system Rust cannot make safe, the one crate with `unsafe` |
 
 Beside them: `web/`, the line language for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
@@ -140,7 +154,7 @@ An app's own icons are SVG files in its own asset source, under a folder of its 
 and any part that takes an icon takes a path:
 
 ```rust
-let app = saseon::platform::application().with_assets(saseon::assets::Assets::with(MyAssets));
+let app = saseon::application().with_assets(saseon::assets::Assets::with(MyAssets));
 
 Button::icon_only("rocket", "my-icons/rocket.svg", "Launch")
 ```
@@ -302,11 +316,11 @@ the window the keys went to.
 A change of look is checked with the text the tests leave, kept with [insta](https://insta.rs): the colour table of
 every scheme and look and the contrast of every pair the parts draw; each view's accessibility tree and boxes in each
 state; and the scene of each state drawn with no GPU and no window, on any OS. An app checks its own the same way with
-`saseon::test`; its `test-support` feature turns on GPUI's own too, for `#[gpui::test]`:
+`saseon::test`. Enable `test-support` on the same dependency to run `#[saseon::test]`.
 
 ```toml
 [dev-dependencies]
-saseon = { version = "0.7", features = ["test-support"] }
+saseon = { git = "https://github.com/bunny-holes/saseon", branch = "main", features = ["test-support"] }
 ```
 
 ## Working on saseon
@@ -321,7 +335,7 @@ says what each release changes and, for a break, how to move.
 
 ## Licence
 
-MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` and `saseon-kit-macros` are Apache-2.0 alone, as GPUI Kit is.
+MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` and `saseon-kit-macros` are Apache-2.0 alone, as GPUI and GPUI Kit are.
 The compiled-in fonts are under OFL-1.1: saseon's own Saseon Stencil, Chakra Petch, Inter Tight and JetBrains Mono. The
 icons saseon has not drawn are Lucide's, ISC (MIT for those Lucide took from Feather), in `assets/LICENSE-LUCIDE`.
 `REUSE.toml` records every file.

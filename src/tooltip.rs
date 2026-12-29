@@ -24,7 +24,7 @@ pub use gpui_base::Placement;
 /// apart from other tips': give each host its own.
 ///
 /// ```
-/// # use gpui::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
+/// # use saseon::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
 /// use saseon::tooltip::{Placement, with_tooltip};
 ///
 /// # fn view(window: &mut Window, cx: &mut App) -> impl IntoElement {

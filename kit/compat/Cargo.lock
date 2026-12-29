@@ -5405,6 +5405,7 @@ dependencies = [
  "accesskit 0.24.1",
  "gpui",
  "gpui-base",
+ "gpui_platform_web",
  "jiff 1.1.1",
  "saseon-assets",
  "saseon-core",
@@ -5487,6 +5488,7 @@ dependencies = [
 name = "saseon-kit-macros"
 version = "0.7.0"
 dependencies = [
+ "heck 0.5.0",
  "proc-macro-crate",
  "proc-macro2",
  "quote",

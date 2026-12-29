@@ -1,10 +1,6 @@
 //! An app's settings, in the parts that were there before the instruments: a page for each matter, switches, choices and
 //! numbers that are kept as they are set, and a question before what cannot be taken back.
 
-use gpui::{
-    App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
-    Styled as _, Window, div, px,
-};
 use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
 use saseon::icon::IconName;
 use saseon::setting::{
@@ -14,6 +10,10 @@ use saseon::setting::{
 use saseon::styled::ThemeStyled as _;
 use saseon::theme::Fill;
 use saseon::{ActiveTheme as _, WindowExt as _};
+use saseon::{
+    App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
+    Styled as _, Window, div, px,
+};
 
 /// The width of a window under which the column of pages is narrower.
 const NARROW: f32 = 760.;

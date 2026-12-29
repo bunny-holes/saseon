@@ -23,7 +23,7 @@ use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 /// stands over something, a drawing or a map, casts its shadow on it ([`Self::lift`]).
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::button::Button;
 /// use saseon::plate::Plate;
 /// use saseon::styled::ThemeStyled as _;

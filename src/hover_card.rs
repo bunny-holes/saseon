@@ -28,7 +28,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// what the pointer can do without: what it says must be reachable another way.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::hover_card::HoverCard;
 ///
 /// # fn view() -> impl IntoElement {

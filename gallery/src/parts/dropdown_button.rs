@@ -1,9 +1,9 @@
 //! The examples of [`DropdownButton`].
 
-use gpui::{AnyElement, App, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _, DropdownButton};
 use saseon::menu::PopupMenuItem;
+use saseon::{AnyElement, App, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -24,7 +24,7 @@ pub(super) const KEYS: [(&str, &str); 3] = [
 pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     let count = |cx: &Context<Demo>| {
         let view = cx.entity();
-        move |_: &gpui::ClickEvent, _: &mut gpui::Window, cx: &mut App| {
+        move |_: &saseon::ClickEvent, _: &mut saseon::Window, cx: &mut App| {
             view.update(cx, |demo, cx| {
                 demo.presses += 1;
                 cx.notify();
@@ -55,13 +55,13 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_button_saves_and_the_menu_saves_otherwise(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::DropdownButton, "dropdown-button");
         window.update(|window, cx| window.press("tab", cx));

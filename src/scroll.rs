@@ -15,7 +15,7 @@
 //! timer that scrolls while a drag is held past an edge.
 //!
 //! ```
-//! use gpui::{ParentElement as _, Styled as _, div, px};
+//! use saseon::{ParentElement as _, Styled as _, div, px};
 //! use saseon::scroll::ScrollableElement as _;
 //!
 //! let rows = div().h(px(240.)).overflow_y_scrollbar().child("A long text");

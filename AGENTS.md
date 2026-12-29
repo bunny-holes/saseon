@@ -3,7 +3,7 @@
 A line language for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
 taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon's own.
 
-- The workspace is these crates, published in lockstep at one version (`[workspace.package]`):
+- Eight Rust packages share the workspace release version (`[workspace.package]`).
 
   | Crate | Folder | Holds |
   | --- | --- | --- |
@@ -13,19 +13,18 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs (saseon's, and Lucide's in the line's stroke, ISC), `IconName`, `IconNamed`, `Assets`, `AllAssets`, `icon_assets!` |
   | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
-  | `saseon-kit-macros` | `kit/macros/` | GPUI Kit's derive macros (`IntoPlot`), copied from Kit (Apache-2.0) |
+  | `saseon-kit-macros` | `kit/macros/` | GPUI macros and Kit's `IntoPlot`, resolved through saseon (Apache-2.0) |
   | `saseon-os` | `os/` | calls to the system Rust cannot make safe |
-  | `saseon-gpui` | `gpui/` | GPUI, re-exported |
-  | `saseon-web` | `web/` | the line language for pages a server writes: `page.css` over the tokens of `line.css`, `page.js`, the fonts. Not published: the fonts are the files of `assets/` |
 
-  `saseon-gallery` (`gallery/`) and `xtask` are not published.
+  `saseon-web` (`web/`, which reads the fonts from `assets/`), `saseon-gallery` (`gallery/`) and `xtask` are
+  private Cargo packages. The CSS package in `web/` goes to npm separately.
 - The boundary: a module that knows a colour, a size or a shape is in `saseon`; one that knows none is in
   `saseon-core`. `saseon-core` depends on neither `saseon` nor `saseon-theme`, so the compiler keeps the line; a shape
   the window needs (its cut corners) reaches core as a value from `saseon`. `saseon-test` does not depend on `saseon`,
   which takes it under the feature `test-support`.
 - saseon follows semver from 0.6.0. In 0.x a breaking change raises the minor version and a fix or an addition the
-  patch; raising the supported Rust (`rust-version`) is a minor change. No version is on crates.io yet; once one is,
-  `cargo semver-checks` compares the next with it before that is published. Public enums and structs that may grow are
+  patch; raising the supported Rust (`rust-version`) is a minor change. When there is a crates.io baseline,
+  `cargo semver-checks` compares the next release against it before publication. Public enums and structs that may grow are
   `#[non_exhaustive]`, and public structs keep their fields private behind accessors and builders.
 
 - Nothing here knows what an app is about: no business words in names, fields, types or default text. An app's own parts
@@ -71,11 +70,12 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   `styles::Corners` how edges are cut, for all of an app or for a region (`StyleSheet`). One painter draws every way
   (`src/draw/control.rs`), and a way changes the picture alone: a test holds what is read, the room it takes and what the
   pointer and the keys do to be the same in all. A new shape is made here, in every state and both looks.
-- GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
-  (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
-  GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here
-  is the apps' bump. GPUI Kit pins the same GPUI, so a bump waits for the Kit release that takes it. Until a release has
-  zed-industries/gpui#427, iOS's return key as an Enter key press (XIYO/gpui#3) and a window opened hidden on Windows
+- The only application UI dependency is `saseon`. GPUI is at its root and in `prelude`. The named layers are
+  `base`, `component`, `assets`, `platform`, `web` on WebAssembly and `test` with test support. Check macro paths in
+  `gallery/tests/facade.rs`, where a direct GPUI dependency or crate alias would hide a broken expansion.
+  Keep GPUI pinned exactly in `[workspace.dependencies]`. When updating it, check Kit's matching version and refresh
+  the Apache-2.0 macro ports in `kit/macros/src/gpui`. Only generated paths resolve through the app's name for saseon.
+  Until a release has zed-industries/gpui#427, iOS's return key as an Enter key press (XIYO/gpui#3) and a window opened hidden on Windows
   shown without the focus (XIYO/gpui#4), `[patch.crates-io]` takes every GPUI crate from v0.3.0 and those three fixes
   (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo
   reads patches only there; the bump that brings all three drops it everywhere.
@@ -100,7 +100,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      every glyph its parts use and GPUI Kit's own; the rest of Kit's icon catalog, Lucide's glyphs (ISC), comes as
      Lucide drew it in the line's stroke (`assets/lucide/`), held only when an app asks (`AllAssets`,
      `icon_assets!`), until saseon draws it.
-  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Of them saseon re-exports only Kit's
+  4. Kit's crates are pinned exactly, in `[workspace.dependencies]` like GPUI. Besides `base`, expose Kit's
      shared traits and types (`Disableable`, `Selectable`, `Placement`, `Sizable`, `Size`, `dialog::DialogId`), the state and events an
      app holds for a part Kit draws from one (`input::{InputState, InputEvent, MaskPattern}`), the behaviour layer's
      actions the Edit menu sends (`input::{Undo, Redo, Cut, Copy, Paste, SelectAll}`) and a dialog answers
@@ -111,12 +111,11 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `resizable`, `dock`, `scroll`, `input` (`NumberInputEvent`, `TextareaState`, `OtpState`), and at the root
      `IndexPath`, `Side`, `Collapsible`, `ChildElement`.
   5. Wrapping is one layer: a saseon part wraps the `gpui-base` part itself, never a layer over it.
-  6. An app written for GPUI Kit 1.0 moves to saseon by its name alone: `gpui-kit` becomes `saseon` in its manifest
-     and `gpui_kit` `saseon` in its code, and everything else keeps working, colour aside. saseon's root is Kit's
-     facade: GPUI itself (`pub use gpui::*`, so `saseon::Size` is GPUI's), `base`, `platform`, `application`, `assets`,
-     `init`, `open_window`, `is_mobile`; `saseon::component` is Kit's `gpui_kit::component`, every part and what
-     `gpui_component` puts at its root, at Kit's names, with Kit's builders, traits, delegates and events. Colour is
-     the one break: Kit's theme, its colour fields and JSON themes, is saseon's `Theme` and `Scheme`. `kit/compat` is
+  6. An app should move from Kit by changing `gpui-kit` to `saseon` in its manifest and `gpui_kit` to `saseon` in
+     its code. Only the theme changes. Use saseon's `Theme` and `Scheme` in place of Kit's colour fields and JSON themes.
+     Follow Kit's root facade with GPUI's own `Size`, `base`, `platform`, `application`, `assets`, `init`, `open_window`
+     and `is_mobile`. Match `gpui_kit::component` under `saseon::component`, including Kit's names, builders,
+     traits, delegates and events. `kit/compat` is
      Kit 1.1's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
      shows is filled in saseon, never in the stories. What differs on purpose is named in `kit/compat/meant.txt`: it
      fails on an error about anything else. It is no part of `check` or CI.

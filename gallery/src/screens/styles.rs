@@ -5,11 +5,6 @@ mod editor;
 
 use std::sync::LazyLock;
 
-use gpui::{
-    AnyView, App, AppContext as _, Context, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window,
-    div, prelude::FluentBuilder as _, px,
-};
 use saseon::a11y::static_text;
 use saseon::alert::Alert;
 use saseon::board::{Board, BoardVariant, Cell, Join, Piece, PieceVariant};
@@ -33,6 +28,11 @@ use saseon::switch::Switch;
 use saseon::text::Step;
 use saseon::theme::{Fill, Scheme, Theme, ThemeMode, Tone, in_mode, in_scheme, palettes, shadcn};
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _};
+use saseon::{
+    AnyView, App, AppContext as _, Context, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window,
+    div, prelude::FluentBuilder as _, px,
+};
 
 const CHANNELS: [&str; 3] = ["Input", "Mix", "Out"];
 const START: [u8; 3] = [40, 65, 85];
@@ -181,7 +181,7 @@ impl Styles {
                     .flex()
                     .items_center()
                     .justify_between()
-                    .when(narrow, gpui::Styled::w_full)
+                    .when(narrow, saseon::Styled::w_full)
                     .child(static_text(
                         "styles-title",
                         "Styles",
@@ -200,7 +200,7 @@ impl Styles {
                                     } else {
                                         Tools::Choices
                                     };
-                                    page.scroll.set_offset(gpui::Point::default());
+                                    page.scroll.set_offset(saseon::Point::default());
                                     cx.notify();
                                 })),
                         )
@@ -494,7 +494,7 @@ impl Styles {
         let body = content(title, cx);
         let body = if preview {
             let mut slide =
-                PageSlide::new("preset-slide", self.preset.0, gpui::Axis::Vertical, body)
+                PageSlide::new("preset-slide", self.preset.0, saseon::Axis::Vertical, body)
                     .fit_content()
                     .paired(window, cx);
             if let Some(old) = slide.previous_index() {
@@ -601,8 +601,8 @@ impl Render for Styles {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext, size};
     use saseon::test::{self, a11y_tree};
+    use saseon::{Entity, Modifiers, TestAppContext, VisualTestContext, size};
 
     use super::*;
 
@@ -620,7 +620,7 @@ mod tests {
         window.run_until_parked();
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn both_previews_share_channel_and_level_but_keep_their_own_styles(cx: &mut TestAppContext) {
         let (page, mut window) = open(cx, 1200.);
         click(&mut window, "preview-channel-0");
@@ -638,7 +638,7 @@ mod tests {
         assert!(page.read_with(&window, |page, _| page.live));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn each_preset_and_external_palette_can_be_chosen_from_the_window(cx: &mut TestAppContext) {
         let (page, mut window) = open(cx, 1200.);
         let first = window.debug_bounds("reference-plate");
@@ -670,7 +670,7 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn changing_the_preset_moves_only_the_preview(cx: &mut TestAppContext) {
         use saseon::test::TestWindowExt;
         let (_, mut window) = open(cx, 1200.);
@@ -694,7 +694,7 @@ mod tests {
         assert_eq!(window.debug_bounds("reference-plate"), reference);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn pasted_colours_are_local_reusable_and_applied_only_as_a_pair(cx: &mut TestAppContext) {
         let (page, mut window) = open(cx, 1200.);
         click(&mut window, "palette-1");
@@ -744,7 +744,7 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_example_and_cancel_do_not_replace_a_palette_until_apply(cx: &mut TestAppContext) {
         let (page, mut window) = open(cx, 1200.);
         for accept in [false, true] {
@@ -757,7 +757,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_gallery_preset_never_changes_the_reference_or_the_options(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, 1200.);
         let parts = [
@@ -773,7 +773,7 @@ mod tests {
         assert_eq!(window.update(|_, cx| StyleSheet::current(cx)), custom());
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_phone_can_choose_a_style_and_return_to_the_preview(cx: &mut TestAppContext) {
         let (page, mut window) = open(cx, 390.);
         click(&mut window, "styles-options");
@@ -798,7 +798,7 @@ mod tests {
         assert_eq!(page.read_with(&window, |page, _| page.levels), [40, 70, 85]);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_two_panels_stand_side_by_side_or_stack_on_a_small_screen(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, 1200.);
         let mut boxes = String::new();

@@ -10,7 +10,7 @@ A slow gallery page alone does not establish a defect in either one.
 | A short page of arbitrary children | GPUI `div().overflow_y_scroll()` | A normal element tree. Clipping alone does not avoid building all children. |
 | Rows of one height | GPUI `uniform_list` | The item count and a range renderer. |
 | Known, possibly different sizes on either axis | GPUI Kit `v_virtual_list` and `h_virtual_list`, [re-exported by saseon](../src/virtual_list.rs) | A vector of item sizes and a range renderer. Kit prepares up to one additional item after the visible range. |
-| Heights discovered during layout | GPUI `list` and `gpui::ListState` | A persistent state, count, alignment, pixel overdraw and item renderer. This state differs from `saseon::list::ListState`, which serves Kit's delegate API. |
+| Heights discovered during layout | GPUI `list` and `saseon::ListState` | A persistent state, count, alignment, pixel overdraw and item renderer. This state differs from `saseon::list::ListState`, which serves Kit's delegate API. |
 | Initial scroll extent | GPUI `measure_all()` or `with_uniform_item_height()` | Choose between up-front measurement and an estimate that real measurements replace. |
 | Changing heights | GPUI `remeasure_items(range)`, `remeasure()`, `set_item_measurement_readiness()` | Identify changed rows or invalidate the full layout. When provisional content becomes ready, request a frame. |
 | Keyboard focus and durable state | GPUI `splice_focusable` and app-owned entities | Associate focus handles with rows. Keep input and selection state outside transient elements. |

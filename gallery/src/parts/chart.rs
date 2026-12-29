@@ -1,9 +1,9 @@
 //! The examples of the charts.
 
-use gpui::{AnyElement, Context, Hsla, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::chart::{AreaChart, BarChart, CandlestickChart, LineChart, PieChart, RadarChart};
 use saseon::plot::PlotColors;
+use saseon::{AnyElement, Context, Hsla, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

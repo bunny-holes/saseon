@@ -1,7 +1,13 @@
 # saseon-kit-macros
 
-The derive macros [saseon](https://saseon.xiyo.dev) takes from [GPUI Kit](https://github.com/longbridge/gpui-kit),
-under GPUI Kit's own licence: `IntoPlot`, which makes a type that draws a plot an element. An app does not depend on
-this crate: saseon re-exports the derive as `saseon::plot::IntoPlot`.
+Applications depend on [saseon](https://saseon.xiyo.dev) and use its root, prelude and `plot::IntoPlot`.
 
-Licensed under Apache-2.0, as GPUI Kit is.
+The [GPUI 0.3.0 macros](https://github.com/zed-industries/gpui/tree/v0.3.0/crates/gpui_macros/src)
+emit paths to `::gpui`. [GPUI Kit 1.2](https://github.com/longbridge/gpui-kit/blob/v1.2.0/crates/kit/src/lib.rs)
+uses macros that look up the package `gpui-kit`. Here the same operations generate paths through the name Cargo
+gives `saseon`, including a renamed dependency. Caller expressions, attributes and strings pass through unchanged.
+
+The GPUI ports live under `src/gpui/`. The `IntoPlot` derive comes from GPUI Kit. Each source file records
+its origin. The downstream tests in `gallery/tests/facade.rs` exercise these macros without a GPUI alias.
+
+Licensed under Apache-2.0.

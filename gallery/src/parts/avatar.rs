@@ -1,7 +1,7 @@
 //! The examples of [`Avatar`] and [`AvatarGroup`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::avatar::{Avatar, AvatarGroup};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::{Sizable as _, component::Size};
 
 use super::{Demo, row};
@@ -53,12 +53,12 @@ fn group() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_avatar_is_read_by_its_name(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Avatar, "avatar");
         assert!(line(&mut window, "Ada Lovelace").contains("Image"));

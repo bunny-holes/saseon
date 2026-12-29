@@ -5,12 +5,12 @@
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use gpui::{
+use saseon::ActiveTheme as _;
+use saseon::window_border::WINDOW_CUT;
+use saseon::{
     AnyView, Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _,
     Subscription, Window, div, px,
 };
-use saseon::ActiveTheme as _;
-use saseon::window_border::WINDOW_CUT;
 
 /// The gallery, or one part alone, above the foot of saseon's frame.
 pub(crate) struct Framed {
@@ -141,13 +141,13 @@ impl Meter {
 mod tests {
     use super::*;
 
-    #[gpui::test]
-    fn shortcut_toggles_the_footer(cx: &mut gpui::TestAppContext) {
-        use gpui::AppContext as _;
+    #[saseon::test]
+    fn shortcut_toggles_the_footer(cx: &mut saseon::TestAppContext) {
+        use saseon::AppContext as _;
         use saseon::theme::{Scheme, Theme, ThemeMode};
         cx.update(|cx| {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
-            saseon::test::system(cx, gpui::OperatingSystem::Mac);
+            saseon::test::system(cx, saseon::OperatingSystem::Mac);
         });
         let (frame, window) = cx.add_window_view(|window, cx| {
             let gallery = cx.new(|_| crate::Gallery::new());

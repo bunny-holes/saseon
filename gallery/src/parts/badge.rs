@@ -1,10 +1,10 @@
 //! The examples of [`Badge`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::badge::Badge;
 use saseon::button::Button;
 use saseon::icon::IconName;
 use saseon::theme::Fill;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 
 use super::{Demo, row};
 
@@ -64,14 +64,14 @@ fn icon() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use saseon::test as snap;
 
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_badge_is_read_by_what_it_counts(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Badge, "badge");
         let tree = snap::a11y_tree(&mut window);

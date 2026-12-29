@@ -8,7 +8,7 @@
 //! [`palettes`](crate::theme::palettes) at three shades.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Window};
 //! use saseon::color_picker::{ColorPicker, ColorPickerState};
 //!
 //! struct View {

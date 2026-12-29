@@ -1,6 +1,6 @@
 //! A menu the system draws, as GPUI Kit's `native_menu`: popped up at a point, it can reach past the window's edge, which
 //! a [`PopupMenu`] drawn in the window cannot. Each command sends a GPUI action to what has the focus, as the menu bar
-//! and the keys do, so a menu the app already has ([`gpui::Menu`]) is one too.
+//! and the keys do, so a menu the app already has ([`saseon::Menu`](crate::Menu)) is one too.
 //!
 //! macOS draws it with `AppKit` and Windows with Win32 (`saseon_core::native_menu`). Elsewhere, and in a test window,
 //! saseon draws it as a [`PopupMenu`] at the point, inside the window; a submenu there is its name over its commands.

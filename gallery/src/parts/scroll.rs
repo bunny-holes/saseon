@@ -1,13 +1,13 @@
 //! The examples of the scroll area.
 
-use gpui::{
-    AnyElement, Axis, Context, InteractiveElement as _, IntoElement, ParentElement as _,
-    StatefulInteractiveElement as _, Styled as _, div, px,
-};
 use saseon::button::Button;
 use saseon::scroll::{ScrollableElement as _, ScrollableMask};
 use saseon::theme::Theme;
 use saseon::{ActiveTheme as _, Sizable as _, styled::ThemeStyled as _, text::Step};
+use saseon::{
+    AnyElement, Axis, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    StatefulInteractiveElement as _, Styled as _, div, px,
+};
 
 use super::Demo;
 

@@ -1,8 +1,8 @@
 //! The examples of [`Clipboard`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::clipboard::Clipboard;
 use saseon::{ActiveTheme as _, Sizable as _, styled::ThemeStyled as _, text::Step};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -37,13 +37,13 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_copies_the_command(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Clipboard, "clipboard");
         window.update(|window, cx| window.press("tab", cx));
@@ -55,7 +55,7 @@ mod tests {
                 .as_deref(),
             Some("cargo add saseon")
         );
-        cx.write_to_clipboard(gpui::ClipboardItem::new_string(String::new()));
+        cx.write_to_clipboard(saseon::ClipboardItem::new_string(String::new()));
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(2));
         window.update(|window, cx| window.press("space", cx));

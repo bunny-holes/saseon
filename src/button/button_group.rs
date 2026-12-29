@@ -24,7 +24,7 @@ type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::button::{Button, ButtonGroup};
 /// use saseon::Selectable as _;
 ///

@@ -4,11 +4,6 @@
 
 use std::time::Duration;
 
-use gpui::{
-    AnyElement, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
-};
 use saseon::a11y::static_text;
 use saseon::board::{Board, BoardVariant, Cell, Join, Piece, PieceVariant, Slot};
 use saseon::button::{Button, ButtonVariants};
@@ -28,6 +23,11 @@ use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
 use saseon::{ActiveTheme as _, Selectable as _, Sizable as _};
+use saseon::{
+    AnyElement, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
+};
 
 use super::settings::Settings;
 
@@ -285,7 +285,7 @@ impl Desk {
         )
     }
 
-    fn overview(&self, neural: bool, cx: &Context<Self>) -> gpui::Div {
+    fn overview(&self, neural: bool, cx: &Context<Self>) -> saseon::Div {
         let theme = cx.theme();
         div()
             .flex()
@@ -316,7 +316,7 @@ impl Desk {
             .child(self.this(neural, cx))
     }
 
-    fn devices(&self, neural: bool, cx: &Context<Self>) -> gpui::Div {
+    fn devices(&self, neural: bool, cx: &Context<Self>) -> saseon::Div {
         div()
             .flex()
             .flex_col()
@@ -633,13 +633,13 @@ impl Render for Desk {
 mod tests {
     use std::time::Duration;
 
-    use gpui::{Modifiers, TestAppContext, VisualTestContext, size};
     use saseon::test::{TestWindowExt, a11y_tree};
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{Modifiers, TestAppContext, VisualTestContext, size};
 
     use super::*;
 
-    fn open(cx: &mut TestAppContext, width: f32) -> (gpui::Entity<Desk>, VisualTestContext) {
+    fn open(cx: &mut TestAppContext, width: f32) -> (saseon::Entity<Desk>, VisualTestContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (desk, window) = saseon::test::open(cx, |_, _| Desk::new());
         window.simulate_resize(size(px(width), px(800.)));
@@ -653,7 +653,7 @@ mod tests {
         window.run_until_parked();
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_row_and_the_piece_of_one_computer_are_chosen_together(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 1200.);
         insta::assert_snapshot!("desk", a11y_tree(&mut window));
@@ -675,7 +675,7 @@ mod tests {
         window.run_until_parked();
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_page_slides_beside_a_fixed_rail_and_reverses(cx: &mut TestAppContext) {
         for width in [1200., 390.] {
             let (_, mut window) = open(cx, width);
@@ -700,8 +700,9 @@ mod tests {
                 assert_eq!(leaving.bottom(), halfway.y);
             }
             assert_eq!(rail, window.debug_bounds("rail-tab-1"));
-            let axis =
-                |point: gpui::Point<gpui::Pixels>| if width < NARROW { point.x } else { point.y };
+            let axis = |point: saseon::Point<saseon::Pixels>| {
+                if width < NARROW { point.x } else { point.y }
+            };
             assert!(
                 axis(start) > axis(halfway) && axis(halfway) > axis(origin),
                 "{start:?} {halfway:?} {origin:?}"
@@ -714,7 +715,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn reduced_motion_skips_the_slide_and_opens_all_slots_at_once(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_reduce_motion(true));
         let (_, mut window) = open(cx, 1200.);
@@ -726,7 +727,7 @@ mod tests {
         assert!(window.debug_bounds("slot-3-0").expect("spare cell").right() < px(1200.));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn each_tab_of_the_rail_opens_its_page(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, 1200.);
         for (tab, holds) in [
@@ -740,7 +741,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn held_by_a_key_the_power_stops_the_sharing(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 1200.);
         // The rail is one stop, and the power the next.
@@ -749,9 +750,9 @@ mod tests {
         let focused = tree.lines().find(|line| line.contains("focused"));
         assert!(focused.is_some_and(|line| line.contains("Power")), "{tree}");
         window.update(|window, cx| {
-            let space = gpui::Keystroke::parse("space").expect("a key GPUI knows");
+            let space = saseon::Keystroke::parse("space").expect("a key GPUI knows");
             window.dispatch_event(
-                gpui::PlatformInput::KeyDown(gpui::KeyDownEvent {
+                saseon::PlatformInput::KeyDown(saseon::KeyDownEvent {
                     keystroke: space,
                     is_held: false,
                     prefer_character_input: false,
@@ -772,7 +773,7 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_spare_column_enters_and_leaves_without_moving_the_rail(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, 1200.);
         let middle = |window: &mut VisualTestContext| {
@@ -799,7 +800,7 @@ mod tests {
         assert_eq!(window.debug_bounds("rail-tab-0"), rail);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn what_was_found_is_placed_in_a_free_cell(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 1200.);
         let board = window.debug_bounds("board").expect("board");
@@ -831,7 +832,7 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn in_a_very_wide_window_the_board_leaves_the_line_at_the_foot_its_room(
         cx: &mut TestAppContext,
     ) {
@@ -840,7 +841,7 @@ mod tests {
         assert!(board.bottom() < px(800. - 80.), "{board:?}");
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_desk_follows_the_preset_without_losing_the_selection(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 390.);
         click(&mut window, "surface");
@@ -870,7 +871,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_narrow_window_shows_the_board_between_power_and_devices(cx: &mut TestAppContext) {
         let (desk, mut window) = open(cx, 390.);
         let bounds =

@@ -1,10 +1,5 @@
 //! The examples of the board, its pieces and its shelf.
 
-use gpui::{
-    AnyElement, AppContext as _, Bounds, Context, InteractiveElement as _, IntoElement,
-    MouseMoveEvent, ParentElement as _, Pixels, Point, Render, Styled as _, Window, canvas, div,
-    point, px,
-};
 use saseon::a11y::static_text;
 use saseon::board::{Board, BoardDrag, BoardVariant, Cell, Join, Piece, PieceVariant, Shelf, Slot};
 use saseon::button::{Button, ButtonVariants as _};
@@ -16,6 +11,11 @@ use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
 use saseon::theme::Tone;
 use saseon::{ActiveTheme as _, Placement, Selectable as _, Sizable as _};
+use saseon::{
+    AnyElement, AppContext as _, Bounds, Context, InteractiveElement as _, IntoElement,
+    MouseMoveEvent, ParentElement as _, Pixels, Point, Render, Styled as _, Window, canvas, div,
+    point, px,
+};
 
 use super::Demo;
 
@@ -226,7 +226,7 @@ impl Crossing {
         Self {
             at: (1, point(0., 0.8)),
             stopped: true,
-            board: Bounds::new(point(px(0.), px(0.)), gpui::size(px(1.), px(1.))),
+            board: Bounds::new(point(px(0.), px(0.)), saseon::size(px(1.), px(1.))),
         }
     }
 
@@ -394,8 +394,8 @@ fn shelf(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::test::a11y_tree;
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
@@ -407,7 +407,7 @@ mod tests {
         (f32::from(piece.center().x - board.left()) / (super::WIDTH / 4.)) as i32
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_arrows_move_the_focused_piece_and_a_taken_cell_stops_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Board, "board");
 
@@ -422,14 +422,14 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_free_cell_takes_what_is_placed(cx: &mut TestAppContext) {
         for example in ["placing", "dots-placing"] {
             let (_, mut window) = open(cx, Part::Board, example);
             assert!(window.debug_bounds("pi").is_none());
 
             let free = window.debug_bounds("slot-0-0").expect("A1 is free");
-            window.simulate_click(free.center(), gpui::Modifiers::none());
+            window.simulate_click(free.center(), saseon::Modifiers::none());
 
             assert_eq!(column_of(&mut window, "pi"), 0);
             assert!(
@@ -439,12 +439,12 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_pointer_goes_to_the_next_screen_and_comes_to_a_wall(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Board, "pointer");
         let mut to = |name: &'static str| {
             let screen = window.debug_bounds(name).expect("the screen is drawn");
-            window.simulate_mouse_move(screen.center(), None, gpui::Modifiers::none());
+            window.simulate_mouse_move(screen.center(), None, saseon::Modifiers::none());
             window.run_until_parked();
             a11y_tree(&mut window)
         };

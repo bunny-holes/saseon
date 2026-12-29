@@ -1,9 +1,9 @@
 //! The examples of [`Rating`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::rating::Rating;
 use saseon::theme::Tone;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -37,13 +37,13 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_a_star_and_space_sets_the_rating(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Rating, "rating");
         for _ in 0..5 {

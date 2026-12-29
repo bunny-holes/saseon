@@ -1,9 +1,9 @@
 //! The examples of [`HoverCard`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::avatar::Avatar;
 use saseon::hover_card::HoverCard;
 use saseon::link::Link;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

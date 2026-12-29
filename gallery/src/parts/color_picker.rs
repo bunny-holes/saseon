@@ -1,10 +1,10 @@
 //! The examples of [`ColorPicker`].
 
-use gpui::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 use saseon::ActiveTheme as _;
 use saseon::color_picker::{ColorPicker, ColorPickerState};
 use saseon::theme::Shade;
 use saseon::theme::palettes::BLUE;
+use saseon::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 
 use super::Demo;
 
@@ -59,13 +59,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_open_and_close_the_palette(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::ColorPicker, "color-picker");
         window.update(|window, cx| window.press("tab", cx));

@@ -1,7 +1,7 @@
 //! The examples of [`OtpInput`].
 
-use gpui::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 use saseon::input::{OtpInput, OtpState};
+use saseon::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 
 use super::Demo;
 
@@ -42,13 +42,13 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn digits_fill_it_and_backspace_takes_the_last(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::OtpInput, "otp-input");
         window.update(|window, cx| window.press("tab", cx));

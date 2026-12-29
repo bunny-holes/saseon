@@ -57,7 +57,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// as a dialog. The app may hold whether it is open ([`Self::open`], [`Self::on_open_change`]) or leave that to it.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::button::Button;
 /// use saseon::popover::Popover;
 ///

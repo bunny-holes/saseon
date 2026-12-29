@@ -10,12 +10,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-use gpui::{
-    AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, Render, Window, px, size,
-};
 use image::{Rgba, RgbaImage, imageops};
 use saseon::assets::Assets;
 use saseon::theme::{Theme, ThemeMode};
+use saseon::{
+    AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, Render, Window, px, size,
+};
 
 use crate::gallery::Gallery;
 use crate::groups::Group;

@@ -7,6 +7,17 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Changed
+
+- **Applications now declare only `saseon`. The separate `saseon-gpui` package is retired from future releases.**
+  Remove the extra `gpui` dependency and any `extern crate saseon as gpui` line. Replace `gpui::` with `saseon::`,
+  including `#[saseon::test]`. Use `saseon::prelude::*` for GPUI traits and derives and `saseon::component` for
+  controls. The macros also work when Cargo renames the dependency. (#222)
+- `saseon::init` supplies the default scheme in the system appearance when the app has not selected a theme.
+  An explicit theme still takes precedence. The facade now exposes `TestSupportExt` at the root
+  and the WebAssembly backend as `saseon::web`. Enable `inspector` for release-build reflection
+  or `bench-support` for `#[saseon::bench]`. (#222)
+
 ## [0.7.0] - 2026-12-29
 
 ### Changed

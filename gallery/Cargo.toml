@@ -18,15 +18,13 @@ bench = false
 # Desktop diagnostics: the log of input and paint beside the window (`cargo xtask dev --trace`).
 trace = ["dep:jiff"]
 
-# GPUI only through saseon, as an app takes it: `gpui` is saseon's re-export under the name GPUI's macros write, and the
-# platform the gallery starts on is `saseon::platform`. No GPUI version is written here.
+# The gallery uses the same single dependency as a GPUI Kit application.
 [dependencies]
 jiff = { version = "0.2", optional = true }
-gpui = { package = "saseon-gpui", path = "../gpui" }
 saseon = { workspace = true, features = ["shadcn"] }
 
 # On a desktop the gallery has saseon's test support too: the text the tests leave (its scene drawn with no GPU and no
-# window, its accessibility tree, the contrast of what it draws itself) and `#[gpui::test]`. The tests need it, and with
+# window, its accessibility tree, the contrast of what it draws itself) and `#[saseon::test]`. The tests need it, and with
 # it the window and the tests share one build of GPUI and saseon. The phone and the browser go without.
 [target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
 saseon = { workspace = true, features = ["test-support"] }

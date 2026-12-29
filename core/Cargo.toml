@@ -13,6 +13,7 @@ keywords = ["gpui", "ui", "window", "accessibility"]
 categories = ["gui"]
 
 [features]
+bench-support = ["gpui_platform/bench-support"]
 # The marks `a11y` writes are noted for `saseon-test`'s accessibility tree, and `platform` has the headless renderer and,
 # on macOS, CoreText, for pictures drawn with no window.
 test-support = [

@@ -347,8 +347,8 @@ impl Focusable for CommandState {
 /// ```no_run
 /// # use saseon::command::{Command, CommandGroup, CommandItem, CommandState};
 /// # use saseon::IconName;
-/// # use gpui::AppContext as _;
-/// # fn palette(window: &mut gpui::Window, cx: &mut gpui::App) -> Command {
+/// # use saseon::AppContext as _;
+/// # fn palette(window: &mut saseon::Window, cx: &mut saseon::App) -> Command {
 /// let state = cx.new(|cx| CommandState::new(window, cx));
 /// Command::new(&state)
 ///     .group(

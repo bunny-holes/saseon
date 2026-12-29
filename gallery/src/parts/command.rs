@@ -1,12 +1,12 @@
 //! The examples of the command palette.
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
-    div, px,
-};
 use saseon::IconName;
 use saseon::command::{Command, CommandGroup, CommandItem, CommandState};
 use saseon::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
+    div, px,
+};
 
 use super::Demo;
 

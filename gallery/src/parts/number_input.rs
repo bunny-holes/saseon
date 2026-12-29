@@ -1,10 +1,10 @@
 //! The examples of [`NumberInput`].
 
-use gpui::{
+use saseon::input::{InputState, NumberInput};
+use saseon::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
     Window, div, px,
 };
-use saseon::input::{InputState, NumberInput};
 
 use super::Demo;
 
@@ -53,13 +53,13 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn up_and_down_step_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::NumberInput, "number-input");
         window.update(|window, cx| window.press("tab", cx));

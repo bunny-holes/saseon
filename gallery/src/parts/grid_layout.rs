@@ -1,11 +1,11 @@
 //! The examples of the grid layout.
 
-use gpui::{
+use saseon::grid_layout::{GridArea, GridItem, GridLayoutState, grid_layout};
+use saseon::{ActiveTheme as _, StyledExt as _, styled::ThemeStyled as _, text::Step};
+use saseon::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
     div, px, rems,
 };
-use saseon::grid_layout::{GridArea, GridItem, GridLayoutState, grid_layout};
-use saseon::{ActiveTheme as _, StyledExt as _, styled::ThemeStyled as _, text::Step};
 
 use super::Demo;
 

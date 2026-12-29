@@ -1,12 +1,12 @@
 //! The examples of [`Select`].
 
-use gpui::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
-    Window, div, px,
-};
 use saseon::IndexPath;
 use saseon::searchable_list::SearchableVec;
 use saseon::select::{Select, SelectState};
+use saseon::{
+    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
+    Window, div, px,
+};
 
 use super::Demo;
 
@@ -77,13 +77,13 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_open_the_list_and_choose(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Select, "select");
         window.update(|window, cx| window.press("tab", cx));

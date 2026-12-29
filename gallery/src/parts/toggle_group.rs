@@ -1,8 +1,8 @@
 //! The examples of [`ToggleGroup`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::button::{Toggle, ToggleGroup};
 use saseon::icon::IconName;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::{Disableable as _, Sizable as _, component::Size};
 
 use super::Demo;
@@ -156,17 +156,17 @@ fn multiple(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_lands_on_the_chosen_cell_and_the_arrows_home_and_end_choose(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::ToggleGroup, "toggle-group");
         let chosen =
-            |window: &mut gpui::VisualTestContext| demo.read_with(window, |demo, _| demo.chosen);
+            |window: &mut saseon::VisualTestContext| demo.read_with(window, |demo, _| demo.chosen);
         // Tab
         window.simulate_keystrokes("tab");
         assert_eq!(
@@ -192,7 +192,7 @@ mod tests {
         assert_eq!(chosen(&mut window), 2);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_group_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::ToggleGroup, "disabled");
         window.simulate_keystrokes("tab");

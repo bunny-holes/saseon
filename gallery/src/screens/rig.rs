@@ -3,10 +3,6 @@
 
 use std::time::Duration;
 
-use gpui::{
-    AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    Render, StatefulInteractiveElement as _, Styled as _, Window, div, px,
-};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::chart::LineChart;
@@ -24,6 +20,10 @@ use saseon::styled::{Side, ThemeStyled as _};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
 use saseon::{ActiveTheme as _, Disableable as _, Sizable as _};
+use saseon::{
+    AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
+    Render, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+};
 
 /// How warm the machine may get, in degrees.
 const LIMIT: f32 = 80.;
@@ -357,9 +357,9 @@ impl Render for Rig {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Modifiers, TestAppContext, VisualTestContext, size};
     use saseon::test::a11y_tree;
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{Modifiers, TestAppContext, VisualTestContext, size};
 
     use super::*;
 
@@ -371,7 +371,7 @@ mod tests {
         (rig, window)
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn past_its_limit_the_alarm_is_told_in_words_until_it_is_heard(cx: &mut TestAppContext) {
         let (rig, mut window) = open(cx, 84.);
         let tree = a11y_tree(&mut window);
@@ -387,7 +387,7 @@ mod tests {
         assert!(a11y_tree(&mut window).contains("Cooling"));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_step_of_the_load_over_the_limit_moves_nothing(cx: &mut TestAppContext) {
         let places = |window: &mut VisualTestContext| {
             ["temperature", "heard", "Load", "Flow", "stop"]

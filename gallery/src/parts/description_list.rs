@@ -1,7 +1,7 @@
 //! The examples of [`DescriptionList`].
 
-use gpui::{AnyElement, Context, IntoElement, px};
 use saseon::description_list::DescriptionList;
+use saseon::{AnyElement, Context, IntoElement, px};
 
 use super::Demo;
 
@@ -55,12 +55,12 @@ fn strip() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_list_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::DescriptionList, "bordered");
         assert!(reaches_nothing(&mut window));

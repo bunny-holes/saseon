@@ -6,7 +6,7 @@
 //! plain text a reader can select and copy, alone or with others in one document ([`TextSelectionHandle`]).
 //!
 //! ```
-//! use gpui::{IntoElement, Styled as _};
+//! use saseon::{IntoElement, Styled as _};
 //! use saseon::text::TextView;
 //!
 //! fn notes() -> impl IntoElement {
@@ -327,7 +327,7 @@ mod tests {
     }
 
     /// The box the `"probe"` element takes. The platform's own text system is used, since the test one measures every
-    /// letter as zero wide, and `#[gpui::test]` would give that one.
+    /// letter as zero wide, and `#[saseon::test]` would give that one.
     fn size_of_probe(make: fn() -> AnyElement) -> (Pixels, Pixels) {
         let mut app = TestAppContext::build_with_text_system(
             TestDispatcher::new(0),

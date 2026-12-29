@@ -18,13 +18,13 @@ mod tones;
 #[cfg(any(test, feature = "trace"))]
 mod trace;
 
-use gpui::{
-    AnyView, App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds,
-    WindowOptions, px, size,
-};
 use saseon::app::Commands;
 use saseon::assets::Assets;
 use saseon::theme::{Oklch, Scheme, Theme, ThemeMode, Token, palettes};
+use saseon::{
+    AnyView, App, AppContext as _, Application, TaskExt as _, TitlebarOptions, WindowBounds,
+    WindowOptions, px, size,
+};
 
 const LAGOON: Scheme = Scheme::new("lagoon", palettes::EMERALD, palettes::COOL_GREY)
     .with_token(
@@ -71,7 +71,7 @@ const SCREEN: (f32, f32) = (1200., 850.);
 /// saseon's homepage, which Help opens.
 const HOMEPAGE: &str = "https://saseon.xiyo.dev";
 
-gpui::actions!(
+saseon::actions!(
     gallery,
     [
         /// Opens saseon's homepage: the gallery's Help.
@@ -166,7 +166,7 @@ fn launch(app: Application, launch: Launch) {
         // The new ring and the tips stand still when the system asks for less motion, and follow it as it changes.
         saseon::motion::follow_system_reduce_motion(cx);
 
-        let build = move |window: &mut gpui::Window, cx: &mut App| {
+        let build = move |window: &mut saseon::Window, cx: &mut App| {
             let main = window.window_handle().window_id();
             cx.on_window_closed(move |cx, id| {
                 if id == main {
@@ -243,12 +243,12 @@ pub fn start(
 struct Unframed(AnyView);
 
 #[cfg(any(target_os = "ios", target_family = "wasm"))]
-impl gpui::Render for Unframed {
+impl saseon::Render for Unframed {
     fn render(
         &mut self,
-        _: &mut gpui::Window,
-        _: &mut gpui::Context<Self>,
-    ) -> impl gpui::IntoElement {
+        _: &mut saseon::Window,
+        _: &mut saseon::Context<Self>,
+    ) -> impl saseon::IntoElement {
         self.0.clone()
     }
 }

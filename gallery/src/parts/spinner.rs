@@ -1,8 +1,8 @@
 //! The examples of [`Spinner`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::spinner::Spinner;
 use saseon::theme::Tone;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::{Sizable as _, component::Size};
 
 use super::{Demo, row};
@@ -48,12 +48,12 @@ fn sizes() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_spinner_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Spinner, "spinner");
         assert!(reaches_nothing(&mut window));

@@ -1,8 +1,8 @@
 //! The examples of [`Skeleton`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::draw::{Chamfer, cut};
 use saseon::skeleton::Skeleton;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -54,12 +54,12 @@ fn still() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_skeleton_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Skeleton, "skeleton");
         assert!(reaches_nothing(&mut window));

@@ -1,12 +1,12 @@
 //! The examples of [`NativeMenu`].
 
-use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
-    ParentElement as _, Styled as _, actions, div, point, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::IconName;
 use saseon::native_menu::NativeMenu;
+use saseon::{
+    AnyElement, Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
+    ParentElement as _, Styled as _, actions, div, point, px,
+};
 
 use super::Demo;
 
@@ -62,19 +62,19 @@ pub(super) fn draw(_: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{MouseButton, TestAppContext, point, px};
+    use saseon::{MouseButton, TestAppContext, point, px};
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_right_button_opens_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::NativeMenu, "native-menu");
         assert!(reaches_nothing(&mut window));
         window.simulate_mouse_down(
             point(px(120.), px(60.)),
             MouseButton::Right,
-            gpui::Modifiers::none(),
+            saseon::Modifiers::none(),
         );
         window.run_until_parked();
         assert!(line(&mut window, "Word Wrap").contains("toggled=True"));

@@ -1,8 +1,8 @@
 //! The examples of [`TimeField`].
 
-use gpui::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 use saseon::calendar::civil;
 use saseon::time_field::{HourCycle, TimeField, TimeFieldState, TimePrecision};
+use saseon::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 
 use super::Demo;
 
@@ -57,7 +57,7 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::calendar::civil;
     use saseon::test::TestWindowExt as _;
     use saseon::time_field::TimeFieldState;
@@ -65,7 +65,7 @@ mod tests {
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_step_and_empty_the_parts(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::TimeField, "time-field");
         for key in ["tab", "up", "right", "left", "right", "down", "backspace"] {

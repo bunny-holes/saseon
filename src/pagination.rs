@@ -27,7 +27,7 @@ type PageClick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 /// Next as their chevrons. Assistive technology reads it as a navigation named "Pagination".
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::pagination::Pagination;
 ///
 /// # fn view(page: usize) -> impl IntoElement {

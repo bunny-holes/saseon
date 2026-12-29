@@ -17,7 +17,7 @@ use crate::theme::{ActiveTheme as _, Tone};
 /// mono face and muted, the line on both sides of it. It says nothing to assistive technology but its label.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::separator::Separator;
 ///
 /// # fn view() -> impl IntoElement {

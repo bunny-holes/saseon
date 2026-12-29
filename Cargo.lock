@@ -2076,6 +2076,7 @@ dependencies = [
  "async-task",
  "backtrace",
  "bitflags 2.13.2",
+ "criterion",
  "derive_more",
  "embed-resource",
  "etagere 0.2.15",
@@ -2090,6 +2091,7 @@ dependencies = [
  "gpui_shared_string",
  "gpui_sum_tree",
  "gpui_util",
+ "hdrhistogram",
  "heapless",
  "icu_segmenter",
  "image",
@@ -2722,6 +2724,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 dependencies = [
  "foldhash",
+]
+
+[[package]]
+name = "hdrhistogram"
+version = "7.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f49d1053f4708f0af3cf9fc5bffc7e68a914a3c45becb231c80068c9c3f78bea"
+dependencies = [
+ "byteorder",
+ "num-traits",
 ]
 
 [[package]]
@@ -5216,6 +5228,7 @@ dependencies = [
  "gpui",
  "gpui-base",
  "gpui_platform_apple",
+ "gpui_platform_web",
  "insta",
  "jiff 1.1.1",
  "saseon-assets",
@@ -5268,16 +5281,8 @@ dependencies = [
  "insta",
  "jiff 0.2.46",
  "saseon",
- "saseon-gpui",
  "wasm-bindgen",
  "wasm-bindgen-futures",
-]
-
-[[package]]
-name = "saseon-gpui"
-version = "0.7.0"
-dependencies = [
- "gpui",
 ]
 
 [[package]]
@@ -5300,6 +5305,7 @@ dependencies = [
 name = "saseon-kit-macros"
 version = "0.7.0"
 dependencies = [
+ "heck 0.5.0",
  "proc-macro-crate",
  "proc-macro2",
  "quote",

@@ -270,8 +270,7 @@ fn without_features(tasks: &Tasks) -> Outcome {
 }
 
 /// The crates saseon publishes, each after those it depends on. They are released together, at one version.
-const PUBLISHED: [&str; 9] = [
-    "saseon-gpui",
+const PUBLISHED: [&str; 8] = [
     "saseon-kit-macros",
     "saseon-kit",
     "saseon-os",
@@ -312,4 +311,56 @@ fn copy(from: &Path, to: &Path) -> Outcome {
 fn folder(folder: &Path) -> Outcome {
     fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+    use std::process::Command;
+
+    use super::{PUBLISHED, read};
+
+    #[test]
+    fn publish_each_library_once_after_its_dependencies() {
+        let metadata = read(Command::new(env!("CARGO")).args([
+            "metadata",
+            "--format-version=1",
+            "--locked",
+            "--offline",
+            "--no-deps",
+        ]))
+        .expect("the workspace manifests resolve without the registry");
+        let workspace: serde_json::Value =
+            serde_json::from_str(&metadata).expect("Cargo metadata is JSON");
+        let packages = workspace["packages"]
+            .as_array()
+            .expect("workspace packages");
+        let mut pending: BTreeSet<_> = packages
+            .iter()
+            .filter(|package| package["publish"].is_null())
+            .map(|package| package["name"].as_str().expect("package name"))
+            .collect();
+        let mut published = BTreeSet::new();
+        for name in PUBLISHED {
+            assert!(
+                pending.remove(name),
+                "{name} is missing, private or repeated"
+            );
+            let package = packages
+                .iter()
+                .find(|p| p["name"] == name)
+                .expect("listed package");
+            for dependency in package["dependencies"].as_array().expect("dependencies") {
+                if dependency["kind"] != "dev" && dependency["path"].is_string() {
+                    let required = dependency["name"].as_str().expect("dependency name");
+                    assert!(
+                        published.contains(required),
+                        "publish {required} before {name}"
+                    );
+                }
+            }
+            published.insert(name);
+        }
+        assert!(pending.is_empty(), "missing publications: {pending:?}");
+    }
 }

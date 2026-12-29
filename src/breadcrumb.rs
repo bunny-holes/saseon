@@ -78,7 +78,7 @@ impl From<SharedString> for BreadcrumbItem {
 /// last is where the person is, in the ink. Assistive technology reads it as a navigation named "Breadcrumb".
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::breadcrumb::{Breadcrumb, BreadcrumbItem};
 ///
 /// # fn view() -> impl IntoElement {

@@ -20,7 +20,7 @@ use crate::motion::{Pace, standard};
 /// [`App::reduce_motion`] a glide is a jump.
 ///
 /// ```
-/// use gpui::{
+/// use saseon::{
 ///     InteractiveElement as _, IntoElement, ParentElement as _, StatefulInteractiveElement as _,
 ///     Styled as _, div, px,
 /// };

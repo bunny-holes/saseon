@@ -4,7 +4,7 @@
 //! behaviour layer's: digits type the part, ↑ and ↓ step it, ← and → and Tab go between the parts, Backspace empties it.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Window};
 //! use saseon::time_field::{TimeField, TimeFieldState};
 //!
 //! struct View {

@@ -12,7 +12,7 @@ use crate::styled::ThemeStyled as _;
 /// children, such as a button with a chevron. It opens and closes in one frame.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::collapsible::Collapsible;
 ///
 /// # fn view(open: bool) -> impl IntoElement {

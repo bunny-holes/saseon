@@ -1,7 +1,7 @@
 //! A form: fields, each a control under its name, in columns, with a row of buttons at the end.
 //!
 //! ```
-//! use gpui::ParentElement as _;
+//! use saseon::ParentElement as _;
 //! use saseon::form::{field, v_form};
 //!
 //! let form = v_form()

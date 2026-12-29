@@ -3,10 +3,6 @@
 
 use std::time::Duration;
 
-use gpui::{
-    AnyElement, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px,
-};
 use saseon::alert::Alert;
 use saseon::board::{Board, BoardVariant, Cell, Piece, Slot};
 use saseon::button::{Button, ButtonVariants as _, Toggle};
@@ -25,6 +21,10 @@ use saseon::switch::Switch;
 use saseon::text::Step;
 use saseon::theme::{Fill, Theme, Tone};
 use saseon::{ActiveTheme as _, Disableable as _};
+use saseon::{
+    AnyElement, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+};
 
 /// How long a button that holds is held.
 const HOLD: Duration = Duration::from_millis(800);
@@ -59,7 +59,7 @@ impl States {
 }
 
 /// Parts side by side.
-fn row() -> gpui::Div {
+fn row() -> saseon::Div {
     div().flex().flex_wrap().items_center().gap_by(Space::Near)
 }
 

@@ -1,13 +1,13 @@
 //! The examples of [`Sidebar`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
-};
 use saseon::sidebar::{
     Sidebar, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarToggleButton,
 };
 use saseon::{ActiveTheme as _, Icon, IconName, Sizable as _};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+};
 
 use super::Demo;
 
@@ -143,13 +143,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    fn focused(window: &mut gpui::VisualTestContext) -> String {
+    fn focused(window: &mut saseon::VisualTestContext) -> String {
         saseon::test::a11y_tree(window)
             .lines()
             .find(|line| line.ends_with("focused"))
@@ -157,7 +157,7 @@ mod tests {
             .to_owned()
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_rows_and_open_one(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Sidebar, "sidebar");
         // The toggle button, then the first row.
@@ -183,7 +183,7 @@ mod tests {
         assert!(line(&mut window, "Work").contains("selected=true"));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_toggle_folds_it_to_its_icons(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Sidebar, "sidebar");
         window.update(|window, cx| window.press("tab", cx));
