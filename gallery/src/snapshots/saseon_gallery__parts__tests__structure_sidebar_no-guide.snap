@@ -1,0 +1,14 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Navigation
+    List
+      ListItem
+        Button "Folders"  expanded=true on_action=Click,Focus selected=false
+        List
+          ListItem
+            Button "Work"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Trips"  on_action=Click,Focus selected=false

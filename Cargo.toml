@@ -182,6 +182,14 @@ split-debuginfo = "off"
 [profile.dev.build-override]
 debug = false
 
+# Keep the frame loop and layout fast when running the gallery locally.
+# The workspace crates still build without optimisation for quick edits.
+[profile.dev.package.gpui]
+opt-level = 2
+
+[profile.dev.package.taffy]
+opt-level = 2
+
 [profile.dev.package."*"]
 debug = false
 

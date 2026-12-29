@@ -192,7 +192,7 @@ fn launch(app: Application, launch: Launch) {
         #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
         saseon::open_window(window_options(room, cx), cx, move |window, cx| {
             let gallery = build(window, cx);
-            cx.new(|_| frame::Framed::new(gallery))
+            cx.new(|cx| frame::Framed::new(gallery, window, cx))
         })
         .detach_and_log_err(cx);
         #[cfg(any(target_os = "ios", target_family = "wasm"))]

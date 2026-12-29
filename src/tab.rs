@@ -1,6 +1,6 @@
 //! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`. Along a row they are drawn as one box with a hair between the
 //! tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is, and down the side of a window ([`TabBar::axis`]) as a
-//! column of icons. The chosen tab is a plate in both, cut at its top right.
+//! column of icons. A row shares one outline across its tabs.
 
 use std::any::type_name;
 use std::rc::Rc;
@@ -486,10 +486,8 @@ impl RenderOnce for TabBar {
             .filter_map(|tab| tab.size)
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
-        let look = Look {
-            height: height(size),
-            wrap: false,
-        };
+        let look = Look::new(height(size), false, count, cx)
+            .with_extras(self.prefix.is_some(), self.suffix.is_some());
         let bar = self.id.clone();
         let axis = self.axis;
         let menu = self.context_menu;

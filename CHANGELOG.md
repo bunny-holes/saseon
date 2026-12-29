@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Changed
 
+- The gallery library keeps the measured height of offscreen examples while scrolling, so it can skip drawing them.
+  The development build optimises GPUI and Taffy.
 - **Removed `Controls::Cut`.** Use `Controls::Instrument`, which the Minimal preset now uses too. (#215)
 - A press on a group in the sidebar of `Settings` takes the page to it over a moment, where it jumped. So does a press on a
   part in the gallery's library, whose list now marks the part gone to, or the one at the top of the page. (#211)
@@ -282,6 +284,10 @@ says so here with how to move.
 
 ### Added
 
+- The desktop gallery shows render FPS, the longest frame interval and a count of slow intervals in its footer.
+  Toggle it with Cmd+Shift+F on macOS or Ctrl+Shift+F on Windows and Linux.
+- `SidebarMenuItem::submenu_guide(false)` hides the line beside a submenu without changing its indentation.
+  The Sidebar reference shows both settings.
 - `scroll::SmoothScrollHandle`, a scroll handle whose area can glide: `glide_to_top_of_item` and `glide_to` take it to a
   child or an offset over 300ms, and up to 600ms for what is far off. The wheel, a hand on the scrollbar and a later glide
   take the area over from where it is, and under reduced motion it jumps. `target_item` is the child to mark in a list
@@ -629,6 +635,9 @@ says so here with how to move.
 
 ### Fixed
 
+- In the gallery library, clicking the current group returns to its heading and toggles its list.
+  Its chevron toggles the list without moving the page.
+- Segmented toggle groups and horizontal tab bars share one outline. With cut corners, only the bottom left and top right of the group are cut.
 - Settings stay in place when the page’s reset button appears or disappears. (#213)
 - A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
   short. A separator between ruled rows is a band, where it was a third line beside two.

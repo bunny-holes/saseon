@@ -165,6 +165,12 @@ three pages:
 `/gallery/?group=status` or `SASEON_GROUP=status cargo xtask dev` opens the library at a group.
 `/gallery/?part=checkbox&example=disabled`, or `SASEON_PART` and `SASEON_EXAMPLE`, draws one example alone.
 
+On desktop, press **Cmd+Shift+F** on macOS or **Ctrl+Shift+F** on Windows and Linux to toggle the frame meter.
+`SASEON_FPS=1 cargo xtask dev` starts with it visible. Scroll steadily to read the last second of gallery renders.
+**FPS** counts render intervals per second, **MAX** is the longest interval and **SLOW** counts intervals longer
+than 1.5 display refresh periods (assuming 60 Hz if unknown). The meter samples existing redraws, so pauses between
+inputs can lower the reading. A gap of one second starts a new sample. It does not measure GPU presentation.
+
 ## Compare styles
 
 Open **Screens → Styles** in the gallery or run `SASEON_SCREEN=styles cargo xtask dev`. Select a channel and change its

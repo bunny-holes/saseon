@@ -4,21 +4,18 @@ expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(60.)), | windo
 ---
 window 420x60
 quad  #ece8e2    0,0 420x60
-quad  #ffffff    8,8 404x36
-quad  #8f8880    199,9 1x34
-quad  #ffffff    307,9 60x36
-quad  #131110    307,9 60x1
-quad  #8f8880    411,9 1x34
-quad  #131110    307,10 1x34
-quad  #131110    366,10 1x34
-quad  #131110    307,44 60x1
-path  #131110    9,9 102x34      corners 9,9 103,9 111,17 111,43 9,43
+path  #ffffff    8,8 404x36      corners 8,8 412,8 412,44 16,44 8,36
+path  #8f8880    8,8 404x36      edges 21
+path  #131110    9,9 102x34      corners 9,9 111,9 111,43 16.41,43 9,35.59
 text  #ffffff    23,25 58.5x10   glyphs 7
 text  #ffffff    88,25 8.5x10    glyphs 1
 text  #13111073  126,25 58.5x10  glyphs 7
 text  #131110    224,25 58.5x10  glyphs 7
-text  #131110    324,26 25x10    glyphs 3
-quad  #8f8880    8,8 404x1
-quad  #8f8880    8,9 1x34
 quad  #8f888073  111,9 1x34
-quad  #8f8880    8,43 404x1
+quad  #8f8880    199,9 1x34
+quad  #ffffff    307,9 60x36
+quad  #131110    307,9 60x1
+quad  #131110    307,10 1x34
+quad  #131110    366,10 1x34
+quad  #131110    307,44 60x1
+text  #131110    324,26 25x10    glyphs 3

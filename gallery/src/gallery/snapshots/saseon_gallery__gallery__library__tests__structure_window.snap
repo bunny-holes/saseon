@@ -78,6 +78,26 @@ Window
           ListItem
             Button "Settings"  on_action=Click,Focus selected=false
       Image "Signed in"
+    Label  value=guide
+    Navigation
+      List
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Trips"  on_action=Click,Focus selected=false
+    Label  value=no-guide
+    Navigation
+      List
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Trips"  on_action=Click,Focus selected=false
     Label  value=collapsed
     Navigation
       Button "Toggle sidebar"  expanded=false on_action=Click,Focus

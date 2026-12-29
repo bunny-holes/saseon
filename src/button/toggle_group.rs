@@ -1,5 +1,4 @@
-//! A choice of one among a few, drawn as one box: the chosen cell a plate, cut at its top right, a hair between the
-//! cells.
+//! A segmented choice fills the chosen cell up to the hairlines of its box.
 
 use std::rc::Rc;
 
@@ -13,7 +12,7 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Fade, Outline, Stroke, focus_visible};
+use crate::draw::{Chamfer, Cut, Fade, Outline, Stroke, focus_visible, plate};
 
 use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
@@ -21,7 +20,7 @@ use crate::{Disableable, Sizable, component::Size};
 
 /// Toggles that belong together, as GPUI Kit's `ToggleGroup`: by itself any number of them on at once, each cell
 /// standing apart in its own hair box. [`Self::single`] makes it a choice of one, and [`Self::segmented`] draws it as one
-/// box with a hair line round it and between its cells, the chosen cell a plate, cut at its top right. Each cell is
+/// box with a hair line around it and between its cells. Only the outer ends follow the case’s cuts. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
@@ -228,10 +227,7 @@ impl RenderOnce for ToggleGroup {
         }
         let selected = self.items.iter().position(|item| item.checked);
         let height = height(self.size);
-        let look = Look {
-            height,
-            wrap: self.apart,
-        };
+        let look = Look::new(height, self.apart, count, cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -294,10 +290,7 @@ impl ToggleGroup {
         cx: &mut App,
     ) -> AnyElement {
         let theme = *cx.theme();
-        let look = Look {
-            height: height(self.size),
-            wrap: self.apart,
-        };
+        let look = Look::new(height(self.size), self.apart, self.items.len(), cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -336,15 +329,55 @@ impl ToggleGroup {
     }
 }
 
-/// How a group is drawn: its height, and whether its cells stand apart.
+/// Joined cells share a case. Only the cells at its ends follow its cuts.
 pub(crate) struct Look {
-    pub(crate) height: f32,
-    pub(crate) wrap: bool,
+    height: f32,
+    wrap: bool,
+    count: usize,
+    case: Cut,
 }
 
 impl Look {
+    pub(crate) fn new(height: f32, wrap: bool, count: usize, cx: &App) -> Self {
+        let case = match Outline::current(cx, Chamfer::Key, true) {
+            Outline::Cut(cut) if !wrap && count > 0 => {
+                Cut::top_right_and_bottom_left(cut.top_right)
+            }
+            _ => Cut::default(),
+        };
+        Self {
+            height,
+            wrap,
+            count,
+            case,
+        }
+    }
+
+    /// A tab bar can put another element between a tab and the end of the case.
+    #[cfg(any(feature = "parts", test))]
+    pub(crate) fn with_extras(mut self, prefix: bool, suffix: bool) -> Self {
+        if prefix {
+            self.case.bottom_left = 0.;
+        }
+        if suffix {
+            self.case.top_right = 0.;
+        }
+        self
+    }
+
+    fn cell_cut(&self, at: usize) -> Cut {
+        let mut cut = self.case;
+        if at != 0 {
+            cut.bottom_left = 0.;
+        }
+        if at + 1 != self.count {
+            cut.top_right = 0.;
+        }
+        cut.grown(-Stroke::Hair.px())
+    }
+
     /// Draws the group's box on `group`.
-    pub(crate) fn group<E: Styled + InteractiveElement + IntoElement>(
+    pub(crate) fn group<E: Styled + InteractiveElement + ParentElement + IntoElement>(
         &self,
         group: E,
         theme: &Theme,
@@ -354,12 +387,19 @@ impl Look {
         let group = if self.wrap {
             group.flex_wrap().gap(px(4.))
         } else {
-            group
-                .flex_none()
-                .h(px(self.height))
-                .border_1()
-                .border_color(theme.hair())
-                .bg(theme.panel())
+            let group = group.flex_none().h(px(self.height)).border_1();
+            if self.case == Cut::default() {
+                group.border_color(theme.hair()).bg(theme.panel())
+            } else {
+                group
+                    .relative()
+                    .border_color(gpui::transparent_black())
+                    .child(div().absolute().inset(px(-Stroke::Hair.px())).child(plate(
+                        self.case,
+                        Some(theme.panel()),
+                        Some(theme.hair()),
+                    )))
+            }
         };
         group
             .font_family(SANS)
@@ -517,7 +557,11 @@ impl Cell {
         } else {
             cell
         };
-        let shape = Outline::current(cx, Chamfer::Key, chosen);
+        let shape = if look.wrap {
+            Outline::current(cx, Chamfer::Key, chosen)
+        } else {
+            Outline::Cut(look.cell_cut(at))
+        };
         let cell = if chosen {
             // The plate lies over the line of a cell that has one of its own.
             let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
@@ -526,6 +570,20 @@ impl Cell {
                     .absolute()
                     .inset(px(over))
                     .child(shape.plate(Some(theme.plate()), None)),
+            )
+        } else {
+            cell
+        };
+        let cut_hover = !chosen && look.cell_cut(at) != Cut::default();
+        let cell = if cut_hover && select.is_some() {
+            let group: SharedString = format!("cell-{id}").into();
+            cell.group(group.clone()).child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .invisible()
+                    .group_hover(group, StyleRefinement::visible)
+                    .child(shape.plate(Some(theme.panel2()), None)),
             )
         } else {
             cell
@@ -549,7 +607,7 @@ impl Cell {
         };
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
-        let cell = if chosen {
+        let cell = if chosen || cut_hover {
             cell
         } else {
             cell.hover(move |style| style.bg(theme.panel2()))
@@ -589,6 +647,23 @@ mod tests {
     use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+
+    #[gpui::test]
+    fn joined_cells_follow_only_their_outer_corners(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            let row = Look::new(36., false, 3, cx);
+            let depth = Chamfer::Key.px();
+            let inset = -Stroke::Hair.px();
+            assert_eq!(row.case, Cut::top_right_and_bottom_left(depth));
+            assert_eq!(row.cell_cut(0), Cut::bottom_left(depth).grown(inset));
+            assert_eq!(row.cell_cut(1), Cut::default());
+            assert_eq!(row.cell_cut(2), Cut::top_right(depth).grown(inset));
+            let single = Look::new(36., false, 1, cx);
+            assert_eq!(single.cell_cut(0), row.case.grown(inset));
+            let with_suffix = row.with_extras(false, true);
+            assert_eq!(with_suffix.cell_cut(2), Cut::default());
+        });
+    }
 
     struct Probe {
         look: usize,

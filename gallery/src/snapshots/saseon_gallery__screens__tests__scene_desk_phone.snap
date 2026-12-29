@@ -4,14 +4,13 @@ expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(scre
 ---
 window 390x780
 quad  #131110    0,0 390x780
-quad  #1f1c1a    8,8 374x36
-quad  #8f8880    168,9 1x34
-quad  #8f8880    381,9 1x34
 quad  #131110    0,354 390x341
 quad  #1f1c1a    0,695 390x83
 quad  #8f8880    0,695 390x1
 quad  #2f2a27    0,778 390x1
-path  #ffffff    9,9 62x34                 corners 9,9 63,9 71,17 71,43 9,43
+path  #1f1c1a    8,8 374x36                corners 8,8 374,8 382,16 382,44 16,44 8,36
+path  #8f8880    8,8 374x36                edges 25
+path  #ffffff    9,9 62x34                 corners 9,9 71,9 71,43 16.41,43 9,35.59
 path  #2f2a27    20,144 350x190            corners 20,144 348,144 370,166 370,334 20,334
 path  #f8b162    298,236 56x56             corners 298,236 346,236 354,244 354,292 298,292
 path  #f8b162    36,308 242x10             edges 188
@@ -29,10 +28,8 @@ text  #ffffff    36,283.5 86x8.5           glyphs 12
 icon  #8f888057  0,354 390x341             tiles 56
 text  #aca59d    24,719.5 71.5x8.5         glyphs 10
 text  #ffffff    24,744 109x18             glyphs 7
-quad  #8f8880    8,8 374x1
-quad  #8f8880    8,9 1x34
 quad  #8f8880    71,9 1x34
-quad  #8f8880    8,43 374x1
+quad  #8f8880    168,9 1x34
 path  #1f1c1a    145,374.5 100x68          corners 145,374.5 231,374.5 245,388.5 245,442.5 145,442.5
 path  #ffffff    145,374.5 100x68          edges 21
 path  #8f8880    153.8,383.3 82.4x50.4     edges 248 curved
