@@ -3,18 +3,21 @@
 //! ([`InputBaseState::touch_selection`]); it is drawn here.
 
 use gpui::{
-    Action, AnyElement, App, Bounds, ElementId, Entity, InteractiveElement as _, IntoElement as _,
-    ParentElement as _, Pixels, SharedString, Styled as _, TouchPhase, Window, deferred, div, px,
+    Action, AnyElement, App, ClipboardItem, Div, ElementId, Entity, InteractiveElement as _,
+    IntoElement as _, ParentElement as _, SharedString, Styled as _, TouchPhase, Window, canvas,
+    deferred, div, px,
 };
 use gpui_base::input::{Copy, Cut, InputBaseState, InputModeKind, Paste};
-use gpui_base::{POPUP_PRIORITY, Placement, Positioner, TouchHandle};
+use gpui_base::{
+    POPUP_PRIORITY, Placement, Positioner, TextSelection, TouchHandle, TouchSelectionSnapshot,
+};
 use saseon_kit::touch_selection::SelectionHandles;
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::popover::floating;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
-use crate::theme::Theme;
+use crate::theme::{ActiveTheme as _, Theme};
 
 /// How far the row stands from the handles.
 const GAP: f32 = 8.;
@@ -43,30 +46,18 @@ pub(super) fn chosen<M: InputModeKind>(
             });
         },
     );
-    let around = selection
-        .bounds()
-        .filter(|_| selection.is_menu_open())
-        .map(|mut around| {
-            // The row leaves the handles' knobs in sight.
-            if !selection.is_empty() {
-                around.origin.y -= TouchHandle::EXTENT;
-                around.size.height += TouchHandle::EXTENT * 2.;
-            }
-            around
-        });
-    let row = around.and_then(|around| row(id, state, around, theme, cx));
+    let row = row(id, commands(state, cx), theme).and_then(|row| over(&selection, row));
     std::iter::once(handles.into_any_element())
         .chain(row)
         .collect()
 }
 
 type Press = Box<dyn Fn(&mut Window, &mut App)>;
+/// A command: its name in an id, its word, and what a press on it does.
+type Command = (&'static str, SharedString, Press);
 
 /// What can be done, in the app's words: Cut, Copy, Paste and Select All, those that do something now.
-fn commands<M: InputModeKind>(
-    state: &Entity<InputBaseState<M>>,
-    cx: &App,
-) -> Vec<(&'static str, SharedString, Press)> {
+fn commands<M: InputModeKind>(state: &Entity<InputBaseState<M>>, cx: &App) -> Vec<Command> {
     let words = crate::app::edit_words(cx);
     let read = state.read(cx);
     let can = read.context_menu_capabilities();
@@ -101,15 +92,8 @@ fn commands<M: InputModeKind>(
     .collect()
 }
 
-/// The commands over `around`, or under it where there is no room, each a button as large as a finger needs.
-fn row<M: InputModeKind>(
-    id: &ElementId,
-    state: &Entity<InputBaseState<M>>,
-    around: Bounds<Pixels>,
-    theme: &Theme,
-    cx: &App,
-) -> Option<AnyElement> {
-    let commands = commands(state, cx);
+/// The commands in a row named `id`, each a button as large as a finger needs. None without any.
+fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme) -> Option<Div> {
     if commands.is_empty() {
         return None;
     }
@@ -134,6 +118,17 @@ fn row<M: InputModeKind>(
         .capture_any_mouse_down(|_, window, _| window.prevent_default())
         // Room round them, as in a menu: held down, a square one keeps off the row's cut corner.
         .child(div().relative().flex().pad(Space::Tight).children(buttons));
+    Some(row)
+}
+
+/// `row` over what a finger chose, or under it where there is no room, clear of the handles' knobs. None while what is
+/// chosen is out of sight, or its handles are dragged.
+fn over(selection: &TouchSelectionSnapshot, row: Div) -> Option<AnyElement> {
+    let mut around = selection.bounds().filter(|_| selection.is_menu_open())?;
+    if !selection.is_empty() {
+        around.origin.y -= TouchHandle::EXTENT;
+        around.size.height += TouchHandle::EXTENT * 2.;
+    }
     Some(
         deferred(
             Positioner::side(around)
@@ -147,10 +142,38 @@ fn row<M: InputModeKind>(
     )
 }
 
+/// The row for text that is only read, what a finger chose in a [`TextView`](crate::text::TextView) of the window: Copy
+/// and Select All. The text draws its handles itself. None while a finger has chosen nothing there.
+pub(crate) fn over_text(window: &Window, cx: &App) -> Option<AnyElement> {
+    let selection = TextSelection::touch_selection(window, cx)?;
+    let words = crate::app::edit_words(cx);
+    let copy: Press = Box::new(|window, cx| {
+        let chosen = TextSelection::selected_text(window, cx);
+        cx.write_to_clipboard(ClipboardItem::new_string(chosen.trim().to_owned()));
+        TextSelection::close_edit_menu(window, cx);
+    });
+    let choose_all: Press = Box::new(TextSelection::select_all);
+    let commands = vec![
+        ("copy", words.copy, copy),
+        ("select-all", words.select_all, choose_all),
+    ];
+    let row = row(&"text".into(), commands, cx.theme())?;
+    // A press on the row is none on the text, which would let the choice go.
+    let row = row.child(
+        canvas(
+            |bounds, window, cx| TextSelection::register_touch_ui(bounds, window, cx),
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .inset_0(),
+    );
+    over(&selection, row)
+}
+
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, IntoElement, LongPressEvent, Modifiers, MouseButton,
+        AppContext as _, Context, IntoElement, LongPressEvent, Modifiers, MouseButton, Pixels,
         PlatformInput, Point, Render, TestAppContext, VisualTestContext, point, size,
     };
 
@@ -159,7 +182,8 @@ mod tests {
     use crate::assets::Assets;
     use crate::input::{Input, InputState, Textarea, TextareaState};
     use crate::test::{self, SceneTest, TestWindowExt as _};
-    use crate::theme::{ActiveTheme as _, Scheme, ThemeMode};
+    use crate::text::TextView;
+    use crate::theme::{Scheme, ThemeMode};
 
     /// A line, a password and a page to press in.
     struct Pressed {
@@ -357,6 +381,52 @@ mod tests {
             "lines"
         );
         assert!(is_drawn(&mut window, "page-copy"));
+    }
+
+    /// Text that is only read.
+    struct Read;
+
+    impl Render for Read {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .debug_selector(|| "read".to_owned())
+                .absolute()
+                .top(px(80.))
+                .left(px(8.))
+                .w(px(200.))
+                .child(TextView::markdown("notes", "lines draw saseon").selectable(true))
+        }
+    }
+
+    #[gpui::test]
+    fn what_a_finger_chose_in_text_is_copied(cx: &mut TestAppContext) {
+        cx.update(|cx| ready(Words::korean("사선"), ThemeMode::Light, cx));
+        let (_, mut window) = test::open(cx, |_, _| Read);
+        window.run_until_parked();
+        let at = window.debug_bounds("read").expect("it is drawn").origin + point(px(12.), px(10.));
+        for phase in [TouchPhase::Started, TouchPhase::Ended] {
+            window.simulate_event(long_press(phase, at));
+            window.run_until_parked();
+        }
+        let copied = |window: &VisualTestContext| {
+            window
+                .read_from_clipboard()
+                .and_then(|copied| copied.text())
+        };
+        let tree = test::a11y_tree(&mut window);
+        assert!(tree.contains("Button \"복사하기\""), "{tree}");
+
+        click_on(&mut window, "text-copy");
+        assert_eq!(copied(&window).as_deref(), Some("lines"));
+        assert!(!is_drawn(&mut window, "text-commands"));
+
+        for phase in [TouchPhase::Started, TouchPhase::Ended] {
+            window.simulate_event(long_press(phase, at + point(px(110.), px(0.))));
+            window.run_until_parked();
+        }
+        click_on(&mut window, "text-select-all");
+        click_on(&mut window, "text-copy");
+        assert_eq!(copied(&window).as_deref(), Some("lines draw saseon"));
     }
 
     #[gpui::test]
