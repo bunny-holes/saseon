@@ -5,16 +5,16 @@ expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut windo
 Window
   SpinButton "Amount"  numeric_value=12.0 numeric_value_step=1.0
     Button "Decrease"  on_action=Click
-    TextInput "Amount"  on_action=Focus,SetValue value=12
+    TextInput "Amount"  on_action=Focus,SetTextSelection,SetValue value=12
       TextRun  value=12
     Button "kg"  on_action=Click,Focus selected=false
     Button "Increase"  on_action=Click
   SpinButton "Bare"  numeric_value=3.0 numeric_value_step=1.0
     Button "Decrease"  on_action=Click
-    TextInput "Bare"  on_action=Focus,SetValue value=3
+    TextInput "Bare"  on_action=Focus,SetTextSelection,SetValue value=3
       TextRun  value=3
     Button "Increase"  on_action=Click
-  MultilineTextInput  on_action=Focus value="let x = 1;"
+  MultilineTextInput  on_action=Focus,SetTextSelection value="let x = 1;"
     TextRun  value="let x = 1;"
 
 

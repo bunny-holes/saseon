@@ -4,7 +4,7 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   List "Releases"  on_action=Focus
-    TextInput "Find a version"  on_action=Focus,SetValue placeholder="Find a version" value=""
+    TextInput "Find a version"  on_action=Focus,SetTextSelection,SetValue placeholder="Find a version" value=""
       TextRun  value=""
     ListItem  on_action=Click position_in_set=1 selected=false size_of_set=120
       Group "Version 0.30.3"

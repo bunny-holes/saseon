@@ -229,22 +229,22 @@ quad  #8f8880  348,148 4x1
 quad  #8f8880  354,148 4x1
 quad  #8f8880  360,148 4x1
 quad  #8f8880  366,148 4x1
-path  #8f8880  36,185.5 336x1     corners 36,185.5 372,185.5 372,186.5 36,186.5
-text  #6b655e  53,196.5 18x7      glyphs 3
-text  #6b655e  109.5,196.5 18x7   glyphs 3
-text  #6b655e  166,196.5 18x7     glyphs 3
-text  #6b655e  222.5,196.5 18x7   glyphs 3
-text  #6b655e  279,196.5 18x7     glyphs 3
-text  #6b655e  335.5,196.5 18x7   glyphs 3
-quad  #17813e  344,46 1x73.5
-quad  #17813e  332.5,60.5 24x52
-quad  #17813e  118,68 1x66.5
-quad  #ba1f1c  174.5,75.5 1x73.5
-quad  #17813e  106.5,83 24x44
-quad  #ba1f1c  163,83 24x59
-quad  #17813e  287.5,105 1x73.5
+path  #8f8880  36,185.5 336x1      corners 36,185.5 372,185.5 372,186.5 36,186.5
+text  #6b655e  53,196.5 18x7       glyphs 3
+text  #6b655e  109,196.5 18x7      glyphs 3
+text  #6b655e  165,196.5 18x7      glyphs 3
+text  #6b655e  221,196.5 18x7      glyphs 3
+text  #6b655e  277,196.5 18x7      glyphs 3
+text  #6b655e  333,196.5 18x7      glyphs 3
+quad  #17813e  341.5,46 1x73.5
+quad  #17813e  330,60.5 24x52
+quad  #17813e  117.5,68 1x66.5
+quad  #ba1f1c  173.5,75.5 1x73.5
+quad  #17813e  106,83 24x44
+quad  #ba1f1c  162,83 24x59
+quad  #17813e  285.5,105 1x73.5
 quad  #17813e  61.5,112.5 1x59
-quad  #17813e  276,112.5 24x59
-quad  #ba1f1c  231,119.5 1x66.5
+quad  #17813e  274,112.5 24x59
+quad  #ba1f1c  229.5,119.5 1x66.5
 quad  #17813e  50,127 24x29.5
-quad  #ba1f1c  219.5,142 24x29.5
+quad  #ba1f1c  218,142 24x29.5

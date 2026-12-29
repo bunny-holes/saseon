@@ -84,7 +84,7 @@ Window
   Button "Retry"  on_action=Click,Focus
   Button "Off"
   Label  value=TYPING
-  TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+  TextInput "Search"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value=""
     TextRun  value=""
   PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
   Label  value=Read

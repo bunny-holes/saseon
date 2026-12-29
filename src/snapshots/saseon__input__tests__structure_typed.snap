@@ -3,11 +3,11 @@ source: src/input.rs
 expression: structure(&mut window)
 ---
 Window
-  TextInput "Search"  on_action=Focus,SetValue placeholder=Search value="ine lanuage"  focused
+  TextInput "Search"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value="ine lanuage"  focused
     TextRun  value="ine lanuage"
   Button "Clear the search"  on_action=Click,Focus
   PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
-  TextInput "Port"  on_action=Focus,SetValue placeholder=8080 value=""
+  TextInput "Port"  on_action=Focus,SetTextSelection,SetValue placeholder=8080 value=""
     TextRun  value=""
 
 search        8,8 224x36

@@ -101,7 +101,8 @@ struct Looks {
 /// It follows new rows while it is at the bottom and stays put while the reader is above it; rows put before the first
 /// one leave the rows in view where they were. Above the bottom, a key to it comes once rows have come at the end
 /// unseen, or when the app says it holds newer rows than the list ([`Self::newer`]), and assistive technology is told
-/// of the rows that came. A scrollbar at its right edge shows while the list scrolls, as GPUI Kit's does. After each
+/// of the rows that came. The scrollbar appears when the reader scrolls. Opening at the tail or following new
+/// messages keeps the scrollbar hidden. After each
 /// frame it tells the app which rows are in view when they change ([`Self::on_visible_range_change`]).
 ///
 /// A head, if given, stands before the first row and scrolls with the rows, such as a mark that the conversation starts
@@ -201,8 +202,8 @@ impl MessageScroller {
         self
     }
 
-    /// Whether a scrollbar stands at the list's right edge; it does unless told. It shows while the list scrolls and
-    /// for two seconds after, as the behaviour layer's does, over the rows.
+    /// Enable the scrollbar at the right edge. By default it appears when the user scrolls
+    /// and hides after a short idle period. Programmatic scrolling keeps a hidden bar hidden.
     #[must_use]
     pub fn scrollbar(mut self, scrollbar: bool) -> Self {
         self.scrollbar = scrollbar;
@@ -1197,6 +1198,18 @@ mod tests {
     #[gpui::test]
     fn dragging_the_scrollbar_up_from_the_bottom_notifies_the_state(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let x = px(WIDTH - 7.);
+        // Opening at the tail does not reveal a track or intercept a press. A real
+        // wheel movement reveals the thumb. Return to the tail while it is visible.
+        window.simulate_click(point(x, px(60.)), Modifiers::default());
+        draw(&mut window);
+        assert!(!scrolled_up(&probe, &mut window));
+        wheel(&mut window, 100.);
+        assert!(scrolled_up(&probe, &mut window));
+        wheel(&mut window, -10_000.);
+        draw(&mut window);
+        assert!(!scrolled_up(&probe, &mut window));
+
         let state = read(&probe, &mut window, |probe| probe.state.clone());
         let notified = Rc::new(Cell::new(0));
         let count = Rc::clone(&notified);
@@ -1204,7 +1217,6 @@ mod tests {
             window.update(|_, cx| cx.observe(&state, move |_, _| count.set(count.get() + 1)));
         // The thumb stands at the bottom of the right edge, 4px in. GPUI's list does not run its scroll handler for the
         // scrollbar, so the frame after the drag tells the state.
-        let x = px(WIDTH - 7.);
         window.simulate_mouse_down(point(x, px(380.)), MouseButton::Left, Modifiers::default());
         window.simulate_mouse_move(point(x, px(150.)), MouseButton::Left, Modifiers::default());
         window.simulate_mouse_up(point(x, px(150.)), MouseButton::Left, Modifiers::default());

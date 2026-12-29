@@ -3,7 +3,7 @@ source: src/styled.rs
 expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"command\", \"custom-row\", \"slider\", \"time\", \"icons\", \"ring\", \"ring-words\"]))"
 ---
 Window
-  TextInput "Commands"  on_action=Focus,SetValue placeholder=Search value=""
+  TextInput "Commands"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value=""
     TextRun  value=""
   ListBox "Commands"
     ListBoxOption "Open"  on_action=Click selected=true

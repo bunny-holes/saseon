@@ -4,10 +4,10 @@ expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut windo
 ---
 Window
   Group "Name"
-    TextInput "Name"  on_action=Focus,SetValue placeholder="Ann Lee" value=""
+    TextInput "Name"  on_action=Focus,SetTextSelection,SetValue placeholder="Ann Lee" value=""
       TextRun  value=""
   Group "Mail"
-    TextInput "Mail"  on_action=Focus,SetValue value="ann@"
+    TextInput "Mail"  on_action=Focus,SetTextSelection,SetValue value="ann@"
       TextRun  value="ann@"
     Status "A mail address has a domain after the @."  value="A mail address has a domain after the @."
   Group "About"

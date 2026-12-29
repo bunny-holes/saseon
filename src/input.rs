@@ -305,7 +305,8 @@ impl Input {
         self
     }
 
-    /// Keep the text from being edited; it can still be chosen and copied.
+    /// Keep the text from being edited. It can still be selected and copied.
+    /// Undo and redo resume when editing returns, unless the text changed in the meantime.
     #[must_use]
     pub fn readonly(mut self, readonly: bool) -> Self {
         self.readonly = readonly;
@@ -1142,12 +1143,31 @@ mod tests {
         // Escape in an input not made to empty leaves the text and goes on.
         window.simulate_keystrokes("escape");
         assert_eq!(value(&mut window, &port), "one two three");
-        // A read-only input offers only to copy and choose, and forgets what it could undo.
+        // GPUI Kit 1.2 suspends both history stacks while the text is read-only.
         lock(&probe, &mut window, true);
         assert_eq!(offers(&mut window), ["copy", "select all"]);
-        lock(&probe, &mut window, false);
         window.simulate_keystrokes("cmd-z");
         assert_eq!(value(&mut window, &port), "one two three");
+        lock(&probe, &mut window, false);
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &port), "");
+        lock(&probe, &mut window, true);
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(value(&mut window, &port), "");
+        lock(&probe, &mut window, false);
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(value(&mut window, &port), "one two three");
+
+        // A programmatic replacement while locked invalidates the suspended history.
+        lock(&probe, &mut window, true);
+        port.update_in(&mut window, |state, window, cx| {
+            state.set_value("new value", window, cx);
+        });
+        lock(&probe, &mut window, false);
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &port), "new value");
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(value(&mut window, &port), "new value");
     }
 
     fn selected(
@@ -1288,6 +1308,27 @@ mod tests {
             Some(false)
         );
         assert_eq!(value(&mut window, &search), "keep me");
+    }
+
+    #[gpui::test]
+    fn disabling_then_enabling_an_input_keeps_its_history(cx: &mut TestAppContext) {
+        let (probe, mut window) = opened(cx);
+        let search = probe.read_with(&window, |probe, _| probe.search.clone());
+        window.simulate_keystrokes("tab");
+        window.simulate_input("first edit");
+        for off in [true, false] {
+            probe.update(&mut window, |probe, cx| {
+                probe.off = off;
+                cx.notify();
+            });
+            window.run_until_parked();
+            assert_eq!(value(&mut window, &search), "first edit");
+        }
+        window.update(|window, cx| focus_of(&search, cx).focus(window, cx));
+        window.simulate_keystrokes("cmd-z");
+        assert_eq!(value(&mut window, &search), "");
+        window.simulate_keystrokes("cmd-shift-z");
+        assert_eq!(value(&mut window, &search), "first edit");
     }
 
     /// Tab and Shift-Tab go past a disabled input, each the way it came, and reach it again once it is enabled.
@@ -1443,7 +1484,14 @@ mod tests {
         let text = window.update(|window, _| window.find("hidden"));
         assert_eq!(text.role(), Some(Role::TextInput));
         assert_eq!(text.value(), Some("s3cr3t"));
-        insta::assert_snapshot!("structure_secret_shown", secret_structure(&mut window));
+        let exposed = secret_structure(&mut window);
+        assert!(
+            exposed
+                .lines()
+                .any(|line| line.contains("TextInput \"Token\"")
+                    && line.contains("SetTextSelection"))
+        );
+        insta::assert_snapshot!("structure_secret_shown", exposed);
         // Return hides it again: it is a password again.
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
@@ -1452,6 +1500,13 @@ mod tests {
             window.update(|window, _| window.find("hidden")).role(),
             Some(Role::PasswordInput)
         );
+        let masked = test::a11y_tree(&mut window);
+        assert!(!masked.contains("s3cr3t"));
+        let password = masked
+            .lines()
+            .find(|line| line.contains("PasswordInput"))
+            .expect("masked field");
+        assert!(!password.contains("SetTextSelection"), "{password}");
         press(&mut window, "shift-tab");
         assert!(focused(&mut window, "hidden"));
         press(&mut window, "tab tab");

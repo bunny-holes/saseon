@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Changed
 
+- **GPUI Base 1.2.0 keeps input undo and redo history across read-only and disabled states.** Replace the
+  text with `set_value` when changing documents. The default overlay scrollbar appears on user scrolling
+  and stays hidden on initial layout and programmatic jumps. Scroll before grabbing a hidden thumb.
+  Text selection is exposed to assistive technology for unmasked inputs. The touch edit menu avoids the
+  selection handles, and chart bands use the updated spacing. (#223)
 - **Applications now declare only `saseon`. The separate `saseon-gpui` package is retired from future releases.**
   Remove the extra `gpui` dependency and any `extern crate saseon as gpui` line. Replace `gpui::` with `saseon::`,
   including `#[saseon::test]`. Use `saseon::prelude::*` for GPUI traits and derives and `saseon::component` for

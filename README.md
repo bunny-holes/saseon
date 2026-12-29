@@ -13,7 +13,7 @@ use it. The gallery runs in the browser at [saseon.xiyo.dev/gallery](https://sas
 
 Saseon follows the [GPUI Kit 1.2](https://github.com/longbridge/gpui-kit/tree/v1.2.0) application interface.
 Controls use Kit's builder names (`with_size`, `disabled`, `selected`, `on_click`) and the behaviour in
-`gpui-base` 1.1.0. Saseon supplies the theme, drawing and icons.
+`gpui-base` 1.2.0. Saseon supplies the theme, drawing and icons.
 
 ## Install
 
@@ -64,6 +64,15 @@ paths such as `saseon::button::Button` remain available.
 `init` preserves a theme the app already set. Otherwise it starts with `Scheme::SASEON` in the current system
 appearance. Use `Theme::sync_system_appearance` in the window builder to follow later changes. Install menus
 and keyboard shortcuts with `saseon::app::install` after `init`.
+
+### GPUI Kit 1.2 behaviour
+
+Read-only and disabled fields suspend editing history. Undo and redo resume when the field becomes editable
+again unless the text has been replaced. Assistive technology can select text in exposed inputs. Masked
+password fields keep their contents and selection private.
+
+The default overlay scrollbar first appears when the user scrolls. Opening a message list at its tail,
+following new messages and jumping to a row programmatically keep a hidden scrollbar hidden.
 
 ### GPUI's patches
 
