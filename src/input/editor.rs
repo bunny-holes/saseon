@@ -174,6 +174,7 @@ impl RenderOnce for Editor {
             .id
             .unwrap_or_else(|| ("editor", state.entity_id()).into());
         let selector = id.clone();
+        let touched = super::touch::chosen(&id, &state, &theme, cx);
         let disabled = self.disabled;
         let paste = self.paste;
         InputBase::new(id)
@@ -225,6 +226,7 @@ impl RenderOnce for Editor {
                 }
                 None => gpui_base::input::Editor::new(&state).into_any_element(),
             }))
+            .children(touched)
     }
 }
 
