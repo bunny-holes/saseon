@@ -35,6 +35,8 @@ pub mod motion;
 pub mod native_menu;
 #[cfg(not(target_os = "android"))]
 pub mod platform;
+#[doc(hidden)]
+pub mod selection;
 pub mod surface;
 pub mod title_bar;
 pub mod window;

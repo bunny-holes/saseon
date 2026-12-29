@@ -2,6 +2,8 @@
 
 use gpui::{AnyElement, App, Context, IntoElement, SharedString, Task, Window};
 
+use gpui_base::SelectionKey;
+
 use super::ListState;
 use crate::{IndexPath, Selectable};
 
@@ -33,6 +35,18 @@ pub trait ListDelegate: Sized + 'static {
 
     /// How many rows `section` has. A section with none is not drawn, its header and footer neither.
     fn items_count(&self, section: usize, cx: &App) -> usize;
+
+    /// A stable identity for each item so a multiple selection survives filtering.
+    /// Supply every row with a distinct key, or return `None` for all rows to select by position.
+    /// This is called while painting visible rows. A stored numeric ID avoids allocations.
+    fn item_key(&self, _ix: IndexPath, _cx: &App) -> Option<SelectionKey> {
+        None
+    }
+
+    /// Whether the item is unavailable to the pointer, keyboard and range selection.
+    fn is_item_disabled(&self, _ix: IndexPath, _cx: &App) -> bool {
+        false
+    }
 
     /// The row at `ix`, or none to leave its place empty.
     fn render_item(

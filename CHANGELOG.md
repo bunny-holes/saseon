@@ -7,6 +7,14 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- Select several items or rows with `ListState::multiple(true)` or `TableState::multiple(true)`.
+  Delegate keys keep the selection with its data across searches and sorting. Subscribe to
+  `selection_events()` for changes. (#196)
+- `TabBar::on_reorder` reports where to insert a dragged tab after removing it. Tabs and dock strips
+  share six selection styles through `with_variant` and `DockSkin::set_tab_variant`. (#196)
+
 ### Changed
 
 - **GPUI Base 1.2.0 keeps input undo and redo history across read-only and disabled states.** Replace the

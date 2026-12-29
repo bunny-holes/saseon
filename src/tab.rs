@@ -2,6 +2,9 @@
 //! tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is, and down the side of a window ([`TabBar::axis`]) as a
 //! column of icons. A row shares one outline across its tabs.
 
+mod reorder;
+mod variant;
+
 use std::any::type_name;
 use std::rc::Rc;
 
@@ -12,6 +15,7 @@ use gpui::{
 };
 use gpui_base as base;
 
+use self::reorder::{MoveTab, Reorder};
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
@@ -33,11 +37,11 @@ pub struct Tab {
     disabled: bool,
     dot: bool,
     size: Option<Size>,
+    variant: Option<TabVariant>,
     extra: Extra,
 }
 
-/// GPUI Kit's looks of a tab bar. saseon draws tabs in one look, the line language's box with the chosen tab filled, so
-/// a bar takes them and draws that look.
+/// The selection mark for a tab, a whole bar or a dock's tab strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TabVariant {
     /// Kit's default.
@@ -55,7 +59,7 @@ pub enum TabVariant {
     Folder,
 }
 
-/// GPUI Kit's builders for a [`TabVariant`], on a [`Tab`] and a [`TabBar`]; saseon draws its one look whatever is given.
+/// Set the look of a whole [`TabBar`] or override it for one [`Tab`].
 pub trait TabVariants: Sized {
     /// Takes `variant`.
     #[must_use]
@@ -128,13 +132,15 @@ impl From<crate::icon::IconName> for Tab {
 }
 
 impl TabVariants for Tab {
-    fn with_variant(self, _variant: TabVariant) -> Self {
+    fn with_variant(mut self, variant: TabVariant) -> Self {
+        self.variant = Some(variant);
         self
     }
 }
 
 impl TabVariants for TabBar {
-    fn with_variant(self, _variant: TabVariant) -> Self {
+    fn with_variant(mut self, variant: TabVariant) -> Self {
+        self.variant = variant;
         self
     }
 }
@@ -147,31 +153,37 @@ impl gpui::Styled for Tab {
 }
 
 impl Tab {
-    /// Kit's pills, taken: the line language draws one kind of tab.
+    /// Set the selection mark with a value chosen at runtime.
+    #[must_use]
+    pub fn with_variant(self, variant: TabVariant) -> Self {
+        TabVariants::with_variant(self, variant)
+    }
+
+    /// Mark the selected tab with a pill.
     #[must_use]
     pub fn pill(self) -> Self {
         TabVariants::pill(self)
     }
 
-    /// Kit's outlined tabs, taken.
+    /// Kit's outlined tabs.
     #[must_use]
     pub fn outline(self) -> Self {
         TabVariants::outline(self)
     }
 
-    /// Kit's segmented control, taken.
+    /// Kit's segmented control.
     #[must_use]
     pub fn segmented(self) -> Self {
         TabVariants::segmented(self)
     }
 
-    /// Kit's underlined tabs, taken.
+    /// Kit's underlined tabs.
     #[must_use]
     pub fn underline(self) -> Self {
         TabVariants::underline(self)
     }
 
-    /// Kit's folder tabs, taken.
+    /// Kit's folder tabs.
     #[must_use]
     pub fn folder(self) -> Self {
         TabVariants::folder(self)
@@ -202,6 +214,12 @@ impl Tab {
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = Some(name.into());
         self
+    }
+
+    /// Name the tab for assistive technology, as in GPUI Kit.
+    #[must_use]
+    pub fn aria_label(self, name: impl Into<SharedString>) -> Self {
+        self.accessibility_label(name)
     }
 
     /// Show a tooltip under the pointer and the keyboard focus. A tab with only an icon is named by it too.
@@ -269,7 +287,7 @@ impl Selectable for Tab {
 /// the tab order, entered on the chosen tab: the arrow keys along the bar and Home and End take only the focus, wrapping,
 /// and Space or Return chooses the tab the focus is on, as the WAI-ARIA tabs pattern has it with manual activation; the
 /// pointer chooses at once. A tab chosen again is reported again. The host owns the choice and gives it again on the
-/// next render. Without [`Self::on_click`] it is a disabled specimen.
+/// next render. Without either [`Self::on_click`] or [`Self::on_reorder`] it is a disabled specimen.
 #[derive(IntoElement)]
 pub struct TabBar {
     id: ElementId,
@@ -279,6 +297,8 @@ pub struct TabBar {
     size: Size,
     axis: Axis,
     select: Option<Callback<usize>>,
+    reorder: Option<MoveTab>,
+    variant: TabVariant,
     prefix: Option<gpui::AnyElement>,
     suffix: Option<gpui::AnyElement>,
     scroll: Option<gpui::ScrollHandle>,
@@ -296,31 +316,37 @@ type TabMenu = Rc<
 >;
 
 impl TabBar {
-    /// Kit's pills, taken: the line language draws one kind of tab.
+    /// Set the selection mark with a value chosen at runtime.
+    #[must_use]
+    pub fn with_variant(self, variant: TabVariant) -> Self {
+        TabVariants::with_variant(self, variant)
+    }
+
+    /// Mark the selected tab with a pill.
     #[must_use]
     pub fn pill(self) -> Self {
         TabVariants::pill(self)
     }
 
-    /// Kit's outlined tabs, taken.
+    /// Kit's outlined tabs.
     #[must_use]
     pub fn outline(self) -> Self {
         TabVariants::outline(self)
     }
 
-    /// Kit's segmented control, taken.
+    /// Kit's segmented control.
     #[must_use]
     pub fn segmented(self) -> Self {
         TabVariants::segmented(self)
     }
 
-    /// Kit's underlined tabs, taken.
+    /// Kit's underlined tabs.
     #[must_use]
     pub fn underline(self) -> Self {
         TabVariants::underline(self)
     }
 
-    /// Kit's folder tabs, taken.
+    /// Kit's folder tabs.
     #[must_use]
     pub fn folder(self) -> Self {
         TabVariants::folder(self)
@@ -343,6 +369,8 @@ impl TabBar {
             size: Size::Medium,
             axis: Axis::Horizontal,
             select: None,
+            reorder: None,
+            variant: TabVariant::default(),
             prefix: None,
             suffix: None,
             scroll: None,
@@ -437,6 +465,17 @@ impl TabBar {
         self
     }
 
+    /// Let a tab be dragged within this bar. The caller owns the order. Remove the tab at
+    /// `from`, then insert it at `to`. Dropping it back in place leaves the order alone.
+    #[must_use]
+    pub fn on_reorder(
+        mut self,
+        reorder: impl Fn(usize, usize, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.reorder = Some(Rc::new(reorder));
+        self
+    }
+
     /// Report the place of the tab chosen with the pointer or the keyboard, as GPUI Kit's bar does.
     #[must_use]
     pub fn on_click(mut self, select: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
@@ -486,11 +525,19 @@ impl RenderOnce for TabBar {
             .filter_map(|tab| tab.size)
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
+        let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
         let look = Look::new(height(size), false, count, cx)
+            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl())
             .with_extras(self.prefix.is_some(), self.suffix.is_some());
         let bar = self.id.clone();
         let axis = self.axis;
+        let selected_variant = selected
+            .and_then(|index| self.tabs.get(index)?.variant)
+            .unwrap_or(self.variant);
         let menu = self.context_menu;
+        let reorder = self
+            .reorder
+            .map(|callback| Reorder::new(bar.clone(), axis, count, callback, window, cx));
         let cells = self
             .tabs
             .into_iter()
@@ -500,13 +547,41 @@ impl RenderOnce for TabBar {
                 let id = ElementId::NamedInteger(format!("{bar}-tab").into(), at as u64);
                 let (disabled, dot) = (tab.disabled, tab.dot);
                 let spoken = tab.spoken();
+                let variant = tab.variant.unwrap_or(self.variant);
+                let Tab {
+                    label,
+                    icon,
+                    tip,
+                    mut extra,
+                    ..
+                } = tab;
+                if chosen {
+                    let extent = if axis == Axis::Vertical {
+                        SIDE_TAB
+                    } else {
+                        height(size)
+                    };
+                    let joined = (axis == Axis::Horizontal && framed).then(|| look.cell_cut(at));
+                    extra.mark = variant.mark(axis, extent, joined, cx);
+                }
+                let tab = base::Tab::new(id.clone())
+                    .selected(chosen)
+                    .accessibility_label(spoken.clone())
+                    .set_position(at + 1, count);
+                let tab = if let Some(reorder) = reorder.as_ref().filter(|_| !disabled) {
+                    let (tab, targets) = reorder.attach(tab, at, spoken.clone());
+                    extra.overlay = Some(targets);
+                    tab
+                } else {
+                    tab
+                };
                 let face = Face {
                     id: id.clone(),
-                    label: tab.label,
-                    icon: tab.icon,
-                    tip: tab.tip,
+                    label,
+                    icon,
+                    tip,
                     spoken,
-                    extra: tab.extra,
+                    extra,
                 };
                 debug_assert!(
                     !face.spoken.is_empty(),
@@ -523,10 +598,6 @@ impl RenderOnce for TabBar {
                     select: select.clone().filter(|_| !disabled),
                     go: None,
                 };
-                let tab = base::Tab::new(id)
-                    .selected(chosen)
-                    .accessibility_label(cell.face.spoken.clone())
-                    .set_position(at + 1, count);
                 let drawn = match axis {
                     Axis::Horizontal => {
                         debug_assert!(
@@ -572,6 +643,7 @@ impl RenderOnce for TabBar {
         let index = selected
             .filter(|_| {
                 axis == Axis::Vertical
+                    && selected_variant == TabVariant::Tab
                     && self.prefix.is_none()
                     && crate::styles::StyleSheet::current(cx).outline_selection == Some(true)
             })
@@ -658,9 +730,17 @@ fn side_tab(
         let selector = format!("{name}-{part}");
         div().debug_selector(move || selector).absolute()
     };
-    let shape = Outline::current(cx, Chamfer::Key, chosen);
-    let outlined = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+    let shape = face.extra.mark.as_ref().map_or_else(
+        || Outline::current(cx, Chamfer::Key, chosen),
+        |mark| mark.outline,
+    );
+    let outlined = face.extra.mark.is_none()
+        && crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+    let inverted = chosen && !outlined && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
     let mark = chosen.then(|| {
+        if let Some(mark) = face.extra.mark {
+            return part("mark").inset_0().child(mark.layer);
+        }
         let (fill, border) = if outlined {
             (
                 theme.panel2(),
@@ -680,19 +760,22 @@ fn side_tab(
             .size(px(DOT))
             .bg(theme.ring())
     });
+    let enabled = select.is_some() || face.extra.overlay.is_some();
     let icon =
         face.icon.map(|icon| {
             let icon = svg().path(icon).flex_none().size(px(SIDE_ICON)).text_color(
                 if chosen && outlined {
                     theme.signal()
-                } else if chosen {
+                } else if inverted {
                     theme.onplate()
+                } else if chosen {
+                    theme.ink()
                 } else {
                     theme.muted()
                 },
             );
             // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
-            if chosen || select.is_none() {
+            if chosen || !enabled {
                 icon
             } else {
                 let ink = theme.ink();
@@ -704,6 +787,8 @@ fn side_tab(
         prefix,
         suffix,
         style,
+        overlay,
+        ..
     } = face.extra;
     let tab = host
         .debug_selector(move || selector)
@@ -716,13 +801,14 @@ fn side_tab(
         .size(px(SIDE_TAB))
         .refine_style(&style)
         .children(mark)
-        .children(prefix.map(|prefix| turned(chosen && !outlined, prefix)))
+        .children(prefix.map(|prefix| turned(inverted, prefix)))
         .children(icon)
-        .children(suffix.map(|suffix| turned(chosen && !outlined, suffix)))
-        .children(dot);
-    let Some(select) = select else {
+        .children(suffix.map(|suffix| turned(inverted, suffix)))
+        .children(dot)
+        .children(overlay);
+    if !enabled {
         return tab.opacity(Fade::Disabled.share()).off();
-    };
+    }
     let keyboard = focus_visible(&handle, window);
     let tab = tab.cursor_pointer();
     let tab = if chosen {
@@ -736,7 +822,10 @@ fn side_tab(
     } else {
         tab
     };
-    let tab = tab.acting(select, at, chosen);
+    let tab = match select {
+        Some(select) => tab.acting(select, at, chosen),
+        None => tab,
+    };
     let tip = face.tip.unwrap_or(face.spoken);
     with_tooltip(tab, face.id, tip, Placement::Right, keyboard, window, cx).into_any_element()
 }

@@ -7,6 +7,8 @@ use gpui::{
     Pixels, SharedString, Stateful, Styled as _, Window, div,
 };
 
+use gpui_base::SelectionKey;
+
 use super::{Column, ColumnGroup, ColumnSort, TableState};
 use crate::component::Size;
 use crate::icon::{Icon, IconName};
@@ -26,6 +28,13 @@ pub trait TableDelegate: Sized + 'static {
 
     /// How many rows there are, under the header.
     fn rows_count(&self, cx: &App) -> usize;
+
+    /// A stable identity for a row, so sorting and filtering can move it without losing selection.
+    /// Return a distinct key for every row, or `None` for all rows to select by position.
+    /// This is called while painting visible rows. A stored numeric ID avoids allocations.
+    fn row_key(&self, _row_ix: usize, _cx: &App) -> Option<SelectionKey> {
+        None
+    }
 
     /// The column at `col_ix`, read when the table is made and at each [`TableState::refresh`].
     fn column(&self, col_ix: usize, cx: &App) -> Column;
