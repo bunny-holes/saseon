@@ -22,8 +22,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Chamfer, Corner, Cut, Dot, NewRing, Stroke, cut, edged_plate, empty_ring, field, hatch,
-    live_ring, marks_inside_plate, offline_ring, plate,
+    Border, Chamfer, Corner, Cut, Dot, Lift, NewRing, Stroke, cut, edged_plate, empty_ring, field,
+    hatch, live_ring, marks_inside_plate, offline_ring, plate, shadow,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -505,7 +505,8 @@ fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
 }
 
-/// The steps of form: each cut on what it is cut from, each line, and each time as a bar of its length.
+/// The steps of form: each cut on what it is cut from, each shadow under what casts it, each line, and each time as a
+/// bar of its length.
 fn form(theme: &Theme) -> impl IntoElement {
     let named = |kind: &str, name: String, value: String| {
         let words = format!("{} {value}", name.to_uppercase());
@@ -541,6 +542,31 @@ fn form(theme: &Theme) -> impl IntoElement {
                     format!("{chamfer:?}"),
                     chamfer.px().to_string(),
                 ))
+        }));
+    // Each over the shadow it casts, with room for that under it.
+    let lifts = div()
+        .flex()
+        .flex_wrap()
+        .items_end()
+        .gap_by(Space::Section)
+        .children(Lift::ALL.map(|lift| {
+            let (corner, width, height) = match lift {
+                Lift::Float => (cut(Chamfer::Row), 92., 52.),
+                _ => (cut(Chamfer::Plate), 128., 88.),
+            };
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(Space::Tight.px() + lift.px()))
+                .child(
+                    div()
+                        .relative()
+                        .w(px(width))
+                        .h(px(height))
+                        .child(shadow(corner, lift, theme.shadow()))
+                        .child(plate(corner, Some(theme.panel()), Some(theme.ink()))),
+                )
+                .child(named("lift", format!("{lift:?}"), lift.px().to_string()))
         }));
     let bars = |kind: &'static str, rows: Vec<(String, String, f32, f32)>| {
         div()
@@ -584,6 +610,7 @@ fn form(theme: &Theme) -> impl IntoElement {
         .flex_col()
         .gap_by(Space::Margin)
         .child(cuts)
+        .child(lifts)
         .child(
             div()
                 .flex()

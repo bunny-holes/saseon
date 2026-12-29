@@ -4,13 +4,14 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, FocusHandle, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
+    AnyElement, App, ClickEvent, FocusHandle, InteractiveElement as _, IntoElement, MouseButton,
+    ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
 };
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::dialog::{Close, veil};
+use crate::dialog::{Close, cast, veil};
+use crate::draw::{Lift, square_shadow};
 use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
@@ -196,12 +197,19 @@ impl RenderOnce for HostedSheet {
                 .rule(Side::Top, Tone::Hair, &theme)
                 .child(footer)
         });
-        let (edge, offset) = match placement {
-            Placement::Left => (Side::Right, point(px(8.), px(0.))),
-            Placement::Right => (Side::Left, point(px(-8.), px(0.))),
-            Placement::Top => (Side::Bottom, point(px(0.), px(8.))),
-            Placement::Bottom => (Side::Top, point(px(0.), px(-8.))),
+        let edge = match placement {
+            Placement::Left => Side::Right,
+            Placement::Right => Side::Left,
+            Placement::Top => Side::Bottom,
+            Placement::Bottom => Side::Top,
         };
+        // It falls on the page, whichever side of the window the sheet came from.
+        let mut shadow = square_shadow(Lift::Dialog, cast(sheet.overlay, &theme));
+        match placement {
+            Placement::Left | Placement::Top => {}
+            Placement::Right => shadow.offset.x = -shadow.offset.x,
+            Placement::Bottom => shadow.offset.y = -shadow.offset.y,
+        }
         let size = sheet.size;
         let title = sheet.title;
         let surface = div()
@@ -222,13 +230,7 @@ impl RenderOnce for HostedSheet {
             .flex_col()
             .bg(theme.panel())
             .rule(edge, Tone::Ink, &theme)
-            .shadow(vec![BoxShadow {
-                color: theme.deep_shadow(),
-                offset,
-                blur_radius: px(24.),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .shadow(vec![shadow])
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(header)

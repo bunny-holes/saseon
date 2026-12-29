@@ -9,6 +9,16 @@ says so here with how to move.
 
 ### Changed
 
+- **What floats over the window casts a hard shadow in its own shape, at 45 degrees to the right and down.** `Popover`,
+  `HoverCard`, menus, the lists of a `Select`, a `Combobox` and an `Input`, `DatePicker`, `ColorPicker`, `Dialog`,
+  `AlertDialog`, `Sheet`, `Notification`, `popover_style` and the card dragged in a `GridLayout` cast a blurred rectangle,
+  which did not know the corner is cut. The cut goes on in the shadow now, and what is under it shows through. A sheet's
+  falls on the page, from whichever side it came. `Theme::shadow` is black at 15% in light and at 60% in dark, where it
+  was 25% in both, and `Theme::deep_shadow`, under a dialog on its veil, 35% and 60%. The menus of `web/page.css` and the
+  homepage's pictures of windows cast the same. Move: an app that draws a shadow of its own with these takes
+  `draw::shadow` for a cut box, or a `BoxShadow` with no blur. (#204)
+- Notifications stand 16px from each other, where it was 8, so the shadow of one ends before the next begins. In a
+  closed stack each comes out from under the one before it by 10px. (#204)
 - **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
 - A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
   `Button` that high with a fifth of it at each side, a `Progress` bar that high, a `ProgressCircle` three quarters of
@@ -254,6 +264,10 @@ says so here with how to move.
 
 ### Added
 
+- `draw::Lift`, how far a shadow falls: `Float` for a box beside its control, 10px, and `Dialog`, 16px. `draw::shadow`
+  casts it for a box of an app's own, and `Plate::lift` for a plate that stands over a drawing, a map or a picture. In
+  `web/line.css` they are `--lift-float`, `--lift-dialog`, `--shadow` and `--deep-shadow`, and the utilities
+  `lift-float` and `lift-dialog`. (#204)
 - `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one
   stylesheet of a scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the
   fonts, compiled in. It is not published yet.

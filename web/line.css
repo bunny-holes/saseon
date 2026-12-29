@@ -5,7 +5,8 @@
 
   VOICE   a precise instrument panel: quiet, exact, every line carries meaning
   IDEA    a HUD plate: 1px hairlines, 45-degree chamfers, crosshair marks, rings, black plates on grey stock
-  FORM    a fill is a plate and has one cut, at its top right; a line is square; the window alone has two cuts
+  FORM    a fill is a plate and has one cut, at its top right; a line is square; the window alone has two cuts;
+          what floats casts its own shape, hard-edged, to the right and down
   COLOUR  grey stock, white panels, black plates, one signal (saseon's orange unless a scheme says otherwise)
   TYPE    Chakra Petch for display and numerals, Inter Tight for text, JetBrains Mono for micro labels and data
 */
@@ -48,13 +49,21 @@
   --onerror: light-dark(var(--color-error-contrast-700), var(--color-error-contrast-400));
   /* What is chosen in a field, behind the ink. */
   --selection: var(--color-primary-200-800);
+  /* What a floating box casts on what is under it, and what a dialog casts on a page its veil has darkened: black that
+     lets the rest through, more of it in dark, where the panels are near black. */
+  --shadow: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.6));
+  --deep-shadow: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
   /* A field of dots, where nothing stands: a decoration, under 3:1. */
   --field: color-mix(in oklab, var(--hair) 34%, transparent);
 }
 
-/* Form: the steps the GPUI build names Chamfer, Stroke, Hatch, Pace and Fade, by their use. A test there fails when the
-   two differ. */
+/* Form: the steps the GPUI build names Chamfer, Lift, Stroke, Hatch, Pace and Fade, by their use. A test there fails when
+   the two differ. */
 :root {
+  /* How far a shadow falls, to the right and as far down: of a box that floats beside its control, of what the page waits
+     for (lift-float, lift-dialog). */
+  --lift-float: 10px;
+  --lift-dialog: 16px;
   /* How thick a line is: a box's edge, a ring, a line read by itself, one that fills, where nothing goes on. */
   --stroke-hair: 1px;
   --stroke-line: 1.5px;
@@ -318,6 +327,15 @@
     border-bottom-left-radius: calc(--value(integer) * 1px);
     corner-shape: bevel;
   }
+}
+
+/* What floats casts its own shape on what is under it, at 45 degrees and with an edge as hard as its own, so a cut at the
+   top right goes on in it along one line. What stands in the page casts nothing. */
+@utility lift-float {
+  box-shadow: var(--lift-float) var(--lift-float) 0 var(--shadow);
+}
+@utility lift-dialog {
+  box-shadow: var(--lift-dialog) var(--lift-dialog) 0 var(--deep-shadow);
 }
 
 /* The steps of text: a font, a size, a line and a weight by what a line is, so a page names it and never sets a size. A

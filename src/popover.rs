@@ -3,14 +3,14 @@
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnyElement, App, BoxShadow, Context, ElementId, FocusHandle, IntoElement, MouseButton,
-    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, point,
-    prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_base as base;
 use gpui_base::Selectable;
 
-use crate::draw::{Chamfer, Cut, cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
@@ -27,7 +27,7 @@ const BORDER: f32 = 1.;
 pub(crate) const GAP: f32 = 4.;
 
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
-/// 1px ink line cut at its top right corner, and a soft shadow. Its children go over the plate.
+/// 1px ink line cut at its top right corner, and its shadow, in which the cut goes on. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {
     floating_in(floating_cut(), theme)
 }
@@ -39,13 +39,7 @@ pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
         .flex()
         .flex_col()
         .p(px(BORDER))
-        .shadow(vec![BoxShadow {
-            color: theme.shadow(),
-            offset: point(px(0.), px(8.)),
-            blur_radius: px(24.),
-            spread_radius: px(0.),
-            inset: false,
-        }])
+        .child(shadow(cut, Lift::Float, theme.shadow()))
         .child(plate(cut, Some(theme.panel()), Some(theme.ink())))
 }
 

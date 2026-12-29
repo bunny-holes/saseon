@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Chamfer, Cut, Outline};
+use crate::draw::{Chamfer, Cut, Lift, Outline};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::styles::StyleSheet;
@@ -19,7 +19,8 @@ use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 /// button on the accent has its line and its words in dark ink, and its pressed face in that ink too. A colour the app
 /// puts on a child itself stays as it is: take it from `cx.theme().on(fill)`.
 ///
-/// It stacks its children as a column and takes any style. Named, it is read as a group.
+/// It stacks its children as a column and takes any style. Named, it is read as a group. It stands in the page; one that
+/// stands over something, a drawing or a map, casts its shadow on it ([`Self::lift`]).
 ///
 /// ```
 /// use gpui::{IntoElement, ParentElement as _, div};
@@ -41,6 +42,7 @@ pub struct Plate {
     id: ElementId,
     fill: Fill,
     cut: Option<Cut>,
+    lift: Option<Lift>,
     name: Option<SharedString>,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -53,6 +55,7 @@ impl Plate {
             id: id.into(),
             fill,
             cut: None,
+            lift: None,
             name: None,
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -63,6 +66,14 @@ impl Plate {
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
         self.cut = Some(cut);
+        self
+    }
+
+    /// Stand it over what is under it, a drawing, a map or a picture, as high as `lift` says: it casts its own shape there.
+    /// A plate beside others in a page casts none.
+    #[must_use]
+    pub fn lift(mut self, lift: Lift) -> Self {
+        self.lift = Some(lift);
         self
     }
 
@@ -116,6 +127,7 @@ impl RenderOnce for Plate {
             .step(Step::Body)
             .tone(Tone::Ink, &theme.on(fill))
             .refine_style(&self.style)
+            .children(self.lift.map(|lift| shape.shadow(lift, theme.shadow())))
             .child(shape.plate(Some(theme.fill(fill).0), None))
             .children(self.children.into_iter().map(|child| on_fill(fill, child)))
     }

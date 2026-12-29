@@ -31,7 +31,7 @@
 
 {#if kind === "phone"}
   <!-- The screen's corners and the island are an iPhone's, in proportion to the screen (440 by 956 points). -->
-  <div class="relative rounded-[15%/7%] bg-surface-950 p-[3%] shadow-2xl ring-1 shadow-black/30 ring-hair">
+  <div class="relative rounded-[15%/7%] border border-hair bg-surface-950 p-[3%] lift-float">
     <span aria-hidden="true" class="absolute top-[17%] -left-0.75 h-[4%] w-0.75 rounded-l-sm bg-hair"></span>
     <span aria-hidden="true" class="absolute top-[23.5%] -left-0.75 h-[7%] w-0.75 rounded-l-sm bg-hair"></span>
     <span aria-hidden="true" class="absolute top-[32%] -left-0.75 h-[7%] w-0.75 rounded-l-sm bg-hair"></span>
@@ -47,7 +47,7 @@
 {:else}
   <div
     class={[
-      "overflow-hidden border border-hair bg-panel shadow-xl shadow-black/15",
+      "lift-float overflow-hidden border border-hair bg-panel",
       { mac: "rounded-[7px]", browser: "rounded-[7px]", windows: "rounded-[5px]", linux: "rounded-t-[8px]" }[kind],
     ]}
   >

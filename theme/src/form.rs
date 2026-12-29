@@ -1,10 +1,14 @@
-//! Form: how deep a corner is cut, how thick a line is, how close hatching stands, how large a dot is, how long a change
-//! takes and how much a thing that is not now keeps of itself. Each step is named by its use, as [`Space`](crate::Space) and
-//! [`Step`](crate::Step) are, so an app's own drawing stands beside saseon's parts and a part never picks a number.
+//! Form: how deep a corner is cut, how far a shadow falls, how thick a line is, how close hatching stands, how large a
+//! dot is, how long a change takes and how much a thing that is not now keeps of itself. Each step is named by its use, as
+//! [`Space`](crate::Space) and [`Step`](crate::Step) are, so an app's own drawing stands beside saseon's parts and a part
+//! never picks a number.
 //!
 //! **A fill is a plate, and a plate has one cut**, at its top right ([`Chamfer`]). A shape that is only a line is
 //! square, and so is a mark too small to be cut, under 24px. The window alone keeps two cuts, its top right and its
 //! bottom left.
+//!
+//! **What floats casts its own shape** on what is under it, as far to the right as down and with an edge as hard as its
+//! own ([`Lift`]). What stands in the page casts nothing, and no shadow is blurred.
 //!
 //! `web/line.css` writes the same steps, and a test fails when the two differ.
 
@@ -50,6 +54,43 @@ impl Chamfer {
             Self::Row => 14.,
             Self::Plate => 22.,
             Self::Window => 30.,
+        }
+    }
+}
+
+/// How far a box stands over the window, by what floats: its shadow falls that far to the right and as far down, so at 45
+/// degrees, as a cut goes. A cut at the top right then goes on in the shadow along one line.
+///
+/// | Step | px | Box |
+/// | --- | --- | --- |
+/// | `Float` | 10 | a box that floats beside its control, a notice, what the pointer carries |
+/// | `Dialog` | 16 | what the window waits for: a dialog, a sheet |
+#[non_exhaustive]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Lift {
+    /// 10px: a box that floats beside its control, a notice, what the pointer carries.
+    Float,
+    /// 16px: what the window waits for, such as a dialog or a sheet.
+    Dialog,
+}
+
+impl Lift {
+    /// Every step, from the lowest.
+    pub const ALL: [Self; 2] = [Self::Float, Self::Dialog];
+
+    /// The step's name in `web/line.css`: `float` in `--lift-float`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Float => "float",
+            Self::Dialog => "dialog",
+        }
+    }
+
+    /// How far the shadow falls to the right, and as far down, in pixels.
+    pub const fn px(self) -> f32 {
+        match self {
+            Self::Float => 10.,
+            Self::Dialog => 16.,
         }
     }
 }
@@ -288,6 +329,7 @@ mod tests {
     #[test]
     fn each_scale_grows_from_its_first_step() {
         assert!(Chamfer::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
+        assert!(Lift::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Stroke::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Pace::ALL.windows(2).all(|two| two[0].ms() < two[1].ms()));
         assert!(

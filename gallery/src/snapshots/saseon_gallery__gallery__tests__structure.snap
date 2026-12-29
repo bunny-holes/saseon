@@ -112,6 +112,8 @@ Window
   Label  value="ROW 14"
   Label  value="PLATE 22"
   Label  value="WINDOW 30"
+  Label  value="FLOAT 10"
+  Label  value="DIALOG 16"
   Label  value="FIELD 0.36"
   Label  value="EDGE 0.5"
   Label  value="LIT 0.6"

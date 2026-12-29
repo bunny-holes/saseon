@@ -5,8 +5,8 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::{
-    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Oklch, Pace, Role, SANS, STENCIL, Scheme,
-    Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
+    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Role, SANS, STENCIL,
+    Scheme, Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
 };
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
@@ -164,6 +164,10 @@ fn line_css() -> (Vec<CssToken<'static>>, Vec<CssMix<'static>>) {
         else {
             continue;
         };
+        if value.contains("rgb(0 0 0 / ") {
+            // The black of a shadow, which a test of its own reads.
+            continue;
+        }
         if value.ends_with("%, transparent)") {
             // A colour let through, the field of dots, which a test of its own reads.
             continue;
@@ -351,6 +355,10 @@ fn line_css_writes_the_steps_of_form() {
         assert_eq!(px(format!("--cut-{}", chamfer.name())), Ok(chamfer.px()));
     }
     assert_eq!(named("--cut-"), Chamfer::ALL.map(Chamfer::name).into());
+    for lift in Lift::ALL {
+        assert_eq!(px(format!("--lift-{}", lift.name())), Ok(lift.px()));
+    }
+    assert_eq!(named("--lift-"), Lift::ALL.map(Lift::name).into());
     for stroke in Stroke::ALL {
         assert_eq!(px(format!("--stroke-{}", stroke.name())), Ok(stroke.px()));
     }
@@ -378,6 +386,20 @@ fn line_css_writes_the_steps_of_form() {
         );
     }
     assert_eq!(named("--fade-"), Fade::ALL.map(Fade::name).into());
+}
+
+#[test]
+fn line_css_casts_the_black_the_theme_casts() {
+    let written = |shadow: fn(&Theme) -> Hsla| {
+        let [light, dark] = [ThemeMode::Light, ThemeMode::Dark].map(|mode| {
+            let cast = shadow(&Theme::new(&Scheme::SASEON, mode));
+            assert_eq!((cast.h, cast.s, cast.l), (0., 0., 0.), "a shadow is black");
+            format!("rgb(0 0 0 / {})", cast.a)
+        });
+        format!("light-dark({light}, {dark})")
+    };
+    assert_eq!(declared("--shadow"), written(Theme::shadow));
+    assert_eq!(declared("--deep-shadow"), written(Theme::deep_shadow));
 }
 
 #[test]

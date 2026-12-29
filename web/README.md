@@ -9,8 +9,8 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
   `theme.css` and take it with `data-theme`, on the page or on one box.
 - `line.css`: the tokens (`--ground`, `--panel`, `--ink`, `--accent` …, also as Tailwind colours `bg-panel`,
   `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, the steps of form
-  (`--cut-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `cut-tr-row` (`key`, `row`, `plate`, `window` or a
-  number of pixels; and `tl`, `br`, `bl`), `hatch`, `dots-6` (the field of dots nothing stands in, 6px to half a step), `cross`, `brackets`, `stack`.
+  (`--cut-*`, `--lift-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `cut-tr-row` (`key`, `row`, `plate`, `window` or a
+  number of pixels; and `tl`, `br`, `bl`), `lift-float` and `lift-dialog` (the shadow of what floats), `hatch`, `dots-6` (the field of dots nothing stands in, 6px to half a step), `cross`, `brackets`, `stack`.
 
 ```css
 @import "tailwindcss";

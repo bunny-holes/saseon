@@ -222,7 +222,7 @@ impl ButtonCustomVariant {
         self
     }
 
-    /// GPUI Kit's shadow: the line language draws no shadow, so it is kept and not drawn.
+    /// GPUI Kit's shadow: only what floats over the window casts one here, so it is kept and not drawn.
     #[must_use]
     pub fn shadow(mut self, shadow: bool) -> Self {
         self.shadow = shadow;
