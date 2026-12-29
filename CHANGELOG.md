@@ -601,6 +601,8 @@ says so here with how to move.
   (#156).
 - `DatePicker` opens its calendar on what the field shows. The month in view, the day the arrow keys had gone to and the
   first day of a span stayed from the last time, so Return could choose a day nobody meant (#161).
+- The English and Korean homepages show the public module paths for `assets::Assets`, `label::Label` and its methods,
+  and `theme::Scheme`. A test fails on a name in the site's words that is not one of saseon's public ones. (#67)
 
 ## [0.6.0] - 2026-12-16
 
