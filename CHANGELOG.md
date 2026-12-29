@@ -9,14 +9,15 @@ says so here with how to move.
 
 ### Changed
 
+- **Removed `Controls::Cut`.** Use `Controls::Instrument`, which the Minimal preset now uses too. (#215)
 - A press on a group in the sidebar of `Settings` takes the page to it over a moment, where it jumped. So does a press on a
   part in the gallery's library, whose list now marks the part gone to, or the one at the top of the page. (#211)
 - **saseon's own colours are brighter: an apricot signal on white panels and warm paper, where it was a burnt orange on cool
   greys.** The old ones are `palettes::ORANGE` and `palettes::WARM_GREY`. Move: an app that keeps them makes its scheme,
   `Scheme::new("mine", palettes::ORANGE, palettes::WARM_GREY)`. (#209)
-- **Switches, checkboxes and radios are made anew, in one of four ways that an app picks with
-  `StyleSheet::controls`:** `Instrument`, a dark case with a cell lit in it, unless told; `Cut`, a plate that slides and a
-  diamond for a radio; `Block`, which stands out over a hard shadow while it is on; `Round`. They move as they change, and
+- **Switches, checkboxes and radios are made anew, in one of three ways that an app picks with
+  `StyleSheet::controls`:** `Instrument`, a dark case with a cell lit in it, unless told;
+  `Block`, which stands out over a hard shadow while it is on; `Round`. They move as they change, and
   their check is thick enough to see. A switch is 52 by 26, where it was 42 by 22, and a checkbox and a radio 22, where
   they were 18; the other sizes grew alike. A style preset picks a way too. Move: a row that was as tall as a switch grows by
   4px. (#209)

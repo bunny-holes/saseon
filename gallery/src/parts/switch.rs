@@ -42,7 +42,6 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 fn styles(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     let ways = [
         ("Instrument", Controls::Instrument),
-        ("Cut", Controls::Cut),
         ("Block", Controls::Block),
         ("Round", Controls::Round),
     ];

@@ -67,7 +67,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   panel alone takes `ring` (`Tone::Accent`), and a word `signal`. A picture that is
   chosen (a card, a piece on a board) keeps its face and is marked round in the ink.
 - Colour and shape are two choices. An app brings any colours as a `Scheme`, and picks one of saseon's shapes: a
-  `styles::Controls` says how a switch, a checkbox and a radio are made (`Instrument`, `Cut`, `Block`, `Round`), a
+  `styles::Controls` says how a switch, a checkbox and a radio are made (`Instrument`, `Block`, `Round`), a
   `styles::Corners` how edges are cut, for all of an app or for a region (`StyleSheet`). One painter draws every way
   (`src/draw/control.rs`), and a way changes the picture alone: a test holds what is read, the room it takes and what the
   pointer and the keys do to be the same in all. A new shape is made here, in every state and both looks.

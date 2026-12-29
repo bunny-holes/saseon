@@ -43,8 +43,6 @@ pub enum Controls {
     /// A dark case with a cell lit in it, as on an instrument. A switch is marked with a ring for off and a bar for on.
     #[default]
     Instrument,
-    /// A plate with its corner cut slides, and the colour comes in along a diagonal. A radio is a diamond.
-    Cut,
     /// A block in an ink line, which stands out over a hard shadow while it is on and goes in while it is pressed.
     Block,
     /// Round and full.
@@ -380,8 +378,7 @@ impl Preset {
         let sheet = StyleSheet::default()
             .corners(corners)
             .controls(match self {
-                Self::Industrial => Controls::Instrument,
-                Self::Minimal => Controls::Cut,
+                Self::Industrial | Self::Minimal => Controls::Instrument,
                 Self::Brutalist => Controls::Block,
                 Self::Neural | Self::Fluent => Controls::Round,
             })
