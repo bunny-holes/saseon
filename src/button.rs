@@ -1009,7 +1009,7 @@ impl Look {
             Kind::Ghost => (None, Some(theme.ink()), None),
             Kind::Primary => (
                 Some(theme.hover(theme.plate())),
-                Some(theme.ink()),
+                Some(theme.hover(theme.plate())),
                 Some(theme.onplate()),
             ),
             Kind::Plate => (

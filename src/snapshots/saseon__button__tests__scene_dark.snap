@@ -34,7 +34,6 @@ quad  #ffffff73  84,121 1x34
 quad  #ffffff73  0,155 85x1
 path  #f8b162    0,0 76x36       corners 0,0 68,0 76,8 76,36 0,36
 path  #cecdcd    0,0 76x36       corners 0,0 68,0 76,8 76,36 0,36
-path  #ffffff    0,0 76x36       edges 21
 text  #131110    17,17 42x10     glyphs 5
 text  #ffffff    17,57 33.5x10   glyphs 4
 icon  #ffffff    17,90 16x16
@@ -110,7 +109,7 @@ quad  #ffffff73  0,120 85x1
 quad  #ffffff73  0,121 1x34
 quad  #ffffff73  84,121 1x34
 quad  #ffffff73  0,155 85x1
-path  #ffffff    0,0 76x36       corners 0,0 64,0 76,12 76,36 0,36
+path  #ffffff    0,0 76x36       corners 0,0 68,0 76,8 76,36 0,36
 text  #131110    17,17 42x10     glyphs 5
 text  #ffffff    17,57 33.5x10   glyphs 4
 icon  #ffffff    17,90 16x16

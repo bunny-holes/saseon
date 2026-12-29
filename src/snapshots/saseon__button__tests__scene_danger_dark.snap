@@ -472,7 +472,7 @@ quad  #ffffff73  0,320 107x1
 quad  #ffffff73  0,321 1x34
 quad  #ffffff73  106,321 1x34
 quad  #ffffff73  0,355 107x1
-path  #fef2f2    0,120 60x36     corners 0,120 48,120 60,132 60,156 0,156
+path  #fef2f2    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
 path  #fcc9c9    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
 path  #fcc9c9    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #f87171    17,10 16x16
@@ -516,7 +516,7 @@ quad  #ffffff73  0,321 1x34
 quad  #ffffff73  106,321 1x34
 quad  #ffffff73  0,355 107x1
 path  #fcc9c9    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
-path  #fef2f2    0,160 76x36     corners 0,160 64,160 76,172 76,196 0,196
+path  #fef2f2    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
 path  #fcc9c9    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #f87171    17,10 16x16
 text  #f87171    39,17 50.5x10   glyphs 6
@@ -603,7 +603,7 @@ quad  #ffffff73  106,321 1x34
 quad  #ffffff73  0,355 107x1
 path  #fcc9c9    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
 path  #fcc9c9    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
-path  #fef2f2    0,280 115x36    corners 0,280 103,280 115,292 115,316 0,316
+path  #fef2f2    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #f87171    17,10 16x16
 text  #f87171    39,17 50.5x10   glyphs 6
 icon  #f87171    10,50 16x16

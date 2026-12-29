@@ -62,8 +62,9 @@ says so here with how to move.
   Shift+Insert pastes into it. (#194)
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
-  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
-  while it is held down. `GroupBox`'s filled look has the cut of a row. Move: a part that keeps its old corner takes it
+  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, the same at rest, under
+  the pointer and held down: a press is told by colour alone. `GroupBox`'s filled look has the cut of a row. Move: a part
+  that keeps its old corner takes it
   with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
 - **What is chosen turns over, the same way in every part: it is the plate, cut at its top right, and what it holds is
   drawn in the other look.** The chosen `ListItem`, `Tree` row, `SidebarMenuItem`, settings page and tab down the side
