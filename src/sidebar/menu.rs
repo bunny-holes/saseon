@@ -777,10 +777,7 @@ impl Tree {
         let measure = self.clone();
         let mut line = div()
             .id("sidebar-item")
-            .debug_selector({
-                let id = row.id.clone();
-                move || id.to_string()
-            })
+            .debug_selector(|| row.id.to_string())
             .relative()
             .role(Role::TreeItem)
             .aria_label(name)

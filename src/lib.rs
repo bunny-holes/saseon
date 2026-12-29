@@ -313,10 +313,10 @@ macro_rules! actions {
 
 /// GPUI Kit's behaviour layer, `gpui-base`, as `gpui_kit::base`.
 pub use gpui_base as base;
-/// Observes a native element in UI tests and preserves its type in normal builds.
-pub use gpui_base::TestSupportExt;
 /// Whether the app runs on a phone, as `gpui_kit::is_mobile`.
 pub use gpui_base::is_mobile;
+/// Observes a native element in UI tests and preserves its type in normal builds.
+pub use gpui_base::{TestSupportExt, TestTextExt};
 /// The browser integration used by [`platform`] on WebAssembly.
 #[cfg(target_family = "wasm")]
 pub use gpui_platform_web as web;

@@ -610,7 +610,6 @@ pub(crate) fn field<S: Chooser>(
     let id = this
         .id
         .unwrap_or_else(|| (S::NAME, state.entity_id()).into());
-    let selector = id.to_string();
     let height = height(this.size);
     let small = height < 36.;
     let keyboard = focus_visible(&focus, window);
@@ -631,7 +630,7 @@ pub(crate) fn field<S: Chooser>(
     let toggle = state.clone();
     let trigger = div()
         .id("trigger")
-        .debug_selector(move || selector)
+        .debug_selector(|| id.to_string())
         .relative()
         .flex()
         .items_center()

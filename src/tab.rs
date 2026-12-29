@@ -728,10 +728,7 @@ fn side_tab(
         "a tab down the side of a window shows an icon"
     );
     let name: SharedString = face.id.to_string().into();
-    let part = |part: &str| {
-        let selector = format!("{name}-{part}");
-        div().debug_selector(move || selector).absolute()
-    };
+    let part = |part: &str| div().debug_selector(|| format!("{name}-{part}")).absolute();
     let shape = face.extra.mark.as_ref().map_or_else(
         || Outline::current(cx, Chamfer::Key, chosen),
         |mark| mark.outline,
@@ -784,7 +781,6 @@ fn side_tab(
                 icon.group_hover(name.clone(), move |style| style.text_color(ink))
             }
         });
-    let selector = name.to_string();
     let Extra {
         prefix,
         suffix,
@@ -793,7 +789,7 @@ fn side_tab(
         ..
     } = face.extra;
     let tab = host
-        .debug_selector(move || selector)
+        .debug_selector(|| name.to_string())
         .group(name)
         .relative()
         .flex()

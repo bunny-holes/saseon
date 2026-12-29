@@ -182,7 +182,7 @@ impl RenderOnce for DropdownButton {
             button.stand_in(plate, !split);
             button
         });
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let caret = self.menu.take().map(|menu| {
             let name = self
                 .menu_name
@@ -202,7 +202,7 @@ impl RenderOnce for DropdownButton {
         });
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex()
             .refine_style(&self.style)
             .children(main)

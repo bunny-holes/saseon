@@ -191,7 +191,7 @@ impl RenderOnce for ButtonGroup {
             }
         });
         let horizontal = self.layout == Axis::Horizontal;
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let buttons: Vec<Button> = self
             .children
             .into_iter()
@@ -216,7 +216,7 @@ impl RenderOnce for ButtonGroup {
         let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex()
             .refine_style(&self.style)
             .when(!horizontal, gpui::Styled::flex_col)

@@ -933,10 +933,7 @@ impl SidebarMenuItem {
             .flatten();
         let row = div()
             .id("sidebar-item")
-            .debug_selector({
-                let selector = id.to_string();
-                move || selector
-            })
+            .debug_selector(|| id.to_string())
             .relative()
             .role(Role::Button)
             .aria_label(name)

@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Added
 
+- Give `Toolbar` a spoken name with `aria_label`. Use `checkbox::CheckboxState`, `TestTextExt` and
+  `test::texts` directly through Saseon. Controls now format debug selectors only when recorded. (#229)
+
 - Enable `profiler` for GPUI frame timing or `capture` for offscreen rendering. The separate
   `driver` feature lets an internal desktop build opt into GPUI Kit's window driver. (#229)
 - `SidebarMenu::from_rows` takes a shared outline and constructs row controls as they enter the

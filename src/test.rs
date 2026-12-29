@@ -9,6 +9,8 @@
 //! [`TestAppContextExt`]).
 
 mod support;
+/// Text drawn by elements observed with [`crate::TestTextExt`].
+pub use gpui_base::test_support::{TextSnapshot, texts};
 pub use saseon_core::marks::{marks, note_marks};
 pub use support::*;
 
