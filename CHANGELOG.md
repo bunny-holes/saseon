@@ -573,6 +573,8 @@ says so here with how to move.
 - The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
   short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
   what it stood on.
+- The line of a `Card` that can be pressed is ink under the pointer, along its cut, as its documentation says. Nothing of
+  it showed (#145).
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
