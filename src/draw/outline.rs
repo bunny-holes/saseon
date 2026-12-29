@@ -2,12 +2,13 @@
 //! component that explicitly supplies its own cut leaves the current family.
 
 use gpui::{
-    App, Bounds, Hsla, IntoElement, PathBuilder, Pixels, Point, RenderOnce, Window, point, px,
+    App, Bounds, Hsla, IntoElement, PathBuilder, Pixels, Point, RenderOnce, Styled as _, Window,
+    canvas, point, px,
 };
 
 use super::{
-    Border, Chamfer, Cut, RING_GAP, RING_WIDTH, cut, focus_ring_outline, outline, polygon,
-    ring_outside, shaped_plate,
+    Border, Chamfer, Cut, Lift, RING_GAP, RING_WIDTH, clip_to_polygon, cut, focus_ring_outline,
+    outline, polygon, ring_outside, shaped_plate, trace,
 };
 use crate::styles::{Corner, StyleSheet};
 
@@ -41,6 +42,36 @@ impl Outline {
 
     pub(crate) fn plate(self, fill: Option<Hsla>, border: Option<Border>) -> impl IntoElement {
         shaped_plate(self, fill, border)
+    }
+
+    /// [`super::shadow`] of a box with this outline.
+    pub(crate) fn shadow(self, lift: Lift, color: Hsla) -> impl IntoElement {
+        canvas(
+            |_, _, _| (),
+            move |bounds, (), window: &mut Window, _: &mut App| {
+                let mut path = PathBuilder::fill();
+                for outline in self.cast(bounds, lift) {
+                    trace(&outline, &mut path);
+                }
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, color);
+                }
+            },
+        )
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+    }
+
+    /// The outline again, `lift` to the right and as far down, and the part of it that the box covers, which is left out:
+    /// a box that is fading in would show it through itself. The shadow goes a pixel under the box's edge, so nothing
+    /// shows between the two.
+    pub(super) fn cast(self, bounds: Bounds<Pixels>, lift: Lift) -> [Vec<Point<Pixels>>; 2] {
+        let by = px(lift.px());
+        let fallen = self.points(bounds + point(by, by), 0.);
+        let covered = clip_to_polygon(&self.points(bounds, 1.), &fallen);
+        [fallen, covered]
     }
 
     pub(crate) fn focus(self, color: Hsla) -> impl IntoElement {

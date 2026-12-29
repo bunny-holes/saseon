@@ -88,15 +88,20 @@ accessors! {
     selection => Selection,
 }
 
-impl Theme {
-    /// What covers a filled cell under the pointer while something is being placed, and the scrim under a dialog: black
-    /// at 60%, the same in both looks.
-    pub const VEIL: Hsla = Hsla {
+/// Black that lets what is under it through, all but `share` of it.
+const fn black(share: f32) -> Hsla {
+    Hsla {
         h: 0.,
         s: 0.,
         l: 0.,
-        a: 0.6,
-    };
+        a: share,
+    }
+}
+
+impl Theme {
+    /// What covers a filled cell under the pointer while something is being placed, and the scrim under a dialog: black
+    /// at 60%, the same in both looks.
+    pub const VEIL: Hsla = black(0.6);
 
     /// The cross drawn on the veil: white, the same in both looks.
     pub const ON_VEIL: Hsla = Hsla {
@@ -106,21 +111,14 @@ impl Theme {
         a: 1.,
     };
 
-    /// What a floating notice casts under it: black at 25%, the same in both looks.
-    const SHADOW: Hsla = Hsla {
-        h: 0.,
-        s: 0.,
-        l: 0.,
-        a: 0.25,
-    };
+    /// What a floating box casts in light: a clear step down, through which what is under it is still read.
+    const SHADOW: Hsla = black(0.15);
 
-    /// What a dialog casts under it: black at 35%, the same in both looks.
-    const DEEP_SHADOW: Hsla = Hsla {
-        h: 0.,
-        s: 0.,
-        l: 0.,
-        a: 0.35,
-    };
+    /// What a dialog casts in light, on a page the veil has darkened already.
+    const DEEP_SHADOW: Hsla = black(0.35);
+
+    /// What both cast in dark: the panels are near black there, and less would not be seen on them.
+    const DARK_SHADOW: Hsla = black(0.6);
 
     /// The tokens of `scheme` in `mode`, paired the way `web/line.css` pairs them: each takes its first shade in light
     /// and its second in dark ([`Token::pairing`]).
@@ -270,26 +268,34 @@ impl Theme {
         self.tokens[token as usize]
     }
 
-    /// What a floating notice casts under it: black at 25%, the same in both looks.
+    /// What a box that floats casts on what is under it: black at 15% in light and at 60% in dark, the same in every
+    /// scheme. It falls as far as a [`Lift`](crate::Lift) says, with a hard edge.
     pub const fn shadow(&self) -> Hsla {
-        Self::SHADOW
+        match self.mode {
+            ThemeMode::Light => Self::SHADOW,
+            ThemeMode::Dark => Self::DARK_SHADOW,
+        }
     }
 
-    /// What a dialog casts under it: black at 35%, the same in both looks.
+    /// What a dialog casts on the page the veil has darkened: black at 35% in light and at 60% in dark, the same in every
+    /// scheme.
     pub const fn deep_shadow(&self) -> Hsla {
-        Self::DEEP_SHADOW
+        match self.mode {
+            ThemeMode::Light => Self::DEEP_SHADOW,
+            ThemeMode::Dark => Self::DARK_SHADOW,
+        }
     }
 
     /// Every colour of the theme by name, in the order of [`Token::ALL`], then the four that are the same in every
-    /// theme: `shadow`, `deep_shadow`, `veil` and `on_veil`. What a table of the theme lists.
+    /// scheme: `shadow`, `deep_shadow`, `veil` and `on_veil`. What a table of the theme lists.
     pub fn tokens(&self) -> [(&'static str, Hsla); Token::ALL.len() + 4] {
         let mut all = [("", Self::VEIL); Token::ALL.len() + 4];
         for (slot, token) in all.iter_mut().zip(Token::ALL) {
             *slot = (token.name(), self.token(token));
         }
         let extra = [
-            ("shadow", Self::SHADOW),
-            ("deep_shadow", Self::DEEP_SHADOW),
+            ("shadow", self.shadow()),
+            ("deep_shadow", self.deep_shadow()),
             ("veil", Self::VEIL),
             ("on_veil", Self::ON_VEIL),
         ];

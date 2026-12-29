@@ -36,7 +36,7 @@ pub use gpui_base::grid_layout::{
 use gpui_base::{box_shadow, motion::Transition};
 
 use crate::ActiveTheme as _;
-use crate::draw::Stroke;
+use crate::draw::{Lift, Stroke, square_shadow};
 use crate::motion::Pace;
 use crate::space::Space;
 
@@ -58,7 +58,7 @@ pub fn grid_layout(
     let line = px(Stroke::Mark.px());
     let chosen = box_shadow(0., 0., 0., line, theme.ink());
     let ring = box_shadow(0., 0., 0., line, theme.ring());
-    let raised = box_shadow(0., 10., 24., 0., theme.shadow());
+    let raised = square_shadow(Lift::Float, theme.shadow());
 
     GridLayout::new(id, state)
         .gap(px(Space::Gap.px()))

@@ -37,9 +37,9 @@ quad       #f5f5f3    409,103 51x1
 quad       #f87171    452,129 16x16
 text       #f5f5f3    420,89.5 28.5x8.5   glyphs 4
 text       #460b0b    457,136.5 6x7       glyphs 1
-shadow     #00000040  303,116 169x82      blur 24
 path       #f5f5f3    303,108 169x82      corners 303,108 458,108 472,122 472,190 303,190
 path       #0d0d0f    303,108 169x82      edges 21
+path       #00000026  313,118 167x82      edges 10
 text       #5a5a5f    320,134 134.5x10    glyphs 16
 quad       #f5f5f3    320,145 135x28
 quad       #0d0d0f    320,145 135x1

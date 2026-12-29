@@ -42,6 +42,11 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
   where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
   differ.
+- What floats over the window casts its own shape on it, as far to the right as down (`Lift`), so at 45 degrees, and with
+  an edge as hard as its own: a cut at the top right goes on in the shadow along one line (`draw::shadow`; `lift-float`
+  and `lift-dialog` in `line.css`). A sheet's falls on the page, from whichever side of the window it came. No shadow is
+  blurred, and what stands in the page casts none. It is black that lets what is under it through (`Theme::shadow`), more
+  of it in dark and under a dialog, where a veil has darkened the page.
 - A font has one job (`theme/src/step.rs`, `web/line.css`): a place and a measure are in saseon's lettering, a thing's
   name in Chakra Petch, a sentence in Inter Tight, a fact in JetBrains Mono. A line takes a `Step`, never a size. The
   lettering is never set under 20px. It is drawn in `xtask/src/lettering/drawing.rs`, which says what every letter keeps

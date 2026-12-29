@@ -11,7 +11,7 @@ quad    #f5f5f3    479,1 1x34
 quad    #f5f5f3    0,35 480x1
 text    #f5f5f3    223,17 33.5x10    glyphs 4
 quad    #00000099  0,0 480x360
-shadow  #00000059  0,112 480x240     blur 24
+shadow  #00000099  16,104 480x240    blur 0
 quad    #1a1a1e    0,120 480x240
 quad    #f5f5f3    0,120 480x1
 quad    #88888e    0,173 480x1

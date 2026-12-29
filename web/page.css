@@ -739,7 +739,7 @@
     border: 1px solid var(--ink);
     background: var(--panel);
     color: var(--ink);
-    box-shadow: 0 12px 32px oklch(0 0 0 / 0.18);
+    box-shadow: 10px 10px 0 var(--shadow);
     p,
     label {
       padding: 0.25rem 0.625rem;
@@ -820,7 +820,7 @@
     padding: 0.875rem;
     border: 1px solid var(--ink);
     background: var(--panel);
-    box-shadow: 0 12px 32px oklch(0 0 0 / 0.18);
+    box-shadow: 10px 10px 0 var(--shadow);
   }
   .bar .sure[open] > .form {
     min-width: 16rem;

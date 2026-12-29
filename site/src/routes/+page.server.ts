@@ -51,6 +51,7 @@ export const load: PageServerLoad = () => {
     type: { steps: textSteps(stepRs), lettering: lettering(drawingRs) },
     form: {
       cuts: formSteps(formRs, "Chamfer", "px"),
+      lifts: formSteps(formRs, "Lift", "px"),
       strokes: formSteps(formRs, "Stroke", "px"),
       paces: formSteps(formRs, "Pace", "ms"),
     },

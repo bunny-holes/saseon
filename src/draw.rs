@@ -2,18 +2,18 @@
 //! canvas that fills its parent.
 
 use gpui::{
-    Animation, AnimationExt as _, App, Bounds, FocusHandle, Hsla, InteractiveElement, IntoElement,
-    ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled, Window, canvas,
-    div, point, prelude::FluentBuilder as _, px,
+    Animation, AnimationExt as _, App, Bounds, BoxShadow, FocusHandle, Hsla, InteractiveElement,
+    IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled,
+    Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 
 use crate::motion::{Pace, ease_out};
 
 pub use saseon_core::geometry::Cut;
-/// The steps of form, from `saseon-theme`: how deep a corner is cut ([`Chamfer`]), how thick a line is ([`Stroke`]), how
-/// close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself a thing that is not now keeps
-/// ([`Fade`]).
-pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Stroke};
+/// The steps of form, from `saseon-theme`: how deep a corner is cut ([`Chamfer`]), how far a shadow falls ([`Lift`]), how
+/// thick a line is ([`Stroke`]), how close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself
+/// a thing that is not now keeps ([`Fade`]).
+pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Lift, Stroke};
 
 mod dots;
 mod outline;
@@ -77,13 +77,23 @@ fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
 
 /// A closed path through `corners`, built with `builder`: a fill or a stroke. `None` when there are no corners.
 pub fn polygon(corners: &[Point<Pixels>], mut builder: PathBuilder) -> Option<gpui::Path> {
-    let (first, rest) = corners.split_first()?;
+    if corners.is_empty() {
+        return None;
+    }
+    trace(corners, &mut builder);
+    builder.build().ok()
+}
+
+/// Goes round `corners` once with `builder`. Nothing when there are none.
+fn trace(corners: &[Point<Pixels>], builder: &mut PathBuilder) {
+    let Some((first, rest)) = corners.split_first() else {
+        return;
+    };
     builder.move_to(*first);
     for corner in rest {
         builder.line_to(*corner);
     }
     builder.close();
-    builder.build().ok()
 }
 
 /// The brackets round what is chosen where it stands free, on a board or a canvas: four corners of two bars each, 6px
@@ -321,6 +331,40 @@ fn shaped_plate(shape: Outline, fill: Option<Hsla>, border: Option<Border>) -> i
     .size_full()
 }
 
+/// What a box that floats casts on what is under it: the box's own shape in `color`, `lift` to the right and as far down,
+/// with an edge as hard as the box's. `color` lets what is under it show ([`Theme::shadow`](crate::theme::Theme::shadow),
+/// and on a veil [`Theme::deep_shadow`](crate::theme::Theme::deep_shadow)). Use it as a child of a relative box, before
+/// the [`plate`] it is cast by. It paints outside of the box, takes no room and does not hear the pointer.
+///
+/// ```
+/// use gpui::{IntoElement, ParentElement as _, Styled as _, div};
+/// use saseon::draw::{Chamfer, Lift, cut, plate, shadow};
+/// use saseon::theme::Theme;
+///
+/// # fn view(theme: &Theme) -> impl IntoElement {
+/// let corner = cut(Chamfer::Row);
+/// div()
+///     .relative()
+///     .child(shadow(corner, Lift::Float, theme.shadow()))
+///     .child(plate(corner, Some(theme.panel()), Some(theme.ink())))
+/// # }
+/// ```
+pub fn shadow(cut: Cut, lift: Lift, color: Hsla) -> impl IntoElement {
+    Outline::Cut(cut).shadow(lift, color)
+}
+
+/// [`shadow`] as a style takes it, for a box with square corners that draws its own ground.
+pub(crate) fn square_shadow(lift: Lift, color: Hsla) -> BoxShadow {
+    let by = px(lift.px());
+    BoxShadow {
+        color,
+        offset: point(by, by),
+        blur_radius: px(0.),
+        spread_radius: px(0.),
+        inset: false,
+    }
+}
+
 /// What lies past a box's cut corners, painted in `behind`: the colour the box stands on. A picture that fills a box
 /// to its edge would show in the corners the plate cuts; this, over the picture and under the line, cuts it as well.
 /// Use it as a child of a relative box.
@@ -422,6 +466,19 @@ fn clip_to_side(polygon: &[Xy], side: impl Fn(Xy) -> f32) -> Vec<Xy> {
         }
     }
     kept
+}
+
+/// The part of the convex polygon `inner` that is inside of the convex polygon `outer`, both clockwise.
+fn clip_to_polygon(inner: &[Point<Pixels>], outer: &[Point<Pixels>]) -> Vec<Point<Pixels>> {
+    let xy = |corner: &Point<Pixels>| (f32::from(corner.x), f32::from(corner.y));
+    let mut kept: Vec<Xy> = inner.iter().map(xy).collect();
+    for (index, from) in outer.iter().enumerate() {
+        let (from, to) = (xy(from), xy(&outer[(index + 1) % outer.len()]));
+        kept = clip_to_side(&kept, |(x, y)| {
+            (to.0 - from.0) * (y - from.1) - (to.1 - from.1) * (x - from.0)
+        });
+    }
+    kept.into_iter().map(|(x, y)| point(px(x), px(y))).collect()
 }
 
 /// The part of a convex polygon between the lines `x + y = low` and `x + y = high`. Empty when none is.
@@ -848,6 +905,15 @@ mod tests {
                         .child(offline_ring(22., theme.muted()))
                         .child(empty_ring(22., theme.muted())),
                 )
+                .child(
+                    at(10., 135., 80., 40.)
+                        .child(shadow(cut(Chamfer::Row), Lift::Float, theme.shadow()))
+                        .child(plate(
+                            cut(Chamfer::Row),
+                            Some(theme.panel()),
+                            Some(theme.ink()),
+                        )),
+                )
         }
     }
 
@@ -858,7 +924,7 @@ mod tests {
         scene.app().update(|cx| cx.set_reduce_motion(true));
         insta::assert_snapshot!(
             "scene_pieces",
-            scene.draw(size(px(280.), px(130.)), |_, cx| cx.new(|_| Pieces))
+            scene.draw(size(px(280.), px(195.)), |_, cx| cx.new(|_| Pieces))
         );
     }
 
@@ -968,6 +1034,41 @@ mod tests {
             clip_to_band(&cut_box, 40., 41.).is_empty(),
             "a band past the box has nothing"
         );
+    }
+
+    #[test]
+    fn a_shadow_falls_at_45_degrees_and_the_cut_goes_on_in_it() {
+        let float = Bounds::new(point(px(20.), px(10.)), size(px(200.), px(80.)));
+        let shape = Outline::Cut(cut(Chamfer::Row));
+
+        for lift in Lift::ALL {
+            let [fallen, covered] = shape.cast(float, lift);
+
+            let by = point(px(lift.px()), px(lift.px()));
+            let own = shape.points(float, 0.);
+            assert_eq!(fallen, own.iter().map(|at| *at + by).collect::<Vec<_>>());
+            // The line of the cut, x - y, is one line for both.
+            let line = |corners: &[Point<Pixels>]| [corners[1], corners[2]].map(|at| at.x - at.y);
+            assert_eq!(line(&fallen), line(&own));
+            // What the box covers is left out, short of the pixel that goes under its edge.
+            let inner = float.dilate(px(-1.));
+            assert!(covered.len() >= 4, "{covered:?}");
+            for corner in covered {
+                assert!(corner.x >= inner.left() && corner.x <= inner.right());
+                assert!(corner.y >= inner.top() && corner.y <= inner.bottom());
+                assert!(corner.x >= float.left() + by.x && corner.y >= float.top() + by.y);
+            }
+        }
+    }
+
+    #[test]
+    fn a_box_smaller_than_its_lift_covers_nothing_of_its_shadow() {
+        let mark = Bounds::new(point(px(0.), px(0.)), size(px(9.), px(9.)));
+
+        let [fallen, covered] = Outline::Cut(Cut::default()).cast(mark, Lift::Float);
+
+        assert_eq!(fallen.len(), 4);
+        assert!(covered.is_empty(), "{covered:?}");
     }
 
     #[test]

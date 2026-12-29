@@ -23,7 +23,7 @@ onwarning    #fbf4eb
 error        #a32f4c
 onerror      #fff1f3
 selection    #ffdfb8
-shadow       #00000040
+shadow       #00000026
 deep_shadow  #00000059
 veil         #00000099
 on_veil      #ffffff

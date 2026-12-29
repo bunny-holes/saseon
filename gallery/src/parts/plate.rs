@@ -5,7 +5,7 @@ use std::time::Duration;
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::button::{Button, ButtonVariants as _};
-use saseon::draw::{Chamfer, cut};
+use saseon::draw::{Chamfer, Cut, Lift, cut, plate as outline};
 use saseon::icon::IconName;
 use saseon::meter::Meter;
 use saseon::plate::Plate;
@@ -13,12 +13,12 @@ use saseon::readout::Readout;
 use saseon::space::Space;
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
-use saseon::theme::Fill;
+use saseon::theme::{ActiveTheme as _, Fill};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["plate", "fills", "low"];
+pub(super) const EXAMPLES: [&str; 4] = ["plate", "fills", "low", "over"];
 
 /// The keys the page lists: none, as a plate takes no focus itself; the test below shows it.
 #[cfg_attr(
@@ -31,6 +31,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     match example {
         "fills" => fills().into_any_element(),
         "low" => low().into_any_element(),
+        "over" => over(cx).into_any_element(),
         _ => plate(demo, cx).into_any_element(),
     }
 }
@@ -110,6 +111,39 @@ fn low() -> impl IntoElement {
                 .label("Latency")
                 .value("7.2")
                 .unit("ms"),
+        )
+}
+
+/// It stands over a drawing, sheets one behind the other, whose lines go on in its shadow.
+fn over(cx: &Context<Demo>) -> impl IntoElement {
+    let ink = cx.theme().ink();
+    let sheets = (0..8_u8).map(move |at| {
+        let along = px(f32::from(at) * 20.);
+        div()
+            .absolute()
+            .left(along)
+            .bottom(along)
+            .w(px(180.))
+            .h(px(100.))
+            .child(outline(Cut::default(), None, Some(ink)))
+    });
+    div()
+        .relative()
+        .w_full()
+        .max_w(px(320.))
+        .h(px(240.))
+        .children(sheets)
+        .child(
+            Plate::new("over", Fill::Accent)
+                .absolute()
+                .top(px(Space::Section.px()))
+                .left(px(Space::Section.px()))
+                .w(px(232.))
+                .lift(Lift::Dialog)
+                .gap_by(Space::Gap)
+                .child(div().step(Step::Mono).child("Exploded view 1"))
+                .child(div().step(Step::Banner).child("Module 04"))
+                .child(Button::new("sheet").label("Open the sheet").plate()),
         )
 }
 

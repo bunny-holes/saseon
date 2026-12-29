@@ -21,13 +21,15 @@ use saseon_kit::window_layers::{DialogId, NotificationId, WindowLayers, WindowSt
 
 use crate::Placement;
 use crate::dialog::{AlertDialog, Close, Dialog};
+use crate::draw::Lift;
 use crate::notification::{DismissRequest, Notification};
 use crate::sheet::Sheet;
+use crate::space::Space;
 
 /// How long a notification that hides by itself stays, as GPUI Kit's.
 const AUTOHIDE: Duration = Duration::from_secs(5);
-/// How far the notifications stand from each other.
-const NOTIFICATION_GAP: f32 = 8.;
+/// How far the notifications stand from each other: the shadow of one ends before the next begins.
+const NOTIFICATION_GAP: Space = Space::Inset;
 /// How often the toasts' clock is read while one is coming, going or counting down, as in GPUI Kit.
 const ADVANCE: Duration = Duration::from_millis(50);
 
@@ -35,8 +37,9 @@ const ADVANCE: Duration = Duration::from_millis(50);
 /// while the stack is closed.
 fn motion() -> ToastMotion {
     ToastMotion {
-        collapsed_peek: px(NOTIFICATION_GAP),
-        expanded_gap: px(NOTIFICATION_GAP),
+        // One under another comes out as far as the shadow of that one falls.
+        collapsed_peek: px(Lift::Float.px()),
+        expanded_gap: px(NOTIFICATION_GAP.px()),
         collapsed_scale_step: 0.,
         ..ToastMotion::sonner()
     }

@@ -39,7 +39,7 @@ mod token;
 mod tone;
 
 pub use color::{Oklch, oklch};
-pub use form::{Chamfer, Dot, Fade, Hatch, Pace, Stroke};
+pub use form::{Chamfer, Dot, Fade, Hatch, Lift, Pace, Stroke};
 #[cfg(feature = "gpui")]
 pub use notification::{NotificationDelivery, NotificationSettings};
 pub use scheme::{Palette, Role, Scheme, Shade};

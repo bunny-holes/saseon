@@ -175,13 +175,13 @@ export function themePairs(tokenRs: string): Pairing[] {
 }
 
 /**
- * The tokens of web/line.css's :root (and [data-theme]) as pairs of palette colours. A token derived by mixing (`--accent-hover`) is not a
- * pair and is left out.
+ * The tokens of web/line.css's :root (and [data-theme]) as pairs of palette colours. A token derived by mixing
+ * (`--accent-hover`) and the black of a shadow (`--shadow`) are no pairs and are left out.
  */
 export function pairings(lineCss: string): Pairing[] {
   const root = between(lineCss, "[data-theme] {", "\n}", "web/line.css");
   return [...root.matchAll(/^\s*--([\w-]+): (.+);$/gm)]
-    .filter(([, , value]) => !value.startsWith("color-mix("))
+    .filter(([, , value]) => !value.startsWith("color-mix(") && !value.includes("rgb(0 0 0 / "))
     .map(([, name, value]) => {
       const both = /^light-dark\(var\(--color-([\w-]+)\), var\(--color-([\w-]+)\)\)$/.exec(value);
       if (both) return { name, light: both[1], dark: both[2] };
@@ -200,7 +200,7 @@ export interface FormStep {
   value: number;
 }
 
-/** The steps of `scale` (`Chamfer`, `Stroke`, `Pace`) in theme/src/form.rs, each with what its `read` (`px`, `ms`) gives. */
+/** The steps of `scale` (`Chamfer`, `Lift`, `Stroke`, `Pace`) in theme/src/form.rs, each with what its `read` (`px`, `ms`) gives. */
 export function formSteps(formRs: string, scale: string, read: string): FormStep[] {
   const path = "theme/src/form.rs";
   const item = between(formRs, `impl ${scale} {`, "\n}\n", path);

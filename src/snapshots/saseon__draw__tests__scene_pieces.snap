@@ -1,8 +1,8 @@
 ---
 source: src/draw.rs
-expression: "scene.draw(size(px(280.), px(130.)), |_, cx| cx.new(|_| Pieces))"
+expression: "scene.draw(size(px(280.), px(195.)), |_, cx| cx.new(|_| Pieces))"
 ---
-window 280x130
+window 280x195
 path  #f5f5f3    10,10 80x40               corners 10,10 90,10 90,41 81,50 10,50
 path  #0d0d0f    10,10 80x40               edges 21
 path  #5a5a5f    100,10 80x40              edges 196
@@ -27,6 +27,9 @@ path  #5a5a5fcc  213.61,73.55 14.84x14.9   edges 46 curved
 path  #ed5f1e    156.3,76.3 9.4x9.4        edges 16 curved
 path  #5a5a5fcc  247.68,77.68 6.65x6.65    edges 16 curved
 path  #0d0d0f    188.71,78.71 4.58x4.58    edges 8 curved
+path  #f5f5f3    10,135 80x40              corners 10,135 76,135 90,149 90,175 10,175
+path  #0d0d0f    10,135 80x40              edges 21
+path  #00000026  20,145 80x40              edges 10
 quad  #88888e    21,67 1x9
 quad  #88888e    17,71 9x1
 quad  #88888e    58,104 1x9

@@ -1,20 +1,20 @@
 //! The draft's ask dialog (`design/src/lib/components/AskDialog.svelte`): a question before a risky action.
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla,
-    InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::StyledExt as _;
 
 use super::{
     Close, Closed, ContentBuilder, DialogButtonProps, DialogContent, DialogEntrance, DialogProps,
-    Layer, answers, plain_text, veil,
+    Layer, answers, cast, plain_text, veil,
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
@@ -332,9 +332,6 @@ impl Styled for AlertDialog {
 const WIDTH: f32 = 400.;
 /// The draft's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
-/// The draft's `rgb(0 0 0 / .35)` shadow's drop and spread.
-const SHADOW_DROP: f32 = 24.;
-const SHADOW_BLUR: f32 = 48.;
 
 const BODY_PADDING: f32 = 20.;
 const BODY_GAP: f32 = 16.;
@@ -413,6 +410,8 @@ impl RenderOnce for AlertDialog {
             }
             None => None,
         };
+        // Drawn in a view of the app's it stands on no veil.
+        let veiled = host.is_some() && props.overlay;
         let dialog = div()
             .id("ask")
             .debug_selector(|| "ask".to_owned())
@@ -424,14 +423,7 @@ impl RenderOnce for AlertDialog {
             .flex_col()
             .p(px(BORDER))
             .text_color(theme.ink())
-            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
-            .shadow(vec![BoxShadow {
-                color: theme.deep_shadow(),
-                offset: point(px(0.), px(SHADOW_DROP)),
-                blur_radius: px(SHADOW_BLUR),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .child(shadow(self.cut, Lift::Dialog, cast(veiled, &theme)))
             .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             .refine_style(&self.style)
             .children(words)

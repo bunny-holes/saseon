@@ -3,22 +3,22 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, ElementId, FocusHandle, InteractiveElement as _,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement as _,
     IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::icon::IconName;
 #[cfg(doc)]
 use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::window_ext::WindowExt as _;
 use crate::{Sizable as _, component::Size};
 
@@ -50,9 +50,6 @@ type ContentBuilder = Rc<dyn Fn(DialogContent, &mut Window, &mut App) -> DialogC
 
 /// The frame's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
-/// The ask dialog's shadow.
-const SHADOW_DROP: f32 = 24.;
-const SHADOW_BLUR: f32 = 48.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
 
@@ -681,14 +678,7 @@ impl RenderOnce for Dialog {
             .when_some(props.max_width, gpui::Styled::max_w)
             .max_h_full()
             .p(px(BORDER))
-            // The box shadow is a rectangle, so it ignores the cut corner.
-            .shadow(vec![BoxShadow {
-                color: theme.deep_shadow(),
-                offset: point(px(0.), px(SHADOW_DROP)),
-                blur_radius: px(SHADOW_BLUR),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .child(shadow(self.cut, Lift::Dialog, cast(props.overlay, &theme)))
             .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -757,6 +747,15 @@ pub(crate) fn answers(
     (decided(button_props.ok()), decided(button_props.cancel()))
 }
 
+/// What a dialog or a sheet casts: more of it where its veil has darkened the page.
+pub(crate) fn cast(veiled: bool, theme: &Theme) -> Hsla {
+    if veiled {
+        theme.deep_shadow()
+    } else {
+        theme.shadow()
+    }
+}
+
 /// The veil over the whole window that a dialog stands on, in its middle, kept `MARGIN` from the edges by its host. It
 /// takes every press and the pointer, so nothing behind is reached; a press on it runs `close`, when there is one. It is
 /// drawn only when `drawn`.
@@ -793,7 +792,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::switch::Switch;
     use crate::test::{self, SceneTest, TestWindowExt as _};
-    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::theme::{Scheme, ThemeMode};
 
     /// As GPUI Kit's, an action can carry how a dialog comes in, and a size, read from JSON by their names.
     #[test]

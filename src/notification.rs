@@ -7,16 +7,15 @@ use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, Context, ElementId, EventEmitter, FocusHandle,
-    FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Render,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
-    div, point, px, svg,
+    AnyElement, App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, FontWeight,
+    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Render, RenderOnce,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, px, svg,
 };
 use gpui_base::{StyledExt as _, Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, focus_ring, focus_visible, plate, shadow};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
@@ -486,14 +485,7 @@ impl Notification {
             .pl(px(BORDER + PADDING_LEFT))
             .pr(px(BORDER + PADDING_RIGHT))
             .text_color(theme.onplate())
-            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
-            .shadow(vec![BoxShadow {
-                color: theme.shadow(),
-                offset: point(px(0.), px(10.)),
-                blur_radius: px(24.),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .child(shadow(self.cut, Lift::Float, theme.shadow()))
             .child(plate(self.cut, Some(theme.plate()), None))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);

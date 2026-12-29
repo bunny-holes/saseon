@@ -10,7 +10,7 @@
 use gpui::{Styled, px};
 pub use gpui_base::{StyledExt, h_flex, v_flex};
 
-use crate::draw::Fade;
+use crate::draw::{Fade, Lift, square_shadow};
 use crate::space::Space;
 use crate::text::Step;
 use crate::theme::{Fill, Theme, Tone};
@@ -125,8 +125,8 @@ pub trait ThemeStyled: Styled + Sized {
     }
 
     /// GPUI Kit's look of a box that floats over the window, in saseon's: the panel, its text in the ink, a 1px ink
-    /// line and the floating shadow. The cut corner a floating part of saseon's has needs a child; a box of the app's
-    /// keeps square corners.
+    /// line and the shadow of what floats. The cut corner a floating part of saseon's has needs a child; a box of the
+    /// app's keeps square corners.
     #[must_use]
     fn popover_style(self, cx: &gpui::App) -> Self {
         let theme = crate::theme::ActiveTheme::theme(cx);
@@ -134,13 +134,7 @@ pub trait ThemeStyled: Styled + Sized {
             .text_color(theme.ink())
             .border_1()
             .border_color(theme.ink())
-            .shadow(vec![gpui::BoxShadow {
-                color: theme.shadow(),
-                offset: gpui::point(px(0.), px(8.)),
-                blur_radius: px(24.),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .shadow(vec![square_shadow(Lift::Float, theme.shadow())])
     }
 }
 
