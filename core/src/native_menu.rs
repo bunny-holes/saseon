@@ -22,7 +22,6 @@ pub fn pop_up(
 #[cfg(target_os = "macos")]
 mod system {
     use gpui::{App, Pixels, Point, Window};
-    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
     use super::Entry;
 
@@ -33,14 +32,7 @@ mod system {
         cx: &mut App,
         chosen: impl FnOnce(usize, &mut Window, &mut App) + 'static,
     ) -> bool {
-        let Some(view) =
-            HasWindowHandle::window_handle(window)
-                .ok()
-                .and_then(|handle| match handle.as_raw() {
-                    RawWindowHandle::AppKit(appkit) => Some(appkit.ns_view.as_ptr() as usize),
-                    _ => None,
-                })
-        else {
+        let Some(view) = crate::window::appkit_view(window) else {
             return false;
         };
         let at = (

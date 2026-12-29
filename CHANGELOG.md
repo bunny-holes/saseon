@@ -316,8 +316,9 @@ says so here with how to move.
 - `live_picture`: a picture that changes in parts while it is shown, as another computer's screen, a camera or a game
   does. The app gives it as `Tile`s; one that is a clone of a tile shown before is not uploaded again, and one that is
   gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,
-  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` draws the app's own pointer
-  over it in place of the system's (macOS and Windows) (#135).
+  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` says what the pointer looks
+  like over it: the system's, none, or one the app gives. On macOS the system itself shows that one, so it moves apart
+  from the window's frames (#137); on Windows it is drawn in the window in place of the system's (#135).
 - `board`: a grid of cells things stand in, for a reader to arrange. A `Board` holds a `Piece` in each cell, a `Join`
   between two neighbours (live with a word over it, or down) and, while something is being placed, a `Slot` over each
   cell that takes it or refuses. A `Shelf` beside it holds what has no cell yet. A piece is there, in the accent, not
