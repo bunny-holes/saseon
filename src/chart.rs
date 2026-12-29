@@ -1,5 +1,5 @@
 //! GPUI Kit's charts, taken into `saseon-kit` and drawn in saseon's colours: [`LineChart`], [`AreaChart`],
-//! [`BarChart`], [`PieChart`], [`RadarChart`], [`CandlestickChart`] and [`SankeyChart`], each a builder over the app's
+//! [`BarChart`], [`PieChart`], [`RadarChart`], [`RadialBarChart`], [`ScatterChart`], [`CandlestickChart`] and [`SankeyChart`], each a builder over the app's
 //! data, with an axis, a grid and a tooltip over the datum under the pointer.
 //!
 //! The colours are [`crate::plot::PlotColors`], which [`crate::init`] sets from the theme and keeps in step with it:

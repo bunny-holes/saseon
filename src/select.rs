@@ -279,6 +279,13 @@ impl<D: SearchableListDelegate> Select<D> {
         self
     }
 
+    /// Let long titles wrap to the menu width and fit each row to its content.
+    #[must_use]
+    pub fn variable_item_height(mut self, variable: bool) -> Self {
+        self.field.variable_item_height = variable;
+        self
+    }
+
     /// How tall the list grows before it scrolls.
     #[must_use]
     pub fn menu_max_h(mut self, max_h: impl Into<Length>) -> Self {

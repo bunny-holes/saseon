@@ -14,6 +14,7 @@ use gpui::{
     InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Subscription,
     WeakFocusHandle, Window, deferred, div, px,
 };
+use gpui_base::StyledExt as _;
 use gpui_base::{
     ToastManager, ToastMotion, ToastOptions, ToastStack, ToastStackState, ToastTransitionStatus,
 };
@@ -96,6 +97,24 @@ impl Render for LayersHost {
 }
 
 impl gpui_base::RootPlugin for LayersHost {
+    fn prepare(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if cx.has_global::<crate::theme::UseTypography>() {
+            window.set_rem_size(cx.global::<gpui_base::Theme>().tokens.typography.md.size);
+        }
+    }
+
+    fn style(&self, surface: &mut gpui::Stateful<gpui::Div>, _: &mut Window, cx: &mut App) {
+        if cx.has_global::<crate::theme::UseTypography>() {
+            let typography = &cx.global::<gpui_base::Theme>().tokens.typography;
+            let text = &mut surface.style().text;
+            text.font_family = Some(typography.sans.clone());
+            text.font_size = Some(gpui::rems(1.).into());
+        }
+        if gpui_base::LayoutDirection::global(cx).is_rtl() {
+            surface.style().text.text_align = Some(gpui::TextAlign::Right);
+        }
+    }
+
     /// The window's edge round everything, in a window [`open_window`](crate::open_window) took the system frame off.
     fn decorate(
         &self,
@@ -113,6 +132,15 @@ impl gpui_base::RootPlugin for LayersHost {
     }
 }
 
+/// Each anchor has its own focus scope and hover state, even if the stack is
+/// laid out as a column and never needs to unfold.
+struct Stack {
+    anchor: Anchor,
+    state: ToastStackState,
+    focus: FocusHandle,
+    hovered: Rc<std::cell::Cell<bool>>,
+}
+
 /// The dialogs and notifications over one window.
 struct Layers {
     dialogs: WindowLayers<Layer>,
@@ -120,7 +148,7 @@ struct Layers {
     toasts: ToastManager<NotificationId, Entity<Notification>>,
     /// What each place's stack keeps between frames: each toast's height, whether the pointer or the focus opened it,
     /// and its focus.
-    stacks: Vec<(Anchor, ToastStackState, FocusHandle)>,
+    stacks: Vec<Stack>,
     /// What had the focus before a toast took it, which gives it back as it goes.
     before_toasts: Option<WeakFocusHandle>,
     /// What closes each toast when it asks to.
@@ -304,7 +332,13 @@ impl Layers {
                 cx.background_executor().timer(ADVANCE).await;
                 let running = this.update_in(cx, |this, window, cx| {
                     let now = cx.background_executor().now();
-                    let expanded = this.stacks.iter().any(|(_, stack, _)| stack.is_expanded());
+                    let expanded = if notification_settings(cx).expanded {
+                        this.stacks.iter().any(|stack| {
+                            stack.hovered.get() || stack.focus.contains_focused(window, cx)
+                        })
+                    } else {
+                        this.stacks.iter().any(|stack| stack.state.is_expanded())
+                    };
                     let changes = this.toasts.advance(now, expanded);
                     for (ids, phase) in [
                         (&changes.presented, ToastTransitionStatus::Present),
@@ -403,13 +437,14 @@ impl Layers {
     /// The stack of each place a notification shown stands at, with the newest the theme's settings let show.
     fn stacks(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         if self.toasts.is_empty() {
+            self.stacks.clear();
             return Vec::new();
         }
         // Drawn again whenever the focus moves, so this is what had it last.
         if !self
             .stacks
             .iter()
-            .any(|(_, _, stack)| stack.contains_focused(window, cx))
+            .any(|stack| stack.focus.contains_focused(window, cx))
         {
             self.before_toasts = window.focused(cx).map(|focused| focused.downgrade());
         }
@@ -424,43 +459,77 @@ impl Layers {
         }
         let viewport = window.viewport_size();
         let margins = settings.margins;
-        let width = settings.width;
+        self.stacks
+            .retain(|stack| groups.iter().any(|(at, _)| *at == stack.anchor));
+        let width = settings
+            .width
+            .min((viewport.width - margins.left - margins.right).max(px(0.)));
         groups
             .into_iter()
             .map(|(anchor, notes)| {
-                let (state, focus) = if let Some((_, state, focus)) =
-                    self.stacks.iter().find(|(at, _, _)| *at == anchor)
-                {
-                    (state.clone(), focus.clone())
-                } else {
-                    let (state, focus) = (ToastStackState::default(), cx.focus_handle());
-                    self.stacks.push((anchor, state.clone(), focus.clone()));
-                    (state, focus)
-                };
-                let stack = notes.into_iter().fold(
-                    ToastStack::new(stack_id(anchor), state),
-                    |stack, (id, note)| stack.item(format!("{id:?}"), note),
-                );
+                let index = self
+                    .stacks
+                    .iter()
+                    .position(|stack| stack.anchor == anchor)
+                    .unwrap_or_else(|| {
+                        self.stacks.push(Stack {
+                            anchor,
+                            state: ToastStackState::default(),
+                            focus: cx.focus_handle(),
+                            hovered: Rc::default(),
+                        });
+                        self.stacks.len() - 1
+                    });
+                let host = &self.stacks[index];
                 let centre_x = (viewport.width - width) / 2.;
-                let stack = stack
+                let place = |style: gpui::StyleRefinement| {
+                    let stack = style.absolute().w(width);
+                    match anchor {
+                        Anchor::TopLeft => stack.top(margins.top).left(margins.left),
+                        Anchor::TopCenter => stack.top(margins.top).left(centre_x),
+                        Anchor::BottomLeft => stack.bottom(margins.bottom).left(margins.left),
+                        Anchor::BottomCenter => stack.bottom(margins.bottom).left(centre_x),
+                        Anchor::BottomRight => stack.bottom(margins.bottom).right(margins.right),
+                        Anchor::LeftCenter => stack.top(viewport.height / 2.).left(margins.left),
+                        Anchor::RightCenter => stack.top(viewport.height / 2.).right(margins.right),
+                        Anchor::TopRight => stack.top(margins.top).right(margins.right),
+                    }
+                };
+                if settings.expanded {
+                    use gpui::StatefulInteractiveElement as _;
+                    let hovered = host.hovered.clone();
+                    let room = (viewport.height - margins.top - margins.bottom).max(px(0.));
+                    return div()
+                        .id(stack_id(anchor))
+                        .track_focus(&host.focus)
+                        .on_hover(move |over, _, _| hovered.set(*over))
+                        .occlude()
+                        .flex()
+                        .flex_col()
+                        .gap(px(NOTIFICATION_GAP.px()))
+                        .max_h(room)
+                        .overflow_y_scroll()
+                        .refine_style(&place(gpui::StyleRefinement::default()))
+                        .children(
+                            notes
+                                .into_iter()
+                                .map(|(_, note)| div().flex_none().child(note)),
+                        )
+                        .into_any_element();
+                }
+                host.hovered.set(false);
+                notes
+                    .into_iter()
+                    .fold(
+                        ToastStack::new(stack_id(anchor), host.state.clone()),
+                        |stack, (id, note)| stack.item(format!("{id:?}"), note),
+                    )
                     .motion(motion())
                     .placement(anchor)
-                    .focus_handle(focus)
-                    // A press on a notification is not one on what lies under it.
+                    .focus_handle(host.focus.clone())
                     .occlude()
-                    .absolute()
-                    .w(width);
-                let stack = match anchor {
-                    Anchor::TopLeft => stack.top(margins.top).left(margins.left),
-                    Anchor::TopCenter => stack.top(margins.top).left(centre_x),
-                    Anchor::BottomLeft => stack.bottom(margins.bottom).left(margins.left),
-                    Anchor::BottomCenter => stack.bottom(margins.bottom).left(centre_x),
-                    Anchor::BottomRight => stack.bottom(margins.bottom).right(margins.right),
-                    Anchor::LeftCenter => stack.top(viewport.height / 2.).left(margins.left),
-                    Anchor::RightCenter => stack.top(viewport.height / 2.).right(margins.right),
-                    Anchor::TopRight => stack.top(margins.top).right(margins.right),
-                };
-                stack.into_any_element()
+                    .refine_style(&place(gpui::StyleRefinement::default()))
+                    .into_any_element()
             })
             .collect()
     }
@@ -518,6 +587,9 @@ pub trait WindowExt: Sized {
     /// Whether a dialog is open over the window.
     fn has_active_dialog(&mut self, cx: &mut App) -> bool;
 
+    /// The identity of the topmost dialog, including a sheet on the same stack.
+    fn active_dialog(&self, cx: &App) -> Option<DialogId>;
+
     /// Opens a [`Sheet`] along the window's right edge, as [`Self::open_sheet_at`] does.
     fn open_sheet<F>(&mut self, cx: &mut App, build: F)
     where
@@ -558,6 +630,9 @@ pub trait WindowExt: Sized {
     /// Takes away the notification filed under `T` and `key` with [`Notification::id1`].
     fn remove_notification1<T: Sized + 'static>(&mut self, key: impl Into<ElementId>, cx: &mut App);
 
+    /// The notifications currently shown, in stack order.
+    fn notifications(&self, cx: &App) -> Vec<Entity<Notification>>;
+
     /// Takes away every notification.
     fn clear_notifications(&mut self, cx: &mut App);
 
@@ -597,6 +672,16 @@ impl WindowExt for Window {
 
     fn has_active_dialog(&mut self, cx: &mut App) -> bool {
         Layers::read(self, cx).has_active_dialog()
+    }
+
+    fn active_dialog(&self, cx: &App) -> Option<DialogId> {
+        let layers = WindowStates::<Layers>::get(self, cx)?;
+        layers
+            .read(cx)
+            .dialogs
+            .dialogs()
+            .last()
+            .map(saseon_kit::window_layers::ActiveDialog::id)
     }
 
     fn open_sheet_at<F>(&mut self, placement: Placement, cx: &mut App, build: F)
@@ -680,6 +765,18 @@ impl WindowExt for Window {
         Layers::update(self, cx, |layers, window, cx| {
             layers.dismiss(|shown| *shown == id, window, cx);
         });
+    }
+
+    fn notifications(&self, cx: &App) -> Vec<Entity<Notification>> {
+        let Some(layers) = WindowStates::<Layers>::get(self, cx) else {
+            return Vec::new();
+        };
+        layers
+            .read(cx)
+            .toasts
+            .visible(notification_settings(cx).max_items)
+            .map(|(_, note, _)| note.clone())
+            .collect()
     }
 
     fn clear_notifications(&mut self, cx: &mut App) {

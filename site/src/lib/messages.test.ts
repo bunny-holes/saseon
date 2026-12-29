@@ -10,7 +10,7 @@ const rust = import.meta.glob<string>("../../../src/**/*.rs", {
   eager: true,
 });
 /** The crates of saseon's whose items it gives an app under its own name. */
-const crates = import.meta.glob<string>("../../../{assets,core,kit,theme}/src/**/*.rs", {
+const crates = import.meta.glob<string>("../../../{assets,core,kit}/src/**/*.rs", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -46,13 +46,16 @@ pub mod theme;
 mod hidden;
 pub use hidden::{View, Other as Alias};
 pub use gpui_base::Disableable;
+pub use saseon_assets::IconName;
 `,
-    "theme.rs": `pub use saseon_theme::Theme;
+    "saseon_assets/lib.rs": `mod icon;
+pub use crate::icon::IconName;
 `,
-    "saseon_theme/lib.rs": `mod theme;
-pub use crate::theme::Theme;
+    "saseon_assets/icon.rs": `pub enum IconName {}`,
+    "theme.rs": `mod appearance;
+pub use appearance::Theme;
 `,
-    "saseon_theme/theme.rs": `pub struct Theme;
+    "theme/appearance.rs": `pub struct Theme;
 impl Theme {
     pub fn change() {}
     pub(crate) fn held() {}
@@ -77,7 +80,7 @@ impl Other {
       {
         en: {
           api: terms("saseon::label::Label::micro", "Alias::new", "View", "Disableable"),
-          crates: terms("theme::Theme", "theme::Theme::change"),
+          crates: terms("theme::Theme", "theme::Theme::change", "IconName"),
           other: terms("Cargo.toml", "src/theme.rs", "bg-panel", "cargo xtask check", "None"),
         },
         ko: {

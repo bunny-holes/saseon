@@ -3,16 +3,14 @@
 A line language for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
 taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon's own.
 
-- Eight Rust packages share the workspace release version (`[workspace.package]`). A ninth package,
+- Six Rust packages share the workspace release version (`[workspace.package]`). A seventh package,
   `saseon-gpui-macros`, has an independent version and an exact pin.
 
   | Crate | Folder | Holds |
   | --- | --- | --- |
-  | `saseon` | `src/` | the design: `draw`, `styled`, `text`, `label`, `icon`, every part, the window's frame and strip, `init`; it re-exports the others at the paths an app uses |
+  | `saseon` | `src/` | the design and built-in schemes: `theme`, `draw`, `styled`, `text`, `label`, `icon`, every part, the window's frame and strip, `init`; it re-exports the others at the paths an app uses |
   | `saseon-core` | `core/` | behaviour added to `gpui-base`: `a11y`, `app`, `keys`, `hover`, `image`, `platform`, `window` (frame off, region, resize strips), `surface`, reduce motion, `guard`, `message_scroller`'s state, the window keys |
-  | `saseon-theme` | `theme/` | colour: `Oklch`, `Palette`, `Scheme`, `Role`, `Shade`, `Token`, `Pairing`, `Tone`, `Fill`, `Space`, `Step`; with the feature `gpui` (default) `Theme` and `ActiveTheme` |
   | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs (saseon's, and Lucide's in the line's stroke, ISC), `IconName`, `IconNamed`, `Assets`, `AllAssets`, `icon_assets!` |
-  | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
   | `saseon-component-macros` | `kit/component-macros/` | Kit's `IntoPlot` and `icon_named!` (Apache-2.0) |
   | `saseon-gpui-macros` | `kit/gpui-macros/` | The separately versioned GPUI macros for the app's name for saseon (Apache-2.0) |
@@ -21,9 +19,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   `saseon-web` (`web/`, which reads the fonts from `assets/`), `saseon-gallery` (`gallery/`) and `xtask` are
   private Cargo packages. The CSS package in `web/` goes to npm separately.
 - The boundary: a module that knows a colour, a size or a shape is in `saseon`; one that knows none is in
-  `saseon-core`. `saseon-core` depends on neither `saseon` nor `saseon-theme`, so the compiler keeps the line; a shape
-  the window needs (its cut corners) reaches core as a value from `saseon`. `saseon-test` does not depend on `saseon`,
-  which takes it under the feature `test-support`.
+  `saseon-core`. `saseon-core` does not depend on `saseon`, so the compiler keeps the line; a shape
+  the window needs (its cut corners) reaches core as a value from `saseon`. The `test-support` feature enables the test helpers in `src/test/` and the accessibility recorder in core.
 - saseon follows semver from 0.6.0. In 0.x a breaking change raises the minor version and a fix or an addition the
   patch; raising the supported Rust (`rust-version`) is a minor change. When there is a crates.io baseline,
   `cargo semver-checks` compares the next release against it before publication. Public enums and structs that may grow are
@@ -31,7 +28,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 
 - Nothing here knows what an app is about: no business words in names, fields, types or default text. An app's own parts
   (Burrow's logo, for one) stay in the app.
-- Colours are made only in `saseon-theme` (`theme/`). Every other file reads `Theme` tokens. Colour is Skeleton's colour system as it
+- Colours are made only in `saseon::theme` (`src/theme/`). Every other file reads `Theme` tokens. Colour is Skeleton's colour system as it
   is: a `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface) of eleven OKLCH shades
   with their contrast colours, and light and dark are two pairings of one scheme, not two schemes. The built-in schemes
   are few and named after lines (`saseon`, the default; `jikseon`, `gokseon` and `neungseon`, which differ from it in their
@@ -39,7 +36,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   own colours as a `Scheme` of its own (`Scheme::new`, `const`), and checks it with `saseon::test::pairs`.
 - The look is saseon's own: the line language's tokens, the `draw` primitives, the gallery and `web/`. A new part
   is drawn from those; Burrow's draft is no longer the reference.
-- Form has steps and a rule (`theme/src/form.rs`, `web/line.css`). A filled shape is a plate and has one cut, at its top
+- Form has steps and a rule (`src/theme/form.rs`, `web/line.css`). A filled shape is a plate and has one cut, at its top
   right, by a `Chamfer`; a shape that is only a line is square, and so is a mark under 24px; the window alone has two
   cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
   where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
@@ -49,7 +46,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   and `lift-dialog` in `line.css`). A sheet's falls on the page, from whichever side of the window it came. No shadow is
   blurred, and what stands in the page casts none. It is black that lets what is under it through (`Theme::shadow`), more
   of it in dark and under a dialog, where a veil has darkened the page.
-- A font has one job (`theme/src/step.rs`, `web/line.css`): a place and a measure are in saseon's lettering, a thing's
+- A font has one job (`src/theme/step.rs`, `web/line.css`): a place and a measure are in saseon's lettering, a thing's
   name in Chakra Petch, a sentence in Inter Tight, a fact in JetBrains Mono. A line takes a `Step`, never a size. The
   lettering is never set under 20px. It is drawn in `xtask/src/lettering/drawing.rs`, which says what every letter keeps
   to, and made with `cargo xtask lettering`; Korean falls to the system's font, bold, since on the same grid a syllable
@@ -119,7 +116,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      Follow Kit's root facade with GPUI's own `Size`, `base`, `platform`, `application`, `assets`, `init`, `open_window`
      and `is_mobile`. Match `gpui_kit::component` under `saseon::component`, including Kit's names, builders,
      traits, delegates and events. `kit/compat` is
-     Kit 1.1's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
+     Kit 1.2's own stories with `gpui_kit` renamed and nothing else; `cargo xtask compat` compiles them, and a gap it
      shows is filled in saseon, never in the stories. What differs on purpose is named in `kit/compat/meant.txt`: it
      fails on an error about anything else. It is no part of `check` or CI.
   7. A Kit case is done as Kit does it or not taken at all: a size, a variant or a builder Kit has is never folded into
@@ -144,7 +141,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   owner says so.
 - `web/` is the line language for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
   2026-12-11 with its owner's leave; the draft now uses it. Its schemes (`web/themes/`) are the `Scheme`s of
-  `theme/src/scheme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Token::pairing` does: a change of colour is
+  `src/theme/scheme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Token::pairing` does: a change of colour is
   made in both, and a test there fails when they differ. It is published to npm as `saseon`.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
   It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
@@ -156,7 +153,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   Its pictures on the homepage are retaken at a release: `cargo xtask shots <macos|ios|linux|windows>` on each
   platform, then `cargo xtask webp` puts them on the site.
 - `site/` is the homepage (saseon.xiyo.dev): SvelteKit, Tailwind and Skeleton on vite-plus, the stack of Burrow's draft,
-  drawn with `web/`; colours come from the tokens, never written in a page. It reads `theme/src/`, the palettes and pairs of
+  drawn with `web/`; colours come from the tokens, never written in a page. It reads `src/theme/`, the palettes and pairs of
   `web/`, the icons, the fonts and the gallery's code when it is built and stops on a name it cannot find. It is prerendered and sends no
   script. Write the page's text in both Paraglide message files (`site/messages/en.json` and `ko.json`). English keeps
   the page's address and Korean adds `/ko/`. The address alone picks the language. The site's words are in those two
@@ -194,9 +191,9 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 - When the GPUI macro code changes, update `kit/gpui-macros/Cargo.toml` and the exact
   `saseon-gpui-macros` pin together. For an approved macro release use `cargo xtask publish-gpui-macros`
   before publishing any Saseon version that needs the new snapshot. `cargo xtask publish --dry-run`
-  packs both groups locally. A normal Saseon release publishes only the eight packages sharing its version.
+  packs both groups locally. A normal Saseon release publishes only the six packages sharing its version.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
-  `Cargo.toml` (`[workspace.package]` and the eight matching workspace dependency versions), `web/package.json`
+  `Cargo.toml` (`[workspace.package]` and the six matching workspace dependency versions), `web/package.json`
   and both READMEs. It reaches
   `main` through a pull request like any change; the tag `vX.Y.Z` is made on `main` once that is merged, then
   `cargo xtask publish` sends the crates in their order, `npm publish` in `web/` sends the CSS and

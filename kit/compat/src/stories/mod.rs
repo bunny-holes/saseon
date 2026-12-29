@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/mod.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/story/src/stories/mod.rs.
 // Changed by saseon: `gpui_kit` is `saseon`; the shell, theme and welcome stories are left out: the shell is not a part, colour is saseon's own and the welcome page opens them all.
 
 use saseon::component::dock::PanelControl;
@@ -181,6 +181,7 @@ pub(crate) fn init(cx: &mut App) {
     rating_story::init(cx);
     number_input_story::init(cx);
     textarea_story::init(cx);
+    editor_story::init(cx);
     select_story::init(cx);
     popover_story::init(cx);
     menu_story::init(cx);

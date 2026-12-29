@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/badge_story.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/story/src/stories/badge_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use saseon::component::{
@@ -129,7 +129,7 @@ impl Render for BadgeStory {
             )
             .child(
                 section("Dot").w(px(480.)).child(
-                    Badge::new().with_size(self.size).dot().count(1).child(
+                    Badge::new().with_size(self.size).dot().child(
                         Avatar::new()
                             .with_size(self.size)
                             .src("https://avatars.githubusercontent.com/u/5518?v=4"),
@@ -155,7 +155,6 @@ impl Render for BadgeStory {
                             .with_size(self.size)
                             .dot()
                             .color(cx.theme().green)
-                            .count(1)
                             .child(
                                 Avatar::new()
                                     .with_size(self.size)

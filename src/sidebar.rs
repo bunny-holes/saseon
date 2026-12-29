@@ -16,14 +16,19 @@
 //! # }
 //! ```
 
+mod menu;
+mod reorder;
+
+pub use menu::{SidebarRow, SidebarRows, SidebarSelect};
+
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, img,
+    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
@@ -117,6 +122,8 @@ pub struct Sidebar<E: SidebarItem + 'static> {
     id: ElementId,
     style: StyleRefinement,
     content: Vec<E>,
+    scroll: Option<gpui::ListState>,
+    reveal: Option<usize>,
     header: Option<AnyElement>,
     footer: Option<AnyElement>,
     side: Side,
@@ -131,12 +138,30 @@ impl<E: SidebarItem> Sidebar<E> {
             id: id.into(),
             style: StyleRefinement::default(),
             content: Vec::new(),
+            scroll: None,
+            reveal: None,
             header: None,
             footer: None,
             side: Side::Left,
             collapsible: SidebarCollapsible::Icon,
             collapsed: false,
         }
+    }
+
+    /// Retain the scroll position in the host while this sidebar is hidden.
+    /// Each top-level group or menu is a virtual list item.
+    #[must_use]
+    pub fn track_scroll(mut self, state: &gpui::ListState) -> Self {
+        self.scroll = Some(state.clone());
+        self
+    }
+
+    /// Reveal a top-level group when the requested index changes. Manual scrolling
+    /// is preserved across unrelated redraws.
+    #[must_use]
+    pub fn reveal_item(mut self, index: usize) -> Self {
+        self.reveal = Some(index);
+        self
     }
 
     /// The side of the window it stands at: [`Side::Left`], the start, unless told.
@@ -203,30 +228,56 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
             return div().id(self.id).into_any_element();
         }
         let icons = folded;
-        let rows = window
-            .use_keyed_state(
-                SharedString::from(format!("{}-rows", self.id)),
-                cx,
-                |_, _| Rc::new(Rows::default()),
-            )
-            .read(cx)
-            .clone();
-        rows.0.borrow_mut().clear();
-        let outer = DRAWING.replace(Some(rows));
-        let id = self.id.clone();
-        let content: Vec<AnyElement> = self
-            .content
-            .into_iter()
-            .enumerate()
-            .map(|(ix, item)| {
-                item.collapsed(icons)
-                    .render(SharedString::from(format!("{id}-{ix}")), window, cx)
-                    .into_any_element()
-            })
-            .collect();
-        DRAWING.set(outer);
-        let side = physical_side(self.side, cx);
         let pad = if icons { Space::Near } else { Space::Gap };
+        let content = if self.scroll.is_some() || self.reveal.is_some() {
+            groups(
+                self.content,
+                self.scroll,
+                &self.id,
+                self.reveal,
+                icons,
+                window,
+                cx,
+            )
+        } else {
+            let rows = window
+                .use_keyed_state(
+                    SharedString::from(format!("{}-rows", self.id)),
+                    cx,
+                    |_, _| Rc::new(Rows::default()),
+                )
+                .read(cx)
+                .clone();
+            rows.0.borrow_mut().clear();
+            let outer = DRAWING.replace(Some(rows));
+            let id = self.id.clone();
+            let content: Vec<AnyElement> = self
+                .content
+                .into_iter()
+                .enumerate()
+                .map(|(ix, item)| {
+                    item.collapsed(icons)
+                        .render(SharedString::from(format!("{id}-{ix}")), window, cx)
+                        .into_any_element()
+                })
+                .collect();
+            DRAWING.set(outer);
+            div()
+                .id("content")
+                .flex_1()
+                .min_h_0()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_by(Space::Gap)
+                        .pad(pad)
+                        .children(content),
+                )
+                .overflow_y_scrollbar()
+                .into_any_element()
+        };
+        let side = physical_side(self.side, cx);
         div()
             .id(self.id)
             .role(Role::Navigation)
@@ -261,21 +312,7 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
                         .child(header),
                 )
             })
-            .child(
-                div()
-                    .id("content")
-                    .flex_1()
-                    .min_h_0()
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap_by(Space::Gap)
-                            .pad(pad)
-                            .children(content),
-                    )
-                    .overflow_y_scrollbar(),
-            )
+            .child(content)
             .when_some(self.footer, |sidebar, footer| {
                 sidebar.child(
                     div()
@@ -290,6 +327,60 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
             })
             .into_any_element()
     }
+}
+
+/// Render groups on demand and leave their measured heights with the list owner.
+fn groups<E: SidebarItem + 'static>(
+    content: Vec<E>,
+    scroll: Option<gpui::ListState>,
+    id: &ElementId,
+    reveal: Option<usize>,
+    icons: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let len = content.len();
+    let state = scroll.unwrap_or_else(|| {
+        window
+            .use_keyed_state((id.clone(), "groups"), cx, |_, _| {
+                gpui::ListState::new(len, gpui::ListAlignment::Top, px(120.))
+            })
+            .read(cx)
+            .clone()
+    });
+    menu::resize(&state, len);
+    let previous = window.use_keyed_state((id.clone(), "reveal"), cx, |_, _| {
+        std::cell::Cell::new(None)
+    });
+    let request = reveal.filter(|&index| index < len);
+    if previous.read(cx).replace(request) != request
+        && let Some(index) = request
+    {
+        state.scroll_to_reveal_item(index);
+    }
+    let pad = if icons { Space::Near } else { Space::Gap };
+    let key = Arc::new(id.clone());
+    let list = gpui::list(state.clone(), move |ix, window, cx| {
+        let id = ElementId::NamedChild(key.clone(), ix.to_string().into());
+        let item = content[ix].clone().collapsed(icons).render(id, window, cx);
+        div()
+            .w_full()
+            .pad_x(pad)
+            .pb(px(pad.px()))
+            .when(ix == 0, |row| row.pt(px(pad.px())))
+            .child(item)
+            .into_any_element()
+    })
+    .size_full();
+    div()
+        .id("content")
+        .relative()
+        .flex_1()
+        .min_h_0()
+        .overflow_hidden()
+        .child(list)
+        .vertical_scrollbar(&state)
+        .into_any_element()
 }
 
 /// GPUI Kit's `SidebarToggleButton`: a small ghost button with the side bar's icon that folds a [`Sidebar`] and opens it
@@ -488,11 +579,39 @@ impl<E: SidebarItem> SidebarItem for SidebarGroup<E> {
 /// GPUI Kit's `SidebarMenu`: rows one under another, read by a screen reader as a list.
 #[derive(Clone, Default)]
 pub struct SidebarMenu {
+    source: Option<menu::Source>,
+    select: Option<menu::Select>,
+    selecting: bool,
+    scroll: Option<gpui::ListState>,
+    name: Option<SharedString>,
+    focus: Option<FocusHandle>,
+    style: StyleRefinement,
     collapsed: bool,
     items: Vec<SidebarMenuItem>,
 }
 
+impl Styled for SidebarMenu {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl SidebarMenu {
+    /// Name this group of rows for assistive technology.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// A focus target for entering the menu with the keyboard. When focused,
+    /// Down enters the first enabled row and Up enters the last.
+    #[must_use]
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+
     /// A menu of no rows.
     #[must_use]
     pub fn new() -> Self {
@@ -536,7 +655,15 @@ impl SidebarItem for SidebarMenu {
         cx: &mut App,
     ) -> impl IntoElement {
         let id = id.into();
-        let rows = DRAWING.with_borrow(Clone::clone);
+        if self.source.is_some()
+            || self.focus.is_some()
+            || self.select.is_some()
+            || self.scroll.is_some()
+            || self.items.iter().any(|item| item.details.is_some())
+        {
+            return self.render_tree(id, window, cx);
+        }
+        let rows = DRAWING.with_borrow(Clone::clone).unwrap_or_default();
         let items: Vec<AnyElement> = self
             .items
             .into_iter()
@@ -547,16 +674,19 @@ impl SidebarItem for SidebarMenu {
                     .clone()
                     .unwrap_or_else(|| SharedString::from(format!("{id}-{ix}")).into());
                 item.collapsed(self.collapsed)
-                    .draw(item_id, rows.as_ref(), window, cx)
+                    .draw(item_id, Some(&rows), window, cx)
             })
             .collect();
         div()
             .id(id)
             .role(Role::List)
+            .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
             .flex()
             .flex_col()
             .gap_by(Space::Hair)
+            .refine_style(&self.style)
             .children(items)
+            .into_any_element()
     }
 }
 
@@ -570,8 +700,10 @@ impl SidebarItem for SidebarMenu {
     reason = "each is one of Kit's builder flags"
 )]
 pub struct SidebarMenuItem {
+    details: Option<Box<menu::Details>>,
     id: Option<ElementId>,
     label: SharedString,
+    tooltip: Option<SharedString>,
     icon: Option<Icon>,
     accessibility_label: Option<SharedString>,
     active: bool,
@@ -590,20 +722,23 @@ pub struct SidebarMenuItem {
     context_menu: Option<MenuBuilder>,
 }
 
-type MenuBuilder = Rc<
-    dyn Fn(
-        crate::menu::PopupMenu,
-        &mut Window,
-        &mut gpui::Context<crate::menu::PopupMenu>,
-    ) -> crate::menu::PopupMenu,
->;
+type MenuBuilder = crate::menu::context_menu::Builder;
 
 impl SidebarMenuItem {
+    /// A tooltip in both layouts, for a label the menu may have shortened.
+    #[must_use]
+    pub fn tooltip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tooltip = Some(text.into());
+        self
+    }
+
     /// A row named `label`.
     pub fn new(label: impl Into<SharedString>) -> Self {
         Self {
             id: None,
+            details: None,
             label: label.into(),
+            tooltip: None,
             icon: None,
             accessibility_label: None,
             active: false,
@@ -836,18 +971,11 @@ impl SidebarMenuItem {
                 } else {
                     theme.muted()
                 };
-                row.child(match icon.source() {
-                    Ok(data) => img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec())))
-                        .flex_none()
-                        .size(px(ICON))
-                        .into_any_element(),
-                    Err(path) => svg()
-                        .path(path.clone())
-                        .flex_none()
-                        .size(px(ICON))
-                        .text_color(color)
-                        .into_any_element(),
-                })
+                let image = match icon.source() {
+                    Ok(bytes) => svg().data(bytes),
+                    Err(path) => svg().path(path.clone()),
+                };
+                row.child(image.flex_none().size(px(ICON)).text_color(color))
             })
             .when(!self.collapsed, |row| {
                 row.child(
@@ -895,11 +1023,12 @@ impl SidebarMenuItem {
                         go(event, &own, rows.as_ref(), keyed_open.as_ref(), window, cx);
                     })
             });
-        let row = if self.collapsed {
+        let tip = self.tooltip.or_else(|| self.collapsed.then_some(label));
+        let row = if let Some(tip) = tip {
             with_tooltip(
                 row,
                 (id.clone(), SharedString::from("tip")),
-                label,
+                tip,
                 Placement::Right,
                 keyboard,
                 window,
@@ -1050,8 +1179,8 @@ fn go(
                 let rows = rows.0.borrow();
                 let at = rows.iter().position(|row| row == own);
                 let to = match key {
-                    "up" => at.and_then(|at| at.checked_sub(1)),
-                    "down" => at.map(|at| at + 1),
+                    "up" => at.unwrap_or(rows.len()).checked_sub(1),
+                    "down" => Some(at.map_or(0, |at| at + 1)),
                     "home" => Some(0),
                     _ => rows.len().checked_sub(1),
                 };

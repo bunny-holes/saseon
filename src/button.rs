@@ -35,7 +35,7 @@ use crate::spinner::Spinner;
 use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
-use crate::tooltip::{Placement, with_tooltip};
+use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
 
@@ -389,7 +389,8 @@ pub struct Button {
     icon: Option<SharedString>,
     shown: Option<ButtonIconVariant>,
     display: Label,
-    tip: Option<SharedString>,
+    tip: Option<Tooltip>,
+    tip_delay: Option<std::time::Duration>,
     tip_at: Placement,
     selected: Option<bool>,
     aria_selected: Option<bool>,
@@ -407,6 +408,8 @@ pub struct Button {
     trim: Trim,
     cut: Option<Cut>,
     held: Option<StyleRefinement>,
+    focus_style: Option<Box<StyleRefinement>>,
+    ring: bool,
     appearance: ButtonStyle,
     style: StyleRefinement,
     children: Vec<AnyElement>,
@@ -427,6 +430,7 @@ impl Button {
             shown: None,
             display: Label::Visible,
             tip: None,
+            tip_delay: None,
             tip_at: Placement::Bottom,
             selected: None,
             aria_selected: None,
@@ -448,6 +452,8 @@ impl Button {
             trim: Trim::default(),
             cut: None,
             held: None,
+            focus_style: None,
+            ring: true,
             appearance: ButtonStyle::default(),
             style: StyleRefinement::default(),
             children: Vec::new(),
@@ -494,7 +500,7 @@ impl Button {
     ) -> Self {
         let mut button = Self::new(id).label(name).icon(icon);
         button.display = Label::IconOnly;
-        button.tip = Some(button.label.clone());
+        button.tip = Some(Tooltip::new(button.label.clone()));
         button
     }
 
@@ -568,6 +574,21 @@ impl Button {
         self
     }
 
+    /// Draw the outer focus ring. Turn it off only when the button draws an
+    /// equivalent indicator inside its bounds with [`Self::focus_visible`].
+    #[must_use]
+    pub fn focus_ring(mut self, enabled: bool) -> Self {
+        self.ring = enabled;
+        self
+    }
+
+    /// Style the button's surface while keyboard navigation has focused it.
+    #[must_use]
+    pub fn focus_visible(mut self, style: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self {
+        self.focus_style = Some(Box::new(style(StyleRefinement::default())));
+        self
+    }
+
     /// The style laid over it while it is held down, as GPUI Kit's; never while it is disabled or loading.
     #[must_use]
     pub fn active(mut self, style: impl FnOnce(StyleRefinement) -> StyleRefinement) -> Self {
@@ -575,27 +596,29 @@ impl Button {
         self
     }
 
-    /// GPUI Kit's tip delay: saseon's tips keep one delay everywhere, so it is taken and not used.
+    /// How long to wait before this button's tooltip fades in.
     #[must_use]
-    pub fn tooltip_show_delay(self, _delay: std::time::Duration) -> Self {
+    pub fn tooltip_show_delay(mut self, delay: std::time::Duration) -> Self {
+        self.tip_delay = Some(delay);
         self
     }
 
-    /// The tip, as GPUI Kit's that names the action's keys; saseon shows the tip alone.
+    /// Show the currently bound shortcut beside the tooltip.
     #[must_use]
     pub fn tooltip_with_action(
-        self,
+        mut self,
         tooltip: impl Into<SharedString>,
-        _action: &dyn gpui::Action,
-        _context: Option<&str>,
+        action: &dyn gpui::Action,
+        context: Option<&str>,
     ) -> Self {
-        self.tooltip(tooltip)
+        self.tip = Some(Tooltip::new(tooltip).action(action, context));
+        self
     }
 
     /// Supply the pointer and keyboard hint independently of the accessible name.
     #[must_use]
     pub fn tooltip(mut self, text: impl Into<SharedString>) -> Self {
-        self.tip = Some(text.into());
+        self.tip = Some(Tooltip::new(text));
         self
     }
 
@@ -1148,7 +1171,8 @@ impl RenderOnce for Button {
             self.display = Label::IconOnly;
             self.label = self
                 .tip
-                .clone()
+                .as_ref()
+                .map(|tip| tip.text.clone())
                 .or_else(|| self.icon.as_ref().map(icon_name))
                 .unwrap_or_default();
         }
@@ -1252,7 +1276,11 @@ impl RenderOnce for Button {
             self.name.clone().unwrap_or_else(|| label.clone())
         };
         // A button that holds is read with its tip after its name, unless the tip is its name: what holding it does.
-        let hint = self.tip.clone().filter(|tip| holds && *tip != name);
+        let hint = self
+            .tip
+            .as_ref()
+            .filter(|tip| holds && tip.text != name)
+            .map(|tip| tip.text.clone());
         // GPUI draws an icon only in the colour set on the icon itself, so the icon takes the colour the label has in each
         // state: at rest, under the pointer and while pressed.
         let group = SharedString::from(format!("button-{id}"));
@@ -1407,15 +1435,10 @@ impl RenderOnce for Button {
             }
             .plates(cut, &group, live, state.read(cx).held)
         });
-        let icon_group = group.clone();
-        let icon_id = ElementId::Name(format!("{id}-icon").into());
-        let caret_group = group.clone();
-        let caret_id = ElementId::Name(format!("{id}-caret").into());
-        let selector = self.selector.clone().unwrap_or_else(|| id.to_string());
         // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| self.selector.unwrap_or_else(|| id.to_string()))
             .accessibility_label(name)
             .when_some(hint, gpui::StatefulInteractiveElement::aria_description)
             // How far a hold has come, as the behaviour layer's progress tells it: 0 to 100.
@@ -1440,11 +1463,7 @@ impl RenderOnce for Button {
                 self.accessibility_id.clone(),
                 gpui::StatefulInteractiveElement::accessibility_id,
             )
-            .map(|b| match self.role {
-                RoleOverride::Implicit => b,
-                RoleOverride::Presentational => b.role(gpui::Role::GenericContainer),
-                RoleOverride::Role(role) => b.role(role),
-            })
+            .role(self.role)
             .when_some(
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,
@@ -1490,10 +1509,10 @@ impl RenderOnce for Button {
                 if loading {
                     row.child(crate::spinner::turning(glyph, None, cx))
                 } else {
-                    let held_group = icon_group.clone();
+                    let held_group = group.clone();
                     let glyph = glyph
-                        .id(icon_id)
-                        .group_hover(icon_group, move |style| style.text_color(icon_hover))
+                        .id(ElementId::Name(format!("{id}-icon").into()))
+                        .group_hover(group.clone(), move |style| style.text_color(icon_hover))
                         .group_active(held_group, move |style| style.text_color(icon_held));
                     match ended_early {
                         Some(number) if !cx.reduce_motion() => {
@@ -1522,15 +1541,15 @@ impl RenderOnce for Button {
                 }
             })
             .when(self.trim.caret, |row| {
-                let held_group = caret_group.clone();
+                let held_group = group.clone();
                 row.child(
                     svg()
                         .path(IconName::ChevronDown.path())
                         .size(px(16.))
                         .flex_none()
                         .text_color(icon_color)
-                        .id(caret_id)
-                        .group_hover(caret_group, move |style| style.text_color(icon_hover))
+                        .id(ElementId::Name(format!("{id}-caret").into()))
+                        .group_hover(group.clone(), move |style| style.text_color(icon_hover))
                         .group_active(held_group, move |style| style.text_color(icon_held)),
                 )
             });
@@ -1562,7 +1581,8 @@ impl RenderOnce for Button {
                 button.opacity(Fade::Disabled.share()).into_any_element()
             };
         };
-        let button = button.when(keyboard, |b| {
+        let focus_style = self.focus_style;
+        let button = button.when(keyboard && self.ring, |b| {
             b.relative().map(|b| {
                 if dial {
                     b.child(focus_circle(theme.ring()))
@@ -1581,7 +1601,7 @@ impl RenderOnce for Button {
             .as_ref()
             .filter(|_| !dial)
             .and_then(|holding| hold::ring(holding, &id, window, cx));
-        let name = SharedString::from(id.to_string());
+
         let button = button.when(self.ended_early.words.is_some(), |button| {
             // It is there before it says anything, or nobody hears it change.
             let hint = ElementId::Name(format!("{id}-hint").into());
@@ -1593,8 +1613,14 @@ impl RenderOnce for Button {
             )
         });
         let shown = keyboard || said.is_some();
-        let button = if let Some(text) = said.or(self.tip).filter(|_| !armed) {
-            with_tooltip(button, id, text, self.tip_at, shown, window, cx)
+        let button = if let Some(tip) = said.map(Tooltip::new).or(self.tip).filter(|_| !armed) {
+            let tip = if let Some(delay) = self.tip_delay {
+                tip.show_delay(delay)
+            } else {
+                tip
+            };
+            tip.placement(self.tip_at)
+                .attach(button, id.clone(), shown, window, cx)
         } else {
             button
         };
@@ -1656,7 +1682,11 @@ impl RenderOnce for Button {
                     line: Some(edge),
                     ..Look::default()
                 };
-                on_plates(edge).on(style.underline())
+                let mut style = on_plates(edge).on(style.underline());
+                if let Some(custom) = &focus_style {
+                    gpui::Refineable::refine(&mut style, custom.as_ref());
+                }
+                style
             })
             .active(move |style| {
                 let mut style = on_plates(held).on(style);
@@ -1693,9 +1723,16 @@ impl RenderOnce for Button {
         };
         // The ring stands in for the pointer, so the pointer takes no hand.
         let holding = holding.expect("a button that holds made its hold's state above");
-        hold::listen(button, &holding, time, run, self.ended_early.listener, name)
-            .children(ring)
-            .into_any_element()
+        hold::listen(
+            button,
+            &holding,
+            time,
+            run,
+            self.ended_early.listener,
+            id.to_string().into(),
+        )
+        .children(ring)
+        .into_any_element()
     }
 }
 

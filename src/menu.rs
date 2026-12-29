@@ -3,7 +3,7 @@
 
 use gpui::{App, KeyBinding};
 
-mod context_menu;
+pub(crate) mod context_menu;
 mod dropdown_menu;
 mod popup_menu;
 

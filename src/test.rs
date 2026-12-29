@@ -1,4 +1,4 @@
-//! Text a test can keep instead of a picture: the crate `saseon-test`, re-exported, with saseon's own harness. The
+//! Text a test can keep instead of a picture: with saseon's own harness. The
 //! colours of a theme and the contrast of the pairs drawn with them; what a screen reader is told and where the boxes
 //! stand; and everything a frame draws, with no GPU and no window, on any OS. A test snapshots the text (saseon keeps it
 //! with insta, in `snapshots/` beside the test), so a change of look shows as a diff of it.
@@ -8,7 +8,9 @@
 //! [`crate::open_window`] does; GPUI Kit's UI test helpers come with them ([`TestWindowExt`], [`TestQueryExt`],
 //! [`TestAppContextExt`]).
 
-pub use saseon_test::*;
+mod support;
+pub use saseon_core::marks::{marks, note_marks};
+pub use support::*;
 
 /// saseon in a test: [`crate::init`], and the root [`crate::open_window`] puts a window's view under, with its frame.
 pub struct Saseon;
@@ -27,8 +29,8 @@ impl Harness for Saseon {
     }
 }
 
-/// A headless app with saseon started, which draws a view's frame as text: `saseon-test`'s scene with saseon's harness.
-pub type SceneTest = saseon_test::SceneTest<Saseon>;
+/// A headless app with saseon started, which draws a view's frame as text.
+pub type SceneTest = support::SceneTest<Saseon>;
 
 /// Opens a window with the view `build` makes, under the root [`crate::open_window`] puts it and with saseon started
 /// by [`crate::init`], and makes it the active window, the one the keys go to: [`open_with`] with saseon's harness.

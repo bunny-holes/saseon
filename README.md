@@ -74,6 +74,15 @@ password fields keep their contents and selection private.
 The default overlay scrollbar first appears when the user scrolls. Opening a message list at its tail,
 following new messages and jumping to a row programmatically keep a hidden scrollbar hidden.
 
+For a large, already expanded sidebar, collect the visible order into `SidebarRows` when the data
+changes. Pass a clone to `SidebarMenu::from_rows` and keep the same list state with `track_scroll`.
+The menu can navigate to an offscreen row from its ID and level. The builder creates labels, menus
+and actions for the current viewport. The owner retains the selection and expanded branches.
+
+A normal list uses one row height. Delegates that wrap text can opt into
+`ListDelegate::variable_item_height` and invalidate cached measurements after an offscreen edit with
+`ListState::invalidate_item_heights`. A select can opt in with `Select::variable_item_height(true)`.
+
 ### GPUI's patches
 
 GPUI 0.3.0 lacks three fixes saseon's own builds take from [XIYO/gpui](https://github.com/XIYO/gpui) (v0.3.0 and the
@@ -107,6 +116,11 @@ saseon = { git = "https://github.com/bunny-holes/saseon", branch = "main", defau
 | `diff` | `diff` and `highlighter` |
 | `carousel` | `carousel` |
 | `speech` | `speech` |
+| `profiler` | GPUI frame and foreground task timing |
+| `capture` | Offscreen images and platform text. Enables GPUI's own test support, including debug selectors in debug builds |
+| `test-support` | Component observations and `saseon::test` helpers, including capture |
+| `driver` | Desktop window control in debug builds. Includes test support and starts only when `GPUI_KIT_DRIVER` requests it |
+| `driver-in-release` | Permits driver activation in internal release builds. Keep this out of distributed binaries |
 | `bench-support` | GPUI scheduler and headless platform for `#[saseon::bench]`, off by default |
 | `inspector` | GPUI inspector support in release builds, off by default |
 | `shadcn` | Optional import of OKLCH colour variables from CSS, off by default |
@@ -121,17 +135,22 @@ built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolc
 
 ## The crates
 
-Applications declare only `saseon`. Eight Rust packages share its release version. A ninth package,
+Applications declare only `saseon`. Six Rust packages share its release version. A seventh package,
 `saseon-gpui-macros`, has its own version and an exact pin. Cargo resolves both sets of macros through
 the name the application gives `saseon`, including when the dependency is renamed.
 
+Use `saseon::theme` to supply a palette, or select a built-in scheme. For the optional
+accessibility, contrast and scene helpers, enable `test-support` on the dev-dependency and
+import `saseon::test`. Both modules ship in the main crate. Applications migrating direct
+imports can remove `saseon-theme` and `saseon-test` from their manifests. Use
+`Theme::set_scheme` to change the palette without changing how the light or dark appearance
+is selected. Use `Theme::set_typography` to set window and editor sizes independently.
+
 | Crate | What |
 | --- | --- |
-| `saseon` | Every part, the drawing and the window: what an app uses |
-| `saseon-theme` | The colours and steps: `Scheme` (Skeleton's colour system in OKLCH), `Theme` (its light and dark tokens), `Space`, `Step`, the font families. GPUI's side is behind its default `gpui` feature |
+| `saseon` | The components, window, built-in palettes, application-supplied `Scheme`s and optional `saseon::test` helpers |
 | `saseon-assets` | The fonts and icons compiled in, as a GPUI asset source an app's own can stand behind |
 | `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
-| `saseon-test` | Tests that keep text instead of pictures: the colour and contrast tables, the accessibility tree, the boxes, the scene drawn with no GPU and no window |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
 | `saseon-component-macros` | Kit's `component::icon_named!` and `plot::IntoPlot`, released with the UI |
 | `saseon-gpui-macros` | The separately versioned GPUI derives, actions, styles and test macros |

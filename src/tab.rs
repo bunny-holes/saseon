@@ -146,6 +146,8 @@ impl TabVariants for TabBar {
 }
 
 /// As GPUI Kit's, what the app styles is laid over the tab: its room, or a share of the bar's width.
+impl gpui::prelude::FluentBuilder for Tab {}
+
 impl gpui::Styled for Tab {
     fn style(&mut self) -> &mut gpui::StyleRefinement {
         &mut self.extra.style

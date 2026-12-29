@@ -228,6 +228,12 @@ pub use saseon_kit::Sizable;
 /// GPUI Kit's sizes as styles: the room of an input, a list or a table cell at each [`component::Size`].
 pub use saseon_kit::StyleSized;
 pub use saseon_kit::child_element::ChildElement;
+#[cfg(all(
+    feature = "driver",
+    any(unix, windows),
+    not(any(target_os = "ios", target_os = "android"))
+))]
+pub use saseon_kit::driver;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
 pub use styled::{StyledExt, ThemeStyled, h_flex, v_flex};
@@ -334,6 +340,19 @@ pub fn init(app: &mut App) {
     saseon_assets::load_fonts(app);
     saseon_core::init(app);
     theme::keep_base_in_theme(app);
+    #[cfg(all(
+        feature = "driver",
+        any(unix, windows),
+        not(any(target_os = "ios", target_os = "android"))
+    ))]
+    driver::on_appearance(app, |dark, window, cx| {
+        let mode = if dark {
+            ThemeMode::Dark
+        } else {
+            ThemeMode::Light
+        };
+        Theme::change(mode, Some(window), cx);
+    });
     window::keep_views(app);
     window_ext::init(app);
     saseon_kit::system_notification::init(app);

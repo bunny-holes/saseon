@@ -12,7 +12,7 @@ issue what you need and which app needs it: a new part comes when it is on the r
 
 `AGENTS.md` holds them in full. In short:
 
-- Colours are made only in `saseon-theme`; every other file reads `Theme` tokens. No colour is written in a page of the
+- Colours are made only in `saseon::theme`; every other file reads `Theme` tokens. No colour is written in a page of the
   site either.
 - A part takes GPUI Kit's name, place and builder shape when Kit has one. Code taken from GPUI Kit goes in `kit/`
   (Apache-2.0) with a header saying where it came from and what changed. Never copy GPL code, Zed's `ui` crate included.

@@ -533,13 +533,20 @@ impl SettingsState {
         cx: &mut Context<Self>,
     ) -> Self {
         let search_input = cx.new(|cx| InputState::new(window, cx).placeholder("Search"));
+        let mut state = Self::with_search_input(search_input, cx);
+        state.selected_index = selected_index;
+        state
+    }
+
+    /// Share a search field with the host, keeping its query, focus and IME composition.
+    pub fn with_search_input(search_input: Entity<InputState>, cx: &mut Context<Self>) -> Self {
         let subscriptions = vec![cx.subscribe(&search_input, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();
             }
         })];
         Self {
-            selected_index,
+            selected_index: SelectIndex::default(),
             deferred_scroll_group_ix: None,
             search_input,
             focus_handle: cx.focus_handle(),

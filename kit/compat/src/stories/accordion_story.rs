@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/accordion_story.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/story/src/stories/accordion_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use saseon::component::{
@@ -72,6 +72,8 @@ fn settings_item(
             .child(div().font_semibold().child(title))
             .children(tag.map(|tag| tag.small())),
     )
+    // The title is an icon, text and a tag, so name the header button.
+    .accessibility_label(title)
     .title_style({
         let mut style = StyleRefinement::default();
         style.padding.top = Some(px(8.).into());

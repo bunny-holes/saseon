@@ -84,22 +84,22 @@ export interface Pairing {
 }
 
 /**
- * The schemes of web/themes in the order theme/src/scheme.rs gives them, each read from its file (`files` holds them by
+ * The schemes of web/themes in the order src/theme/scheme.rs gives them, each read from its file (`files` holds them by
  * file name). A scheme with no file, or a file with no scheme, stops the build.
  */
 export function schemes(schemeRs: string, files: Record<string, string>): Scheme[] {
   const names = [...schemeRs.matchAll(/pub const \w+: Self = Self::new\("(\w+)"/g)].map(
     ([, name]) => name,
   );
-  if (names.length === 0) throw new Error("theme/src/scheme.rs: no Scheme has a name");
+  if (names.length === 0) throw new Error("src/theme/scheme.rs: no Scheme has a name");
   const stray = Object.keys(files).find((file) => !names.includes(file.replace(/\.css$/, "")));
-  if (stray) throw new Error(`web/themes/${stray}: theme/src/scheme.rs has no Scheme of that name`);
+  if (stray) throw new Error(`web/themes/${stray}: src/theme/scheme.rs has no Scheme of that name`);
   return names.map((name) => {
     const path = `web/themes/${name}.css`;
     const css = files[`${name}.css`];
     if (!css)
       throw new Error(
-        `${path}: theme/src/scheme.rs has Scheme ${name} and there is no file for it`,
+        `${path}: src/theme/scheme.rs has Scheme ${name} and there is no file for it`,
       );
     if (!css.includes(`[data-theme="${name}"]`))
       throw new Error(`${path}: not taken with data-theme="${name}"`);
@@ -136,7 +136,7 @@ function ramps(css: string, path: string): Ramp[] {
 }
 
 /**
- * The tokens `Token::pairing` in theme/src/token.rs pairs out of a scheme, by the names `Token::name` gives them, as
+ * The tokens `Token::pairing` in src/theme/token.rs pairs out of a scheme, by the names `Token::name` gives them, as
  * pairs of palette colours: `Self::Ground => Pairing::of(Surface, S200, S950)` is surface-200 in light and surface-950
  * in dark, and `Pairing::on` the colour of text on those shades.
  */
@@ -144,23 +144,23 @@ export function themePairs(tokenRs: string): Pairing[] {
   const token = tokenRs.slice(tokenRs.indexOf("impl Token {"));
   const names = new Map(
     [
-      ...between(token, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
+      ...between(token, "pub const fn name(self)", "\n    }\n", "src/theme/token.rs").matchAll(
         /Self::(\w+) => "(\w+)"/g,
       ),
     ].map(([, variant, name]) => [variant, name]),
   );
-  const body = between(token, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
+  const body = between(token, "pub const fn pairing(self)", "\n    }\n", "src/theme/token.rs");
   const pairs = [
     ...body.matchAll(/((?:Self::\w+(?: \| )?)+) => Pairing::(of|on)\((\w+), S(\d+), S(\d+)\)/g),
   ].flatMap(([, variants, kind, role, light, dark]) => {
     const colour = role.toLowerCase() + (kind === "on" ? "-contrast" : "");
     return [...variants.matchAll(/Self::(\w+)/g)].map(([, variant]) => {
       const name = names.get(variant);
-      if (!name) throw new Error(`theme/src/token.rs: Token::${variant} has no name`);
+      if (!name) throw new Error(`src/theme/token.rs: Token::${variant} has no name`);
       return { name, light: `${colour}-${light}`, dark: `${colour}-${dark}` };
     });
   });
-  if (pairs.length === 0) throw new Error("theme/src/token.rs: Token::pairing pairs no token");
+  if (pairs.length === 0) throw new Error("src/theme/token.rs: Token::pairing pairs no token");
   return pairs;
 }
 
@@ -190,9 +190,9 @@ export interface FormStep {
   value: number;
 }
 
-/** The steps of `scale` (`Chamfer`, `Lift`, `Stroke`, `Pace`) in theme/src/form.rs, each with what its `read` (`px`, `ms`) gives. */
+/** The steps of `scale` (`Chamfer`, `Lift`, `Stroke`, `Pace`) in src/theme/form.rs, each with what its `read` (`px`, `ms`) gives. */
 export function formSteps(formRs: string, scale: string, read: string): FormStep[] {
-  const path = "theme/src/form.rs";
+  const path = "src/theme/form.rs";
   const item = between(formRs, `impl ${scale} {`, "\n}\n", path);
   const body = between(`${item}\n`, `pub const fn ${read}(self)`, "\n    }\n", path);
   const steps = [...body.matchAll(/Self::(\w+) => ([\d.]+)/g)].map(([, name, value]) => ({
@@ -257,9 +257,9 @@ export interface TextStep {
   line: number;
 }
 
-/** The steps of text in theme/src/step.rs, in the order `Step::ALL` gives them. */
+/** The steps of text in src/theme/step.rs, in the order `Step::ALL` gives them. */
 export function textSteps(stepRs: string): TextStep[] {
-  const path = "theme/src/step.rs";
+  const path = "src/theme/step.rs";
   const given = (read: string) => {
     const body = between(stepRs, `pub const fn ${read}(self)`, "\n    }\n", path);
     const arms = body.matchAll(/((?:\|?\s*Self::\w+\s*)+)=>\s*\{?\s*([\w.]+)/g);

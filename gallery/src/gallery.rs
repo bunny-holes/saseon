@@ -203,9 +203,7 @@ impl Gallery {
                     swatch.child(saseon::draw::focus_ring(cut(Chamfer::Key), theme.ink()))
                 })
                 .on_click(cx.listener(move |_, _, window, cx| {
-                    let mode = cx.theme().mode();
-                    Theme::sync_system_appearance(scheme, Some(mode), window, cx);
-                    cx.notify();
+                    Theme::set_scheme(scheme, window, cx);
                 }))
         });
         let shapes = choice("shape", "Shape")

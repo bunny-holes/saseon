@@ -6,6 +6,7 @@ use gpui::{
     App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
+use gpui_base::StyledExt as _;
 
 use super::{Action, Button, ButtonVariant};
 use crate::draw::Stroke;
@@ -42,6 +43,7 @@ type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 )]
 pub struct ButtonGroup {
     id: ElementId,
+    style: gpui::StyleRefinement,
     children: Vec<Button>,
     multiple: bool,
     disabled: bool,
@@ -54,10 +56,29 @@ pub struct ButtonGroup {
 }
 
 impl ButtonGroup {
+    /// Show the group when it fits the space assigned by the parent. Otherwise
+    /// build the alternate control at that size. Only the visible choice receives input.
+    pub fn collapse_to<E: IntoElement + 'static>(
+        self,
+        compact: impl FnOnce(&mut Window, &mut App) -> E + 'static,
+    ) -> gpui::ContainerQuery {
+        gpui::container_query(move |room, window, cx| {
+            let mut buttons = self.into_any_element();
+            let space = gpui::AvailableSpace::MaxContent;
+            let size = buttons.layout_as_root(gpui::size(space, space), window, cx);
+            if size.width > room.width || size.height > room.height {
+                compact(window, cx).into_any_element()
+            } else {
+                buttons
+            }
+        })
+    }
+
     /// A group with a stable id and no buttons yet.
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            style: gpui::StyleRefinement::default(),
             children: Vec::new(),
             multiple: false,
             disabled: false,
@@ -144,6 +165,12 @@ impl crate::Sizable for ButtonGroup {
     }
 }
 
+impl gpui::Styled for ButtonGroup {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for ButtonGroup {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let selected: Vec<usize> = self
@@ -191,6 +218,7 @@ impl RenderOnce for ButtonGroup {
             .id(self.id)
             .debug_selector(move || selector)
             .flex()
+            .refine_style(&self.style)
             .when(!horizontal, gpui::Styled::flex_col)
             .children(buttons.into_iter().enumerate().map(|(ix, mut button)| {
                 button.cut.get_or_insert_with(|| {

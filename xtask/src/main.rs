@@ -35,6 +35,36 @@ fn main() -> ExitCode {
     Tasks::new("saseon's developer commands.")
         .limit(LIMIT)
         .task(
+            "check-minimal",
+            "",
+            "Checks the library without optional parts or the test harness.",
+            |tasks, args| {
+                if !args.is_empty() {
+                    return Err("usage: cargo xtask check-minimal".into());
+                }
+                tasks.cargo(&[
+                    "clippy", "--locked", "-p", "saseon", "--lib", "--no-default-features",
+                    "--", "-D", "warnings",
+                ])?;
+                Ok(())
+            },
+        )
+        .task(
+            "check-driver",
+            "",
+            "Checks the optional desktop driver without launching an application.",
+            |tasks, args| {
+                if !args.is_empty() {
+                    return Err("usage: cargo xtask check-driver".into());
+                }
+                tasks.cargo(&[
+                    "clippy", "--locked", "-p", "saseon", "-p", "saseon-kit", "-p", "saseon-os",
+                    "--lib", "--tests", "--features", "saseon/driver", "--", "-D", "warnings",
+                ])?;
+                Ok(())
+            },
+        )
+        .task(
             "dev",
             "[--trace]",
             "Builds the gallery and opens it. --trace opens the log of its input and paint beside it.",
@@ -86,14 +116,14 @@ fn main() -> ExitCode {
         .task(
             "compat",
             "",
-            "Compiles GPUI Kit 1.1's stories against saseon (kit/compat). It fails on an error about what \
+            "Compiles GPUI Kit 1.2's stories against saseon (kit/compat). It fails on an error about what \
              kit/compat/meant.txt does not name.",
             compat::command,
         )
         .task(
             "publish",
             "[--dry-run]",
-            "Publishes the eight Saseon release packages. A dry run also packs the pinned GPUI macros locally.",
+            "Publishes the six Saseon release packages. A dry run also packs the pinned GPUI macros locally.",
             publish,
         )
         .task(
@@ -281,13 +311,11 @@ fn without_features(tasks: &Tasks) -> Outcome {
 const GPUI_MACROS: &str = "saseon-gpui-macros";
 
 /// Packages sharing the workspace version, in publication order.
-const SASEON_RELEASE: [&str; 8] = [
+const SASEON_RELEASE: [&str; 6] = [
     "saseon-component-macros",
-    "saseon-kit",
     "saseon-os",
-    "saseon-theme",
+    "saseon-kit",
     "saseon-assets",
-    "saseon-test",
     "saseon-core",
     "saseon",
 ];

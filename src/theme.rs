@@ -1,9 +1,8 @@
-//! The colours of saseon's line language, in [Skeleton](https://www.skeleton.dev)'s colour system as it is: the crate
-//! `saseon-theme`, where every colour is made, re-exported here. A [`Scheme`] is Skeleton's theme: for each of seven
-//! roles a palette of eleven OKLCH shades, and the colour text takes on each; an app makes its own with [`Scheme::new`].
-//! `web/themes/` writes saseon's schemes in the same numbers. A [`Theme`] is what the parts draw with: tokens paired out
-//! of one scheme for light or for dark, the way `web/line.css` pairs them, so light and dark are two looks of one scheme,
-//! not two schemes.
+//! The colours and steps of saseon's line language. A [`Scheme`] follows [Skeleton](https://www.skeleton.dev).
+//! It has seven roles, each with eleven OKLCH shades and the text colours that go with them.
+//! An app can use a built-in scheme or inject its own through [`Scheme::new`].
+//! [`Theme`] pairs a scheme's shades into light and dark tokens. The same shades and pairings
+//! are used by the web themes in `web/themes/` and `web/line.css`.
 //!
 //! After [`crate::init`] the behaviour layer under the parts (GPUI Kit's `gpui-base`) draws in the theme too: each time
 //! a theme is set it takes its look and its colours, so what that layer draws itself is saseon's, never Kit's.
@@ -12,12 +11,54 @@ use gpui::{
     AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
     LayoutId, Pixels, Window,
 };
+mod appearance;
+mod color;
+mod form;
+pub mod kit;
+mod notification;
+pub mod palettes;
+mod scheme;
 #[cfg(feature = "shadcn")]
-pub use saseon_theme::shadcn;
-pub use saseon_theme::{
-    ActiveTheme, DISPLAY, Danger, Fill, MONO, Oklch, Pairing, Palette, Role, SANS, STENCIL, Scheme,
-    Shade, Theme, ThemeMode, Token, Tone, kit, oklch, palettes,
-};
+pub mod shadcn;
+pub mod space;
+mod step;
+mod token;
+mod tone;
+
+pub use appearance::{ActiveTheme, Danger, Theme};
+pub use color::{Oklch, oklch};
+pub use form::{Chamfer, Dot, Fade, Hatch, Lift, Pace, Stroke};
+pub use gpui_base::TypographyTokens;
+pub use notification::{NotificationDelivery, NotificationSettings};
+
+/// An application may leave its window's font and rem under its own control.
+pub(crate) struct UseTypography;
+impl gpui::Global for UseTypography {}
+
+impl Theme {
+    /// Set the default font families and sizes for every window and for the
+    /// editor. The body size becomes the window's rem unit. This survives
+    /// changes of palette and light/dark mode.
+    pub fn set_typography(typography: TypographyTokens, cx: &mut App) {
+        let active = cx.has_global::<UseTypography>();
+        if active && cx.global::<gpui_base::Theme>().tokens.typography == typography {
+            return;
+        }
+        gpui_base::Theme::global_mut(cx).tokens.typography = typography;
+        if !active {
+            cx.set_global(UseTypography);
+        }
+        cx.refresh_windows();
+    }
+}
+pub use scheme::{Palette, Role, Scheme, Shade};
+pub use space::Space;
+pub use step::{DISPLAY, MONO, SANS, STENCIL, Step};
+pub use token::{Pairing, ThemeMode, Token};
+pub use tone::{Color, Fill, Tone};
+
+#[cfg(test)]
+mod checks;
 
 /// The theme as the behaviour layer under the parts (GPUI Kit's `gpui-base`) takes it: light or dark. With
 /// [`base_colors`], the look and the eighteen colours the layer draws with, each given the token of saseon's that does
@@ -94,6 +135,77 @@ fn hand_to_base(theme: &Theme, cx: &mut App) {
     base.tokens.colors = colors;
 }
 
+/// The defaults used in a subtree. Layout, prepaint and paint visit it separately.
+/// Swap with the actual outer defaults so an application override survives the subtree.
+struct Defaults {
+    theme: Theme,
+    appearance: gpui_base::ThemeAppearance,
+    colors: gpui_base::ColorTokens,
+    text: gpui_base::TextViewDefaults,
+    #[cfg(feature = "chart")]
+    plot: crate::plot::PlotColors,
+    #[cfg(feature = "diff")]
+    diff: saseon_kit::diff::DiffTheme,
+}
+
+impl Defaults {
+    fn new(theme: &Theme) -> Self {
+        Self {
+            appearance: base_appearance(theme),
+            colors: base_colors(theme),
+            text: gpui_base::TextViewDefaults::new()
+                .with_style(crate::text::text_view_style(theme)),
+            #[cfg(feature = "chart")]
+            plot: crate::plot::colors(theme),
+            #[cfg(feature = "diff")]
+            diff: crate::diff::theme(theme),
+            theme: *theme,
+        }
+    }
+
+    fn swap(&mut self, cx: &mut App) {
+        use std::mem::swap;
+        let base = cx.global_mut::<gpui_base::Theme>();
+        swap(&mut self.appearance, &mut base.appearance);
+        swap(&mut self.colors, &mut base.tokens.colors);
+        swap(&mut self.text, cx.global_mut());
+        #[cfg(feature = "chart")]
+        swap(&mut self.plot, cx.global_mut());
+        #[cfg(feature = "diff")]
+        swap(&mut self.diff, cx.global_mut());
+    }
+}
+
+/// A few recently used fills and looks, shared by controls in this app. Remove an entry
+/// during a draw so nesting never holds a borrow of the cache across application code.
+#[derive(Default)]
+struct ScopedDefaults(std::cell::RefCell<Vec<Defaults>>);
+
+impl gpui::Global for ScopedDefaults {}
+
+impl ScopedDefaults {
+    fn take(&self, theme: &Theme) -> Defaults {
+        let mut unused = self.0.borrow_mut();
+        if let Some(index) = unused
+            .iter()
+            .rposition(|entry| entry.theme.same_colors(theme))
+        {
+            unused.swap_remove(index)
+        } else {
+            Defaults::new(theme)
+        }
+    }
+
+    fn put(&self, defaults: Defaults) {
+        const LIMIT: usize = 8;
+        let mut unused = self.0.borrow_mut();
+        if unused.len() == LIMIT {
+            unused.swap_remove(0);
+        }
+        unused.push(defaults);
+    }
+}
+
 /// Keeps the behaviour layer in the app's theme from now on: in the one set now, if any, and in each one set after,
 /// however it is set ([`Theme::sync_system_appearance`], [`Theme::change`], or the app's own `set_global`). [`crate::init`] calls it once.
 pub(crate) fn keep_base_in_theme(cx: &mut App) {
@@ -108,6 +220,7 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
         theme
     });
     hand_to_base(&initial, cx);
+    cx.set_global(ScopedDefaults::default());
     cx.observe_global::<Theme>(|cx| {
         if let Some(theme) = cx.try_global::<Theme>().copied() {
             hand_to_base(&theme, cx);
@@ -317,17 +430,25 @@ impl<E> InMode<E> {
                 inner
             }
             Look::On(fill) => match outer.on(fill) {
-                same if same == outer => return draw(&mut self.element, window, cx),
+                same if same.same_colors(&outer) => return draw(&mut self.element, window, cx),
                 on => on,
             },
             Look::Floating => match outer.floating() {
-                same if same == outer => return draw(&mut self.element, window, cx),
+                same if same.same_colors(&outer) => return draw(&mut self.element, window, cx),
                 floating => floating,
             },
         };
-        hand_to_base(&inner, cx);
+        let Some(cache) = cx.try_global::<ScopedDefaults>() else {
+            hand_to_base(&inner, cx);
+            let drawn = inner.scope(cx, |cx| draw(&mut self.element, window, cx));
+            hand_to_base(&outer, cx);
+            return drawn;
+        };
+        let mut defaults = cache.take(&inner);
+        defaults.swap(cx);
         let drawn = inner.scope(cx, |cx| draw(&mut self.element, window, cx));
-        hand_to_base(&outer, cx);
+        defaults.swap(cx);
+        cx.global::<ScopedDefaults>().put(defaults);
         drawn
     }
 }
@@ -751,7 +872,7 @@ mod tests {
                 let under: BTreeSet<&str> = pairs
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(saseon_test::Pair::what)
+                    .map(crate::test::Pair::what)
                     .collect();
                 let known: BTreeSet<&str> = UNDER
                     .into_iter()
@@ -775,7 +896,7 @@ mod tests {
                     let on = Theme::new(scheme, look).on(fill);
                     for (on, what) in [(on, "on"), (on.inverted(), "chosen on")] {
                         // What is chosen holds words and marks, but no board with its cells.
-                        let held = |pair: &saseon_test::Pair| {
+                        let held = |pair: &crate::test::Pair| {
                             what == "on" || !pair.what().contains("cell")
                         };
                         let under: Vec<_> = test::pairs(&on)
@@ -923,7 +1044,7 @@ mod tests {
                 let under: Vec<&str> = base_pairs(&base_colors(&theme))
                     .iter()
                     .filter(|pair| !pair.passes())
-                    .map(saseon_test::Pair::what)
+                    .map(crate::test::Pair::what)
                     .collect();
                 assert!(
                     under.is_empty(),

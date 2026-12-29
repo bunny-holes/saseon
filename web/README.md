@@ -75,7 +75,7 @@ name of your own, change the numbers, import it after `theme.css`, and take it w
 
 `line.css` pairs the tokens from the roles as the GPUI crate's `Theme::new` does (`--panel` from surface 50 in light and
 900 in dark, `--accent` from primary 500 and 400, and so on), so a page needs nothing else: the light and the dark look both follow.
-To keep a scheme the same in an app, give the GPUI crate the same numbers as a `Scheme` (`saseon_theme::Scheme::new`),
+To keep a scheme the same in an app, give the GPUI crate the same numbers as a `Scheme` (`saseon::theme::Scheme::new`),
 and check its contrast with `saseon::test::pairs`.
 
 A line of text takes a step, which is its font, size, line and weight: `step-sign` the name of a place, `step-figure` a

@@ -49,6 +49,7 @@ struct FieldProps {
     size: Size,
     layout: Axis,
     label_width: Pixels,
+    label_size: Option<gpui::AbsoluteLength>,
 }
 
 impl Default for FieldProps {
@@ -57,6 +58,7 @@ impl Default for FieldProps {
             size: Size::default(),
             layout: Axis::Vertical,
             label_width: px(140.),
+            label_size: None,
         }
     }
 }
@@ -118,6 +120,13 @@ impl Form {
     #[must_use]
     pub fn label_width(mut self, width: Pixels) -> Self {
         self.props.label_width = width;
+        self
+    }
+
+    /// The text size of field labels. A size in rems follows the user's text scale.
+    #[must_use]
+    pub fn label_text_size(mut self, size: impl Into<gpui::AbsoluteLength>) -> Self {
+        self.props.label_size = Some(size.into());
         self
     }
 
@@ -464,6 +473,7 @@ impl RenderOnce for Field {
                                     .flex_row_dir(cx)
                                     .gap_by(Space::Tight)
                                     .step(Step::Label)
+                                    .when_some(self.props.label_size, Styled::text_size)
                                     .tone(Tone::Ink, &theme)
                                     .child(div().overflow_x_hidden().child(label))
                                     .when(self.required, |name| {

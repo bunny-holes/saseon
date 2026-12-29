@@ -9,7 +9,7 @@ interface Module {
 
 /**
  * Checks paths against the crate's rustfmt-formatted module files. The files of saseon's other crates
- * come beside them, each under its crate's name (`saseon_theme/lib.rs`), and a re-export is followed
+ * come beside them, each under its crate's name (`saseon_assets/lib.rs`), and a re-export is followed
  * into them. Explicit re-exports of any other dependency supply their exported name, not their
  * members. This is a source check, not cfg or macro expansion.
  */

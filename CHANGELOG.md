@@ -9,6 +9,16 @@ says so here with how to move.
 
 ### Added
 
+- Enable `profiler` for GPUI frame timing or `capture` for offscreen rendering. The separate
+  `driver` feature lets an internal desktop build opt into GPUI Kit's window driver. (#229)
+- `SidebarMenu::from_rows` takes a shared outline and constructs row controls as they enter the
+  viewport. It supports keyboard navigation, multiple selection and reordering among siblings.
+  `ListDelegate::variable_item_height` and `Select::variable_item_height` support wrapped rows. (#228, #229)
+- Set window and editor fonts with `Theme::set_typography`. Give a standalone label a native
+  accessibility value with `Label::accessible`. Buttons can show their current key binding in a tooltip. (#229)
+- Use the 1.2 chart, editor and diff APIs, including scatter and radial bar charts, full-width
+  annotations, hidden hunk separators and `DatePickerState::date_formatter`. (#229)
+
 - `saseon::component::icon_named!` generates an application's icon enum from SVG filenames. It accepts
   a directory relative to the app's manifest or a build-time environment variable and optional derives. (#226)
 - Select several items or rows with `ListState::multiple(true)` or `TableState::multiple(true)`.
@@ -18,6 +28,16 @@ says so here with how to move.
   share six selection styles through `with_variant` and `DockSkin::set_tab_variant`. (#196)
 
 ### Changed
+
+- **The separate `saseon-theme` and `saseon-test` packages are retired.** Replace
+  `saseon_theme::` with `saseon::theme::`. For tests, enable `test-support` on the
+  `saseon` dev-dependency and replace `saseon_test::` with `saseon::test::`. Existing
+  application imports through `saseon` stay the same. (#228)
+- Sectioned lists share their row measurements and locate items using cumulative section sizes.
+  Switching palettes keeps the choice to follow the system appearance. Repeated draws reuse
+  palette conversions, icon paths and the most recent scoped theme defaults. (#228)
+- Default spinners and loading buttons rotate in the existing GPUI scene. Reduced motion
+  keeps the mark still. An explicit tint on raw SVG data now applies to the glyph. (#229)
 
 - **The internal package `saseon-kit-macros` is split.** If you imported it directly, use the root
   `saseon` derives and `saseon::plot::IntoPlot` instead. Existing `saseon` imports stay the same.
