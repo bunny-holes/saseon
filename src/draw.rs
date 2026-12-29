@@ -262,6 +262,7 @@ pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl Into
 impl Faces {
     /// The first children of a control that is `group`, is `relative` and has a 1px border. One that is not `live` stays
     /// as it is at rest. Whether it is `held` down the control says: GPUI tells nothing that is not drawn of a press.
+    /// The states differ in colour alone: the outline is the same in each.
     pub(crate) fn plates(
         self,
         cut: Cut,

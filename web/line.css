@@ -210,8 +210,8 @@
   }
 
   /* A command is a button, or a link drawn as one (hover uses :not(:disabled), which links match and :enabled does not).
-     One that is filled is a plate: its top right corner is cut. One that is only a
-     line, or a ghost, is square. Utilities override these, so h-8 or cut-tr-0 win. */
+     One that is filled is a plate: its top right corner is cut, the same in every state, and a press is told by colour
+     alone. One that is only a line, or a ghost, is square. Utilities override these, so h-8 or cut-tr-0 win. */
   .cmd {
     display: inline-flex;
     align-items: center;
@@ -259,6 +259,15 @@
     &:hover:not(:disabled) {
       border-color: var(--plate-hover);
       background-color: var(--plate-hover);
+    }
+  }
+  /* Held down, a filled command is the plate, as in the crate. */
+  .cmd-primary,
+  .cmd-plate {
+    &:active:not(:disabled) {
+      border-color: var(--plate);
+      background-color: var(--plate);
+      color: var(--onplate);
     }
   }
   .cmd-ghost:hover:not(:disabled) {
