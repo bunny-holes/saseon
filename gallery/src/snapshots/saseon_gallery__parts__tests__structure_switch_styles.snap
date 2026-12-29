@@ -30,12 +30,3 @@ Window
   RadioButton "Light"  on_action=Focus selected=true toggled=True
   RadioButton "Dark"  on_action=Click,Focus selected=false toggled=False
   RadioButton "System"  on_action=Click,Focus selected=false toggled=False
-  Switch "Sync"  on_action=Click,Focus toggled=True
-  Switch "Sleep"  on_action=Click,Focus toggled=False
-  Switch "Locked"  toggled=True
-  CheckBox "One"  on_action=Click,Focus toggled=True
-  CheckBox "Two"  on_action=Click,Focus toggled=False
-  CheckBox "Some"  on_action=Click,Focus toggled=Mixed
-  RadioButton "Light"  on_action=Focus selected=true toggled=True
-  RadioButton "Dark"  on_action=Click,Focus selected=false toggled=False
-  RadioButton "System"  on_action=Click,Focus selected=false toggled=False

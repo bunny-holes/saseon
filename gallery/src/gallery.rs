@@ -125,9 +125,8 @@ pub(crate) struct Gallery {
 }
 
 /// The shapes the strip under the header offers: how the controls are made, and the edges of what stands beside them.
-const SHAPES: [(&str, Controls, Corners); 4] = [
+const SHAPES: [(&str, Controls, Corners); 3] = [
     ("Instrument", Controls::Instrument, Corners::Cut),
-    ("Cut", Controls::Cut, Corners::Cut),
     ("Block", Controls::Block, Corners::Square),
     ("Round", Controls::Round, Corners::Rounded),
 ];

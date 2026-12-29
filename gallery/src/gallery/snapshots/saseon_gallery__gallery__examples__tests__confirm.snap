@@ -18,11 +18,10 @@ Window
   RadioButton "Blue"  on_action=Click selected=false
   RadioButton "Amber"  on_action=Click selected=false
   Label  value=SHAPE
-  RadioGroup "Shape"  orientation=Horizontal size_of_set=4
+  RadioGroup "Shape"  orientation=Horizontal size_of_set=3
     RadioButton "Instrument"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
-    RadioButton "Cut"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
-    RadioButton "Block"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
-    RadioButton "Round"  on_action=Click,Focus position_in_set=3 selected=false toggled=False
+    RadioButton "Block"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Round"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
   Label  value=LOOK
   RadioGroup "Look"  orientation=Horizontal size_of_set=2
     RadioButton "Light"  on_action=Click,Focus position_in_set=0 selected=true toggled=True

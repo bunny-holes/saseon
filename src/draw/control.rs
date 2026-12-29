@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_base::motion::{Spring, spring};
 
-use super::{Cut, Fade, Outline, Pace, Xy, circle, clip_to_band, polygon};
+use super::{Cut, Fade, Outline, Pace, Xy, circle, polygon};
 use crate::styles::{Controls, StyleSheet};
 use crate::theme::{Role, Shade, Theme, ThemeMode};
 
@@ -24,18 +24,12 @@ pub(crate) enum Made {
     Radio,
 }
 
-/// The outline of what is `made`, `width` by `height`, by which its focus ring goes too. Round a radio of the cut family,
-/// a diamond, the ring is a square cut half way in at every corner.
+/// The outline shared by the control and its focus ring.
 fn outline_of(made: Made, controls: Controls, width: f32, height: f32) -> Outline {
     let square = Outline::Cut(Cut::default());
     match (made, controls) {
-        (Made::Radio, Controls::Cut) => {
-            let half = width / 2.;
-            Outline::Cut(Cut::new(half, half, half, half))
-        }
         (Made::Radio, _) => Outline::Rounded(width / 2.),
         (_, Controls::Instrument | Controls::Block) => square,
-        (_, Controls::Cut) => Outline::Cut(Cut::top_right((height * 0.3).round())),
         (Made::Switch, Controls::Round) => Outline::Rounded(height / 2.),
         (_, Controls::Round) => Outline::Rounded(height * 0.34),
     }
@@ -313,50 +307,6 @@ impl Hand {
                 );
                 square(bounds, 0.)
             }
-            Controls::Cut => {
-                let track = self.shape;
-                let points = track.points(bounds, 0.);
-                fill(&points, self.grey(Shade::S300, Shade::S700), window);
-                // The colour comes in along a diagonal.
-                let local: Vec<Xy> = points
-                    .iter()
-                    .map(|at| {
-                        let at = *at - bounds.origin;
-                        (f32::from(at.x), f32::from(at.y))
-                    })
-                    .collect();
-                let come: Vec<Point<Pixels>> = clip_to_band(&local, 0., self.on * (width + height))
-                    .into_iter()
-                    .map(|(x, y)| bounds.origin + point(px(x), px(y)))
-                    .collect();
-                if self.on > 0. {
-                    fill(&come, self.accent(), window);
-                }
-                line(
-                    &track.points(bounds, 0.5),
-                    1.,
-                    self.edge().opacity(self.on),
-                    window,
-                );
-                let knob = (width - 8.) * 0.54;
-                let knob = within(4. + self.on * (width - 8. - knob), 4., knob, height - 8.);
-                let shape = Outline::Cut(Cut::top_right((height * 0.22).round()));
-                let quiet = self.grey(Shade::S600, Shade::S400);
-                fill(
-                    &shape.points(knob, 0.),
-                    self.turn(quiet, theme.onaccent()),
-                    window,
-                );
-                let (middle, reach) = (knob.center(), px(height * 0.15));
-                let mut slash = PathBuilder::stroke(px(1.8));
-                slash.move_to(middle + point(-reach, reach));
-                slash.line_to(middle + point(reach, -reach));
-                if let Ok(slash) = slash.build() {
-                    let quiet = self.grey(Shade::S50, Shade::S900);
-                    window.paint_path(slash, self.turn(quiet, self.accent()));
-                }
-                points
-            }
             Controls::Block => {
                 let (body, drop) = self.stance(bounds);
                 if drop > 0. {
@@ -416,53 +366,50 @@ impl Hand {
     fn mark(self, made: Made, controls: Controls, bounds: Bounds<Pixels>, window: &mut Window) {
         let theme = self.theme;
         let side = f32::from(bounds.size.width);
-        let points = |bounds: Bounds<Pixels>, inset: f32| {
-            if made == Made::Radio && controls == Controls::Cut {
-                diamond(bounds, inset * std::f32::consts::SQRT_2)
-            } else {
-                self.shape.points(bounds, inset)
-            }
-        };
         let place = match controls {
             Controls::Instrument => {
-                self.case(|inset| points(bounds, inset), window);
+                self.case(|inset| self.shape.points(bounds, inset), window);
                 let unlit = self.unlit(Shade::S700, Shade::S600);
                 let lit = self.turn(unlit, self.light());
                 // Light from above on the lit cell.
                 let shine = theme.pair(Role::Primary, Shade::S200, Shade::S200);
-                fill(&points(bounds, CASE), self.turn(unlit, shine), window);
+                fill(
+                    &self.shape.points(bounds, CASE),
+                    self.turn(unlit, shine),
+                    window,
+                );
                 let under = Bounds::new(
                     bounds.origin + point(px(0.), px(0.75 * self.on)),
                     bounds.size - size(px(0.), px(0.75 * self.on)),
                 );
-                fill(&points(under, CASE + 0.01), lit, window);
+                fill(&self.shape.points(under, CASE + 0.01), lit, window);
                 bounds.dilate(px(-1.5))
             }
             Controls::Block => {
                 let (body, drop) = self.stance(bounds);
                 if drop > 0. {
                     fill(
-                        &points(body + point(px(drop), px(drop)), 0.),
+                        &self.shape.points(body + point(px(drop), px(drop)), 0.),
                         theme.ink(),
                         window,
                     );
                 }
-                fill(&points(body, 0.), theme.ink(), window);
+                fill(&self.shape.points(body, 0.), theme.ink(), window);
                 fill(
-                    &points(body, LINE),
+                    &self.shape.points(body, LINE),
                     self.turn(self.panel(), self.accent()),
                     window,
                 );
                 body
             }
-            Controls::Cut | Controls::Round => {
+            Controls::Round => {
                 fill(
-                    &points(bounds, 0.),
+                    &self.shape.points(bounds, 0.),
                     self.turn(self.hair(), self.edge()),
                     window,
                 );
                 fill(
-                    &points(bounds, 1.5),
+                    &self.shape.points(bounds, 1.5),
                     self.turn(self.panel(), self.accent()),
                     window,
                 );
@@ -478,14 +425,6 @@ impl Hand {
             _ if self.on <= 0. => {}
             // The lamp itself says it.
             (Made::Radio, Controls::Instrument) => {}
-            (Made::Radio, Controls::Cut) => {
-                let reach = side * 0.21 * self.on;
-                let dot = Bounds::new(
-                    place.center() - point(px(reach), px(reach)),
-                    size(px(2. * reach), px(2. * reach)),
-                );
-                fill(&diamond(dot, 0.), ink, window);
-            }
             (Made::Radio, _) => {
                 if let Some(dot) =
                     circle(place.center(), side * 0.19 * self.on, PathBuilder::fill())
@@ -495,20 +434,12 @@ impl Hand {
             }
             _ => fill(&tick(place, made == Made::Dash, self.on), ink, window),
         }
-        self.fade(&points(bounds, 0.), window);
+        self.fade(&self.shape.points(bounds, 0.), window);
     }
 }
 
 fn square(bounds: Bounds<Pixels>, inset: f32) -> Vec<Point<Pixels>> {
     Outline::Cut(Cut::default()).points(bounds, inset)
-}
-
-/// The square of a box stood on its corner, its corners `inset` in along the axes.
-fn diamond(bounds: Bounds<Pixels>, inset: f32) -> Vec<Point<Pixels>> {
-    let (middle, reach) = (bounds.center(), bounds.size.width / 2. - px(inset));
-    [(0., -1.), (1., 0.), (0., 1.), (-1., 0.)]
-        .map(|(x, y)| middle + point(reach * x, reach * y))
-        .to_vec()
 }
 
 /// The check, all of it at 45 degrees, or the dash, on a grid of 22 over `bounds`, grown to `share` of itself.
@@ -558,9 +489,8 @@ mod tests {
     use crate::{Disableable as _, Sizable as _};
     use gpui::AppContext as _;
 
-    const WAYS: [(Controls, &str); 4] = [
+    const WAYS: [(Controls, &str); 3] = [
         (Controls::Instrument, "instrument"),
-        (Controls::Cut, "cut"),
         (Controls::Block, "block"),
         (Controls::Round, "round"),
     ];
