@@ -129,7 +129,7 @@ exclude = ["kit/compat"]
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
@@ -159,15 +159,15 @@ unicode-bidi = "0.3.18"
 unicode-segmentation = "1"
 unicode-width = "0.2"
 # saseon's own crates, at the one version they are released at.
-saseon = { path = ".", version = "0.6.0" }
-saseon-assets = { path = "assets", version = "0.6.0" }
-saseon-core = { path = "core", version = "0.6.0" }
+saseon = { path = ".", version = "0.7.0" }
+saseon-assets = { path = "assets", version = "0.7.0" }
+saseon-core = { path = "core", version = "0.7.0" }
 # Without its charts, diff, carousel and speech, which `saseon` turns on by the features of the same names.
-saseon-kit = { path = "kit", version = "0.6.0", default-features = false }
-saseon-kit-macros = { path = "kit/macros", version = "0.6.0" }
-saseon-os = { path = "os", version = "0.6.0" }
-saseon-test = { path = "test", version = "0.6.0" }
-saseon-theme = { path = "theme", version = "0.6.0" }
+saseon-kit = { path = "kit", version = "0.7.0", default-features = false }
+saseon-kit-macros = { path = "kit/macros", version = "0.7.0" }
+saseon-os = { path = "os", version = "0.7.0" }
+saseon-test = { path = "test", version = "0.7.0" }
+saseon-theme = { path = "theme", version = "0.7.0" }
 
 # While developing: quick to build again and small on disk. On macOS a backtrace has lines for our libraries, and only
 # names for what is linked last, an app or a test program: `--config 'profile.dev.split-debuginfo="unpacked"'` gives it

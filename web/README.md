@@ -26,10 +26,10 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
 Install it from npm:
 
 ```sh
-npm i -D saseon
+npm i -D saseon@0.7
 ```
 
-(or `vp add -D saseon`, `pnpm add -D saseon`). It needs Tailwind CSS v4 and Skeleton v5 beside it.
+(or `vp add -D saseon@0.7`, `pnpm add -D saseon@0.7`). It needs Tailwind CSS v4 and Skeleton v5 beside it.
 
 ## A page a server writes
 

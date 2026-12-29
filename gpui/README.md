@@ -5,8 +5,8 @@ the name `gpui`, so it writes no GPUI version of its own and moves when saseon d
 
 ```toml
 [dependencies]
-saseon = "0.6"
-gpui = { package = "saseon-gpui", version = "0.6" }
+saseon = "0.7"
+gpui = { package = "saseon-gpui", version = "0.7" }
 ```
 
 GPUI's macros write `::gpui`, which is why the crate is taken under that name. The platform comes from

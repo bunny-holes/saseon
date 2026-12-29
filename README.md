@@ -20,9 +20,9 @@ shared traits at the root, so an app that knows Kit knows where everything is. U
 
 ```toml
 [dependencies]
-saseon = "0.6"
+saseon = "0.7"
 # GPUI as saseon pins it, under the name `gpui`: the app writes no GPUI version of its own.
-gpui = { package = "saseon-gpui", version = "0.6" }
+gpui = { package = "saseon-gpui", version = "0.7" }
 ```
 
 An app reaches GPUI only through saseon, so the GPUI release it runs on is decided once, by saseon. The second line is
@@ -76,7 +76,7 @@ must come from one source. The GPUI release that brings all three drops the tabl
 An app that does not use every part can compile less: turn the defaults off and name what it uses.
 
 ```toml
-saseon = { version = "0.6", default-features = false, features = ["chart"] }
+saseon = { version = "0.7", default-features = false, features = ["chart"] }
 ```
 
 | Feature | What it holds |
@@ -306,7 +306,7 @@ state; and the scene of each state drawn with no GPU and no window, on any OS. A
 
 ```toml
 [dev-dependencies]
-saseon = { version = "0.6", features = ["test-support"] }
+saseon = { version = "0.7", features = ["test-support"] }
 ```
 
 ## Working on saseon
