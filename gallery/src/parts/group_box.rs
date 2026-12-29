@@ -23,7 +23,8 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
         _ => GroupBoxVariant::Normal,
     };
     div()
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .child(
             GroupBox::new()
                 .id(example.to_owned())

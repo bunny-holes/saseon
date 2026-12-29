@@ -1,7 +1,8 @@
 import { error } from "@sveltejs/kit";
+import groupsRs from "../../../../../gallery/src/groups.rs?raw";
 import partsRs from "../../../../../gallery/src/parts.rs?raw";
 import { dependencies } from "#lib/install.ts";
-import { partNamed, partNames } from "#lib/parts.ts";
+import { partGroups, partNamed, partNames } from "#lib/parts.ts";
 import { api, contrast, examples, keys, names, tokens } from "#lib/rust.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -77,6 +78,8 @@ function height(scene: string): number {
   return Math.ceil(bottom + 24);
 }
 
+const groups = partGroups(groupsRs, partsRs);
+
 export const entries: EntryGenerator = () => partNames(partsRs).map((part) => ({ part }));
 
 export const load: PageServerLoad = ({ params }) => {
@@ -98,6 +101,7 @@ export const load: PageServerLoad = ({ params }) => {
   const pairs = contrast(tables, [...drawn, ...(part.on ?? [])]);
   return {
     name: part.name,
+    groups,
     path,
     dependencies,
     examples: examples(partRs, path).map((example) => ({

@@ -64,7 +64,7 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
 }
 
 fn slider(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("seek")
             .accessibility_label("Position")
@@ -81,7 +81,7 @@ fn steps(demo: &Demo) -> impl IntoElement {
 }
 
 fn range(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("price")
             .accessibility_label("Price"),
@@ -98,7 +98,7 @@ fn vertical(demo: &Demo) -> impl IntoElement {
 }
 
 fn disabled(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("disabled")
             .accessibility_label("Position")

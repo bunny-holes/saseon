@@ -74,13 +74,15 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     let said = static_text("chosen", said.clone(), div().child(said));
     match example {
         "context-menu" => div()
+            .w_full()
             .flex()
             .flex_col()
             .gap(px(8.))
             .child(
                 div()
                     .id("note")
-                    .w(px(320.))
+                    .w_full()
+                    .max_w(px(320.))
                     .child(
                         ListItem::new("report")
                             .title("Quarterly report")

@@ -44,7 +44,8 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         )
         .content(
             div()
-                .w(px(320.))
+                .w_full()
+                .max_w(px(320.))
                 .child("saseon draws every part from the theme's tokens, in light and dark."),
         )
         .into_any_element()

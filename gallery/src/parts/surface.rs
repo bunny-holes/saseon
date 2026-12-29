@@ -33,7 +33,8 @@ fn surface(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         |(x, y)| format!("Pressed at {x:.0}, {y:.0}"),
     );
     Surface::new("picture", "Picture")
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .h(px(120.))
         .flex()
         .items_center()

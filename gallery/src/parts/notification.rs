@@ -53,7 +53,8 @@ fn shown() -> impl IntoElement {
 /// GPUI Kit's notification: its type's icon, a title over a message.
 fn titled() -> impl IntoElement {
     div()
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .child(Notification::error("Check your connection and try again.").title("Request failed"))
 }
 

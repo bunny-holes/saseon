@@ -151,6 +151,19 @@ An app's own boxes take saseon's look with `saseon::ThemeStyled`, never with a c
 its own is the plate, `theme.plate()`, and `theme::on_plate(…)` draws what stands on it, saseon's parts too, in the other
 look.
 
+## The gallery
+
+`cargo xtask dev` opens it, and [saseon.xiyo.dev/gallery](https://saseon.xiyo.dev/gallery/) runs it in the browser. It has
+three pages:
+
+- **Library** has the language on its first page, the colours, the type, the form and the drawing. Every part follows, in
+  nine groups by what it is for, with each of its examples live beside its name.
+- **Examples** shows a few parts at work together.
+- **Screens** has whole screens, as an app has them.
+
+`/gallery/?group=status` or `SASEON_GROUP=status cargo xtask dev` opens the library at a group.
+`/gallery/?part=checkbox&example=disabled`, or `SASEON_PART` and `SASEON_EXAMPLE`, draws one example alone.
+
 ## Compare styles
 
 Open **Screens → Styles** in the gallery or run `SASEON_SCREEN=styles cargo xtask dev`. Select a channel and change its

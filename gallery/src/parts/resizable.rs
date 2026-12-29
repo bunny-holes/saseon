@@ -47,7 +47,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .child(resizable_panel().child(pane("Page", cx)))
     };
     div()
-        .w(px(560.))
+        .w_full()
+        .max_w(px(560.))
         .h(px(200.))
         .child(group)
         .into_any_element()

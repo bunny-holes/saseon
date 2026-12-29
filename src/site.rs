@@ -69,6 +69,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("lib/Masthead.svelte", MUTED_PAGE),
     ("lib/Note.svelte", INK_PAGE),
     ("lib/Note.svelte", MUTED_PAGE),
+    ("lib/PartLink.svelte", INK_PAGE),
+    ("lib/PartLink.svelte", MUTED_PAGE),
     ("lib/PartsNav.svelte", INK_PAGE),
     ("lib/PartsNav.svelte", MUTED_PAGE),
     ("lib/PartsNav.svelte", ON_PLATE),

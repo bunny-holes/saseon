@@ -26,7 +26,11 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
         "markers" => markers().into_any_element(),
         _ => conversation(cx).into_any_element(),
     };
-    div().w(px(420.)).child(body).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(420.))
+        .child(body)
+        .into_any_element()
 }
 
 /// Another's question and one's own answer, under the day.

@@ -26,7 +26,7 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 }
 
 fn status_bar() -> impl IntoElement {
-    div().w(px(480.)).child(
+    div().w_full().max_w(px(480.)).child(
         StatusBar::new()
             .left("main")
             .left("2 changes")
@@ -37,7 +37,7 @@ fn status_bar() -> impl IntoElement {
 }
 
 fn large() -> impl IntoElement {
-    div().w(px(640.)).child(
+    div().w_full().max_w(px(640.)).child(
         StatusBar::new()
             .large()
             .left(

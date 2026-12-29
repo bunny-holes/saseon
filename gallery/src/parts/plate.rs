@@ -42,7 +42,8 @@ fn plate(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     };
     Plate::new("this", Fill::Accent)
         .accessibility_label("This computer")
-        .w(px(320.))
+        .w_full()
+        .max_w(px(320.))
         .child(div().step(Step::Mono).child("This computer"))
         .child(div().step(Step::Banner).child("studio-mac"))
         .child(
@@ -102,7 +103,8 @@ fn fills() -> impl IntoElement {
 fn low() -> impl IntoElement {
     Plate::new("low", Fill::Accent)
         .cut(cut(Chamfer::Row))
-        .w(px(320.))
+        .w_full()
+        .max_w(px(320.))
         .child(
             Readout::new("latency")
                 .label("Latency")

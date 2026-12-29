@@ -100,13 +100,15 @@ mod window_border;
 
 use gpui::{
     AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
-    px,
+    prelude::FluentBuilder as _, px,
 };
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
 use saseon::message_scroller::MessageScrollerState;
 use saseon::slider::SliderState;
 use saseon::theme::SANS;
+
+use crate::groups::Group;
 
 /// A part of saseon with a page of its own, by the name its page and the gallery's `part` take.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -206,101 +208,12 @@ pub(crate) enum Part {
 }
 
 impl Part {
-    /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 92] = [
-        Self::Button,
-        Self::Toggle,
-        Self::ToggleGroup,
-        Self::ButtonGroup,
-        Self::DropdownButton,
-        Self::Toolbar,
-        Self::Checkbox,
-        Self::Radio,
-        Self::Switch,
-        Self::Tabs,
-        Self::Chip,
-        Self::Tag,
-        Self::Link,
-        Self::Clipboard,
-        Self::LinkedText,
-        Self::Breadcrumb,
-        Self::Pagination,
-        Self::Stepper,
-        Self::Input,
-        Self::Textarea,
-        Self::Editor,
-        Self::NumberInput,
-        Self::OtpInput,
-        Self::Form,
-        Self::Questionnaire,
-        Self::Slider,
-        Self::Rating,
-        Self::Select,
-        Self::Combobox,
-        Self::Command,
-        Self::Tooltip,
-        Self::Popover,
-        Self::HoverCard,
-        Self::Menu,
-        Self::NativeMenu,
-        Self::Notification,
-        Self::Dialog,
-        Self::AlertDialog,
-        Self::Sheet,
-        Self::Alert,
-        Self::Progress,
-        Self::ProgressCircle,
-        Self::Meter,
-        Self::Readout,
-        Self::Lamp,
-        Self::Chart,
-        Self::Speech,
-        Self::Spinner,
-        Self::Skeleton,
-        Self::Shimmer,
-        Self::Empty,
-        Self::Badge,
-        Self::CornerLabel,
-        Self::Avatar,
-        Self::Card,
-        Self::Plate,
-        Self::GroupBox,
-        Self::Collapsible,
-        Self::Accordion,
-        Self::Separator,
-        Self::Setting,
-        Self::Diff,
-        Self::List,
-        Self::Tree,
-        Self::ListItem,
-        Self::DescriptionList,
-        Self::Table,
-        Self::Surface,
-        Self::Scroll,
-        Self::Carousel,
-        Self::Attachment,
-        Self::Message,
-        Self::MessageScroller,
-        Self::VirtualList,
-        Self::LiveRegion,
-        Self::Label,
-        Self::TextView,
-        Self::NavStack,
-        Self::GridLayout,
-        Self::Board,
-        Self::Kbd,
-        Self::Icon,
-        Self::TitleBar,
-        Self::StatusBar,
-        Self::Sidebar,
-        Self::Resizable,
-        Self::Calendar,
-        Self::DatePicker,
-        Self::TimeField,
-        Self::ColorPicker,
-        Self::Dock,
-        Self::WindowBorder,
-    ];
+    /// Every part with a page, group by group, in the order of the homepage's list.
+    pub(crate) fn all() -> impl Iterator<Item = Self> {
+        Group::ALL
+            .into_iter()
+            .flat_map(|group| group.parts().iter().copied())
+    }
 
     /// Its name in a page's address and in `?part=`.
     pub(crate) const fn name(self) -> &'static str {
@@ -339,7 +252,7 @@ impl Part {
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
             Self::Menu => "menu",
-            Self::NativeMenu => "native_menu",
+            Self::NativeMenu => "native-menu",
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
@@ -400,9 +313,20 @@ impl Part {
         }
     }
 
+    /// Its name as the code writes it: `toggle-group` is `ToggleGroup`.
+    pub(crate) fn title(self) -> String {
+        self.name()
+            .split('-')
+            .flat_map(|word| {
+                let (first, rest) = word.split_at(1);
+                [first.to_uppercase(), rest.to_owned()]
+            })
+            .collect()
+    }
+
     /// The part `name` names, if any does.
     pub(crate) fn named(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|part| part.name() == name)
+        Self::all().find(|part| part.name() == name)
     }
 
     /// Its examples by name, in the order of its page; the first is the one its page opens with.
@@ -515,6 +439,8 @@ impl Part {
 pub(crate) struct Demo {
     part: Part,
     example: &'static str,
+    /// Whether it stands in a row of a page that holds others, in place of a frame of its own.
+    in_row: bool,
     /// Whether the checkbox or the switch is on.
     on: bool,
     /// The place of the radio chosen.
@@ -543,6 +469,7 @@ impl Demo {
         let mut demo = Self {
             part,
             example,
+            in_row: false,
             on: false,
             chosen: 0,
             presses: 0,
@@ -565,6 +492,12 @@ impl Demo {
             _ => {}
         }
         demo
+    }
+
+    /// The same in a row of a page that holds others: with [`ROW_PADDING`] over and under it, and none at its sides.
+    pub(crate) const fn in_row(mut self) -> Self {
+        self.in_row = true;
+        self
     }
 }
 
@@ -702,8 +635,14 @@ impl Render for Demo {
             .flex()
             .flex_col()
             .items_start()
-            .p(px(PADDING))
-            .bg(theme.ground())
+            .map(|frame| {
+                if self.in_row {
+                    // On the page's own ground, so what an example lets fall past its row, a shadow, is not cut there.
+                    frame.py(px(ROW_PADDING))
+                } else {
+                    frame.p(px(PADDING)).bg(theme.ground())
+                }
+            })
             .text_color(theme.ink())
             .font_family(SANS)
             .child(example)
@@ -712,6 +651,8 @@ impl Render for Demo {
 
 /// The room round an example in its frame.
 const PADDING: f32 = 24.;
+/// The room over and under an example in a row.
+pub(crate) const ROW_PADDING: f32 = 12.;
 
 /// Parts side by side, as an example shows a part's kinds.
 fn row() -> gpui::Div {
@@ -873,7 +814,7 @@ mod tests {
 
     #[test]
     fn each_part_and_example_has_its_own_name() {
-        for part in Part::ALL {
+        for part in Part::all() {
             assert_eq!(Part::named(part.name()), Some(part));
             for example in part.examples() {
                 assert_eq!(part.example(Some(example)), *example);
@@ -881,12 +822,13 @@ mod tests {
             assert_eq!(part.example(Some("no such example")), part.examples()[0]);
             assert_eq!(part.example(None), part.examples()[0]);
         }
+        assert_eq!(Part::OtpInput.title(), "OtpInput");
         assert_eq!(Part::named("no such part"), None);
     }
 
     #[gpui::test]
     fn each_example_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
-        for part in Part::ALL {
+        for part in Part::all() {
             for example in part.examples() {
                 let (_, mut window) = open(cx, part, example);
                 insta::assert_snapshot!(
@@ -901,7 +843,7 @@ mod tests {
 
     #[test]
     fn each_example_keeps_its_scene() {
-        for part in Part::ALL {
+        for part in Part::all() {
             for example in part.examples() {
                 let mut scene = SceneTest::new(Assets);
                 scene

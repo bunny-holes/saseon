@@ -7,18 +7,21 @@ says so here with how to move.
 
 ## [Unreleased]
 
-### Fixed
-
-- Diff and Markdown examples use the bundled JetBrains Mono from the first frame, so they also open in the web gallery.
-
 ### Changed
 
+- **The gallery opens on its library, which lists every part by what it is for.** That page held eighteen cards, colours
+  and type in one pile with buttons and a message list, and no page listed the parts. Its first page is now the language.
+  Nine groups follow (Actions, Choices, Fields, Navigation, Overlays, Status, Data, Content and Layout), with every
+  example live beside its name. `/gallery/?group=status` or `SASEON_GROUP=status cargo xtask dev` opens it at a group. The
+  cards that show several parts together are on the Examples page. (#199)
+- The homepage's `/parts/` and the list beside each part's page follow the same groups, read out of
+  `gallery/src/groups.rs`. A list calls a part by its first type, and the part's page names the rest. `NativeMenu`'s page
+  is `/parts/native-menu/`, spelled as the others are; it was `/parts/native_menu/`. (#199)
 - The Desk gallery screen centres the computers until Place opens the spare column. On small screens the board sits
   directly below the power panel. Compact boards leave latency readings in the device list to keep the joins clear.
 - The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
   follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
   when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
-
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
   depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
@@ -36,8 +39,9 @@ says so here with how to move.
 - The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
   on the ground as on a panel.
 - A `GroupBox` given a height fills it: its fill or its frame takes all of it, where it kept to its content.
-- **The web gallery's `start` takes a screen after the example: `start(part, example, screen, look, scheme)`.** Move: a
-  page that loads `saseon_gallery.js` itself passes `null` there, or the name of a screen.
+- **The web gallery's `start` takes a screen and a group of parts after the example, and a preset last:
+  `start(part, example, screen, group, look, scheme, preset)`.** Move: a page that loads `saseon_gallery.js` itself passes
+  `null` for each it does not ask for.
 - The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
   faint as any picture that is no longer how things are, 0.6 where it was 0.4.
 - **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
@@ -244,14 +248,12 @@ says so here with how to move.
 - `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.
   Narrow windows now keep the three pages available across the top. The selection brackets travel between monitors,
   the spare column slides into place and meters follow new readings. Reduced motion skips these transitions.
-
 - Apps can install a `styles::StyleSheet`, scope overrides to a group and use `Button::appearance` on one command.
   `StyleSheet::corners` sets a common edge for commands, panels, rows, tabs and monitors.
   The five presets leave colours to the app. Use `theme::in_scheme` for a local palette and `Scheme::with_token`
   for one light and dark pair. The optional `shadcn` feature reads literal OKLCH variables from CSS.
 - The gallery's Styles screen puts two working panels side by side. Select a channel or adjust its level in either
   to see both change. Open it with `SASEON_SCREEN=styles cargo xtask dev` or `/gallery/?screen=styles`.
-
 - **Whole screens in the gallery**, to begin an app from (`gallery/src/screens/`): a control desk, instruments with an
   alarm, settings, and every state a part has on one page. They are made of saseon's parts alone, with no shape, colour
   or size of a letter of their own, work with the keyboard and stand in a phone's window too. The gallery's Screens page
@@ -572,6 +574,12 @@ says so here with how to move.
   `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
 - A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
 - The caret of a filled `Button` turns with its words and its icon under the pointer and while it is held down. (#170)
+- Diff and Markdown examples use the bundled JetBrains Mono from the first frame, so they also open in the web gallery.
+- An example of a part takes the width of its frame, up to its own. On a phone it was cut at the frame's edge, and those
+  of `Diff` and `Settings` on a desktop too. (#199)
+- On Linux a local program could cut an app off from D-Bus with a header field `zbus` did not know
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)). `Cargo.lock` takes the corrected 5.19.1
+  and 6.9.0, and `deny.toml` needs no exception. An app takes them with `cargo update`. (#193)
 
 ## [0.6.0] - 2026-12-16
 

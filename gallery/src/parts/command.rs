@@ -43,7 +43,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .child(
             Command::new(&state)
                 .placeholder("Type a command or search…")

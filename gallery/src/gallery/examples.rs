@@ -377,6 +377,7 @@ fn appearance(theme: &Theme) -> Div {
 
 #[cfg(test)]
 mod tests {
+    use super::super::Page;
     use super::*;
     use crate::WINDOW;
     use gpui::{AppContext as _, Modifiers, TestAppContext, VisualTestContext, point, size};
@@ -388,6 +389,7 @@ mod tests {
     fn gallery() -> Gallery {
         Gallery {
             platform: "MACOS",
+            page: Page::Examples,
             ..Gallery::new()
         }
     }
@@ -480,9 +482,9 @@ mod tests {
         assert!(!view.read_with(window, |g, _| g.examples.removed));
         click(window, "night");
         assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
-        click(window, "pages-tab-1");
-        assert!(window.debug_bounds("look-light").is_some());
         click(window, "pages-tab-0");
+        assert!(window.debug_bounds("target").is_none());
+        click(window, "pages-tab-1");
         assert!(window.debug_bounds("target").is_some());
     }
 
@@ -527,17 +529,23 @@ mod tests {
             .debug_bounds("target")
             .expect("icon is visible")
             .center();
+        // The card of controls further down draws a tip of its own.
+        let tip = |window: &mut VisualTestContext| {
+            window
+                .debug_bounds("tip")
+                .is_some_and(|tip| (tip.center().y - at.y).abs() < px(80.))
+        };
         window.simulate_mouse_move(at, None, Modifiers::none());
         window.run_until_parked();
-        assert!(window.debug_bounds("tip").is_some());
+        assert!(tip(window));
         click(window, "target");
         window.simulate_mouse_move(point(px(2.), px(100.)), None, Modifiers::none());
         window.run_until_parked();
-        assert!(window.debug_bounds("tip").is_none());
+        assert!(!tip(window));
         window.simulate_keystrokes("tab");
         window.update(Window::focus_next);
         window.run_until_parked();
-        assert!(window.debug_bounds("tip").is_some());
+        assert!(tip(window));
         assert!(window.debug_bounds("focus-ring").is_some());
     }
 

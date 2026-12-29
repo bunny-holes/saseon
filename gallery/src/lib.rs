@@ -9,6 +9,7 @@
 #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
 mod frame;
 mod gallery;
+mod groups;
 mod parts;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
@@ -57,6 +58,7 @@ const LAGOON: Scheme = Scheme::new("lagoon", palettes::EMERALD, palettes::COOL_G
     );
 
 use crate::gallery::Gallery;
+use crate::groups::Group;
 use crate::parts::{Demo, Part};
 use crate::screens::Screen;
 
@@ -76,8 +78,8 @@ gpui::actions!(
     ]
 );
 
-/// Opens the gallery's window in `app` and runs it, as `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_APPEARANCE` and
-/// `SASEON_SCHEME` and `SASEON_PRESET` ask (`Launch`). Closing the window quits, and so does Quit.
+/// Opens the gallery's window in `app` and runs it, as `SASEON_GROUP`, `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`,
+/// `SASEON_APPEARANCE`, `SASEON_SCHEME` and `SASEON_PRESET` ask (`Launch`). Closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     launch(app, Launch::from_env());
 }
@@ -89,6 +91,8 @@ struct Launch {
     part: Option<(Part, &'static str)>,
     /// One screen alone, or the whole gallery.
     screen: Option<Screen>,
+    /// The group of parts the whole gallery opens at, or the language.
+    group: Option<Group>,
     /// The look held, or none to follow the system's.
     mode: Option<ThemeMode>,
     scheme: &'static Scheme,
@@ -97,13 +101,15 @@ struct Launch {
 }
 
 impl Launch {
-    /// What the names ask: a part's name (`checkbox`) and one of its examples (`disabled`), or a screen's (`desk`), a
-    /// look (`light`, `dark`) and a scheme's name (`silseon`). A name that names nothing asks for what is drawn without it: the whole gallery,
-    /// the part's first example, the system's look, saseon's scheme.
+    /// What the names ask: a part's name (`checkbox`) and one of its examples (`disabled`), a screen's (`desk`) or a
+    /// group's (`status`), a look (`light`, `dark`), a scheme's name (`silseon`) and a preset's (`fluent`). A name that
+    /// names nothing asks for what is drawn without it: the whole gallery at its first page, the part's first example,
+    /// the system's look, saseon's scheme.
     fn named(
         part: Option<&str>,
         example: Option<&str>,
         screen: Option<&str>,
+        group: Option<&str>,
         look: Option<&str>,
         scheme: Option<&str>,
         preset: Option<&str>,
@@ -113,6 +119,7 @@ impl Launch {
                 .and_then(Part::named)
                 .map(|part| (part, part.example(example))),
             screen: screen.and_then(Screen::named),
+            group: group.and_then(Group::named),
             mode: mode_named(look),
             scheme: if scheme.is_none()
                 && screen == Some("desk")
@@ -127,14 +134,15 @@ impl Launch {
         }
     }
 
-    /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`, `SASEON_APPEARANCE` and
-    /// `SASEON_SCHEME` and `SASEON_PRESET`.
+    /// What a desktop or a phone asks with `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`, `SASEON_GROUP`,
+    /// `SASEON_APPEARANCE`, `SASEON_SCHEME` and `SASEON_PRESET`.
     fn from_env() -> Self {
         let var = |name| std::env::var(name).ok();
         Self::named(
             var("SASEON_PART").as_deref(),
             var("SASEON_EXAMPLE").as_deref(),
             var("SASEON_SCREEN").as_deref(),
+            var("SASEON_GROUP").as_deref(),
             var("SASEON_APPEARANCE").as_deref(),
             var("SASEON_SCHEME").as_deref(),
             var("SASEON_PRESET").as_deref(),
@@ -174,7 +182,7 @@ fn launch(app: Application, launch: Launch) {
                 (Some((part, example)), _) => AnyView::from(cx.new(|_| Demo::new(part, example))),
                 (None, Some(Screen::Styles)) => screens::styles::view(launch.preset, cx),
                 (None, Some(screen)) => screen.view(cx),
-                (None, None) => AnyView::from(cx.new(|_| Gallery::new())),
+                (None, None) => AnyView::from(cx.new(|_| Gallery::opened_at(launch.group))),
             }
         };
         // On a desktop the gallery draws saseon's own frame; a phone and a browser have none.
@@ -197,7 +205,8 @@ fn launch(app: Application, launch: Launch) {
 }
 
 /// The web build's entry: the page calls it once the module has loaded, with what its address asks (`?part=checkbox`,
-/// `example=disabled`, `screen=desk`, `look=dark`, `scheme=silseon`, `preset=fluent`; see [`Launch::named`]).
+/// `example=disabled`, `screen=desk`, `group=status`, `look=dark`, `scheme=silseon`, `preset=fluent`; see
+/// [`Launch::named`]).
 #[cfg(target_family = "wasm")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 #[expect(
@@ -208,6 +217,7 @@ pub fn start(
     part: Option<String>,
     example: Option<String>,
     screen: Option<String>,
+    group: Option<String>,
     look: Option<String>,
     scheme: Option<String>,
     preset: Option<String>,
@@ -219,6 +229,7 @@ pub fn start(
             part.as_deref(),
             example.as_deref(),
             screen.as_deref(),
+            group.as_deref(),
             look.as_deref(),
             scheme.as_deref(),
             preset.as_deref(),
@@ -335,6 +346,7 @@ mod tests {
                 Some("checkbox"),
                 Some("disabled"),
                 None,
+                None,
                 Some("dark"),
                 Some("gwangseon"),
                 Some("fluent"),
@@ -342,6 +354,7 @@ mod tests {
             Launch {
                 part: Some((Part::Checkbox, "disabled")),
                 screen: None,
+                group: None,
                 mode: Some(ThemeMode::Dark),
                 scheme: &Scheme::GWANGSEON,
                 preset: screens::styles::Choice::named("Fluent"),
@@ -352,6 +365,7 @@ mod tests {
                 Some("checkbox"),
                 Some("no such example"),
                 None,
+                None,
                 Some("dim"),
                 None,
                 Some("unknown"),
@@ -359,6 +373,7 @@ mod tests {
             Launch {
                 part: Some((Part::Checkbox, "checkbox")),
                 screen: None,
+                group: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
                 preset: None,
@@ -369,6 +384,7 @@ mod tests {
                 Some("no such part"),
                 None,
                 Some("no such screen"),
+                Some("no such group"),
                 None,
                 None,
                 None,
@@ -376,10 +392,15 @@ mod tests {
             Launch {
                 part: None,
                 screen: None,
+                group: None,
                 mode: None,
                 scheme: &Scheme::SASEON,
                 preset: None,
             }
+        );
+        assert_eq!(
+            Launch::named(None, None, None, Some("status"), None, None, None).group,
+            Some(Group::Status)
         );
     }
 }

@@ -125,7 +125,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         .gap(px(8.))
         .child(SpeechButton::new(&state));
     let row = if example == "liquid" {
-        row.child(SpeechWaveform::new(&state).liquid().w(px(320.)).large())
+        row.child(
+            SpeechWaveform::new(&state)
+                .liquid()
+                .w_full()
+                .max_w(px(320.))
+                .large(),
+        )
     } else {
         row.child(SpeechWaveform::new(&state))
     };
@@ -133,7 +139,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         .flex()
         .flex_col()
         .gap(px(12.))
-        .w(px(400.))
+        .w_full()
+        .max_w(px(400.))
         .child(row)
         .child(
             div()

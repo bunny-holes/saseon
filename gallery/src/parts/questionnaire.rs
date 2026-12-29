@@ -86,7 +86,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
     };
     let state = &state;
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             Questionnaire::new(state)
                 .child(QuestionnaireProgress::new(state))

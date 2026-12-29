@@ -59,7 +59,8 @@ fn alert_dialog(demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
         }),
     );
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             AlertDialog::new(cx)
                 .icon(IconName::Trash)

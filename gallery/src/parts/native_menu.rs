@@ -13,7 +13,7 @@ use super::Demo;
 actions!(gallery_native_menu, [Cut, Copy, Paste, WordWrap, Recent]);
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 1] = ["native_menu"];
+pub(super) const EXAMPLES: [&str; 1] = ["native-menu"];
 
 /// The keys the page lists: none, as the place takes no focus; the right button opens the menu.
 #[cfg_attr(
@@ -42,7 +42,8 @@ pub(super) fn draw(_: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
     let theme = *cx.theme();
     div()
         .id("native-menu")
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .h(px(120.))
         .flex()
         .items_center()
@@ -68,7 +69,7 @@ mod tests {
 
     #[gpui::test]
     fn the_right_button_opens_it(cx: &mut TestAppContext) {
-        let (_, mut window) = open(cx, Part::NativeMenu, "native_menu");
+        let (_, mut window) = open(cx, Part::NativeMenu, "native-menu");
         assert!(reaches_nothing(&mut window));
         window.simulate_mouse_down(
             point(px(120.), px(60.)),

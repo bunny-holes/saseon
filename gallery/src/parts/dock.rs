@@ -117,7 +117,12 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
     else {
         return div().into_any_element();
     };
-    div().w(px(640.)).h(px(360.)).child(area).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(640.))
+        .h(px(360.))
+        .child(area)
+        .into_any_element()
 }
 
 #[cfg(test)]

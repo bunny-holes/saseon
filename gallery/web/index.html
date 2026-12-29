@@ -20,7 +20,8 @@
   <body>
     <!-- ?part=checkbox&example=disabled draws that example of the part alone, as the part's page on the homepage holds
          it, and the part's first example without example=. ?screen=desk or ?screen=styles draws a whole screen alone.
-         look=dark, scheme=shadcn and preset=fluent can be combined. Without them the gallery follows the system. -->
+         ?group=status opens the whole gallery at that group of parts. look=dark, scheme=shadcn and preset=fluent can be
+         combined. Without them the gallery follows the system. -->
     <script type="module">
       import init, { start } from "./saseon_gallery.js";
       const asked = new URLSearchParams(location.search);
@@ -29,6 +30,7 @@
         asked.get("part"),
         asked.get("example"),
         asked.get("screen"),
+        asked.get("group"),
         asked.get("look"),
         asked.get("scheme"),
         asked.get("preset"),

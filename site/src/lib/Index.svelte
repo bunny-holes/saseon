@@ -1,16 +1,17 @@
 <script lang="ts">
   import { m } from "#lib/paraglide/messages.js";
   import { localizeHref } from "#lib/paraglide/runtime.js";
-  import { parts } from "./parts.ts";
+  import PartLink from "./PartLink.svelte";
+  import { parts, title } from "./parts.ts";
   import Section from "./Section.svelte";
 
   let { numeral }: { numeral: string } = $props();
 
-  // Every part by the name of its first type, under the letter it starts with, as the index at the back of a book.
+  // Every part by its name, under the letter it starts with, as the index at the back of a book.
   const letters = Object.entries(
     Object.groupBy(
       parts
-        .map((part) => ({ part, name: part.types[0]?.type ?? part.name }))
+        .map((part) => ({ part, name: title(part) }))
         .toSorted((a, b) => a.name.localeCompare(b.name, "en")),
       ({ name }) => name[0] ?? "",
     ),
@@ -23,12 +24,8 @@
       <section class="mb-7 break-inside-avoid" aria-label={letter}>
         <p class="mb-2 font-display text-[15px] font-semibold text-ink" aria-hidden="true">{letter}</p>
         <ul class="grid gap-1.5 text-[15px]">
-          {#each entries ?? [] as { part, name } (part.name)}
-            <li class="flex items-baseline gap-2">
-              <a class="text-ink decoration-accent underline-offset-3 hover:underline" href={localizeHref(`/parts/${part.name}/`)}>{name}</a>
-              {#if part.types.length > 1}<span class="shrink-0 text-[13px] text-muted tabular-nums">+{part.types.length - 1}</span>{/if}
-              {#if !part.kit}<span class="size-1.5 shrink-0 translate-y-[-2px] rotate-45 border border-ink" title={m.part_own_short()}></span>{/if}
-            </li>
+          {#each entries ?? [] as { part } (part.name)}
+            <li><PartLink {part} /></li>
           {/each}
         </ul>
       </section>

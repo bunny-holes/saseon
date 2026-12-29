@@ -93,7 +93,28 @@ describe.each(pages)("%s", (path) => {
     }
   });
 
+  if (base === "/parts/") {
+    it("lists every part once, under a group its list goes to", () => {
+      const sections = [...document.querySelectorAll("main section")];
+      const ids = sections.map((section) => section.querySelector("h2")?.id);
+      const jumps = [...document.querySelectorAll('main nav a[href^="#"]')];
+      expect(jumps.map((link) => link.getAttribute("href"))).toEqual(ids.map((id) => `#${id}`));
+      const listed = sections.flatMap((section) =>
+        [...section.querySelectorAll("li a")].map((link) => link.getAttribute("href")),
+      );
+      const all = pages.filter((page) => page.startsWith(path) && page !== path);
+      expect(listed.length).toBe(all.length);
+      expect(new Set(listed)).toEqual(new Set(all));
+    });
+  }
+
   if (/^\/(ko\/)?parts\/[\w-]+\/$/.test(path)) {
+    it("opens its own group in the list beside it, and marks itself there", () => {
+      const open = document.querySelectorAll("aside details[open]");
+      expect(open.length).toBe(1);
+      expect(open[0].querySelector('[aria-current="page"]')).not.toBeNull();
+    });
+
     it("draws its examples and fills its tables", () => {
       expect(under(document, "examples").some((element) => element.querySelector("iframe"))).toBe(
         true,
