@@ -5408,9 +5408,10 @@ dependencies = [
  "gpui_platform_web",
  "jiff 1.1.1",
  "saseon-assets",
+ "saseon-component-macros",
  "saseon-core",
+ "saseon-gpui-macros",
  "saseon-kit",
- "saseon-kit-macros",
  "saseon-test",
  "saseon-theme",
  "serde",
@@ -5422,6 +5423,16 @@ name = "saseon-assets"
 version = "0.7.0"
 dependencies = [
  "gpui",
+]
+
+[[package]]
+name = "saseon-component-macros"
+version = "0.7.0"
+dependencies = [
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -5444,6 +5455,17 @@ dependencies = [
  "saseon-kit",
  "saseon-os",
  "saseon-test",
+]
+
+[[package]]
+name = "saseon-gpui-macros"
+version = "0.3.0"
+dependencies = [
+ "heck 0.5.0",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -5482,17 +5504,6 @@ dependencies = [
  "serde_json",
  "tracing",
  "unindent",
-]
-
-[[package]]
-name = "saseon-kit-macros"
-version = "0.7.0"
-dependencies = [
- "heck 0.5.0",
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]

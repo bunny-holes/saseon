@@ -3,7 +3,8 @@
 A line language for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
 taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon's own.
 
-- Eight Rust packages share the workspace release version (`[workspace.package]`).
+- Eight Rust packages share the workspace release version (`[workspace.package]`). A ninth package,
+  `saseon-gpui-macros`, has an independent version and an exact pin.
 
   | Crate | Folder | Holds |
   | --- | --- | --- |
@@ -13,7 +14,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs (saseon's, and Lucide's in the line's stroke, ISC), `IconName`, `IconNamed`, `Assets`, `AllAssets`, `icon_assets!` |
   | `saseon-test` | `test/` | the text tests leave: colour, token and contrast tables, accessibility tree, boxes, `SceneTest`, `ControlTrace` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
-  | `saseon-kit-macros` | `kit/macros/` | GPUI macros and Kit's `IntoPlot`, resolved through saseon (Apache-2.0) |
+  | `saseon-component-macros` | `kit/component-macros/` | Kit's `IntoPlot` and `icon_named!` (Apache-2.0) |
+  | `saseon-gpui-macros` | `kit/gpui-macros/` | The separately versioned GPUI macros for the app's name for saseon (Apache-2.0) |
   | `saseon-os` | `os/` | calls to the system Rust cannot make safe |
 
   `saseon-web` (`web/`, which reads the fonts from `assets/`), `saseon-gallery` (`gallery/`) and `xtask` are
@@ -74,7 +76,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   `base`, `component`, `assets`, `platform`, `web` on WebAssembly and `test` with test support. Check macro paths in
   `gallery/tests/facade.rs`, where a direct GPUI dependency or crate alias would hide a broken expansion.
   Keep GPUI pinned exactly in `[workspace.dependencies]`. When updating it, check Kit's matching version and refresh
-  the Apache-2.0 macro ports in `kit/macros/src/gpui`. Only generated paths resolve through the app's name for saseon.
+  the Apache-2.0 macro ports in `kit/gpui-macros/src/gpui`. Only generated paths resolve through the app's name for saseon.
   Until a release has zed-industries/gpui#427, iOS's return key as an Enter key press (XIYO/gpui#3) and a window opened hidden on Windows
   shown without the focus (XIYO/gpui#4), `[patch.crates-io]` takes every GPUI crate from v0.3.0 and those three fixes
   (XIYO/gpui, `backport/v0.3.0-window-pointer-exit`), Kit's GPUI too, copied into each app's workspace root, since Cargo
@@ -92,7 +94,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
      `gpui-base`, `gpui-component` or `gpui-kit`, keeping its Apache-2.0 notice, into the crate `saseon-kit` (`kit/`,
      Apache-2.0): each file there says in its header the Kit version, commit and path it came from and what saseon
-     changed, and `REUSE.toml` records it. Code taken from Kit goes in `kit/` and nowhere else; Kit's derive macros in `kit/macros/` (`saseon-kit-macros`), the crate a proc macro needs. Write it here last.
+     changed, and `REUSE.toml` records it. Keep all Kit ports in `kit/`, with component macros in
+     `kit/component-macros/` and GPUI macro ports in `kit/gpui-macros/`. Write original code when neither source suffices.
      saseon depends on no Kit crate but `gpui-base`: `gpui-component` and `gpui-kit` are read, never depended on.
      Zed's `ui` crate is GPL: never read into here.
   3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
@@ -188,8 +191,13 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   changed to the pull request itself (`gh pr edit --attach`), never kept in the repository or in a branch of it; those of
   the parts stay in `target/compare/changed`. The other platforms' pictures (iOS, Linux, Windows, the web) are taken at a
   release.
+- When the GPUI macro code changes, update `kit/gpui-macros/Cargo.toml` and the exact
+  `saseon-gpui-macros` pin together. For an approved macro release use `cargo xtask publish-gpui-macros`
+  before publishing any Saseon version that needs the new snapshot. `cargo xtask publish --dry-run`
+  packs both groups locally. A normal Saseon release publishes only the eight packages sharing its version.
 - A release is a commit that moves Unreleased under the version and the date in `CHANGELOG.md` and sets the version in
-  `Cargo.toml` (`[workspace.package]` and `[workspace.dependencies]`), `web/package.json` and both READMEs. It reaches
+  `Cargo.toml` (`[workspace.package]` and the eight matching workspace dependency versions), `web/package.json`
+  and both READMEs. It reaches
   `main` through a pull request like any change; the tag `vX.Y.Z` is made on `main` once that is merged, then
   `cargo xtask publish` sends the crates in their order, `npm publish` in `web/` sends the CSS and
   `cargo xtask site --deploy` the homepage. `main` is always ready for an app to take.

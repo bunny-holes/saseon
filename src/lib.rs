@@ -268,8 +268,8 @@ pub fn set_locale(locale: &str) {
 pub use crate as gpui;
 pub use ::gpui::*;
 #[cfg(any(feature = "inspector", debug_assertions))]
-pub use saseon_kit_macros::derive_inspector_reflection;
-pub use saseon_kit_macros::{
+pub use saseon_gpui_macros::derive_inspector_reflection;
+pub use saseon_gpui_macros::{
     Action, AppContext, IntoElement, Render, VisualContext, bench, border_style_methods,
     box_shadow_style_methods, cursor_style_methods, margin_style_methods, overflow_style_methods,
     padding_style_methods, position_style_methods, property_test, register_action, style_helpers,

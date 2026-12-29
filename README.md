@@ -121,8 +121,9 @@ built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolc
 
 ## The crates
 
-The eight Rust packages share a release version. Applications declare only `saseon`. Cargo brings in the other
-packages required by the selected features and target.
+Applications declare only `saseon`. Eight Rust packages share its release version. A ninth package,
+`saseon-gpui-macros`, has its own version and an exact pin. Cargo resolves both sets of macros through
+the name the application gives `saseon`, including when the dependency is renamed.
 
 | Crate | What |
 | --- | --- |
@@ -132,7 +133,8 @@ packages required by the selected features and target.
 | `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
 | `saseon-test` | Tests that keep text instead of pictures: the colour and contrast tables, the accessibility tree, the boxes, the scene drawn with no GPU and no window |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
-| `saseon-kit-macros` | GPUI macros and Kit's `plot::IntoPlot`, adapted to use the application’s dependency name |
+| `saseon-component-macros` | Kit's `component::icon_named!` and `plot::IntoPlot`, released with the UI |
+| `saseon-gpui-macros` | The separately versioned GPUI derives, actions, styles and test macros |
 | `saseon-os` | The calls to the system Rust cannot make safe, the one crate with `unsafe` |
 
 Beside them: `web/`, the line language for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
@@ -167,6 +169,12 @@ let app = saseon::application().with_assets(saseon::assets::Assets::with(MyAsset
 
 Button::icon_only("rocket", "my-icons/rocket.svg", "Launch")
 ```
+
+To generate an icon enum from a directory, use `saseon::component::icon_named!(MyIcon, "art", [Debug, Copy]);`.
+As in GPUI Kit, the application implements `RenderOnce` for the enum. The file `art/arrow-right.svg` gives
+`MyIcon::ArrowRight`, which requests `icons/arrow-right.svg` from the asset source. The macro generates names
+only. See the [complete example](https://github.com/bunny-holes/saseon/tree/main/kit/component-macros)
+for a build-time directory and custom derives.
 
 An app's own boxes take saseon's look with `saseon::ThemeStyled`, never with a colour, a size or a weight:
 `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Hair, &theme)`, text with `.step(Step::Small).tone(Tone::Muted,
@@ -344,7 +352,7 @@ says what each release changes and, for a break, how to move.
 
 ## Licence
 
-MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit` and `saseon-kit-macros` are Apache-2.0 alone, as GPUI and GPUI Kit are.
+MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). `saseon-kit`, `saseon-component-macros` and `saseon-gpui-macros` are Apache-2.0 alone, as GPUI and GPUI Kit are.
 The compiled-in fonts are under OFL-1.1: saseon's own Saseon Stencil, Chakra Petch, Inter Tight and JetBrains Mono. The
 icons saseon has not drawn are Lucide's, ISC (MIT for those Lucide took from Feather), in `assets/LICENSE-LUCIDE`.
 `REUSE.toml` records every file.

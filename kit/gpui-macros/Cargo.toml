@@ -1,0 +1,30 @@
+[package]
+name = "saseon-gpui-macros"
+version = "0.3.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "GPUI 0.3 procedural macros that resolve through the application’s saseon dependency."
+license = "Apache-2.0"
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/saseon-gpui-macros"
+readme = "README.md"
+keywords = ["gpui", "ui"]
+categories = ["gui"]
+
+[lib]
+proc-macro = true
+# The gallery exercises the macros as a downstream consumer.
+test = false
+bench = false
+
+[dependencies]
+heck = "0.5"
+# Finds the name an app gives saseon in its manifest, as GPUI Kit's derive finds Kit's.
+proc-macro-crate = "3.5"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full", "extra-traits", "visit-mut"] }
+
+[lints]
+workspace = true

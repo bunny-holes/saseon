@@ -43,20 +43,24 @@ path = "kit/src/**"
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
-# The package's manifest is saseon's own, under the package's licence. REUSE skips its licence text, LICENSE-APACHE.
+# Component derives and icon names follow GPUI Kit's component macros.
 [[annotations]]
-path = "kit/macros/src/lib.rs"
+path = "kit/component-macros/src/**"
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
 # GPUI's standalone macro sources retain their own copyright, independently of Kit's IntoPlot.
 [[annotations]]
-path = "kit/macros/src/gpui/**"
+path = "kit/gpui-macros/src/gpui/**"
 SPDX-FileCopyrightText = ["2022-2025 Zed Industries, Inc.", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = ["kit/macros/Cargo.toml", "kit/macros/README.md", "kit/macros/src/gpui.rs"]
+path = [
+    "kit/component-macros/Cargo.toml", "kit/component-macros/README.md",
+    "kit/gpui-macros/Cargo.toml", "kit/gpui-macros/README.md",
+    "kit/gpui-macros/src/lib.rs", "kit/gpui-macros/src/gpui.rs",
+]
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"
 

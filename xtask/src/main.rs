@@ -3,9 +3,9 @@
 //! codesign, Xvfb, cwebp, vp) are run as they are.
 //!
 //! Everything is built with `--workspace`, and what is wanted of it picked by target or by test. With one crate selected
-//! cargo unites fewer features, and builds GPUI and all that stands on it again: `saseon-kit-macros` alone changes those
-//! of `indexmap`, which GPUI depends on. What a task still names as built twice are 16 small crates, 39 MB, that GPUI's
-//! build scripts take with other features than GPUI does (`rustix`, `libc`, `rand`). Cargo keeps those two apart.
+//! cargo unites fewer features and builds GPUI and all its dependants again. The procedural macros, for example,
+//! affect the features of `indexmap`, which GPUI depends on. GPUI's build scripts use a few small crates
+//! (`rustix`, `libc`, `rand`) with different features. Cargo keeps those builds separate.
 
 #![forbid(unsafe_code)]
 #![expect(
@@ -93,8 +93,14 @@ fn main() -> ExitCode {
         .task(
             "publish",
             "[--dry-run]",
-            "Sends every published crate to crates.io, each after those it depends on.",
+            "Publishes the eight Saseon release packages. A dry run also packs the pinned GPUI macros locally.",
             publish,
+        )
+        .task(
+            "publish-gpui-macros",
+            "[--dry-run]",
+            "Publishes only the independently versioned GPUI macro snapshot. Run before the first Saseon release that needs it.",
+            publish_gpui_macros,
         )
         .verified_by(
             "saseon as an app has it that leaves every feature out",
@@ -257,7 +263,9 @@ fn without_features(tasks: &Tasks) -> Outcome {
         "-p",
         "saseon",
         "-p",
-        "saseon-kit-macros",
+        "saseon-component-macros",
+        "-p",
+        GPUI_MACROS,
         "--lib",
         "--no-default-features",
         "--features",
@@ -269,9 +277,12 @@ fn without_features(tasks: &Tasks) -> Outcome {
     Ok(())
 }
 
-/// The crates saseon publishes, each after those it depends on. They are released together, at one version.
-const PUBLISHED: [&str; 8] = [
-    "saseon-kit-macros",
+/// A change in the GPUI macro expansion has its own release, pinned exactly by saseon.
+const GPUI_MACROS: &str = "saseon-gpui-macros";
+
+/// Packages sharing the workspace version, in publication order.
+const SASEON_RELEASE: [&str; 8] = [
+    "saseon-component-macros",
     "saseon-kit",
     "saseon-os",
     "saseon-theme",
@@ -281,22 +292,35 @@ const PUBLISHED: [&str; 8] = [
     "saseon",
 ];
 
-/// Publishes every crate of [`PUBLISHED`] in its order. A dry run packs and builds them all against each other at once,
-/// as none of this version is on crates.io yet; a real one sends each and waits until crates.io has it before the next.
-fn publish(tasks: &Tasks, words: &[&str]) -> Outcome {
+/// Every package that may be published, including the separately released prerequisite.
+fn all_packages() -> impl Iterator<Item = &'static str> {
+    std::iter::once(GPUI_MACROS).chain(SASEON_RELEASE)
+}
+
+fn publish_gpui_macros(tasks: &Tasks, words: &[&str]) -> Outcome {
     match words {
-        [] => {
-            for name in PUBLISHED {
-                tasks.program("cargo", &["publish", "--locked", "-p", name])?;
-            }
-        }
-        ["--dry-run"] => {
-            let mut words = vec!["publish", "--locked", "--dry-run"];
-            words.extend(PUBLISHED.iter().flat_map(|name| ["-p", name]));
-            tasks.program("cargo", &words)?;
-        }
+        [] => tasks.program("cargo", &["publish", "--locked", "-p", GPUI_MACROS])?,
+        ["--dry-run"] => tasks.program(
+            "cargo",
+            &["publish", "--locked", "--dry-run", "-p", GPUI_MACROS],
+        )?,
+        _ => return usage("publish-gpui-macros [--dry-run]"),
+    }
+    Ok(())
+}
+
+/// Give Cargo the whole release in one invocation. It resolves the pinned macro
+/// dependency and verifies all packages before the first upload. Dry runs include
+/// the local snapshot so both groups can be checked before either is published.
+fn publish(tasks: &Tasks, words: &[&str]) -> Outcome {
+    let mut args = vec!["publish", "--locked"];
+    match words {
+        [] => {}
+        ["--dry-run"] => args.extend(["--dry-run", "-p", GPUI_MACROS]),
         _ => return usage("publish [--dry-run]"),
     }
+    args.extend(SASEON_RELEASE.into_iter().flat_map(|name| ["-p", name]));
+    tasks.program("cargo", &args)?;
     Ok(())
 }
 
@@ -318,7 +342,7 @@ mod tests {
     use std::collections::BTreeSet;
     use std::process::Command;
 
-    use super::{PUBLISHED, read};
+    use super::{GPUI_MACROS, SASEON_RELEASE, all_packages, read};
 
     #[test]
     fn publish_each_library_once_after_its_dependencies() {
@@ -340,16 +364,36 @@ mod tests {
             .filter(|package| package["publish"].is_null())
             .map(|package| package["name"].as_str().expect("package name"))
             .collect();
+        let find = |name: &str| {
+            packages
+                .iter()
+                .find(|p| p["name"] == name)
+                .expect("listed package")
+        };
+        let ui = find("saseon");
+        let snapshot = find(GPUI_MACROS);
+        assert!(!SASEON_RELEASE.contains(&GPUI_MACROS));
+        let pin = ui["dependencies"]
+            .as_array()
+            .expect("dependencies")
+            .iter()
+            .find(|dep| dep["name"] == GPUI_MACROS)
+            .expect("direct GPUI macro dependency");
+        let version = snapshot["version"].as_str().expect("GPUI macro version");
+        assert_eq!(pin["req"], format!("={version}"));
         let mut published = BTreeSet::new();
-        for name in PUBLISHED {
+        for name in all_packages() {
             assert!(
                 pending.remove(name),
                 "{name} is missing, private or repeated"
             );
-            let package = packages
-                .iter()
-                .find(|p| p["name"] == name)
-                .expect("listed package");
+            let package = find(name);
+            if name != GPUI_MACROS {
+                assert_eq!(
+                    package["version"], ui["version"],
+                    "release version of {name}"
+                );
+            }
             for dependency in package["dependencies"].as_array().expect("dependencies") {
                 if dependency["kind"] != "dev" && dependency["path"].is_string() {
                     let required = dependency["name"].as_str().expect("dependency name");

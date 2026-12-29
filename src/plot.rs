@@ -1,9 +1,9 @@
 //! The plot the charts draw on: the behaviour layer's scales, shapes, axes, grids, labels and hover, the tooltip over
 //! the datum under the pointer, and [`PlotColors`], which saseon sets from its theme.
 
-pub use saseon_kit::plot::*;
 /// GPUI Kit's derive: makes a type that implements [`Plot`] an element, drawn in a [`PlotElement`].
-pub use saseon_kit_macros::IntoPlot;
+pub use saseon_component_macros::IntoPlot;
+pub use saseon_kit::plot::*;
 
 use gpui_base::motion::Transition;
 

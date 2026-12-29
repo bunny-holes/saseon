@@ -5232,9 +5232,10 @@ dependencies = [
  "insta",
  "jiff 1.1.1",
  "saseon-assets",
+ "saseon-component-macros",
  "saseon-core",
+ "saseon-gpui-macros",
  "saseon-kit",
- "saseon-kit-macros",
  "saseon-test",
  "saseon-theme",
  "serde",
@@ -5248,6 +5249,16 @@ version = "0.7.0"
 dependencies = [
  "gpui",
  "skrifa 0.44.0",
+]
+
+[[package]]
+name = "saseon-component-macros"
+version = "0.7.0"
+dependencies = [
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -5286,6 +5297,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "saseon-gpui-macros"
+version = "0.3.0"
+dependencies = [
+ "heck 0.5.0",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "saseon-kit"
 version = "0.7.0"
 dependencies = [
@@ -5299,17 +5321,6 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "web-time",
-]
-
-[[package]]
-name = "saseon-kit-macros"
-version = "0.7.0"
-dependencies = [
- "heck 0.5.0",
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]

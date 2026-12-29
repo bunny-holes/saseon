@@ -1,16 +1,10 @@
-// SPDX-FileCopyrightText: 2024-2026 Longbridge <https://longbridge.com>
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
-//
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/macros/src/derive_into_plot.rs and crate_path.rs.
-// Changed by saseon: the derive names saseon's paths, found under the name the app gives saseon, in place of Kit's or
-// GPUI's; Kit's `icon_named!` is left out, as saseon draws its own icons; documented for `missing_docs`.
 
-//! GPUI macros and GPUI Kit's `IntoPlot`, exported by saseon.
+//! GPUI's derive, action, style and test macros for the saseon application API.
 //!
-//! GPUI 0.3 emits absolute paths to `::gpui`. Kit 1.2 uses gpui-pre-macros, which looks up the
-//! package named `gpui-kit`. Resolve the actual Cargo dependency here, including renamed dependencies.
-//! Only the generated references use that path. The caller’s code and string literals stay intact.
+//! Official GPUI 0.3 hardcodes `::gpui`. Kit's `gpui-pre-macros` discovers `gpui-kit`.
+//! Only the generated references use the name the calling crate gives saseon.
 
 #![forbid(unsafe_code)]
 
@@ -18,11 +12,9 @@ use proc_macro::TokenStream;
 use proc_macro_crate::{FoundCrate, crate_name};
 use proc_macro2::{Ident, Span};
 use quote::quote;
-use syn::{DeriveInput, parse_macro_input};
 
 mod gpui;
 
-/// The same path for the element, action, style, test and plot macros.
 fn saseon_path() -> proc_macro2::TokenStream {
     match crate_name("saseon") {
         // Rustdoc builds examples as separate crates with the library's manifest.
@@ -34,28 +26,6 @@ fn saseon_path() -> proc_macro2::TokenStream {
         }
         Err(error) => syn::Error::new(Span::call_site(), error).into_compile_error(),
     }
-}
-
-/// Makes a type that implements saseon's `plot::Plot` an element, as GPUI Kit's `#[derive(IntoPlot)]`: it is drawn
-/// in a `plot::PlotElement`.
-///
-/// The app depends on `saseon`, under that name or another; the derive finds it in the app's manifest.
-#[proc_macro_derive(IntoPlot)]
-pub fn derive_into_plot(input: TokenStream) -> TokenStream {
-    let ast = parse_macro_input!(input as DeriveInput);
-    let type_name = &ast.ident;
-    let (impl_generics, type_generics, where_clause) = ast.generics.split_for_impl();
-    let saseon = saseon_path();
-    quote! {
-        impl #impl_generics #saseon::IntoElement for #type_name #type_generics #where_clause {
-            type Element = #saseon::plot::PlotElement<Self>;
-
-            fn into_element(self) -> Self::Element {
-                #saseon::plot::PlotElement::new(self)
-            }
-        }
-    }
-    .into()
 }
 
 /// Implements and registers a GPUI action. Use `#[action(no_register)]` for manual registration.

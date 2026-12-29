@@ -1,6 +1,6 @@
 [package]
 name = "saseon-kit"
-exclude = ["compat", "macros"]
+exclude = ["compat", "component-macros", "gpui-macros"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

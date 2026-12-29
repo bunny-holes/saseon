@@ -126,3 +126,47 @@ fn style_macros_use_the_same_types_as_the_root() {
         );
     }
 }
+
+mod components {
+    // No trait imports. The component macros and the nested IntoElement derive
+    // must both find the caller's one UI dependency.
+    saseon::component::icon_named!(AppIcon, "tests/icon-fixtures", [Copy, Debug, PartialEq, Eq]);
+
+    impl saseon::RenderOnce for AppIcon {
+        fn render(self, _: &mut saseon::Window, _: &mut saseon::App) -> impl saseon::IntoElement {
+            saseon::component::Icon::new(self)
+        }
+    }
+
+    #[derive(saseon::component::plot::IntoPlot)]
+    struct Marker<T>(T)
+    where
+        T: Copy + 'static;
+
+    impl<T: Copy + 'static> saseon::plot::Plot for Marker<T> {
+        fn paint(
+            &mut self,
+            bounds: saseon::Bounds<saseon::Pixels>,
+            window: &mut saseon::Window,
+            _: &mut saseon::App,
+        ) {
+            window.paint_quad(saseon::fill(bounds, window.text_style().color));
+        }
+    }
+
+    #[test]
+    fn application_icons_and_plots_use_the_same_element_trait() {
+        fn element(_: impl saseon::IntoElement) {}
+        let clock = AppIcon::Icon24Hour;
+        element(clock);
+        element(Marker(1_u8));
+        assert_eq!(
+            saseon::component::IconNamed::path(clock),
+            "icons/24-hour.svg"
+        );
+        assert_eq!(
+            saseon::component::IconNamed::path(AppIcon::ArrowRight),
+            "icons/arrow-right.svg"
+        );
+    }
+}

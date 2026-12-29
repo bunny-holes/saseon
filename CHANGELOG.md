@@ -9,6 +9,8 @@ says so here with how to move.
 
 ### Added
 
+- `saseon::component::icon_named!` generates an application's icon enum from SVG filenames. It accepts
+  a directory relative to the app's manifest or a build-time environment variable and optional derives. (#226)
 - Select several items or rows with `ListState::multiple(true)` or `TableState::multiple(true)`.
   Delegate keys keep the selection with its data across searches and sorting. Subscribe to
   `selection_events()` for changes. (#196)
@@ -17,6 +19,9 @@ says so here with how to move.
 
 ### Changed
 
+- **The internal package `saseon-kit-macros` is split.** If you imported it directly, use the root
+  `saseon` derives and `saseon::plot::IntoPlot` instead. Existing `saseon` imports stay the same.
+  `saseon-component-macros` follows Saseon releases and `saseon-gpui-macros` is pinned and released separately. (#226)
 - **GPUI Base 1.2.0 keeps input undo and redo history across read-only and disabled states.** Replace the
   text with `set_value` when changing documents. The default overlay scrollbar appears on user scrolling
   and stays hidden on initial layout and programmatic jumps. Scroll before grabbing a hidden thumb.

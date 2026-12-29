@@ -14,7 +14,7 @@ use std::process::Command;
 use jeopseon_tasks::{Builds, Outcome, Tasks};
 
 use crate::shots::PLATFORMS;
-use crate::{LIMIT, PUBLISHED, copy, folder, read, target, usage};
+use crate::{LIMIT, all_packages, copy, folder, read, target, usage};
 
 pub(crate) fn command(tasks: &Tasks, words: &[&str]) -> Outcome {
     let mut base = "main";
@@ -127,9 +127,8 @@ fn build_beside_this_checkout(compare: &Path) -> Result<[&'static str; 2], io::E
         compare.join(".cargo/config.toml"),
         format!("[build]\ntarget-dir = '{}'\n", built.display()),
     )?;
-    let apart: Vec<String> = PUBLISHED
-        .iter()
-        .chain(&["saseon-gallery", "xtask"])
+    let apart: Vec<String> = all_packages()
+        .chain(["saseon-gallery", "xtask"])
         .map(|name| format!("[profile.dev.package.{name}]\ncodegen-units = 255\n"))
         .collect();
     fs::write(compare.join("base.toml"), apart.concat())?;
