@@ -841,6 +841,87 @@ mod tests {
         }
     }
 
+    /// An example under the fold of a page that scrolls.
+    struct Page {
+        demo: Entity<Demo>,
+        scroll: gpui::ScrollHandle,
+    }
+
+    impl Render for Page {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            use gpui::{InteractiveElement as _, StatefulInteractiveElement as _};
+            use saseon::scroll::ScrollableElement as _;
+
+            let room = || div().flex_none().w(px(FRAME.0)).h(px(FRAME.1));
+            div()
+                .size_full()
+                .relative()
+                .child(
+                    div()
+                        .id("page")
+                        .size_full()
+                        .flex()
+                        .flex_col()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .child(room())
+                        .child(room().child(self.demo.clone()))
+                        .child(room()),
+                )
+                .vertical_scrollbar(&self.scroll)
+        }
+    }
+
+    /// What stays out of sight for now: the behaviour layer tells no scroll area where a link in rich text is (#202).
+    const OUT_OF_SIGHT: [&str; 1] = ["text-view/markdown: Link \"the changelog\""];
+
+    /// Who presses Tab sees where it went: the page scrolls to each control it reaches.
+    #[gpui::test]
+    fn a_page_follows_the_keyboard_to_every_control(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            saseon::app::install(cx, saseon::app::Commands::new("saseon"));
+            saseon::test::system(cx, gpui::OperatingSystem::Mac);
+        });
+        let mut out_of_sight = Vec::new();
+        for part in Part::all() {
+            for example in part.examples() {
+                let (page, mut window) = test::open(cx, move |_, cx| Page {
+                    demo: cx.new(|_| Demo::new(part, example)),
+                    scroll: gpui::ScrollHandle::new(),
+                });
+                window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
+                let scroll = page.read_with(&window, |page, _| page.scroll.clone());
+                let mut reached = Vec::new();
+                for _ in 0..20 {
+                    scroll.set_offset(gpui::Point::default());
+                    window.update(|window, _| window.refresh());
+                    window.run_until_parked();
+                    window.simulate_keystrokes("tab");
+                    let focus = window.update(|window, cx| window.focused(cx));
+                    let tree = test::a11y_tree(&mut window);
+                    let Some(at) = tree.lines().find(|line| line.ends_with("focused")) else {
+                        break;
+                    };
+                    // Round the window once, or in a field that keeps Tab for itself.
+                    if reached.contains(&focus) {
+                        break;
+                    }
+                    reached.push(focus);
+                    if scroll.offset().y == px(0.) {
+                        out_of_sight.push(format!("{}/{example}: {}", part.name(), at.trim()));
+                    }
+                }
+                window.update(|window, _| window.remove_window());
+            }
+        }
+        for known in OUT_OF_SIGHT {
+            let found = out_of_sight.iter().position(|at| at.starts_with(known));
+            out_of_sight.remove(found.expect("a link listed as out of sight comes into view now"));
+        }
+        assert!(out_of_sight.is_empty(), "{}", out_of_sight.join("\n"));
+    }
+
     #[test]
     fn each_example_keeps_its_scene() {
         for part in Part::all() {
@@ -851,12 +932,13 @@ mod tests {
                     .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
-                    // The palette shows the keys of its commands, and Redo's are others on Windows and Linux.
-                    cx.bind_keys([gpui::KeyBinding::new(
-                        "cmd-shift-z",
-                        saseon::input::Redo,
-                        None,
-                    )]);
+                    // The scene uses Mac labels on every host. Windows and Linux also bind
+                    // Ctrl+Insert and Shift+Insert in Input, and have a different Redo key.
+                    cx.bind_keys([
+                        gpui::KeyBinding::new("cmd-shift-z", saseon::input::Redo, None),
+                        gpui::KeyBinding::new("cmd-c", saseon::input::Copy, Some("Input")),
+                        gpui::KeyBinding::new("cmd-v", saseon::input::Paste, Some("Input")),
+                    ]);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
                     cx.set_reduce_motion(true);
                 });

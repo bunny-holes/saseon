@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/dock_story.rs.
+// Taken from longbridge/gpui-kit v1.1.0 (69b14e8f), crates/story/src/stories/dock_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use std::rc::Rc;
@@ -15,6 +15,7 @@ use saseon::component::{
         PanelStyle, panel_handle, register_panel,
     },
     menu::PopupMenuItem,
+    tab::TabVariant,
     v_flex,
 };
 use saseon::{
@@ -146,6 +147,7 @@ pub struct DockStory {
     dock_area: Entity<DockArea>,
     skin: Rc<DockSkin>,
     close_button_visible: bool,
+    tab_variant: TabVariant,
     saved_layout: Option<DockAreaState>,
 }
 
@@ -216,6 +218,7 @@ impl super::Story for DockStory {
             dock_area,
             skin,
             close_button_visible: false,
+            tab_variant: TabVariant::default(),
             saved_layout: None,
         })
     }
@@ -225,10 +228,12 @@ impl Render for DockStory {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let close_button_visible = self.close_button_visible;
         let collapsed_tab_bar_visible = self.skin.is_collapsed_tab_bar_visible();
+        let tab_variant = self.tab_variant;
         let panel_style = self.skin.panel_style();
         let split_divider_line_visible = self.skin.is_split_divider_line_visible();
         let toggle_button_visible = self.skin.is_toggle_button_visible();
         let locked = self.dock_area.read(cx).is_locked();
+        let bottom_spans_sides = self.dock_area.read(cx).bottom_dock_spans_sides();
         let story = cx.entity();
         v_flex()
             .size_full()
@@ -291,6 +296,48 @@ impl Render for DockStory {
                                     cx.notify();
                                 }),
                             ))
+                            .item(
+                                PopupMenuItem::new("Bottom dock spans sides")
+                                    .checked(bottom_spans_sides)
+                                    .on_click(window.listener_for(&story, |this, _, _, cx| {
+                                        this.dock_area.update(cx, |area, cx| {
+                                            let spans = !area.bottom_dock_spans_sides();
+                                            area.set_bottom_dock_spans_sides(spans, cx);
+                                        });
+                                        cx.notify();
+                                    })),
+                            )
+                            .submenu("Tab variant", window, cx, {
+                                let story = story.clone();
+                                move |menu, window, _| {
+                                    [
+                                        ("Tab", TabVariant::Tab),
+                                        ("Outline", TabVariant::Outline),
+                                        ("Pill", TabVariant::Pill),
+                                        ("Segmented", TabVariant::Segmented),
+                                        ("Underline", TabVariant::Underline),
+                                        ("Folder", TabVariant::Folder),
+                                    ]
+                                    .into_iter()
+                                    .fold(
+                                        menu,
+                                        |menu, (label, variant)| {
+                                            menu.item(
+                                                PopupMenuItem::new(label)
+                                                    .checked(tab_variant == variant)
+                                                    .on_click(window.listener_for(
+                                                        &story,
+                                                        move |this, _, _, cx| {
+                                                            this.tab_variant = variant;
+                                                            this.skin.set_tab_variant(variant, cx);
+                                                            cx.notify();
+                                                        },
+                                                    )),
+                                            )
+                                        },
+                                    )
+                                }
+                            })
                             .separator()
                             .item(
                                 PopupMenuItem::new("Tab close buttons")

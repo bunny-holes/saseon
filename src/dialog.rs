@@ -25,6 +25,8 @@ use crate::{Sizable as _, component::Size};
 mod alert_dialog;
 mod parts;
 
+/// What Return and Escape send inside a dialog, where GPUI Kit's `dialog` puts them.
+pub use crate::keys::{Cancel, Confirm};
 pub use alert_dialog::AlertDialog;
 pub use parts::{
     DialogAction, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogFooterButton,

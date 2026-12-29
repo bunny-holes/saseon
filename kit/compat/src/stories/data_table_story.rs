@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/data_table_story.rs.
+// Taken from longbridge/gpui-kit v1.1.0 (69b14e8f), crates/story/src/stories/data_table_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use std::{
@@ -14,7 +14,8 @@ use std::{
 
 use fake::Fake;
 use saseon::component::{
-    ActiveTheme as _, Sizable as _, Size, StyleSized as _, StyledExt,
+    ActiveTheme as _, SelectionChange, SelectionKey, Sizable as _, Size, StyleSized as _,
+    StyledExt,
     button::Button,
     h_flex,
     menu::PopupMenu,
@@ -500,6 +501,12 @@ impl TableDelegate for StockTableDelegate {
 
     fn rows_count(&self, _: &App) -> usize {
         self.stocks.len()
+    }
+
+    fn row_key(&self, row_ix: usize, _: &App) -> Option<SelectionKey> {
+        self.stocks
+            .get(row_ix)
+            .map(|stock| SelectionKey::from(stock.id as u64))
     }
 
     fn column(&self, col_ix: usize, _cx: &App) -> Column {
@@ -1072,9 +1079,15 @@ impl DataTableStory {
 
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let delegate = StockTableDelegate::new(5000);
-        let table = cx.new(|cx| TableState::new(delegate, window, cx));
+        let table = cx.new(|cx| TableState::new(delegate, window, cx).multiple(true));
 
-        let _subscriptions = vec![cx.subscribe_in(&table, window, Self::on_table_event)];
+        let selection_events = table.read(cx).selection_events().clone();
+        let _subscriptions = vec![
+            cx.subscribe_in(&table, window, Self::on_table_event),
+            cx.subscribe(&selection_events, |_, _, _: &SelectionChange, cx| {
+                cx.notify()
+            }),
+        ];
 
         let _load_task = cx.spawn(async move |this, cx| {
             loop {
@@ -1712,6 +1725,10 @@ impl Render for DataTableStory {
                                     ))
                                     .when_some(table.selected_cell(), |this, (row, col)| {
                                         this.child(format!("· cell {}:{}", row, col))
+                                    })
+                                    .map(|this| match table.selected_row_count(cx) {
+                                        0 => this,
+                                        count => this.child(format!("· {count} selected")),
                                     })
                                     .when(delegate.eof, |this| this.child("· complete")),
                             ),

@@ -4,7 +4,7 @@
 // Written by saseon for the diff taken from longbridge/gpui-kit v1.0.0 (9c586e3a): what Kit's diff read from Kit's
 // theme, its `Button` and its `Icon`, handed in by the design layer instead.
 
-//! What the diff is drawn with: its colours, its code font, its syntax styles, its icons and its buttons.
+//! What the diff is drawn with: its colours, its code font, its syntax styles, its icons, its buttons and its focus ring.
 //!
 //! The design layer sets [`DiffTheme`] as a global; until it does, the diff draws in greys with plain buttons.
 
@@ -40,6 +40,9 @@ pub type DrawIcon = Rc<dyn Fn(DiffIcon, Hsla, Pixels) -> AnyElement>;
 
 /// Draws one of the diff's buttons.
 pub type DrawButton = Rc<dyn Fn(DiffButton, &mut Window, &mut App) -> AnyElement>;
+
+/// Draws the ring around the diff, over the whole of it and as its child.
+pub type DrawRing = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
 /// What a click on one of the diff's buttons does.
 pub(crate) type OnClick = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -86,6 +89,8 @@ pub struct DiffTheme {
     pub icon: DrawIcon,
     /// Draws the diff's buttons.
     pub button: DrawButton,
+    /// Draws the ring around the diff while the keyboard has its focus there.
+    pub focus_ring: DrawRing,
 }
 
 struct NoHighlightStyles;
@@ -125,6 +130,14 @@ impl Default for DiffTheme {
                     .id(button.id.clone())
                     .children(label)
                     .when_some_click(on_click)
+                    .into_any_element()
+            }),
+            focus_ring: Rc::new(move |_, _| {
+                div()
+                    .absolute()
+                    .inset_0()
+                    .border_2()
+                    .border_color(grey(0.1))
                     .into_any_element()
             }),
         }

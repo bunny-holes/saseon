@@ -82,6 +82,27 @@ fn the_file_button_collapses_and_opens_the_file(cx: &mut TestAppContext) {
     assert!(!collapsed(&mut window));
 }
 
+/// The diff takes keys of its own (it scrolls, selects and copies by them), so a reader has to see that it has the focus.
+#[gpui::test]
+fn the_keyboard_s_focus_shows_as_a_ring_around_the_diff(cx: &mut TestAppContext) {
+    cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+    let (_, mut window) = crate::test::open(cx, Probe::new);
+    window.run_until_parked();
+    assert!(window.debug_bounds("focus-ring").is_none());
+
+    window.simulate_keystrokes("tab");
+    window.run_until_parked();
+    let ring = window.debug_bounds("focus-ring").expect("a ring");
+    let diff = window.debug_bounds("split").expect("the first diff");
+    assert!(ring.top() < diff.top() && ring.left() < diff.left());
+    assert!(ring.bottom() > diff.bottom() && ring.right() > diff.right());
+
+    // A press on the code leaves the focus there, and the pointer needs no ring.
+    window.simulate_click(diff.center(), gpui::Modifiers::none());
+    window.run_until_parked();
+    assert!(window.debug_bounds("focus-ring").is_none());
+}
+
 /// The code's ink and the line numbers' muted ink on an added and a removed line, and the ink on a changed word inside
 /// one, in every scheme and look: the tints Kit lays over the panel (12% of the role under a line, 30% more under a
 /// changed word).

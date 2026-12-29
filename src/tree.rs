@@ -1,5 +1,8 @@
 //! A tree: items in folders, each folder opened or closed in place, as GPUI Kit's `tree::Tree`.
 //!
+//! With [`TreeState::multiple`] enabled, subscribe to [`TreeState::selection_events`] for
+//! [`crate::component::SelectionChange`] and read [`TreeState::selected_indices`] for the visible selection.
+//!
 //! The behaviour layer keeps the tree ([`TreeState`] of [`TreeItem`]s, laid out as [`TreeEntry`]s), its selection and its
 //! keys: Up and Down move the selection, Right opens a folder or goes into it, Left closes it or goes to its parent,
 //! Return opens or closes it; a press selects an entry and opens or closes a folder. [`Tree`] draws it in saseon's rows:
@@ -268,6 +271,7 @@ impl RenderOnce for Tree {
             .when(keyboard, |tree| {
                 tree.child(focus_ring(Cut::default(), theme.ring()))
             })
+            .map(crate::a11y::brought_into_view)
     }
 }
 
@@ -410,6 +414,35 @@ mod tests {
                 .selected_item()
                 .map(|item| item.id.to_string())
         })
+    }
+
+    #[gpui::test]
+    fn multiple_selection_reports_the_enabled_entries_in_display_order(cx: &mut TestAppContext) {
+        use crate::component::{SelectionChange, SelectionEvents};
+        use std::{cell::Cell, rc::Rc};
+
+        let changes = Rc::new(Cell::new(0));
+        let tree = cx.new(|cx| {
+            TreeState::new(cx).multiple(true).items([
+                TreeItem::new("a", "A"),
+                TreeItem::new("b", "B").disabled(true),
+                TreeItem::new("c", "C"),
+            ])
+        });
+        let events: Entity<SelectionEvents> =
+            tree.read_with(cx, |tree, _| tree.selection_events().clone());
+        let count = changes.clone();
+        let _subscription = cx.update(|cx| {
+            cx.subscribe(&events, move |_, _: &SelectionChange, _| {
+                count.set(count.get() + 1);
+            })
+        });
+        tree.update(cx, |tree, cx| tree.set_selected_indices([2, 1, 0], cx));
+        assert_eq!(
+            tree.read_with(cx, |tree, _| tree.selected_indices()),
+            [0, 2]
+        );
+        assert_eq!(changes.get(), 1);
     }
 
     #[gpui::test]

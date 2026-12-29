@@ -5,7 +5,7 @@
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/lib.rs.
 // Changed by saseon: `gpui_kit` is `saseon`; only what the stories call is kept: the actions they send, a section, the toolbar and the `Story` trait. The app around them, its windows, dock, themes, locales and menus, is left out.
 
-//! GPUI Kit 1.0's own stories, built against saseon with `gpui_kit` renamed and nothing else changed: the measure that
+//! GPUI Kit 1.1's own stories, built against saseon with `gpui_kit` renamed and nothing else changed: the measure that
 //! an app written for Kit moves to saseon by its name alone. Colour is saseon's, so the theme story is not here.
 
 #![allow(dead_code, unused_imports, unused_variables, clippy::all)]

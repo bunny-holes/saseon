@@ -1,0 +1,14 @@
+[package]
+name = "saseon-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "saseon's line language for pages a server writes: the stylesheet, the script and the fonts, compiled in."
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository.workspace = true
+homepage.workspace = true
+# Its fonts are the files of assets/, which a package of this folder does not have.
+publish = false
+
+[lints]
+workspace = true

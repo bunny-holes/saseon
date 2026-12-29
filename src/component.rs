@@ -1,5 +1,5 @@
 //! GPUI Kit's `gpui_kit::component`: every part and what Kit's `gpui_component` puts at its root, at the same names. An
-//! app written for GPUI Kit 1.0 depends on `saseon` in place of `gpui-kit` and keeps its paths: `gpui_kit::X` is
+//! app written for GPUI Kit 1.1 depends on `saseon` in place of `gpui-kit` and keeps its paths: `gpui_kit::X` is
 //! `saseon::X`, GPUI's own, and `gpui_kit::component::X` is `saseon::component::X`, the part. The two differ where they
 //! must: `saseon::Size` is GPUI's `Size<T>`, as `gpui_kit::Size` is, and a part's size is `component::Size`.
 
@@ -7,6 +7,11 @@
 pub use crate::carousel;
 pub use crate::icon::IconNamed;
 pub use crate::live_region;
+#[cfg(feature = "parts")]
+pub use crate::resizable::{
+    ResizablePanel, ResizablePanelEvent, ResizablePanelGroup, ResizableState, h_resizable,
+    resizable_panel, resize_handle, resize_handle_appearance, v_resizable,
+};
 #[cfg(feature = "speech")]
 pub use crate::speech;
 pub use crate::title_bar::TITLE_BAR_HEIGHT;
@@ -36,5 +41,6 @@ pub use crate::{
 pub use crate::{chart, plot};
 #[cfg(feature = "diff")]
 pub use crate::{diff, highlighter};
-pub use gpui_base::{Edges, Root};
+pub use crate::{locale, set_locale};
+pub use gpui_base::{Edges, Root, SelectionChange, SelectionEvents, SelectionKey};
 pub use saseon_kit::Size;

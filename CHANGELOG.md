@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Changed
 
+- **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
+- A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
+  `Button` that high with a fifth of it at each side, a `Progress` bar that high, a `ProgressCircle` three quarters of
+  it. Before, each was drawn at `Medium`.
+- A height or other style given to a `SidebarHeader` or `SidebarFooter` is its content's, inside the row's padding, as
+  GPUI Kit's; before, the padding was inside it.
 - **The gallery opens on its library, which lists every part by what it is for.** That page held eighteen cards, colours
   and type in one pile with buttons and a message list, and no page listed the parts. Its first page is now the language.
   Nine groups follow (Actions, Choices, Fields, Navigation, Overlays, Status, Data, Content and Layout), with every
@@ -22,6 +28,10 @@ says so here with how to move.
 - The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
   follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
   when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
+- The behaviour layer is now GPUI Kit 1.1.0 (`gpui-base`) on GPUI 0.3.0. Apps can use `SelectionKey`,
+  `SelectionEvents` and `SelectionChange` from `saseon::component` with the tree's multiple selection. Screen readers
+  can focus and activate links in rich text. On Windows and Linux, Ctrl+Insert copies from an input and
+  Shift+Insert pastes into it. (#194)
 - **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
   `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
   depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
@@ -89,6 +99,7 @@ says so here with how to move.
   compiles.
 - `AccordionItem::title` takes any element, as GPUI Kit's; words still name the section, and a title drawn otherwise
   is named with `AccordionItem::accessibility_label`.
+- `Switch` draws the focus ring when the keyboard reaches it, as every other control does. It had a faint shadow (#154).
 - **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
   that came are `with_jump_button_count_label`.** Move: `.with_jump_button_label(|unseen| …)` becomes
   `.with_jump_button_count_label(|unseen| …)`.
@@ -243,6 +254,14 @@ says so here with how to move.
 
 ### Added
 
+- `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one
+  stylesheet of a scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the
+  fonts, compiled in. It is not published yet.
+- GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, debug_selector}`,
+  `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
+  `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).
+- At GPUI Kit's places: `component::{h_resizable, v_resizable, resizable_panel, ResizableState, …}`,
+  `dialog::{Confirm, Cancel}`, and `locale` and `set_locale` at the root and in `component`.
 - `BoardVariant::Neural` draws a network of nodes with breathing contours and flexible links. The board
   respects reduced motion. Selection settles on a spring. Try it with `?screen=desk&preset=neural`.
 - `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.
@@ -315,8 +334,9 @@ says so here with how to move.
 - `live_picture`: a picture that changes in parts while it is shown, as another computer's screen, a camera or a game
   does. The app gives it as `Tile`s; one that is a clone of a tile shown before is not uploaded again, and one that is
   gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,
-  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` draws the app's own pointer
-  over it in place of the system's (macOS and Windows) (#135).
+  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` says what the pointer looks
+  like over it: the system's, none, or one the app gives. On macOS the system itself shows that one, so it moves apart
+  from the window's frames (#137); on Windows it is drawn in the window in place of the system's (#135).
 - `board`: a grid of cells things stand in, for a reader to arrange. A `Board` holds a `Piece` in each cell, a `Join`
   between two neighbours (live with a word over it, or down) and, while something is being placed, a `Slot` over each
   cell that takes it or refuses. A `Shelf` beside it holds what has no cell yet. A piece is there, in the accent, not
@@ -365,6 +385,13 @@ says so here with how to move.
   `<input list>`: the list searches with the text, Down and Up go along the rows, Return chooses one (the delegate's
   `confirm` writes it) and Escape puts it away; Return with no row selected sends `PressEnter` with the typed text.
   It floats in saseon's box, as wide as the input.
+- A long press on an `Input`, a `Textarea` or an `Editor` shows a handle at each end of the word it chose, which the
+  finger drags, and in a row over them Cut, Copy, Paste and Select All, those that do something now, as GPUI Kit's do.
+  It chose the word and showed nothing (#120).
+- Text a finger chose in a selectable `TextView` has a row over it with Copy and Select All. It had its handles, and no
+  way to copy it (#147).
+- The menus of an input, at a right press and at a long one, have Cut, Copy, Paste and Select All in the words the app
+  gives `app::install` and `app::set_words`. They were in English in every app (#120).
 - `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
   `input::AnyInputState`, as GPUI Kit's; each input files itself as it is drawn. An app's own type that implements
   `WindowExt` adds the two methods. `TabBar::context_menu` opens a menu for a tab from its place, and
@@ -449,7 +476,8 @@ says so here with how to move.
   markers), a `DiffState` holds its files, and `Diff` draws them split or unified, with folds, inline changes, hunk
   separators, conflicts and their resolution, decorations, gutter markers, annotations, line and text selection and
   copy, all taken into `saseon-kit` with Kit's tests. Drawn in the line language: the mono face on the panel, added
-  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons.
+  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons, the
+  focus ring around it while the keys go to it (#154).
   `highlighter` is Kit's without a parser (`SyntaxHighlighter`, `Language`, `LanguageConfig`, `LanguageRegistry`), so
   a diff is not syntax-highlighted unless the app gives it `DiffState::with_syntax_highlighter`; Kit's
   `HighlightTheme` is its colour, which saseon's theme replaces. `IconName::ArrowDown` and
@@ -566,6 +594,8 @@ says so here with how to move.
 - The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
   short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
   what it stood on.
+- The line of a `Card` that can be pressed is ink under the pointer, along its cut, as its documentation says. Nothing of
+  it showed (#145).
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
@@ -580,6 +610,13 @@ says so here with how to move.
 - On Linux a local program could cut an app off from D-Bus with a header field `zbus` did not know
   ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)). `Cargo.lock` takes the corrected 5.19.1
   and 6.9.0, and `deny.toml` needs no exception. An app takes them with `cargo update`. (#193)
+- A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
+  `LinkedText`, a `List`, a `Tree`, a `DataTable`, and a `Piece`, a `Slot` and a `Shelf` of a `Board` that Tab reaches out
+  of sight, as it does to every other control (#156). A link in a `TextView` does not come into view yet (#202).
+- `DatePicker` opens its calendar on what the field shows. The month in view, the day the arrow keys had gone to and the
+  first day of a span stayed from the last time, so Return could choose a day nobody meant (#161).
+- The English and Korean homepages show the public module paths for `assets::Assets`, `label::Label` and its methods,
+  and `theme::Scheme`. A test fails on a name in the site's words that is not one of saseon's public ones. (#67)
 
 ## [0.6.0] - 2026-12-16
 

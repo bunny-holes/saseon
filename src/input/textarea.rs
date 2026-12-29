@@ -235,6 +235,7 @@ impl RenderOnce for Textarea {
             .id
             .unwrap_or_else(|| ("textarea", state.entity_id()).into());
         let selector = id.clone();
+        let touched = super::touch::chosen(&id, &state, &theme, cx);
         let disabled = self.disabled;
         let paste = self.paste;
         InputBase::new(id)
@@ -281,6 +282,7 @@ impl RenderOnce for Textarea {
                 })
             })
             .child(div().flex_1().min_w_0().child(state))
+            .children(touched)
     }
 }
 

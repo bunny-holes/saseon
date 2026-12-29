@@ -394,7 +394,7 @@ impl RenderOnce for Piece {
 
         let selector = self.id.to_string();
         let is_button = self.on_click.is_some();
-        div()
+        let piece = div()
             .id(self.id.clone())
             .debug_selector(move || selector)
             .role(if is_button { Role::Button } else { Role::Group })
@@ -463,7 +463,8 @@ impl RenderOnce for Piece {
             })
             .when(keyboard && !neural, |piece| {
                 piece.child(shape.focus(theme.ring()))
-            })
+            });
+        crate::a11y::brought_into_view(piece)
     }
 }
 

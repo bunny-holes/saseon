@@ -902,10 +902,12 @@ impl SidebarMenuItem {
             crate::a11y::disabled(row.fade(Fade::Disabled)).into_any_element()
         } else if let Some(menu) = self.context_menu.clone() {
             use crate::menu::ContextMenuExt as _;
-            row.context_menu(move |popup, window, cx| menu(popup, window, cx))
+            // The menu goes into the row as its child, so a box as large as the row says where it is.
+            let row = row.context_menu(move |popup, window, cx| menu(popup, window, cx));
+            crate::a11y::brought_into_view(div().id("sidebar-item-box").child(row))
                 .into_any_element()
         } else {
-            row.into_any_element()
+            crate::a11y::brought_into_view(row).into_any_element()
         };
         let submenu = open.then(|| {
             let children: Vec<AnyElement> = self
@@ -1061,6 +1063,7 @@ fn go(
 #[derive(IntoElement)]
 pub struct SidebarHeader {
     style: StyleRefinement,
+    selector: Option<String>,
     selected: bool,
     children: Vec<AnyElement>,
 }
@@ -1069,6 +1072,7 @@ pub struct SidebarHeader {
 #[derive(IntoElement)]
 pub struct SidebarFooter {
     style: StyleRefinement,
+    selector: Option<String>,
     selected: bool,
     children: Vec<AnyElement>,
 }
@@ -1076,6 +1080,7 @@ pub struct SidebarFooter {
 /// The row of a [`SidebarHeader`] and a [`SidebarFooter`].
 fn edge_row(
     id: &'static str,
+    selector: Option<String>,
     style: &StyleRefinement,
     selected: bool,
     children: Vec<AnyElement>,
@@ -1084,6 +1089,9 @@ fn edge_row(
     let theme = *cx.theme();
     div()
         .id(id)
+        .when_some(selector, |row, selector| {
+            row.debug_selector(move || selector)
+        })
         .flex_row_dir(cx)
         .flex_1()
         .min_w_0()
@@ -1094,8 +1102,18 @@ fn edge_row(
         .tone(Tone::Ink, &theme)
         .when(selected, |row| row.fill(Fill::Panel2, &theme))
         .hover(move |style| style.bg(theme.panel2()))
-        .refine_style(style)
-        .children(children)
+        // The style is the content's, inside the row's room, as GPUI Kit's header and footer take it: a height given
+        // is the content's, and the row keeps its padding round it.
+        .child(
+            div()
+                .flex_row_dir(cx)
+                .flex_1()
+                .min_w_0()
+                .items_center()
+                .gap_by(Space::Near)
+                .refine_style(style)
+                .children(children),
+        )
 }
 
 macro_rules! edge {
@@ -1106,9 +1124,17 @@ macro_rules! edge {
             pub fn new() -> Self {
                 Self {
                     style: StyleRefinement::default(),
+                    selector: None,
                     selected: false,
                     children: Vec::new(),
                 }
+            }
+
+            /// The name a test finds it by, as GPUI's `debug_selector`.
+            #[must_use]
+            pub fn debug_selector(mut self, selector: impl FnOnce() -> String) -> Self {
+                self.selector = Some(selector());
+                self
             }
         }
 
@@ -1144,7 +1170,14 @@ macro_rules! edge {
 
         impl RenderOnce for $name {
             fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-                edge_row($id, &self.style, self.selected, self.children, cx)
+                edge_row(
+                    $id,
+                    self.selector,
+                    &self.style,
+                    self.selected,
+                    self.children,
+                    cx,
+                )
             }
         }
     };
@@ -1186,7 +1219,11 @@ mod tests {
                                     SidebarMenuItem::new("Old").disable(true),
                                 ]),
                         )
-                        .child(SidebarMenuItem::new("Starred").icon(IconName::Star)),
+                        .child(
+                            SidebarMenuItem::new("Starred")
+                                .icon(IconName::Star)
+                                .context_menu(|menu, _, _| menu.label("Remove")),
+                        ),
                 ),
             )
             .footer(SidebarFooter::new().child("Ann"))
@@ -1252,6 +1289,26 @@ mod tests {
             focused(&mut window).contains("Starred"),
             "the closed submenu's rows are passed by"
         );
+    }
+
+    /// The last row has a menu of its own, which is one more box around it.
+    #[gpui::test]
+    fn a_row_out_of_sight_comes_into_view_with_the_focus(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        window.simulate_resize(gpui::size(px(340.), px(130.)));
+        window.run_until_parked();
+        let is_in_view = |window: &mut VisualTestContext| {
+            let mut bounds = |selector| window.debug_bounds(selector).expect(selector);
+            let (row, rows) = (bounds("places-0-0-2"), bounds("scrollbar-overlay"));
+            row.top() >= rows.top() && row.bottom() <= rows.bottom()
+        };
+        assert!(!is_in_view(&mut window));
+        for key in ["tab", "down", "down", "down"] {
+            window.update(|window, cx| window.press(key, cx));
+            window.run_until_parked();
+        }
+        assert!(focused(&mut window).contains("Starred"));
+        assert!(is_in_view(&mut window));
     }
 }
 

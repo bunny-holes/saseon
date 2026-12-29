@@ -5,7 +5,7 @@ use gpui::{
     AnyElement, App, AppContext as _, Bounds, ClickEvent, Context, DismissEvent, ElementId, Entity,
     EventEmitter, FocusHandle, Focusable as _, FontWeight, InteractiveElement as _, IntoElement,
     Length, MouseButton, ParentElement as _, Pixels, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled as _, Subscription, Task, Window, anchored, canvas, deferred, div,
+    StyleRefinement, Styled as _, Subscription, Task, Window, canvas, deferred, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::{IndexPath, StyledExt as _};
@@ -451,9 +451,14 @@ pub(crate) fn list<S: Chooser>(
         .left_0()
         .child(
             deferred(
-                anchored()
-                    .snap_to_window_with_margin(px(8.))
-                    .child(div().mt(px(GAP)).child(surface)),
+                // Keep the search input outside the trigger's accessibility scope. Otherwise
+                // it takes the field's combo box role and hides the committed value.
+                gpui_base::Positioner::corner(
+                    gpui::Anchor::TopLeft,
+                    state.read(cx).picker().bounds.bottom_left(),
+                )
+                .margin(px(8.))
+                .child(div().mt(px(GAP)).child(surface)),
             )
             .with_priority(1),
         )
@@ -464,6 +469,8 @@ pub(crate) fn list<S: Chooser>(
 pub(crate) fn measure(store: impl Fn(Bounds<Pixels>, &mut App) + 'static) -> impl IntoElement {
     canvas(move |bounds, _, cx| store(bounds, cx), |_, (), _, _| {})
         .absolute()
+        .top_0()
+        .left_0()
         .size_full()
 }
 
@@ -685,13 +692,7 @@ pub(crate) fn field<S: Chooser>(
                 )
                 .size(px(16.))
                 .text_color(theme.muted()),
-        )
-        .child(measure({
-            let state = state.downgrade();
-            move |bounds, cx| {
-                _ = state.update(cx, |state, _| state.picker_mut().bounds = bounds);
-            }
-        }));
+        );
     let empty = open
         .then(|| {
             this.empty
@@ -725,7 +726,11 @@ pub(crate) fn field<S: Chooser>(
             on_click: &click,
             empty,
             label: name.clone(),
-            width: Some(this.menu_width.unwrap_or_else(|| bounds.size.width.into())),
+            // The popup starts at the outer edge and keeps the trigger's inner width.
+            width: Some(this.menu_width.unwrap_or_else(|| {
+                let border = if this.appearance { px(1.) } else { px(0.) };
+                bounds.inset(border).size.width.max(px(0.)).into()
+            })),
             max_height: this.menu_max_h,
             highlight_matches: this.highlight_matches,
             with_check: this.with_check,
@@ -769,6 +774,20 @@ pub(crate) fn field<S: Chooser>(
         .w_full()
         .refine_style(&this.style)
         .child(trigger)
+        .child(measure({
+            let state = state.downgrade();
+            move |bounds, cx| {
+                _ = state.update(cx, |state, cx| {
+                    let picker = state.picker_mut();
+                    if picker.bounds != bounds {
+                        picker.bounds = bounds;
+                        if picker.open {
+                            cx.notify();
+                        }
+                    }
+                });
+            }
+        }))
         .children(popup.map(|popup| {
             div()
                 .on_action(move |_: &gpui_base::actions::SelectUp, _, cx| {

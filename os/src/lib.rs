@@ -9,6 +9,8 @@ mod frame;
 pub mod key;
 pub mod menu;
 pub mod pointer;
+#[cfg(target_os = "macos")]
+mod view;
 
 #[cfg(windows)]
 pub use frame::{Edge, OwnFrame, Place, own_frame, reshape};

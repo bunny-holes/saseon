@@ -1,6 +1,16 @@
 //! Re-exported from `saseon-core`: see [`saseon_core::a11y`].
 
+use gpui::{Div, IntoElement, Stateful};
+use gpui_base::A11yDisabledExt as _;
+
 pub use saseon_core::a11y::*;
+
+/// `control`, a box that has the focus itself, telling the scroll areas around it where it is: they bring it into view
+/// when Tab reaches it, as they do the behaviour layer's own controls. Call it last, since it takes no children any more.
+pub(crate) fn brought_into_view(control: Stateful<Div>) -> impl IntoElement {
+    // The behaviour layer has no other way in than its mark of a disabled control, which nothing is marked with here.
+    control.a11y_disabled(false)
+}
 
 #[cfg(test)]
 mod tests {

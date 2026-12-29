@@ -5,7 +5,7 @@
 //! [`LivePicture`] draws all of it as large as its box holds, centred, without changing its shape. Where the box has
 //! exactly the picture's pixels each is drawn as one, so a picture made for the box is sharp. The state says which pixel
 //! of the picture a place in the window is on ([`LivePictureState::pixel_at`]), and what the pointer looks like over
-//! it ([`Pointer`]): the system's own, none, or one the app gives, which is drawn in its place.
+//! it ([`Pointer`]): the system's own, none, or one the app gives.
 //!
 //! ```ignore
 //! // Once, where the view is made:
@@ -20,13 +20,13 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use gpui::{
-    App, Bounds, Context, Corners, ElementId, Entity, InteractiveElement as _, IntoElement,
-    MouseMoveEvent, ParentElement as _, Pixels, Point, RenderImage, RenderOnce, Size,
+    App, Bounds, Context, Corners, ElementId, Entity, HoverListenerMode, InteractiveElement as _,
+    IntoElement, MouseMoveEvent, ParentElement as _, Pixels, Point, RenderImage, RenderOnce, Size,
     StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, point, px, size,
 };
 use gpui_base::StyledExt as _;
 use image::{Frame, RgbaImage};
-use saseon_os::pointer::{self, Hidden};
+use saseon_os::pointer::{self, Hidden, Look, Shown};
 
 /// A rectangle of a picture. Clones share its pixels, and a picture that holds a clone of a tile shown before does not
 /// upload it again. Two are equal when one is a clone of the other, whatever their pixels are.
@@ -78,12 +78,13 @@ pub enum Pointer {
     System,
     /// None: whatever is shown has no pointer, or draws it itself.
     Hidden,
-    /// This one, as large to the picture as it is to the pointer's own screen. The system's is hidden meanwhile; where
-    /// it cannot be, on X11 and Wayland, it stays and this one is not drawn.
+    /// This one, as large to the picture as it is to the pointer's own screen. On macOS the system's pointer looks like
+    /// it and moves as it always does, apart from the window's frames. On Windows it is drawn in the window with the
+    /// system's hidden, so it moves with the frames. On X11 and Wayland the system's stays as it is.
     Drawn(PointerShape),
 }
 
-/// A pointer an app draws. Clones share its pixels, and are equal.
+/// A pointer an app gives. Clones share its pixels, and are equal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PointerShape {
     tip: Point<u32>,
@@ -100,6 +101,30 @@ impl PointerShape {
             size: size(width, height),
             image: edged(width, height, bgra)?,
         })
+    }
+
+    /// It for the system, each of its pixels `pixel` long; `bgra` are they ([`Self::bgra`]).
+    fn look<'a>(&self, pixel: Pixels, bgra: &'a [u8]) -> Look<'a> {
+        Look {
+            width: self.size.width,
+            height: self.size.height,
+            tip: (self.tip.x, self.tip.y),
+            scale: pixel.into(),
+            bgra,
+        }
+    }
+
+    /// Its pixels as they were given.
+    fn bgra(&self) -> Vec<u8> {
+        let row = |pixels: u32| pixels as usize * 4;
+        let (inner, outer) = (row(self.size.width), row(self.size.width + 2));
+        let edged = self.image.as_bytes(0).unwrap_or_default();
+        let lines = edged.chunks_exact(outer).skip(1);
+        lines
+            .take(self.size.height as usize)
+            .flat_map(|line| &line[4..][..inner])
+            .copied()
+            .collect()
     }
 }
 
@@ -131,20 +156,62 @@ pub struct LivePictureState {
     pointer: Pointer,
     /// Where the whole picture was painted last.
     painted: Option<Bounds<Pixels>>,
-    /// The mouse is over the picture, in the window at the front.
+    /// The mouse is over the picture.
     under_mouse: bool,
-    /// The system's pointer, while this one stands in for it.
-    hidden: Option<Hidden>,
+    /// The window is at the front.
+    active: bool,
+    /// The window's view by its address, over which the system's pointer is made to look like the app's.
+    view: Option<usize>,
+    /// What is there in place of the system's pointer.
+    instead: Option<Instead>,
+}
+
+/// What is there in place of the system's pointer while the mouse is over the picture. The system's own comes back when
+/// it is dropped.
+enum Instead {
+    /// Nothing: the system's is hidden. The app's is drawn in the window, or there is none.
+    Nothing(Hidden),
+    /// The system's, looking like this one with its pixels so long in the window.
+    Look(Shown, PointerShape, Pixels),
+}
+
+impl Instead {
+    /// What stands for `pointer` over `view`, a pixel of the picture being `pixel` long in the window once it was
+    /// painted: `before`, changed where it has to be. One of the other kind goes only once the new one is there, so that
+    /// the system's own does not show between the two.
+    fn of(
+        pointer: &Pointer,
+        view: Option<usize>,
+        pixel: Option<Pixels>,
+        before: Option<Self>,
+    ) -> Option<Self> {
+        match (pointer, before) {
+            (Pointer::System, _) => None,
+            (Pointer::Drawn(shape), before) if pointer::CAN_SHOW => {
+                let pixel = pixel?;
+                if let Some(Self::Look(mut shown, was, length)) = before {
+                    if was != *shape || length != pixel {
+                        shown.change(&shape.look(pixel, &shape.bgra()));
+                    }
+                    return Some(Self::Look(shown, shape.clone(), pixel));
+                }
+                pointer::show(view?, &shape.look(pixel, &shape.bgra()))
+                    .map(|shown| Self::Look(shown, shape.clone(), pixel))
+            }
+            (_, Some(Self::Nothing(hidden))) => Some(Self::Nothing(hidden)),
+            _ => pointer::hide().map(Self::Nothing),
+        }
+    }
 }
 
 impl LivePictureState {
     /// Nothing to show yet, in `window`.
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        // The system's pointer comes back when the window goes to the back, whatever is under it.
+        // The system's pointer comes back while the window is at the back, whatever is under it.
         cx.observe_window_activation(window, |state: &mut Self, window, cx| {
-            if !window.is_window_active() {
-                state.mouse(false, cx);
-            }
+            state.active = window.is_window_active();
+            state.settle();
+            cx.notify();
         })
         .detach();
         cx.on_release(|state, cx| {
@@ -156,7 +223,9 @@ impl LivePictureState {
             pointer: Pointer::System,
             painted: None,
             under_mouse: false,
-            hidden: None,
+            active: window.is_window_active(),
+            view: crate::window::appkit_view(window),
+            instead: None,
         }
     }
 
@@ -225,20 +294,30 @@ impl LivePictureState {
         }
     }
 
-    /// Hides the system's pointer, or gives it back, as it should be now.
+    /// The mouse is where the app says what the pointer looks like.
+    fn is_pointed_at(&self) -> bool {
+        self.under_mouse && self.active
+    }
+
+    /// How long a pixel of the picture is in the window, once it was painted.
+    fn pixel(&self) -> Option<Pixels> {
+        let width = self.picture.as_ref()?.width;
+        Some(self.painted?.size.width / width as f32)
+    }
+
+    /// Hides the system's pointer, makes it look like the app's or gives it back, as it should be now.
     fn settle(&mut self) {
-        let stands_in = self.under_mouse && !matches!(self.pointer, Pointer::System);
-        if !stands_in {
-            self.hidden = None;
-        } else if self.hidden.is_none() {
-            self.hidden = pointer::hide();
+        let before = self.instead.take();
+        if self.is_pointed_at() {
+            self.instead = Instead::of(&self.pointer, self.view, self.pixel(), before);
         }
     }
 
-    /// The pointer to draw, when it is this one's to draw.
+    /// The pointer to draw in the window, when it is this one's to draw.
     fn drawn_pointer(&self) -> Option<PointerShape> {
+        let draws = pointer::CAN_HIDE && !pointer::CAN_SHOW;
         match &self.pointer {
-            Pointer::Drawn(shape) if self.under_mouse && pointer::CAN_HIDE => Some(shape.clone()),
+            Pointer::Drawn(shape) if draws && self.is_pointed_at() => Some(shape.clone()),
             _ => None,
         }
     }
@@ -283,6 +362,8 @@ impl RenderOnce for LivePicture {
             .id(self.id)
             .refine_style(&self.style)
             .overflow_hidden()
+            // A key typed there leaves the mouse where it is.
+            .hover_listener_mode(HoverListenerMode::InputModalityIndependent)
             .on_hover(move |over, _, cx| {
                 hovered.update(cx, |state, cx| state.mouse(*over, cx));
             })
@@ -307,7 +388,11 @@ fn paint(
     };
     let device = window.scale_factor();
     let painted = fitted(bounds, picture.width, picture.height, device);
-    state.update(cx, |state, _| state.painted = Some(painted));
+    state.update(cx, |state, _| {
+        state.painted = Some(painted);
+        // The pointer grows and shrinks with the picture.
+        state.settle();
+    });
     // Points for each pixel of the picture.
     let scale = painted.size.width / px(picture.width as f32);
     for tile in &picture.tiles {
@@ -489,6 +574,13 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_pointer_gives_its_pixels_back_without_their_edge() {
+        let given: Vec<u8> = (0..2 * 3 * 4).collect();
+        let pointer = PointerShape::new(2, 3, point(0, 0), &given).expect("six pixels");
+        assert_eq!(pointer.bgra(), given);
+    }
+
     #[gpui::test]
     fn a_tile_shown_again_stays_and_one_that_is_gone_leaves(cx: &mut TestAppContext) {
         let (state, mut window) = shows(cx);
@@ -543,7 +635,28 @@ mod tests {
         assert_eq!(at(0., 0., &mut window), Some(point(0, 0)));
     }
 
-    /// The system's pointer is the test's own only on paper: what is asked is which one is drawn.
+    /// A picture with a pointer of its own, and the mouse over it.
+    fn pointed_at(cx: &mut TestAppContext) -> (Entity<LivePictureState>, VisualTestContext) {
+        let (state, mut window) = shows(cx);
+        show(
+            &state,
+            Picture::new(200, 100, vec![tile(0, 0, 100)]),
+            &mut window,
+        );
+        state.update(&mut window, |state, cx| {
+            state.set_pointer(Pointer::Drawn(arrow()), cx);
+        });
+        window.simulate_mouse_move(point(px(60.), px(40.)), None, Modifiers::none());
+        window.run_until_parked();
+        (state, window)
+    }
+
+    fn is_pointed_at(state: &Entity<LivePictureState>, window: &VisualTestContext) -> bool {
+        state.read_with(window, |state, _| state.is_pointed_at())
+    }
+
+    /// A test has no pointer of the system's: what is asked is which one the window draws. On macOS it draws none, as
+    /// the system's looks like the app's there.
     #[gpui::test]
     fn a_pointer_of_its_own_is_drawn_while_the_mouse_is_over_the_picture(cx: &mut TestAppContext) {
         let (state, mut window) = shows(cx);
@@ -564,7 +677,8 @@ mod tests {
 
         window.simulate_mouse_move(point(px(60.), px(40.)), None, Modifiers::none());
         window.run_until_parked();
-        assert_eq!(in_atlas(&shape.image, &mut window), pointer::CAN_HIDE);
+        assert!(is_pointed_at(&state, &window));
+        assert_eq!(in_atlas(&shape.image, &mut window), cfg!(windows));
 
         for other in [Pointer::System, Pointer::Hidden] {
             state.update(&mut window, |state, cx| state.set_pointer(other, cx));
@@ -574,5 +688,56 @@ mod tests {
                     .is_none()
             );
         }
+
+        window.simulate_mouse_move(point(px(5.), px(5.)), None, Modifiers::none());
+        assert!(
+            !is_pointed_at(&state, &window),
+            "the mouse is past the picture's edge"
+        );
+    }
+
+    #[gpui::test]
+    fn a_key_typed_there_leaves_the_pointer_as_it_is(cx: &mut TestAppContext) {
+        let (state, mut window) = pointed_at(cx);
+
+        window.simulate_keystrokes("a");
+        window.update(|window, _| window.refresh());
+        window.run_until_parked();
+
+        assert!(is_pointed_at(&state, &window));
+    }
+
+    /// A picture from the window's top left corner on.
+    struct Fills(Entity<LivePictureState>);
+
+    impl Render for Fills {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            LivePicture::new("picture", &self.0).w(px(200.)).h(px(100.))
+        }
+    }
+
+    #[gpui::test]
+    fn the_pointer_is_the_systems_while_the_window_is_at_the_back(cx: &mut TestAppContext) {
+        let (view, window) = cx.add_window_view(|window, cx| {
+            window.activate_window();
+            Fills(cx.new(|cx| LivePictureState::new(window, cx)))
+        });
+        let state = view.read_with(window, |view, _| view.0.clone());
+        let mut window = window.clone();
+        show(
+            &state,
+            Picture::new(200, 100, vec![tile(0, 0, 100)]),
+            &mut window,
+        );
+        window.simulate_mouse_move(point(px(5.), px(5.)), None, Modifiers::none());
+        assert!(is_pointed_at(&state, &window));
+
+        window.deactivate_window();
+        assert!(!is_pointed_at(&state, &window));
+
+        // The mouse sends nothing: it did not move meanwhile.
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        assert!(is_pointed_at(&state, &window));
     }
 }
