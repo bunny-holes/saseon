@@ -160,9 +160,10 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 - Every developer task is `cargo xtask <word>`, with the words all our repositories share (`jeopseon-tasks`) and a few of
   saseon's own; `cargo xtask` lists them, and there are no scripts and no other aliases. While a change is made,
   `cargo xtask check` (Clippy; never `cargo check` beside it) and `cargo xtask test [-p <crate>] [-- <filter>]` are the
-  quick ones, and `cargo xtask dev` opens the gallery. A change is done when `cargo xtask verify` passes (the crates,
-  the gallery, xtask and the site). CI runs it on Linux and the quick two on macOS and Windows, with the
-  iOS and web builds.
+  quick ones, and `cargo xtask dev` opens the gallery. A change is done, and may be merged, when `cargo xtask verify`
+  passes on a Mac (the crates, the gallery, xtask and the site); one to the window or the platform also builds with
+  `cargo xtask ios`. CI runs on `main` after the merge, for what a Mac does not run: `verify` on Linux, the quick two on
+  Windows and the web build. Nobody waits for it, and what fails there gets an issue.
 - All of them build with `--workspace` and the same features, so GPUI and what stands on it are compiled once for the
   tests and the gallery. After a task what no task uses any more is taken out of `target/`, and what is built twice is
   named with the reason. So nobody cleans after a build; `cargo xtask clean` is for starting anew.
