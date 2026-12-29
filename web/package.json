@@ -1,8 +1,8 @@
 {
   "name": "saseon",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "saseon's line language for the web: Skeleton colour schemes and Tailwind v4 utilities, the same tokens as the GPUI crate.",
-  "license": "MIT OR Apache-2.0",
+  "license": "(MIT OR Apache-2.0) AND OFL-1.1",
   "homepage": "https://saseon.xiyo.dev",
   "keywords": [
     "saseon",
@@ -22,14 +22,17 @@
   "exports": {
     "./theme.css": "./theme.css",
     "./themes/*.css": "./themes/*.css",
-    "./line.css": "./line.css"
+    "./line.css": "./line.css",
+    "./fonts/*": "./fonts/*"
   },
   "files": [
     "theme.css",
     "themes",
     "line.css",
+    "fonts",
     "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "LICENSE-APACHE",
+    "LICENSE-OFL"
   ],
   "peerDependencies": {
     "@skeletonlabs/skeleton": "^5.0.7",

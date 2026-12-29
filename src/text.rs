@@ -6,7 +6,7 @@
 //! plain text a reader can select and copy, alone or with others in one document ([`TextSelectionHandle`]).
 //!
 //! ```
-//! use gpui::{IntoElement, Styled as _};
+//! use saseon::{IntoElement, Styled as _};
 //! use saseon::text::TextView;
 //!
 //! fn notes() -> impl IntoElement {
@@ -25,8 +25,8 @@ use gpui::{
 
 /// A named step of text: its font, size, weight and line height, so an app names what a line is and never sets a size.
 /// [`ThemeStyled::step`](crate::styled::ThemeStyled::step) sets one on any element; its colour is a
-/// [`Tone`](crate::theme::Tone). The values are `saseon-theme`'s.
-pub use saseon_theme::Step;
+/// [`Tone`](crate::theme::Tone). The values are [`crate::theme`]'s.
+pub use crate::theme::Step;
 
 pub use gpui_base::text::{
     CaretAffinity, InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode,
@@ -327,7 +327,7 @@ mod tests {
     }
 
     /// The box the `"probe"` element takes. The platform's own text system is used, since the test one measures every
-    /// letter as zero wide, and `#[gpui::test]` would give that one.
+    /// letter as zero wide, and `#[saseon::test]` would give that one.
     fn size_of_probe(make: fn() -> AnyElement) -> (Pixels, Pixels) {
         let mut app = TestAppContext::build_with_text_system(
             TestDispatcher::new(0),

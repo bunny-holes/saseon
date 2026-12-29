@@ -287,13 +287,148 @@ pub(super) fn render(
                 ],
             )
         }
+        "board" => {
+            let desk = library!(
+                {
+                    use ui::board::{Board, Cell, Join, Piece};
+                    Board::new("desk", 2, 1)
+                        .accessibility_label("Desk")
+                        .piece(Cell::new(0, 0), Piece::new("studio", "Studio"))
+                        .piece(Cell::new(1, 0), Piece::new("office", "Office"))
+                        .join(Join::right(Cell::new(0, 0)).words("3 ms"))
+                },
+                {
+                    use ui::component::label::Label;
+                    line()
+                        .child(Label::new("Studio"))
+                        .child(Label::new("3 ms"))
+                        .child(Label::new("Office"))
+                }
+            );
+            (
+                "Board",
+                "Label",
+                "Two connected pieces".into(),
+                vec![grid.row("Desk", div().w_full().max_w(px(320.)).child(desk))],
+            )
+        }
+        "lamp" => {
+            let lamps = library!(
+                {
+                    use ui::lamp::{Lamp, LampState};
+                    line()
+                        .child(Lamp::new("on", LampState::On, "Connected"))
+                        .child(Lamp::new("away", LampState::Away, "Offline"))
+                },
+                {
+                    use ui::component::badge::Badge;
+                    let colors = &base::Theme::global(cx).tokens.colors;
+                    line()
+                        .child(
+                            line()
+                                .child(Badge::new().dot().color(colors.primary))
+                                .child("Connected"),
+                        )
+                        .child(
+                            line()
+                                .child(Badge::new().dot().color(colors.muted_foreground))
+                                .child("Offline"),
+                        )
+                }
+            );
+            (
+                "Lamp",
+                "Badge",
+                "Connection states".into(),
+                vec![grid.row("Status", lamps)],
+            )
+        }
+        "meter" => {
+            let rows =
+                [("Before", "before", 54.), ("Over", "over", 91.)].map(|(name, id, value)| {
+                    let reading = format!("{value}%");
+                    let bar = library!(
+                        ui::meter::Meter::new(id)
+                            .accessibility_label(name)
+                            .value(value)
+                            .limit(80.)
+                            .value_text(reading.clone()),
+                        ui::component::progress::Progress::new(id)
+                            .accessibility_label(name)
+                            .value(value)
+                    );
+                    grid.row(name, div().w_full().child(bar).child(reading))
+                });
+            ("Meter", "Progress", "Limit · 80%".into(), rows.into())
+        }
+        "plate" => {
+            let plate = library!(
+                ui::plate::Plate::new("accent", ui::theme::Fill::Accent)
+                    .accessibility_label("Workspace")
+                    .w_full()
+                    .child(div().child("Studio")),
+                {
+                    use ui::StatefulInteractiveElement as _;
+                    let colors = &base::Theme::global(cx).tokens.colors;
+                    div()
+                        .id("accent")
+                        .role(ui::Role::Group)
+                        .aria_label("Workspace")
+                        .w_full()
+                        .p(px(12.))
+                        .bg(colors.primary)
+                        .text_color(colors.primary_foreground)
+                        .child("Studio")
+                }
+            );
+            (
+                "Plate",
+                "GPUI div",
+                "Accent and foreground".into(),
+                vec![grid.row("Workspace", div().w_full().max_w(px(320.)).child(plate))],
+            )
+        }
+        "readout" => {
+            let readings = library!(
+                {
+                    use ui::readout::Readout;
+                    line()
+                        .child(
+                            Readout::new("now")
+                                .label("Latency")
+                                .value("7.2")
+                                .unit("ms")
+                                .widest("100.0"),
+                        )
+                        .child(
+                            Readout::new("old")
+                                .label("Latency")
+                                .value("12")
+                                .unit("ms")
+                                .stale("2 min ago"),
+                        )
+                },
+                {
+                    use ui::component::label::Label;
+                    line()
+                        .child(Label::new("Latency 7.2 ms"))
+                        .child(Label::new("Latency 12 ms · 2 min ago"))
+                }
+            );
+            (
+                "Readout",
+                "Label",
+                "Current and stale values".into(),
+                vec![grid.row("Timing", readings)],
+            )
+        }
         _ => unreachable!("unknown extension"),
     };
     let title = library!(name, related);
     let mut page = grid.page();
     if title != name {
         page = page.child(div().py(px(12.)).child(format!(
-            "{name} is specific to saseon. Related example in Kit 1.0 · {related}"
+            "{name} is specific to saseon. Related example in Kit 1.2 · {related}"
         )));
     }
     (status, page.child(grid.section(title, [], view, cx, rows)))

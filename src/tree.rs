@@ -1,17 +1,20 @@
 //! A tree: items in folders, each folder opened or closed in place, as GPUI Kit's `tree::Tree`.
 //!
+//! With [`TreeState::multiple`] enabled, subscribe to [`TreeState::selection_events`] for
+//! [`crate::component::SelectionChange`] and read [`TreeState::selected_indices`] for the visible selection.
+//!
 //! The behaviour layer keeps the tree ([`TreeState`] of [`TreeItem`]s, laid out as [`TreeEntry`]s), its selection and its
 //! keys: Up and Down move the selection, Right opens a folder or goes into it, Left closes it or goes to its parent,
 //! Return opens or closes it; a press selects an entry and opens or closes a folder. [`Tree`] draws it in saseon's rows:
-//! each entry indented by its depth, a chevron before a folder, the selected one a step off the panel with an ink bar at
-//! its start, as a chosen [`crate::list::ListItem`]. Only the rows in view are drawn.
+//! each entry indented by its depth, a chevron before a folder, the selected one turned over on the plate, as a chosen
+//! [`crate::list::ListItem`]. Only the rows in view are drawn.
 //!
 //! As GPUI Kit's, [`tree`] (or [`Tree::new`]) takes the app's own row for each entry, a [`ListItem`] the tree marks
 //! selected, disabled or right-clicked, with [`Tree::context_menu`] for a menu on a row; [`Tree::labels`] draws each
 //! entry's label in saseon's row.
 //!
 //! ```
-//! use gpui::{App, AppContext as _, Entity};
+//! use saseon::{App, AppContext as _, Entity};
 //! use saseon::tree::{TreeItem, TreeState};
 //!
 //! fn files(cx: &mut App) -> Entity<TreeState> {
@@ -32,14 +35,14 @@ use gpui::{
 use gpui_base::{StyledExt as _, TreeEntryState};
 pub use gpui_base::{TreeEntry, TreeEvent, TreeItem, TreeState};
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Fade, chosen_plate, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::list::ListItem;
 use crate::menu::{ContextMenuExt as _, PopupMenu};
 use crate::scroll::ScrollableElement as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone, making, turned};
 
 /// A row's height.
 const ROW: f32 = 28.;
@@ -127,10 +130,13 @@ fn app_row(
 ) -> AnyElement {
     use crate::Disableable as _;
 
-    let item = render_item(ix, entry, entry_state.is_selected(), window, cx)
-        .disabled(entry.is_disabled())
-        .selected(entry_state.is_selected())
-        .secondary_selected(entry_state.is_right_clicked());
+    let selected = entry_state.is_selected();
+    let item = making(selected, cx, |cx| {
+        render_item(ix, entry, selected, window, cx)
+    })
+    .disabled(entry.is_disabled())
+    .selected(selected)
+    .secondary_selected(entry_state.is_right_clicked());
     let Some((build, state)) = menu else {
         return item.into_any_element();
     };
@@ -169,8 +175,9 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
             IconName::ChevronRight
         }
     });
-    let theme = *theme;
-    div()
+    let plate = theme.plate();
+    let theme = if selected { theme.inverted() } else { *theme };
+    let row = div()
         .id("row")
         .relative()
         .h(px(ROW))
@@ -180,24 +187,19 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
         .gap(px(6.))
         .pl(px(8. + INDENT * entry.depth() as f32))
         .pr(px(8.))
-        .fill(if selected { Fill::Panel2 } else { Fill::Panel }, &theme)
         .step(Step::Body)
         .tone(Tone::Ink, &theme)
-        .when(selected, |row| {
-            row.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .top_0()
-                    .bottom_0()
-                    .w(px(3.))
-                    .bg(theme.ink()),
-            )
+        .map(|row| {
+            if selected {
+                row.child(chosen_plate(Chamfer::Key, 0., plate))
+            } else {
+                row.fill(Fill::Panel, &theme)
+            }
         })
         .when(!selected && !disabled, |row| {
             row.hover(move |style| style.bg(theme.panel2()))
         })
-        .when(disabled, |row| row.opacity(0.45))
+        .when(disabled, |row| row.fade(Fade::Disabled))
         .child(
             div()
                 .size(px(CHEVRON))
@@ -219,8 +221,8 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
                 .whitespace_nowrap()
                 .text_ellipsis()
                 .child(entry.item().label.clone()),
-        )
-        .into_any_element()
+        );
+    turned(selected, row)
 }
 
 impl RenderOnce for Tree {
@@ -269,6 +271,7 @@ impl RenderOnce for Tree {
             .when(keyboard, |tree| {
                 tree.child(focus_ring(Cut::default(), theme.ring()))
             })
+            .map(crate::a11y::brought_into_view)
     }
 }
 
@@ -411,6 +414,35 @@ mod tests {
                 .selected_item()
                 .map(|item| item.id.to_string())
         })
+    }
+
+    #[gpui::test]
+    fn multiple_selection_reports_the_enabled_entries_in_display_order(cx: &mut TestAppContext) {
+        use crate::component::{SelectionChange, SelectionEvents};
+        use std::{cell::Cell, rc::Rc};
+
+        let changes = Rc::new(Cell::new(0));
+        let tree = cx.new(|cx| {
+            TreeState::new(cx).multiple(true).items([
+                TreeItem::new("a", "A"),
+                TreeItem::new("b", "B").disabled(true),
+                TreeItem::new("c", "C"),
+            ])
+        });
+        let events: Entity<SelectionEvents> =
+            tree.read_with(cx, |tree, _| tree.selection_events().clone());
+        let count = changes.clone();
+        let _subscription = cx.update(|cx| {
+            cx.subscribe(&events, move |_, _: &SelectionChange, _| {
+                count.set(count.get() + 1);
+            })
+        });
+        tree.update(cx, |tree, cx| tree.set_selected_indices([2, 1, 0], cx));
+        assert_eq!(
+            tree.read_with(cx, |tree, _| tree.selected_indices()),
+            [0, 2]
+        );
+        assert_eq!(changes.get(), 1);
     }
 
     #[gpui::test]

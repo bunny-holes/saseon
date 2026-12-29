@@ -10,6 +10,7 @@
 use gpui::{Styled, px};
 pub use gpui_base::{StyledExt, h_flex, v_flex};
 
+use crate::draw::{Fade, Lift, square_shadow};
 use crate::space::Space;
 use crate::text::Step;
 use crate::theme::{Fill, Theme, Tone};
@@ -50,8 +51,8 @@ pub trait ThemeStyled: Styled + Sized {
     fn step(self, step: Step) -> Self {
         let (family, size, line_height, weight) = step.font();
         self.font_family(family)
-            .text_size(px(size))
-            .line_height(px(line_height))
+            .text_size(gpui::rems(size / 16.))
+            .line_height(gpui::rems(line_height / 16.))
             .font_weight(weight)
     }
 
@@ -110,9 +111,22 @@ pub trait ThemeStyled: Styled + Sized {
         self.py(px(space.px()))
     }
 
+    /// Draws a picture faint, as a [`Card`](crate::card::Card) draws its own while its thing is out of reach: what it
+    /// shows is no longer how things are. For a picture alone, since words drawn faint fall under the contrast they need.
+    #[must_use]
+    fn faint(self) -> Self {
+        self.fade(Fade::Faint)
+    }
+
+    /// Draws the box as faint as `fade` says: a control that does nothing now, what the pointer carries.
+    #[must_use]
+    fn fade(self, fade: Fade) -> Self {
+        self.opacity(fade.share())
+    }
+
     /// GPUI Kit's look of a box that floats over the window, in saseon's: the panel, its text in the ink, a 1px ink
-    /// line and the floating shadow. The cut corner a floating part of saseon's has needs a child; a box of the app's
-    /// keeps square corners.
+    /// line and the shadow of what floats. The cut corner a floating part of saseon's has needs a child; a box of the
+    /// app's keeps square corners.
     #[must_use]
     fn popover_style(self, cx: &gpui::App) -> Self {
         let theme = crate::theme::ActiveTheme::theme(cx);
@@ -120,13 +134,7 @@ pub trait ThemeStyled: Styled + Sized {
             .text_color(theme.ink())
             .border_1()
             .border_color(theme.ink())
-            .shadow(vec![gpui::BoxShadow {
-                color: theme.shadow(),
-                offset: gpui::point(px(0.), px(8.)),
-                blur_radius: px(24.),
-                spread_radius: px(0.),
-                inset: false,
-            }])
+            .shadow(vec![square_shadow(Lift::Float, theme.shadow())])
     }
 }
 
@@ -240,6 +248,11 @@ mod tests {
                 scene.draw(size(px(320.), px(360.)), |_, cx| cx.new(|_| Probe))
             );
         }
+    }
+
+    #[test]
+    fn a_faint_picture_keeps_a_share_of_itself() {
+        assert_eq!(div().faint().style().opacity, Some(Fade::Faint.share()));
     }
 
     #[gpui::test]

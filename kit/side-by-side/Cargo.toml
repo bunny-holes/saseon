@@ -4,7 +4,7 @@ members = ["reference", "local"]
 resolver = "3"
 
 [workspace.dependencies]
-gpui-kit = "=1.0.0"
+gpui-kit = "=1.2.0"
 saseon = { path = "../.." }
 
 [profile.dev]

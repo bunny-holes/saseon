@@ -1,0 +1,21 @@
+---
+source: src/input/touch.rs
+expression: structure(&mut window)
+---
+Window
+  TextInput "Line"  on_action=Focus,SetTextSelection,SetValue value="lines draw saseon"  focused
+    TextRun  value="lines draw saseon"
+  PasswordInput "Password"  on_action=Focus,SetValue
+  MultilineTextInput "Page"  on_action=Focus,SetTextSelection,SetValue value="lines on a page"
+    TextRun  value="lines on a page"
+  Button "Cut"  on_action=Click,Focus
+  Button "Copy"  on_action=Click,Focus
+  Button "Paste"  on_action=Click,Focus
+  Button "Select All"  on_action=Click,Focus
+
+line             8,60 1904x36
+line-commands    4,108 304x46
+line-cut         9,113 52x36
+line-copy        62,113 60x36
+line-paste       123,113 68x36
+line-select-all  192,113 111x36

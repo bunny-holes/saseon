@@ -1,0 +1,7 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value="Latency, 12 ms, 2 min ago"
+  Label  value="Load, —"

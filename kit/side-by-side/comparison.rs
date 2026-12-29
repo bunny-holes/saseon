@@ -39,23 +39,11 @@ use crate::ui::{
     px, size,
 };
 
-use crate::palette::{Scheme, ThemeMode as PaletteMode, Token};
+use crate::palette::Scheme;
 pub(super) use ui::base::Side;
 
 /// A colour scheme and its accent swatch. None is Kit's unmodified theme.
 pub(super) type Preset = (Option<&'static Scheme>, ui::Hsla);
-
-pub(super) fn scheme_presets(dark: bool) -> Vec<Preset> {
-    let mode = if dark {
-        PaletteMode::Dark
-    } else {
-        PaletteMode::Light
-    };
-    Scheme::ALL
-        .into_iter()
-        .map(|scheme| (Some(scheme), scheme.token(Token::Accent, mode).to_hsla()))
-        .collect()
-}
 
 pub(super) fn run(side: Side) {
     ui::application()

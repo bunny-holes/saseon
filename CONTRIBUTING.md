@@ -12,7 +12,7 @@ issue what you need and which app needs it: a new part comes when it is on the r
 
 `AGENTS.md` holds them in full. In short:
 
-- Colours are made only in `saseon-theme`; every other file reads `Theme` tokens. No colour is written in a page of the
+- Colours are made only in `saseon::theme`; every other file reads `Theme` tokens. No colour is written in a page of the
   site either.
 - A part takes GPUI Kit's name, place and builder shape when Kit has one. Code taken from GPUI Kit goes in `kit/`
   (Apache-2.0) with a header saying where it came from and what changed. Never copy GPL code, Zed's `ui` crate included.
@@ -28,11 +28,14 @@ issue what you need and which app needs it: a new part comes when it is on the r
 ## Checking
 
 ```sh
-cargo xtask check
+cargo xtask check    # Clippy on the code and its tests, warnings as errors
+cargo xtask test     # the tests, through cargo-nextest; `-p saseon-kit` or `-- button` for some of them
+cargo xtask dev      # the gallery, in a window
+cargo xtask verify   # the one check
 ```
 
-runs rustfmt, clippy with warnings denied, the tests (cargo-nextest), cargo-deny, and the site's build, tests and checks
-(Vite+, `vp`). A change is done when it passes. Accept a snapshot change with `cargo insta review`.
+`verify` runs rustfmt, cargo-deny, the first two, the examples in the documentation, and the site's build, tests and
+checks (Vite+, `vp`). A change is done when it passes. Accept a snapshot change with `cargo insta review`.
 
 ## Licence
 

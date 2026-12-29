@@ -1,0 +1,12 @@
+/* An external palette for the gallery. Other Tailwind variables can coexist here. */
+:root {
+  --primary: oklch(0.48 0.105 166);
+  --primary-foreground: oklch(0.98 0.021 166);
+  --ring: oklch(0.48 0.105 166);
+}
+
+.dark {
+  --primary: oklch(0.77 0.154 163);
+  --primary-foreground: oklch(0.26 0.052 172);
+  --ring: oklch(0.77 0.154 163);
+}

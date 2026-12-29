@@ -9,6 +9,7 @@ use gpui::{
 };
 
 use super::PopupMenu;
+use crate::theme::floats;
 
 gpui::actions!(
     menu,
@@ -18,14 +19,14 @@ gpui::actions!(
     ]
 );
 
-type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu>;
+pub(crate) type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu>;
 
 /// GPUI Kit's `ContextMenuExt`: give an element a [`PopupMenu`] that opens where the right button presses it, or at
 /// its top left corner from [`ShowContextMenu`] while the focus is in it. The element becomes `relative`, to hold the
 /// menu without moving.
 ///
 /// ```
-/// use gpui::{InteractiveElement as _, IntoElement, ParentElement as _, actions, div};
+/// use saseon::{InteractiveElement as _, IntoElement, ParentElement as _, actions, div};
 /// use saseon::menu::ContextMenuExt as _;
 ///
 /// actions!(app, [Copy]);
@@ -44,10 +45,13 @@ pub trait ContextMenuExt:
         f: impl Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + 'static,
     ) -> ContextMenu<Self> {
         let caller = std::panic::Location::caller();
-        let id = self.interactivity().element_id.clone().map_or_else(
-            || ElementId::CodeLocation(*caller),
-            |id| ElementId::Name(format!("context-menu-{id}").into()),
-        );
+        let id = self
+            .interactivity()
+            .element_id
+            .clone()
+            .map_or(ElementId::CodeLocation(*caller), |id| {
+                ElementId::Name(format!("context-menu-{id}").into())
+            });
         ContextMenu {
             id,
             element: self,
@@ -84,21 +88,34 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Sty
 
 /// Where the element is and the menu while it is open.
 #[derive(Default)]
-struct State {
+pub(crate) struct State {
     bounds: Bounds<Pixels>,
     menu: Option<(Entity<PopupMenu>, Point<Pixels>)>,
     previous: Option<FocusHandle>,
     dismissal: Option<Subscription>,
 }
 
-fn open(
+impl State {
+    pub(crate) fn overlay(&self) -> Option<impl IntoElement + use<>> {
+        self.menu.clone().map(|(menu, at)| {
+            deferred(
+                anchored()
+                    .position(at)
+                    .snap_to_window_with_margin(px(8.))
+                    .child(div().child(floats(menu))),
+            )
+            .with_priority(1)
+        })
+    }
+}
+
+pub(crate) fn open(
     state: &Entity<State>,
     builder: &Builder,
     at: Option<Point<Pixels>>,
     window: &mut Window,
     cx: &mut App,
 ) {
-    let builder = builder.clone();
     let menu = PopupMenu::build(window, cx, move |menu, window, cx| {
         builder(menu, window, cx)
     });
@@ -135,7 +152,7 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Ren
         let measured = state.clone();
         let pressed = (state.clone(), builder.clone());
         let keyed = (state.clone(), builder);
-        let open_menu = state.read(cx).menu.clone();
+        let open_menu = state.read(cx).overlay();
         let element = self.element;
         element
             .relative()
@@ -154,15 +171,7 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Ren
                 .absolute()
                 .size_full(),
             )
-            .children(open_menu.map(|(menu, at)| {
-                deferred(
-                    anchored()
-                        .position(at)
-                        .snap_to_window_with_margin(px(8.))
-                        .child(div().child(menu)),
-                )
-                .with_priority(1)
-            }))
+            .children(open_menu)
     }
 }
 

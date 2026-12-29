@@ -5,7 +5,7 @@ expression: "test::a11y_tree(&mut window)"
 Window
   Group
     Button "Settings"  on_action=Click,Focus
-  Alert "Saved"
+  Alert "Saved"  on_action=Focus
     Button "Close"  on_action=Click,Focus
-  Alert "Copied 3 lines"
+  Alert "Copied 3 lines"  on_action=Focus
     Button "Close"  on_action=Click,Focus

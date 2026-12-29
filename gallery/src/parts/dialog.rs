@@ -1,11 +1,11 @@
 //! The examples of [`Dialog`](saseon::dialog::Dialog), opened over the window.
 
-use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement as _, Styled as _, Window, div, px,
-};
 use saseon::WindowExt as _;
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
+use saseon::{
+    AnyElement, App, Context, IntoElement, ParentElement as _, Styled as _, Window, div, px,
+};
 
 use super::Demo;
 
@@ -94,9 +94,9 @@ fn dialog(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::WindowExt;
     use saseon::test::{self, TestWindowExt as _};
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
@@ -110,7 +110,7 @@ mod tests {
             .to_owned()
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn space_opens_it_tab_goes_round_it_return_confirms_and_escape_closes(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Dialog, "dialog");
         let open = |window: &mut VisualTestContext| window.update(WindowExt::has_active_dialog);

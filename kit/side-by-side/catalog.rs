@@ -121,4 +121,11 @@ catalog! {
         ("nav-stack", "Nav Stack", Layers, extensions),
         ("surface", "Surface", SquareStack, extensions),
     }
+    instruments "Instruments" {
+        ("board", "Board", LayoutGrid, extensions),
+        ("lamp", "Lamp", CircleDot, extensions),
+        ("meter", "Meter", Gauge, extensions),
+        ("plate", "Plate", PanelTop, extensions),
+        ("readout", "Readout", Hash, extensions),
+    }
 }

@@ -94,7 +94,7 @@ impl Icon {
     }
 
     /// Draws the SVG `data` in place of the glyph it was given, as GPUI Kit's `Icon::data` does: a picture in its own
-    /// colours, not tinted.
+    /// colours by default. An explicit text colour draws the SVG as a mask.
     #[must_use]
     pub fn data(mut self, data: &[u8]) -> Self {
         self.data = Some(Arc::from(data));
@@ -173,7 +173,7 @@ fn side(size: Size) -> f32 {
         Size::Large => 24.,
         Size::Medium => 20.,
         // A side given in pixels is that side, as GPUI Kit's icon takes it.
-        Size::Size(side) => f32::from(side),
+        Size::Size(given) => f32::from(given),
     }
 }
 
@@ -221,7 +221,8 @@ impl IconNameExt for IconName {
 impl RenderOnce for Icon {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let named = !self.name.is_empty();
-        let color = self.style.text.color.unwrap_or(cx.theme().muted());
+        let tint = self.style.text.color;
+        let color = tint.unwrap_or(cx.theme().muted());
         let host = div()
             .id(self.id.clone())
             .when(named, |host| {
@@ -233,6 +234,14 @@ impl RenderOnce for Icon {
             .refine_style(&self.style)
             // GPUI draws an icon only in the colour set on the icon itself.
             .map(|host| match self.data {
+                Some(data) if tint.is_some() => {
+                    host.child(svg().size_full().data(&data).text_color(color).when_some(
+                        self.rotation,
+                        |glyph, rotation| {
+                            glyph.with_transformation(gpui::Transformation::rotate(rotation))
+                        },
+                    ))
+                }
                 Some(data) => host.child(
                     img(Arc::new(Image::from_bytes(
                         ImageFormat::Svg,

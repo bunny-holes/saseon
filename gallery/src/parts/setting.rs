@@ -1,13 +1,13 @@
 //! The examples of [`Settings`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    SharedString, Styled as _, div, px,
-};
 use saseon::IconName;
 use saseon::setting::{
     NumberFieldOptions, SettingField, SettingGroup, SettingItem, SettingPage, SettingSection,
     Settings,
+};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    SharedString, Styled as _, div, px,
 };
 
 use super::Demo;
@@ -98,7 +98,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(700.))
+        .w_full()
+        .max_w(px(700.))
         .h(px(220.))
         .child(
             Settings::new("settings")
@@ -123,15 +124,15 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_search(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Setting, "settings");
-        window.update(gpui::Window::focus_next);
+        window.update(saseon::Window::focus_next);
         window.run_until_parked();
         assert!(line(&mut window, "Search settings").contains("focused"));
     }

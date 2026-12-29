@@ -1,14 +1,14 @@
 //! The examples of the menus: [`DropdownMenu`] and [`ContextMenuExt`].
 
-use gpui::{
-    AnyElement, App, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    Styled as _, div, px,
-};
 use saseon::a11y::static_text;
 use saseon::button::Button;
 use saseon::icon::IconName;
 use saseon::list::ListItem;
 use saseon::menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenu, PopupMenuItem};
+use saseon::{
+    AnyElement, App, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
+    Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -33,7 +33,7 @@ pub(super) const KEYS: [(&str, &str); 6] = [
 fn commands(menu: PopupMenu, demo: &Entity<Demo>, wrap: bool) -> PopupMenu {
     let count = |demo: &Entity<Demo>| {
         let demo = demo.clone();
-        move |_: &gpui::ClickEvent, _: &mut gpui::Window, cx: &mut App| {
+        move |_: &saseon::ClickEvent, _: &mut saseon::Window, cx: &mut App| {
             demo.update(cx, |demo, cx| {
                 demo.presses += 1;
                 cx.notify();
@@ -74,13 +74,15 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     let said = static_text("chosen", said.clone(), div().child(said));
     match example {
         "context-menu" => div()
+            .w_full()
             .flex()
             .flex_col()
             .gap(px(8.))
             .child(
                 div()
                     .id("note")
-                    .w(px(320.))
+                    .w_full()
+                    .max_w(px(320.))
                     .child(
                         ListItem::new("report")
                             .title("Quarterly report")
@@ -109,13 +111,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_opens_the_menu_and_the_arrows_choose(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Menu, "dropdown-menu");
         window.update(|window, cx| window.press("tab", cx));
@@ -141,7 +143,7 @@ mod tests {
         assert!(line(&mut window, "Edit").contains("expanded=false"));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn shift_f10_opens_the_context_menu(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Menu, "context-menu");
         window.update(|window, cx| window.press("tab", cx));

@@ -4,7 +4,7 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   Navigation
-    TextInput "Search settings"  on_action=Focus,SetValue placeholder=Search value=""
+    TextInput "Search settings"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value=""
       TextRun  value=""
     List
       ListItem
@@ -20,6 +20,6 @@ Window
   Group "Text"
     SpinButton "Font size"  max_numeric_value=72.0 min_numeric_value=8.0 numeric_value=14.0 numeric_value_step=1.0
       Button "Decrease"  on_action=Click
-      TextInput "Font size"  on_action=Focus,SetValue value=14
+      TextInput "Font size"  on_action=Focus,SetTextSelection,SetValue value=14
         TextRun  value=14
       Button "Increase"  on_action=Click

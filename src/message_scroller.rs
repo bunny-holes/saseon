@@ -101,7 +101,8 @@ struct Looks {
 /// It follows new rows while it is at the bottom and stays put while the reader is above it; rows put before the first
 /// one leave the rows in view where they were. Above the bottom, a key to it comes once rows have come at the end
 /// unseen, or when the app says it holds newer rows than the list ([`Self::newer`]), and assistive technology is told
-/// of the rows that came. A scrollbar at its right edge shows while the list scrolls, as GPUI Kit's does. After each
+/// of the rows that came. The scrollbar appears when the reader scrolls. Opening at the tail or following new
+/// messages keeps the scrollbar hidden. After each
 /// frame it tells the app which rows are in view when they change ([`Self::on_visible_range_change`]).
 ///
 /// A head, if given, stands before the first row and scrolls with the rows, such as a mark that the conversation starts
@@ -201,8 +202,8 @@ impl MessageScroller {
         self
     }
 
-    /// Whether a scrollbar stands at the list's right edge; it does unless told. It shows while the list scrolls and
-    /// for two seconds after, as the behaviour layer's does, over the rows.
+    /// Enable the scrollbar at the right edge. By default it appears when the user scrolls
+    /// and hides after a short idle period. Programmatic scrolling keeps a hidden bar hidden.
     #[must_use]
     pub fn scrollbar(mut self, scrollbar: bool) -> Self {
         self.scrollbar = scrollbar;
@@ -637,6 +638,8 @@ mod tests {
         head: bool,
         /// Whether the list is made with its hooks at the ends.
         listening: bool,
+        /// What the app does when the list asks for older rows.
+        load_older: Option<Hook>,
         /// The room above and below the rows.
         inset: Pixels,
         /// The room between two rows.
@@ -673,6 +676,7 @@ mod tests {
                 pressed: Rc::new(Cell::new(0)),
                 head: false,
                 listening: true,
+                load_older: None,
                 inset: px(0.),
                 gap: px(0.),
                 shows_itself: Rc::new(Cell::new(None)),
@@ -746,6 +750,7 @@ mod tests {
             let pressed = Rc::clone(&self.pressed);
             let shows_itself = Rc::clone(&self.shows_itself);
             let listening = self.listening;
+            let load_older = self.load_older.clone();
             let head = self.head.then_some(|_: &mut Window, _: &mut App| {
                 div()
                     .id("start")
@@ -804,8 +809,13 @@ mod tests {
             .on_visible_range_change(move |rows, _, _| seen.borrow_mut().push(rows.clone()))
             .on_jump_to_latest(move |_, _| pressed.set(pressed.get() + 1))
             .when(listening, |list| {
-                list.on_reach_first(move |_, _| first.borrow_mut().push("first"))
-                    .on_reach_last(move |_, _| last.borrow_mut().push("last"))
+                list.on_reach_first(move |window, cx| {
+                    first.borrow_mut().push("first");
+                    if let Some(load_older) = &load_older {
+                        load_older(window, cx);
+                    }
+                })
+                .on_reach_last(move |_, _| last.borrow_mut().push("last"))
             });
             div().size_full().map(|this| match self.clip {
                 Some(height) => this.child(
@@ -1188,6 +1198,18 @@ mod tests {
     #[gpui::test]
     fn dragging_the_scrollbar_up_from_the_bottom_notifies_the_state(cx: &mut TestAppContext) {
         let (probe, mut window) = open(cx, |cx| Probe::new(0..1_000, cx));
+        let x = px(WIDTH - 7.);
+        // Opening at the tail does not reveal a track or intercept a press. A real
+        // wheel movement reveals the thumb. Return to the tail while it is visible.
+        window.simulate_click(point(x, px(60.)), Modifiers::default());
+        draw(&mut window);
+        assert!(!scrolled_up(&probe, &mut window));
+        wheel(&mut window, 100.);
+        assert!(scrolled_up(&probe, &mut window));
+        wheel(&mut window, -10_000.);
+        draw(&mut window);
+        assert!(!scrolled_up(&probe, &mut window));
+
         let state = read(&probe, &mut window, |probe| probe.state.clone());
         let notified = Rc::new(Cell::new(0));
         let count = Rc::clone(&notified);
@@ -1195,7 +1217,6 @@ mod tests {
             window.update(|_, cx| cx.observe(&state, move |_, _| count.set(count.get() + 1)));
         // The thumb stands at the bottom of the right edge, 4px in. GPUI's list does not run its scroll handler for the
         // scrollbar, so the frame after the drag tells the state.
-        let x = px(WIDTH - 7.);
         window.simulate_mouse_down(point(x, px(380.)), MouseButton::Left, Modifiers::default());
         window.simulate_mouse_move(point(x, px(150.)), MouseButton::Left, Modifiers::default());
         window.simulate_mouse_up(point(x, px(150.)), MouseButton::Left, Modifiers::default());
@@ -1438,6 +1459,41 @@ mod tests {
         draw(&mut window);
         draw(&mut window);
         assert_eq!(*heard.borrow(), ["first", "first", "first"]);
+    }
+
+    #[gpui::test]
+    fn older_pages_requested_at_the_top_keep_the_inset_rows_in_place(cx: &mut TestAppContext) {
+        let (inset, gap) = (16., 12.);
+        let (probe, mut window) = open(cx, |cx| {
+            Probe::new(100..130, cx).with_inset(inset).with_gap(gap)
+        });
+        let pages = Rc::new(RefCell::new([98..100, 96..98, 66..96].into_iter()));
+        let pending = Rc::clone(&pages);
+        let weak = probe.downgrade();
+        probe.update(&mut window, |probe, _| {
+            probe.load_older = Some(Rc::new(move |_, cx| {
+                weak.update(cx, |probe, cx| {
+                    let older = pending.borrow_mut().next().expect("one request per page");
+                    if older.end == 100 {
+                        let list = probe.state.read(cx).list_state();
+                        assert_eq!(list.scroll_px_offset_for_scrollbar().y, px(0.));
+                    }
+                    probe.prepend(older, cx);
+                })
+                .expect("the list is open");
+            }));
+        });
+
+        // Jump from the bottom to exactly zero, not just into the range where paging starts.
+        act(&probe, &mut window, MessageScrollerState::scroll_to_start);
+        // Each short page leaves the reader near enough to the top to ask for the next one.
+        for _ in 0..3 {
+            draw(&mut window);
+            assert_eq!(top_of(&mut window, line(100)), Some(px(inset)));
+            assert_eq!(top_of(&mut window, line(101)), Some(px(inset + ROW + gap)));
+        }
+        assert_eq!(pages.borrow().len(), 0);
+        assert_eq!(rows(&probe, &mut window), 64);
     }
 
     #[gpui::test]

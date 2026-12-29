@@ -1,10 +1,10 @@
 //! The examples of [`Stepper`].
 
-use gpui::{
+use saseon::stepper::{Stepper, StepperItem};
+use saseon::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
     div, px,
 };
-use saseon::stepper::{Stepper, StepperItem};
 use saseon::{IconName, Sizable as _};
 
 use super::Demo;
@@ -52,7 +52,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     };
     let selected = *at.read(cx);
     let page = cx.entity();
-    let go = move |step: &usize, _: &mut Window, cx: &mut gpui::App| {
+    let go = move |step: &usize, _: &mut Window, cx: &mut saseon::App| {
         at.update(cx, |at: &mut usize, _| *at = *step);
         page.update(cx, |_, cx| cx.notify());
     };
@@ -66,19 +66,23 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             .child(stepper.vertical().small())
             .into_any_element()
     } else {
-        div().w(px(520.)).child(stepper).into_any_element()
+        div()
+            .w_full()
+            .max_w(px(520.))
+            .child(stepper)
+            .into_any_element()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_a_step_and_space_goes_to_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Stepper, "stepper");
         for _ in 0..3 {

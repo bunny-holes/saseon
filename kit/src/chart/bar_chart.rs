@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/chart/bar_chart.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/chart/bar_chart.rs.
 // Changed by saseon: the colours are `crate::plot::PlotColors`, which the design layer sets from its theme, in place of
 // Kit's theme; the `IntoPlot` derive is written out; Kit's tests, which need Kit's `init`, are left out.
 
@@ -1370,9 +1370,15 @@ fn value_tick_positions(far: f32, baseline: f32, count: usize) -> Vec<f32> {
 
 /// Widen `lo..hi` outward so `count` evenly spaced ticks land on 1, 2, 2.5 or 5
 /// times a power of ten.
-fn nice_extent(lo: f32, hi: f32, count: usize) -> (f32, f32) {
+pub(super) fn nice_extent(lo: f32, hi: f32, count: usize) -> (f32, f32) {
     let steps = count.saturating_sub(1).max(1) as f32;
     let span = hi - lo;
+    // Every value is the same (zero, since the extent always holds zero), so
+    // there is no span to scale: give each tick a step of one instead of an
+    // empty domain that places no bar at all.
+    if span == 0. && lo.is_finite() {
+        return (lo, lo + steps);
+    }
     // `is_finite` also rejects NaN, which `<=` lets through.
     if !span.is_finite() || span <= 0. {
         return (lo, hi);

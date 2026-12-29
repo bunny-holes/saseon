@@ -1,0 +1,29 @@
+---
+source: src/theme.rs
+expression: "test::token_table(&Theme::new(scheme, look))"
+---
+gokseon light
+ground       #ece8e2
+panel        #ffffff
+panel2       #f4f0ea
+ink          #131110
+muted        #6b655e
+hair         #8f8880
+faint        #dcd6cd
+accent       #ff5f72
+plate        #131110
+onplate      #ffffff
+onaccent     #1a0e0e
+signal       #b12537
+ring         #d9334a
+success      #186634
+onsuccess    #effcf3
+warning      #864e10
+onwarning    #fffde9
+error        #ba1f1c
+onerror      #fef2f2
+selection    #ffc7cd
+shadow       #00000026
+deep_shadow  #00000059
+veil         #00000099
+on_veil      #ffffff

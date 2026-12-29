@@ -9,7 +9,7 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::{Outcome, cargo, root, run, target};
+use crate::{Outcome, Tasks, run, target, usage};
 
 const POLL: Duration = Duration::from_millis(100);
 
@@ -20,11 +20,58 @@ macro_rules! catalog {
 }
 include!("../../kit/side-by-side/catalog.rs");
 
-pub(super) fn list() -> Outcome {
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("workspace root")
+}
+
+fn paired(action: &str) -> Command {
+    let mut command = Command::new(env!("CARGO"));
+    command
+        .current_dir(root())
+        .args([
+            action,
+            "--locked",
+            "--workspace",
+            "--manifest-path",
+            "kit/side-by-side/Cargo.toml",
+            "--target-dir",
+        ])
+        .arg(target().join("components"));
+    command
+}
+
+pub(super) fn check(_: &Tasks, words: &[&str]) -> Outcome {
+    if !words.is_empty() {
+        return usage("check-components");
+    }
+    run(paired("check").arg("--all-targets"))
+}
+
+pub(super) fn buttons(tasks: &Tasks, words: &[&str]) -> Outcome {
+    match words {
+        [] | ["light" | "dark" | "system"] => command(tasks, words),
+        _ => usage("buttons [light|dark|system]"),
+    }
+}
+
+pub(super) fn command(_: &Tasks, words: &[&str]) -> Outcome {
+    match words {
+        ["--list"] => list(),
+        [] => launch("button", None),
+        [mode @ ("light" | "dark" | "system")] => launch("button", Some(mode)),
+        [page] => launch(page, None),
+        [page, mode @ ("light" | "dark" | "system")] => launch(page, Some(mode)),
+        _ => usage("components [page] [light|dark|system]"),
+    }
+}
+
+fn list() -> Outcome {
     use std::io::Write as _;
     let mut out = io::stdout().lock();
     for (group, slug, label) in PAGES {
-        writeln!(out, "{group:<14} {slug:<22} {label}").map_err(|e| e.to_string())?;
+        writeln!(out, "{group:<14} {slug:<22} {label}")?;
     }
     Ok(())
 }
@@ -46,32 +93,23 @@ fn page_slug(page: &str) -> Result<&'static str, String> {
         })
 }
 
-pub(super) fn launch(page: &str, mode: Option<&str>) -> Outcome {
+fn launch(page: &str, mode: Option<&str>) -> Outcome {
     let page = page_slug(page)?;
-    let out = target();
+    let out = target().join("components");
     // Cleaning Cargo artifacts must not detach the launcher from its successor.
     let directory = root().join("kit/side-by-side/.run");
-    fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&directory)?;
     // Queue builds in invocation order, without disturbing the visible pair on a failed build.
     let build = lock_file(&directory, "build")?;
-    build.lock().map_err(|e| e.to_string())?;
-    run(cargo()
-        .args([
-            "build",
-            "--locked",
-            "--workspace",
-            "--manifest-path",
-            "kit/side-by-side/Cargo.toml",
-            "--target-dir",
-        ])
-        .arg(&out))?;
+    build.lock()?;
+    run(&mut paired("build"))?;
 
     let replace = lock_file(&directory, "replace")?;
     let running = lock_file(&directory, "running")?;
     // Keep the request visible until the previous launcher has reaped both children.
-    replace.lock().map_err(|e| e.to_string())?;
-    running.lock().map_err(|e| e.to_string())?;
-    replace.unlock().map_err(|e| e.to_string())?;
+    replace.lock()?;
+    running.lock()?;
+    replace.unlock()?;
 
     let mut apps = Vec::new();
     for name in ["gpui-kit", "saseon"] {
@@ -90,15 +128,15 @@ pub(super) fn launch(page: &str, mode: Option<&str>) -> Outcome {
     drop(build);
     while !apps.is_empty() {
         match replace.try_lock_shared() {
-            Ok(()) => replace.unlock().map_err(|e| e.to_string())?,
+            Ok(()) => replace.unlock()?,
             Err(TryLockError::WouldBlock) => break,
-            Err(TryLockError::Error(e)) => return Err(e.to_string()),
+            Err(TryLockError::Error(e)) => return Err(e.into()),
         }
         for i in (0..apps.len()).rev() {
             let app = &mut apps[i];
-            if let Some(status) = app.child.try_wait().map_err(|e| e.to_string())? {
+            if let Some(status) = app.child.try_wait()? {
                 if !status.success() {
-                    return Err(format!("{} failed: {status}", app.name));
+                    return Err(format!("{} failed: {status}", app.name).into());
                 }
                 apps.swap_remove(i);
             }
@@ -116,7 +154,7 @@ pub(super) fn launch(page: &str, mode: Option<&str>) -> Outcome {
     Ok(())
 }
 
-fn lock_file(directory: &Path, name: &str) -> Result<File, String> {
+fn lock_file(directory: &Path, name: &str) -> Result<File, Box<dyn std::error::Error>> {
     let path = directory.join(name);
     File::options()
         .read(true)
@@ -124,7 +162,7 @@ fn lock_file(directory: &Path, name: &str) -> Result<File, String> {
         .create(true)
         .truncate(false)
         .open(&path)
-        .map_err(|e| format!("{}: {e}", path.display()))
+        .map_err(|e| format!("{}: {e}", path.display()).into())
 }
 
 struct App {

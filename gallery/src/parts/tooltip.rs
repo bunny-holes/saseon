@@ -1,9 +1,9 @@
 //! The examples of [`Tooltip`](saseon::tooltip::Tooltip): a button's, and the label alone.
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::button::Button;
 use saseon::icon::IconName;
 use saseon::tooltip::TooltipLabel;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 
 use super::{Demo, row};
 
@@ -40,12 +40,12 @@ fn label() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_shows_the_tip_of_what_it_reaches(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Tooltip, "tooltip");
         assert!(window.debug_bounds("tip").is_none());

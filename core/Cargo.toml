@@ -13,14 +13,13 @@ keywords = ["gpui", "ui", "window", "accessibility"]
 categories = ["gui"]
 
 [features]
-# The marks `a11y` writes are noted for `saseon-test`'s accessibility tree, and `platform` has the headless renderer and,
+bench-support = ["gpui_platform/bench-support"]
+capture = ["gpui/test-support", "gpui_platform/test-support", "dep:gpui_platform_apple"]
+# The marks `a11y` writes are noted for the test harness's accessibility tree, and `platform` has the headless renderer and,
 # on macOS, CoreText, for pictures drawn with no window.
 test-support = [
-  "gpui/test-support",
+  "capture",
   "saseon-kit/test-support",
-  "gpui_platform/test-support",
-  "dep:gpui_platform_apple",
-  "dep:saseon-test",
 ]
 
 [dependencies]
@@ -36,8 +35,6 @@ saseon-kit.workspace = true
 accesskit = "0.24"
 # For `image`: scales a decoded picture down to the size it is drawn at. The version GPUI uses.
 image = { version = "0.25", default-features = false }
-# With `test-support`: notes what `a11y` marks for the accessibility tree a test keeps.
-saseon-test = { workspace = true, optional = true }
 
 # For `platform`: the crate behind `gpui::Application` on each system. Android has none here; its platform is an app's
 # own.
@@ -50,9 +47,13 @@ raw-window-handle = "0.6"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-app-kit = "0.3"
-objc2-foundation = "0.3"
-# For `platform` with `test-support`: CoreText, the text system a window on macOS uses, for pictures drawn headless.
+# Only what `app` and `window` call. The defaults are bindings for all of AppKit and Foundation: 17 s to compile and
+# 582 MB, where what GPUI, gpui-base and saseon call takes 6 s and 129 MB. gpui-base still asks for the defaults, so this
+# counts only once it does not.
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow"] }
+# Named by no code here: `NSEnumerator` lets an array of windows, views or menu items be walked.
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator"] }
+# For `platform` with `capture`: CoreText, the text system a window on macOS uses, for pictures drawn headless.
 gpui_platform_apple = { workspace = true, optional = true }
 
 # For `motion`: reads Reduce Motion on iOS. The version GPUI uses.

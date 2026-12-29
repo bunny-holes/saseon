@@ -3,7 +3,27 @@
 
 use gpui_kit as ui;
 use palette::Scheme;
-use saseon_theme as palette;
+mod palette {
+    #[derive(Debug, PartialEq)]
+    pub struct Scheme {
+        name: &'static str,
+        light: [f32; 3],
+        dark: [f32; 3],
+    }
+
+    impl Scheme {
+        pub const ALL: &'static [Self] = include!(concat!(env!("OUT_DIR"), "/schemes.rs"));
+
+        pub fn name(&self) -> &'static str {
+            self.name
+        }
+
+        pub fn accent(&self, dark: bool) -> crate::ui::Hsla {
+            let [r, g, b] = if dark { self.dark } else { self.light };
+            crate::ui::Rgba { r, g, b, a: 1. }.into()
+        }
+    }
+}
 use std::rc::Rc;
 use ui::{
     App, Window,
@@ -21,7 +41,7 @@ macro_rules! library {
 mod comparison;
 
 const SHORT_NAME: &str = "Kit";
-const NAME: &str = "GPUI Kit 1.0";
+const NAME: &str = "GPUI Kit 1.2";
 const INITIAL_SCHEME: Option<&Scheme> = None;
 const FOOT_INSET: f32 = 0.;
 
@@ -31,7 +51,7 @@ fn init_theme(
     cx: &mut ui::Context<comparison::Comparison>,
 ) {
     ThemeRegistry::global_mut(cx)
-        .load_themes_from_str(&palette::kit::theme_set("saseon", &Scheme::ALL))
+        .load_themes_from_str(include_str!(concat!(env!("OUT_DIR"), "/themes.json")))
         .expect("saseon exports its built-in schemes in the pinned Kit theme format");
     change_theme(mode, window, cx);
 }
@@ -65,7 +85,10 @@ fn change_scheme(scheme: Option<&'static Scheme>, cx: &mut App) {
 
 fn presets(dark: bool) -> Vec<comparison::Preset> {
     use ui::component::ThemeColor;
-    let mut choices = comparison::scheme_presets(dark);
+    let mut choices: Vec<_> = Scheme::ALL
+        .iter()
+        .map(|scheme| (Some(scheme), scheme.accent(dark)))
+        .collect();
     let colors = if dark {
         ThemeColor::dark()
     } else {

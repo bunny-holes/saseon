@@ -1,0 +1,169 @@
+---
+source: gallery/src/gallery/library.rs
+expression: a11y_tree(&mut window)
+---
+Window
+  Navigation
+    List
+      ListItem
+        Button "Language"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Actions"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Choices"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Fields"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Navigation"  expanded=true on_action=Click,Focus selected=true
+        List
+          ListItem
+            Button "Tabs"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Sidebar"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Breadcrumb"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Pagination"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Stepper"  on_action=Click,Focus selected=false
+          ListItem
+            Button "NavStack"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Overlays"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Status"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Data"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Content"  on_action=Click,Focus selected=false
+      ListItem
+        Button "Layout"  on_action=Click,Focus selected=false
+  Label  value=Navigation
+  Label  value="The way from one place of an app to another."
+  Label  value="6 PARTS"
+  Group "Tabs"
+    Label  value=tabs
+    TabList "Pages"  orientation=Horizontal size_of_set=3
+      Tab "Examples"  on_action=Click,Focus position_in_set=0 selected=true
+      Tab "Library"  on_action=Click,Focus position_in_set=1 selected=false
+      Tab "Notes"  on_action=Click,Focus position_in_set=2 selected=false
+    Label  value=icons
+    TabList "Views"  orientation=Horizontal size_of_set=2
+      Tab "Grid"  on_action=Click,Focus position_in_set=0 selected=true
+      Tab "List"  on_action=Click,Focus position_in_set=1 selected=false
+    Label  value=side
+    TabList "Sections"  orientation=Vertical size_of_set=3
+      Tab "Layout"  on_action=Click,Focus position_in_set=0 selected=true
+      Tab "Settings"  on_action=Click,Focus position_in_set=1 selected=false
+      Tab "Log"  on_action=Click,Focus position_in_set=2 selected=false
+  Group "Sidebar"
+    Label  value=sidebar
+    Navigation
+      Button "Toggle sidebar"  expanded=true on_action=Click,Focus
+      Group "Mail"
+        List
+          ListItem
+            Button "Inbox"  on_action=Click,Focus selected=true
+          ListItem
+            Button "Starred"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Folders"  expanded=true on_action=Click,Focus selected=false
+            List
+              ListItem
+                Button "Work"  on_action=Click,Focus selected=false
+              ListItem
+                Button "Trips"  on_action=Click,Focus selected=false
+      Group "Account"
+        List
+          ListItem
+            Button "Settings"  on_action=Click,Focus selected=false
+      Image "Signed in"
+    Label  value=guide
+    Navigation
+      List
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Trips"  on_action=Click,Focus selected=false
+    Label  value=no-guide
+    Navigation
+      List
+        ListItem
+          Button "Folders"  expanded=true on_action=Click,Focus selected=false
+          List
+            ListItem
+              Button "Work"  on_action=Click,Focus selected=false
+            ListItem
+              Button "Trips"  on_action=Click,Focus selected=false
+    Label  value=collapsed
+    Navigation
+      Button "Toggle sidebar"  expanded=false on_action=Click,Focus
+      Group "Mail"
+        List
+          ListItem
+            Button "Inbox"  on_action=Click,Focus selected=true
+          ListItem
+            Button "Starred"  on_action=Click,Focus selected=false
+          ListItem
+            Button "Folders"  on_action=Click,Focus selected=false
+      Group "Account"
+        List
+          ListItem
+            Button "Settings"  on_action=Click,Focus selected=false
+      Image "Signed in"
+  Group "Breadcrumb"
+    Label  value=breadcrumb
+    Navigation "Breadcrumb"
+      Link "Home"  on_action=Click,Focus
+      Link "Projects"  on_action=Click,Focus
+      Label  value=saseon
+    Label  value=disabled
+    Navigation "Breadcrumb"
+      Link "Home"  on_action=Click,Focus
+      Label  value=Archive
+      Label  value=2024
+  Group "Pagination"
+    Label  value=pagination
+    Navigation "Pagination"
+      Button "Previous"  on_action=Click,Focus
+      Button "Page 1"  on_action=Click,Focus selected=false
+      Label  value="More pages"
+      Button "Page 5"  on_action=Click,Focus selected=false
+      Button "Page 6"  on_action=Click,Focus selected=true
+      Button "Page 7"  on_action=Click,Focus selected=false
+      Label  value="More pages"
+      Button "Page 12"  on_action=Click,Focus selected=false
+      Button "Next"  on_action=Click,Focus
+    Label  value=compact
+    Navigation "Pagination"
+      Button "Previous"  on_action=Click,Focus
+      Button "Next"  on_action=Click,Focus
+  Group "Stepper"
+    Label  value=stepper
+    List
+      ListItem  position_in_set=1 size_of_set=4
+        Button "Account"  on_action=Click,Focus selected=false
+      ListItem  position_in_set=2 size_of_set=4
+        Button "Plan"  on_action=Click,Focus selected=true
+      ListItem  position_in_set=3 size_of_set=4
+        Button "Payment"  on_action=Click,Focus selected=false
+      ListItem  position_in_set=4 size_of_set=4
+        Button "Done"  on_action=Click,Focus selected=false
+    Label  value=vertical
+    List
+      ListItem  position_in_set=1 size_of_set=4
+        Button "Account"  on_action=Click,Focus selected=false
+      ListItem  position_in_set=2 size_of_set=4
+        Button "Plan"  on_action=Click,Focus selected=true
+      ListItem  position_in_set=3 size_of_set=4
+        Button "Payment"  on_action=Click,Focus selected=false
+      ListItem  position_in_set=4 size_of_set=4
+        Button "Done"  on_action=Click,Focus selected=false
+  Group "NavStack"
+    Label  value=pages
+    Button "Network"  on_action=Click,Focus
+    Button "Display"  on_action=Click,Focus
+    Button "Sound"  on_action=Click,Focus

@@ -1,0 +1,37 @@
+---
+source: src/tab.rs
+expression: "format!(\"the pointer on Settings\\n{pointer}\\nthe keyboard on Layout\\n{keyboard}\")"
+---
+the pointer on Settings
+window 200x200
+quad  #ffffff    0,0 64x200
+quad  #8f8880    63,0 1x200
+quad  #ffffff    64,0 64x200
+quad  #8f8880    127,0 1x200
+quad  #f4f0ea    8,68 48x48
+path  #131110    8,16 48x48      corners 8,16 48,16 56,24 56,64 8,64
+path  #13111073  72,68 48x48     corners 72,68 112,68 120,76 120,116 72,116
+icon  #ffffff    21,29 22x22
+icon  #6b655e73  85,29 22x22
+icon  #131110    21,81 22x22
+icon  #ffffff73  85,81 22x22
+icon  #6b655e    21,133 22x22
+quad  #b8691a    40,128 8x8
+text  #ffffff00  73,91.5 57x7.5  glyphs 8
+
+the keyboard on Layout
+window 200x200
+quad  #ffffff    0,0 64x200
+quad  #8f8880    63,0 1x200
+quad  #ffffff    64,0 64x200
+quad  #8f8880    127,0 1x200
+path  #131110    8,16 48x48        corners 8,16 48,16 56,24 56,64 8,64
+path  #13111073  72,68 48x48       corners 72,68 112,68 120,76 120,116 72,116
+icon  #ffffff    21,29 22x22
+icon  #6b655e73  85,29 22x22
+icon  #6b655e    21,81 22x22
+icon  #ffffff73  85,81 22x22
+icon  #6b655e    21,133 22x22
+quad  #b8691a    40,128 8x8
+path  #b8691a    3.5,11.5 57x57    edges 21
+text  #ffffff00  73,39.5 42.5x7.5  glyphs 6

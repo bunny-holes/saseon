@@ -9,7 +9,7 @@ pub use gpui_base::input::TextareaState;
 use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
@@ -235,6 +235,7 @@ impl RenderOnce for Textarea {
             .id
             .unwrap_or_else(|| ("textarea", state.entity_id()).into());
         let selector = id.clone();
+        let touched = super::touch::chosen(&id, &state, &theme, cx);
         let disabled = self.disabled;
         let paste = self.paste;
         InputBase::new(id)
@@ -259,7 +260,7 @@ impl RenderOnce for Textarea {
             .line_height(px(if small { 16. } else { 20. }))
             .text_color(theme.ink())
             .cursor_text()
-            .when(disabled, |frame| frame.opacity(0.45))
+            .when(disabled, |frame| frame.opacity(Fade::Disabled.share()))
             .refine_style(&self.style)
             .when_some(paste, |frame, paste| {
                 frame.capture_action(move |_: &super::Paste, window, cx| {
@@ -281,6 +282,7 @@ impl RenderOnce for Textarea {
                 })
             })
             .child(div().flex_1().min_w_0().child(state))
+            .children(touched)
     }
 }
 
@@ -290,6 +292,18 @@ mod tests {
 
     use super::*;
     use crate::test::TestWindowExt as _;
+
+    /// The keys of the system the tests are built for, which the behaviour layer binds.
+    const TEXT_END: &str = if cfg!(target_os = "macos") {
+        "cmd-down"
+    } else {
+        "ctrl-end"
+    };
+    const PASTE: &str = if cfg!(target_os = "macos") {
+        "cmd-v"
+    } else {
+        "ctrl-v"
+    };
 
     struct Probe {
         note: Entity<TextareaState>,
@@ -330,7 +344,7 @@ mod tests {
         });
         let (probe, mut window) = crate::test::open(cx, Probe::new);
         window.update(|window, cx| window.press("tab", cx));
-        window.update(|window, cx| window.press("cmd-down", cx));
+        window.update(|window, cx| window.press(TEXT_END, cx));
         window.update(|window, cx| window.press("enter", cx));
         window.simulate_input("Third");
         window.run_until_parked();
@@ -355,7 +369,7 @@ mod tests {
         window.update(|window, cx| window.press("tab", cx));
         window
             .update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string("image".into())));
-        window.update(|window, cx| window.press("cmd-v", cx));
+        window.update(|window, cx| window.press(PASTE, cx));
         window.run_until_parked();
         let text = probe.read_with(&window, |probe, cx| probe.note.read(cx).value().to_string());
         assert!(seen.get(), "the handler saw the paste");

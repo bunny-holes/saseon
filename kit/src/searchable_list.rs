@@ -5,7 +5,8 @@
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/searchable_list/{change,delegate,vec}.rs
 // and the match ranges of crates/component/src/label.rs.
 // Changed by saseon: one file; a match is highlighted in the style of the `MatchHighlight` global, which saseon sets
-// from its theme, where Kit read its own theme; documented for `missing_docs`.
+// from its theme, where Kit read its own theme; an `as_slice` Clippy finds needless is gone; documented for
+// `missing_docs`.
 
 //! What a select or a combobox lists, as GPUI Kit has it: [`SearchableListItem`], [`SearchableListDelegate`],
 //! [`SearchableVec`], [`SearchableGroup`] and [`SearchableListChange`].
@@ -370,7 +371,7 @@ impl<T: SearchableListItem + 'static> SearchableListDelegate for Vec<T> {
     }
 
     fn item(&self, ix: IndexPath) -> Option<&Self::Item> {
-        self.as_slice().get(ix.row)
+        self.get(ix.row)
     }
 
     fn position<V>(&self, value: &V) -> Option<IndexPath>

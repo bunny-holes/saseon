@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/list_story.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/story/src/stories/list_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use std::{rc::Rc, time::Duration};
@@ -12,7 +12,8 @@ use saseon::prelude::FluentBuilder as _;
 use saseon::*;
 
 use saseon::component::{
-    ActiveTheme, Icon, IconName, IndexPath, Selectable, ThemeStyled as _,
+    ActiveTheme, Icon, IconName, IndexPath, Selectable, SelectionChange, SelectionKey,
+    ThemeStyled as _,
     button::Button,
     h_flex,
     label::Label,
@@ -31,6 +32,7 @@ actions!(
         ToggleLoading,
         ToggleLazyLoad,
         ToggleDraggable,
+        ToggleVariableHeight,
         GoToTop,
         GoToSelected,
         GoToRow,
@@ -104,6 +106,7 @@ struct CompanyListItem {
     base: ListItem,
     company: Rc<Company>,
     selected: bool,
+    note: Option<SharedString>,
     drop_position: Option<DropPosition>,
 }
 
@@ -113,8 +116,15 @@ impl CompanyListItem {
             company,
             base: ListItem::new(id).selected(selected),
             selected,
+            note: None,
             drop_position: None,
         }
+    }
+
+    /// Show a note below the company, which wraps.
+    pub fn note(mut self, note: impl Into<SharedString>) -> Self {
+        self.note = Some(note.into());
+        self
     }
 
     /// Make this item draggable for reordering, by using the
@@ -148,6 +158,12 @@ impl CompanyListItem {
 impl Selectable for CompanyListItem {
     fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self.base = self.base.selected(selected);
+        self
+    }
+
+    fn selected_neighbors(mut self, previous: bool, next: bool) -> Self {
+        self.base = self.base.selected_neighbors(previous, next);
         self
     }
 
@@ -233,6 +249,14 @@ impl RenderOnce for CompanyListItem {
                             ),
                     ),
             )
+            .when_some(self.note, |this, note| {
+                this.child(
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(note),
+                )
+            })
     }
 }
 
@@ -247,6 +271,7 @@ struct CompanyListDelegate {
     eof: bool,
     lazy_load: bool,
     draggable: bool,
+    variable_height: bool,
     drop_target: Option<(IndexPath, DropPosition)>,
 }
 
@@ -359,6 +384,15 @@ impl ListDelegate for CompanyListDelegate {
         }
 
         self.matched_companies[section].len()
+    }
+
+    fn variable_item_height(&self, _: &App) -> bool {
+        self.variable_height
+    }
+
+    fn item_key(&self, ix: IndexPath, _: &App) -> Option<SelectionKey> {
+        let company = self.matched_companies.get(ix.section)?.get(ix.row)?;
+        Some(company.name.clone().into())
     }
 
     fn perform_search(
@@ -527,7 +561,13 @@ impl ListDelegate for CompanyListDelegate {
                     )
                 });
 
-            return Some(item);
+            return Some(item.when(self.variable_height && ix.row % 3 == 1, |this| {
+                this.note(format!(
+                    "The previous close was {}. This note wraps onto more lines when the \
+                    list is narrow, and only its own item grows.",
+                    company.prev_close_str
+                ))
+            }));
         }
 
         None
@@ -612,26 +652,34 @@ impl ListStory {
             eof: false,
             lazy_load: false,
             draggable: false,
+            variable_height: false,
             drop_target: None,
         };
         delegate.extend_more(100);
 
-        let company_list = cx.new(|cx| ListState::new(delegate, window, cx).searchable(true));
+        let company_list = cx.new(|cx| {
+            ListState::new(delegate, window, cx)
+                .searchable(true)
+                .multiple(true)
+        });
 
-        let _subscriptions =
-            vec![
-                cx.subscribe(&company_list, |_, _, ev: &ListEvent, _| match ev {
-                    ListEvent::Select(ix) => {
-                        println!("List Selected: {:?}", ix);
-                    }
-                    ListEvent::Confirm(ix) => {
-                        println!("List Confirmed: {:?}", ix);
-                    }
-                    ListEvent::Cancel => {
-                        println!("List Cancelled");
-                    }
-                }),
-            ];
+        let selection_events = company_list.read(cx).selection_events().clone();
+        let _subscriptions = vec![
+            cx.subscribe(&selection_events, |_, _, _: &SelectionChange, cx| {
+                cx.notify()
+            }),
+            cx.subscribe(&company_list, |_, _, ev: &ListEvent, _| match ev {
+                ListEvent::Select(ix) => {
+                    println!("List Selected: {:?}", ix);
+                }
+                ListEvent::Confirm(ix) => {
+                    println!("List Confirmed: {:?}", ix);
+                }
+                ListEvent::Cancel => {
+                    println!("List Cancelled");
+                }
+            }),
+        ];
 
         // Spawn a background to random refresh the list
         cx.spawn(async move |this, cx| {
@@ -713,6 +761,7 @@ impl Render for ListStory {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let lazy_load = self.company_list.read(cx).delegate().lazy_load;
         let draggable = self.company_list.read(cx).delegate().draggable;
+        let variable_height = self.company_list.read(cx).delegate().variable_height;
 
         v_flex()
             .track_focus(&self.focus_handle)
@@ -738,6 +787,12 @@ impl Render for ListStory {
             .on_action(cx.listener(|this, _: &ToggleDraggable, _, cx| {
                 this.company_list.update(cx, |list, cx| {
                     list.delegate_mut().draggable = !list.delegate().draggable;
+                    cx.notify();
+                });
+            }))
+            .on_action(cx.listener(|this, _: &ToggleVariableHeight, _, cx| {
+                this.company_list.update(cx, |list, cx| {
+                    list.delegate_mut().variable_height = !list.delegate().variable_height;
                     cx.notify();
                 });
             }))
@@ -805,6 +860,11 @@ impl Render for ListStory {
                                 draggable,
                                 Box::new(ToggleDraggable),
                             )
+                            .menu_with_check(
+                                "Variable Height",
+                                variable_height,
+                                Box::new(ToggleVariableHeight),
+                            )
                         }
                     }),
             )
@@ -816,6 +876,13 @@ impl Render for ListStory {
                     .border_1()
                     .border_color(cx.theme().border)
                     .rounded(cx.theme().radius),
+            )
+            .child(
+                Label::new(format!(
+                    "{} selected",
+                    self.company_list.read(cx).selected_indices(cx).len()
+                ))
+                .text_sm(),
             )
     }
 }
@@ -852,6 +919,7 @@ mod tests {
             eof: false,
             lazy_load: false,
             draggable: false,
+            variable_height: false,
             drop_target: None,
         };
 

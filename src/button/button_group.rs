@@ -6,19 +6,26 @@ use gpui::{
     App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
+use gpui_base::StyledExt as _;
 
-use super::{Button, ButtonVariant};
+use super::{Action, Button, ButtonVariant};
+use crate::draw::Stroke;
 use crate::{Disableable, component::Size};
+
+/// What parts two filled buttons joined edge to edge, whose lines would not show: the ground through a slot, as the
+/// lettering's strokes are parted.
+pub(super) const SEAM: f32 = Stroke::Mark.px();
 
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
 /// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
-/// column ([`Self::layout`]). A selected button is drawn as one; [`Self::on_click`] gives the app which buttons are
+/// column ([`Self::layout`]). Only the bottom left and top right of the group are cut by default.
+/// Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
 /// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::button::{Button, ButtonGroup};
 /// use saseon::Selectable as _;
 ///
@@ -36,6 +43,7 @@ type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 )]
 pub struct ButtonGroup {
     id: ElementId,
+    style: gpui::StyleRefinement,
     children: Vec<Button>,
     multiple: bool,
     disabled: bool,
@@ -48,10 +56,29 @@ pub struct ButtonGroup {
 }
 
 impl ButtonGroup {
+    /// Show the group when it fits the space assigned by the parent. Otherwise
+    /// build the alternate control at that size. Only the visible choice receives input.
+    pub fn collapse_to<E: IntoElement + 'static>(
+        self,
+        compact: impl FnOnce(&mut Window, &mut App) -> E + 'static,
+    ) -> gpui::ContainerQuery {
+        gpui::container_query(move |room, window, cx| {
+            let mut buttons = self.into_any_element();
+            let space = gpui::AvailableSpace::MaxContent;
+            let size = buttons.layout_as_root(gpui::size(space, space), window, cx);
+            if size.width > room.width || size.height > room.height {
+                compact(window, cx).into_any_element()
+            } else {
+                buttons
+            }
+        })
+    }
+
     /// A group with a stable id and no buttons yet.
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            style: gpui::StyleRefinement::default(),
             children: Vec::new(),
             multiple: false,
             disabled: false,
@@ -138,8 +165,14 @@ impl crate::Sizable for ButtonGroup {
     }
 }
 
+impl gpui::Styled for ButtonGroup {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for ButtonGroup {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let selected: Vec<usize> = self
             .children
             .iter()
@@ -158,56 +191,81 @@ impl RenderOnce for ButtonGroup {
             }
         });
         let horizontal = self.layout == Axis::Horizontal;
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
+        let buttons: Vec<Button> = self
+            .children
+            .into_iter()
+            .map(|mut button| {
+                button.outline |= self.outline;
+                if let Some(variant) = self.variant {
+                    button.variant = variant;
+                }
+                if let Some(size) = size {
+                    button.size = size;
+                }
+                button.disabled |= self.disabled;
+                button
+            })
+            .collect();
+        let plate = buttons
+            .iter()
+            .all(|button| matches!(button.kind().0, super::Kind::Primary | super::Kind::Plate));
+        let case = super::group_cut(cx);
+        let last = buttons.len().saturating_sub(1);
+        let (bottom_left, top_right) = if horizontal { (0, last) } else { (last, 0) };
+        let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex()
+            .refine_style(&self.style)
             .when(!horizontal, gpui::Styled::flex_col)
-            .children(
-                self.children
-                    .into_iter()
-                    .enumerate()
-                    .map(|(ix, mut button)| {
-                        if self.outline {
-                            button.outline = true;
-                        }
-                        if let Some(variant) = self.variant {
-                            button.variant = variant;
-                        }
-                        if let Some(size) = size {
-                            button.size = size;
-                        }
-                        button.disabled |= self.disabled;
-                        if let Some(clicks) = self.on_click.clone() {
-                            let own = button.action.take();
-                            let (multiple, selected) = (self.multiple, selected.clone());
-                            button.action = Some(Box::new(move |event, window, cx| {
-                                if let Some(own) = &own {
-                                    own(event, window, cx);
-                                }
-                                let pressed = if multiple {
-                                    let mut now = selected.clone();
-                                    if let Some(at) = now.iter().position(|&it| it == ix) {
-                                        now.remove(at);
-                                    } else {
-                                        now.push(ix);
-                                        now.sort_unstable();
-                                    }
-                                    now
-                                } else {
-                                    vec![ix]
-                                };
-                                clicks(&pressed, window, cx);
-                            }));
-                        }
-                        // Each button after the first lies over the line of the one before, so the lines are shared.
-                        div()
-                            .when(ix > 0 && horizontal, |joined| joined.ml(px(-1.)))
-                            .when(ix > 0 && !horizontal, |joined| joined.mt(px(-1.)))
-                            .child(button)
-                    }),
-            )
+            .children(buttons.into_iter().enumerate().map(|(ix, mut button)| {
+                button.cut.get_or_insert_with(|| {
+                    super::end_cut(case, ix == bottom_left, ix == top_right)
+                });
+                if let Some(clicks) = self.on_click.clone() {
+                    let own = button.action.take();
+                    let (multiple, selected) = (self.multiple, selected.clone());
+                    let report = move |window: &mut Window, cx: &mut App| {
+                        let pressed = if multiple {
+                            let mut now = selected.clone();
+                            if let Some(at) = now.iter().position(|&it| it == ix) {
+                                now.remove(at);
+                            } else {
+                                now.push(ix);
+                                now.sort_unstable();
+                            }
+                            now
+                        } else {
+                            vec![ix]
+                        };
+                        clicks(&pressed, window, cx);
+                    };
+                    button.action = Some(match own {
+                        // One that is held is pressed once it was held for its time.
+                        Some(Action::Hold(time, run)) => Action::Hold(
+                            time,
+                            Rc::new(move |held, window, cx| {
+                                run(held, window, cx);
+                                report(window, cx);
+                            }),
+                        ),
+                        own => Action::Click(Box::new(move |event, window, cx| {
+                            if let Some(Action::Click(own)) = &own {
+                                own(event, window, cx);
+                            }
+                            report(window, cx);
+                        })),
+                    });
+                }
+                // Each button after the first lies over the line of the one before, so the lines are shared;
+                // one filled as its neighbour has no line to share, and stands a seam apart.
+                div()
+                    .when(ix > 0 && horizontal, |joined| joined.ml(seam))
+                    .when(ix > 0 && !horizontal, |joined| joined.mt(seam))
+                    .child(button)
+            }))
     }
 }
 

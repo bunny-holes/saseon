@@ -1,0 +1,57 @@
+---
+source: gallery/src/gallery/library.rs
+expression: "scene.draw(size(px(width), px(height)), |_, cx|\n{ cx.new(|cx| Library::new(Some(Group::Navigation), cx)) })"
+---
+window 390x780
+quad  #1f1c1a  0,0 48x780
+quad  #8f8880  47,0 1x780
+quad  #8f8880  64,194 310x1
+quad  #2f2a27  64,283 310x1
+quad  #2f2a27  64,364 310x1
+quad  #1f1c1a  64,405 64x184
+quad  #8f8880  127,405 1x184
+quad  #8f8880  64,665 310x1
+quad  #1f1c1a  64,706 255x74
+quad  #8f8880  318,706 1x74
+path  #ffffff  8,128 31x28        corners 8,128 31,128 39,136 39,156 8,156
+path  #1f1c1a  64,235 257x36      corners 64,235 313,235 321,243 321,271 72,271 64,263
+path  #8f8880  64,235 257x36      edges 25
+path  #ffffff  65,236 96x34       corners 65,236 161,236 161,270 72.41,270 65,262.59
+path  #1f1c1a  64,324 62x28       corners 64,324 118,324 126,332 126,352 72,352 64,344
+path  #8f8880  64,324 62x28       edges 25
+path  #ffffff  65,325 30x26       corners 65,325 95,325 95,351 72.41,351 65,343.59
+path  #ffffff  72,421 48x48       corners 72,421 112,421 120,429 120,469 72,469
+icon  #aca59d  15.5,14 16x16
+text  #000000  64,42 240x28       glyphs 10
+icon  #aca59d  15.5,44 16x16
+text  #aca59d  64,73 302.5x10     glyphs 36
+icon  #aca59d  15.5,74 16x16
+text  #aca59d  64,93 67x10        glyphs 8
+icon  #aca59d  15.5,104 16x16
+text  #aca59d  64,122.5 58x8      glyphs 7
+icon  #131110  15.5,134 16x16
+icon  #aca59d  15.5,164 16x16
+text  #000000  64,173 43x12.5     glyphs 4
+icon  #aca59d  15.5,194 16x16
+text  #aca59d  64,214.5 28.5x8.5  glyphs 4
+icon  #aca59d  15.5,224 16x16
+text  #131110  79,252 67x10       glyphs 8
+text  #ffffff  176,252 58.5x10    glyphs 7
+text  #ffffff  264,252 42x10      glyphs 5
+icon  #aca59d  15.5,254 16x16
+icon  #aca59d  15.5,284 16x16
+text  #aca59d  64,303.5 35.5x8.5  glyphs 5
+icon  #131110  72,330 16x16
+icon  #ffffff  102.5,330 16x16
+text  #aca59d  64,384.5 28.5x8.5  glyphs 4
+icon  #131110  85,434 22x22
+icon  #aca59d  85,486 22x22
+icon  #aca59d  85,538 22x22
+text  #000000  64,644 75.5x12.5   glyphs 7
+text  #aca59d  64,685.5 50x8.5    glyphs 7
+icon  #ffffff  82,724 16x16
+text  #aca59d  84,771.5 28.5x8.5  glyphs 4
+quad  #8f8880  161,236 1x34
+quad  #8f8880  249,236 1x34
+quad  #8f8880  95,325 1x26
+quad  #f8b162  104,533 8x8

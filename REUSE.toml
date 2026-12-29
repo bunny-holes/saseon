@@ -9,6 +9,11 @@ SPDX-License-Identifier = "MIT OR Apache-2.0"
 
 # The fonts compiled into the library keep their own licence.
 [[annotations]]
+path = ["assets/fonts/saseon-stencil-*.ttf", "web/fonts/saseon-stencil-*.ttf"]
+SPDX-FileCopyrightText = "2026 Saseon Devs (https://github.com/bunny-holes/saseon)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
 path = "assets/fonts/chakra-petch-*.ttf"
 SPDX-FileCopyrightText = "2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch)"
 SPDX-License-Identifier = "OFL-1.1"
@@ -34,18 +39,28 @@ SPDX-License-Identifier = "ISC AND MIT"
 # saseon changed (bunny-holes/saseon#56). A file's own header, which says where it came from or that saseon wrote it,
 # comes first.
 [[annotations]]
-path = "kit/src/**"
+path = ["kit/src/**", "os/src/driver_pipe.rs"]
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
-# The package's manifest is saseon's own, under the package's licence. REUSE skips its licence text, LICENSE-APACHE.
+# Component derives and icon names follow GPUI Kit's component macros.
 [[annotations]]
-path = "kit/macros/src/**"
+path = "kit/component-macros/src/**"
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
+# GPUI's standalone macro sources retain their own copyright, independently of Kit's IntoPlot.
 [[annotations]]
-path = ["kit/macros/Cargo.toml", "kit/macros/README.md"]
+path = "kit/gpui-macros/src/gpui/**"
+SPDX-FileCopyrightText = ["2022-2025 Zed Industries, Inc.", "2026 Saseon Devs"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "kit/component-macros/Cargo.toml", "kit/component-macros/README.md",
+    "kit/gpui-macros/Cargo.toml", "kit/gpui-macros/README.md",
+    "kit/gpui-macros/src/lib.rs", "kit/gpui-macros/src/gpui.rs",
+]
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"
 
@@ -54,9 +69,9 @@ path = "kit/Cargo.toml"
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"
 
-# GPUI Kit 1.0's stories, built against saseon to measure that an app written for Kit moves by its name alone. Kit's
+# GPUI Kit 1.2's stories, built against saseon to measure that an app written for Kit moves by its name alone. Kit's
 # code, Kit's licence; each file's header says where it came from.
 [[annotations]]
-path = ["kit/compat/src/**", "kit/compat/Cargo.toml"]
+path = ["kit/compat/src/**", "kit/compat/Cargo.toml", "kit/compat/locales/**"]
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"

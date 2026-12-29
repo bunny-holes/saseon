@@ -1,0 +1,170 @@
+---
+source: src/button/hold.rs
+expression: all
+---
+rest
+window 240x200
+quad  #ffffff  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #ffffff  24,136 76x36
+quad  #131110  24,136 76x1
+quad  #131110  24,137 1x34
+quad  #131110  99,137 1x34
+quad  #131110  24,171 76x1
+path  #f5a34d  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
+icon  #180f09  41,34 16x16
+text  #180f09  63,41 33.5x10  glyphs 4
+icon  #981a1a  30,90 16x16
+text  #131110  41,153 42x10   glyphs 5
+the pointer on it
+window 240x200
+quad  #ffffff    24,84 28x28
+quad  #981a1a    24,84 28x1
+quad  #981a1a    24,85 1x26
+quad  #981a1a    51,85 1x26
+quad  #981a1a    24,111 28x1
+quad  #ffffff    24,136 76x36
+quad  #131110    24,136 76x1
+quad  #131110    24,137 1x34
+quad  #131110    99,137 1x34
+quad  #131110    24,171 76x1
+path  #f5a34d    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #474545    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+icon  #ffffff    41,34 16x16
+text  #ffffff    63,41 33.5x10          glyphs 4
+text  #ffffff00  25,75 86x7.5           glyphs 12
+icon  #981a1a    30,90 16x16
+text  #131110    41,153 42x10           glyphs 5
+path  #131110    30.25,20.25 39.5x39.5  edges 16 curved
+path  #ffffff    31,21 38x38            edges 8 curved
+path  #131110    47.5,37.5 5x5          edges 8 curved
+held halfway
+window 240x200
+quad  #ffffff  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #ffffff  24,136 76x36
+quad  #131110  24,136 76x1
+quad  #131110  24,137 1x34
+quad  #131110  99,137 1x34
+quad  #131110  24,171 76x1
+path  #131110  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+icon  #ffffff  41,34 16x16
+text  #ffffff  63,41 33.5x10          glyphs 4
+icon  #981a1a  30,90 16x16
+text  #131110  41,153 42x10           glyphs 5
+path  #f5a34d  50,19 21x42            edges 10 curved
+path  #131110  30.25,20.25 39.5x39.5  edges 16 curved
+path  #ffffff  31,21 38x38            edges 8 curved
+path  #131110  47.5,37.5 5x5          edges 8 curved
+held halfway by Space
+window 240x200
+quad       #131110  16,65 105.5x21
+quad       #131110  16,65 105.5x1
+quad       #131110  16,66 1x19
+quad       #131110  120.5,66 1x19
+quad       #ffffff  24,84 28x28
+quad       #981a1a  24,84 28x1
+quad       #131110  16,85 105.5x1
+quad       #981a1a  24,85 1x26
+quad       #981a1a  51,85 1x26
+quad       #981a1a  24,111 28x1
+quad       #ffffff  24,136 76x36
+quad       #131110  24,136 76x1
+quad       #131110  24,137 1x34
+quad       #131110  99,137 1x34
+quad       #131110  24,171 76x1
+path       #131110  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+underline  #ffffff  63,48.5 33.5x1         thickness 1
+icon       #ffffff  41,34 16x16
+text       #ffffff  63,41 33.5x10          glyphs 4
+text       #ffffff  25,75 86x7.5           glyphs 12
+icon       #981a1a  30,90 16x16
+text       #131110  41,153 42x10           glyphs 5
+path       #b8691a  20.5,20.5 97x43        edges 21
+path       #f5a34d  69,21 21x42            edges 10 curved
+path       #131110  49.25,22.25 39.5x39.5  edges 16 curved
+path       #ffffff  50,23 38x38            edges 8 curved
+path       #131110  66.5,39.5 5x5          edges 8 curved
+let go at half, emptying
+window 240x200
+quad  #ffffff    24,84 28x28
+quad  #981a1a    24,84 28x1
+quad  #981a1a    24,85 1x26
+quad  #981a1a    51,85 1x26
+quad  #981a1a    24,111 28x1
+quad  #ffffff    24,136 76x36
+quad  #131110    24,136 76x1
+quad  #131110    24,137 1x34
+quad  #131110    99,137 1x34
+quad  #131110    24,171 76x1
+path  #f5a34d    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+path  #474545    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+icon  #ffffff    41,34 16x16
+text  #ffffff    63,41 33.5x10          glyphs 4
+icon  #981a1a    30,90 16x16
+text  #131110    41,153 42x10           glyphs 5
+path  #f5a34d50  50,19 17.57x11.68      edges 6 curved
+path  #131110    30.25,20.25 39.5x39.5  edges 16 curved
+path  #ffffff    31,21 38x38            edges 8 curved
+path  #131110    47.5,37.5 5x5          edges 8 curved
+done
+window 240x200
+quad  #ffffff  24,84 28x28
+quad  #981a1a  24,84 28x1
+quad  #981a1a  24,85 1x26
+quad  #981a1a  51,85 1x26
+quad  #981a1a  24,111 28x1
+quad  #ffffff  24,136 76x36
+quad  #131110  24,136 76x1
+quad  #131110  24,137 1x34
+quad  #131110  99,137 1x34
+quad  #131110  24,171 76x1
+path  #131110  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
+icon  #ffffff  41,34 16x16
+text  #ffffff  63,41 33.5x10  glyphs 4
+icon  #981a1a  30,90 16x16
+text  #131110  41,153 42x10   glyphs 5
+small danger held a quarter
+window 240x200
+quad  #460b0b  24,84 28x28
+quad  #460b0b  24,84 28x1
+quad  #460b0b  24,85 1x26
+quad  #460b0b  51,85 1x26
+quad  #460b0b  24,111 28x1
+quad  #ffffff  24,136 76x36
+quad  #131110  24,136 76x1
+quad  #131110  24,137 1x34
+quad  #131110  99,137 1x34
+quad  #131110  24,171 76x1
+path  #f5a34d  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
+icon  #180f09  41,34 16x16
+text  #180f09  63,41 33.5x10          glyphs 4
+icon  #ffffff  30,90 16x16
+text  #131110  41,153 42x10           glyphs 5
+path  #f5a34d  36,75 21x21            edges 6 curved
+path  #131110  16.25,76.25 39.5x39.5  edges 16 curved
+path  #ffffff  17,77 38x38            edges 8 curved
+path  #131110  33.5,93.5 5x5          edges 8 curved
+small danger done
+window 240x200
+quad  #460b0b  24,84 28x28
+quad  #460b0b  24,84 28x1
+quad  #460b0b  24,85 1x26
+quad  #460b0b  51,85 1x26
+quad  #460b0b  24,111 28x1
+quad  #ffffff  24,136 76x36
+quad  #131110  24,136 76x1
+quad  #131110  24,137 1x34
+quad  #131110  99,137 1x34
+quad  #131110  24,171 76x1
+path  #f5a34d  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
+icon  #180f09  41,34 16x16
+text  #180f09  63,41 33.5x10  glyphs 4
+icon  #ffffff  30,90 16x16
+text  #131110  41,153 42x10   glyphs 5

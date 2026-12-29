@@ -1,13 +1,13 @@
 //! The examples of [`AlertDialog`].
 
-use gpui::{
-    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
-};
 use saseon::WindowExt as _;
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
 use saseon::dialog::AlertDialog;
 use saseon::icon::IconName;
+use saseon::{
+    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
+};
 
 use super::{Demo, row};
 
@@ -59,7 +59,8 @@ fn alert_dialog(demo: &Demo, cx: &mut Context<Demo>) -> AnyElement {
         }),
     );
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             AlertDialog::new(cx)
                 .icon(IconName::Trash)
@@ -102,13 +103,13 @@ fn over_the_window() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::test as snap;
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_an_answer_return_says_yes_and_escape_no(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::AlertDialog, "alert-dialog");
         let answer = |window: &mut VisualTestContext| demo.read_with(window, |demo, _| demo.answer);

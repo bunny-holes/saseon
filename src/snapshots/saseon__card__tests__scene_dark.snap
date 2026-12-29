@@ -3,47 +3,45 @@ source: src/card.rs
 expression: frame
 ---
 window 420x380
-quad  #0d0d0f    0,0 420x380
-quad  #1a1a1e    12,202 396x55
-quad  #fd7f44    24,225 8x8
-quad  #88888e    12,256 396x1
-quad  #26262a    12,257 396x55
-quad  #f5f5f3    12,257 3x54
-quad  #1a1a1e    347,270 49x28
-quad  #88888e    347,270 49x1
-quad  #88888e    347,271 1x26
-quad  #88888e    395,271 1x26
-quad  #88888e    347,297 49x1
-quad  #88888e    12,311 396x1
-quad  #1a1a1e    12,312 396x52
-quad  #88888e    12,363 396x1
-path  #1a1a1e    12,12 190x178       corners 12,12 190,12 202,24 202,190 12,190
-path  #1a1a1e    214,12 190x178      corners 214,12 404,12 404,178 392,190 214,190
-path  #0d0d0f    392,178 12x12       corners 404,178 404,190 392,190
-text  #f5f5f3    24,93 159.5x10      glyphs 19
-text  #a1a1a1    226,93 134.5x10     glyphs 16
-text  #f5f5f3    24,113 159.5x10     glyphs 19
-text  #a1a1a1    226,113.5 57x8.5    glyphs 8
-text  #a1a1a1    24,133.5 71.5x8.5   glyphs 10
-text  #f5f5f3    44,219 75.5x10      glyphs 9
-text  #a1a1a1    44,239.5 35.5x8.5   glyphs 5
-text  #f5f5f3    24,274 100.5x10     glyphs 12
-text  #f5f5f3    357,283.5 28.5x8.5  glyphs 4
-text  #a1a1a1    24,294.5 64.5x8.5   glyphs 9
-text  #a1a1a1    24,336.5 151x10     glyphs 18
-quad  #a1a1a1    12,12 190x60
-quad  #a1a1a199  214,12 190x60
-quad  #1a1a1e    24,150 28x28
-quad  #88888e    24,150 28x1
-quad  #88888e    24,151 1x26
-quad  #88888e    51,151 1x26
-quad  #88888e    24,177 28x1
-path  #0d0d0f    190,12 12x12        corners 190,12 202,12 202,24
-path  #f5f5f3    214,12 190x178      edges 592
-icon  #f5f5f3    30,156 16x16
-quad  #f5f5f3    225,19 1x9
-quad  #f5f5f3    221,23 9x1
-quad  #f5f5f3    392,174 1x9
-quad  #f5f5f3    388,178 9x1
-path  #88888e    12,12 190x178       edges 21
-quad  #fd7f44    18,18 8x8
+quad  #131110    0,0 420x380
+quad  #1f1c1a    12,202 396x55
+quad  #f8b162    24,225 8x8
+quad  #8f8880    12,256 396x1
+path  #1f1c1a    12,12 190x178       corners 12,12 190,12 202,24 202,190 12,190
+path  #1f1c1a    214,12 190x178      corners 214,12 390,12 404,26 404,190 214,190
+path  #ffffff    12,257 396x55       corners 12,257 394,257 408,271 408,312 12,312
+text  #ffffff    24,93 159.5x10      glyphs 19
+text  #aca59d    226,93 134.5x10     glyphs 16
+text  #ffffff    24,113 159.5x10     glyphs 19
+text  #aca59d    226,113.5 57x8.5    glyphs 8
+text  #aca59d    24,133.5 71.5x8.5   glyphs 10
+text  #ffffff    44,219 75.5x10      glyphs 9
+text  #aca59d    44,239.5 35.5x8.5   glyphs 5
+text  #131110    24,274 100.5x10     glyphs 12
+text  #6b655e    24,294.5 64.5x8.5   glyphs 9
+quad  #aca59d    12,12 190x60
+quad  #aca59d99  214,12 190x60
+quad  #1f1c1a    24,150 28x28
+quad  #8f8880    24,150 28x1
+quad  #8f8880    24,151 1x26
+quad  #8f8880    51,151 1x26
+quad  #8f8880    24,177 28x1
+quad  #ffffff    347,270 49x28
+quad  #8f8880    347,270 49x1
+quad  #8f8880    347,271 1x26
+quad  #8f8880    395,271 1x26
+quad  #8f8880    347,297 49x1
+quad  #1f1c1a    12,312 396x52
+quad  #8f8880    12,363 396x1
+path  #131110    190,12 12x12        corners 190,12 202,12 202,24
+path  #ffffff    214,12 190x178      edges 592
+path  #131110    390,12 14x14        corners 390,12 404,12 404,26
+icon  #ffffff    30,156 16x16
+text  #131110    357,283.5 28.5x8.5  glyphs 4
+text  #aca59d    24,336.5 151x10     glyphs 18
+quad  #ffffff    225,19 1x9
+quad  #ffffff    221,23 9x1
+quad  #ffffff    392,174 1x9
+quad  #ffffff    388,178 9x1
+path  #8f8880    12,12 190x178       edges 21
+quad  #f8b162    18,18 8x8

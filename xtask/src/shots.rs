@@ -4,36 +4,43 @@
 
 use std::fs;
 use std::io::{BufRead as _, BufReader};
+use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::thread::sleep;
 use std::time::Duration;
 
-use crate::{Outcome, cargo, folder, root, run, target, tool};
+use jeopseon_tasks::{Outcome, Tasks};
 
-/// macOS: drawn headless with Metal and CoreText, as the window draws them, by the gallery's own ignored test.
-pub(crate) fn macos() -> Outcome {
-    run(cargo().args([
-        "test",
-        "--locked",
-        "-p",
-        "saseon-gallery",
-        "--lib",
-        "--",
-        "--ignored",
-        "macos_pictures",
-    ]))
+use crate::{folder, gallery, ios, run, usage};
+
+pub(crate) fn command(tasks: &Tasks, words: &[&str]) -> Outcome {
+    match words {
+        ["macos"] => macos(tasks),
+        ["ios"] => ios::command(tasks, &["shots"]),
+        ["linux"] => linux(tasks),
+        ["windows"] => windows(tasks),
+        _ => usage("shots <macos|ios|linux|windows>"),
+    }
+}
+
+/// macOS: drawn headless with Metal and CoreText, as the window draws them, by the gallery's own ignored tests. The whole
+/// screens the homepage shows are drawn with them.
+fn macos(tasks: &Tasks) -> Outcome {
+    tasks.test(&["--", "--ignored", "macos_pictures", "screen_pictures"])?;
+    Ok(())
 }
 
 /// Linux, on a machine without a screen: X11 in Xvfb, drawn by wgpu on Vulkan (lavapipe when there is no GPU), at
 /// scale 2 as the other pictures. Needs Xvfb, xwd and `ImageMagick`.
-pub(crate) fn linux() -> Outcome {
-    run(cargo().args(["build", "--locked", "-p", "saseon-gallery"]))?;
-    let shots = root().join("target/shots");
-    folder(&shots)?;
+fn linux(tasks: &Tasks) -> Outcome {
+    let program = gallery(tasks, &[])?;
+    let shots = Path::new("target/shots");
+    folder(shots)?;
     for look in ["light", "dark"] {
         // Xvfb picks a free display and says its number.
         let mut screen = Running(
-            tool("Xvfb", ["-displayfd", "1", "-screen", "0", "2400x2000x24"])
+            Command::new("Xvfb")
+                .args(["-displayfd", "1", "-screen", "0", "2400x2000x24"])
                 .stdout(Stdio::piped())
                 .spawn()
                 .map_err(|error| format!("Xvfb: {error}"))?,
@@ -44,7 +51,7 @@ pub(crate) fn linux() -> Outcome {
             .map_err(|error| format!("Xvfb: {error}"))?;
         let display = format!(":{}", number.trim());
         let app = Running(
-            Command::new(target().join("debug/saseon-gallery"))
+            Command::new(&program)
                 .env_remove("WAYLAND_DISPLAY")
                 .env("DISPLAY", &display)
                 .env("GPUI_X11_SCALE_FACTOR", "2")
@@ -54,21 +61,12 @@ pub(crate) fn linux() -> Outcome {
         );
         sleep(Duration::from_secs(10));
         let dump = shots.join(format!("linux-{look}.xwd"));
-        run(tool(
-            "xwd",
-            [
-                "-display",
-                display.as_str(),
-                "-name",
-                "saseon",
-                "-silent",
-                "-out",
-            ],
-        )
-        .arg(&dump))?;
+        run(Command::new("xwd")
+            .args(["-display", &display, "-name", "saseon", "-silent", "-out"])
+            .arg(&dump))?;
         drop(app);
         drop(screen);
-        run(tool("convert", [] as [&str; 0])
+        run(Command::new("convert")
             .arg(format!("xwd:{}", dump.display()))
             .arg(format!(
                 "png:{}",
@@ -91,46 +89,64 @@ impl Drop for Running {
 
 /// Windows: from the window's own pixels, so nothing else on the screen is in them. Run it in the signed-in person's
 /// session: over ssh, through Task Scheduler with /IT.
-pub(crate) fn windows() -> Outcome {
-    #[cfg(windows)]
-    {
-        run(cargo().args(["build", "--locked", "-p", "saseon-gallery"]))?;
-        let shots = root().join("target/shots");
-        folder(&shots)?;
-        for look in ["light", "dark"] {
-            crate::windows::picture(
-                &target().join("debug/saseon-gallery.exe"),
-                look,
-                &shots.join(format!("windows-{look}.png")),
-            )?;
-        }
-        Ok(())
+#[cfg(windows)]
+fn windows(tasks: &Tasks) -> Outcome {
+    let program = gallery(tasks, &[])?;
+    let shots = Path::new("target/shots");
+    folder(shots)?;
+    for look in ["light", "dark"] {
+        let picture = shots.join(format!("windows-{look}.png"));
+        crate::windows::picture(Path::new(&program), look, &picture)?;
     }
-    #[cfg(not(windows))]
-    Err("the Windows pictures are taken on Windows".to_owned())
+    Ok(())
 }
 
-/// Puts the pictures in target/shots on the site as WebP, for the homepage. Needs cwebp.
-pub(crate) fn webp() -> Outcome {
-    let out = root().join("site/static/shots");
-    folder(&out)?;
-    let shots = root().join("target/shots");
-    let mut pictures: Vec<_> = fs::read_dir(&shots)
-        .map_err(|error| format!("{}: {error}", shots.display()))?
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.extension().is_some_and(|extension| extension == "png"))
-        .collect();
-    pictures.sort();
-    for picture in pictures {
-        let name = picture
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        run(tool("cwebp", ["-quiet", "-q", "90", "-m", "6"])
+#[cfg(not(windows))]
+fn windows(_: &Tasks) -> Outcome {
+    Err("the Windows pictures are taken on Windows".into())
+}
+
+/// The gallery's window on each platform, in both looks, as the homepage shows it.
+pub(crate) const PLATFORMS: [&str; 5] = ["ios", "linux", "macos", "web", "windows"];
+/// The gallery's whole screens the homepage shows beside them, in both looks.
+const SCREENS: [&str; 3] = ["desk", "rig", "settings"];
+/// None is wider on the page than the gallery's own window.
+const WIDEST: u32 = 1920;
+
+/// Puts the pictures in target/shots that the homepage shows on the site, as WebP. Needs cwebp.
+pub(crate) fn webp(_: &Tasks, words: &[&str]) -> Outcome {
+    if !words.is_empty() {
+        return usage("webp");
+    }
+    let out = Path::new("site/static/shots");
+    folder(out)?;
+    let shots = Path::new("target/shots");
+    let pictures = PLATFORMS
+        .iter()
+        .chain(&SCREENS)
+        .flat_map(|name| ["light", "dark"].map(|look| format!("{name}-{look}")))
+        .map(|name| (shots.join(format!("{name}.png")), name))
+        .filter(|(picture, _)| picture.exists());
+    for (picture, name) in pictures {
+        let mut smaller = Command::new("cwebp");
+        smaller.args(["-quiet", "-q", "90", "-m", "6"]);
+        if width(&picture)? > WIDEST {
+            smaller.args(["-resize", &WIDEST.to_string(), "0"]);
+        }
+        run(smaller
             .arg(&picture)
             .arg("-o")
             .arg(out.join(format!("{name}.webp"))))?;
     }
     Ok(())
+}
+
+/// How wide the PNG at `picture` is: the first four bytes of its header chunk.
+fn width(picture: &Path) -> Result<u32, Box<dyn std::error::Error>> {
+    let bytes = fs::read(picture).map_err(|error| format!("{}: {error}", picture.display()))?;
+    let wide = bytes
+        .get(16..20)
+        .and_then(|wide| wide.try_into().ok())
+        .ok_or_else(|| format!("{} is no PNG", picture.display()))?;
+    Ok(u32::from_be_bytes(wide))
 }

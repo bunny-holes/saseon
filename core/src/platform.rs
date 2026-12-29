@@ -15,3 +15,18 @@ pub use gpui_platform::*;
 pub use gpui_platform_apple::AppleTextSystem;
 #[cfg(target_os = "ios")]
 pub use gpui_platform_ios::{StatusBarContentStyle, ios::set_status_bar_style};
+
+/// The native text system for a headless window, shared by captures on this thread.
+/// On macOS this creates CoreText directly so a capture need not start another app.
+#[cfg(feature = "capture")]
+pub fn current_text_system() -> std::sync::Arc<dyn gpui::PlatformTextSystem> {
+    thread_local! {
+        static TEXT: std::sync::Arc<dyn gpui::PlatformTextSystem> = {
+            #[cfg(target_os = "macos")]
+            { std::sync::Arc::new(gpui_platform_apple::AppleTextSystem::new()) }
+            #[cfg(not(target_os = "macos"))]
+            { current_platform(true).text_system() }
+        };
+    }
+    TEXT.with(Clone::clone)
+}

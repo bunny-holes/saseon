@@ -1,7 +1,8 @@
 import { error } from "@sveltejs/kit";
+import groupsRs from "../../../../../gallery/src/groups.rs?raw";
 import partsRs from "../../../../../gallery/src/parts.rs?raw";
 import { dependencies } from "#lib/install.ts";
-import { partNamed, partNames } from "#lib/parts.ts";
+import { partGroups, partNamed, partNames } from "#lib/parts.ts";
 import { api, contrast, examples, keys, names, tokens } from "#lib/rust.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -28,7 +29,6 @@ const saseon = fromRoot(
       "../../../../../kit/src/*/*.rs",
       "../../../../../core/src/*.rs",
       "../../../../../assets/src/*.rs",
-      "../../../../../theme/src/theme.rs",
     ],
     {
       query: "?raw",
@@ -77,6 +77,8 @@ function height(scene: string): number {
   return Math.ceil(bottom + 24);
 }
 
+const groups = partGroups(groupsRs, partsRs);
+
 export const entries: EntryGenerator = () => partNames(partsRs).map((part) => ({ part }));
 
 export const load: PageServerLoad = ({ params }) => {
@@ -87,7 +89,7 @@ export const load: PageServerLoad = ({ params }) => {
   const sources = [...new Set([...part.types.map((type) => type.file), ...(part.draws ?? [])])];
   const drawn = tokens(
     sources.map((source) => file(saseon, source)),
-    file(saseon, "theme/src/theme.rs"),
+    file(saseon, "src/theme/appearance.rs"),
   );
   const tables = Object.fromEntries(
     Object.entries(contrastTables).map(([path, table]) => {
@@ -98,6 +100,7 @@ export const load: PageServerLoad = ({ params }) => {
   const pairs = contrast(tables, [...drawn, ...(part.on ?? [])]);
   return {
     name: part.name,
+    groups,
     path,
     dependencies,
     examples: examples(partRs, path).map((example) => ({
@@ -122,8 +125,11 @@ export const load: PageServerLoad = ({ params }) => {
   };
 };
 
-/** saseon's scheme first, then silseon and gwangseon; light before dark. */
+/** The schemes in the order of `Scheme::ALL`; light before dark. */
 function order(look: string): number {
   const [scheme, mode] = look.split(" ");
-  return ["saseon", "silseon", "gwangseon"].indexOf(scheme) * 2 + (mode === "dark" ? 1 : 0);
+  return (
+    ["saseon", "jikseon", "gokseon", "neungseon", "silseon", "gwangseon"].indexOf(scheme) * 2 +
+    (mode === "dark" ? 1 : 0)
+  );
 }

@@ -1,7 +1,7 @@
 //! The examples of [`Breadcrumb`].
 
-use gpui::{AnyElement, Context, IntoElement};
 use saseon::breadcrumb::{Breadcrumb, BreadcrumbItem};
+use saseon::{AnyElement, Context, IntoElement};
 
 use super::Demo;
 
@@ -42,13 +42,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_each_place_but_the_last(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Breadcrumb, "breadcrumb");
         window.update(|window, cx| window.press("tab", cx));

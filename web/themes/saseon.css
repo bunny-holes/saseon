@@ -1,25 +1,25 @@
 /*
-  saseon (사선, 斜線, "diagonal line"): one orange signal on warm greys, the line language's own colours. It is the
-  default, set on the page itself, so a page needs no data-theme attribute for it. It has one signal, so secondary and
-  tertiary are its surface greys.
+  saseon (사선, 斜線, "diagonal line"): one apricot signal on white panels and warm paper, the line language's own colours.
+  It is the default, set on the page itself, so a page needs no data-theme attribute for it. It has one signal, so
+  secondary and tertiary are its surface greys.
 
   Skeleton's colour system: seven roles of eleven OKLCH shades, each with the colour text takes on it. src/theme.rs holds
   the same numbers (Scheme::SASEON); a test there fails when the two differ.
 */
 :where(:root),
 [data-theme="saseon"] {
-  --color-primary-50: oklch(0.97 0.02 50);
-  --color-primary-100: oklch(0.93 0.05 48);
-  --color-primary-200: oklch(0.87 0.09 46);
-  --color-primary-300: oklch(0.8 0.13 45);
-  --color-primary-400: oklch(0.73 0.17 44);
-  --color-primary-500: oklch(0.66 0.19 41);
-  --color-primary-600: oklch(0.6 0.18 39);
-  --color-primary-700: oklch(0.52 0.16 37);
-  --color-primary-800: oklch(0.44 0.13 36);
-  --color-primary-900: oklch(0.36 0.1 35);
-  --color-primary-950: oklch(0.24 0.06 34);
-  --color-primary-contrast-dark: oklch(0.17 0.03 40);
+  --color-primary-50: oklch(0.977 0.019 75);
+  --color-primary-100: oklch(0.947 0.042 74);
+  --color-primary-200: oklch(0.898 0.075 69);
+  --color-primary-300: oklch(0.848 0.109 69);
+  --color-primary-400: oklch(0.812 0.127 67);
+  --color-primary-500: oklch(0.781 0.14 64);
+  --color-primary-600: oklch(0.598 0.132 59);
+  --color-primary-700: oklch(0.479 0.112 60);
+  --color-primary-800: oklch(0.405 0.092 61);
+  --color-primary-900: oklch(0.326 0.069 62);
+  --color-primary-950: oklch(0.234 0.044 65);
+  --color-primary-contrast-dark: oklch(0.18 0.02 60);
   --color-primary-contrast-light: var(--color-primary-50);
   --color-primary-contrast-50: var(--color-primary-contrast-dark);
   --color-primary-contrast-100: var(--color-primary-contrast-dark);
@@ -158,17 +158,17 @@
   --color-error-contrast-900: var(--color-error-contrast-light);
   --color-error-contrast-950: var(--color-error-contrast-light);
 
-  --color-surface-50: oklch(0.97 0.003 106);
-  --color-surface-100: oklch(0.94 0.003 106);
-  --color-surface-200: oklch(0.87 0.003 106);
-  --color-surface-300: oklch(0.83 0.003 106);
-  --color-surface-400: oklch(0.71 0 0);
-  --color-surface-500: oklch(0.63 0.008 286);
-  --color-surface-600: oklch(0.47 0.008 286);
-  --color-surface-700: oklch(0.42 0.012 286);
-  --color-surface-800: oklch(0.27 0.008 286);
-  --color-surface-900: oklch(0.22 0.007 286);
-  --color-surface-950: oklch(0.16 0.004 286);
+  --color-surface-50: oklch(1 0 0);
+  --color-surface-100: oklch(0.957 0.009 78);
+  --color-surface-200: oklch(0.932 0.009 78);
+  --color-surface-300: oklch(0.878 0.014 78);
+  --color-surface-400: oklch(0.725 0.014 71);
+  --color-surface-500: oklch(0.63 0.014 71);
+  --color-surface-600: oklch(0.51 0.013 72);
+  --color-surface-700: oklch(0.391 0.013 67);
+  --color-surface-800: oklch(0.289 0.009 53);
+  --color-surface-900: oklch(0.229 0.006 56);
+  --color-surface-950: oklch(0.18 0.004 48);
   --color-surface-contrast-dark: var(--color-surface-950);
   --color-surface-contrast-light: var(--color-surface-50);
   --color-surface-contrast-50: var(--color-surface-contrast-dark);

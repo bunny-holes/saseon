@@ -6,13 +6,15 @@ use gpui::{
     Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base::actions::{
-    Cancel, SelectDown, SelectFirst, SelectLast, SelectNextColumn, SelectPageDown, SelectPageUp,
-    SelectPrevColumn, SelectUp,
+    Cancel, ExtendSelectionDown, ExtendSelectionPageDown, ExtendSelectionPageUp,
+    ExtendSelectionToFirst, ExtendSelectionToLast, ExtendSelectionUp, SelectDown, SelectFirst,
+    SelectLast, SelectNextColumn, SelectPageDown, SelectPageUp, SelectPrevColumn, SelectUp,
 };
 
 use super::{TableDelegate, TableState};
 use crate::Sizable;
 use crate::component::Size;
+use crate::input::SelectAll;
 use crate::scroll::ScrollbarMode;
 use crate::styled::FocusableExt;
 use crate::styled::{Side, ThemeStyled as _};
@@ -34,6 +36,21 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("end", SelectLast, Some(CONTEXT)),
         KeyBinding::new("pageup", SelectPageUp, Some(CONTEXT)),
         KeyBinding::new("pagedown", SelectPageDown, Some(CONTEXT)),
+        KeyBinding::new("shift-up", ExtendSelectionUp, Some(CONTEXT)),
+        KeyBinding::new("shift-down", ExtendSelectionDown, Some(CONTEXT)),
+        KeyBinding::new("shift-home", ExtendSelectionToFirst, Some(CONTEXT)),
+        KeyBinding::new("shift-end", ExtendSelectionToLast, Some(CONTEXT)),
+        KeyBinding::new("shift-pageup", ExtendSelectionPageUp, Some(CONTEXT)),
+        KeyBinding::new("shift-pagedown", ExtendSelectionPageDown, Some(CONTEXT)),
+        KeyBinding::new(
+            if cx.platform_info().is_mac() {
+                "cmd-a"
+            } else {
+                "ctrl-a"
+            },
+            SelectAll,
+            Some(CONTEXT),
+        ),
     ]);
 }
 
@@ -65,8 +82,9 @@ impl Default for TableOptions {
 
 /// A table of many rows over a [`TableState`], as GPUI Kit's `DataTable`: only the rows in view are drawn, the header
 /// stays as they scroll, and the keys move the selection while it has the focus. On the panel in the line language:
-/// the column names muted over an ink rule, a hair between rows, the selection filled, a selected cell ringed in the
-/// accent; edged with a hair unless [`Self::bordered`] is off. A screen reader reads it as a table, or a grid when rows
+/// the column names muted over an ink rule, a hair between rows; the row or the cell selected turned over, a plate cut
+/// at its top right, and of a selected column its name, with its cells a step off the panel; edged with a hair unless
+/// [`Self::bordered`] is off. A screen reader reads it as a table, or a grid when rows
 /// or cells can be selected.
 #[derive(IntoElement)]
 pub struct DataTable<D: TableDelegate> {
@@ -172,7 +190,7 @@ impl<D: TableDelegate> RenderOnce for DataTable<D> {
         let options = self.options;
         let ring = self.focus_ring_enabled;
         let focus_handle = self.state.focus_handle(cx);
-        let (role, rows_count, columns_count) = self.state.update(cx, |state, cx| {
+        let (role, rows_count, columns_count, multiple) = self.state.update(cx, |state, cx| {
             state.options = options;
             state.focus_ring = ring;
             let role = if state.row_selectable || state.cell_selectable {
@@ -181,7 +199,12 @@ impl<D: TableDelegate> RenderOnce for DataTable<D> {
                 gpui::Role::Table
             };
             let delegate = state.delegate();
-            (role, delegate.rows_count(cx), delegate.columns_count(cx))
+            (
+                role,
+                delegate.rows_count(cx),
+                delegate.columns_count(cx),
+                state.row_selectable && state.is_multiple(),
+            )
         });
         let theme = cx.theme();
         div()
@@ -205,11 +228,57 @@ impl<D: TableDelegate> RenderOnce for DataTable<D> {
             .on_action(window.listener_for(&self.state, TableState::action_select_last))
             .on_action(window.listener_for(&self.state, TableState::action_select_page_up))
             .on_action(window.listener_for(&self.state, TableState::action_select_page_down))
+            .when(multiple, |table| {
+                table
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionUp, _, cx| {
+                            this.extend_rows(-1, cx);
+                        },
+                    ))
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionDown, _, cx| {
+                            this.extend_rows(1, cx);
+                        },
+                    ))
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionToFirst, _, cx| {
+                            this.extend_rows(isize::MIN, cx);
+                        },
+                    ))
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionToLast, _, cx| {
+                            this.extend_rows(isize::MAX, cx);
+                        },
+                    ))
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionPageUp, _, cx| {
+                            this.extend_rows(-this.page(), cx);
+                        },
+                    ))
+                    .on_action(window.listener_for(
+                        &self.state,
+                        |this, _: &ExtendSelectionPageDown, _, cx| {
+                            this.extend_rows(this.page(), cx);
+                        },
+                    ))
+                    .on_action(
+                        window.listener_for(&self.state, |this, _: &SelectAll, _, cx| {
+                            this.select_all_rows(cx);
+                        }),
+                    )
+            })
             .fill(Fill::Panel, theme)
             .when(options.bordered, |table| {
                 table.rule(Side::Around, Tone::Hair, theme)
             })
             .child(self.state)
+            .map(crate::a11y::brought_into_view)
+            .map(|table| crate::a11y::multiselectable(multiple, table))
     }
 }
 
@@ -240,6 +309,10 @@ mod tests {
 
         fn rows_count(&self, _: &gpui::App) -> usize {
             self.rows.len()
+        }
+
+        fn row_key(&self, row: usize, _: &gpui::App) -> Option<gpui_base::SelectionKey> {
+            self.rows.get(row).map(|&id| (id as u64).into())
         }
 
         fn column(&self, col_ix: usize, _: &gpui::App) -> Column {
@@ -309,11 +382,19 @@ mod tests {
 
     impl Probe {
         fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+            Self::with_selection(false, window, cx)
+        }
+
+        fn with_selection(multiple: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
             let delegate = Releases {
                 rows: (1..=30).rev().collect(),
                 sorted: Vec::new(),
             };
-            let table = cx.new(|cx| TableState::new(delegate, window, cx).frozen_rows(1));
+            let table = cx.new(|cx| {
+                TableState::new(delegate, window, cx)
+                    .multiple(multiple)
+                    .frozen_rows(1)
+            });
             table.update(cx, |table, cx| table.set_selected_row(2, cx));
             cx.subscribe(&table, |probe, _, event: &TableEvent, _| {
                 probe.heard.push(event.clone());
@@ -424,6 +505,61 @@ mod tests {
             selection(&probe, &window),
             TableSelection::Cell(row, col + 1)
         );
+    }
+
+    #[gpui::test]
+    fn row_keys_survive_sort_filter_and_keyboard_ranges(cx: &mut TestAppContext) {
+        let (probe, mut window) =
+            crate::test::open(cx, |window, cx| Probe::with_selection(true, window, cx));
+        window.simulate_resize(gpui::size(px(320.), px(236.)));
+        window.run_until_parked();
+        let table = probe.read_with(&window, |p, _| p.table.clone());
+        let target = window
+            .debug_bounds("table-row-0")
+            .expect("frozen row")
+            .center();
+        window.simulate_click(target, Modifiers::shift());
+        window.run_until_parked();
+        let selected = |window: &VisualTestContext| {
+            table.read_with(window, |state, cx| {
+                let indices = state.selected_rows(cx);
+                assert_eq!(indices.len(), state.selected_row_count(cx));
+                indices
+            })
+        };
+        assert_eq!(selected(&window), [0, 1, 2]);
+        let tree = crate::test::a11y_tree(&mut window);
+        assert_eq!(
+            tree.lines()
+                .filter(|line| line.contains("Row ") && line.contains("selected=true"))
+                .count(),
+            3,
+            "{tree}"
+        );
+        assert!(crate::test::marks().contains("multiselectable"));
+        table.update_in(&mut window, |state, window, cx| {
+            state.perform_sort(0, false, window, cx);
+            state.perform_sort(0, false, window, cx);
+        });
+        assert_eq!(selected(&window), [27, 28, 29]);
+        assert_eq!(
+            table.read_with(&window, |state, _| state.selected_row()),
+            Some(29)
+        );
+        table.update_in(&mut window, |state, _, cx| {
+            state.delegate_mut().rows.retain(|id| *id != 29);
+            state.refresh(cx);
+        });
+        assert_eq!(selected(&window), [27, 28]);
+        table.update_in(&mut window, |state, _, cx| {
+            state.delegate_mut().rows.insert(28, 29);
+            state.refresh(cx);
+        });
+        assert_eq!(selected(&window), [27, 28, 29]);
+        window.simulate_keystrokes("shift-up");
+        assert_eq!(selected(&window), [27, 28]);
+        window.simulate_keystrokes("escape");
+        assert_eq!(selected(&window), Vec::<usize>::new());
     }
 
     #[gpui::test]

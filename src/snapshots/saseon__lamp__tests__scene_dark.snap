@@ -1,0 +1,41 @@
+---
+source: src/lamp.rs
+expression: "scene.draw(gpui :: size(gpui :: px(620.), gpui :: px(110.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
+---
+window 620x110
+quad  #1f1c1a    0,0 620x110
+path  #ffffff    130.33,11 3.33x3.33       edges 8 curved
+path  #ffffff    10.17,12.17 11.67x11.66   edges 16 curved
+path  #f87171    406.17,12.17 11.67x11.66  edges 16 curved
+path  #aca59dcc  225.54,12.5 10.96x11      edges 46 curved
+path  #ffffff    126.16,13.73 11.68x10.11  edges 22 curved
+path  #f8b162    326.5,14.5 7x7            edges 16 curved
+path  #f8b162    327.49,15.49 5.02x5.02    edges 16 curved
+path  #aca59dcc  500.5,15.5 5x5            edges 16 curved
+path  #f87171    409.51,15.51 4.97x4.97    edges 8
+path  #ffffff    14.33,16.33 3.33x3.33     edges 8 curved
+path  #ffffff    46.33,41 3.33x3.33        edges 8 curved
+path  #ffffff    10.17,42.17 11.67x11.66   edges 16 curved
+path  #f87171    138.17,42.17 11.67x11.65  edges 16 curved
+path  #aca59dcc  74.54,42.5 10.96x11       edges 46 curved
+path  #ffffff    42.16,43.73 11.68x10.11   edges 22 curved
+path  #f8b162    108.5,44.5 7x7            edges 16 curved
+path  #f8b162    109.49,45.49 5.02x5.01    edges 16 curved
+path  #aca59dcc  173.5,45.5 5x5            edges 16 curved
+path  #f87171    141.51,45.51 4.97x4.97    edges 8
+path  #ffffff    14.33,46.33 3.33x3.33     edges 8 curved
+path  #ffffff    118.81,70.81 14.38x14.38  edges 16 curved
+path  #ffffff    61.17,72.17 11.67x11.66   edges 16 curved
+path  #ffffff    9.5,73.5 9x9              edges 16 curved
+path  #ffffff    123.92,75.92 4.17x4.16    edges 8 curved
+path  #ffffff    65.33,76.34 3.33x3.33     edges 8 curved
+path  #ffffff    12.75,76.75 2.5x2.5       edges 8 curved
+text  #ffffff    32,17 75.5x10             glyphs 9
+text  #ffffff    148,17 58.5x10            glyphs 7
+text  #aca59d    247,17 58.5x10            glyphs 7
+text  #ffffff    346,17 42x10              glyphs 5
+text  #ffffff    428,17 50.5x10            glyphs 6
+text  #aca59d    519,17 25x10              glyphs 3
+text  #ffffff    83,77 16.5x10             glyphs 2
+text  #ffffff    144,77 16.5x10            glyphs 2
+text  #ffffff    28,77.5 14x8.5            glyphs 2

@@ -75,7 +75,7 @@ macro_rules! wraps_element {
                 let mark = |$this: &Self, $node: &mut accesskit::Node| $mark;
                 mark(self, $node);
                 #[cfg(feature = "test-support")]
-                saseon_test::note_marks(self.$field.id(), $node);
+                crate::marks::note_marks(self.$field.id(), $node);
             }
 
             fn a11y_synthetic_children(
@@ -101,6 +101,28 @@ pub fn disabled<E: Element>(element: E) -> Disabled<E> {
 }
 
 wraps_element!(Disabled, 0, |_, node| node.set_disabled());
+
+/// Exposes the selection mode of a list or grid on its existing accessibility node.
+pub struct Multiselectable<E> {
+    multiple: bool,
+    element: E,
+}
+
+/// Mark a list or grid as supporting multiple selection when the control allows it.
+pub fn multiselectable<E: IntoElement>(multiple: bool, element: E) -> Multiselectable<E::Element> {
+    Multiselectable {
+        multiple,
+        element: element.into_element(),
+    }
+}
+
+wraps_element!(
+    Multiselectable,
+    element,
+    |wrapper, node| if wrapper.multiple {
+        node.set_multiselectable();
+    }
+);
 
 /// Tells assistive technology that the dialog it wraps is modal: while it is open, the rest of the window cannot be
 /// used. GPUI's div has no such property.

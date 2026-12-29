@@ -3,18 +3,18 @@ source: src/menu/popup_menu.rs
 expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 420x160
-quad    #0d0d0f    0,0 420x160
-shadow  #00000040  8,16 162x94     blur 24
-path    #1a1a1e    8,8 162x94      corners 8,8 170,8 170,94 162,102 8,102
-path    #f5f5f3    8,8 162x94      edges 21
-icon    #f5f5f3    141,19 16x16
-text    #f5f5f3    21,26 84x10     glyphs 10
-text    #f5f5f3    21,82 42x10     glyphs 5
-quad    #26262a    13,41 152x28
-icon    #a1a1a1    141,47 16x16
-text    #f5f5f3    21,54 42x10     glyphs 5
-shadow  #00000040  170,44 162x66   blur 24
-path    #1a1a1e    170,36 162x66   corners 170,36 332,36 332,94 324,102 170,102
-path    #f5f5f3    170,36 162x66   edges 21
-text    #f5f5f3    183,54 75.5x10  glyphs 9
-text    #f5f5f3    183,82 84x10    glyphs 10
+quad  #131110    0,0 420x160
+path  #1f1c1a    8,8 162x94      corners 8,8 156,8 170,22 170,102 8,102
+path  #ffffff    8,8 162x94      edges 21
+path  #00000099  18,18 162x94    edges 10
+path  #1f1c1a    170,36 162x66   corners 170,36 318,36 332,50 332,102 170,102
+path  #ffffff    170,36 162x66   edges 21
+path  #00000099  180,46 162x66   edges 10
+icon  #ffffff    141,19 16x16
+text  #ffffff    21,26 84x10     glyphs 10
+text  #ffffff    183,54 75.5x10  glyphs 9
+text  #ffffff    21,82 42x10     glyphs 5
+text  #ffffff    183,82 84x10    glyphs 10
+quad  #2f2a27    13,41 152x28
+icon  #aca59d    141,47 16x16
+text  #ffffff    21,54 42x10     glyphs 5

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/diff/decoration.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/diff/decoration.rs.
 // Changed by saseon: the items Kit left bare are documented for `missing_docs`.
 
 use std::collections::HashMap;
@@ -52,7 +52,12 @@ impl DiffDecoration {
     fn contains(&self, side: DiffSide, line: usize) -> bool {
         let range = &self.range;
         if range.is_single_side() {
-            side == range.side() && (range.start()..=range.end()).contains(&line)
+            // A same-side range covers its lines in either order.
+            let (first, last) = (
+                range.start().min(range.end()),
+                range.start().max(range.end()),
+            );
+            side == range.side() && (first..=last).contains(&line)
         } else if side == range.side() {
             line >= range.start()
         } else {

@@ -74,11 +74,11 @@ impl From<SharedString> for BreadcrumbItem {
 }
 
 /// GPUI Kit's `Breadcrumb` in saseon's lines: the places on the way in a row, a muted chevron between each two, in the
-/// body's size. The places before the last that can be gone to are [`Link`]s; the last is where the person is, in the
-/// ink. Assistive technology reads it as a navigation named "Breadcrumb".
+/// body's size. The places before the last that can be gone to are [`Link`]s, muted until the pointer is on them; the
+/// last is where the person is, in the ink. Assistive technology reads it as a navigation named "Breadcrumb".
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::breadcrumb::{Breadcrumb, BreadcrumbItem};
 ///
 /// # fn view() -> impl IntoElement {
@@ -135,10 +135,9 @@ impl RenderOnce for Breadcrumb {
         let theme = *cx.theme();
         let last = self.items.len().saturating_sub(1);
         let id = self.id;
-        let selector = id.to_string();
         div()
             .id(id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .role(Role::Navigation)
             .aria_label("Breadcrumb")
             .flex()
@@ -153,6 +152,7 @@ impl RenderOnce for Breadcrumb {
                         item.label.clone(),
                     ))
                     .label(item.label)
+                    .quiet()
                     .on_click(move |event, window, cx| click(event, window, cx))
                     .into_any_element(),
                     None => static_text(

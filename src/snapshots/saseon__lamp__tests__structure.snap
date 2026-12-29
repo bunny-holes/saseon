@@ -1,0 +1,20 @@
+---
+source: src/lamp.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & []))"
+---
+Window
+  Label  value=Connected
+  Label  value=Waiting
+  Label  value=Offline
+  Label  value=Found
+  Label  value=Failed
+  Label  value=Off
+  Label  value=Connected
+  Label  value=Waiting
+  Label  value=Offline
+  Label  value=Found
+  Label  value=Failed
+  Label  value=Off
+  Label  value=On
+  Label  value=On
+  Label  value=On

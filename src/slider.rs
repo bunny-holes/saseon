@@ -11,7 +11,7 @@ pub use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
 
 use crate::Disableable;
 use crate::a11y::value_text;
-use crate::draw::{Cut, focus_ring, focus_visible, hatch};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible, hatch};
 use crate::theme::ActiveTheme as _;
 
 /// The thickness of a slider across its line: what the pointer can take hold of.
@@ -211,7 +211,7 @@ impl RenderOnce for Slider {
                 .disabled(disabled)
                 .debug_selector(move || selector.to_owned())
                 .absolute()
-                .bg(theme.accent())
+                .bg(theme.ring())
                 .map(|mark| {
                     let along = px(-MARK.0 / 2.);
                     let across = px((HEIGHT - MARK.1) / 2.);
@@ -260,16 +260,15 @@ impl RenderOnce for Slider {
                     slider.w_full().h(px(HEIGHT))
                 }
             })
-            .when(disabled, |slider| slider.opacity(0.45))
+            .when(disabled, |slider| slider.opacity(Fade::Disabled.share()))
             .child(track)
             .when(keyboard, |slider| {
                 slider.child(focus_ring(Cut::default(), theme.ring()))
             });
-        let selector = id.to_string();
         #[cfg(feature = "test-support")]
-        let traced = selector.clone();
+        let traced = id.to_string();
         let host = div()
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .flex_none()
             .map(|host| {
                 if vertical {

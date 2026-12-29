@@ -1,7 +1,5 @@
 //! How far along something is, as a ring that fills.
 
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, Hsla, InteractiveElement as _, IntoElement,
     ParentElement as _, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled as _, Window,
@@ -10,12 +8,10 @@ use gpui::{
 use gpui_base as base;
 
 use crate::draw::circle;
+use crate::motion::Pace;
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
-
-/// How long the ring of a progress that cannot say how far it is takes to go round once.
-const TURN: Duration = Duration::from_millis(1000);
 
 /// GPUI Kit's `ProgressCircle` in saseon's lines, on the behaviour layer's progress: a ring in the hair, filled
 /// clockwise from the top by [`Self::value`] (0 to 100) in its tone, the accent unless told. While [`Self::loading`] it
@@ -24,7 +20,7 @@ const TURN: Duration = Duration::from_millis(1000);
 /// 16, 20, 24 (the default) and 32px.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::progress_circle::ProgressCircle;
 ///
 /// # fn view() -> impl IntoElement {
@@ -36,7 +32,7 @@ pub struct ProgressCircle {
     id: ElementId,
     value: f32,
     loading: bool,
-    tone: Tone,
+    color: crate::theme::Color,
     name: SharedString,
     value_text: Option<SharedString>,
     size: Size,
@@ -51,7 +47,7 @@ impl ProgressCircle {
             id: id.into(),
             value: 0.,
             loading: false,
-            tone: Tone::Accent,
+            color: Tone::Accent.into(),
             name: SharedString::default(),
             value_text: None,
             size: Size::Medium,
@@ -69,8 +65,8 @@ impl ProgressCircle {
 
     /// The tone the ring fills in, the accent unless told: GPUI Kit's `color`, which saseon takes from the theme.
     #[must_use]
-    pub fn color(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+    pub fn color(mut self, color: impl Into<crate::theme::Color>) -> Self {
+        self.color = color.into();
         self
     }
 
@@ -197,13 +193,13 @@ impl RenderOnce for ProgressCircle {
                 self.value / 100.
             },
             hair: theme.hair(),
-            fill: theme.tone(self.tone),
+            fill: self.color.resolve(&theme),
         };
         // GPUI draws a repeating animation at its start under reduced motion, which is the quarter at the top.
         let drawn = if self.loading && !cx.reduce_motion() {
             ring.with_animation(
                 "progress-circle-turn",
-                Animation::new(TURN).repeat(),
+                Animation::new(Pace::Turn.duration()).repeat(),
                 |ring, delta| Ring {
                     start: delta,
                     ..ring

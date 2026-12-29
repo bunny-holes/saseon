@@ -7,7 +7,7 @@
 //! [`NavMotion::Immediate`], or any change while the system reduces motion, switches the page at once.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Render, Styled as _, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Render, Styled as _, Window};
 //! use saseon::nav_stack::{NavStack, NavStackState};
 //!
 //! struct Pages {
@@ -19,7 +19,7 @@
 //!         NavStack::new(&self.stack).size_full()
 //!     }
 //! }
-//! # let _ = |cx: &mut gpui::App| Pages { stack: cx.new(|_| NavStackState::new()) };
+//! # let _ = |cx: &mut saseon::App| Pages { stack: cx.new(|_| NavStackState::new()) };
 //! ```
 
 use std::time::Duration;
@@ -28,10 +28,11 @@ use gpui::{App, Entity, IntoElement, RenderOnce, StyleRefinement, Styled, Window
 pub use gpui_base::{NavMotion, NavOperation, NavPage, NavStackEvent, NavStackState};
 use gpui_base::{motion::PresencePhase, motion::Transition};
 
+use crate::motion::Pace;
 use crate::{ActiveTheme as _, StyledExt as _};
 
 /// How long a page takes to slide in or out.
-const SLIDE: Duration = Duration::from_millis(300);
+const SLIDE: Duration = Pace::Slide.duration();
 /// How far a page steps back while another slides over it, as a share of the width.
 const STEP_BACK: f32 = 0.3;
 

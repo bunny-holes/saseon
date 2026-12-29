@@ -352,7 +352,7 @@ impl RenderOnce for CarouselPagination {
     }
 }
 
-/// The control that goes to one slide: a small button with its number, filled with the accent while its slide shows.
+/// The control that goes to one slide: a small button with its number, the plate while its slide shows.
 #[derive(IntoElement)]
 pub struct CarouselPaginationItem {
     id: ElementId,

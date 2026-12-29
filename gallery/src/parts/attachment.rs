@@ -1,11 +1,11 @@
 //! The examples of [`Attachment`].
 
-use gpui::{AnyElement, Axis, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::attachment::{
     Attachment, AttachmentContent, AttachmentDescription, AttachmentGroup, AttachmentMedia,
     AttachmentStatus, AttachmentTitle,
 };
+use saseon::{AnyElement, Axis, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -50,7 +50,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
                     .media(AttachmentMedia::new().child("PNG"))
                     .content(AttachmentContent::new().title(AttachmentTitle::new(name)))
             }))
-            .w(px(420.))
+            .w_full()
+            .max_w(px(420.))
             .into_any_element();
     }
     div()
@@ -78,13 +79,13 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_controls_and_return_presses(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Attachment, "attachment");
         window.update(|window, cx| window.press("tab", cx));

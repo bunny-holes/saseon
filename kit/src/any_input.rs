@@ -71,6 +71,16 @@ impl AnyInputState {
         }
     }
 
+    /// Whether the input method still has uncommitted text in the field.
+    pub fn is_composing(&self, cx: &App) -> bool {
+        match self {
+            Self::Input(state) => state.read(cx).is_composing(),
+            Self::Textarea(state) => state.read(cx).is_composing(),
+            Self::Editor(state) => state.read(cx).is_composing(),
+            Self::Otp(_) => false,
+        }
+    }
+
     /// Its focus handle.
     pub fn focus_handle(&self, cx: &App) -> FocusHandle {
         match self {

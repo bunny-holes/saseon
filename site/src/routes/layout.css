@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "@skeletonlabs/skeleton";
 @import "saseon/theme.css";
+@import "saseon/themes/jikseon.css";
+@import "saseon/themes/gokseon.css";
+@import "saseon/themes/neungseon.css";
 @import "saseon/themes/silseon.css";
 @import "saseon/themes/gwangseon.css";
 @import "saseon/line.css";

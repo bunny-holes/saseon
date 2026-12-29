@@ -1,7 +1,7 @@
 //! The examples of [`Calendar`].
 
-use gpui::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 use saseon::calendar::{Calendar, CalendarState, civil};
+use saseon::{AnyElement, AppContext as _, Context, Entity, IntoElement, Window, div};
 
 use super::Demo;
 
@@ -61,14 +61,14 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::calendar::{CalendarState, Date, civil};
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_days_and_choose_one(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Calendar, "calendar");
         // Return in a test window carries no character, which the behaviour layer takes for an input method's key:

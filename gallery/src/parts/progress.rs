@@ -1,8 +1,8 @@
 //! The examples of [`Progress`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::progress::Progress;
 use saseon::theme::Tone;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -26,7 +26,7 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 }
 
 fn progress() -> impl IntoElement {
-    div().w(px(420.)).child(
+    div().w_full().max_w(px(420.)).child(
         Progress::new("copy")
             .accessibility_label("Copy")
             .value(42.)
@@ -35,7 +35,7 @@ fn progress() -> impl IntoElement {
 }
 
 fn segments() -> impl IntoElement {
-    div().w(px(420.)).child(
+    div().w_full().max_w(px(420.)).child(
         Progress::new("files")
             .accessibility_label("Files")
             .value(37.5)
@@ -45,7 +45,7 @@ fn segments() -> impl IntoElement {
 }
 
 fn failed() -> impl IntoElement {
-    div().w(px(420.)).child(
+    div().w_full().max_w(px(420.)).child(
         Progress::new("failed")
             .accessibility_label("Upload")
             .value(70.)
@@ -55,7 +55,7 @@ fn failed() -> impl IntoElement {
 }
 
 fn unknown() -> impl IntoElement {
-    div().w(px(420.)).child(
+    div().w_full().max_w(px(420.)).child(
         Progress::new("waiting")
             .accessibility_label("Waiting")
             .loading(true),
@@ -64,12 +64,12 @@ fn unknown() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_bar_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Progress, "progress");
         assert!(reaches_nothing(&mut window));

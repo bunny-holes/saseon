@@ -1,0 +1,8 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value="Latency, 7.2 ms"
+  Label  value="Load, 98 %"
+  Label  value="Temperature, −12 °C"

@@ -1,6 +1,6 @@
 [package]
 name = "saseon-kit"
-exclude = ["compat", "macros"]
+exclude = ["compat", "component-macros", "gpui-macros", "side-by-side"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,21 +16,43 @@ keywords = ["gpui", "ui"]
 categories = ["gui"]
 
 [features]
+default = ["carousel", "chart", "diff", "speech"]
+# What an app that does not use it can leave out, by the feature of the same name on `saseon`: four fifths of this crate.
+carousel = []
+chart = []
+diff = ["dep:similar", "dep:smallvec", "dep:unicode-bidi", "dep:unicode-segmentation", "dep:unicode-width"]
+speech = ["dep:anyhow", "dep:web-time"]
 # `test`: GPUI Kit's UI test helpers, for saseon's `test-support`. They read the elements the behaviour layer observes, so
 # its own test support comes on with them.
 test-support = ["gpui/test-support", "gpui-base/test-support"]
 
+# Optional, explicit automation of a desktop application's own test windows.
+driver = ["test-support", "dep:anyhow", "dep:image", "dep:serde_json", "dep:smol", "dep:objc2", "dep:objc2-app-kit", "dep:saseon-os"]
+driver-in-release = ["driver"]
+
+[target.'cfg(all(any(unix, windows), not(any(target_os = "ios", target_os = "android"))))'.dependencies]
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+serde_json = { version = "1", optional = true }
+smol = { version = "2", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", optional = true }
+objc2-app-kit = { version = "0.3", default-features = false, optional = true, features = ["std", "NSApplication", "NSResponder", "NSRunningApplication"] }
+
+[target.'cfg(windows)'.dependencies]
+saseon-os = { workspace = true, optional = true, features = ["driver"] }
+
 [dependencies]
-anyhow.workspace = true
+anyhow = { workspace = true, optional = true }
 gpui.workspace = true
 gpui-base.workspace = true
 serde.workspace = true
-similar.workspace = true
-smallvec.workspace = true
-unicode-bidi.workspace = true
-unicode-segmentation.workspace = true
-unicode-width.workspace = true
-web-time.workspace = true
+similar = { workspace = true, optional = true }
+smallvec = { workspace = true, optional = true }
+unicode-bidi = { workspace = true, optional = true }
+unicode-segmentation = { workspace = true, optional = true }
+unicode-width = { workspace = true, optional = true }
+web-time = { workspace = true, optional = true }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

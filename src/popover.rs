@@ -3,46 +3,44 @@
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnyElement, App, BoxShadow, Context, ElementId, FocusHandle, IntoElement, MouseButton,
-    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, point,
-    prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_base as base;
 use gpui_base::Selectable;
 
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
 
-/// The corner a floating box has cut.
-const CUT: f32 = 8.;
+/// The shape of a floating box, unless the app gives it another.
+pub(crate) fn floating_cut() -> Cut {
+    cut(Chamfer::Row)
+}
+
 /// The floating box's 1px line, which the plate draws without taking room.
 const BORDER: f32 = 1.;
 /// How far a floating box stands from its control.
 pub(crate) const GAP: f32 = 4.;
 
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
-/// 1px ink line cut at its bottom right corner, and a soft shadow. Its children go over the plate.
+/// 1px ink line cut at its top right corner, and its shadow, in which the cut goes on. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {
+    floating_in(floating_cut(), theme)
+}
+
+/// [`floating`] with its corners cut as `cut` says.
+pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
     div()
         .relative()
         .flex()
         .flex_col()
         .p(px(BORDER))
-        .shadow(vec![BoxShadow {
-            color: theme.shadow(),
-            offset: point(px(0.), px(8.)),
-            blur_radius: px(24.),
-            spread_radius: px(0.),
-            inset: false,
-        }])
-        .child(plate(
-            Cut::bottom_right(CUT),
-            Some(theme.panel()),
-            Some(theme.ink()),
-        ))
+        .child(shadow(cut, Lift::Float, theme.shadow()))
+        .child(plate(cut, Some(theme.panel()), Some(theme.ink())))
 }
 
 type Content =
@@ -59,7 +57,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// as a dialog. The app may hold whether it is open ([`Self::open`], [`Self::on_open_change`]) or leave that to it.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::button::Button;
 /// use saseon::popover::Popover;
 ///
@@ -85,6 +83,7 @@ pub struct Popover {
     track_focus: Option<FocusHandle>,
     boundary: Option<gpui::Bounds<Pixels>>,
     style: gpui::StyleRefinement,
+    cut: Cut,
     trigger_style: Option<gpui::StyleRefinement>,
     children: Vec<AnyElement>,
 }
@@ -107,6 +106,7 @@ impl Popover {
             track_focus: None,
             boundary: None,
             style: gpui::StyleRefinement::default(),
+            cut: floating_cut(),
             trigger_style: None,
             children: Vec::new(),
         }
@@ -131,6 +131,13 @@ impl Popover {
     /// and not drawn.
     #[must_use]
     pub fn arrow(self, _arrow: bool) -> Self {
+        self
+    }
+
+    /// Which corners of the box are cut: the bottom right one, 8px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -242,6 +249,7 @@ impl RenderOnce for Popover {
         let appearance = self.appearance;
         let content = self.content;
         let style = self.style;
+        let cut = self.cut;
         let children = self.children;
         let mut popover = base::Popover::new(self.id)
             .when_some(self.boundary, base::Popover::boundary)
@@ -258,28 +266,26 @@ impl RenderOnce for Popover {
                 popover.on_open_change(move |open, window, cx| change(open, window, cx))
             })
             .content(move |state, window, cx| {
-                let inner = content.map(|content| content(state, window, cx));
-                if appearance {
+                floats(making_floating(cx, |cx| {
+                    let inner = content.map(|content| content(state, window, cx));
+                    if !appearance {
+                        return div()
+                            .refine_style(&style)
+                            .children(inner)
+                            .children(children);
+                    }
                     let theme = *cx.theme();
-                    floating(&theme)
-                        .child(
-                            div()
-                                .relative()
-                                .pad(Space::Inset)
-                                .step(Step::Body)
-                                .tone(Tone::Ink, &theme)
-                                .refine_style(&style)
-                                .children(inner)
-                                .children(children),
-                        )
-                        .into_any_element()
-                } else {
-                    div()
-                        .refine_style(&style)
-                        .children(inner)
-                        .children(children)
-                        .into_any_element()
-                }
+                    floating_in(cut, &theme).child(
+                        div()
+                            .relative()
+                            .pad(Space::Inset)
+                            .step(Step::Body)
+                            .tone(Tone::Ink, &theme)
+                            .refine_style(&style)
+                            .children(inner)
+                            .children(children),
+                    )
+                }))
             });
         if let Some(trigger) = self.trigger {
             popover = popover.trigger_with(trigger);

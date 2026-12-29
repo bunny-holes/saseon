@@ -7,36 +7,179 @@ says so here with how to move.
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- Settings stay in place when the page’s reset button appears or disappears.
+- `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.2 and this checkout side by side.
+  Use `components --list` for the page names or `check-components` to check the pair without opening windows.
+  Both windows support search, folding groups, focus mode and a shared choice of colour schemes.
+  The Instruments category covers Board, Lamp, Meter, Plate and Readout. (#231)
+
+- Give `Toolbar` a spoken name with `aria_label`. Use `checkbox::CheckboxState`, `TestTextExt` and
+  `test::texts` directly through Saseon. Controls now format debug selectors only when recorded. (#229)
+
+- Enable `profiler` for GPUI frame timing or `capture` for offscreen rendering. The separate
+  `driver` feature lets an internal desktop build opt into GPUI Kit's window driver. (#229)
+- `SidebarMenu::from_rows` takes a shared outline and constructs row controls as they enter the
+  viewport. It supports keyboard navigation, multiple selection and reordering among siblings.
+  `ListDelegate::variable_item_height` and `Select::variable_item_height` support wrapped rows. (#228, #229)
+- Set window and editor fonts with `Theme::set_typography`. Give a standalone label a native
+  accessibility value with `Label::accessible`. Buttons can show their current key binding in a tooltip. (#229)
+- Use the 1.2 chart, editor and diff APIs, including scatter and radial bar charts, full-width
+  annotations, hidden hunk separators and `DatePickerState::date_formatter`. (#229)
+
+- `saseon::component::icon_named!` generates an application's icon enum from SVG filenames. It accepts
+  a directory relative to the app's manifest or a build-time environment variable and optional derives. (#226)
+- Select several items or rows with `ListState::multiple(true)` or `TableState::multiple(true)`.
+  Delegate keys keep the selection with its data across searches and sorting. Subscribe to
+  `selection_events()` for changes. (#196)
+- `TabBar::on_reorder` reports where to insert a dragged tab after removing it. Tabs and dock strips
+  share six selection styles through `with_variant` and `DockSkin::set_tab_variant`. (#196)
 
 ### Changed
 
-- Button tooltips prefer the top. Floating tooltips try the opposite side and then both sides on the other axis
-  when space runs out. They slide along the window edge to stay visible. Use `Button::tooltip_placement` to
-  choose a different first side.
+- Button tooltips prefer the top edge. A tooltip can switch sides or wrap to fit the available space.
+  `Button::tooltip_placement` chooses the first side to try. (#231)
 
+- **The separate `saseon-theme` and `saseon-test` packages are retired.** Replace
+  `saseon_theme::` with `saseon::theme::`. For tests, enable `test-support` on the
+  `saseon` dev-dependency and replace `saseon_test::` with `saseon::test::`. Existing
+  application imports through `saseon` stay the same. (#228)
+- Sectioned lists share their row measurements and locate items using cumulative section sizes.
+  Switching palettes keeps the choice to follow the system appearance. Repeated draws reuse
+  palette conversions, icon paths and the most recent scoped theme defaults. (#228)
+- Default spinners and loading buttons rotate in the existing GPUI scene. Reduced motion
+  keeps the mark still. An explicit tint on raw SVG data now applies to the glyph. (#229)
+
+- **The internal package `saseon-kit-macros` is split.** If you imported it directly, use the root
+  `saseon` derives and `saseon::plot::IntoPlot` instead. Existing `saseon` imports stay the same.
+  `saseon-component-macros` follows Saseon releases and `saseon-gpui-macros` is pinned and released separately. (#226)
+- **GPUI Base 1.2.0 keeps input undo and redo history across read-only and disabled states.** Replace the
+  text with `set_value` when changing documents. The default overlay scrollbar appears on user scrolling
+  and stays hidden on initial layout and programmatic jumps. Scroll before grabbing a hidden thumb.
+  Text selection is exposed to assistive technology for unmasked inputs. The touch edit menu avoids the
+  selection handles, and chart bands use the updated spacing. (#223)
+- **Applications now declare only `saseon`. The separate `saseon-gpui` package is retired from future releases.**
+  Remove the extra `gpui` dependency and any `extern crate saseon as gpui` line. Replace `gpui::` with `saseon::`,
+  including `#[saseon::test]`. Use `saseon::prelude::*` for GPUI traits and derives and `saseon::component` for
+  controls. The macros also work when Cargo renames the dependency. (#222)
+- `saseon::init` supplies the default scheme in the system appearance when the app has not selected a theme.
+  An explicit theme still takes precedence. The facade now exposes `TestSupportExt` at the root
+  and the WebAssembly backend as `saseon::web`. Enable `inspector` for release-build reflection
+  or `bench-support` for `#[saseon::bench]`. (#222)
+
+## [0.7.0] - 2026-12-29
+
+### Changed
+
+- The gallery and Settings slide the previous page out beside the incoming page. `PageSlide::paired` tracks
+  the outgoing index during the transition. Reversing direction brings the previous page back along the same path.
+- The gallery library keeps the measured height of offscreen examples while scrolling, so it can skip drawing them.
+  The development build optimises GPUI and Taffy.
+- **Removed `Controls::Cut`.** Use `Controls::Instrument`, which the Minimal preset now uses too. (#215)
+- A press on a group in the sidebar of `Settings` takes the page to it over a moment, where it jumped. So does a press on a
+  part in the gallery's library, whose list now marks the part gone to, or the one at the top of the page. (#211)
+- **saseon's own colours are brighter: an apricot signal on white panels and warm paper, where it was a burnt orange on cool
+  greys.** The old ones are `palettes::ORANGE` and `palettes::WARM_GREY`. Move: an app that keeps them makes its scheme,
+  `Scheme::new("mine", palettes::ORANGE, palettes::WARM_GREY)`. (#209)
+- **Switches, checkboxes and radios are made anew, in one of three ways that an app picks with
+  `StyleSheet::controls`:** `Instrument`, a dark case with a cell lit in it, unless told;
+  `Block`, which stands out over a hard shadow while it is on; `Round`. They move as they change, and
+  their check is thick enough to see. A switch is 52 by 26, where it was 42 by 22, and a checkbox and a radio 22, where
+  they were 18; the other sizes grew alike. A style preset picks a way too. Move: a row that was as tall as a switch grows by
+  4px. (#209)
+- **`Tone::Accent` is the accent in the shade of `ring`.** The accent itself is a fill, and a bright one does not stand 3:1
+  off the panel as a line. The mark of what is new, a slider's thumb, a rating and a progress circle take it. Move: a fill
+  takes `Fill::Accent`. (#209)
+- **`Scheme::ALL` holds six schemes.** Move: an array written `[&Scheme; 3]` becomes `[&Scheme; 6]`. (#209)
+- The gallery has a strip under its header, on every page, with the colour, the shape and the look of the whole window.
+  (#209)
+- **What floats over the window casts a hard shadow in its own shape, at 45 degrees to the right and down.** `Popover`,
+  `HoverCard`, menus, the lists of a `Select`, a `Combobox` and an `Input`, `DatePicker`, `ColorPicker`, `Dialog`,
+  `AlertDialog`, `Sheet`, `Notification`, `popover_style` and the card dragged in a `GridLayout` cast a blurred rectangle,
+  which did not know the corner is cut. The cut goes on in the shadow now, and what is under it shows through. A sheet's
+  falls on the page, from whichever side it came. `Theme::shadow` is black at 15% in light and at 60% in dark, where it
+  was 25% in both, and `Theme::deep_shadow`, under a dialog on its veil, 35% and 60%. The menus of `web/page.css` and the
+  homepage's pictures of windows cast the same. Move: an app that draws a shadow of its own with these takes
+  `draw::shadow` for a cut box, or a `BoxShadow` with no blur. (#204)
+- Notifications stand 16px from each other, where it was 8, so the shadow of one ends before the next begins. In a
+  closed stack each comes out from under the one before it by 10px. (#204)
 - **`button::height` is no longer `const fn`.** Move: call it where a value is made at run time, not in a `const`.
 - A size given in pixels (`Size::Size`) is drawn as GPUI Kit draws it: an `Avatar`, `Icon` and `Spinner` that side, a
   `Button` that high with a fifth of it at each side, a `Progress` bar that high, a `ProgressCircle` three quarters of
   it. Before, each was drawn at `Medium`.
 - A height or other style given to a `SidebarHeader` or `SidebarFooter` is its content's, inside the row's padding, as
   GPUI Kit's; before, the padding was inside it.
-
-### Added
-
-- `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.0 and this checkout side by side.
-  Browse the gallery's parts by category or search with ⌘K on macOS and Ctrl+K elsewhere. The toolbar and
-  folding sidebar use labelled icons. Each window has its own frame, title bar, palette and appearance.
-  Sections fold independently and focus mode hides the surrounding controls. Use `cargo xtask components --list`
-  for the page names. A second launch replaces the previous pair after a successful build.
-- GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, toggled, debug_selector}`,
-  `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
-  `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).
-- At GPUI Kit's places: `component::{h_resizable, v_resizable, resizable_panel, ResizableState, …}`,
-  `dialog::{Confirm, Cancel}`, and `locale` and `set_locale` at the root and in `component`.
-
+- **The gallery opens on its library, which lists every part by what it is for.** That page held eighteen cards, colours
+  and type in one pile with buttons and a message list, and no page listed the parts. Its first page is now the language.
+  Nine groups follow (Actions, Choices, Fields, Navigation, Overlays, Status, Data, Content and Layout), with every
+  example live beside its name. `/gallery/?group=status` or `SASEON_GROUP=status cargo xtask dev` opens it at a group. The
+  cards that show several parts together are on the Examples page. (#199)
+- The homepage's `/parts/` and the list beside each part's page follow the same groups, read out of
+  `gallery/src/groups.rs`. A list calls a part by its first type, and the part's page names the rest. `NativeMenu`'s page
+  is `/parts/native-menu/`, spelled as the others are; it was `/parts/native_menu/`. (#199)
+- The Desk gallery screen centres the computers until Place opens the spare column. On small screens the board sits
+  directly below the power panel. Compact boards leave latency readings in the device list to keep the joins clear.
+- The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
+  follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
+  when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
+- The behaviour layer is now GPUI Kit 1.1.0 (`gpui-base`) on GPUI 0.3.0. Apps can use `SelectionKey`,
+  `SelectionEvents` and `SelectionChange` from `saseon::component` with the tree's multiple selection. Screen readers
+  can focus and activate links in rich text. On Windows and Linux, Ctrl+Insert copies from an input and
+  Shift+Insert pastes into it. (#194)
+- **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
+  `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
+  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, the same at rest, under
+  the pointer and held down: a press is told by colour alone. `GroupBox`'s filled look has the cut of a row. Move: a part
+  that keeps its old corner takes it
+  with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
+- **What is chosen turns over, the same way in every part: it is the plate, cut at its top right, and what it holds is
+  drawn in the other look.** The chosen `ListItem`, `Tree` row, `SidebarMenuItem`, settings page and tab down the side
+  were a step off the panel with a bar. The chosen `Button` (`selected`), `Pagination` page, `Carousel` slide and
+  `Calendar` day were filled with the accent, and the chosen row of a `DataTable` was tinted. The accent now says only
+  that something is on, new or this one, and `panel2` that the pointer or the keys are there. saseon's parts on a chosen
+  row follow by themselves, and so do an app's own colours read from `cx.theme()` while a `List`, a `Tree` or a
+  `DataTable` asks its delegate for a chosen row, or in `ListItem::suffix`. Move: a colour an app reads elsewhere for a
+  child of a chosen row comes from `cx.theme().inverted()`.
+- An `Empty` place stands on a field of dots, which leave what it says clear.
+- The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
+  on the ground as on a panel.
+- A `GroupBox` given a height fills it: its fill or its frame takes all of it, where it kept to its content.
+- **The web gallery's `start` takes a screen and a group of parts after the example, and a preset last:
+  `start(part, example, screen, group, look, scheme, preset)`.** Move: a page that loads `saseon_gallery.js` itself passes
+  `null` for each it does not ask for.
+- The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
+  faint as any picture that is no longer how things are, 0.6 where it was 0.4.
+- **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
+  all one width, so a value that changes moves nothing. `OtpInput` shows its digits in the lettering, and `NumberInput`
+  and `TimeField` theirs in figures of one width. Move: a line that keeps the old look takes `Step::Banner`.
+- **`Step::ALL` holds thirteen steps.** Move: an array written `[Step; 9]` becomes `[Step; 13]`.
+- The rings (`draw::live_ring` and the others) are drawn in the icons' line, 1.25 units of 24 and never under a pixel. At
+  16px they were two thirds of one.
+- `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
+- `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
+  accent.
+- The chosen card of a `GridLayout` is ringed in the ink. `SpeechButton` is filled with the accent while it listens, and
+  is no longer selected: its name says what it does.
+- `saseon::test`: a scene counts only the pieces of an outline that have a length, so a ring has the same `edges` wherever
+  it stands and on every system. Move: accept the scenes with a ring in them again (`cargo insta review`).
+- `theme::in_mode` is no change of the app's theme any more: what observes `Theme` hears nothing, where it was told in
+  every frame.
+- Filled buttons joined in a `ButtonGroup` or a `DropdownButton` stand a seam apart, where their shared line did not
+  show, and are cut once, as one plate.
+- What is disabled is faded alike in every part, to 0.45. A `Checkbox`, a `Radio` and a `Switch` went to 0.4, and a
+  switch in a line with its label faded twice.
+- The ring of a `ProgressCircle` that cannot say how far it is turns as a `Spinner` does, once in 800 ms, and a chart
+  draws in over 300 ms, as a page slides.
+- `web/`: the utility `brackets` is in the ink, as what is chosen is; it was in the accent. `[--c:var(--color-accent)]`
+  beside it has it as it was.
+- `web/`: a filled command (`cmd-primary`) has its corner cut, and `cmd-plate` is the plate's. A line command and a ghost
+  stay square.
+- On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
+  `gpui-base` does the same; until then that turns all of them on.
+- **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
+  and `test` the tests, the quick ones; both came with the words all our repositories share. `cargo xtask dev` opens the
+  gallery (it was `cargo run -p saseon-gallery`), and `cargo xtask site --deploy` sends the homepage (it was `vp run
+  deploy`). `cargo xtask compare` draws the gallery's whole screens and every part's examples beside its window.
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).
@@ -51,6 +194,7 @@ says so here with how to move.
   compiles.
 - `AccordionItem::title` takes any element, as GPUI Kit's; words still name the section, and a title drawn otherwise
   is named with `AccordionItem::accessibility_label`.
+- `Switch` draws the focus ring when the keyboard reaches it, as every other control does. It had a faint shadow (#154).
 - **`MessageScroller::with_jump_button_label` takes the words, as GPUI Kit's; the words made from the number of rows
   that came are `with_jump_button_count_label`.** Move: `.with_jump_button_label(|unseen| …)` becomes
   `.with_jump_button_count_label(|unseen| …)`.
@@ -117,7 +261,8 @@ says so here with how to move.
   take the area from `dock_area`'s pair.
 - **`Input` is GPUI Kit's**, with all its builders: `prefix` and `suffix` take any element (`IconName` draws itself
   as a 16px glyph in the text's colour, so `.prefix(IconName::Search)` still works), `appearance`, `bordered`,
-  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text),
+  `focus_bordered`, `h`, `h_full`, `readonly`, `mask_toggle` (an eye that shows and hides a masked text; saseon's is in
+  the tab order, pressed while the text shows, and has one name in the app's words, `mask_toggle_label`; #114),
   `content_type` (`InputContentType`: the system's autofill and a password's secure role), `role`,
   `accessibility_id`, `aria_label`, `tab_index`, `on_paste`, `token`, `on_token_click`, `on_token_hover`,
   `context_menu`, with `Styled`, `Selectable` and `FocusableExt`. Read-only is now the input's to say, as in Kit: it
@@ -180,10 +325,10 @@ says so here with how to move.
   completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
   `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and
   `live_region`; `assets` has `IconName`; `progress` has `ProgressCircle`.
-- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
-  numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
-  folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the
-  parts index and the parts' pages say it.
+- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, twelve
+  numbered chapters (the principles as a list, whole screens, the platforms, an index of every part, colour with its
+  token table folded, type, form, dots, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules
+  list is gone; the parts index and the parts' pages say it.
 - The gallery's web build is made for size (opt-level `s`, LTO, one codegen unit, no debug info or name section):
   16 MB, down from 30 MB, under the 25 MiB a host takes for one file.
 - **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
@@ -204,6 +349,113 @@ says so here with how to move.
 
 ### Added
 
+- The desktop gallery shows render FPS, the longest frame interval and a count of slow intervals in its footer.
+  Toggle it with Cmd+Shift+F on macOS or Ctrl+Shift+F on Windows and Linux.
+- `SidebarMenuItem::submenu_guide(false)` hides the line beside a submenu without changing its indentation.
+  The Sidebar reference shows both settings.
+- `scroll::SmoothScrollHandle`, a scroll handle whose area can glide: `glide_to_top_of_item` and `glide_to` take it to a
+  child or an offset over 300ms, and up to 600ms for what is far off. The wheel, a hand on the scrollbar and a later glide
+  take the area over from where it is, and under reduced motion it jumps. `target_item` is the child to mark in a list
+  beside it. An element takes it with `track_scroll` as it takes a `ScrollHandle`. (#211)
+- Three more schemes, saseon with another signal: `Scheme::JIKSEON` (직선, orange), `Scheme::GOKSEON` (곡선, coral) and
+  `Scheme::NEUNGSEON` (능선, green), and their palettes, with `APRICOT` and `PAPER`. The web has them in `web/themes/`. (#209)
+- `styles::Controls` and `StyleSheet::controls`. An app picks one way of making controls for itself or for a region, beside
+  any scheme of its own. (#209)
+- `draw::Lift`, how far a shadow falls: `Float` for a box beside its control, 10px, and `Dialog`, 16px. `draw::shadow`
+  casts it for a box of an app's own, and `Plate::lift` for a plate that stands over a drawing, a map or a picture. In
+  `web/line.css` they are `--lift-float`, `--lift-dialog`, `--shadow` and `--deep-shadow`, and the utilities
+  `lift-float` and `lift-dialog`. (#204)
+- `saseon-web`, the line language for pages a server writes, with no Tailwind, no Skeleton and nothing to build: one
+  stylesheet of a scheme, the tokens of `line.css` and the parts of `web/page.css`, the script `web/page.js` and the
+  fonts, compiled in. It is not published yet.
+- GPUI Kit's builders saseon lacked: `Button::{role, accessibility_id, aria_selected, debug_selector}`,
+  `Avatar::debug_selector`, `SidebarHeader::debug_selector`, `SidebarFooter::debug_selector`, `Popover::trigger_style`,
+  `Editor::{appearance, aria_label}`, and a style on `TitleBar` and `Kbd` (`Styled`).
+- At GPUI Kit's places: `component::{h_resizable, v_resizable, resizable_panel, ResizableState, …}`,
+  `dialog::{Confirm, Cancel}`, and `locale` and `set_locale` at the root and in `component`.
+- `BoardVariant::Neural` draws a network of nodes with breathing contours and flexible links. The board
+  respects reduced motion. Selection settles on a spring. Try it with `?screen=desk&preset=neural`.
+- `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.
+  Narrow windows now keep the three pages available across the top. The selection brackets travel between monitors,
+  the spare column slides into place and meters follow new readings. Reduced motion skips these transitions.
+- Apps can install a `styles::StyleSheet`, scope overrides to a group and use `Button::appearance` on one command.
+  `StyleSheet::corners` sets a common edge for commands, panels, rows, tabs and monitors.
+  The five presets leave colours to the app. Use `theme::in_scheme` for a local palette and `Scheme::with_token`
+  for one light and dark pair. The optional `shadcn` feature reads literal OKLCH variables from CSS.
+- The gallery's Styles screen puts two working panels side by side. Select a channel or adjust its level in either
+  to see both change. Open it with `SASEON_SCREEN=styles cargo xtask dev` or `/gallery/?screen=styles`.
+- **Whole screens in the gallery**, to begin an app from (`gallery/src/screens/`): a control desk, instruments with an
+  alarm, settings, and every state a part has on one page. They are made of saseon's parts alone, with no shape, colour
+  or size of a letter of their own, work with the keyboard and stand in a phone's window too. The gallery's Screens page
+  shows each in every scheme and look, `/gallery/?screen=desk` one alone, and the homepage has a chapter of them.
+- **saseon's own lettering, Saseon Stencil**, for the name of a place and for what is measured: a font cut as a stencil
+  is, drawn for saseon (OFL-1.1). It has the capitals of the languages written in Latin letters, which small letters
+  show, so a title is written `Desk` and read as a word; figures all one width with the signs beside them, a dash for a
+  value not known and a space (U+2007) for a figure that is not there; and the marks and arrows an instrument needs.
+  Korean is set in the system's font beside it, as bold. `saseon-assets` compiles it in (`fonts::STENCIL`) and
+  `web/line.css` brings it (`font-stencil`). `cargo xtask lettering` makes the file from its drawing.
+- `plate::Plate`, a box filled with a `Fill` and cut at its top right, for the one thing a window is about. What stands on
+  it is drawn in the look that reads there: on the accent a button has its line and its words in dark ink, and a filled
+  one turns over. `Theme::on(fill)` is that look, for any fill, and `theme::on_fill` draws an element in it.
+- `Button::dial`, a round key: a ring round an icon, 36, 48 or 56px across. With `on_hold` its own ring fills from the
+  mark at its top while it is held, by the pointer, a finger, Space or Return.
+- `ListItem` at `Size::Large`, the row of a thing among a few, such as a device: 76px high, its name in the display face
+  and a fact under it. `StatusBar` at `Size::Large` says what is going on now in words read from across the room, and so
+  do the values of a `DescriptionList::strip` at `Size::Large`.
+- `draw::brackets`, the four corners round what is chosen where it stands free.
+- `readout::Readout`, one measured value: its figures in saseon's lettering, its unit small beside them on the same line,
+  its name over them. It keeps room for the `widest` value it will show, so nothing beside it moves; a code is shown and
+  read in groups (`grouped`), an old value says how old it is (`stale`), and one not known is a dash.
+- `meter::Meter`, where a value stands in its range: a row of slanted strokes lit up to it. Past its `limit` they are
+  thicker, lit or not. It has the role of a meter, with its value and its range.
+- `lamp::Lamp`, what state a thing is in: on, waiting, away, new, failed or off (`LampState`), each a ring of its own
+  shape with its word beside it, or only read (`ring_only`). `draw::WaitingRing` and `draw::failed_ring` are its new
+  rings.
+- `DescriptionList::strip` puts every pair in one row, each as wide as it is, a fact under its name.
+- `Step::Sign` (50px, the name of a place), `Step::Banner` and `Step::Name` (36px and 18px, a thing's name) and
+  `Step::Value` (14px mono, a fact that is looked for), and `Step::name`. `web/line.css` has every step as a utility:
+  `step-sign`, `step-figure`, `step-body` and the rest.
+- **A board in dots.** `Board::with_variant(BoardVariant::Dots)`, and `Shelf`'s, draws one field of faint dots on a lattice
+  at 45 degrees and each `Piece` as a small screen of lit ones. Which dots are lit tells its state: all of them when it is
+  there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with
+  a crosshair, and what stands in a taken one steps back to hatching. Plates stay the default. The dots fall on whole
+  pixels of the screen, so each looks as the next, and get no larger than 8px: in a larger board the field goes on round
+  the cells. In small cells a name is as large as in a row, 14px.
+- `Piece::pointer` shows a pointer on a piece, and in dots those round it swell until they run together, still under
+  Reduce Motion. `Piece::wall` shows a bar on a side where nothing goes on. `Board` takes a style, such as a height, and in
+  dots the field goes on round its cells.
+- `draw::field`, a field of dots for a place nothing stands in, `Theme::field`, its colour, and `draw::Dot`, how large a dot
+  is by what it says. `web/line.css` has `--field`, `--dot-*` and the utility `dots-6`.
+- `saseon::test`: a scene writes a picture repeated edge to edge as one line with how many `tiles` it is.
+- `theme::on_plate`, which draws an element and what is in it as it stands on the plate, `Theme::inverted`, the theme it
+  is drawn in, `Theme::floating`, that of a box which opens over the window from there, and `Theme::scope`, which has
+  `cx.theme()` be a theme while something is made.
+- Steps of form, named by their use, beside `Space` and `Step`: `draw::Chamfer` (how deep a corner is cut: a key, a row, a
+  plate, the window), `draw::Stroke` (how thick a line is), `draw::Hatch`, `draw::Fade` (how much of itself a thing that
+  is not now keeps) and `motion::Pace` (how long a change takes). `draw::cut` makes a plate's cut from a `Chamfer`, and
+  `ThemeStyled::fade` draws a box as faint as a `Fade` says. `web/line.css` has the same steps as custom properties
+  (`--cut-row`, `--stroke-mark`, `--pace-answer`, `--fade-disabled`), and `cut-tr-row` takes one.
+- Features that leave parts out, so that an app compiles less: `parts` (every part no other one stands on, from
+  `accordion` to `tree`), `chart`, `diff`, `carousel` and `speech`. All are on by default; an app that uses none of them
+  takes saseon with `default-features = false`. The README says what each holds.
+- `window::put_away(window, cx)` takes one window off the screen and keeps it, on macOS, as an app does that stays in the
+  menu bar when its window is closed. `Window::activate_window` brings it back. `App::hide` hides every window of the app
+  and lets the system show them all again. `window::is_put_away` says whether one is, and Cycle Through Windows passes it
+  by. (#138)
+- `live_picture`: a picture that changes in parts while it is shown, as another computer's screen, a camera or a game
+  does. The app gives it as `Tile`s; one that is a clone of a tile shown before is not uploaded again, and one that is
+  gone leaves the window's atlas. `LivePicture` draws all of it in its box, sharp where the box has its pixels,
+  `LivePictureState::pixel_at` says which pixel a place in the window is on, and `Pointer` says what the pointer looks
+  like over it: the system's, none, or one the app gives. On macOS the system itself shows that one, so it moves apart
+  from the window's frames (#137); on Windows it is drawn in the window in place of the system's (#135).
+- `board`: a grid of cells things stand in, for a reader to arrange. A `Board` holds a `Piece` in each cell, a `Join`
+  between two neighbours (live with a word over it, or down) and, while something is being placed, a `Slot` over each
+  cell that takes it or refuses. A `Shelf` beside it holds what has no cell yet. A piece is there, in the accent, not
+  settled, out of reach, new or set aside (`PieceVariant`), stands on a foot if asked, and has small commands under it;
+  the pointer picks it up and the arrow keys move it, and what a move does is the app's (`Board::on_drag`,
+  `Piece::on_nudge`). (#165)
+- `keys::pressed_key`: the key of the key event being handled by its place on the keyboard, left and right apart, for
+  what is typed into elsewhere (macOS) (#135).
 - `IconName` names GPUI Kit 1.0's whole icon catalog, 1830 names: saseon's glyphs, and Lucide 1.43.0's for the rest,
   their lines in the line's stroke (ISC; `assets/LICENSE-LUCIDE`). `Assets` still holds only saseon's; `AllAssets`
   holds every one and `icon_assets!(Extra, [Coffee, Bike])` only those named, as GPUI Kit's, at `saseon::assets`.
@@ -216,18 +468,41 @@ says so here with how to move.
   pickers are `Focusable`.
 - `Toolbar::child` takes a `ToolbarGroup`, which is `Sizable` and an element of its own, as GPUI Kit's; a group given
   so is the toolbar's group, as with `Toolbar::group`.
+- `TabBar::axis(Axis::Vertical)` runs a bar's tabs down the side of a window: a 64px column of icons on the panel, each
+  tab named in a tooltip at its right, the chosen one a step off the panel with a bar of the signal colour down its left
+  edge. Up and Down move the focus between them. `Tab::dot` marks one whose page has something new. GPUI Kit's `TabBar`
+  runs along a row only (#116).
 - `TabBar::child` and `children` take a tab's words or its glyph (`&str`, `String`, `SharedString`, `Icon`,
   `IconName` are `Into<Tab>`), as GPUI Kit's.
 - `CommandItem` and `CommandGroup` are `Into<CommandEntry>`, as GPUI Kit's.
 - `Size` and `DialogEntrance` are read and written with serde, as GPUI Kit's, for an action that carries one.
+- `cut(Cut)` on `Button`, `Chip` and `Toggle`, square unless told, and on `Popover`, `Dialog`, `AlertDialog` and
+  `Notification`, which keep their bottom right corner cut unless told: the app chooses the corners, as it does on a
+  `Card`. The fill, the line and the focus ring go along the cut in every state (#134).
 - `Button::icon` takes a `Spinner` or a `ProgressCircle` as well as a glyph (`button::ButtonIcon`,
   `ButtonIconVariant`), as GPUI Kit's; a spinner or a ring stays while the button is loading.
+- `Button::on_hold(time, action)`: a button that runs only once it has been held for `time`, for a command that is hard
+  to take back. The pointer, a finger, or Space or Return on the focused button holds it; let go early and nothing runs.
+  A ring stands in for the pointer on it and fills with the accent over `time`, whole at once under reduced motion.
+  Assistive technology reads its tooltip after its name ("Hold to stop") and how far the hold has come, 0 to 100 (#117).
+- `Button::hold_hint` says for a moment that a hold ended early ("Keep holding"), in place of the tooltip and to
+  assistive technology, while the button's icon swings, held still under reduced motion. `Button::on_let_go` tells the
+  app (#131).
+- `saseon::test::SceneTest::draw_after_waiting`, with `test-support`: draws the frame after the app's clock has moved on
+  from the input, so what is halfway through its time shows (#117).
 - `saseon_assets::hold` keeps SVG bytes in saseon's asset source under a path of their own, for a part to draw an
   icon made from bytes.
 - `Input::list` offers a `ListState`'s rows under the input as the text is typed, as GPUI Kit's and an HTML
   `<input list>`: the list searches with the text, Down and Up go along the rows, Return chooses one (the delegate's
   `confirm` writes it) and Escape puts it away; Return with no row selected sends `PressEnter` with the typed text.
   It floats in saseon's box, as wide as the input.
+- A long press on an `Input`, a `Textarea` or an `Editor` shows a handle at each end of the word it chose, which the
+  finger drags, and in a row over them Cut, Copy, Paste and Select All, those that do something now, as GPUI Kit's do.
+  It chose the word and showed nothing (#120).
+- Text a finger chose in a selectable `TextView` has a row over it with Copy and Select All. It had its handles, and no
+  way to copy it (#147).
+- The menus of an input, at a right press and at a long one, have Cut, Copy, Paste and Select All in the words the app
+  gives `app::install` and `app::set_words`. They were in English in every app (#120).
 - `WindowExt::focused_input` and `has_focused_input` give the input that has the focus, whichever kind, as an
   `input::AnyInputState`, as GPUI Kit's; each input files itself as it is drawn. An app's own type that implements
   `WindowExt` adds the two methods. `TabBar::context_menu` opens a menu for a tab from its place, and
@@ -312,7 +587,8 @@ says so here with how to move.
   markers), a `DiffState` holds its files, and `Diff` draws them split or unified, with folds, inline changes, hunk
   separators, conflicts and their resolution, decorations, gutter markers, annotations, line and text selection and
   copy, all taken into `saseon-kit` with Kit's tests. Drawn in the line language: the mono face on the panel, added
-  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons.
+  lines tinted with the success role and removed ones with the error role, its buttons saseon's ghost buttons, the
+  focus ring around it while the keys go to it (#154).
   `highlighter` is Kit's without a parser (`SyntaxHighlighter`, `Language`, `LanguageConfig`, `LanguageRegistry`), so
   a diff is not syntax-highlighted unless the app gives it `DiffState::with_syntax_highlighter`; Kit's
   `HighlightTheme` is its colour, which saseon's theme replaces. `IconName::ArrowDown` and
@@ -420,6 +696,43 @@ says so here with how to move.
   error in the danger colour.
 - `input::{Editor, EditorState}`, the behaviour layer's code editor framed as a field: the monospace face, line
   numbers in a gutter on the panel, the caret's line in `panel2`, a hair line round it that turns ink with the focus.
+- `ThemeStyled::faint` draws a picture as a `Card` draws its own while it is out of reach. (#169)
+
+### Fixed
+
+- Pressing a button keeps its corner cuts at their resting depth on desktop and web. (#217)
+- In the gallery library, clicking the current group returns to its heading and toggles its list.
+  Its chevron toggles the list without moving the page.
+- `ButtonGroup`, segmented toggle groups and horizontal tab bars share one outline. With cut corners, only the bottom left and top right of the group are cut.
+- Settings stay in place when the page’s reset button appears or disappears. (#213)
+- A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
+  short. A separator between ruled rows is a band, where it was a third line beside two.
+- The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
+  short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
+  what it stood on.
+- The line of a `Card` that can be pressed is ink under the pointer, along its cut, as its documentation says. Nothing of
+  it showed (#145).
+- A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
+- Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
+  shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is
+  on its way out is not pressed again. (#166)
+- Assistive technology reads the description of a form's `Field`, and its error, which is announced as it appears. A
+  `DescriptionList` is read as one, its names as terms and its values as their definitions. (#167)
+- A title longer than its `Dialog` wraps, where it ran out over the dialog's edge. (#168)
+- The caret of a filled `Button` turns with its words and its icon under the pointer and while it is held down. (#170)
+- Diff and Markdown examples use the bundled JetBrains Mono from the first frame, so they also open in the web gallery.
+- An example of a part takes the width of its frame, up to its own. On a phone it was cut at the frame's edge, and those
+  of `Diff` and `Settings` on a desktop too. (#199)
+- On Linux a local program could cut an app off from D-Bus with a header field `zbus` did not know
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)). `Cargo.lock` takes the corrected 5.19.1
+  and 6.9.0, and `deny.toml` needs no exception. An app takes them with `cargo update`. (#193)
+- A page scrolls to a `Card`, a `ListItem`, a row of a `Sidebar`, a step of a `Stepper`, a star of a `Rating`, a
+  `LinkedText`, a `List`, a `Tree`, a `DataTable`, and a `Piece`, a `Slot` and a `Shelf` of a `Board` that Tab reaches out
+  of sight, as it does to every other control (#156). A link in a `TextView` does not come into view yet (#202).
+- `DatePicker` opens its calendar on what the field shows. The month in view, the day the arrow keys had gone to and the
+  first day of a span stayed from the last time, so Return could choose a day nobody meant (#161).
+- The English and Korean homepages show the public module paths for `assets::Assets`, `label::Label` and its methods,
+  and `theme::Scheme`. A test fails on a name in the site's words that is not one of saseon's public ones. (#67)
 
 ## [0.6.0] - 2026-12-16
 
@@ -1574,7 +1887,8 @@ Old names and their new ones, all of which break:
   - `ui`: `Toggle`, `OptionRow`, `Tip`, `Toast` and `AskDialog`.
 - GPUI from crates.io, pinned exactly at `=0.3.0`.
 
-[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/bunny-holes/saseon/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/bunny-holes/saseon/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/bunny-holes/saseon/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/bunny-holes/saseon/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/bunny-holes/saseon/compare/v0.3.1...v0.4.0

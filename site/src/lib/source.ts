@@ -54,16 +54,6 @@ export function linesStarting(source: string, starts: string[], path: string): s
   });
 }
 
-/**
- * A dependency line of the gallery's manifest as an app writes it: the path inside this repository becomes `source`, the
- * repository and its tag. A line with no path stops the build.
- */
-export function asApp(line: string, source: string, path: string): string {
-  const app = line.replace(/path = "[^"]+"/, source);
-  if (app === line) throw new Error(`${path}: ${line} has no path`);
-  return app;
-}
-
 /** One step of a role's palette: its number (50 to 950) and its OKLCH colour as written. */
 export interface Shade {
   shade: number;
@@ -94,22 +84,22 @@ export interface Pairing {
 }
 
 /**
- * The schemes of web/themes in the order theme/src/scheme.rs gives them, each read from its file (`files` holds them by
+ * The schemes of web/themes in the order src/theme/scheme.rs gives them, each read from its file (`files` holds them by
  * file name). A scheme with no file, or a file with no scheme, stops the build.
  */
 export function schemes(schemeRs: string, files: Record<string, string>): Scheme[] {
   const names = [...schemeRs.matchAll(/pub const \w+: Self = Self::new\("(\w+)"/g)].map(
     ([, name]) => name,
   );
-  if (names.length === 0) throw new Error("theme/src/scheme.rs: no Scheme has a name");
+  if (names.length === 0) throw new Error("src/theme/scheme.rs: no Scheme has a name");
   const stray = Object.keys(files).find((file) => !names.includes(file.replace(/\.css$/, "")));
-  if (stray) throw new Error(`web/themes/${stray}: theme/src/scheme.rs has no Scheme of that name`);
+  if (stray) throw new Error(`web/themes/${stray}: src/theme/scheme.rs has no Scheme of that name`);
   return names.map((name) => {
     const path = `web/themes/${name}.css`;
     const css = files[`${name}.css`];
     if (!css)
       throw new Error(
-        `${path}: theme/src/scheme.rs has Scheme ${name} and there is no file for it`,
+        `${path}: src/theme/scheme.rs has Scheme ${name} and there is no file for it`,
       );
     if (!css.includes(`[data-theme="${name}"]`))
       throw new Error(`${path}: not taken with data-theme="${name}"`);
@@ -146,7 +136,7 @@ function ramps(css: string, path: string): Ramp[] {
 }
 
 /**
- * The tokens `Token::pairing` in theme/src/token.rs pairs out of a scheme, by the names `Token::name` gives them, as
+ * The tokens `Token::pairing` in src/theme/token.rs pairs out of a scheme, by the names `Token::name` gives them, as
  * pairs of palette colours: `Self::Ground => Pairing::of(Surface, S200, S950)` is surface-200 in light and surface-950
  * in dark, and `Pairing::on` the colour of text on those shades.
  */
@@ -154,34 +144,34 @@ export function themePairs(tokenRs: string): Pairing[] {
   const token = tokenRs.slice(tokenRs.indexOf("impl Token {"));
   const names = new Map(
     [
-      ...between(token, "pub const fn name(self)", "\n    }\n", "theme/src/token.rs").matchAll(
+      ...between(token, "pub const fn name(self)", "\n    }\n", "src/theme/token.rs").matchAll(
         /Self::(\w+) => "(\w+)"/g,
       ),
     ].map(([, variant, name]) => [variant, name]),
   );
-  const body = between(token, "pub const fn pairing(self)", "\n    }\n", "theme/src/token.rs");
+  const body = between(token, "pub const fn pairing(self)", "\n    }\n", "src/theme/token.rs");
   const pairs = [
     ...body.matchAll(/((?:Self::\w+(?: \| )?)+) => Pairing::(of|on)\((\w+), S(\d+), S(\d+)\)/g),
   ].flatMap(([, variants, kind, role, light, dark]) => {
     const colour = role.toLowerCase() + (kind === "on" ? "-contrast" : "");
     return [...variants.matchAll(/Self::(\w+)/g)].map(([, variant]) => {
       const name = names.get(variant);
-      if (!name) throw new Error(`theme/src/token.rs: Token::${variant} has no name`);
+      if (!name) throw new Error(`src/theme/token.rs: Token::${variant} has no name`);
       return { name, light: `${colour}-${light}`, dark: `${colour}-${dark}` };
     });
   });
-  if (pairs.length === 0) throw new Error("theme/src/token.rs: Token::pairing pairs no token");
+  if (pairs.length === 0) throw new Error("src/theme/token.rs: Token::pairing pairs no token");
   return pairs;
 }
 
 /**
- * The tokens of web/line.css's :root (and [data-theme]) as pairs of palette colours. A token derived by mixing (`--accent-hover`) is not a
- * pair and is left out.
+ * The tokens of web/line.css's :root (and [data-theme]) as pairs of palette colours. A token derived by mixing
+ * (`--accent-hover`) and the black of a shadow (`--shadow`) are no pairs and are left out.
  */
 export function pairings(lineCss: string): Pairing[] {
   const root = between(lineCss, "[data-theme] {", "\n}", "web/line.css");
   return [...root.matchAll(/^\s*--([\w-]+): (.+);$/gm)]
-    .filter(([, , value]) => !value.startsWith("color-mix("))
+    .filter(([, , value]) => !value.startsWith("color-mix(") && !value.includes("rgb(0 0 0 / "))
     .map(([, name, value]) => {
       const both = /^light-dark\(var\(--color-([\w-]+)\), var\(--color-([\w-]+)\)\)$/.exec(value);
       if (both) return { name, light: both[1], dark: both[2] };
@@ -192,6 +182,116 @@ export function pairings(lineCss: string): Pairing[] {
       if (one) return { name, light: one[1], dark: one[1] };
       throw new Error(`web/line.css: --${name} is not a pair of palette colours`);
     });
+}
+
+/** One step of form: its name in the crate, and its number in pixels, milliseconds or shares of one. */
+export interface FormStep {
+  name: string;
+  value: number;
+}
+
+/** The steps of `scale` (`Chamfer`, `Lift`, `Stroke`, `Pace`) in src/theme/form.rs, each with what its `read` (`px`, `ms`) gives. */
+export function formSteps(formRs: string, scale: string, read: string): FormStep[] {
+  const path = "src/theme/form.rs";
+  const item = between(formRs, `impl ${scale} {`, "\n}\n", path);
+  const body = between(`${item}\n`, `pub const fn ${read}(self)`, "\n    }\n", path);
+  const steps = [...body.matchAll(/Self::(\w+) => ([\d.]+)/g)].map(([, name, value]) => ({
+    name,
+    value: Number(value),
+  }));
+  if (steps.length === 0) throw new Error(`${path}: ${scale}::${read} gives no step a number`);
+  return steps;
+}
+
+/** A screen of dots, counted in half steps of its lattice from the top left of its picture: which are lit, and the room
+ * round its name, in which none stands. */
+export interface DotScreen {
+  lit: [x: number, y: number][];
+  room?: { left: number; top: number; right: number; bottom: number };
+}
+
+/**
+ * The screens a test of the crate draws in letters (src/board/snapshots/saseon__board__dots__tests__dots.snap), by the
+ * line over each. `@` is a lit dot and `.` one of the field; where neither stands on the lattice is the name's room.
+ */
+export function dotScreens(snapshot: string): Record<string, DotScreen> {
+  const path = "src/board/snapshots/saseon__board__dots__tests__dots.snap";
+  const pictures = snapshot.slice(snapshot.lastIndexOf("---\n") + 4).trimEnd();
+  return Object.fromEntries(
+    pictures.split("\n\n").map((picture) => {
+      const [says, ...rows] = picture.split("\n");
+      const lit: DotScreen["lit"] = [];
+      const free: DotScreen["lit"] = [];
+      for (const [y, row] of rows.entries()) {
+        for (let x = 0; x < row.length; x += 1) {
+          if (row[x] === "@") lit.push([x, y]);
+          // The first dot of the first row is one half step in, so a dot stands where the two add up to an odd number.
+          else if (row[x] === " " && (x + y) % 2 === 1) free.push([x, y]);
+        }
+      }
+      if (lit.length === 0) throw new Error(`${path}: no dot is lit under "${says}"`);
+      const [across, down] = [free.map(([x]) => x), free.map(([, y]) => y)];
+      const room = free.length > 0 && {
+        left: Math.min(...across),
+        top: Math.min(...down),
+        right: Math.max(...across),
+        bottom: Math.max(...down),
+      };
+      return [says, { lit, ...(room && { room }) }];
+    }),
+  );
+}
+
+/** The number a constant of a Rust file holds. */
+export function rustNumber(source: string, name: string, path: string): number {
+  const found = new RegExp(`const ${name}: \\w+ = ([\\d.]+);`).exec(source);
+  if (!found) throw new Error(`${path}: no number ${name}`);
+  return Number(found[1]);
+}
+
+/** One step of text: its name in the crate, its font and its measures in pixels. */
+export interface TextStep {
+  name: string;
+  family: string;
+  size: number;
+  line: number;
+}
+
+/** The steps of text in src/theme/step.rs, in the order `Step::ALL` gives them. */
+export function textSteps(stepRs: string): TextStep[] {
+  const path = "src/theme/step.rs";
+  const given = (read: string) => {
+    const body = between(stepRs, `pub const fn ${read}(self)`, "\n    }\n", path);
+    const arms = body.matchAll(/((?:\|?\s*Self::\w+\s*)+)=>\s*\{?\s*([\w.]+)/g);
+    return new Map(
+      [...arms].flatMap(([, names, value]) =>
+        [...names.matchAll(/Self::(\w+)/g)].map(([, name]) => [name, value] as const),
+      ),
+    );
+  };
+  const [families, sizes, lines] = ["family", "size", "line_height"].map(given);
+  const all = between(stepRs, "pub const ALL:", "];", path);
+  return [...all.matchAll(/Self::(\w+)/g)].map(([, name]) => {
+    const [family, size, line] = [families.get(name), sizes.get(name), lines.get(name)];
+    if (!family || !size || !line) throw new Error(`${path}: Step::${name} is not whole`);
+    return { name, family, size: Number(size), line: Number(line) };
+  });
+}
+
+/** The characters saseon's own font is drawn for (xtask/src/lettering/drawing.rs), but for the small letters. */
+export function lettering(drawingRs: string): string[] {
+  const path = "xtask/src/lettering/drawing.rs";
+  const drawn = ["CAPITALS", "FIGURES", "MARKS", "ACCENTED"].map((list) => {
+    const rows = between(drawingRs, `const ${list}:`, "\n];", path);
+    const letters = [...rows.matchAll(/\(\s*'(\\u\{[0-9a-f]+\}|\\?.)',/gu)].map(([, letter]) =>
+      letter
+        .replace(/\\u\{([0-9a-f]+)\}/, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+        .replace(/^\\(.)$/, "$1"),
+    );
+    if (letters.length === 0) throw new Error(`${path}: ${list} draws no letter`);
+    return letters.join("");
+  });
+  return drawn;
 }
 
 /** The `version` of the first `[package]` in a Cargo.toml. */

@@ -1,27 +1,26 @@
-//! A choice of one among a few, drawn as one box: the chosen cell filled with the plate, a hair between the cells.
+//! A segmented choice fills the chosen cell up to the hairlines of its box.
 
-use std::any::type_name;
 use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Axis, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement,
-    StyleRefinement, Styled, Window, px, svg,
+    StyleRefinement, Styled, Window, div, px, svg,
 };
 use gpui_base as base;
 use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Fade, Outline, Stroke, focus_visible, plate};
 
-use crate::theme::{ActiveTheme as _, SANS, Theme};
+use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
 /// Toggles that belong together, as GPUI Kit's `ToggleGroup`: by itself any number of them on at once, each cell
 /// standing apart in its own hair box. [`Self::single`] makes it a choice of one, and [`Self::segmented`] draws it as one
-/// box with a hair line round it and between its cells, the chosen cell filled with the plate. Each cell is
+/// box with a hair line around it and between its cells. Only the outer ends follow the case’s cuts. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
@@ -228,10 +227,7 @@ impl RenderOnce for ToggleGroup {
         }
         let selected = self.items.iter().position(|item| item.checked);
         let height = height(self.size);
-        let look = Look {
-            height,
-            wrap: self.apart,
-        };
+        let look = Look::new(height, self.apart, count, cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -294,10 +290,7 @@ impl ToggleGroup {
         cx: &mut App,
     ) -> AnyElement {
         let theme = *cx.theme();
-        let look = Look {
-            height: height(self.size),
-            wrap: self.apart,
-        };
+        let look = Look::new(height(self.size), self.apart, self.items.len(), cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -336,61 +329,104 @@ impl ToggleGroup {
     }
 }
 
-/// The focus of the behaviour layer's tab `tab` in the list `list`, which the tab keeps for itself. The tab keeps it as
-/// element state under its own id, where GPUI renders it: under the list's component and the list's id, then the tab's
-/// component, each component scoped by its type's name. Read from there it is the same handle, which the tab list's test
-/// shows by the ring following the focus.
-pub(crate) fn tab_focus(
-    list: &ElementId,
-    tab: &ElementId,
-    window: &mut Window,
-    cx: &mut App,
-) -> FocusHandle {
-    let path = [
-        ElementId::from(type_name::<base::Tabs>()),
-        list.clone(),
-        ElementId::from(type_name::<base::Tab>()),
-    ];
-    within(&path, window, |window| {
-        window
-            .use_keyed_state(tab.clone(), cx, |_, cx| cx.focus_handle().tab_stop(false))
-            .read(cx)
-            .clone()
-    })
-}
-
-/// Runs `f` with the ids of `path` on the element id stack.
-fn within<R>(path: &[ElementId], window: &mut Window, f: impl FnOnce(&mut Window) -> R) -> R {
-    match path.split_first() {
-        Some((id, rest)) => window.with_id(id.clone(), |window| within(rest, window, f)),
-        None => f(window),
-    }
-}
-
-/// How a group is drawn: its height, and whether its cells stand apart.
+/// Joined cells share a case. Only the cells at its ends follow its cuts.
 pub(crate) struct Look {
-    pub(crate) height: f32,
-    pub(crate) wrap: bool,
+    height: f32,
+    wrap: bool,
+    count: usize,
+    case: Cut,
+    framed: bool,
+    rtl: bool,
 }
 
 impl Look {
+    pub(crate) fn new(height: f32, wrap: bool, count: usize, cx: &App) -> Self {
+        let case = if !wrap && count > 0 {
+            super::group_cut(cx)
+        } else {
+            Cut::default()
+        };
+        Self {
+            height,
+            wrap,
+            count,
+            case,
+            framed: true,
+            rtl: false,
+        }
+    }
+
+    /// Only default and segmented tabs share a frame. Match the physical ends of
+    /// the bar to the logical order the keyboard and drop targets follow.
+    #[cfg(feature = "parts")]
+    pub(crate) fn for_tabs(mut self, framed: bool, rtl: bool) -> Self {
+        self.framed = framed;
+        self.rtl = rtl;
+        if !framed {
+            self.case = Cut::default();
+        }
+        self
+    }
+
+    /// A tab bar can put another element between a tab and the end of the case.
+    #[cfg(any(feature = "parts", test))]
+    pub(crate) fn with_extras(mut self, prefix: bool, suffix: bool) -> Self {
+        let (left, right) = if self.rtl {
+            (suffix, prefix)
+        } else {
+            (prefix, suffix)
+        };
+        if left {
+            self.case.bottom_left = 0.;
+        }
+        if right {
+            self.case.top_right = 0.;
+        }
+        self
+    }
+
+    pub(crate) fn cell_cut(&self, at: usize) -> Cut {
+        let first = at == 0;
+        let last = at + 1 == self.count;
+        let (left, right) = if self.rtl {
+            (last, first)
+        } else {
+            (first, last)
+        };
+        super::end_cut(self.case, left, right).grown(-Stroke::Hair.px())
+    }
+
     /// Draws the group's box on `group`.
-    pub(crate) fn group<E: Styled + InteractiveElement + IntoElement>(
+    pub(crate) fn group<E: Styled + InteractiveElement + ParentElement + IntoElement>(
         &self,
         group: E,
         theme: &Theme,
         id: ElementId,
     ) -> E {
         let group = group.debug_selector(move || id.to_string()).flex();
-        let group = if self.wrap {
-            group.flex_wrap().gap(px(4.))
+        let group = if self.rtl {
+            group.flex_row_reverse()
         } else {
             group
-                .flex_none()
-                .h(px(self.height))
-                .border_1()
-                .border_color(theme.hair())
-                .bg(theme.panel())
+        };
+        let group = if self.wrap {
+            group.flex_wrap().gap(px(4.))
+        } else if !self.framed {
+            group.flex_none().h(px(self.height))
+        } else {
+            let group = group.flex_none().h(px(self.height)).border_1();
+            if self.case == Cut::default() {
+                group.border_color(theme.hair()).bg(theme.panel())
+            } else {
+                group
+                    .relative()
+                    .border_color(gpui::transparent_black())
+                    .child(div().absolute().inset(px(-Stroke::Hair.px())).child(plate(
+                        self.case,
+                        Some(theme.panel()),
+                        Some(theme.hair()),
+                    )))
+            }
         };
         group
             .font_family(SANS)
@@ -471,6 +507,15 @@ pub(crate) struct Extra {
     pub(crate) prefix: Option<AnyElement>,
     pub(crate) suffix: Option<AnyElement>,
     pub(crate) style: gpui::StyleRefinement,
+    pub(crate) mark: Option<CellMark>,
+    pub(crate) overlay: Option<AnyElement>,
+}
+
+/// A tab's own selection mark and the ink and focus outline that go with it.
+pub(crate) struct CellMark {
+    pub(crate) layer: AnyElement,
+    pub(crate) outline: Outline,
+    pub(crate) inverted: bool,
 }
 
 impl Face {
@@ -518,10 +563,14 @@ impl Cell {
         } = self;
         let height = look.height;
         let id = face.id.clone();
-        let selector = id.to_string();
-        let fore = if chosen { theme.onplate() } else { theme.ink() };
+        let inverted = chosen && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
+        let fore = if inverted {
+            theme.onplate()
+        } else {
+            theme.ink()
+        };
         let cell = cell
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .relative()
             .flex_none()
             .flex()
@@ -529,10 +578,12 @@ impl Cell {
             .justify_center()
             .gap(px(6.));
         let cell = if look.wrap {
-            cell.h(px(height))
-                .border_1()
-                .border_color(theme.hair())
-                .bg(theme.panel())
+            let cell = cell.h(px(height)).border_1();
+            if chosen {
+                cell.border_color(gpui::transparent_black())
+            } else {
+                cell.border_color(theme.hair()).bg(theme.panel())
+            }
         } else {
             cell.h_full()
         };
@@ -541,40 +592,89 @@ impl Cell {
         } else {
             cell.px(px(if height < 36. { 10. } else { 14. }))
         };
-        let cell = if at > 0 && !look.wrap {
-            cell.border_l_1().border_color(theme.hair())
+        let cell = if at > 0 && !look.wrap && look.framed {
+            let cell = if look.rtl {
+                cell.border_r_1()
+            } else {
+                cell.border_l_1()
+            };
+            cell.border_color(theme.hair())
         } else {
             cell
         };
-        let cell = if chosen { cell.bg(theme.plate()) } else { cell };
+        let shape = if let Some(mark) = &face.extra.mark {
+            mark.outline
+        } else if look.wrap {
+            Outline::current(cx, Chamfer::Key, chosen)
+        } else {
+            Outline::Cut(look.cell_cut(at))
+        };
+        let cell = if let Some(mark) = face.extra.mark {
+            cell.child(mark.layer)
+        } else if chosen {
+            // The plate lies over the line of a cell that has one of its own.
+            let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
+            cell.child(
+                div()
+                    .absolute()
+                    .inset(px(over))
+                    .child(shape.plate(Some(theme.plate()), None)),
+            )
+        } else {
+            cell
+        };
+        let cut_hover = !chosen && look.cell_cut(at) != Cut::default();
+        let enabled = select.is_some() || face.extra.overlay.is_some();
+        let cell = if cut_hover && enabled {
+            let group: SharedString = format!("cell-{id}").into();
+            cell.group(group.clone()).child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .invisible()
+                    .group_hover(group, StyleRefinement::visible)
+                    .child(shape.plate(Some(theme.panel2()), None)),
+            )
+        } else {
+            cell
+        };
         let cell = cell.text_color(fore);
         let Extra {
             prefix,
             suffix,
             style,
+            overlay,
+            ..
         } = face.extra;
-        let cell = cell.refine_style(&style).children(prefix);
+        let cell = cell
+            .refine_style(&style)
+            .children(prefix.map(|prefix| turned(inverted, prefix)));
         let cell = match face.icon {
             Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
             None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
         };
-        let cell = cell.children(suffix);
-        let Some(select) = select else {
-            return cell.opacity(0.45).off();
-        };
+        let cell = cell
+            .children(suffix.map(|suffix| turned(inverted, suffix)))
+            .children(overlay);
+        if !enabled {
+            return cell.opacity(Fade::Disabled.share()).off();
+        }
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
-        let cell = if chosen {
+        let cell = if chosen || cut_hover {
             cell
         } else {
             cell.hover(move |style| style.bg(theme.panel2()))
         };
         let cell = if keyboard {
-            cell.child(focus_ring(Cut::default(), theme.ring()))
+            cell.child(shape.focus(theme.ring()))
         } else {
             cell
         };
-        let cell = cell.acting(select, at, chosen);
+        let cell = match select {
+            Some(select) => cell.acting(select, at, chosen),
+            None => cell,
+        };
         let cell = match go {
             Some(go) => cell.on_key_down(move |event: &KeyDownEvent, window, cx| {
                 if let Some(to) = Move::of_key(&event.keystroke.key) {
@@ -604,6 +704,23 @@ mod tests {
     use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+
+    #[gpui::test]
+    fn joined_cells_follow_only_their_outer_corners(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            let row = Look::new(36., false, 3, cx);
+            let depth = Chamfer::Key.px();
+            let inset = -Stroke::Hair.px();
+            assert_eq!(row.case, Cut::top_right_and_bottom_left(depth));
+            assert_eq!(row.cell_cut(0), Cut::bottom_left(depth).grown(inset));
+            assert_eq!(row.cell_cut(1), Cut::default());
+            assert_eq!(row.cell_cut(2), Cut::top_right(depth).grown(inset));
+            let single = Look::new(36., false, 1, cx);
+            assert_eq!(single.cell_cut(0), row.case.grown(inset));
+            let with_suffix = row.with_extras(false, true);
+            assert_eq!(with_suffix.cell_cut(2), Cut::default());
+        });
+    }
 
     struct Probe {
         look: usize,

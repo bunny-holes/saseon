@@ -7,8 +7,8 @@
 // `CarouselPaginationItem`) are drawn in saseon on its own button, so they are not here; the root draws the focus ring the
 // design layer hands it (`Carousel::focus_ring_element`) in place of Kit's theme's; the snap spring is Kit's
 // `spring_move` as a value (`CarouselContent::snap_spring`) in place of the theme's motion token; the labels are Kit's
-// English words in place of its locale table. The tests, which draw Kit's button and theme, are saseon's own
-// (`src/carousel.rs`).
+// English words in place of its locale table; a borrow Clippy finds needless is gone. The tests, which draw Kit's button
+// and theme, are saseon's own (`src/carousel.rs`).
 
 use std::{panic::Location, rc::Rc, sync::Arc, time::Duration};
 
@@ -260,7 +260,7 @@ impl CarouselGeometry {
             viewport: relative(handle.bounds()),
             frame: Bounds::new(Point::default(), frame.size),
             items: (0..state.item_count().min(rendered_item_count))
-                .filter_map(|ix| handle.bounds_for_item(ix + item_offset).map(&relative))
+                .filter_map(|ix| handle.bounds_for_item(ix + item_offset).map(relative))
                 .collect(),
             has_runway,
             revision: 0,

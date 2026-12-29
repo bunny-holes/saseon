@@ -1,20 +1,20 @@
 //! The draft's ask dialog (`design/src/lib/components/AskDialog.svelte`): a question before a risky action.
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla,
-    InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::StyledExt as _;
 
 use super::{
     Close, Closed, ContentBuilder, DialogButtonProps, DialogContent, DialogEntrance, DialogProps,
-    Layer, answers, plain_text, veil,
+    Layer, answers, cast, plain_text, veil,
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
@@ -37,6 +37,7 @@ use crate::{Disableable as _, Sizable as _, component::Size};
 #[derive(IntoElement)]
 pub struct AlertDialog {
     style: StyleRefinement,
+    cut: Cut,
     trigger: Option<AnyElement>,
     content: Option<ContentBuilder>,
     footer: Option<AnyElement>,
@@ -64,6 +65,7 @@ impl AlertDialog {
     pub fn new(_: &mut App) -> Self {
         Self {
             style: StyleRefinement::default(),
+            cut: cut(Chamfer::Plate),
             trigger: None,
             content: None,
             footer: None,
@@ -96,6 +98,13 @@ impl AlertDialog {
     #[must_use]
     pub fn confirm(mut self) -> Self {
         self.button_props.show_cancel = Some(true);
+        self
+    }
+
+    /// Which corners are cut: the bottom right one, 18px, unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -209,7 +218,10 @@ impl AlertDialog {
     }
 
     /// A press on the scrim never answers an alert dialog: kept for GPUI Kit's call.
-    #[deprecated(note = "an alert dialog never closes from a press on the scrim")]
+    #[deprecated(
+        since = "0.7.0",
+        note = "an alert dialog never closes from a press on the scrim"
+    )]
     #[must_use]
     pub fn overlay_closable(self, _: bool) -> Self {
         self
@@ -318,13 +330,8 @@ impl Styled for AlertDialog {
 }
 
 const WIDTH: f32 = 400.;
-/// The corner the dialog has cut.
-const CUT: f32 = 18.;
 /// The draft's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
-/// The draft's `rgb(0 0 0 / .35)` shadow's drop and spread.
-const SHADOW_DROP: f32 = 24.;
-const SHADOW_BLUR: f32 = 48.;
 
 const BODY_PADDING: f32 = 20.;
 const BODY_GAP: f32 = 16.;
@@ -338,6 +345,10 @@ const DETAIL_TOP: f32 = 6.;
 const DETAIL_SIZE: f32 = 14.;
 const DETAIL_LINE_HEIGHT: f32 = 21.;
 
+/// Where the close button stands: clear of the cut corner, as a dialog's does.
+const CLOSE_TOP: f32 = 14.;
+const CLOSE_RIGHT: f32 = 12.;
+
 const FOOTER_PADDING: f32 = 12.;
 const FOOTER_GAP: f32 = 8.;
 
@@ -348,8 +359,6 @@ const COMMAND_BORDER: f32 = 1.;
 const COMMAND_GAP: f32 = 8.;
 const COMMAND_TEXT: f32 = 14.;
 const COMMAND_ICON: f32 = 16.;
-/// The go-ahead button sits in the dialog's cut corner, so it takes the draft's `cut-br-9`.
-const COMMAND_CUT: f32 = 9.;
 
 /// What the go-ahead and Cancel run, `(confirm, cancel)`, when the dialog answers at all.
 type Answers = Option<(Closed, Closed)>;
@@ -401,6 +410,8 @@ impl RenderOnce for AlertDialog {
             }
             None => None,
         };
+        // Drawn in a view of the app's it stands on no veil.
+        let veiled = host.is_some() && props.overlay;
         let dialog = div()
             .id("ask")
             .debug_selector(|| "ask".to_owned())
@@ -412,19 +423,8 @@ impl RenderOnce for AlertDialog {
             .flex_col()
             .p(px(BORDER))
             .text_color(theme.ink())
-            // The box shadow is a rectangle, so it ignores the cut corner that the draft's shadow follows.
-            .shadow(vec![BoxShadow {
-                color: theme.deep_shadow(),
-                offset: point(px(0.), px(SHADOW_DROP)),
-                blur_radius: px(SHADOW_BLUR),
-                spread_radius: px(0.),
-                inset: false,
-            }])
-            .child(plate(
-                Cut::bottom_right(CUT),
-                Some(theme.panel()),
-                Some(theme.ink()),
-            ))
+            .child(shadow(self.cut, Lift::Dialog, cast(veiled, &theme)))
+            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             .refine_style(&self.style)
             .children(words)
             .children(content)
@@ -432,15 +432,21 @@ impl RenderOnce for AlertDialog {
             .when(props.close_button, |dialog| {
                 let cancel = answer.as_ref().map(|(_, cancel)| cancel.clone());
                 dialog.child(
-                    div().absolute().top(px(8.)).right(px(8.)).child(
-                        Button::icon_only("ask-close", IconName::Close, "Close")
-                            .ghost()
-                            .with_size(Size::Small)
-                            .disabled(cancel.is_none())
-                            .when_some(cancel, |button, cancel| {
-                                button.on_click(move |event, window, cx| cancel(event, window, cx))
-                            }),
-                    ),
+                    div()
+                        .absolute()
+                        .top(px(CLOSE_TOP))
+                        .right(px(CLOSE_RIGHT))
+                        .child(
+                            Button::icon_only("ask-close", IconName::Close, "Close")
+                                .ghost()
+                                .with_size(Size::Small)
+                                .disabled(cancel.is_none())
+                                .when_some(cancel, |button, cancel| {
+                                    button.on_click(move |event, window, cx| {
+                                        cancel(event, window, cx);
+                                    })
+                                }),
+                        ),
                 )
             });
         match host {
@@ -691,11 +697,7 @@ fn command(
             .line_height(px(COMMAND_TEXT))
             .text_color(color)
             .when_some(fill, |button, fill| {
-                button.child(plate(
-                    Cut::bottom_right(COMMAND_CUT),
-                    Some(fill),
-                    Some(fill),
-                ))
+                button.child(plate(cut(Chamfer::Key), Some(fill), Some(fill)))
             })
             .when_some(icon, |button, icon| {
                 button.child(
@@ -934,12 +936,17 @@ mod tests {
         .collect()
     }
 
-    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`).
+    /// The colour of what the scene draws as `what` at `at` (`x,y`), as large as `size` (`wxh`): the last, which lies
+    /// over the others, and no plate's line.
     fn colour_at<'a>(frame: &'a str, what: &str, at: &str, size: &str) -> Option<&'a str> {
-        frame.lines().find_map(|line| {
+        frame.lines().rev().find_map(|line| {
             let words: Vec<&str> = line.split_whitespace().collect();
-            (words.len() >= 4 && words[0] == what && words[2] == at && words[3] == size)
-                .then_some(words[1])
+            (words.len() >= 4
+                && words[0] == what
+                && words[2] == at
+                && words[3] == size
+                && words.get(4) != Some(&"edges"))
+            .then_some(words[1])
         })
     }
 
@@ -965,9 +972,9 @@ mod tests {
                 );
                 let (yes, expected) = match *state {
                     "disabled" => (colour_at(frame, "path", "378,208", "109x36"), Danger::Fill),
-                    "rest" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Fill),
-                    "yes hover" => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Lit),
-                    _ => (colour_at(frame, "quad", "380,208", "107x36"), Danger::Held),
+                    "rest" => (colour_at(frame, "path", "380,208", "107x36"), Danger::Fill),
+                    "yes hover" => (colour_at(frame, "path", "380,208", "107x36"), Danger::Lit),
+                    _ => (colour_at(frame, "path", "380,208", "107x36"), Danger::Held),
                 };
                 assert_eq!(
                     yes,

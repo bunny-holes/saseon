@@ -11,6 +11,7 @@ mod alert_dialog;
 mod attachment;
 mod avatar;
 mod badge;
+mod board;
 mod breadcrumb;
 mod button;
 mod button_group;
@@ -42,6 +43,7 @@ mod icon;
 mod input;
 mod kbd;
 mod label;
+mod lamp;
 mod link;
 mod linked_text;
 mod list;
@@ -50,18 +52,21 @@ mod live_region;
 mod menu;
 mod message;
 mod message_scroller;
+mod meter;
 mod native_menu;
 mod nav_stack;
 mod notification;
 mod number_input;
 mod otp_input;
 mod pagination;
+mod plate;
 mod popover;
 mod progress;
 mod progress_circle;
 mod questionnaire;
 mod radio;
 mod rating;
+mod readout;
 mod resizable;
 mod scroll;
 mod select;
@@ -93,15 +98,17 @@ mod tree;
 mod virtual_list;
 mod window_border;
 
-use gpui::{
-    AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
-    px,
-};
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
 use saseon::message_scroller::MessageScrollerState;
 use saseon::slider::SliderState;
 use saseon::theme::SANS;
+use saseon::{
+    AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
+};
+
+use crate::groups::Group;
 
 /// A part of saseon with a page of its own, by the name its page and the gallery's `part` take.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -148,6 +155,9 @@ pub(crate) enum Part {
     Alert,
     Progress,
     ProgressCircle,
+    Meter,
+    Readout,
+    Lamp,
     Chart,
     Speech,
     Spinner,
@@ -158,6 +168,7 @@ pub(crate) enum Part {
     CornerLabel,
     Avatar,
     Card,
+    Plate,
     GroupBox,
     Collapsible,
     Accordion,
@@ -181,6 +192,7 @@ pub(crate) enum Part {
     TextView,
     NavStack,
     GridLayout,
+    Board,
     Kbd,
     Icon,
     TitleBar,
@@ -196,96 +208,12 @@ pub(crate) enum Part {
 }
 
 impl Part {
-    /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 87] = [
-        Self::Button,
-        Self::Toggle,
-        Self::ToggleGroup,
-        Self::ButtonGroup,
-        Self::DropdownButton,
-        Self::Toolbar,
-        Self::Checkbox,
-        Self::Radio,
-        Self::Switch,
-        Self::Tabs,
-        Self::Chip,
-        Self::Tag,
-        Self::Link,
-        Self::Clipboard,
-        Self::LinkedText,
-        Self::Breadcrumb,
-        Self::Pagination,
-        Self::Stepper,
-        Self::Input,
-        Self::Textarea,
-        Self::Editor,
-        Self::NumberInput,
-        Self::OtpInput,
-        Self::Form,
-        Self::Questionnaire,
-        Self::Slider,
-        Self::Rating,
-        Self::Select,
-        Self::Combobox,
-        Self::Command,
-        Self::Tooltip,
-        Self::Popover,
-        Self::HoverCard,
-        Self::Menu,
-        Self::NativeMenu,
-        Self::Notification,
-        Self::Dialog,
-        Self::AlertDialog,
-        Self::Sheet,
-        Self::Alert,
-        Self::Progress,
-        Self::ProgressCircle,
-        Self::Chart,
-        Self::Speech,
-        Self::Spinner,
-        Self::Skeleton,
-        Self::Shimmer,
-        Self::Empty,
-        Self::Badge,
-        Self::CornerLabel,
-        Self::Avatar,
-        Self::Card,
-        Self::GroupBox,
-        Self::Collapsible,
-        Self::Accordion,
-        Self::Separator,
-        Self::Setting,
-        Self::Diff,
-        Self::List,
-        Self::Tree,
-        Self::ListItem,
-        Self::DescriptionList,
-        Self::Table,
-        Self::Surface,
-        Self::Scroll,
-        Self::Carousel,
-        Self::Attachment,
-        Self::Message,
-        Self::MessageScroller,
-        Self::VirtualList,
-        Self::LiveRegion,
-        Self::Label,
-        Self::TextView,
-        Self::NavStack,
-        Self::GridLayout,
-        Self::Kbd,
-        Self::Icon,
-        Self::TitleBar,
-        Self::StatusBar,
-        Self::Sidebar,
-        Self::Resizable,
-        Self::Calendar,
-        Self::DatePicker,
-        Self::TimeField,
-        Self::ColorPicker,
-        Self::Dock,
-        Self::WindowBorder,
-    ];
+    /// Every part with a page, group by group, in the order of the homepage's list.
+    pub(crate) fn all() -> impl Iterator<Item = Self> {
+        Group::ALL
+            .into_iter()
+            .flat_map(|group| group.parts().iter().copied())
+    }
 
     /// Its name in a page's address and in `?part=`.
     pub(crate) const fn name(self) -> &'static str {
@@ -324,7 +252,7 @@ impl Part {
             Self::Popover => "popover",
             Self::HoverCard => "hover-card",
             Self::Menu => "menu",
-            Self::NativeMenu => "native_menu",
+            Self::NativeMenu => "native-menu",
             Self::Notification => "notification",
             Self::Dialog => "dialog",
             Self::AlertDialog => "alert-dialog",
@@ -332,6 +260,9 @@ impl Part {
             Self::Alert => "alert",
             Self::Progress => "progress",
             Self::ProgressCircle => "progress-circle",
+            Self::Meter => "meter",
+            Self::Readout => "readout",
+            Self::Lamp => "lamp",
             Self::Chart => "chart",
             Self::Speech => "speech",
             Self::Spinner => "spinner",
@@ -342,6 +273,7 @@ impl Part {
             Self::CornerLabel => "corner-label",
             Self::Avatar => "avatar",
             Self::Card => "card",
+            Self::Plate => "plate",
             Self::GroupBox => "group-box",
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
@@ -365,6 +297,7 @@ impl Part {
             Self::TextView => "text-view",
             Self::NavStack => "nav-stack",
             Self::GridLayout => "grid-layout",
+            Self::Board => "board",
             Self::Kbd => "kbd",
             Self::Icon => "icon",
             Self::TitleBar => "title-bar",
@@ -380,9 +313,20 @@ impl Part {
         }
     }
 
+    /// Its name as the code writes it: `toggle-group` is `ToggleGroup`.
+    pub(crate) fn title(self) -> String {
+        self.name()
+            .split('-')
+            .flat_map(|word| {
+                let (first, rest) = word.split_at(1);
+                [first.to_uppercase(), rest.to_owned()]
+            })
+            .collect()
+    }
+
     /// The part `name` names, if any does.
     pub(crate) fn named(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|part| part.name() == name)
+        Self::all().find(|part| part.name() == name)
     }
 
     /// Its examples by name, in the order of its page; the first is the one its page opens with.
@@ -430,6 +374,9 @@ impl Part {
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
             Self::ProgressCircle => &progress_circle::EXAMPLES,
+            Self::Meter => &meter::EXAMPLES,
+            Self::Readout => &readout::EXAMPLES,
+            Self::Lamp => &lamp::EXAMPLES,
             Self::Chart => &chart::EXAMPLES,
             Self::Speech => &speech::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
@@ -440,6 +387,7 @@ impl Part {
             Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Avatar => &avatar::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::Plate => &plate::EXAMPLES,
             Self::GroupBox => &group_box::EXAMPLES,
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
@@ -463,6 +411,7 @@ impl Part {
             Self::TextView => &text_view::EXAMPLES,
             Self::NavStack => &nav_stack::EXAMPLES,
             Self::GridLayout => &grid_layout::EXAMPLES,
+            Self::Board => &board::EXAMPLES,
             Self::Kbd => &kbd::EXAMPLES,
             Self::Icon => &icon::EXAMPLES,
             Self::TitleBar => &title_bar::EXAMPLES,
@@ -490,6 +439,8 @@ impl Part {
 pub(crate) struct Demo {
     part: Part,
     example: &'static str,
+    /// Whether it stands in a row of a page that holds others, in place of a frame of its own.
+    in_row: bool,
     /// Whether the checkbox or the switch is on.
     on: bool,
     /// The place of the radio chosen.
@@ -507,9 +458,11 @@ pub(crate) struct Demo {
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
     /// The state the part's view reads, made the first time it is drawn, of the part's own type.
-    held: Option<gpui::AnyEntity>,
+    held: Option<saseon::AnyEntity>,
     /// Where the scroll page's strip of tags has been scrolled to.
-    strip: gpui::ScrollHandle,
+    strip: saseon::ScrollHandle,
+    /// Where the scroll page's releases have been taken to.
+    releases: saseon::scroll::SmoothScrollHandle,
 }
 
 impl Demo {
@@ -518,6 +471,7 @@ impl Demo {
         let mut demo = Self {
             part,
             example,
+            in_row: false,
             on: false,
             chosen: 0,
             presses: 0,
@@ -527,7 +481,8 @@ impl Demo {
             pressed: None,
             lines: None,
             held: None,
-            strip: gpui::ScrollHandle::new(),
+            strip: saseon::ScrollHandle::new(),
+            releases: saseon::scroll::SmoothScrollHandle::new(),
         };
         match part {
             Part::Checkbox => checkbox::start(example, &mut demo),
@@ -540,6 +495,12 @@ impl Demo {
             _ => {}
         }
         demo
+    }
+
+    /// The same in a row of a page that holds others: with [`ROW_PADDING`] over and under it, and none at its sides.
+    pub(crate) const fn in_row(mut self) -> Self {
+        self.in_row = true;
+        self
     }
 }
 
@@ -564,6 +525,7 @@ impl Render for Demo {
             Part::NavStack => nav_stack::prepare(self.example, self, window, cx),
             Part::Command => command::prepare(self.example, self, window, cx),
             Part::GridLayout => grid_layout::prepare(self.example, self, window, cx),
+            Part::Board => board::prepare(self.example, self, window, cx),
             Part::Form => form::prepare(self.example, self, window, cx),
             Part::Questionnaire => questionnaire::prepare(self.example, self, window, cx),
             Part::Editor => editor::prepare(self.example, self, window, cx),
@@ -620,6 +582,9 @@ impl Render for Demo {
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
+            Part::Meter => meter::draw(self.example, self, cx),
+            Part::Readout => readout::draw(self.example, self, cx),
+            Part::Lamp => lamp::draw(self.example, self, cx),
             Part::Chart => chart::draw(self.example, self, cx),
             Part::Speech => speech::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
@@ -630,6 +595,7 @@ impl Render for Demo {
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Avatar => avatar::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::Plate => plate::draw(self.example, self, cx),
             Part::GroupBox => group_box::draw(self.example, self, cx),
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
@@ -653,6 +619,7 @@ impl Render for Demo {
             Part::TextView => text_view::draw(self.example, self, cx),
             Part::NavStack => nav_stack::draw(self.example, self, cx),
             Part::GridLayout => grid_layout::draw(self.example, self, cx),
+            Part::Board => board::draw(self.example, self, cx),
             Part::Kbd => kbd::draw(self.example, self, cx),
             Part::Icon => icon::draw(self.example, self, cx),
             Part::TitleBar => title_bar::draw(self.example, self, cx),
@@ -671,8 +638,14 @@ impl Render for Demo {
             .flex()
             .flex_col()
             .items_start()
-            .p(px(PADDING))
-            .bg(theme.ground())
+            .map(|frame| {
+                if self.in_row {
+                    // On the page's own ground, so what an example lets fall past its row, a shadow, is not cut there.
+                    frame.py(px(ROW_PADDING))
+                } else {
+                    frame.p(px(PADDING)).bg(theme.ground())
+                }
+            })
             .text_color(theme.ink())
             .font_family(SANS)
             .child(example)
@@ -681,18 +654,20 @@ impl Render for Demo {
 
 /// The room round an example in its frame.
 const PADDING: f32 = 24.;
+/// The room over and under an example in a row.
+pub(crate) const ROW_PADDING: f32 = 12.;
 
 /// Parts side by side, as an example shows a part's kinds.
-fn row() -> gpui::Div {
+fn row() -> saseon::Div {
     div().flex().flex_wrap().items_center().gap(px(12.))
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest};
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{AppContext as _, Entity, TestAppContext, VisualTestContext, size};
 
     use super::*;
 
@@ -710,7 +685,7 @@ mod tests {
             // Return and Escape in a dialog, as the gallery has them.
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (demo, window) = test::open(cx, move |_, _| Demo::new(part, example));
         window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
         window.run_until_parked();
@@ -780,6 +755,9 @@ mod tests {
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
             &super::progress_circle::KEYS[..],
+            &super::meter::KEYS[..],
+            &super::readout::KEYS[..],
+            &super::lamp::KEYS[..],
             &super::chart::KEYS[..],
             &super::speech::KEYS[..],
             &super::spinner::KEYS[..],
@@ -790,6 +768,7 @@ mod tests {
             &super::corner_label::KEYS[..],
             &super::avatar::KEYS[..],
             &super::card::KEYS[..],
+            &super::plate::KEYS[..],
             &super::group_box::KEYS[..],
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],
@@ -813,6 +792,7 @@ mod tests {
             &super::text_view::KEYS[..],
             &super::nav_stack::KEYS[..],
             &super::grid_layout::KEYS[..],
+            &super::board::KEYS[..],
             &super::kbd::KEYS[..],
             &super::icon::KEYS[..],
             &super::title_bar::KEYS[..],
@@ -837,7 +817,7 @@ mod tests {
 
     #[test]
     fn each_part_and_example_has_its_own_name() {
-        for part in Part::ALL {
+        for part in Part::all() {
             assert_eq!(Part::named(part.name()), Some(part));
             for example in part.examples() {
                 assert_eq!(part.example(Some(example)), *example);
@@ -845,32 +825,123 @@ mod tests {
             assert_eq!(part.example(Some("no such example")), part.examples()[0]);
             assert_eq!(part.example(None), part.examples()[0]);
         }
+        assert_eq!(Part::OtpInput.title(), "OtpInput");
         assert_eq!(Part::named("no such part"), None);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn each_example_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
-        for part in Part::ALL {
+        for part in Part::all() {
             for example in part.examples() {
                 let (_, mut window) = open(cx, part, example);
                 insta::assert_snapshot!(
                     format!("structure_{}_{example}", part.name()),
                     test::a11y_tree(&mut window)
                 );
+                // Every window still open is drawn again when the next one binds its keys.
+                window.update(|window, _| window.remove_window());
             }
         }
     }
 
+    /// An example under the fold of a page that scrolls.
+    struct Page {
+        demo: Entity<Demo>,
+        scroll: saseon::ScrollHandle,
+    }
+
+    impl Render for Page {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            use saseon::scroll::ScrollableElement as _;
+            use saseon::{InteractiveElement as _, StatefulInteractiveElement as _};
+
+            let room = || div().flex_none().w(px(FRAME.0)).h(px(FRAME.1));
+            div()
+                .size_full()
+                .relative()
+                .child(
+                    div()
+                        .id("page")
+                        .size_full()
+                        .flex()
+                        .flex_col()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .child(room())
+                        .child(room().child(self.demo.clone()))
+                        .child(room()),
+                )
+                .vertical_scrollbar(&self.scroll)
+        }
+    }
+
+    /// What stays out of sight for now: the behaviour layer tells no scroll area where a link in rich text is (#202).
+    const OUT_OF_SIGHT: [&str; 1] = ["text-view/markdown: Link \"the changelog\""];
+
+    /// Who presses Tab sees where it went: the page scrolls to each control it reaches.
+    #[saseon::test]
+    fn a_page_follows_the_keyboard_to_every_control(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            saseon::app::install(cx, saseon::app::Commands::new("saseon"));
+            saseon::test::system(cx, saseon::OperatingSystem::Mac);
+        });
+        let mut out_of_sight = Vec::new();
+        for part in Part::all() {
+            for example in part.examples() {
+                let (page, mut window) = test::open(cx, move |_, cx| Page {
+                    demo: cx.new(|_| Demo::new(part, example)),
+                    scroll: saseon::ScrollHandle::new(),
+                });
+                window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
+                let scroll = page.read_with(&window, |page, _| page.scroll.clone());
+                let mut reached = Vec::new();
+                for _ in 0..20 {
+                    scroll.set_offset(saseon::Point::default());
+                    window.update(|window, _| window.refresh());
+                    window.run_until_parked();
+                    window.simulate_keystrokes("tab");
+                    let focus = window.update(|window, cx| window.focused(cx));
+                    let tree = test::a11y_tree(&mut window);
+                    let Some(at) = tree.lines().find(|line| line.ends_with("focused")) else {
+                        break;
+                    };
+                    // Round the window once, or in a field that keeps Tab for itself.
+                    if reached.contains(&focus) {
+                        break;
+                    }
+                    reached.push(focus);
+                    if scroll.offset().y == px(0.) {
+                        out_of_sight.push(format!("{}/{example}: {}", part.name(), at.trim()));
+                    }
+                }
+                window.update(|window, _| window.remove_window());
+            }
+        }
+        for known in OUT_OF_SIGHT {
+            let found = out_of_sight.iter().position(|at| at.starts_with(known));
+            out_of_sight.remove(found.expect("a link listed as out of sight comes into view now"));
+        }
+        assert!(out_of_sight.is_empty(), "{}", out_of_sight.join("\n"));
+    }
+
     #[test]
     fn each_example_keeps_its_scene() {
-        for part in Part::ALL {
+        for part in Part::all() {
             for example in part.examples() {
                 let mut scene = SceneTest::new(Assets);
                 scene
                     .app()
-                    .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                    .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
+                    // The scene uses Mac labels on every host. Windows and Linux also bind
+                    // Ctrl+Insert and Shift+Insert in Input, and have a different Redo key.
+                    cx.bind_keys([
+                        saseon::KeyBinding::new("cmd-shift-z", saseon::input::Redo, None),
+                        saseon::KeyBinding::new("cmd-c", saseon::input::Copy, Some("Input")),
+                        saseon::KeyBinding::new("cmd-v", saseon::input::Paste, Some("Input")),
+                    ]);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
                     cx.set_reduce_motion(true);
                 });

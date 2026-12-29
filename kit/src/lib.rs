@@ -14,15 +14,25 @@
 
 #![forbid(unsafe_code)]
 
-/// A carousel's behaviour: its state, its frame, its track and its keys.
 pub mod any_input;
+/// A carousel's behaviour: its state, its frame, its track and its keys.
+#[cfg(feature = "carousel")]
 pub mod carousel;
 /// The charts: line, area, bar, pie, radar, candlestick and Sankey, drawn on the plot.
+#[cfg(feature = "chart")]
 pub mod chart;
 pub mod child_element;
 pub mod description_list;
+#[cfg(feature = "diff")]
 pub mod diff;
+#[cfg(all(
+    feature = "driver",
+    any(unix, windows),
+    not(any(target_os = "ios", target_os = "android"))
+))]
+pub mod driver;
 pub mod gutter_style;
+#[cfg(feature = "diff")]
 pub mod highlighter;
 pub mod input;
 pub mod kbd;
@@ -30,19 +40,23 @@ pub mod label;
 pub mod list_rows;
 pub mod live_region;
 pub mod message_scroller;
+#[cfg(feature = "chart")]
 pub mod plot;
 pub mod scroll;
 pub mod searchable_list;
 pub mod shimmer;
 mod sizing;
+#[cfg(feature = "speech")]
 pub mod speech;
 pub mod system_notification;
 pub mod table_column;
 #[cfg(feature = "test-support")]
 pub mod test;
+pub mod touch_selection;
 pub mod window_border;
 pub mod window_layers;
 
 pub use sizing::{DROPDOWN_LIST_PADDING, Sizable, Size, StyleSized};
 
+#[cfg(feature = "chart")]
 use plot::ActiveTheme;

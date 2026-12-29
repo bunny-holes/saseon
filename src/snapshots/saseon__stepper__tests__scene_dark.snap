@@ -3,35 +3,35 @@ source: src/stepper.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { picks: Rc::default() })(window, cx)) })"
 ---
 window 320x200
-quad  #1a1a1e  0,0 320x200
-quad  #fd7f44  8,8 24x24
-quad  #fd7f44  145.5,8 24x24
-quad  #88888e  283,8 24x1
-quad  #88888e  283,9 1x22
-quad  #88888e  306,9 1x22
-quad  #f5f5f3  67,20 70.5x1
-quad  #88888e  182.5,20 92.5x1
-quad  #88888e  283,31 24x1
-quad  #fd7f44  8,68 18x18
-quad  #88888e  17,90 1x16
-quad  #88888e  8,102 18x1
-quad  #88888e  8,103 1x16
-quad  #88888e  25,103 1x16
-quad  #88888e  8,119 18x1
-quad  #88888e  17,124 1x16
-quad  #88888e  8,136 18x1
-quad  #88888e  8,137 1x16
-quad  #88888e  25,137 1x16
-quad  #88888e  8,153 18x1
-icon  #a1a1a1  287.5,12.5 14.5x14.5
-text  #1a0b06  16,19.5 7x8.5         glyphs 1
-text  #1a0b06  153.5,19.5 7x8.5      glyphs 1
-text  #f5f5f3  8,43.5 50x8.5         glyphs 7
-text  #f5f5f3  145.5,43.5 28.5x8.5   glyphs 4
-text  #a1a1a1  283,43.5 28.5x8.5     glyphs 4
-text  #f5f5f3  34,75.5 50x8.5        glyphs 7
-text  #1a0b06  13,76.5 7x8.5         glyphs 1
-text  #a1a1a1  34,109.5 28.5x8.5     glyphs 4
-text  #a1a1a1  13,110.5 7x8.5        glyphs 1
-icon  #a1a1a1  11.5,139.5 11x11
-text  #a1a1a1  34,143.5 28.5x8.5     glyphs 4
+quad  #1f1c1a  0,0 320x200
+quad  #8f8880  283,8 24x1
+quad  #8f8880  283,9 1x22
+quad  #8f8880  306,9 1x22
+quad  #ffffff  67,20 70.5x1
+quad  #8f8880  182.5,20 92.5x1
+quad  #8f8880  283,31 24x1
+quad  #8f8880  17,90 1x16
+quad  #8f8880  8,110 18x1
+quad  #8f8880  8,111 1x16
+quad  #8f8880  25,111 1x16
+quad  #8f8880  8,127 18x1
+quad  #8f8880  17,132 1x16
+quad  #8f8880  8,152 18x1
+quad  #8f8880  8,153 1x16
+quad  #8f8880  25,153 1x16
+quad  #8f8880  8,169 18x1
+path  #ffffff  8,8 24x24             corners 8,8 24,8 32,16 32,32 8,32
+path  #f8b162  145.5,8 24x24         corners 145.5,8 161.5,8 169.5,16 169.5,32 145.5,32
+path  #f8b162  8,68 18x18            corners 8,68 26,68 26,86 8,86
+icon  #aca59d  287.5,12.5 14.5x14.5
+text  #131110  16,19.5 7x8.5         glyphs 1
+text  #180f09  153.5,19.5 7x8.5      glyphs 1
+text  #ffffff  8,43.5 50x8.5         glyphs 7
+text  #ffffff  145.5,43.5 28.5x8.5   glyphs 4
+text  #aca59d  283,43.5 28.5x8.5     glyphs 4
+text  #ffffff  34,75.5 50x8.5        glyphs 7
+text  #180f09  13,76.5 7x8.5         glyphs 1
+text  #aca59d  34,117.5 28.5x8.5     glyphs 4
+text  #aca59d  13,118.5 7x8.5        glyphs 1
+icon  #aca59d  11.5,155.5 11x11
+text  #aca59d  34,159.5 28.5x8.5     glyphs 4

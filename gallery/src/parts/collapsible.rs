@@ -1,11 +1,11 @@
 //! The examples of [`Collapsible`].
 
-use gpui::{
-    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
-};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::collapsible::Collapsible;
 use saseon::icon::IconName;
+use saseon::{
+    AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -44,7 +44,8 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         )
         .content(
             div()
-                .w(px(320.))
+                .w_full()
+                .max_w(px(320.))
                 .child("saseon draws every part from the theme's tokens, in light and dark."),
         )
         .into_any_element()
@@ -52,13 +53,13 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn space_opens_and_closes_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Collapsible, "collapsible");
         window.update(|window, cx| window.press("tab", cx));

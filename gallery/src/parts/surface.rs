@@ -1,14 +1,14 @@
 //! The examples of [`Surface`].
 
-use gpui::{
-    AnyElement, Context, IntoElement, ParentElement as _, Pixels, Point, Styled as _, div, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::styled::ThemeStyled as _;
 use saseon::surface::Surface;
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
+use saseon::{
+    AnyElement, Context, IntoElement, ParentElement as _, Pixels, Point, Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -33,7 +33,8 @@ fn surface(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         |(x, y)| format!("Pressed at {x:.0}, {y:.0}"),
     );
     Surface::new("picture", "Picture")
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .h(px(120.))
         .flex()
         .items_center()
@@ -55,12 +56,12 @@ fn surface(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Modifiers, TestAppContext};
+    use saseon::{Modifiers, TestAppContext};
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn it_hears_the_pointer_and_takes_no_focus(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Surface, "surface");
         assert_eq!(demo.read_with(&window, |demo, _| demo.pressed), None);

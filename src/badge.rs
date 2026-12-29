@@ -32,7 +32,7 @@ enum Mark {
 /// without a label is a picture for the eye alone.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::badge::Badge;
 /// use saseon::button::Button;
 /// use saseon::icon::IconName;
@@ -50,6 +50,7 @@ pub struct Badge {
     max: usize,
     mark: Mark,
     fill: Fill,
+    colors: Option<(gpui::Hsla, gpui::Hsla)>,
     size: Size,
     name: Option<SharedString>,
     children: Vec<AnyElement>,
@@ -69,6 +70,7 @@ impl Badge {
             max: 99,
             mark: Mark::Number,
             fill: Fill::Error,
+            colors: None,
             size: Size::Medium,
             name: None,
             children: Vec::new(),
@@ -107,6 +109,14 @@ impl Badge {
     #[must_use]
     pub fn color(mut self, fill: Fill) -> Self {
         self.fill = fill;
+        self.colors = None;
+        self
+    }
+
+    /// A background and the contrasting ink supplied with it by an application palette.
+    #[must_use]
+    pub fn colors(mut self, background: gpui::Hsla, ink: gpui::Hsla) -> Self {
+        self.colors = Some((background, ink));
         self
     }
 
@@ -134,7 +144,7 @@ impl Sizable for Badge {
 impl RenderOnce for Badge {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let (back, ink) = theme.fill(self.fill);
+        let (back, ink) = self.colors.unwrap_or_else(|| theme.fill(self.fill));
         // The side of a count's or an icon's square, and the size of its figures.
         let (side, figure) = match self.size {
             Size::Large => (20., 12.),
@@ -158,7 +168,8 @@ impl RenderOnce for Badge {
                     .px(px(2.))
                     .top(px(-side / 2.))
                     .right(px(-side / 2.))
-                    .fill(self.fill, &theme)
+                    .bg(back)
+                    .text_color(ink)
                     .font_family(MONO)
                     .text_size(px(figure))
                     .line_height(px(side))

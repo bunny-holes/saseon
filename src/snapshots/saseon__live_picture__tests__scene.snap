@@ -1,0 +1,17 @@
+---
+source: src/live_picture.rs
+expression: "scene.draw(size(px(420.), px(140.)), |window, cx|\n{\n    let states =\n    [();\n    3].map(|()|\n    {\n        cx.new(|cx|\n        {\n            let mut state = LivePictureState::new(window, cx);\n            state.show(picture(), cx); state\n        })\n    }); cx.new(|_| Probe(states))\n})"
+---
+window 420x140
+image  -  0,0 64x64
+image  -  64,0 64x64
+image  -  244,0 64x64
+image  -  308,0 64x64
+image  -  136,32 32x32
+image  -  168,32 32x32
+image  -  0,64 64x64
+image  -  64,64 64x64
+image  -  136,64 32x32
+image  -  168,64 32x32
+image  -  244,64 64x64
+image  -  308,64 64x64

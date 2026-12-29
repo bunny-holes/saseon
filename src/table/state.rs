@@ -1,6 +1,8 @@
 //! [`TableState`]: a [`DataTable`](super::DataTable)'s rows, columns and selection, as GPUI Kit's, drawn in the line
 //! language.
 
+mod selection;
+
 use std::ops::Range;
 
 use gpui::{
@@ -14,16 +16,17 @@ use gpui_base::actions::{
     Cancel, SelectDown, SelectFirst, SelectLast, SelectNextColumn, SelectPageDown, SelectPageUp,
     SelectPrevColumn, SelectUp,
 };
-use gpui_base::{Scrollbar, VirtualListScrollHandle};
+use gpui_base::{Scrollbar, SelectionKey, VirtualListScrollHandle};
+use saseon_core::selection::{Pick, RowSelection};
 
 use super::data_table::TableOptions;
 use super::{Column, ColumnFixed, ColumnSort, TableDelegate};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Cut, Stroke, chosen_plate, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::menu::ContextMenuExt as _;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
 
 /// The width of the row header, the narrow column before the cells that picks a whole row in cell selection.
 const ROW_HEADER_WIDTH: Pixels = px(24.);
@@ -173,6 +176,8 @@ pub struct TableState<D: TableDelegate> {
     /// The scroll across the columns that are not fixed.
     pub horizontal_scroll_handle: VirtualListScrollHandle,
     selection: TableSelection,
+    rows: RowSelection,
+    selected_key: Option<SelectionKey>,
     right_clicked_row: Option<usize>,
     right_clicked_cell: Option<(usize, usize)>,
     visible_range: TableVisibleRange,
@@ -204,6 +209,8 @@ impl<D: TableDelegate> TableState<D> {
             vertical_scroll_handle: UniformListScrollHandle::new(),
             horizontal_scroll_handle: VirtualListScrollHandle::new(),
             selection: TableSelection::None,
+            rows: RowSelection::new(cx),
+            selected_key: None,
             right_clicked_row: None,
             right_clicked_cell: None,
             visible_range: TableVisibleRange::default(),
@@ -325,9 +332,10 @@ impl<D: TableDelegate> TableState<D> {
         self.frozen_rows.min(self.delegate.rows_count(cx))
     }
 
-    /// Read the columns from the delegate again, after they changed.
+    /// Reread the columns and resolve selected row keys after replacing or reordering the data.
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
         self.prepare_columns(cx);
+        self.rows_changed(true, cx);
         cx.notify();
     }
 
@@ -369,12 +377,17 @@ impl<D: TableDelegate> TableState<D> {
 
     /// The selection, as one value.
     pub fn selection(&self) -> TableSelection {
-        self.selection
+        match self.selection {
+            TableSelection::Row(_) if self.is_multiple() && !self.rows.lead_selected() => {
+                TableSelection::None
+            }
+            selection => selection,
+        }
     }
 
     /// The selected row, if a row is selected.
     pub fn selected_row(&self) -> Option<usize> {
-        match self.selection {
+        match self.selection() {
             TableSelection::Row(row_ix) => Some(row_ix),
             _ => None,
         }
@@ -440,6 +453,7 @@ impl<D: TableDelegate> TableState<D> {
     /// Select nothing.
     pub fn clear_selection(&mut self, cx: &mut Context<Self>) {
         self.selection = TableSelection::None;
+        self.clear_rows(cx);
         self.right_clicked_row = None;
         self.right_clicked_cell = None;
         cx.emit(TableEvent::ClearSelection);
@@ -556,16 +570,7 @@ impl<D: TableDelegate> TableState<D> {
     }
 
     fn select_row(&mut self, row_ix: usize, scroll: bool, cx: &mut Context<Self>) {
-        if row_ix >= self.delegate.rows_count(cx) {
-            return;
-        }
-        self.selection = TableSelection::Row(row_ix);
-        self.right_clicked_row = None;
-        if scroll {
-            self.scroll_body_to_row(row_ix, ScrollStrategy::Center, cx);
-        }
-        cx.emit(TableEvent::SelectRow(row_ix));
-        cx.notify();
+        self.pick_row(row_ix, Pick::Only, scroll, cx);
     }
 
     fn select_col(&mut self, col_ix: usize, cx: &mut Context<Self>) {
@@ -577,6 +582,7 @@ impl<D: TableDelegate> TableState<D> {
             return;
         }
         self.selection = TableSelection::Column(col_ix);
+        self.clear_rows(cx);
         cx.emit(TableEvent::SelectColumn(col_ix));
         cx.notify();
     }
@@ -591,6 +597,7 @@ impl<D: TableDelegate> TableState<D> {
             return;
         }
         self.selection = TableSelection::Cell(row_ix, col_ix);
+        self.clear_rows(cx);
         self.right_clicked_cell = None;
         if scroll {
             self.scroll_body_to_row(row_ix, ScrollStrategy::Center, cx);
@@ -691,13 +698,13 @@ impl<D: TableDelegate> TableState<D> {
         }
     }
 
-    fn page(&self) -> isize {
+    pub(super) fn page(&self) -> isize {
         let rows = self.visible_range.rows.len().max(1);
         isize::try_from(rows).unwrap_or(isize::MAX)
     }
 
     pub(super) fn action_cancel(&mut self, _: &Cancel, _: &mut Window, cx: &mut Context<Self>) {
-        if self.selection == TableSelection::None {
+        if self.selection == TableSelection::None && self.selected_row_count(cx) == 0 {
             cx.propagate();
             return;
         }
@@ -840,6 +847,7 @@ impl<D: TableDelegate> TableState<D> {
                 (None, sort) => sorted.push((key, sort)),
             }
             self.delegate.perform_multi_sort(&sorted, window, cx);
+            self.rows_changed(true, cx);
             self.sort_columns = Some(sorted);
             cx.notify();
             return;
@@ -853,6 +861,7 @@ impl<D: TableDelegate> TableState<D> {
             }
         }
         self.delegate.perform_sort(col_ix, sort, window, cx);
+        self.rows_changed(true, cx);
         cx.notify();
     }
 
@@ -892,6 +901,10 @@ impl<D: TableDelegate> TableState<D> {
             return;
         }
         let modifiers = event.modifiers();
+        if self.is_multiple() && self.row_selectable {
+            self.pick_row(row_ix, Pick::from_modifiers(modifiers, cx), false, cx);
+            return;
+        }
         if !self.select_on_modifier_click && (modifiers.secondary(cx) || modifiers.shift) {
             return;
         }
@@ -1068,12 +1081,14 @@ impl<D: TableDelegate> TableState<D> {
         let resizable = self.col_resizable && column.resizable;
         let theme = *cx.theme();
         let bg = self.delegate.th_bg(col_ix, cx);
-        let content = self
-            .delegate
-            .render_th(col_ix, window, cx)
-            .into_any_element();
-        let sort = self.render_sort_mark(col_ix, cx);
-        div()
+        let (content, sort) = making(selected, cx, |cx| {
+            let content = self
+                .delegate
+                .render_th(col_ix, window, cx)
+                .into_any_element();
+            (content, self.render_sort_mark(col_ix, cx))
+        });
+        let th = div()
             .id(("table-th", col_ix))
             .debug_selector(move || format!("table-th-{col_ix}"))
             .role(Role::ColumnHeader)
@@ -1091,13 +1106,24 @@ impl<D: TableDelegate> TableState<D> {
             .pr(room.right)
             .overflow_hidden()
             .when_some(bg, gpui::Styled::bg)
-            .when(selected, |th| th.fill(Fill::Selection, &theme))
+            .when(selected, |th| {
+                th.tone(Tone::OnPlate, &theme)
+                    .child(chosen_plate(Chamfer::Key, 0., theme.plate()))
+            })
             .when(
                 column.align == TextAlign::Center,
                 gpui::Styled::justify_center,
             )
             .when(column.align == TextAlign::Right, gpui::Styled::justify_end)
-            .child(div().flex_1().min_w_0().overflow_hidden().child(content))
+            // The name stands over the values: at the end of its column where they do.
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .text_align(column.align)
+                    .child(content),
+            )
             .children(sort)
             .when(selectable, |th| {
                 th.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1117,7 +1143,7 @@ impl<D: TableDelegate> TableState<D> {
                 })
                 .drag_over::<DragColumn>(move |style, drag, _, _| {
                     if drag.entity_id == entity_id && drag.col_ix != col_ix {
-                        style.border_l_2().border_color(theme.accent())
+                        style.border_l_2().border_color(theme.ring())
                     } else {
                         style
                     }
@@ -1165,8 +1191,8 @@ impl<D: TableDelegate> TableState<D> {
                             cx.new(|_| drag.clone())
                         }),
                 )
-            })
-            .into_any_element()
+            });
+        turned(selected, th)
     }
 
     fn render_td(
@@ -1186,11 +1212,12 @@ impl<D: TableDelegate> TableState<D> {
         let selected = self.selection == TableSelection::Cell(row_ix, col_ix);
         let right_clicked = self.right_clicked_cell == Some((row_ix, col_ix));
         let label = self.delegate.cell_label(row_ix, col_ix, cx);
-        let content = self
-            .delegate
-            .render_td(row_ix, col_ix, window, cx)
-            .into_any_element();
-        div()
+        let content = making(selected, cx, |cx| {
+            self.delegate
+                .render_td(row_ix, col_ix, window, cx)
+                .into_any_element()
+        });
+        let td = div()
             .id(("table-td", row_ix * self.columns.len() + col_ix))
             .debug_selector(move || format!("table-td-{row_ix}-{col_ix}"))
             .role(Role::Cell)
@@ -1210,8 +1237,11 @@ impl<D: TableDelegate> TableState<D> {
             .overflow_hidden()
             .when(align == TextAlign::Center, gpui::Styled::justify_center)
             .when(align == TextAlign::Right, gpui::Styled::justify_end)
-            .when(selected_col, |td| td.fill(Fill::Selection, &theme))
-            .when(selected, |td| td.rule(Side::Around, Tone::Accent, &theme))
+            .when(selected_col, |td| td.fill(Fill::Panel2, &theme))
+            .when(selected, |td| {
+                td.tone(Tone::OnPlate, &theme)
+                    .child(chosen_plate(Chamfer::Key, 0., theme.plate()))
+            })
             .when(right_clicked && !selected, |td| {
                 td.rule(Side::Around, Tone::Hair, &theme)
             })
@@ -1228,8 +1258,8 @@ impl<D: TableDelegate> TableState<D> {
                         cx.emit(TableEvent::RightClickedCell(row_ix, col_ix));
                     }),
                 )
-            })
-            .into_any_element()
+            });
+        turned(selected, td)
     }
 
     /// The cells of a row in their three places: those fixed at the start, those that scroll, shifted by the scroll
@@ -1429,14 +1459,23 @@ impl<D: TableDelegate> TableState<D> {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let theme = *cx.theme();
+        let outer = *cx.theme();
         let height = self.row_height();
-        let selected = self.selection == TableSelection::Row(row_ix);
+        let selected = self.is_row_selected(row_ix, cx);
+        // A chosen row turns over: it and its cells are made and drawn as they stand on the plate.
+        let theme = if selected { outer.inverted() } else { outer };
         let right_clicked = self.right_clicked_row == Some(row_ix);
         let stripe = self.options.stripe && row_ix % 2 == 1;
-        let cells: Vec<_> = (0..self.columns.len())
-            .map(|col_ix| Some(self.render_td(row_ix, col_ix, window, cx)))
-            .collect();
+        let (cells, last) = making(selected, cx, |cx| {
+            let cells: Vec<_> = (0..self.columns.len())
+                .map(|col_ix| Some(self.render_td(row_ix, col_ix, window, cx)))
+                .collect();
+            let last = self
+                .delegate
+                .render_last_empty_col(window, cx)
+                .into_any_element();
+            (cells, last)
+        });
         let row_header = self.has_row_header().then(|| {
             div()
                 .id(("table-row-header", row_ix))
@@ -1444,19 +1483,17 @@ impl<D: TableDelegate> TableState<D> {
                 .h_full()
                 .flex_shrink_0()
                 .rule(Side::Right, Tone::Hair, &theme)
-                .when(selected, |head| head.fill(Fill::Selection, &theme))
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                     cx.stop_propagation();
-                    if this.row_selectable {
+                    if this.is_multiple() && this.row_selectable {
+                        this.focus_handle.focus(window, cx);
+                        this.on_row_click(row_ix, event, cx);
+                    } else if this.row_selectable {
                         this.select_row(row_ix, false, cx);
                     }
                 }))
                 .into_any_element()
         });
-        let last = self
-            .delegate
-            .render_last_empty_col(window, cx)
-            .into_any_element();
         let parts = self.lay_out_row(row_header, cells, last, None, theme.hair());
         let label = self.delegate.row_label(row_ix, cx);
         let panel = if stripe {
@@ -1464,8 +1501,10 @@ impl<D: TableDelegate> TableState<D> {
         } else {
             theme.panel()
         };
-        self.delegate
-            .render_tr(row_ix, window, cx)
+        let tr = making(selected, cx, |cx| {
+            self.delegate.render_tr(row_ix, window, cx)
+        });
+        let tr = tr
             .debug_selector(move || format!("table-row-{row_ix}"))
             .role(Role::Row)
             .aria_row_index(row_ix + 2)
@@ -1476,17 +1515,28 @@ impl<D: TableDelegate> TableState<D> {
             .w_full()
             .h(height)
             .flex_shrink_0()
-            .bg(panel)
-            .rule(Side::Bottom, Tone::Hair, &theme)
-            .when(selected, |tr| tr.fill(Fill::Selection, &theme))
-            .when(!selected, |tr| {
-                tr.hover(move |style| style.bg(theme.hover(panel)))
+            .map(|tr| {
+                if selected {
+                    // The line under the row keeps its room, with the plate over it.
+                    tr.relative()
+                        .tone(Tone::Ink, &theme)
+                        .border_b(px(Stroke::Hair.px()))
+                        .border_color(gpui::transparent_black())
+                        .child(chosen_plate(Chamfer::Key, Stroke::Hair.px(), outer.plate()))
+                } else {
+                    tr.bg(panel)
+                        .rule(Side::Bottom, Tone::Hair, &theme)
+                        .hover(move |style| style.bg(theme.hover(panel)))
+                }
             })
             .when(right_clicked && !selected, |tr| {
                 tr.rule(Side::Around, Tone::Hair, &theme)
             })
             .children(parts)
-            .on_click(cx.listener(move |this, event: &ClickEvent, _, cx| {
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                if this.is_multiple() && this.row_selectable {
+                    this.focus_handle.focus(window, cx);
+                }
                 this.on_row_click(row_ix, event, cx);
             }))
             .on_mouse_down(
@@ -1498,8 +1548,8 @@ impl<D: TableDelegate> TableState<D> {
                         .map(|(_, col)| col);
                     this.on_right_click(row_ix, col_ix, cx);
                 }),
-            )
-            .into_any_element()
+            );
+        turned(selected, tr)
     }
 
     fn render_body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -1572,6 +1622,7 @@ impl<D: TableDelegate> Render for TableState<D> {
         if self.columns.len() != self.delegate.columns_count(cx) {
             self.prepare_columns(cx);
         }
+        self.rows_changed(false, cx);
         self.note_visible_cols(window, cx);
         let theme = *cx.theme();
         let groups = self.render_group_rows(window, cx);

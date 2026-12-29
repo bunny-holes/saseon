@@ -1,11 +1,11 @@
 //! The examples of [`Empty`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::empty::{
     Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle,
 };
 use saseon::icon::{Icon, IconName};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 
 use super::Demo;
 
@@ -72,13 +72,13 @@ fn plain() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_what_to_do(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Empty, "empty");
         window.update(|window, cx| window.press("tab", cx));

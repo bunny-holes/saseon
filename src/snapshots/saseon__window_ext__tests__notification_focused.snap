@@ -1,0 +1,13 @@
+---
+source: src/window_ext.rs
+expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mut window, &[\"toast\", \"toast-close\", \"focus-ring\"]))"
+---
+Window
+  Group
+    Button "Settings"  on_action=Click,Focus
+  Alert "Press me."  on_action=Click,Focus  focused
+    Button "Close"  on_action=Click,Focus
+
+toast        104,16 360x50
+toast-close  438,18 24x24
+focus-ring   99.5,11.5 369x59

@@ -1,9 +1,9 @@
 //! The examples of the charts.
 
-use gpui::{AnyElement, Context, Hsla, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::chart::{AreaChart, BarChart, CandlestickChart, LineChart, PieChart, RadarChart};
 use saseon::plot::PlotColors;
+use saseon::{AnyElement, Context, Hsla, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -59,20 +59,13 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .value(|month| month.sold)
             .label(|month| month.sold.to_string())
             .into_any_element(),
-        "pie" => {
-            let colors = series(&saseon::plot::colors(cx.theme()));
-            PieChart::new(
-                MONTHS
-                    .iter()
-                    .enumerate()
-                    .map(|(at, month)| (at, month.sold)),
-            )
-            .value(|(_, sold)| *sold as f32)
-            .color(move |(at, _)| colors[at % colors.len()])
+        // A slice for each colour and no more: a colour used again would stand beside itself.
+        "pie" => PieChart::new(MONTHS.iter().zip(series(&saseon::plot::colors(cx.theme()))))
+            .value(|(month, _)| month.sold as f32)
+            .color(|(_, color)| *color)
             .inner_radius_ratio(0.6)
             .pad_angle(0.02)
-            .into_any_element()
-        }
+            .into_any_element(),
         "radar" => RadarChart::new(MONTHS)
             .value(|month| month.sold)
             .label(|month| month.name)
@@ -91,7 +84,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .into_any_element(),
     };
     div()
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .h(px(220.))
         .p(px(12.))
         .bg(cx.theme().panel())

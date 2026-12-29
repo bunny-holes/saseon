@@ -1,7 +1,7 @@
 //! A form: fields, each a control under its name, in columns, with a row of buttons at the end.
 //!
 //! ```
-//! use gpui::ParentElement as _;
+//! use saseon::ParentElement as _;
 //! use saseon::form::{field, v_form};
 //!
 //! let form = v_form()
@@ -17,6 +17,8 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
+use crate::a11y::static_text;
+use crate::live_region::LiveRegion;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -47,6 +49,7 @@ struct FieldProps {
     size: Size,
     layout: Axis,
     label_width: Pixels,
+    label_size: Option<gpui::AbsoluteLength>,
 }
 
 impl Default for FieldProps {
@@ -55,6 +58,7 @@ impl Default for FieldProps {
             size: Size::default(),
             layout: Axis::Vertical,
             label_width: px(140.),
+            label_size: None,
         }
     }
 }
@@ -116,6 +120,13 @@ impl Form {
     #[must_use]
     pub fn label_width(mut self, width: Pixels) -> Self {
         self.props.label_width = width;
+        self
+    }
+
+    /// The text size of field labels. A size in rems follows the user's text scale.
+    #[must_use]
+    pub fn label_text_size(mut self, size: impl Into<gpui::AbsoluteLength>) -> Self {
+        self.props.label_size = Some(size.into());
         self
     }
 
@@ -236,7 +247,8 @@ impl Words {
 }
 
 /// A field of a [`Form`], GPUI Kit's `Field`: its control (its children) with its name, a star when it is required, and
-/// under it a muted line about it, or the error in its place. A screen reader reads it as a group named by its name.
+/// under it a muted line about it, or the error in its place. A screen reader reads it as a group named by its name, with
+/// the line in it, and is told of an error as it appears.
 #[derive(IntoElement)]
 pub struct Field {
     ix: usize,
@@ -416,19 +428,24 @@ impl RenderOnce for Field {
         let label = self.label.map(|label| label.draw(window, cx));
         let below = match (self.error, self.description) {
             (Some(error), _) => Some(
-                div()
+                LiveRegion::new("field-error", error)
                     .min_w_0()
                     .step(Step::Small)
                     .tone(Tone::Error, &theme)
-                    .child(error),
+                    .into_any_element(),
             ),
-            (None, Some(description)) => Some(
-                div()
+            (None, Some(description)) => {
+                let words = description.text();
+                let line = div()
                     .min_w_0()
                     .step(Step::Small)
                     .tone(Tone::Muted, &theme)
-                    .child(description.draw(window, cx)),
-            ),
+                    .child(description.draw(window, cx));
+                Some(match words {
+                    Some(words) => static_text("field-description", words, line).into_any_element(),
+                    None => line.into_any_element(),
+                })
+            }
             (None, None) => None,
         };
         div()
@@ -456,6 +473,7 @@ impl RenderOnce for Field {
                                     .flex_row_dir(cx)
                                     .gap_by(Space::Tight)
                                     .step(Step::Label)
+                                    .when_some(self.props.label_size, Styled::text_size)
                                     .tone(Tone::Ink, &theme)
                                     .child(div().overflow_x_hidden().child(label))
                                     .when(self.required, |name| {

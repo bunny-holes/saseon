@@ -4,6 +4,7 @@ use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _,
     Window, div, prelude::FluentBuilder as _, px,
 };
+use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::space::Space;
@@ -64,7 +65,7 @@ impl TagVariant {
 /// of a box in the accessibility tree; two tags with the same words stand in holders with their own ids. Two sizes: [`Size::Medium`], 24px high, and [`Size::Small`], 20px.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::tag::Tag;
 ///
 /// # fn view() -> impl IntoElement {
@@ -77,6 +78,7 @@ pub struct Tag {
     outline: bool,
     size: Size,
     name: SharedString,
+    style: gpui::StyleRefinement,
     children: Vec<AnyElement>,
 }
 
@@ -94,6 +96,7 @@ impl Tag {
             outline: false,
             size: Size::Medium,
             name: SharedString::default(),
+            style: gpui::StyleRefinement::default(),
             children: Vec::new(),
         }
     }
@@ -168,6 +171,12 @@ impl ParentElement for Tag {
     }
 }
 
+impl gpui::Styled for Tag {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl Sizable for Tag {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -209,6 +218,7 @@ impl RenderOnce for Tag {
                     tag.fill(self.variant.fill(), &theme).border_color(line)
                 }
             })
+            .refine_style(&self.style)
             .children(self.children);
         static_text(
             ElementId::Name(format!("tag: {}", self.name).into()),

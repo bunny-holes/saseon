@@ -1,7 +1,7 @@
 //! A sidebar: an app's places down one side of its window, in groups and menus, folding to their icons.
 //!
 //! ```
-//! use gpui::IntoElement;
+//! use saseon::IntoElement;
 //! use saseon::IconName;
 //! use saseon::sidebar::{Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem};
 //!
@@ -16,26 +16,31 @@
 //! # }
 //! ```
 
+mod menu;
+mod reorder;
+
+pub use menu::{SidebarRow, SidebarRows, SidebarSelect};
+
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, img,
+    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, chosen_plate, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone, making, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Collapsible, Selectable, Side, Sizable as _};
 
@@ -117,6 +122,8 @@ pub struct Sidebar<E: SidebarItem + 'static> {
     id: ElementId,
     style: StyleRefinement,
     content: Vec<E>,
+    scroll: Option<gpui::ListState>,
+    reveal: Option<usize>,
     header: Option<AnyElement>,
     footer: Option<AnyElement>,
     side: Side,
@@ -131,12 +138,30 @@ impl<E: SidebarItem> Sidebar<E> {
             id: id.into(),
             style: StyleRefinement::default(),
             content: Vec::new(),
+            scroll: None,
+            reveal: None,
             header: None,
             footer: None,
             side: Side::Left,
             collapsible: SidebarCollapsible::Icon,
             collapsed: false,
         }
+    }
+
+    /// Retain the scroll position in the host while this sidebar is hidden.
+    /// Each top-level group or menu is a virtual list item.
+    #[must_use]
+    pub fn track_scroll(mut self, state: &gpui::ListState) -> Self {
+        self.scroll = Some(state.clone());
+        self
+    }
+
+    /// Reveal a top-level group when the requested index changes. Manual scrolling
+    /// is preserved across unrelated redraws.
+    #[must_use]
+    pub fn reveal_item(mut self, index: usize) -> Self {
+        self.reveal = Some(index);
+        self
     }
 
     /// The side of the window it stands at: [`Side::Left`], the start, unless told.
@@ -203,30 +228,56 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
             return div().id(self.id).into_any_element();
         }
         let icons = folded;
-        let rows = window
-            .use_keyed_state(
-                SharedString::from(format!("{}-rows", self.id)),
-                cx,
-                |_, _| Rc::new(Rows::default()),
-            )
-            .read(cx)
-            .clone();
-        rows.0.borrow_mut().clear();
-        let outer = DRAWING.replace(Some(rows));
-        let id = self.id.clone();
-        let content: Vec<AnyElement> = self
-            .content
-            .into_iter()
-            .enumerate()
-            .map(|(ix, item)| {
-                item.collapsed(icons)
-                    .render(SharedString::from(format!("{id}-{ix}")), window, cx)
-                    .into_any_element()
-            })
-            .collect();
-        DRAWING.set(outer);
-        let side = physical_side(self.side, cx);
         let pad = if icons { Space::Near } else { Space::Gap };
+        let content = if self.scroll.is_some() || self.reveal.is_some() {
+            groups(
+                self.content,
+                self.scroll,
+                &self.id,
+                self.reveal,
+                icons,
+                window,
+                cx,
+            )
+        } else {
+            let rows = window
+                .use_keyed_state(
+                    SharedString::from(format!("{}-rows", self.id)),
+                    cx,
+                    |_, _| Rc::new(Rows::default()),
+                )
+                .read(cx)
+                .clone();
+            rows.0.borrow_mut().clear();
+            let outer = DRAWING.replace(Some(rows));
+            let id = self.id.clone();
+            let content: Vec<AnyElement> = self
+                .content
+                .into_iter()
+                .enumerate()
+                .map(|(ix, item)| {
+                    item.collapsed(icons)
+                        .render(SharedString::from(format!("{id}-{ix}")), window, cx)
+                        .into_any_element()
+                })
+                .collect();
+            DRAWING.set(outer);
+            div()
+                .id("content")
+                .flex_1()
+                .min_h_0()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_by(Space::Gap)
+                        .pad(pad)
+                        .children(content),
+                )
+                .overflow_y_scrollbar()
+                .into_any_element()
+        };
+        let side = physical_side(self.side, cx);
         div()
             .id(self.id)
             .role(Role::Navigation)
@@ -261,21 +312,7 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
                         .child(header),
                 )
             })
-            .child(
-                div()
-                    .id("content")
-                    .flex_1()
-                    .min_h_0()
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap_by(Space::Gap)
-                            .pad(pad)
-                            .children(content),
-                    )
-                    .overflow_y_scrollbar(),
-            )
+            .child(content)
             .when_some(self.footer, |sidebar, footer| {
                 sidebar.child(
                     div()
@@ -290,6 +327,60 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
             })
             .into_any_element()
     }
+}
+
+/// Render groups on demand and leave their measured heights with the list owner.
+fn groups<E: SidebarItem + 'static>(
+    content: Vec<E>,
+    scroll: Option<gpui::ListState>,
+    id: &ElementId,
+    reveal: Option<usize>,
+    icons: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let len = content.len();
+    let state = scroll.unwrap_or_else(|| {
+        window
+            .use_keyed_state((id.clone(), "groups"), cx, |_, _| {
+                gpui::ListState::new(len, gpui::ListAlignment::Top, px(120.))
+            })
+            .read(cx)
+            .clone()
+    });
+    menu::resize(&state, len);
+    let previous = window.use_keyed_state((id.clone(), "reveal"), cx, |_, _| {
+        std::cell::Cell::new(None)
+    });
+    let request = reveal.filter(|&index| index < len);
+    if previous.read(cx).replace(request) != request
+        && let Some(index) = request
+    {
+        state.scroll_to_reveal_item(index);
+    }
+    let pad = if icons { Space::Near } else { Space::Gap };
+    let key = Arc::new(id.clone());
+    let list = gpui::list(state.clone(), move |ix, window, cx| {
+        let id = ElementId::NamedChild(key.clone(), ix.to_string().into());
+        let item = content[ix].clone().collapsed(icons).render(id, window, cx);
+        div()
+            .w_full()
+            .pad_x(pad)
+            .pb(px(pad.px()))
+            .when(ix == 0, |row| row.pt(px(pad.px())))
+            .child(item)
+            .into_any_element()
+    })
+    .size_full();
+    div()
+        .id("content")
+        .relative()
+        .flex_1()
+        .min_h_0()
+        .overflow_hidden()
+        .child(list)
+        .vertical_scrollbar(&state)
+        .into_any_element()
 }
 
 /// GPUI Kit's `SidebarToggleButton`: a small ghost button with the side bar's icon that folds a [`Sidebar`] and opens it
@@ -488,11 +579,39 @@ impl<E: SidebarItem> SidebarItem for SidebarGroup<E> {
 /// GPUI Kit's `SidebarMenu`: rows one under another, read by a screen reader as a list.
 #[derive(Clone, Default)]
 pub struct SidebarMenu {
+    source: Option<menu::Source>,
+    select: Option<menu::Select>,
+    selecting: bool,
+    scroll: Option<gpui::ListState>,
+    name: Option<SharedString>,
+    focus: Option<FocusHandle>,
+    style: StyleRefinement,
     collapsed: bool,
     items: Vec<SidebarMenuItem>,
 }
 
+impl Styled for SidebarMenu {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl SidebarMenu {
+    /// Name this group of rows for assistive technology.
+    #[must_use]
+    pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// A focus target for entering the menu with the keyboard. When focused,
+    /// Down enters the first enabled row and Up enters the last.
+    #[must_use]
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+
     /// A menu of no rows.
     #[must_use]
     pub fn new() -> Self {
@@ -536,7 +655,15 @@ impl SidebarItem for SidebarMenu {
         cx: &mut App,
     ) -> impl IntoElement {
         let id = id.into();
-        let rows = DRAWING.with_borrow(Clone::clone);
+        if self.source.is_some()
+            || self.focus.is_some()
+            || self.select.is_some()
+            || self.scroll.is_some()
+            || self.items.iter().any(|item| item.details.is_some())
+        {
+            return self.render_tree(id, window, cx);
+        }
+        let rows = DRAWING.with_borrow(Clone::clone).unwrap_or_default();
         let items: Vec<AnyElement> = self
             .items
             .into_iter()
@@ -547,22 +674,25 @@ impl SidebarItem for SidebarMenu {
                     .clone()
                     .unwrap_or_else(|| SharedString::from(format!("{id}-{ix}")).into());
                 item.collapsed(self.collapsed)
-                    .draw(item_id, rows.as_ref(), window, cx)
+                    .draw(item_id, Some(&rows), window, cx)
             })
             .collect();
         div()
             .id(id)
             .role(Role::List)
+            .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
             .flex()
             .flex_col()
             .gap_by(Space::Hair)
+            .refine_style(&self.style)
             .children(items)
+            .into_any_element()
     }
 }
 
 /// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
-/// under the pointer; the active row stands on `panel2` with an ink bar at its start. A row with children opens a
-/// submenu under it, set in behind a hair line: a press on its chevron, or Right and Left, opens and closes it. Folded,
+/// under the pointer; the active row turns over, a plate cut at its top right. A row with children opens a
+/// submenu under it with an optional [guide](Self::submenu_guide): a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]
 #[expect(
@@ -570,13 +700,16 @@ impl SidebarItem for SidebarMenu {
     reason = "each is one of Kit's builder flags"
 )]
 pub struct SidebarMenuItem {
+    details: Option<Box<menu::Details>>,
     id: Option<ElementId>,
     label: SharedString,
+    tooltip: Option<SharedString>,
     icon: Option<Icon>,
     accessibility_label: Option<SharedString>,
     active: bool,
     disabled: bool,
     collapsed: bool,
+    submenu_guide: bool,
     default_open: bool,
     request_open: bool,
     click_to_open: bool,
@@ -589,25 +722,29 @@ pub struct SidebarMenuItem {
     context_menu: Option<MenuBuilder>,
 }
 
-type MenuBuilder = Rc<
-    dyn Fn(
-        crate::menu::PopupMenu,
-        &mut Window,
-        &mut gpui::Context<crate::menu::PopupMenu>,
-    ) -> crate::menu::PopupMenu,
->;
+type MenuBuilder = crate::menu::context_menu::Builder;
 
 impl SidebarMenuItem {
+    /// A tooltip in both layouts, for a label the menu may have shortened.
+    #[must_use]
+    pub fn tooltip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tooltip = Some(text.into());
+        self
+    }
+
     /// A row named `label`.
     pub fn new(label: impl Into<SharedString>) -> Self {
         Self {
             id: None,
+            details: None,
             label: label.into(),
+            tooltip: None,
             icon: None,
             accessibility_label: None,
             active: false,
             disabled: false,
             collapsed: false,
+            submenu_guide: true,
             default_open: false,
             request_open: false,
             click_to_open: false,
@@ -683,6 +820,14 @@ impl SidebarMenuItem {
         self
     }
 
+    /// Whether to draw the vertical line beside this row's children. Shown by default.
+    /// Hiding it keeps the same indentation. Each submenu makes its own choice.
+    #[must_use]
+    pub fn submenu_guide(mut self, visible: bool) -> Self {
+        self.submenu_guide = visible;
+        self
+    }
+
     /// Whether its submenu is open the first time it is drawn.
     #[must_use]
     pub fn default_open(mut self, open: bool) -> Self {
@@ -747,7 +892,10 @@ impl SidebarMenuItem {
         window: &mut Window,
         cx: &mut App,
     ) -> AnyElement {
-        let theme = *cx.theme();
+        let outer = *cx.theme();
+        let outline = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+        let invert = self.active && !outline;
+        let theme = if invert { outer.inverted() } else { outer };
         let has_submenu = !self.children.is_empty();
         let open_state = has_submenu.then(|| {
             window.use_keyed_state((id.clone(), SharedString::from("open")), cx, {
@@ -777,14 +925,15 @@ impl SidebarMenuItem {
         let label = self.label.clone();
         let name = self.accessibility_label.clone().unwrap_or(label.clone());
         let suffix = (!self.collapsed)
-            .then(|| self.suffix.as_ref().map(|suffix| suffix(window, cx)))
+            .then(|| {
+                self.suffix
+                    .as_ref()
+                    .map(|suffix| making(invert, cx, |cx| suffix(window, cx)))
+            })
             .flatten();
         let row = div()
             .id("sidebar-item")
-            .debug_selector({
-                let selector = id.to_string();
-                move || selector
-            })
+            .debug_selector(|| id.to_string())
             .relative()
             .role(Role::Button)
             .aria_label(name)
@@ -801,15 +950,14 @@ impl SidebarMenuItem {
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(self.active, |row| {
-                row.fill(Fill::Panel2, &theme).child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top_0()
-                        .bottom_0()
-                        .w(px(3.))
-                        .bg(theme.ink()),
-                )
+                if outline {
+                    row.child(Outline::current(cx, Chamfer::Key, true).plate(
+                        Some(theme.panel2()),
+                        Some(crate::draw::Border::Solid(theme.signal())),
+                    ))
+                } else {
+                    row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                }
             })
             .when(!self.active && !self.disabled, |row| {
                 row.hover(move |style| style.bg(theme.panel2()))
@@ -820,18 +968,11 @@ impl SidebarMenuItem {
                 } else {
                     theme.muted()
                 };
-                row.child(match icon.source() {
-                    Ok(data) => img(Arc::new(Image::from_bytes(ImageFormat::Svg, data.to_vec())))
-                        .flex_none()
-                        .size(px(ICON))
-                        .into_any_element(),
-                    Err(path) => svg()
-                        .path(path.clone())
-                        .flex_none()
-                        .size(px(ICON))
-                        .text_color(color)
-                        .into_any_element(),
-                })
+                let image = match icon.source() {
+                    Ok(bytes) => svg().data(bytes),
+                    Err(path) => svg().path(path.clone()),
+                };
+                row.child(image.flex_none().size(px(ICON)).text_color(color))
             })
             .when(!self.collapsed, |row| {
                 row.child(
@@ -850,7 +991,8 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                row.child(focus_ring(Cut::default(), theme.ring()))
+                let shape = Outline::current(cx, Chamfer::Key, self.active);
+                row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
             .when(!self.disabled, |row| {
@@ -878,11 +1020,12 @@ impl SidebarMenuItem {
                         go(event, &own, rows.as_ref(), keyed_open.as_ref(), window, cx);
                     })
             });
-        let row = if self.collapsed {
+        let tip = self.tooltip.or_else(|| self.collapsed.then_some(label));
+        let row = if let Some(tip) = tip {
             with_tooltip(
                 row,
                 (id.clone(), SharedString::from("tip")),
-                label,
+                tip,
                 Placement::Right,
                 keyboard,
                 window,
@@ -892,13 +1035,15 @@ impl SidebarMenuItem {
             row
         };
         let row = if self.disabled {
-            crate::a11y::disabled(row.opacity(0.45)).into_any_element()
+            crate::a11y::disabled(row.fade(Fade::Disabled)).into_any_element()
         } else if let Some(menu) = self.context_menu.clone() {
             use crate::menu::ContextMenuExt as _;
-            row.context_menu(move |popup, window, cx| menu(popup, window, cx))
+            // The menu goes into the row as its child, so a box as large as the row says where it is.
+            let row = row.context_menu(move |popup, window, cx| menu(popup, window, cx));
+            crate::a11y::brought_into_view(div().id("sidebar-item-box").child(row))
                 .into_any_element()
         } else {
-            row.into_any_element()
+            crate::a11y::brought_into_view(row).into_any_element()
         };
         let submenu = open.then(|| {
             let children: Vec<AnyElement> = self
@@ -922,7 +1067,11 @@ impl SidebarMenuItem {
                 .ms(px(14.), cx)
                 .ps(px(8.), cx)
                 .border_s(px(1.), cx)
-                .border_color(theme.hair())
+                .border_color(if self.submenu_guide {
+                    outer.hair()
+                } else {
+                    gpui::transparent_black()
+                })
                 .children(children)
         });
         div()
@@ -932,7 +1081,7 @@ impl SidebarMenuItem {
             .flex()
             .flex_col()
             .gap_by(Space::Hair)
-            .child(row)
+            .child(turned(invert, row))
             .children(submenu)
             .into_any_element()
     }
@@ -1027,8 +1176,8 @@ fn go(
                 let rows = rows.0.borrow();
                 let at = rows.iter().position(|row| row == own);
                 let to = match key {
-                    "up" => at.and_then(|at| at.checked_sub(1)),
-                    "down" => at.map(|at| at + 1),
+                    "up" => at.unwrap_or(rows.len()).checked_sub(1),
+                    "down" => Some(at.map_or(0, |at| at + 1)),
                     "home" => Some(0),
                     _ => rows.len().checked_sub(1),
                 };
@@ -1080,7 +1229,9 @@ fn edge_row(
     let theme = *cx.theme();
     div()
         .id(id)
-        .when_some(selector, |row, selector| row.debug_selector(move || selector))
+        .when_some(selector, |row, selector| {
+            row.debug_selector(move || selector)
+        })
         .flex_row_dir(cx)
         .flex_1()
         .min_w_0()
@@ -1159,7 +1310,14 @@ macro_rules! edge {
 
         impl RenderOnce for $name {
             fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-                edge_row($id, self.selector, &self.style, self.selected, self.children, cx)
+                edge_row(
+                    $id,
+                    self.selector,
+                    &self.style,
+                    self.selected,
+                    self.children,
+                    cx,
+                )
             }
         }
     };
@@ -1201,7 +1359,11 @@ mod tests {
                                     SidebarMenuItem::new("Old").disable(true),
                                 ]),
                         )
-                        .child(SidebarMenuItem::new("Starred").icon(IconName::Star)),
+                        .child(
+                            SidebarMenuItem::new("Starred")
+                                .icon(IconName::Star)
+                                .context_menu(|menu, _, _| menu.label("Remove")),
+                        ),
                 ),
             )
             .footer(SidebarFooter::new().child("Ann"))
@@ -1267,6 +1429,26 @@ mod tests {
             focused(&mut window).contains("Starred"),
             "the closed submenu's rows are passed by"
         );
+    }
+
+    /// The last row has a menu of its own, which is one more box around it.
+    #[gpui::test]
+    fn a_row_out_of_sight_comes_into_view_with_the_focus(cx: &mut TestAppContext) {
+        let (_, mut window) = opened(cx);
+        window.simulate_resize(gpui::size(px(340.), px(130.)));
+        window.run_until_parked();
+        let is_in_view = |window: &mut VisualTestContext| {
+            let mut bounds = |selector| window.debug_bounds(selector).expect(selector);
+            let (row, rows) = (bounds("places-0-0-2"), bounds("scrollbar-overlay"));
+            row.top() >= rows.top() && row.bottom() <= rows.bottom()
+        };
+        assert!(!is_in_view(&mut window));
+        for key in ["tab", "down", "down", "down"] {
+            window.update(|window, cx| window.press(key, cx));
+            window.run_until_parked();
+        }
+        assert!(focused(&mut window).contains("Starred"));
+        assert!(is_in_view(&mut window));
     }
 }
 

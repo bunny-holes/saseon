@@ -29,8 +29,9 @@ pub use gpui_base::questionnaire::{
 };
 
 use crate::button::{Button, ButtonVariants};
-use crate::checkbox::{Mark, Measures, indicator};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::checkbox::{Measures, indicator};
+use crate::draw::Made;
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::input::Input;
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
@@ -38,8 +39,6 @@ use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Danger, Tone};
 use crate::{Disableable as _, component::Size};
 
-/// How faint a choice that cannot be chosen is.
-const DISABLED_OPACITY: f32 = 0.45;
 /// The side of a choice's key.
 const KEY: f32 = 20.;
 
@@ -111,10 +110,9 @@ impl RenderOnce for Questionnaire {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = self.state.read(cx).focus_handle().clone();
         let state = self.state.clone();
-        let selector = format!("questionnaire-{}", self.state.entity_id());
         div()
             .id(id(&self.state, "root"))
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("questionnaire-{}", self.state.entity_id()))
             .role(Role::Form)
             .key_context("Questionnaire")
             .track_focus(&focus)
@@ -277,10 +275,9 @@ impl RenderOnce for QuestionnaireItem {
         let label = definition.accessibility_label().clone();
         let description = definition.description().cloned();
         let focus = state.item_focus_handle(&self.item).cloned();
-        let selector = format!("questionnaire-item-{}", self.item);
         div()
             .id(id(&self.state, format_args!("item-{}", self.item)))
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("questionnaire-item-{}", self.item))
             .role(Role::Group)
             .aria_label(label)
             .when_some(description, |group, description| {
@@ -430,18 +427,19 @@ impl RenderOnce for QuestionnaireChoice {
         let keyboard = state
             .choice_focus_handle(&self.item, &self.value)
             .is_some_and(|focus| focus_visible(focus, window));
-        let selector = format!("questionnaire-choice-{}-{}", self.item, self.value);
-        let group: SharedString = selector.clone().into();
+        let group: SharedString =
+            format!("questionnaire-choice-{}-{}", self.item, self.value).into();
         let looks = self.looks;
         let mark = match &looks.render_indicator {
             Some(render) => render(&choice, window, cx),
             None => indicator(
-                &selector,
+                &ElementId::Name(group.clone()),
                 group.clone(),
                 Measures::of(Size::Medium),
-                if multiple { Mark::Check } else { Mark::Dot },
+                if multiple { Made::Check } else { Made::Radio },
                 selected,
                 !disabled,
+                false,
                 false,
                 &theme,
             )
@@ -508,7 +506,7 @@ impl RenderOnce for QuestionnaireChoice {
         macro_rules! draw {
             ($control:expr) => {
                 ($control
-                    .debug_selector(move || selector)
+                    .debug_selector(|| group.to_string())
                     .group(group)
                     .relative()
                     .flex()
@@ -529,7 +527,7 @@ impl RenderOnce for QuestionnaireChoice {
                         card.cursor_pointer()
                             .hover(move |style| style.bg(theme.panel2()))
                     })
-                    .when(disabled, |card| card.opacity(DISABLED_OPACITY))
+                    .when(disabled, |card| card.fade(Fade::Disabled))
                     .when(keyboard, |card| {
                         card.child(focus_ring(Cut::default(), theme.ring()))
                     })
@@ -607,10 +605,9 @@ impl RenderOnce for QuestionnaireError {
         };
         let text = error_text(error);
         let empty = self.children.is_empty();
-        let selector = format!("questionnaire-error-{}", self.item);
         div()
             .id(id(&self.state, format_args!("error-{}", self.item)))
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("questionnaire-error-{}", self.item))
             .role(Role::Alert)
             .step(Step::Small)
             .text_color(cx.theme().danger(Danger::Tone))
@@ -628,10 +625,9 @@ part!(
 
 impl RenderOnce for QuestionnaireActions {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        let selector = format!("questionnaire-{}-actions", self.state.entity_id());
         div()
             .id(id(&self.state, "actions"))
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("questionnaire-{}-actions", self.state.entity_id()))
             .h_flex()
             .min_w_0()
             .w_full()
@@ -712,13 +708,12 @@ macro_rules! action {
                     Way::Previous => false,
                 };
                 let state = self.state.clone();
-                let selector = format!(
+                div()
+                    .debug_selector(|| format!(
                     "questionnaire-{}-{}",
                     self.state.entity_id(),
                     stringify!($way)
-                );
-                div()
-                    .debug_selector(move || selector)
+                ))
                     .flex_none()
                     .when(trailing, |button| button.ml_auto())
                     .refine_style(&self.style)

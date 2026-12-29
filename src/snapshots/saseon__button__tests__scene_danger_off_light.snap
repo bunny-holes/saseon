@@ -3,24 +3,16 @@ source: src/button.rs
 expression: danger_off_frame(look)
 ---
 window 160x160
-quad  #0d0d0f73  0,0 107x36
-quad  #0d0d0f73  0,0 107x1
-quad  #0d0d0f73  0,1 1x34
-quad  #0d0d0f73  106,1 1x34
-quad  #0d0d0f73  0,35 107x1
-quad  #f5f5f373  0,40 107x36
-quad  #0d0d0f73  0,40 107x1
-quad  #0d0d0f73  0,41 1x34
-quad  #0d0d0f73  106,41 1x34
-quad  #0d0d0f73  0,75 107x1
-quad  #0d0d0f73  0,120 85x36
-quad  #0d0d0f73  0,120 85x1
-quad  #0d0d0f73  0,121 1x34
-quad  #0d0d0f73  84,121 1x34
-quad  #0d0d0f73  0,155 85x1
-icon  #f5f5f373  17,10 16x16
-text  #f5f5f373  39,17 50.5x10   glyphs 6
-icon  #0d0d0f73  17,50 16x16
-text  #0d0d0f73  39,57 50.5x10   glyphs 6
-icon  #0d0d0f73  10,90 16x16
-text  #f5f5f373  17,137 50.5x10  glyphs 6
+quad  #ffffff73  0,40 107x36
+quad  #13111073  0,40 107x1
+quad  #13111073  0,41 1x34
+quad  #13111073  106,41 1x34
+quad  #13111073  0,75 107x1
+path  #13111073  0,0 107x36      corners 0,0 99,0 107,8 107,36 0,36
+path  #13111073  0,120 85x36     corners 0,120 77,120 85,128 85,156 0,156
+icon  #ffffff73  17,10 16x16
+text  #ffffff73  39,17 50.5x10   glyphs 6
+icon  #13111073  17,50 16x16
+text  #13111073  39,57 50.5x10   glyphs 6
+icon  #13111073  10,90 16x16
+text  #ffffff73  17,137 50.5x10  glyphs 6

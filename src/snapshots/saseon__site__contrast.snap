@@ -3,19 +3,69 @@ source: src/site.rs
 expression: table
 ---
 saseon light
-ink on ground: the page's text, titles, links and code                           #0d0d0f  on #d4d4d2  13.11  text >= 4.5  ok
-muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #5a5a5f  on #d4d4d2   4.62  text >= 4.5  ok
-ink on panel: text in a box, names and code, the line command                    #0d0d0f  on #f5f5f3  17.81  text >= 4.5  ok
-muted on panel: details in a box, micro lines, code comments                     #5a5a5f  on #f5f5f3   6.27  text >= 4.5  ok
-ink on panel2: an icon under the pointer                                         #0d0d0f  on #ebebe9  16.29  text >= 4.5  ok
-muted on panel2: an icon's name under the pointer, an address bar                #5a5a5f  on #ebebe9   5.74  text >= 4.5  ok
+ink on ground: the page's text, titles, links and code                           #131110  on #ece8e2  15.40  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #6b655e  on #ece8e2   4.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #131110  on #ffffff  18.82  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #6b655e  on #ffffff   5.76  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #131110  on #f4f0ea  16.60  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #6b655e  on #f4f0ea   5.08  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #ffffff  on #131110  18.82  text >= 4.5  ok
 saseon dark
-ink on ground: the page's text, titles, links and code                           #f5f5f3  on #0d0d0f  17.81  text >= 4.5  ok
-muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #a1a1a1  on #0d0d0f   7.54  text >= 4.5  ok
-ink on panel: text in a box, names and code, the line command                    #f5f5f3  on #1a1a1e  15.89  text >= 4.5  ok
-muted on panel: details in a box, micro lines, code comments                     #a1a1a1  on #1a1a1e   6.73  text >= 4.5  ok
-ink on panel2: an icon under the pointer                                         #f5f5f3  on #26262a  13.84  text >= 4.5  ok
-muted on panel2: an icon's name under the pointer, an address bar                #a1a1a1  on #26262a   5.86  text >= 4.5  ok
+ink on ground: the page's text, titles, links and code                           #ffffff  on #131110  18.82  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #aca59d  on #131110   7.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #ffffff  on #1f1c1a  16.95  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #aca59d  on #1f1c1a   6.95  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #ffffff  on #2f2a27  14.19  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #aca59d  on #2f2a27   5.82  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #131110  on #ffffff  18.82  text >= 4.5  ok
+jikseon light
+ink on ground: the page's text, titles, links and code                           #131110  on #ece8e2  15.40  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #6b655e  on #ece8e2   4.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #131110  on #ffffff  18.82  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #6b655e  on #ffffff   5.76  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #131110  on #f4f0ea  16.60  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #6b655e  on #f4f0ea   5.08  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #ffffff  on #131110  18.82  text >= 4.5  ok
+jikseon dark
+ink on ground: the page's text, titles, links and code                           #ffffff  on #131110  18.82  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #aca59d  on #131110   7.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #ffffff  on #1f1c1a  16.95  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #aca59d  on #1f1c1a   6.95  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #ffffff  on #2f2a27  14.19  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #aca59d  on #2f2a27   5.82  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #131110  on #ffffff  18.82  text >= 4.5  ok
+gokseon light
+ink on ground: the page's text, titles, links and code                           #131110  on #ece8e2  15.40  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #6b655e  on #ece8e2   4.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #131110  on #ffffff  18.82  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #6b655e  on #ffffff   5.76  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #131110  on #f4f0ea  16.60  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #6b655e  on #f4f0ea   5.08  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #ffffff  on #131110  18.82  text >= 4.5  ok
+gokseon dark
+ink on ground: the page's text, titles, links and code                           #ffffff  on #131110  18.82  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #aca59d  on #131110   7.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #ffffff  on #1f1c1a  16.95  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #aca59d  on #1f1c1a   6.95  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #ffffff  on #2f2a27  14.19  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #aca59d  on #2f2a27   5.82  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #131110  on #ffffff  18.82  text >= 4.5  ok
+neungseon light
+ink on ground: the page's text, titles, links and code                           #131110  on #ece8e2  15.40  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #6b655e  on #ece8e2   4.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #131110  on #ffffff  18.82  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #6b655e  on #ffffff   5.76  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #131110  on #f4f0ea  16.60  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #6b655e  on #f4f0ea   5.08  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #ffffff  on #131110  18.82  text >= 4.5  ok
+neungseon dark
+ink on ground: the page's text, titles, links and code                           #ffffff  on #131110  18.82  text >= 4.5  ok
+muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #aca59d  on #131110   7.71  text >= 4.5  ok
+ink on panel: text in a box, names and code, the line command                    #ffffff  on #1f1c1a  16.95  text >= 4.5  ok
+muted on panel: details in a box, micro lines, code comments                     #aca59d  on #1f1c1a   6.95  text >= 4.5  ok
+ink on panel2: an icon under the pointer                                         #ffffff  on #2f2a27  14.19  text >= 4.5  ok
+muted on panel2: an icon's name under the pointer, an address bar                #aca59d  on #2f2a27   5.82  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #131110  on #ffffff  18.82  text >= 4.5  ok
 silseon light
 ink on ground: the page's text, titles, links and code                           #111213  on #e7e7ec  15.29  text >= 4.5  ok
 muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #636671  on #e7e7ec   4.68  text >= 4.5  ok
@@ -23,6 +73,7 @@ ink on panel: text in a box, names and code, the line command                   
 muted on panel: details in a box, micro lines, code comments                     #636671  on #f5f5f7   5.28  text >= 4.5  ok
 ink on panel2: an icon under the pointer                                         #111213  on #eeeef1  16.24  text >= 4.5  ok
 muted on panel2: an icon's name under the pointer, an address bar                #636671  on #eeeef1   4.97  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #f5f5f7  on #111213  17.24  text >= 4.5  ok
 silseon dark
 ink on ground: the page's text, titles, links and code                           #f5f5f7  on #111213  17.24  text >= 4.5  ok
 muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #a8aab6  on #111213   8.14  text >= 4.5  ok
@@ -30,6 +81,7 @@ ink on panel: text in a box, names and code, the line command                   
 muted on panel: details in a box, micro lines, code comments                     #a8aab6  on #1b1d21   7.31  text >= 4.5  ok
 ink on panel2: an icon under the pointer                                         #f5f5f7  on #2b2e36  12.51  text >= 4.5  ok
 muted on panel2: an icon's name under the pointer, an address bar                #a8aab6  on #2b2e36   5.91  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #111213  on #f5f5f7  17.24  text >= 4.5  ok
 gwangseon light
 ink on ground: the page's text, titles, links and code                           #0b0b0c  on #e0e2db  15.09  text >= 4.5  ok
 muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #545656  on #e0e2db   5.70  text >= 4.5  ok
@@ -37,6 +89,7 @@ ink on panel: text in a box, names and code, the line command                   
 muted on panel: details in a box, micro lines, code comments                     #545656  on #f8f8f7   7.02  text >= 4.5  ok
 ink on panel2: an icon under the pointer                                         #0b0b0c  on #ebece6  16.52  text >= 4.5  ok
 muted on panel2: an icon's name under the pointer, an address bar                #545656  on #ebece6   6.24  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #f8f8f7  on #0b0b0c  18.58  text >= 4.5  ok
 gwangseon dark
 ink on ground: the page's text, titles, links and code                           #f8f8f7  on #0b0b0c  18.58  text >= 4.5  ok
 muted on ground: the hero's lede, notes, figures, steps, captions, the colophon  #919294  on #0b0b0c   6.33  text >= 4.5  ok
@@ -44,3 +97,4 @@ ink on panel: text in a box, names and code, the line command                   
 muted on panel: details in a box, micro lines, code comments                     #919294  on #161618   5.82  text >= 4.5  ok
 ink on panel2: an icon under the pointer                                         #f8f8f7  on #1f1f22  15.55  text >= 4.5  ok
 muted on panel2: an icon's name under the pointer, an address bar                #919294  on #1f1f22   5.29  text >= 4.5  ok
+onplate on plate: the part one reads, in the list of them                        #0b0b0c  on #f8f8f7  18.58  text >= 4.5  ok

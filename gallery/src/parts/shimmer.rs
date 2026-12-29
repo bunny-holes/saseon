@@ -2,9 +2,9 @@
 
 use std::time::Duration;
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::shimmer::{ShimmerStyle, ShimmerText};
 use saseon::{ActiveTheme as _, StyledExt as _, styled::ThemeStyled as _, text::Step};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

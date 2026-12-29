@@ -23,7 +23,7 @@ onwarning    #451a03
 error        #f87171
 onerror      #460b0b
 selection    #1e3eae
-shadow       #00000040
-deep_shadow  #00000059
+shadow       #00000099
+deep_shadow  #00000099
 veil         #00000099
 on_veil      #ffffff

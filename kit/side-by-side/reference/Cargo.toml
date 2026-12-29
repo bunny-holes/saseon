@@ -12,8 +12,9 @@ path = "main.rs"
 [dependencies]
 async-channel = "2"
 gpui-kit.workspace = true
-# The same colour presets, exported for Kit without linking the saseon controls.
-saseon-theme = { path = "../../../theme" }
+# Only the theme exporter runs on the build host. The window links Kit alone.
+[build-dependencies]
+saseon = { path = "../../..", default-features = false }
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }

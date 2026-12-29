@@ -1,12 +1,12 @@
 //! The examples of [`Message`], [`Bubble`] and [`Marker`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::bubble::{Bubble, BubbleReactions, BubbleVariant};
 use saseon::marker::{Marker, MarkerContent, MarkerLoadingStyle, MarkerVariant};
 use saseon::message::{
     Message, MessageAlignment, MessageContent, MessageFooter, MessageGroup, MessageHeader,
 };
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -26,7 +26,11 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
         "markers" => markers().into_any_element(),
         _ => conversation(cx).into_any_element(),
     };
-    div().w(px(420.)).child(body).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(420.))
+        .child(body)
+        .into_any_element()
 }
 
 /// Another's question and one's own answer, under the day.
@@ -115,12 +119,12 @@ fn markers() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_message_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Message, "message");
         assert!(reaches_nothing(&mut window));

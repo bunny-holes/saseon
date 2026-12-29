@@ -3,28 +3,13 @@ source: src/radio.rs
 expression: "scene.draw(size(px(400.), px(160.)), |_, cx|\n{ cx.new(|_| Probe { chosen, disabled }) })"
 ---
 window 400x160
-quad  #1a1a1e    100,102 18x3.14            corners 9
-quad  #88888e00  100,102 18x3.84            border 1 #88888e corners 9
-quad  #1a1a1e    100,105.14 3.14x11.73      corners 9
-quad  #1a1a1e    103.14,105.14 11.73x11.73
-quad  #1a1a1e    114.86,105.14 3.14x11.73   corners 9
-quad  #88888e00  100,105.84 3.84x10.31      border 1 #88888e corners 9
-quad  #88888e00  114.16,105.84 3.84x10.31   border 1 #88888e corners 9
-quad  #88888e00  100,116.16 18x3.84         border 1 #88888e corners 9
-quad  #1a1a1e    100,116.86 18x3.14         corners 9
-quad  #fd7f44    100,132 18x3.14            corners 9
-quad  #f5f5f300  100,132 18x3.84            border 1 #f5f5f3 corners 9
-quad  #fd7f44    100,135.14 3.14x11.73      corners 9
-quad  #fd7f44    103.14,135.14 11.73x11.73
-quad  #fd7f44    114.86,135.14 3.14x11.73   corners 9
-quad  #f5f5f300  100,135.84 3.84x10.31      border 1 #f5f5f3 corners 9
-quad  #f5f5f300  114.16,135.84 3.84x10.31   border 1 #f5f5f3 corners 9
-quad  #1a0b06    105,137 8x1.67             corners 4
-quad  #1a0b06    105,138.67 1.67x4.66       corners 4
-quad  #1a0b06    106.67,138.67 4.66x4.66
-quad  #1a0b06    111.33,138.67 1.67x4.66    corners 4
-quad  #1a0b06    105,143.33 8x1.67          corners 4
-quad  #f5f5f300  100,146.16 18x3.84         border 1 #f5f5f3 corners 9
-quad  #fd7f44    100,146.86 18x3.14         corners 9
-text  #f5f5f3    126,110 45x10.5            glyphs 5
-text  #f5f5f3    126,140 36x10.5            glyphs 4
+path  #131110  100,100 22x22              edges 32
+path  #8f8880  100,100 22x22              edges 129
+path  #4a443e  103,103 16x16              edges 32
+path  #4a443e  103.01,103.01 15.98x15.98  edges 32
+path  #131110  100,130 22x22              edges 32
+path  #8f8880  100,130 22x22              edges 129
+path  #ffd5a8  103,133 16x16              edges 32
+path  #f8b162  103.01,133.76 15.98x15.23  edges 34
+text  #ffffff  130,110 45x10.5            glyphs 5
+text  #ffffff  130,140 36x10.5            glyphs 4

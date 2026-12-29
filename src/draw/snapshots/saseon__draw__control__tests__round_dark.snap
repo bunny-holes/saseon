@@ -1,0 +1,40 @@
+---
+source: src/draw/control.rs
+expression: "scene.draw(size(px(220.), px(170.)), move |_, cx|\n{ cx.new(|_| Family { way, on: false }) })"
+---
+window 220x170
+quad  #1f1c1a    0,0 220x170
+path  #8f8880    12,12 52x26               edges 34
+path  #f8b162    72,12 52x26               edges 34
+path  #f8b162    132,12 52x26              edges 34
+path  #1f1c1a8c  132,12 52x26              edges 34
+path  #2f2a27    13.5,13.5 49x23           edges 34
+path  #f8b162    73.5,13.5 49x23           edges 34
+path  #f8b162    133.5,13.5 49x23          edges 34
+path  #180f09    101.64,15.64 18.72x18.72  edges 8 curved
+path  #180f09    161.64,15.64 18.72x18.72  edges 8 curved
+path  #8f8880    18.5,18.5 13x13           edges 8 curved
+path  #8f8880    12,50 22x22               edges 36
+path  #f8b162    42,50 22x22               edges 36
+path  #f8b162    72,50 22x22               edges 36
+path  #1f1c1a8c  72,50 22x22               edges 36
+path  #f8b162    102,50 22x22              edges 36
+path  #1f1c1a    13.5,51.5 19x19           edges 36
+path  #f8b162    43.5,51.5 19x19           edges 36
+path  #f8b162    73.5,51.5 19x19           edges 36
+path  #f8b162    103.5,51.5 19x19          edges 36
+path  #180f09    46,55.5 14x11             corners 57.5,55.5 60,58 51.5,66.5 46,61 48.5,58.5 51.5,61.5
+path  #180f09    76,55.5 14x11             corners 87.5,55.5 90,58 81.5,66.5 76,61 78.5,58.5 81.5,61.5
+path  #180f09    107,59.4 12x3.2           corners 107,59.4 119,59.4 119,62.6 107,62.6
+path  #8f8880    12,84 22x22               edges 32
+path  #f8b162    42,84 22x22               edges 32
+path  #f8b162    72,84 22x22               edges 32
+path  #1f1c1a8c  72,84 22x22               edges 32
+path  #1f1c1a    13.5,85.5 19x19           edges 32
+path  #f8b162    43.5,85.5 19x19           edges 32
+path  #f8b162    73.5,85.5 19x19           edges 32
+path  #180f09    48.82,90.82 8.36x8.36     edges 8 curved
+path  #180f09    78.82,90.82 8.36x8.36     edges 8 curved
+path  #8f8880    12,118 64x32              edges 34
+path  #2f2a27    13.5,119.5 61x29          edges 34
+path  #8f8880    20,126 16x16              edges 8 curved

@@ -7,8 +7,11 @@ use gpui::{
     Anchor, App, Context, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
+use gpui_base::StyledExt as _;
 
+use super::button_group::SEAM;
 use super::{Button, ButtonVariant, ButtonVariants};
+use crate::draw::Stroke;
 use crate::icon::IconName;
 use crate::menu::{DropdownMenu as _, PopupMenu};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -21,7 +24,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 /// "More options" unless told, and says whether its menu is open.
 ///
 /// ```
-/// use gpui::{IntoElement, actions};
+/// use saseon::{IntoElement, actions};
 /// use saseon::button::{Button, DropdownButton};
 ///
 /// actions!(app, [SaveAs, SaveAll]);
@@ -35,6 +38,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 #[derive(IntoElement)]
 pub struct DropdownButton {
     id: ElementId,
+    style: gpui::StyleRefinement,
     button: Option<Button>,
     menu: Option<Builder>,
     anchor: Anchor,
@@ -51,6 +55,7 @@ impl DropdownButton {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            style: gpui::StyleRefinement::default(),
             button: None,
             menu: None,
             anchor: Anchor::TopRight,
@@ -156,6 +161,12 @@ impl DropdownButton {
     }
 }
 
+impl gpui::Styled for DropdownButton {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for DropdownButton {
     fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
         debug_assert!(
@@ -164,29 +175,41 @@ impl RenderOnce for DropdownButton {
         );
         let main = self.button.take().map(|button| self.half(button));
         let first = main.is_some();
-        let selector = self.id.to_string();
+        // Filled, the two are one plate: a seam parts them, and the cut is the last one's.
+        let plate = main.as_ref().is_some_and(Button::fills);
+        let split = self.menu.is_some();
+        let main = main.map(|mut button| {
+            button.stand_in(plate, !split);
+            button
+        });
+        let selector = self.id.clone();
         let caret = self.menu.take().map(|menu| {
             let name = self
                 .menu_name
                 .clone()
                 .unwrap_or_else(|| "More options".into());
-            let chevron = self.half(Button::icon_only(
+            let mut chevron = self.half(Button::icon_only(
                 ElementId::NamedChild(Arc::new(self.id.clone()), "menu".into()),
                 IconName::ChevronDown,
                 name,
             ));
+            if first {
+                chevron.stand_in(plate, true);
+            }
             chevron.dropdown_menu_with_anchor(self.anchor, move |popup, window, cx| {
                 menu(popup, window, cx)
             })
         });
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex()
+            .refine_style(&self.style)
             .children(main)
             .when_some(caret, |split, caret| {
-                // The chevron lies over the button's line, so the line is shared.
-                split.child(div().when(first, |joined| joined.ml(px(-1.))).child(caret))
+                // The chevron lies over the button's line, so the line is shared, or a seam from a filled one.
+                let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
+                split.child(div().when(first, |joined| joined.ml(seam)).child(caret))
             })
     }
 }

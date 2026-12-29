@@ -1,4 +1,4 @@
-//! A scroll area: an element that scrolls, with a scrollbar over its edge while it moves.
+//! A scroll area: an element that scrolls, with a scrollbar over its edge while the user scrolls.
 //!
 //! GPUI Kit's, taken into `saseon-kit`: [`ScrollableElement::overflow_y_scrollbar`] (and `_x_`, and both) on a `div`
 //! keeps the element as the area that scrolls and lays a scrollbar over it; [`ScrollableElement::vertical_scrollbar`]
@@ -6,18 +6,23 @@
 //! behaviour layer draws it in saseon's tokens; it shows while the area scrolls and under the pointer, and can be
 //! dragged.
 //!
+//! A [`SmoothScrollHandle`] is a scroll handle whose area can glide to a child or an offset, for a list beside a long
+//! page.
+//!
 //! The behaviour layer's own pieces stand here too, as GPUI Kit has them: a [`Scrollbar`] of an app's own handle, a
 //! [`ScrollableMask`] that takes the wheel along one axis for a strip inside an area that scrolls the other way, a
 //! [`ScrollBounce`] that stretches an area at its ends where the platform's own areas do, and [`AutoScroll`], the
 //! timer that scrolls while a drag is held past an edge.
 //!
 //! ```
-//! use gpui::{ParentElement as _, Styled as _, div, px};
+//! use saseon::{ParentElement as _, Styled as _, div, px};
 //! use saseon::scroll::ScrollableElement as _;
 //!
 //! let rows = div().h(px(240.)).overflow_y_scrollbar().child("A long text");
 //! # let _ = rows;
 //! ```
+
+mod smooth;
 
 pub use gpui_base::{
     AutoScroll, HorizontalScrollClaim, RoundedFrameCover, ScrollBounce, ScrollBounceMotion,
@@ -26,6 +31,7 @@ pub use gpui_base::{
     last_horizontal_scroll_claim,
 };
 pub use saseon_kit::scroll::{Scrollable, ScrollableElement};
+pub use smooth::SmoothScrollHandle;
 
 #[cfg(test)]
 mod tests {

@@ -17,7 +17,7 @@ use gpui::{
     Window, WindowId, WindowOptions, div, prelude::FluentBuilder as _,
 };
 use saseon_core::window::SYSTEM_FRAME;
-pub use saseon_core::window::view;
+pub use saseon_core::window::{is_put_away, put_away, view};
 
 use crate::label::Label;
 use crate::theme::ActiveTheme as _;
@@ -54,8 +54,8 @@ use crate::title_bar::{TitleBar, WindowKey};
 /// is off, so it is never seen in the system's frame: on macOS it opens windowed too and is then zoomed or made full
 /// screen, and on Windows the system zooms it or makes it full screen as it shows it.
 ///
-/// A small window of another kind opens the same way: a [`WindowKind::PopUp`](gpui::WindowKind::PopUp) that stands over every window and never
-/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`](gpui::WindowKind::Floating) one that stands over the app's own
+/// A small window of another kind opens the same way: a [`WindowKind::PopUp`](crate::WindowKind::PopUp) that stands over every window and never
+/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`](crate::WindowKind::Floating) one that stands over the app's own
 /// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
 /// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
 pub fn open_window<V: 'static + Render>(
@@ -70,6 +70,12 @@ pub fn open_window<V: 'static + Render>(
     );
     // Without `init`, in a release build, the window still leaves the tables when it closes.
     keep_views(cx);
+    #[cfg(all(
+        feature = "driver",
+        any(unix, windows),
+        not(any(target_os = "ios", target_os = "android"))
+    ))]
+    let options = crate::driver::prepare_window(options, cx);
     let bar = SYSTEM_FRAME.then(|| Bar::of(&options)).flatten();
     saseon_core::window::open_window(
         options,
@@ -81,6 +87,12 @@ pub fn open_window<V: 'static + Render>(
             if let Some(bar) = bar {
                 title_bar(window, bar, cx);
             }
+            #[cfg(all(
+                feature = "driver",
+                any(unix, windows),
+                not(any(target_os = "ios", target_os = "android"))
+            ))]
+            crate::driver::window_opened(window);
             build(window, cx)
         },
         rooted,

@@ -14,7 +14,7 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::theme::{ActiveTheme as _, Danger};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -284,10 +284,10 @@ impl RenderOnce for InputGroup {
         } else {
             theme.hair()
         };
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         v_flex()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::Group)
             .when_some(
                 self.aria_label,
@@ -306,7 +306,7 @@ impl RenderOnce for InputGroup {
             .when(disabled, |group| {
                 // Nothing an app put in an addon gets past a disabled group, but Tab, which moves on.
                 group
-                    .opacity(0.45)
+                    .opacity(Fade::Disabled.share())
                     .capture_any_mouse_down(|_, _, cx| cx.stop_propagation())
                     .capture_key_down(|event, _, cx| {
                         if event.keystroke.key != "tab" {
@@ -372,10 +372,10 @@ impl InputGroupAddon {
     fn render_in(self, group: Presentation, cx: &App) -> AnyElement {
         let small = matches!(group.size, Size::XSmall | Size::Small);
         let side = px(if small { 8. } else { 12. });
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         h_flex()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex_none()
             .gap(px(8.))
             .items_center()

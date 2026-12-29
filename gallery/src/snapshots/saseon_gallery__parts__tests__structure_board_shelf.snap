@@ -1,0 +1,13 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Region "Found nearby"  description="1 waiting"
+    Group "pi"
+      Button "Ignore pi"  on_action=Click,Focus
+      Button "Place pi"  on_action=Click,Focus
+    Group "kiosk"
+      Button "Restore kiosk"  on_action=Click,Focus
+    Group "tablet"
+      Button "Take tablet back"  on_action=Click,Focus

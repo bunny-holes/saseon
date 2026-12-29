@@ -1,13 +1,15 @@
 //! The examples of [`ListItem`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
-use saseon::Disableable as _;
+use saseon::icon::{Icon, IconName};
 use saseon::list::ListItem;
+use saseon::readout::Readout;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
+use saseon::{Disableable as _, Sizable as _};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 4] = ["list-item", "chosen", "offline", "disabled"];
+pub(super) const EXAMPLES: [&str; 5] = ["list-item", "large", "chosen", "offline", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -18,6 +20,7 @@ pub(super) const KEYS: [(&str, &str); 2] = [("Tab", "focus"), ("Return", "press"
 
 pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     match example {
+        "large" => large().into_any_element(),
         "chosen" => chosen().into_any_element(),
         "offline" => offline().into_any_element(),
         "disabled" => disabled().into_any_element(),
@@ -26,8 +29,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 }
 
 /// Rows down a column, as a list holds them.
-fn rows() -> gpui::Div {
-    div().w(px(420.)).flex().flex_col().gap(px(4.))
+fn rows() -> saseon::Div {
+    div().w_full().max_w(px(420.)).flex().flex_col().gap(px(4.))
 }
 
 fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
@@ -51,6 +54,36 @@ fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 .meta("Today")
                 .new_mark(true),
         )
+}
+
+fn large() -> impl IntoElement {
+    let devices = [
+        ("desk-pc", "192.168.0.21", Some("3")),
+        ("kiosk", "192.168.0.61", Some("14")),
+        ("thinkpad", "192.168.0.34", None),
+    ];
+    div()
+        .w_full()
+        .max_w(px(420.))
+        .flex()
+        .flex_col()
+        .children(devices.map(|(name, address, latency)| {
+            ListItem::new(name)
+                .large()
+                .title(name)
+                .meta(address)
+                .leading(Icon::new(IconName::Grid))
+                .offline(latency.is_none())
+                .selected(name == "desk-pc")
+                .suffix(move |_, _| {
+                    let reading =
+                        Readout::new(format!("{name}-latency")).accessibility_label("Latency");
+                    match latency {
+                        Some(latency) => reading.value(latency).unit("ms"),
+                        None => reading,
+                    }
+                })
+        }))
 }
 
 fn chosen() -> impl IntoElement {
@@ -83,13 +116,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_a_row_and_return_opens_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::ListItem, "list-item");
         // Tab
@@ -101,7 +134,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_row_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::ListItem, "disabled");
         assert!(reaches_nothing(&mut window));

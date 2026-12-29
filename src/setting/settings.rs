@@ -533,13 +533,20 @@ impl SettingsState {
         cx: &mut Context<Self>,
     ) -> Self {
         let search_input = cx.new(|cx| InputState::new(window, cx).placeholder("Search"));
+        let mut state = Self::with_search_input(search_input, cx);
+        state.selected_index = selected_index;
+        state
+    }
+
+    /// Share a search field with the host, keeping its query, focus and IME composition.
+    pub fn with_search_input(search_input: Entity<InputState>, cx: &mut Context<Self>) -> Self {
         let subscriptions = vec![cx.subscribe(&search_input, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();
             }
         })];
         Self {
-            selected_index,
+            selected_index: SelectIndex::default(),
             deferred_scroll_group_ix: None,
             search_input,
             focus_handle: cx.focus_handle(),
@@ -878,7 +885,7 @@ impl RenderOnce for Settings {
                                 } else {
                                     Axis::Horizontal
                                 });
-                            match self.pages.get(selected.page_ix) {
+                            let page = match self.pages.get(selected.page_ix) {
                                 Some(page) if !filter.groups[selected.page_ix].is_empty() => page
                                     .render(
                                         selected.page_ix,
@@ -892,7 +899,30 @@ impl RenderOnce for Settings {
                                     ),
                                 _ if filter.visible_pages().next().is_none() => no_results(cx),
                                 _ => div().into_any_element(),
+                            };
+                            let mut slide = crate::motion::PageSlide::new(
+                                "settings-travel",
+                                selected.page_ix,
+                                Axis::Vertical,
+                                page,
+                            )
+                            .paired(window, cx);
+                            if let Some(old) = slide.previous_index()
+                                && let Some(previous) = self.pages.get(old)
+                                && !filter.groups[old].is_empty()
+                            {
+                                slide = slide.outgoing(previous.render(
+                                    old,
+                                    &filter.groups[old],
+                                    &state,
+                                    &query,
+                                    None,
+                                    &options,
+                                    window,
+                                    cx,
+                                ));
                             }
+                            slide.into_any_element()
                         }
                     }))),
             )

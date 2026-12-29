@@ -10,7 +10,7 @@ pub use gpui_base::input::EditorState;
 
 use super::{GutterStyle, dress};
 use crate::Disableable;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -28,6 +28,10 @@ use gpui_base::StyledExt as _;
 /// Editor::new(&code).h(px(240.))
 /// ```
 #[derive(IntoElement)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one switch for each of GPUI Kit's builders"
+)]
 pub struct Editor {
     state: Entity<EditorState>,
     id: Option<ElementId>,
@@ -189,6 +193,7 @@ impl RenderOnce for Editor {
             .id
             .unwrap_or_else(|| ("editor", state.entity_id()).into());
         let selector = id.clone();
+        let touched = super::touch::chosen(&id, &state, &theme, cx);
         let disabled = self.disabled;
         let paste = self.paste;
         InputBase::new(id)
@@ -207,7 +212,7 @@ impl RenderOnce for Editor {
             .step(Step::Mono)
             .text_color(theme.ink())
             .cursor_text()
-            .when(disabled, |frame| frame.opacity(0.45))
+            .when(disabled, |frame| frame.fade(Fade::Disabled))
             .refine_style(&self.style)
             .when_some(paste, |frame, paste| {
                 frame.capture_action(move |_: &super::Paste, window, cx| {
@@ -240,6 +245,7 @@ impl RenderOnce for Editor {
                 }
                 None => gpui_base::input::Editor::new(&state).into_any_element(),
             }))
+            .children(touched)
     }
 }
 

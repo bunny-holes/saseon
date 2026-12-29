@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 description = "The calls saseon makes to the system that Rust cannot make safe."
-license.workspace = true
+license = "(MIT OR Apache-2.0) AND Apache-2.0"
 repository.workspace = true
 homepage.workspace = true
 documentation = "https://docs.rs/saseon-os"
@@ -12,7 +12,15 @@ readme = "README.md"
 keywords = ["gpui", "ui", "ffi"]
 categories = ["gui", "os"]
 
+[features]
+driver = ["dep:windows"]
+
 [target.'cfg(windows)'.dependencies]
+# The optional driver's per-user named pipe, with the bindings GPUI uses.
+windows = { version = "0.62", optional = true, features = [
+    "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading",
+] }
 # The version GPUI's Windows platform brings in.
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
 
@@ -22,9 +30,9 @@ block2 = "0.6"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSData", "NSEnumerator", "NSGeometry", "NSNotification", "NSOperation", "NSString", "NSObject"] }
 
-# A menu the system draws (`menu`).
+# A menu the system draws (`menu`), its pointer (`pointer`) and the key behind an event (`key`).
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSCell", "NSImage", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSBitmapImageRep", "NSCell", "NSCursor", "NSEvent", "NSGraphics", "NSImage", "NSImageRep", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow", "NSWorkspace"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIAccessibility"] }

@@ -37,5 +37,5 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 # GPUI 0.3.0 with zed-industries/gpui#427, XIYO/gpui#3 and XIYO/gpui#4, until a release has them (see `[patch.crates-io]` in
-# Cargo.toml).
-allow-git = ["https://github.com/XIYO/gpui"]
+# Cargo.toml). jeopseon is xtask's: the tasks every repository of ours has.
+allow-git = ["https://github.com/XIYO/gpui", "https://github.com/bunny-holes/jeopseon"]

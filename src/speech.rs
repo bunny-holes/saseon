@@ -7,12 +7,12 @@
 //! gives the state its [`SpeechState::recognizer`] and its [`SpeechState::input`]. A state without them is not
 //! available, and its button draws nothing unless [`SpeechButton::show_when_unsupported`].
 //!
-//! Drawn in the line language: the button a ghost one with a microphone, selected while it listens; the waveform and
-//! the indicator in the accent while the input is captured and in the muted ink at rest.
+//! Drawn in the line language: the button a ghost one with a microphone, filled with the accent while it listens; the
+//! waveform in the accent while the input is captured and in the muted ink at rest.
 
 use gpui::{
     App, ElementId, Entity, Hsla, IntoElement, ParentElement as _, RenderOnce, StyleRefinement,
-    Styled, Window, div, px, svg,
+    Styled, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::StyledExt as _;
 
@@ -20,7 +20,7 @@ use crate::button::{Button, ButtonVariants as _};
 use crate::component::Size;
 use crate::icon::IconName;
 use crate::theme::ActiveTheme as _;
-use crate::{Disableable, Selectable as _, Sizable};
+use crate::{Disableable, Sizable};
 
 pub use saseon_kit::speech::{
     AudioFormat, AudioInput, AudioSink, RecognitionSession, SpeechError, SpeechEvent,
@@ -53,6 +53,7 @@ fn stop_glyph(size: Size, color: Hsla) -> gpui::Svg {
 pub struct SpeechIndicator {
     state: Entity<SpeechState>,
     size: Size,
+    in_button: bool,
 }
 
 impl SpeechIndicator {
@@ -61,7 +62,15 @@ impl SpeechIndicator {
         Self {
             state: state.clone(),
             size: Size::default(),
+            in_button: false,
         }
+    }
+
+    /// In a button that is filled: the bars take the colour of its words, and the stop square the one those have under
+    /// the pointer, which is when it shows.
+    fn in_button(mut self) -> Self {
+        self.in_button = true;
+        self
     }
 }
 
@@ -74,12 +83,17 @@ impl Sizable for SpeechIndicator {
 
 impl RenderOnce for SpeechIndicator {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let ink = cx.theme().ink();
-        div().size_full().text_color(ink).child(
-            saseon_kit::speech::SpeechIndicator::new(&self.state)
-                .with_size(self.size)
-                .stop(move |size| stop_glyph(size, ink)),
-        )
+        let theme = cx.theme();
+        let ink = theme.ink();
+        let stop = if self.in_button { theme.onplate() } else { ink };
+        div()
+            .size_full()
+            .when(!self.in_button, |indicator| indicator.text_color(ink))
+            .child(
+                saseon_kit::speech::SpeechIndicator::new(&self.state)
+                    .with_size(self.size)
+                    .stop(move |size| stop_glyph(size, stop)),
+            )
     }
 }
 
@@ -124,13 +138,13 @@ impl Styled for SpeechWaveform {
 impl RenderOnce for SpeechWaveform {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        self.inner.colors(theme.accent(), theme.muted())
+        self.inner.colors(theme.ring(), theme.muted())
     }
 }
 
 /// The button that starts and stops a [`SpeechState`]'s session, GPUI Kit's `SpeechButton`: a ghost button with a
-/// microphone at rest and, while it captures, a [`SpeechIndicator`] (the stop square while the keyboard has it),
-/// selected. A press starts or stops the session; while the last words are on their way it shows a loader and a press
+/// microphone at rest and, while it captures, one filled with the accent, as all that is on, with a
+/// [`SpeechIndicator`] (the stop square while the keyboard has it). A press starts or stops the session; while the last words are on their way it shows a loader and a press
 /// does nothing. It is named "Start dictation", "Stop dictation" or "Dictation unavailable", and its tooltip says the
 /// same. It draws nothing when the state has no recognizer, unless [`Self::show_when_unsupported`], and is disabled
 /// while the recognizer says it cannot start.
@@ -223,9 +237,11 @@ impl RenderOnce for SpeechButton {
         let button = if capturing && !keyboard {
             let side = glyph_side(self.size) + 4.;
             Button::new(self.id).label(label).child(
-                div()
-                    .size(px(side))
-                    .child(SpeechIndicator::new(&self.state).with_size(self.size)),
+                div().size(px(side)).child(
+                    SpeechIndicator::new(&self.state)
+                        .with_size(self.size)
+                        .in_button(),
+                ),
             )
         } else {
             Button::icon_only(self.id, icon, label)
@@ -234,23 +250,25 @@ impl RenderOnce for SpeechButton {
             .flex_none()
             .refine_style(&self.style)
             .child(
-                button
-                    .ghost()
-                    .with_size(self.size)
-                    .track_focus(&focus)
-                    .selected(capturing)
-                    .disabled(self.disabled || !available)
-                    .tooltip(label)
-                    .on_click({
-                        let state = self.state.clone();
-                        move |_, _, cx| {
-                            state.update(cx, |state, cx| {
-                                if state.status() != SpeechStatus::Stopping {
-                                    state.toggle(cx);
-                                }
-                            });
-                        }
-                    }),
+                if capturing {
+                    button.primary()
+                } else {
+                    button.ghost()
+                }
+                .with_size(self.size)
+                .track_focus(&focus)
+                .disabled(self.disabled || !available)
+                .tooltip(label)
+                .on_click({
+                    let state = self.state.clone();
+                    move |_, _, cx| {
+                        state.update(cx, |state, cx| {
+                            if state.status() != SpeechStatus::Stopping {
+                                state.toggle(cx);
+                            }
+                        });
+                    }
+                }),
             )
             .into_any_element()
     }

@@ -1,14 +1,13 @@
 //! The plot the charts draw on: the behaviour layer's scales, shapes, axes, grids, labels and hover, the tooltip over
 //! the datum under the pointer, and [`PlotColors`], which saseon sets from its theme.
 
-pub use saseon_kit::plot::*;
 /// GPUI Kit's derive: makes a type that implements [`Plot`] an element, drawn in a [`PlotElement`].
-pub use saseon_kit_macros::IntoPlot;
-
-use std::time::Duration;
+pub use saseon_component_macros::IntoPlot;
+pub use saseon_kit::plot::*;
 
 use gpui_base::motion::Transition;
 
+use crate::motion::Pace;
 use crate::theme::{Role, Shade, Theme};
 
 /// The colours the charts draw in, from `theme`: the series in the signal, the ink, then the scheme's success,
@@ -33,16 +32,16 @@ pub fn colors(theme: &Theme) -> PlotColors {
     colors
 }
 
-/// How the charts move: the data draws in over 400 ms, and the hover fades in and out and follows the pointer over
-/// 150 ms, along [`crate::motion::standard`]. Still while the system reduces motion.
+/// How the charts move: the data comes in at [`Pace::Slide`], and the hover fades in and out and follows the pointer at
+/// [`Pace::Answer`], along [`crate::motion::standard`]. Still while the system reduces motion.
 pub(crate) fn motion() -> gpui_base::PlotTheme {
-    let fast = Duration::from_millis(150);
+    let fast = Pace::Answer.duration();
     gpui_base::PlotTheme::new().with_motion(
         PlotMotion::default()
             .with_pointer(gpui_base::Spring::new(fast).with_epsilon(0.1))
             .with_enter(Transition::new(fast).ease(crate::motion::standard))
             .with_exit(Transition::new(fast).ease(crate::motion::standard))
-            .with_appear(Transition::new(Duration::from_millis(400)).ease(crate::motion::standard)),
+            .with_appear(Transition::new(Pace::Slide.duration()).ease(crate::motion::standard)),
     )
 }
 

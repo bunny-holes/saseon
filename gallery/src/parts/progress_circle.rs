@@ -1,8 +1,8 @@
 //! The examples of [`ProgressCircle`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::progress_circle::ProgressCircle;
 use saseon::theme::Tone;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::{Sizable as _, component::Size};
 
 use super::{Demo, row};
@@ -59,12 +59,12 @@ fn loading() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_ring_is_read_with_its_value(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::ProgressCircle, "progress-circle");
         assert!(line(&mut window, "Upload").contains("40"));

@@ -376,14 +376,14 @@ fn render_card(view: &mut Comparison, cx: &mut Context<Comparison>, grid: Grid) 
                         )
                         .title(EmptyTitle::new().child("saseon only"))
                         .description(
-                            EmptyDescription::new().child("GPUI Kit 1.0 has no Card component."),
+                            EmptyDescription::new().child("GPUI Kit 1.2 has no Card component."),
                         ),
                 ),
             );
             let page = grid
                 .page()
                 .child(grid.section("Availability", [], view, cx, [notice]));
-            ("Not in GPUI Kit 1.0".into(), page)
+            ("Not in GPUI Kit 1.2".into(), page)
         }
     )
 }

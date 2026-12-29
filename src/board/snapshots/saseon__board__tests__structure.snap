@@ -1,0 +1,51 @@
+---
+source: src/board/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, &\n[\"board\", \"board-studio\", \"board-tower\", \"board-laptop\", \"board-air\",\n\"board-join-1-0-right\", \"board-join-1-0-below\", \"board-join-0-0-right\",\n\"placing\", \"taken\", \"refuses\", \"free\", \"under\", \"shelf\", \"new\", \"ignore\",\n\"place\", \"aside\", \"away\"]))"
+---
+Window
+  Group "Desk"
+    Label  value="2 ms"
+    Label  value="3 ms"
+    Group "studio"
+    Group "tower"
+    Group "laptop"
+    Group "air, waits for its code, 482 913"
+  Label  value="2 ms"
+  Label  value="3 ms"
+  Group "studio"
+  Group "tower"
+  Group "laptop"
+  Group "air, waits for its code, 482 913"
+  Button "B1 is taken by studio"
+  Button "C1 is taken by tower"
+  Button "Put pi here"  on_action=Click,Focus
+  Button "Put pi here"
+  Region "Found nearby"  description="1 waiting"
+    Group "pi"
+      Button "Ignore pi"  on_action=Click,Focus
+      Button "Place pi"  on_action=Click,Focus
+    Group "kiosk"
+    Group "loft"
+
+refuses  disabled
+taken    disabled
+
+board                 20,20 600x225
+board-studio          187,36.5 116.5x67
+board-tower           336.5,36.5 116.5x67
+board-laptop          37.5,36.5 116.5x67
+board-air             187,148 116.5x67
+board-join-1-0-right  305.5,44 29x16
+board-join-1-0-below  259,122.5 29x16
+board-join-0-0-right  -
+placing               20,269 600x225
+taken                 187,285.5 116.5x67
+refuses               336.5,285.5 116.5x67
+free                  486,285.5 116.5x67
+under                 486,397 116.5x67
+shelf                 20,518 600x126
+new                   37.5,534.5 116.5x67.5
+ignore                65.5,607 28x28
+place                 97.5,607 28x28
+aside                 188,534.5 115.5x67
+away                  337.5,534.5 115.5x67

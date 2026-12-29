@@ -13,7 +13,7 @@ use crate::popover::floating;
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Tone};
+use crate::theme::{ActiveTheme as _, Tone, floats, making_floating};
 
 type Content =
     Box<dyn FnOnce(&mut HoverCardState, &mut Window, &mut Context<HoverCardState>) -> AnyElement>;
@@ -28,7 +28,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 /// what the pointer can do without: what it says must be reachable another way.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, div};
+/// use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::hover_card::HoverCard;
 ///
 /// # fn view() -> impl IntoElement {
@@ -155,28 +155,31 @@ impl RenderOnce for HoverCard {
             })
             .content(move |state, window, cx| {
                 use gpui::InteractiveElement as _;
-                let inner = content.map(|content| content(state, window, cx));
-                let theme = *cx.theme();
-                let surface = div().id("hover-card");
-                if appearance {
-                    surface.child(
-                        floating(&theme).child(
-                            div()
-                                .relative()
-                                .pad(Space::Inset)
-                                .step(Step::Body)
-                                .tone(Tone::Ink, &theme)
-                                .refine_style(&style)
-                                .children(inner)
-                                .children(children),
-                        ),
-                    )
-                } else {
-                    surface
-                        .refine_style(&style)
-                        .children(inner)
-                        .children(children)
-                }
+                let made = making_floating(cx, |cx| {
+                    let inner = content.map(|content| content(state, window, cx));
+                    let theme = *cx.theme();
+                    let surface = div();
+                    if appearance {
+                        surface.child(
+                            floating(&theme).child(
+                                div()
+                                    .relative()
+                                    .pad(Space::Inset)
+                                    .step(Step::Body)
+                                    .tone(Tone::Ink, &theme)
+                                    .refine_style(&style)
+                                    .children(inner)
+                                    .children(children),
+                            ),
+                        )
+                    } else {
+                        surface
+                            .refine_style(&style)
+                            .children(inner)
+                            .children(children)
+                    }
+                });
+                div().id("hover-card").child(floats(made))
             })
     }
 }

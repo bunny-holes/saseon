@@ -1,9 +1,9 @@
 //! The examples of [`Diff`].
 
-use gpui::{
+use saseon::diff::{Diff, DiffFile, DiffMode, DiffState};
+use saseon::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div, px,
 };
-use saseon::diff::{Diff, DiffFile, DiffMode, DiffState};
 
 use super::Demo;
 
@@ -60,7 +60,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(700.))
+        .w_full()
+        .max_w(px(700.))
         .h(px(300.))
         .child(Diff::new(&state))
         .into_any_element()
@@ -68,24 +69,24 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_code(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Diff, "split");
-        window.update(gpui::Window::focus_next);
+        window.update(saseon::Window::focus_next);
         window.run_until_parked();
         assert!(line(&mut window, "Diff for palette.rs").contains("focused"));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_second_tab_reaches_the_file_button(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Diff, "unified");
-        window.update(gpui::Window::focus_next);
-        window.update(gpui::Window::focus_next);
+        window.update(saseon::Window::focus_next);
+        window.update(saseon::Window::focus_next);
         window.run_until_parked();
         assert!(line(&mut window, "Collapse palette.rs").contains("focused"));
     }

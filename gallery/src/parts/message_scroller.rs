@@ -1,8 +1,5 @@
 //! The examples of [`MessageScroller`].
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::Sizable as _;
 use saseon::a11y::static_text;
@@ -10,6 +7,9 @@ use saseon::button::Button;
 use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -44,7 +44,8 @@ fn message_scroller(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     let muted = cx.theme().muted();
     let add = lines.clone();
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .flex()
         .flex_col()
         .gap(px(12.))
@@ -63,7 +64,7 @@ fn message_scroller(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                 })
                 .accessibility_label("Lines")
                 .gap(px(4.))
-                .head(Some(move |_: &mut gpui::Window, _: &mut gpui::App| {
+                .head(Some(move |_: &mut saseon::Window, _: &mut saseon::App| {
                     static_text(
                         "start",
                         "The first line",
@@ -99,13 +100,13 @@ fn message_scroller(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_button_and_space_adds_a_line(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::MessageScroller, "message-scroller");
         let lines = demo.read_with(&window, |demo, _| demo.lines.clone().expect("drawn"));

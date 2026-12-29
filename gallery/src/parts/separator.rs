@@ -1,7 +1,7 @@
 //! The examples of [`Separator`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::separator::Separator;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -23,8 +23,13 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
     }
 }
 
-fn column() -> gpui::Div {
-    div().flex().flex_col().gap(px(12.)).w(px(320.))
+fn column() -> saseon::Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .w_full()
+        .max_w(px(320.))
 }
 
 fn separator() -> impl IntoElement {
@@ -55,12 +60,12 @@ fn vertical() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_line_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Separator, "label");
         assert!(reaches_nothing(&mut window));

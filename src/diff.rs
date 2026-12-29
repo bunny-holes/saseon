@@ -13,6 +13,7 @@ use gpui::{App, Hsla, IntoElement as _, Pixels, Styled as _, px, svg};
 
 use crate::Sizable as _;
 use crate::button::{Button, ButtonVariants as _};
+use crate::draw::{Cut, focus_ring};
 use crate::icon::IconName;
 use crate::theme::{MONO, Role, Shade, Theme};
 
@@ -20,7 +21,7 @@ pub use saseon_kit::diff::{
     Diff, DiffAnnotation, DiffChangeIndicator, DiffConflict, DiffConflictResolution,
     DiffDecoration, DiffEvent, DiffFile, DiffFileStatus, DiffGutterMarker, DiffHoverHighlight,
     DiffHunkSeparator, DiffInlineUnit, DiffLinePosition, DiffLineRange, DiffMode, DiffParseError,
-    DiffParseOptions, DiffSide, DiffSpanHighlight, DiffState, DiffTextPosition,
+    DiffParseOptions, DiffPlace, DiffSide, DiffSpanHighlight, DiffState, DiffTextPosition,
 };
 
 use saseon_kit::diff::{DiffButton, DiffIcon, DiffTheme};
@@ -55,6 +56,8 @@ pub(crate) fn theme(theme: &Theme) -> DiffTheme {
     diff.warning = theme.pair(Role::Warning, Shade::S700, Shade::S400);
     diff.icon = Rc::new(draw_icon);
     diff.button = Rc::new(|button, _, _| draw_button(&button).into_any_element());
+    let ring = theme.ring();
+    diff.focus_ring = Rc::new(move |_, _| focus_ring(Cut::default(), ring).into_any_element());
     diff
 }
 

@@ -4,6 +4,7 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   Document
+    Link "the changelog"  on_action=Click,Focus
     TextRun  value="Release notes\n"
     TextRun  value="This release takes the virtual list and the rich text of the behaviour layer.\n"
     TextRun  value="Rows made only in view\n"

@@ -1,12 +1,12 @@
 //! The examples of [`saseon::form::Form`].
 
-use gpui::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
-    Window, div, px,
-};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::form::{field, h_form, v_form};
 use saseon::input::{Input, InputState};
+use saseon::{
+    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
+    Window, div, px,
+};
 
 use super::Demo;
 
@@ -51,7 +51,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         v_form()
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             form.child(
                 field()
@@ -83,14 +84,14 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
     /// The line of the text input named `name`.
-    fn input(window: &mut gpui::VisualTestContext, name: &str) -> String {
+    fn input(window: &mut saseon::VisualTestContext, name: &str) -> String {
         let tree = saseon::test::a11y_tree(window);
         tree.lines()
             .find(|line| line.contains(&format!("TextInput \"{name}\"")))
@@ -98,7 +99,7 @@ mod tests {
             .to_owned()
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_goes_from_field_to_field(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Form, "form");
         window.update(|window, cx| window.press("tab", cx));

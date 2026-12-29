@@ -1,8 +1,8 @@
 //! The examples of [`Icon`] and [`IconName`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::icon::{Icon, IconName};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::{Demo, row};
 
@@ -46,12 +46,14 @@ fn icon() -> impl IntoElement {
 fn all(cx: &Context<Demo>) -> impl IntoElement {
     let ink = cx.theme().ink();
     div()
-        .w(px(640.))
+        .w_full()
+        .max_w(px(640.))
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::DRAWN.map(|name| {
-            gpui::svg()
+        // One by one: an array of them all, handed on by value, takes nearly all of a thread's stack in a debug build.
+        .children(IconName::DRAWN.iter().map(|name| {
+            saseon::svg()
                 .path(name.path())
                 .size(px(20.))
                 .flex_none()
@@ -61,12 +63,12 @@ fn all(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_icon_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Icon, "icon");
         assert!(reaches_nothing(&mut window));

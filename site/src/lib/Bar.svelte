@@ -3,7 +3,7 @@
   import { page } from "$app/state";
   import { getLocale, locales, localizeHref } from "#lib/paraglide/runtime.js";
 
-  let { part }: { part?: string } = $props();
+  let { part, group }: { part?: string; group?: { name: string; title: string } } = $props();
 </script>
 
 <!-- The way back on a page under the homepage, and the page in the other language. -->
@@ -14,6 +14,10 @@
     {#if part}
       <a class="link" href={localizeHref("/parts/")}>{m.parts()}</a>
       <span aria-hidden="true">/</span>
+      {#if group}
+        <a class="link" href="{localizeHref('/parts/')}#{group.name}">{group.title}</a>
+        <span aria-hidden="true">/</span>
+      {/if}
       <span class="text-ink">{part}</span>
     {:else}
       <span class="text-ink">{m.parts()}</span>

@@ -18,7 +18,7 @@
     {#each principles as [title, text], index (title)}
       <li class="grid gap-x-8 gap-y-1.5 border-b border-faint py-6 sm:grid-cols-[3rem_12rem_minmax(0,1fr)]">
         <span class="micro tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-        <h3 class="font-display text-[19px] leading-snug font-semibold">{title}</h3>
+        <h3 class="step-name">{title}</h3>
         <p class="max-w-[60ch] text-[16px] leading-[1.65] text-muted">{text}</p>
       </li>
     {/each}

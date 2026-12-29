@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/chart/area_chart.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/chart/area_chart.rs.
 // Changed by saseon: the colours are `crate::plot::PlotColors`, which the design layer sets from its theme, in place of
 // Kit's theme; the `IntoPlot` derive is written out; Kit's tests, which need Kit's `init`, are left out.
 
@@ -426,6 +426,12 @@ where
     }
 }
 
+/// The y position of `value` on `y`, or `None` when the value has no finite
+/// position on the scale, such as a NaN or an infinity.
+fn finite_tick<Y: PlotValue>(y: &ScaleLinear<Y>, value: Y) -> Option<f32> {
+    y.tick(&value).filter(|tick| tick.is_finite())
+}
+
 impl<T, X, Y> Plot for AreaChart<T, X, Y>
 where
     X: Clone + PartialEq + Into<SharedString> + 'static,
@@ -513,7 +519,7 @@ where
                 .data(self.data.iter().enumerate())
                 .x(move |(i, _)| x.tick_at(*i))
                 .y0(height)
-                .y1(move |(_, d)| y.tick(&y_fn(d)))
+                .y1(move |(_, d)| finite_tick(&y, y_fn(d)))
                 .stroke(stroke)
                 .curve(curve)
                 .fill(fill)
@@ -587,7 +593,7 @@ where
         let dots = self
             .y
             .iter()
-            .filter_map(|y_fn| Some(point(px(x_tick), px(y.tick(&y_fn(d))?))))
+            .filter_map(|y_fn| Some(point(px(x_tick), px(finite_tick(&y, y_fn(d))?))))
             .collect();
 
         Some(TooltipState::new(

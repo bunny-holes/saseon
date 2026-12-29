@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/chart/candlestick_chart.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/chart/candlestick_chart.rs.
 // Changed by saseon: the colours are `crate::plot::PlotColors`, which the design layer sets from its theme, in place of
 // Kit's theme; the `IntoPlot` derive is written out; Kit's tests, which need Kit's `init`, are left out. The tooltip's
 // words (Open, High, Low, Close) are English, as saseon has no translations here; dropped the GPUI Fast branch.
@@ -10,23 +10,57 @@
 use std::{cell::OnceCell, hash::Hash, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Bounds, ElementId, Hsla, IntoElement, Pixels, Point, SharedString, Window,
-    fill, point, px,
+    AnyElement, App, Bounds, ContentMask, ElementId, Hsla, IntoElement, Pixels, Point,
+    SharedString, Size, Window, fill, point, px,
 };
 
 use crate::{
     ActiveTheme,
     plot::{
-        Grid, Plot, PlotAppear, PlotAxis, origin_point,
+        AxisLabelPlacement, Curve, PathCaches, Plot, PlotAppear, PlotAxis, origin_point,
         scale::{PlotValue, Scale, ScaleBand, ScaleLinear},
+        shape::Line,
         tooltip::{CrossLine, Tooltip, TooltipState},
     },
 };
 
 use super::{
-    AXIS_GAP, ChartAppear, MAX_BAND_WIDTH, TooltipContent, build_band_labels, caller_id,
-    labeled_items, reveal_mask,
+    AXIS_GAP, ChartAppear, MAX_BAND_WIDTH, PointAxes, TooltipContent, ValueExtent,
+    build_band_labels, caller_id, labeled_items, reveal_mask,
 };
+
+struct PriceLine<Y> {
+    name: SharedString,
+    color: Hsla,
+    values: Vec<Option<Y>>,
+}
+
+impl<Y: PlotValue> PriceLine<Y> {
+    // The line shape skips missing points, which would join the two sides
+    // of a gap. Give it only consecutive points, one run at a time.
+    fn segments(
+        &self,
+        centers: &[Option<f32>],
+        scale: &ScaleLinear<Y>,
+        mut draw: impl FnMut(&[Point<f32>]),
+    ) {
+        let mut run = Vec::new();
+        for (&x, value) in centers.iter().zip(&self.values) {
+            let y = value.and_then(|v| scale.tick(&v)).filter(|v| v.is_finite());
+            if let (Some(x), Some(y)) = (x, y) {
+                run.push(point(x, y));
+            } else {
+                if run.len() >= 2 {
+                    draw(&run);
+                }
+                run.clear();
+            }
+        }
+        if run.len() >= 2 {
+            draw(&run);
+        }
+    }
+}
 
 /// A candlestick chart: for each datum its open, high, low and close.
 pub struct CandlestickChart<T, X, Y>
@@ -45,11 +79,14 @@ where
     high: Option<Rc<dyn Fn(&T) -> Y>>,
     low: Option<Rc<dyn Fn(&T) -> Y>>,
     close: Option<Rc<dyn Fn(&T) -> Y>>,
+    lines: Vec<PriceLine<Y>>,
     tick_margin: usize,
     body_width_ratio: f32,
     max_band_width: Pixels,
     x_axis: bool,
     grid: bool,
+    y_domain: Option<(Y, Y)>,
+    axes: PointAxes,
     bullish: Option<Hsla>,
     bearish: Option<Hsla>,
     id: ElementId,
@@ -91,11 +128,14 @@ where
             high: None,
             low: None,
             close: None,
+            lines: Vec::new(),
             tick_margin: 1,
             body_width_ratio: 0.8,
             max_band_width: px(MAX_BAND_WIDTH),
             x_axis: true,
             grid: true,
+            y_domain: None,
+            axes: PointAxes::default(),
             bullish: None,
             bearish: None,
             id: caller_id(),
@@ -169,8 +209,9 @@ where
 
     /// Set the text of each tooltip row's value; the raw number by default.
     ///
-    /// The closure receives the datum, the row's index (0 to 3 for open, high, low and close) and
-    /// the value the row reads.
+    /// The closure receives the datum, the row's index and its value. Open,
+    /// high, low and close are 0 to 3. Lines start at 4 in the order added.
+    /// A missing line has no row and leaves later indices unchanged.
     pub fn tooltip_value(
         mut self,
         value: impl Fn(&T, usize, f64) -> SharedString + 'static,
@@ -239,6 +280,33 @@ where
         self
     }
 
+    /// Draw a line through the candle centers using prices supplied by the app.
+    ///
+    /// Call once per line. Each finite price extends the shared scale as
+    /// needed and appears under `name` in the tooltip. Return `None` before
+    /// a series starts or to leave a gap. Non-finite values also leave gaps.
+    /// An isolated price still affects the scale and tooltip, but has no
+    /// adjacent price to draw a segment to.
+    pub fn line(
+        mut self,
+        name: impl Into<SharedString>,
+        color: impl Into<Hsla>,
+        value: impl Fn(&T) -> Option<Y>,
+    ) -> Self {
+        // Read each sample once for the scale, stroke and tooltip.
+        let values = self
+            .data
+            .iter()
+            .map(|d| value(d).filter(|v| v.to_f64().is_some_and(f64::is_finite)))
+            .collect();
+        self.lines.push(PriceLine {
+            name: name.into(),
+            color: color.into(),
+            values,
+        });
+        self
+    }
+
     /// How many labels along the x axis are skipped between two shown.
     pub fn tick_margin(mut self, tick_margin: usize) -> Self {
         self.tick_margin = tick_margin;
@@ -274,6 +342,56 @@ where
         self
     }
 
+    /// Pin the y axis to `min..=max` instead of fitting the quotes and price
+    /// lines.
+    ///
+    /// Keeps the 10px headroom above `max`, and clips candles and price lines
+    /// to the plot area so values outside the range stop at its edge. Nothing
+    /// is drawn when `min` equals `max`.
+    pub fn y_domain(mut self, min: Y, max: Y) -> Self {
+        self.y_domain = Some((min, max));
+        self
+    }
+
+    /// Show the y axis's tick labels, one at each of the `y_tick_count` ticks.
+    ///
+    /// Default is false.
+    pub fn y_axis(mut self, y_axis: bool) -> Self {
+        self.axes.y_axis = y_axis;
+        self
+    }
+
+    /// Set where the y-axis tick labels sit: in a gutter left of the plot, or
+    /// inside it beside their grid lines.
+    ///
+    /// Default is [`AxisLabelPlacement::Outside`].
+    pub fn y_axis_label_placement(mut self, placement: AxisLabelPlacement) -> Self {
+        self.axes.y_axis_label_placement = placement;
+        self
+    }
+
+    /// Set how many ticks the y axis carries, evenly spaced from the baseline
+    /// to the top edge with both ends included.
+    ///
+    /// The ticks place the horizontal grid lines and the tick labels, and each
+    /// label reads the value the scale puts at its height. Values below 2 are
+    /// raised to 2.
+    ///
+    /// Default is 5.
+    pub fn y_tick_count(mut self, count: usize) -> Self {
+        self.axes.y_tick_count = count.max(2);
+        self
+    }
+
+    /// Set the text of each y-axis tick label from the value at its tick.
+    pub fn y_tick_format<S>(mut self, format: impl Fn(f64) -> S + 'static) -> Self
+    where
+        S: Into<SharedString> + 'static,
+    {
+        self.axes.y_tick_format = Some(Rc::new(move |value| format(value).into()));
+        self
+    }
+
     /// Set the color of a candle that closed above its open.
     ///
     /// Defaults to the theme's `chart.bullish` color. Markets that read a rise
@@ -291,6 +409,16 @@ where
         self
     }
 
+    fn has_quote(&self, d: &T) -> bool {
+        [&self.open, &self.high, &self.low, &self.close]
+            .iter()
+            .all(|read| {
+                read.as_ref()
+                    .and_then(|f| f(d).to_f64())
+                    .is_some_and(f64::is_finite)
+            })
+    }
+
     /// The candle colors, `(bullish, bearish)`, set or from the theme.
     fn candle_colors(&self, cx: &App) -> (Hsla, Hsla) {
         (
@@ -303,14 +431,16 @@ where
     /// the candles and the hover band stay aligned.
     fn x_scale(&self, bounds: Bounds<Pixels>) -> Option<ScaleBand<X>> {
         let x_fn = self.x.as_ref()?;
+        if self.has_degenerate_y_domain() {
+            return None;
+        }
+        let left = self.axes.plot_left();
+        let right = bounds.size.width.as_f32().max(left);
         Some(
-            ScaleBand::new(
-                self.data.iter().map(|v| x_fn(v)),
-                [0., bounds.size.width.as_f32()],
-            )
-            .max_band_width(self.max_band_width.as_f32())
-            .padding_inner(0.4)
-            .padding_outer(0.2),
+            ScaleBand::new(self.data.iter().map(|v| x_fn(v)), [left, right])
+                .max_band_width(self.max_band_width.as_f32())
+                .padding_inner(0.4)
+                .padding_outer(0.2),
         )
     }
 
@@ -336,6 +466,110 @@ where
     fn plot_height(&self, bounds: Bounds<Pixels>) -> f32 {
         bounds.size.height.as_f32() - if self.x_axis { AXIS_GAP } else { 0. }
     }
+
+    /// Collect the min/max bounds from all complete quotes in `self.data`.
+    fn quote_prices(&self) -> Option<impl Iterator<Item = Y>> {
+        let (open_fn, high_fn, low_fn, close_fn) = (
+            self.open.as_ref()?,
+            self.high.as_ref()?,
+            self.low.as_ref()?,
+            self.close.as_ref()?,
+        );
+        Some(quote_bounds(
+            self.data
+                .iter()
+                .map(|d| [high_fn(d), low_fn(d), open_fn(d), close_fn(d)]),
+        ))
+    }
+
+    fn y_scale_and_extent(
+        &self,
+        prices: impl Iterator<Item = Y>,
+        height: f32,
+    ) -> (ScaleLinear<Y>, Option<ValueExtent>) {
+        let (top, bottom) = self.axes.y_padding;
+        let mut lo: Option<(Y, f64)> = None;
+        let mut hi: Option<(Y, f64)> = None;
+        let mut observe = |v: Y| {
+            let Some(f) = v.to_f64().filter(|f| f.is_finite()) else {
+                return;
+            };
+            lo = Some(match lo {
+                Some((cur, cur_f)) if cur_f <= f => (cur, cur_f),
+                _ => (v, f),
+            });
+            hi = Some(match hi {
+                Some((cur, cur_f)) if cur_f >= f => (cur, cur_f),
+                _ => (v, f),
+            });
+        };
+
+        if let Some((min, max)) = self.y_domain {
+            observe(min);
+            observe(max);
+        } else {
+            for v in prices {
+                observe(v);
+            }
+            for line in &self.lines {
+                for v in line.values.iter().flatten().copied() {
+                    observe(v);
+                }
+            }
+        }
+
+        match (lo, hi) {
+            (Some((lo_y, lo_f)), Some((hi_y, hi_f))) if lo_f < hi_f => {
+                let extent = ValueExtent::new(lo_f, hi_f, height - bottom, top);
+                (
+                    ScaleLinear::new([lo_y, hi_y], [height - bottom, top]),
+                    Some(extent),
+                )
+            }
+            _ => (ScaleLinear::new([], [height - bottom, top]), None),
+        }
+    }
+
+    fn resolve_y_scale(&self, height: f32) -> (ScaleLinear<Y>, Option<ValueExtent>) {
+        if self.y_domain.is_some() {
+            self.y_scale_and_extent(std::iter::empty(), height)
+        } else if let Some(prices) = self.quote_prices() {
+            self.y_scale_and_extent(prices, height)
+        } else {
+            let (top, bottom) = self.axes.y_padding;
+            (ScaleLinear::new([], [height - bottom, top]), None)
+        }
+    }
+
+    fn has_degenerate_y_domain(&self) -> bool {
+        let Some((min, max)) = self.y_domain else {
+            return false;
+        };
+        match (min.to_f64(), max.to_f64()) {
+            (Some(a), Some(b)) if a.is_finite() && b.is_finite() => a == b,
+            _ => true,
+        }
+    }
+}
+
+/// Keep both price bounds from complete quotes, then include any lines.
+fn quote_bounds<Y: PlotValue>(quotes: impl IntoIterator<Item = [Y; 4]>) -> impl Iterator<Item = Y> {
+    let mut extent: Option<(Y, Y)> = None;
+    for values in quotes {
+        if !values
+            .iter()
+            .all(|v| v.to_f64().is_some_and(f64::is_finite))
+        {
+            continue;
+        }
+        for v in values {
+            extent = Some(match extent {
+                None => (v, v),
+                Some((lo, hi)) => (if v < lo { v } else { lo }, if v > hi { v } else { hi }),
+            });
+        }
+    }
+    extent.into_iter().flat_map(|(lo, hi)| [lo, hi])
 }
 
 impl<T, X, Y> Plot for CandlestickChart<T, X, Y>
@@ -346,9 +580,20 @@ where
     fn prepaint(
         &mut self,
         bounds: Bounds<Pixels>,
-        _window: &mut Window,
+        window: &mut Window,
         _cx: &mut App,
     ) -> Vec<AnyElement> {
+        // Measure the outside y-label gutter before the x scale is laid out
+        // past it. When outside labels are off, keep prepaint lazy with no
+        // data traversal.
+        if self.axes.y_axis && self.axes.y_axis_label_placement == AxisLabelPlacement::Outside {
+            let height = self.plot_height(bounds);
+            if let Some(extent) = self.resolve_y_scale(height).1 {
+                self.axes.measure_y_labels(extent, height, window);
+            } else {
+                self.axes.reset_y_label_gap();
+            }
+        }
         // Lay the scale out only when read: a frame without hover leaves it to
         // `paint`, and a prepaint that is retried does not traverse the data.
         self.frame_x_scale = Some((bounds.size.width, OnceCell::new()));
@@ -380,14 +625,19 @@ where
         let band_width = x.band_width();
 
         // Y scale
-        let y = ScaleLinear::new(
-            self.data
-                .iter()
-                .flat_map(|d| [high_fn(d), low_fn(d), open_fn(d), close_fn(d)]),
-            [height, 10.],
-        );
+        let (y, extent) = self.resolve_y_scale(height);
 
         // Draw X axis
+        // The axis runs under the plot only, clear of a value-axis gutter, so
+        // its labels shift back by the gutter the x scale already includes.
+        let left = self.axes.plot_left();
+        let axis_bounds = Bounds {
+            origin: bounds.origin + point(px(left), px(0.)),
+            size: Size::new(
+                (bounds.size.width - px(left)).max(px(0.)),
+                bounds.size.height,
+            ),
+        };
         let mut axis = PlotAxis::new().stroke(cx.theme().border);
         if self.x_axis {
             let labels = build_band_labels(
@@ -397,18 +647,19 @@ where
                 band_width,
                 &labeled_items(self.data.len(), None, self.tick_margin),
                 cx.theme().muted_foreground,
-            );
+            )
+            .into_iter()
+            .map(|mut label| {
+                label.tick -= px(left);
+                label
+            });
             axis = axis.x(height).x_label(labels);
         }
-        axis.paint(&bounds, window, cx);
+        axis.paint(&axis_bounds, window, cx);
 
         // Draw grid
         if self.grid {
-            Grid::new()
-                .y((0..=3).map(|i| height * i as f32 / 4.0))
-                .stroke(cx.theme().border)
-                .dash_array(&[px(4.), px(2.)])
-                .paint(&bounds, window);
+            self.axes.paint_grid(bounds, height, window, cx);
         }
 
         // Draw candlesticks
@@ -420,14 +671,22 @@ where
         let low_fn = low_fn.clone();
         let close_fn = close_fn.clone();
 
+        let mask = self.y_domain.is_some().then(|| ContentMask {
+            bounds: self.axes.plot_bounds(bounds, height),
+        });
         // The candles draw in from the left under a mask.
-        let reveal = reveal_mask(bounds, 0., self.appear.get().progress());
+        let reveal = reveal_mask(bounds, left, self.appear.get().progress());
         let candles = |window: &mut Window| {
-            for d in &self.data {
+            let mut centers = (!self.lines.is_empty()).then(|| vec![None; self.data.len()]);
+            for (index, d) in self.data.iter().enumerate() {
                 let x_tick = x.tick(&x_fn(d));
                 let Some(x_tick) = x_tick else {
                     continue;
                 };
+                let center_x = x_tick + band_width / 2.;
+                if let Some(centers) = &mut centers {
+                    centers[index] = Some(center_x);
+                }
 
                 // Get OHLC values for the current data point
                 let open = open_fn(d);
@@ -447,12 +706,18 @@ where
                     continue;
                 };
 
+                if ![open_y, high_y, low_y, close_y]
+                    .into_iter()
+                    .all(f32::is_finite)
+                {
+                    continue;
+                }
+
                 // Determine if bullish (close > open) or bearish (close < open)
                 let is_bullish = close > open;
                 let color = if is_bullish { bullish } else { bearish };
 
                 // Calculate candlestick body dimensions
-                let center_x = x_tick + band_width / 2.;
                 let body_width = band_width * self.body_width_ratio;
                 let body_left = center_x - body_width / 2.;
                 let body_right = center_x + body_width / 2.;
@@ -481,12 +746,38 @@ where
 
                 window.paint_quad(fill(body_bounds, color));
             }
+            centers
         };
         // In one layer the candles share a draw order, so GPUI does not look
         // one up for each of their quads.
-        window.with_content_mask(reveal, |window| {
-            window.paint_layer(candles);
+        window.with_content_mask(mask, |window| {
+            window.with_content_mask(reveal, |window| {
+                let centers = window.paint_layer(candles);
+                if let Some(centers) = centers {
+                    let caches = PathCaches::for_paint("candle-lines", window, cx);
+                    caches.update(cx, |caches, _| {
+                        let mut slot = 0;
+                        for line in &self.lines {
+                            line.segments(&centers, &y, |points| {
+                                Line::new()
+                                    .data(points.iter().copied())
+                                    .x(|p| Some(p.x))
+                                    .y(|p| Some(p.y))
+                                    .curve(Curve::Linear)
+                                    .stroke(line.color)
+                                    .stroke_width(2.)
+                                    .paint_cached(&bounds, caches.slot(slot), window);
+                                slot += 1;
+                            });
+                        }
+                    });
+                }
+            });
         });
+
+        if let Some(extent) = extent {
+            self.axes.paint_y_labels(extent, bounds, height, window, cx);
+        }
     }
 
     fn id(&self) -> Option<ElementId> {
@@ -516,15 +807,24 @@ where
         _cx: &App,
     ) -> Option<TooltipState> {
         let x_fn = self.x.as_ref()?;
+        if self.has_degenerate_y_domain() {
+            return None;
+        }
 
-        // Ignore the x-axis label gutter so hovering the labels doesn't show a tooltip.
-        if position.y.as_f32() > self.plot_height(bounds) {
+        // Ignore the x-axis and y-axis label gutters so hovering the labels
+        // doesn't show a tooltip.
+        if position.y.as_f32() > self.plot_height(bounds)
+            || position.x.as_f32() < self.axes.plot_left()
+        {
             return None;
         }
 
         self.with_x_scale(bounds, |x| {
             let index = x.nearest_index(position.x.as_f32());
             let d = self.data.get(index)?;
+            if !self.has_quote(d) {
+                return None;
+            }
             let center = x.tick(&x_fn(d))? + x.band_width() / 2.;
 
             Some(TooltipState::new(
@@ -566,7 +866,7 @@ where
         let tooltip = Tooltip::new(cursor, bounds.size)
             .gap(px(8.))
             .cross_line(cross_line);
-        let tooltip = self.tooltip_content.apply(
+        let mut tooltip = self.tooltip_content.apply(
             tooltip,
             d,
             || Some(x_fn(d).into()),
@@ -585,6 +885,18 @@ where
             cx,
         )?;
 
+        if self.tooltip_content.content.is_none() {
+            for (ix, line) in self.lines.iter().enumerate() {
+                if let Some(value) = line.values[state.index].and_then(|v| v.to_f64()) {
+                    tooltip = self.tooltip_content.row(
+                        tooltip,
+                        d,
+                        4 + ix,
+                        (line.color, line.name.clone(), value),
+                    );
+                }
+            }
+        }
         Some(tooltip.into_any_element())
     }
 }

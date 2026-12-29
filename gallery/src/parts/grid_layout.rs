@@ -1,11 +1,11 @@
 //! The examples of the grid layout.
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
-    div, px,
-};
 use saseon::grid_layout::{GridArea, GridItem, GridLayoutState, grid_layout};
 use saseon::{ActiveTheme as _, StyledExt as _, styled::ThemeStyled as _, text::Step};
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
+    div, px, rems,
+};
 
 use super::Demo;
 
@@ -73,12 +73,18 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         )
     };
     div()
-        .w(px(400.))
-        .child(grid_layout("board", &grid, cx).items([
-            card("sales", "Sales", "1,284"),
-            card("users", "Users", "312"),
-            card("errors", "Errors", "4"),
-            card("notes", "Notes", "Ship Friday"),
-        ]))
+        .w_full()
+        .max_w(px(400.))
+        .child(
+            grid_layout("board", &grid, cx)
+                // A name over its figure, with the room round them.
+                .row_height(rems(4.5))
+                .items([
+                    card("sales", "Sales", "1,284"),
+                    card("users", "Users", "312"),
+                    card("errors", "Errors", "4"),
+                    card("notes", "Notes", "Ship Friday"),
+                ]),
+        )
         .into_any_element()
 }

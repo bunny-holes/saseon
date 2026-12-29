@@ -23,6 +23,8 @@ pub use icon::{IconName, IconNamed};
 
 /// The families of the compiled-in fonts, by the names the files carry: what a step of text asks for.
 pub mod fonts {
+    /// Saseon Stencil, bold: saseon's own lettering, for the name of a place and for what is measured.
+    pub const STENCIL: &str = "Saseon Stencil";
     /// Chakra Petch, semibold: names and titles.
     pub const DISPLAY: &str = "Chakra Petch";
     /// Inter Tight, regular, medium and semibold: the words a control says.
@@ -32,7 +34,11 @@ pub mod fonts {
 }
 
 /// Each font file with the family name it must carry.
-const FONTS: [(&str, &[u8]); 6] = [
+const FONTS: [(&str, &[u8]); 7] = [
+    (
+        fonts::STENCIL,
+        include_bytes!("../fonts/saseon-stencil-700.ttf"),
+    ),
     (
         fonts::DISPLAY,
         include_bytes!("../fonts/chakra-petch-600.ttf"),
@@ -69,6 +75,30 @@ impl Assets {
     }
 }
 
+/// An application glyph included as SVG source. Store one per static asset,
+/// then pass a reference to a button or icon. The first use registers its
+/// bytes with [`Assets`]. Later frames reuse the same path and GPUI texture.
+pub struct StaticIcon {
+    svg: &'static [u8],
+    path: std::sync::OnceLock<SharedString>,
+}
+
+impl StaticIcon {
+    /// Construct an icon from a literal or `include_bytes!`.
+    pub const fn new(svg: &'static [u8]) -> Self {
+        Self {
+            svg,
+            path: std::sync::OnceLock::new(),
+        }
+    }
+}
+
+impl IconNamed for &'static StaticIcon {
+    fn path(self) -> SharedString {
+        self.path.get_or_init(|| hold(Arc::from(self.svg))).clone()
+    }
+}
+
 /// SVGs an app gave as bytes, by the path [`hold`] gave each.
 static HELD: LazyLock<Mutex<HashMap<SharedString, Arc<[u8]>>>> = LazyLock::new(Mutex::default);
 
@@ -97,7 +127,7 @@ impl AssetSource for Assets {
                 .get(path)
                 .map(|data| Cow::Owned(data.to_vec())));
         }
-        Ok(find(&DRAWN, path))
+        Ok(find(&DRAWN_INDEX, path))
     }
 
     fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
@@ -121,7 +151,7 @@ impl AssetSource for AllAssets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
         match Assets.load(path)? {
             Some(bytes) => Ok(Some(bytes)),
-            None => Ok(find(&LUCIDE, path)),
+            None => Ok(find(&LUCIDE_INDEX, path)),
         }
     }
 
@@ -152,12 +182,20 @@ static DRAWN: [File; IconName::DRAWN.len()] = files(IconName::DRAWN);
 /// Lucide's glyphs.
 static LUCIDE: [File; IconName::LUCIDE.len()] = files(IconName::LUCIDE);
 
-/// The SVG at `path` in `files`.
-fn find(files: &[File], path: &str) -> Option<Cow<'static, [u8]>> {
-    files
-        .iter()
-        .find(|&&(at, _)| at == path)
-        .map(|&(_, bytes)| Cow::Borrowed(bytes))
+// Preserve the catalog order exposed by list(). Keeping the two indexes
+// separate lets linkers omit Lucide when an app only uses Assets.
+static DRAWN_INDEX: LazyLock<Vec<&File>> = LazyLock::new(|| index(&DRAWN));
+static LUCIDE_INDEX: LazyLock<Vec<&File>> = LazyLock::new(|| index(&LUCIDE));
+
+fn index(files: &[File]) -> Vec<&File> {
+    let mut sorted = files.iter().collect::<Vec<_>>();
+    sorted.sort_unstable_by_key(|file| file.0);
+    sorted
+}
+
+fn find(files: &[&File], path: &str) -> Option<Cow<'static, [u8]>> {
+    let at = files.binary_search_by(|file| file.0.cmp(path)).ok()?;
+    Some(Cow::Borrowed(files[at].1))
 }
 
 /// The paths in `files` that start with `path`.
@@ -403,6 +441,7 @@ mod tests {
         assert_eq!(
             found,
             [
+                (fonts::STENCIL, fonts::STENCIL.to_string(), 700.),
                 (fonts::DISPLAY, fonts::DISPLAY.to_string(), 600.),
                 (fonts::MONO, fonts::MONO.to_string(), 500.),
                 (fonts::MONO, fonts::MONO.to_string(), 400.),

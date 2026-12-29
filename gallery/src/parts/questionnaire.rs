@@ -1,9 +1,5 @@
 //! The examples of the questionnaire.
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
-    div, px,
-};
 use saseon::input::InputState;
 use saseon::questionnaire::{
     Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoiceDefinition,
@@ -11,6 +7,10 @@ use saseon::questionnaire::{
     QuestionnaireInputDefinition, QuestionnaireItem, QuestionnaireItemDefinition,
     QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress, QuestionnaireShortcutMode,
     QuestionnaireSkip, QuestionnaireState, QuestionnaireSubmit, QuestionnaireTitle,
+};
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
+    div, px,
 };
 
 use super::Demo;
@@ -86,7 +86,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
     };
     let state = &state;
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             Questionnaire::new(state)
                 .child(QuestionnaireProgress::new(state))

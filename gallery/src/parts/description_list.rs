@@ -1,12 +1,12 @@
 //! The examples of [`DescriptionList`].
 
-use gpui::{AnyElement, Context, IntoElement, px};
 use saseon::description_list::DescriptionList;
+use saseon::{AnyElement, Context, IntoElement, px};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 3] = ["description-list", "bordered", "vertical"];
+pub(super) const EXAMPLES: [&str; 4] = ["description-list", "bordered", "vertical", "strip"];
 
 /// The keys the page lists: none, as a list of details takes no focus.
 #[cfg_attr(
@@ -22,6 +22,7 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
             .label_width(px(96.))
             .into_any_element(),
         "vertical" => vertical().into_any_element(),
+        "strip" => strip().into_any_element(),
         _ => list().into_any_element(),
     }
 }
@@ -43,14 +44,23 @@ fn vertical() -> impl IntoElement {
         .item("Platforms", "macOS, Windows, Linux, iOS, web", 1)
 }
 
+fn strip() -> impl IntoElement {
+    DescriptionList::strip()
+        .item("Address", "192.168.0.12", 1)
+        .item("Port", "24800", 1)
+        .item("Cipher", "ML-KEM", 1)
+        .separator()
+        .item("Uptime", "14 days", 1)
+}
+
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_list_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::DescriptionList, "bordered");
         assert!(reaches_nothing(&mut window));

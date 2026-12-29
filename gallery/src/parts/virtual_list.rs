@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, size};
 use saseon::h_virtual_list;
 use saseon::{ActiveTheme as _, styled::ThemeStyled as _, text::Step, v_virtual_list};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, size};
 
 use super::Demo;
 
@@ -35,6 +35,7 @@ fn rows(cx: &Context<Demo>) -> impl IntoElement {
             range
                 .map(|row| {
                     div()
+                        .w_full()
                         .h(px(28.))
                         .px(px(12.))
                         .flex()

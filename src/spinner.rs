@@ -1,20 +1,16 @@
 //! A spinner: something is busy, and how long it takes is not known.
 
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, SharedString, Styled as _, Transformation, Window, percentage,
-    px, svg,
+    ParentElement as _, RenderOnce, SharedString, Styled as _, TimedTransformation, Transformation,
+    Window, percentage, px, svg,
 };
 
 use crate::a11y::static_text;
 use crate::icon::IconName;
+use crate::motion::Pace;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
-
-/// How long the glyph takes to go round once.
-const TURN: Duration = Duration::from_millis(800);
 
 /// GPUI Kit's `Spinner` in saseon's lines: three quarters of a ring that turns while something is busy, in the muted
 /// tone unless given another. With reduced motion it stands still. It is read to assistive technology as its
@@ -22,7 +18,7 @@ const TURN: Duration = Duration::from_millis(800);
 /// say what is busy, as the label tells them apart.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::spinner::Spinner;
 ///
 /// # fn view() -> impl IntoElement {
@@ -32,7 +28,7 @@ const TURN: Duration = Duration::from_millis(800);
 #[derive(IntoElement)]
 pub struct Spinner {
     icon: SharedString,
-    tone: Tone,
+    color: crate::theme::Color,
     size: Size,
     name: SharedString,
     ease: Option<Easing>,
@@ -52,7 +48,7 @@ impl Spinner {
     pub fn new() -> Self {
         Self {
             icon: IconName::Loader.path().into(),
-            tone: Tone::Muted,
+            color: Tone::Muted.into(),
             size: Size::Medium,
             name: "Loading".into(),
             ease: None,
@@ -68,8 +64,8 @@ impl Spinner {
 
     /// The tone it is drawn in: GPUI Kit's `color`, which saseon takes from the theme.
     #[must_use]
-    pub fn color(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+    pub fn color(mut self, color: impl Into<crate::theme::Color>) -> Self {
+        self.color = color.into();
         self
     }
 
@@ -109,7 +105,7 @@ impl RenderOnce for Spinner {
             .path(self.icon)
             .size(px(side))
             .flex_none()
-            .text_color(cx.theme().tone(self.tone));
+            .text_color(self.color.resolve(cx.theme()));
         let drawn = turning(glyph, self.ease, cx);
         static_text(
             ElementId::Name(format!("spinner: {}", self.name).into()),
@@ -119,22 +115,30 @@ impl RenderOnce for Spinner {
     }
 }
 
-/// `glyph` turning round once in [`TURN`], eased as `ease` says, or standing still with reduced motion.
+/// A normal spinner is painted once. GPUI rotates that sprite on its shared
+/// clock, even when a cached parent has no other reason to draw. A caller's
+/// arbitrary easing function still needs the view animation path.
 pub(crate) fn turning(glyph: gpui::Svg, ease: Option<Easing>, cx: &App) -> gpui::AnyElement {
     if cx.reduce_motion() {
-        glyph.into_any_element()
-    } else {
-        let turn = Animation::new(TURN).repeat();
-        let turn = match ease {
-            Some(ease) => turn.with_easing(move |delta| ease(delta)),
-            None => turn,
-        };
-        glyph
-            .with_animation("spinner-turn", turn, |glyph, delta| {
-                glyph.with_transformation(Transformation::rotate(percentage(delta)))
-            })
-            .into_any_element()
+        return glyph.into_any_element();
     }
+    let period = Pace::Turn.duration();
+    let Some(ease) = ease else {
+        return glyph
+            .with_timed_transformation(TimedTransformation::rotation(
+                period,
+                Transformation::default(),
+            ))
+            .into_any_element();
+    };
+    let turn = Animation::new(period)
+        .repeat()
+        .with_easing(move |delta| ease(delta));
+    glyph
+        .with_animation("spinner-turn", turn, |glyph, delta| {
+            glyph.with_transformation(Transformation::rotate(percentage(delta.clamp(0., 1.))))
+        })
+        .into_any_element()
 }
 
 #[cfg(test)]

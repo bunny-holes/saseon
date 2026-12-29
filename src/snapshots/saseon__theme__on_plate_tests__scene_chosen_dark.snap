@@ -1,0 +1,47 @@
+---
+source: src/theme.rs
+expression: "scene.draw(size(px(480.), px(300.)), |_, cx| cx.new(|_| Probe))"
+---
+window 480x300
+quad       #131110    0,0 480x300
+quad       #1f1c1a    8,8 464x55
+quad       #8f8880    8,62 464x1
+path       #ffffff    8,63 464x55               corners 8,63 458,63 472,77 472,118 8,118
+path       #131110    266,76 42x28              corners 266,76 300,76 308,84 308,104 266,104
+path       #f5a34d    368,76 37x28              corners 368,76 397,76 405,84 405,104 368,104
+path       #131110    312,77 52x26              corners 312,77 364,77 364,103 312,103
+path       #f8b162    338,80 23x20              corners 338,80 355,80 361,86 361,100 338,100
+path       #aca59d    321.23,84.73 10.54x10.54  edges 16 curved
+path       #180f09    348.4,84.78 2.2x10.44     corners 348.4,84.78 350.6,84.78 350.6,95.22 348.4,95.22
+path       #ffffff    8,118 464x55              corners 8,118 458,118 472,132 472,173 8,173
+underline  #8a4b01    228,96.5 33.5x1           thickness 1
+text       #ffffff    20,25 50.5x10             glyphs 6
+text       #aca59d    20,45.5 35.5x8.5          glyphs 5
+icon       #6b655e    40,80 20x20
+text       #131110    72,80 58.5x10             glyphs 7
+text       #6b655e    199,89 16.5x10            glyphs 2
+text       #8a4b01    228,89 33.5x10            glyphs 4
+text       #ffffff    276,89.5 21x8.5           glyphs 3
+text       #180f09    379,89.5 14x8.5           glyphs 2
+text       #6b655e    72,100.5 64.5x8.5         glyphs 9
+text       #6b655e    20,135 33.5x10            glyphs 4
+text       #6b655e    20,155.5 57x8.5           glyphs 8
+quad       #ffffff    409,76 51x28
+quad       #131110    409,76 51x1
+quad       #131110    409,77 1x26
+quad       #131110    459,77 1x26
+quad       #b8691a    20,86 8x8
+quad       #131110    409,103 51x1
+quad       #ba1f1c    452,129 16x16
+text       #131110    420,89.5 28.5x8.5         glyphs 4
+text       #fef2f2    457,136.5 6x7             glyphs 1
+path       #1f1c1a    303,108 169x82            corners 303,108 458,108 472,122 472,190 303,190
+path       #ffffff    303,108 169x82            edges 21
+path       #00000099  313,118 167x82            edges 10
+text       #aca59d    320,134 134.5x10          glyphs 16
+quad       #1f1c1a    320,145 135x28
+quad       #ffffff    320,145 135x1
+quad       #ffffff    320,146 1x26
+quad       #ffffff    454,146 1x26
+quad       #ffffff    320,172 135x1
+text       #ffffff    365.5,158.5 43x8.5        glyphs 6

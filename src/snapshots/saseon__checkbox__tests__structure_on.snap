@@ -5,7 +5,7 @@ expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mu
 Window
   CheckBox "Replace the old one"  toggled=True
 
-probe        100,100 197x22
-probe-box    100,102 18x18
-probe-mark   102,104 14x14
-probe-label  126,100.5 171x20.5
+probe        100,100 201x22
+probe-box    100,100 22x22
+probe-mark   -
+probe-label  130,100.5 171x20.5

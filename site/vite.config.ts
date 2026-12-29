@@ -14,7 +14,7 @@ const besideThePage = ["/draft/", "/gallery/"];
  * Builds what goes beside the page into `static/` once, before the page: the gallery for the browser (`cargo xtask
  * web`, a release build of the wasm module and wasm-bindgen's JavaScript) at `/gallery/`, and Burrow's draft at
  * `/draft/`, from its `design/` folder beside this repository or at `BURROW_DESIGN`. `SASEON_SITE_ONLY` leaves them
- * out, as `cargo xtask check` does: the page alone.
+ * out, as `cargo xtask verify` does: the page alone.
  */
 function beside(): Plugin {
   let built = false;

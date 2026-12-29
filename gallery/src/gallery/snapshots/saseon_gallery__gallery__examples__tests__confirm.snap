@@ -5,10 +5,27 @@ expression: structure(window)
 Window
   Label  value=Saseon
   Label  value="A line language for GPUI"
-  TabList "Pages"  orientation=Horizontal size_of_set=2
-    Tab "Examples"  on_action=Click,Focus position_in_set=0 selected=true
-    Tab "Library"  on_action=Click,Focus position_in_set=1 selected=false
+  TabList "Pages"  orientation=Horizontal size_of_set=3
+    Tab "Library"  on_action=Click,Focus position_in_set=0 selected=false
+    Tab "Examples"  on_action=Click,Focus position_in_set=1 selected=true
+    Tab "Screens"  on_action=Click,Focus position_in_set=2 selected=false
   Label  value=MACOS
+  Label  value=COLOUR
+  RadioButton "Apricot"  on_action=Click selected=true
+  RadioButton "Orange"  on_action=Click selected=false
+  RadioButton "Coral"  on_action=Click selected=false
+  RadioButton "Green"  on_action=Click selected=false
+  RadioButton "Blue"  on_action=Click selected=false
+  RadioButton "Amber"  on_action=Click selected=false
+  Label  value=SHAPE
+  RadioGroup "Shape"  orientation=Horizontal size_of_set=3
+    RadioButton "Instrument"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Block"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Round"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+  Label  value=LOOK
+  RadioGroup "Look"  orientation=Horizontal size_of_set=2
+    RadioButton "Light"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Dark"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
   Label  value="WINDOW PREVIEW"
   Button "Close"  on_action=Click
   Button "Minimize"  on_action=Click
@@ -44,16 +61,134 @@ Window
     RadioButton "Dark"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
   Button "System"  on_action=Click,Focus
   Label  value="Compare hover, focus and selection in both looks."
+  Label  value=CHOOSING
+  RadioGroup "Look"  orientation=Horizontal size_of_set=3
+    RadioButton "System"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Light"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Dark"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+  RadioGroup "View"  orientation=Horizontal size_of_set=3
+    RadioButton "Grid"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Large"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "List"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+  RadioGroup "Speed"  orientation=Horizontal size_of_set=7
+    RadioButton "0.5×"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+    RadioButton "0.75×"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "1×"  on_action=Click,Focus position_in_set=2 selected=true toggled=True
+    RadioButton "1.25×"  on_action=Click,Focus position_in_set=3 selected=false toggled=False
+    RadioButton "1.5×"  on_action=Click,Focus position_in_set=4 selected=false toggled=False
+    RadioButton "2×"  on_action=Click,Focus position_in_set=5 selected=false toggled=False
+    RadioButton "3×"  on_action=Click,Focus position_in_set=6 selected=false toggled=False
+  Button "Star"  on_action=Click,Focus toggled=True
+  Button "In three folders"  on_action=Click,Focus
+  Button "Live"  on_action=Click,Focus
+  Button "Retry"  on_action=Click,Focus
+  Button "Off"
+  Label  value=TYPING
+  TextInput "Search"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value=""
+    TextRun  value=""
+  PasswordInput "Token"  on_action=Focus,SetValue placeholder=Token
+  Label  value=Read
+  Link "the guide"  on_action=Click,Focus
+  Label  value="The turn at 0:42, the end at 1:05"
+  Link "0:42"  on_action=Click,Focus
+  Link "1:05"  on_action=Click,Focus
+  Label  value=SLIDERS
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.25 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  Slider "Volume"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.699999988079071 numeric_value_step=0.10000000149011612 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  Group "Picture"
+    Label  value="Press the picture"
+  Label  value=NOTICES
+  Status "Saved to the library"
+  Alert "The copy failed"
+    Button "Retry"  on_action=Click,Focus
+  ProgressIndicator "Copy"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=42.0 value="42%"
+  ProgressIndicator "Files"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=37.5 value="3 of 8 files"
+  ProgressIndicator "Waiting"  max_numeric_value=100.0 min_numeric_value=0.0
+  Label  value=CONTROLS
+  Button "Light"  on_action=Click,Focus
+  Button "Dark"  on_action=Click,Focus
+  Button "System"  on_action=Click,Focus
+  Button "Locked"
+  Switch "First switch"  on_action=Click,Focus toggled=False
+  Switch "Second switch"  on_action=Click,Focus toggled=True
+  Switch "Dimmed"  toggled=False
+  Switch "Dimmed and on"  toggled=True
+  Switch "Keep in sync"  on_action=Click,Focus toggled=True
+  Switch "Ask first"  on_action=Click,Focus toggled=False
+  CheckBox "Replace the old one"  on_action=Click,Focus toggled=False
+  Tooltip
+    Label  value=Settings
+  Alert "Copied twelve lines"
+  Button "Remove"  on_action=Click,Focus
+  Button "Delete"  on_action=Click,Focus
+  Button "Stop"  on_action=Click,Focus
+  Button "End"  on_action=Click,Focus
+  Button "Erase"
+  Label  value="CARDS & ROWS"
+  Button "A new one"  on_action=Click,Focus
+    Label  value=Waiting
+    Label  value="12:04"
+    Label  value="A new one"
+    Label  value="12:04"
+  Group "A chosen one, with a name too long for its two lines"  selected=true
+    Label  value="A chosen one, with a name too long for its two lines"
+    Label  value=Kept
+  Group "Out of reach"
+    Label  value="Out of reach"
+    Label  value="Not here"
+  Image "Loading"
+    Label  value=Loading
+  Image "Loading"
+  Image "No picture"
+    Label  value=None
+  Group "A new row"
+    Label  value="A new row"
+    Label  value=Today
+  Group "A chosen row"  selected=true
+    Label  value="A chosen row"
+    Label  value=Yesterday
+  Label  value=ASK
+  Dialog "Remove this one?"
+    Heading "Remove this one?"  level=2
+    Label  value="This only changes the example."
+    Button "Cancel"  on_action=Click,Focus
+    Button "Remove"  on_action=Click,Focus
+  Label  value="DIALOG & DARK"
+  Button "Open a dialog"  on_action=Click,Focus
+  Button "Play"
+  Slider "Position"  max_numeric_value=1.0 min_numeric_value=0.0 numeric_value=0.30000001192092896 numeric_value_step=0.05000000074505806 on_action=Focus,Decrement,Increment,SetValue orientation=Horizontal
+  Label  value="MESSAGE LIST"
+  List "Lines"
+    ListItem  position_in_set=9992 size_of_set=10000
+      Label  value="Line 9992"
+    ListItem  position_in_set=9993 size_of_set=10000
+      Label  value="Line 9993"
+    ListItem  position_in_set=9994 size_of_set=10000
+      Label  value="Line 9994"
+    ListItem  position_in_set=9995 size_of_set=10000
+      Label  value="Line 9995"
+    ListItem  position_in_set=9996 size_of_set=10000
+      Label  value="Line 9996"
+    ListItem  position_in_set=9997 size_of_set=10000
+      Label  value="Line 9997"
+    ListItem  position_in_set=9998 size_of_set=10000
+      Label  value="Line 9998"
+    ListItem  position_in_set=9999 size_of_set=10000
+      Label  value="Line 9999"
+    ListItem  position_in_set=10000 size_of_set=10000
+      Label  value="Line 10000"
+    Status
+  Button "Add a line"  on_action=Click,Focus
 
-pages-tab-0          522.5,18 96x34
-pages-tab-1          618.5,18 88x34
-window-bar-minimize  99,152 30x22
-window-bar-zoom      130,152 30x22
-window-bar-close     68,152 30x22
-target               554,142 36x36
-two                  115,416 53x22
-pin                  46,484 42x28
-check                96,487 116x22
-details              510,416 157x36
-remove               46,602 183x36
-night                597,609 62x22
+pages-tab-0          521.5,29 87x34
+pages-tab-1          608.5,29 97x34
+window-bar-minimize  99,227 30x22
+window-bar-zoom      130,227 30x22
+window-bar-close     68,227 30x22
+target               554,217 36x36
+two                  119,491 57x22
+pin                  46,559 42x28
+check                96,562 120x22
+details              510,491 157x36
+remove               46,677 183x36
+night                601,684 66x22

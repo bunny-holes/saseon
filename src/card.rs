@@ -13,9 +13,10 @@ use gpui::{
 use crate::a11y::static_text;
 use crate::callback::Callback;
 use crate::draw::{
-    Border, Corner, Cut, cut_away, edged_plate, focus_ring, focus_visible, marks_inside_plate,
+    Border, Chamfer, Corner, Cut, Fade, cut, cut_away, edged_plate, focus_ring, focus_visible,
+    marks_inside_plate,
 };
-use crate::styled::ThemeStyled as _;
+use crate::styled::ThemeStyled;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Disableable, Selectable};
@@ -57,8 +58,13 @@ impl Parts {
         }
     }
 
-    /// The name, up to `lines` lines, then the line about it.
-    pub(crate) fn words(&mut self, lines: usize, theme: &Theme) -> impl IntoElement + use<> {
+    /// The name, up to `lines` lines, then the line about it, each in its step.
+    pub(crate) fn words(
+        &mut self,
+        lines: usize,
+        (name, about): (Step, Step),
+        theme: &Theme,
+    ) -> impl IntoElement + use<> {
         let id = &self.id;
         let tone = if self.state.offline {
             Tone::Muted
@@ -74,7 +80,7 @@ impl Parts {
                 ElementId::Name(format!("{id}-title").into()),
                 self.title.clone(),
                 div()
-                    .step(Step::Strong)
+                    .step(name)
                     .tone(tone, theme)
                     .clamp(lines)
                     .child(self.title.clone()),
@@ -84,7 +90,7 @@ impl Parts {
                     ElementId::Name(format!("{id}-meta").into()),
                     meta.clone(),
                     div()
-                        .step(Step::Small)
+                        .step(about)
                         .tone(Tone::Muted, theme)
                         .truncate()
                         .child(meta),
@@ -143,15 +149,12 @@ impl Parts {
     }
 }
 
-/// The opacity of a card or a row that is disabled, as a disabled chip's.
-const DISABLED_OPACITY: f32 = 0.45;
-
-/// `element`, dimmed and read as disabled when `disabled`.
+/// `element`, dimmed and read as disabled when `disabled`, or else brought into view when Tab reaches it.
 pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyElement {
     if disabled {
-        crate::a11y::disabled(element.opacity(DISABLED_OPACITY)).into_any_element()
+        crate::a11y::disabled(element.fade(Fade::Disabled)).into_any_element()
     } else {
-        element.into_any_element()
+        crate::a11y::brought_into_view(element).into_any_element()
     }
 }
 
@@ -175,7 +178,7 @@ impl Card {
         Self {
             parts: Parts::new(id.into(), title.into()),
             media: None,
-            cut: Cut::bottom_right(12.),
+            cut: cut(Chamfer::Row),
             behind: Fill::Ground,
         }
     }
@@ -194,7 +197,7 @@ impl Card {
         self
     }
 
-    /// Which corners are cut: the bottom right one, 12px, by default.
+    /// Which corners are cut: the top right one, by [`Chamfer::Row`], by default.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
         self.cut = cut;
@@ -280,18 +283,22 @@ impl RenderOnce for Card {
         let theme = *cx.theme();
         let state = self.parts.state;
         let cut = self.cut;
-        let words = self.parts.words(2, &theme);
+        let words = self.parts.words(2, (Step::Strong, Step::Small), &theme);
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
         let off = self.parts.disabled;
         let interactive = self.parts.click.is_some() && !off;
+        let group = SharedString::from(format!("card-{}", self.parts.id));
         let (host, keyboard) = self.parts.host(window, cx);
-        let line = if state.offline {
-            Border::Dashed(edge(state, &theme))
-        } else {
-            Border::Solid(edge(state, &theme))
+        let line = |color| {
+            Some(if state.offline {
+                Border::Dashed(color)
+            } else {
+                Border::Solid(color)
+            })
         };
         let card = host
+            .group(group.clone())
             .flex()
             .flex_col()
             .min_w_0()
@@ -303,7 +310,7 @@ impl RenderOnce for Card {
                         .relative()
                         .w_full()
                         .overflow_hidden()
-                        .when(state.offline, |media| media.opacity(0.6))
+                        .when(state.offline, ThemeStyled::faint)
                         .child(media),
                 )
             })
@@ -335,7 +342,17 @@ impl RenderOnce for Card {
                     }),
             )
             .child(cut_away(cut, theme.fill(self.behind).0))
-            .child(edged_plate(cut, None, Some(line)))
+            .child(edged_plate(cut, None, line(edge(state, &theme))))
+            .when(interactive && !state.chosen, |card| {
+                card.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .invisible()
+                        .group_hover(group, gpui::StyleRefinement::visible)
+                        .child(edged_plate(cut, None, line(theme.ink()))),
+                )
+            })
             .when(state.chosen, |card| {
                 card.child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight],
@@ -349,11 +366,8 @@ impl RenderOnce for Card {
                         .top(px(6.))
                         .left(px(6.))
                         .size(px(NEW))
-                        .bg(theme.accent()),
+                        .bg(theme.ring()),
                 )
-            })
-            .when(interactive, |card| {
-                card.hover(move |style| style.bg(theme.panel2()))
             })
             .when(keyboard, |card| card.child(focus_ring(cut, theme.ring())));
         dimmed(card, off)
@@ -363,7 +377,8 @@ impl RenderOnce for Card {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, size,
+        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
+        VisualTestContext, point, size,
     };
 
     use super::*;
@@ -556,6 +571,37 @@ mod tests {
             probe.read_with(&window, |p, _| p.played.clone()),
             ["row-on"]
         );
+    }
+
+    /// The line goes along the cut, so it is a path.
+    #[test]
+    fn the_line_of_a_pressable_card_is_ink_under_the_pointer() {
+        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+        let ink_lines = |pointer: (f32, f32)| {
+            let mut scene = SceneTest::new(Assets);
+            scene.app().update(|cx| cx.set_global(theme));
+            let frame = scene.draw_after(
+                size(px(420.), px(380.)),
+                |_, cx| cx.new(|_| Probe::default()),
+                move |window, cx| {
+                    let position = point(px(pointer.0), px(pointer.1));
+                    let moved = MouseMoveEvent {
+                        position,
+                        ..Default::default()
+                    };
+                    window.dispatch_event(PlatformInput::MouseMove(moved), cx);
+                },
+            );
+            let ink = test::hex(theme.ink());
+            let line = |line: &&str| {
+                let words: Vec<_> = line.split_whitespace().collect();
+                matches!(words[..], ["path", color, _, size, ..] if color == ink && size.starts_with("190x"))
+            };
+            frame.lines().filter(line).count()
+        };
+        // The other card is chosen, so its line is ink at rest.
+        assert_eq!(ink_lines((415., 375.)), 1);
+        assert_eq!(ink_lines((60., 90.)), 2);
     }
 
     #[test]

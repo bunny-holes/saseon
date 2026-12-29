@@ -32,7 +32,16 @@ fn init_theme(
 }
 
 fn presets(dark: bool) -> Vec<comparison::Preset> {
-    comparison::scheme_presets(dark)
+    use palette::{ThemeMode as PaletteMode, Token};
+    let mode = if dark {
+        PaletteMode::Dark
+    } else {
+        PaletteMode::Light
+    };
+    Scheme::ALL
+        .into_iter()
+        .map(|scheme| (Some(scheme), scheme.token(Token::Accent, mode).to_hsla()))
+        .collect()
 }
 
 fn change_scheme(scheme: Option<&'static Scheme>, cx: &mut App) {

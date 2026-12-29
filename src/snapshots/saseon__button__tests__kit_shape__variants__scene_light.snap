@@ -3,56 +3,44 @@ source: src/button.rs
 expression: "scene.draw(gpui :: size(gpui :: px(400.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 400x200
-quad  #d4d4d2    0,0 400x200
-quad  #f5f5f3    8,8 110x36
-quad  #0d0d0f    8,8 110x1
-quad  #26262a    126,8 68x36
-quad  #26262a    126,8 68x1
-quad  #186634    202,8 93x36
-quad  #186634    202,8 93x1
-quad  #0d0d0f    8,9 1x34
-quad  #0d0d0f    117,9 1x34
-quad  #26262a    126,9 1x34
-quad  #26262a    193,9 1x34
-quad  #186634    202,9 1x34
-quad  #186634    294,9 1x34
-quad  #0d0d0f    8,43 110x1
-quad  #26262a    126,43 68x1
-quad  #186634    202,43 93x1
-quad  #f5f5f3    8,72 93x36
+quad  #ece8e2    0,0 400x200
+quad  #ffffff    8,8 110x36
+quad  #131110    8,8 110x1
+quad  #131110    8,9 1x34
+quad  #131110    117,9 1x34
+quad  #131110    8,43 110x1
+quad  #ffffff    8,72 93x36
 quad  #864e10    8,72 93x1
-quad  #b13c1633  197,72 85x36
-quad  #b13c16    197,72 85x1
+quad  #8a4b0133  197,72 85x36
+quad  #8a4b01    197,72 85x1
 quad  #864e10    8,73 1x34
 quad  #864e10    100,73 1x34
-quad  #b13c16    197,73 1x34
-quad  #b13c16    281,73 1x34
+quad  #8a4b01    197,73 1x34
+quad  #8a4b01    281,73 1x34
 quad  #864e10    8,107 93x1
-quad  #b13c16    197,107 85x1
-quad  #ed5f1e    8,136 107x36
-quad  #ed5f1e    8,136 107x1
-quad  #f5f5f3    123,136 63x28
-quad  #0d0d0f    123,136 63x1
-quad  #f5f5f3    194,136 90x36
-quad  #0d0d0f    194,136 90x1
-quad  #ed5f1e    8,137 1x34
-quad  #ed5f1e    114,137 1x34
-quad  #0d0d0f    123,137 1x26
-quad  #0d0d0f    185,137 1x26
-quad  #0d0d0f    194,137 1x34
-quad  #0d0d0f    283,137 1x34
-quad  #0d0d0f    123,163 63x1
-quad  #ed5f1e    8,171 107x1
-quad  #0d0d0f    194,171 90x1
-text  #0d0d0f    25,25 75.5x10     glyphs 9
-text  #f5f5f3    143,25 33.5x10    glyphs 4
-text  #f5f5f3    219,25 58.5x10    glyphs 7
+quad  #8a4b01    197,107 85x1
+quad  #ffffff    123,136 63x28
+quad  #131110    123,136 63x1
+quad  #ffffff    194,136 90x36
+quad  #131110    194,136 90x1
+quad  #131110    123,137 1x26
+quad  #131110    185,137 1x26
+quad  #131110    194,137 1x34
+quad  #131110    283,137 1x34
+quad  #131110    123,163 63x1
+quad  #131110    194,171 90x1
+path  #2f2a27    126,8 68x36       corners 126,8 186,8 194,16 194,44 126,44
+path  #186634    202,8 93x36       corners 202,8 287,8 295,16 295,44 202,44
+path  #f5a34d    8,136 107x36      corners 8,136 107,136 115,144 115,172 8,172
+text  #131110    25,25 75.5x10     glyphs 9
+text  #ffffff    143,25 33.5x10    glyphs 4
+text  #ffffff    219,25 58.5x10    glyphs 7
 text  #864e10    25,89 58.5x10     glyphs 7
-text  #b13c16    110,89 33.5x10    glyphs 4
-text  #0d0d0f    154,89 33.5x10    glyphs 4
-text  #b13c16    214,89 50.5x10    glyphs 6
-icon  #1a0b06    25,146 16x16
-icon  #0d0d0f    251,146 16x16
-text  #0d0d0f    129,149.5 50x8.5  glyphs 7
-text  #1a0b06    47,153 50.5x10    glyphs 6
-text  #0d0d0f    211,153 33.5x10   glyphs 4
+text  #8a4b01    110,89 33.5x10    glyphs 4
+text  #131110    154,89 33.5x10    glyphs 4
+text  #8a4b01    214,89 50.5x10    glyphs 6
+icon  #180f09    25,146 16x16
+icon  #131110    251,146 16x16
+text  #131110    129,149.5 50x8.5  glyphs 7
+text  #180f09    47,153 50.5x10    glyphs 6
+text  #131110    211,153 33.5x10   glyphs 4

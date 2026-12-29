@@ -1,0 +1,54 @@
+---
+source: gallery/src/screens.rs
+expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
+---
+window 390x780
+quad  #131110    0,0 390x780
+quad  #8f8880    0,156 390x1
+quad  #8f8880    24,377 342x1
+quad  #8f8880    24,378 1x124
+quad  #8f8880    365,378 1x124
+quad  #8f8880    24,502 342x1
+quad  #8f8880    24,519 342x1
+quad  #8f8880    24,520 1x124
+quad  #8f8880    365,520 1x124
+quad  #8f8880    24,644 342x1
+quad  #8f8880    24,661 342x1
+quad  #8f8880    24,662 1x35
+quad  #8f8880    365,662 1x35
+quad  #1f1c1a    0,697 390x83
+quad  #8f8880    0,697 390x1
+path  #ffffff    281.81,70.82 14.38x14.35  edges 16 curved
+path  #ffffff    286.92,75.92 4.17x4.17    edges 8 curved
+path  #1f1c1a    24,181 342x180            corners 24,181 344,181 366,203 366,361 24,361
+path  #ffffff73  270,241 76x36             corners 270,241 338,241 346,249 346,277 270,277
+path  #ffffff    44,293 148x24             edges 64
+path  #8f8880    172,293 100x24            edges 40
+path  #aca59dcc  252,293 94x24             edges 36
+path  #ffffff    41,470 150.74x16          edges 68
+path  #8f8880    179.91,470 134.4x16       edges 60
+path  #aca59dcc  302.49,470 46.51x16       edges 16
+path  #ffffff    41,612 191.6x16           edges 88
+path  #8f8880    220.77,612 126.23x16      edges 56
+text  #aca59d    190,23.5 43x8.5           glyphs 6
+text  #ffffff    190,41 58.5x10            glyphs 7
+text  #aca59d    190,67.5 57x8.5           glyphs 8
+text  #ffffff    24,75.5 150x35            glyphs 5
+text  #ffffff    307,77 58.5x10            glyphs 7
+text  #ffffff    190,85 42x10              glyphs 5
+text  #aca59d    190,111.5 28.5x8.5        glyphs 4
+text  #ffffff    190,129 8.5x10            glyphs 1
+text  #aca59d    44,208.5 79x8.5           glyphs 11
+text  #ffffff    44,246.5 120x35           glyphs 4
+text  #13111073  287,258 42x10             glyphs 5
+text  #aca59d    168,263 14x8.5            glyphs 2
+text  #ffffff    44,332.5 79x8.5           glyphs 11
+text  #aca59d    41,401.5 28.5x8.5         glyphs 4
+text  #ffffff    41,432 48x28              glyphs 2
+text  #aca59d    93,444 7x8.5              glyphs 1
+text  #aca59d    41,543.5 21x8.5           glyphs 3
+text  #ffffff    41,574 96x28              glyphs 4
+text  #aca59d    141,586 21x8.5            glyphs 3
+text  #aca59d    41,685.5 35.5x8.5         glyphs 5
+text  #aca59d    24,721.5 21x8.5           glyphs 3
+text  #ffffff    24,746 265x18             glyphs 17

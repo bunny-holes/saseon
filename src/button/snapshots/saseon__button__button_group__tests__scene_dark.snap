@@ -3,46 +3,26 @@ source: src/button/button_group.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(220.)), | window, cx |\n{ cx.new(| cx | (|_, _| probe())(window, cx)) })"
 ---
 window 320x220
-quad  #1a1a1e    0,0 320x220
-quad  #fd7f44    8,8 68x36
-quad  #fd7f44    8,8 68x1
-quad  #1a1a1e    75,8 85x36
-quad  #f5f5f3    75,8 85x1
-quad  #1a1a1e    159,8 76x36
-quad  #f5f5f3    159,8 76x1
-quad  #fd7f44    8,9 1x34
-quad  #fd7f44    75,9 1x34
-quad  #f5f5f3    75,9 1x34
-quad  #f5f5f3    159,9 1x34
-quad  #f5f5f3    159,9 1x34
-quad  #f5f5f3    234,9 1x34
-quad  #fd7f44    8,43 68x1
-quad  #f5f5f3    75,43 85x1
-quad  #f5f5f3    159,43 76x1
-quad  #1a1a1e    8,56 68x36
-quad  #f5f5f3    8,56 68x1
-quad  #fd7f44    75,56 85x36
-quad  #fd7f44    75,56 85x1
-quad  #f5f5f3    8,57 1x34
-quad  #f5f5f3    75,57 1x34
-quad  #fd7f44    75,57 1x34
-quad  #fd7f44    159,57 1x34
-quad  #f5f5f3    8,91 68x1
-quad  #fd7f44    75,91 85x1
-quad  #1a1a1e73  8,104 304x36
-quad  #f5f5f373  8,104 304x1
-quad  #f5f5f373  8,105 1x34
-quad  #f5f5f373  311,105 1x34
-quad  #f5f5f373  8,139 304x1
-quad  #1a1a1e73  8,139 304x36
-quad  #f5f5f373  8,139 304x1
-quad  #f5f5f373  8,140 1x34
-quad  #f5f5f373  311,140 1x34
-quad  #f5f5f373  8,174 304x1
-text  #1a0b06    25,25 33.5x10      glyphs 4
-text  #f5f5f3    92,25 50.5x10      glyphs 6
-text  #f5f5f3    176,25 42x10       glyphs 5
-text  #f5f5f3    25,73 33.5x10      glyphs 4
-text  #1a0b06    92,73 50.5x10      glyphs 6
-text  #f5f5f373  151.5,121 16.5x10  glyphs 2
-text  #f5f5f373  143,156 33.5x10    glyphs 4
+quad  #1f1c1a    0,0 320x220
+path  #ffffff    8,8 68x36          corners 8,8 76,8 76,44 16,44 8,36
+path  #1f1c1a    8,56 68x36         corners 8,56 76,56 76,92 16,92 8,84
+path  #ffffff    8,56 68x36         edges 21
+path  #ffffff    75,56 85x36        corners 75,56 152,56 160,64 160,92 75,92
+path  #1f1c1a73  8,104 304x36       corners 8,104 304,104 312,112 312,140 8,140
+path  #ffffff73  8,104 304x36       edges 21
+path  #1f1c1a73  8,139 304x36       corners 8,139 312,139 312,175 16,175 8,167
+path  #ffffff73  8,139 304x36       edges 21
+text  #131110    25,25 33.5x10      glyphs 4
+text  #ffffff    25,73 33.5x10      glyphs 4
+text  #131110    92,73 50.5x10      glyphs 6
+text  #ffffff73  151.5,121 16.5x10  glyphs 2
+text  #ffffff73  143,156 33.5x10    glyphs 4
+quad  #1f1c1a    75,8 85x36
+quad  #ffffff    75,8 85x1
+quad  #ffffff    75,9 1x34
+quad  #ffffff    159,9 1x34
+quad  #ffffff    75,43 85x1
+path  #1f1c1a    159,8 76x36        corners 159,8 227,8 235,16 235,44 159,44
+path  #ffffff    159,8 76x36        edges 21
+text  #ffffff    92,25 50.5x10      glyphs 6
+text  #ffffff    176,25 42x10       glyphs 5

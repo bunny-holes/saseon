@@ -32,12 +32,14 @@ mod sealed {
         }
     }
 
+    #[cfg(feature = "parts")]
     impl Trigger for crate::sidebar::SidebarHeader {
         fn trigger_id(&self) -> gpui::ElementId {
             "sidebar-header".into()
         }
     }
 
+    #[cfg(feature = "parts")]
     impl Trigger for crate::sidebar::SidebarFooter {
         fn trigger_id(&self) -> gpui::ElementId {
             "sidebar-footer".into()
@@ -50,7 +52,7 @@ mod sealed {
 /// it closes.
 ///
 /// ```
-/// use gpui::{IntoElement, actions};
+/// use saseon::{IntoElement, actions};
 /// use saseon::button::Button;
 /// use saseon::menu::DropdownMenu as _;
 ///
@@ -82,6 +84,7 @@ pub trait DropdownMenu: sealed::Trigger + Selectable + IntoElement + Sized + 'st
             trigger: self,
             builder: Rc::new(f),
             on_open_change: None,
+            trigger_style: None,
         }
     }
 }
@@ -92,9 +95,11 @@ impl DropdownMenu for Button {}
 impl DropdownMenu for crate::input::InputGroupButton {}
 
 /// A sidebar's header opens a menu, such as a switcher, as GPUI Kit's.
+#[cfg(feature = "parts")]
 impl DropdownMenu for crate::sidebar::SidebarHeader {}
 
 /// A sidebar's footer opens a menu, such as the account's, as GPUI Kit's.
+#[cfg(feature = "parts")]
 impl DropdownMenu for crate::sidebar::SidebarFooter {}
 
 /// What hears the box open and close.
@@ -108,9 +113,17 @@ pub struct DropdownMenuPopover<T: Selectable + IntoElement + 'static> {
     trigger: T,
     builder: Builder,
     on_open_change: Option<OpenChange>,
+    trigger_style: Option<Box<gpui::StyleRefinement>>,
 }
 
 impl<T: Selectable + IntoElement + 'static> DropdownMenuPopover<T> {
+    /// Refine the size and layout of the trigger's container.
+    #[must_use]
+    pub fn trigger_style(mut self, style: gpui::StyleRefinement) -> Self {
+        self.trigger_style = Some(Box::new(style));
+        self
+    }
+
     /// The corner of the menu that stands at the control.
     #[must_use]
     pub fn anchor(mut self, anchor: impl Into<Anchor>) -> Self {
@@ -141,7 +154,12 @@ impl<T: Selectable + IntoElement + 'static> RenderOnce for DropdownMenuPopover<T
         let open = window.use_keyed_state(self.id.clone(), cx, |_, _| Open::default());
         let closed = open.clone();
         let on_open_change = self.on_open_change;
-        Popover::new(SharedString::from(format!("popover:{}", self.id)))
+        let popover = Popover::new(SharedString::from(format!("popover:{}", self.id)));
+        let popover = match self.trigger_style {
+            Some(style) => popover.trigger_style(*style),
+            None => popover,
+        };
+        popover
             .appearance(false)
             .overlay_closable(false)
             .anchor(self.anchor)

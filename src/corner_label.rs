@@ -112,16 +112,16 @@ impl RenderOnce for CornerLabel {
                 label.child(svg().path(icon).size(px(ICON)).text_color(ink))
             })
             .when_some(self.words, ParentElement::child);
-        let selector = self.id.to_string();
-        let placed = div()
-            .debug_selector(move || selector)
-            .absolute()
-            .map(|badge| match self.corner {
-                Corner::TopLeft => badge.top(inset).left(inset),
-                Corner::TopRight => badge.top(inset).right(inset),
-                Corner::BottomLeft => badge.bottom(inset).left(inset),
-                Corner::BottomRight => badge.bottom(inset).right(inset),
-            });
+        let placed =
+            div()
+                .debug_selector(|| self.id.to_string())
+                .absolute()
+                .map(|badge| match self.corner {
+                    Corner::TopLeft => badge.top(inset).left(inset),
+                    Corner::TopRight => badge.top(inset).right(inset),
+                    Corner::BottomLeft => badge.bottom(inset).left(inset),
+                    Corner::BottomRight => badge.bottom(inset).right(inset),
+                });
         placed.child(static_text(self.id, self.name, label))
     }
 }

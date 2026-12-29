@@ -8,13 +8,18 @@ use gpui::{
 pub use gpui_base::{OtpEvent, OtpState};
 
 use crate::button::height;
-use crate::draw::{self, focus_ring, focus_visible};
-use crate::theme::{ActiveTheme as _, MONO};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::ActiveTheme as _;
 use crate::{Disableable, Sizable, component::Size};
 
+/// The size of a digit in a cell: 21px tall in 36, in saseon's lettering, to be read from where the code is typed.
+const DIGIT: f32 = 30.;
+
 /// GPUI Kit's `OtpInput` in saseon's lines, on the behaviour layer's: a row of square cells, as many as the
-/// [`OtpState`]'s length, in [`Self::groups`] parted by a gap, each showing its digit (a dot when the state is
-/// masked), the cell to type into next lined in ink while it has the focus, with the caret. Digits fill it and
+/// [`OtpState`]'s length, in [`Self::groups`] parted by a gap, each showing its digit in saseon's lettering, the mono
+/// face in a small one (a dot when the state is masked), the cell to type into next lined in ink while it has the focus, with the caret. Digits fill it and
 /// Backspace takes the last; the state says [`OtpEvent::Complete`] once the last cell is filled. It is read as a text
 /// input named "Code" unless told, with the code as its value (none when masked).
 #[derive(IntoElement)]
@@ -103,8 +108,13 @@ impl RenderOnce for OtpInput {
                 .bg(theme.panel())
                 .border_1()
                 .border_color(if current { theme.ink() } else { theme.hair() })
-                .font_family(MONO)
-                .text_size(px(if side < 36. { 14. } else { 18. }))
+                .map(|cell| {
+                    if side < 36. {
+                        cell.step(Step::Value)
+                    } else {
+                        cell.step(Step::Figure).text_size(px(DIGIT))
+                    }
+                })
                 .text_color(theme.ink())
                 .children(shown.map(String::from))
                 .when(current && caret && shown.is_none(), |cell| {
@@ -135,7 +145,7 @@ impl RenderOnce for OtpInput {
                     .disabled(self.disabled)
                     .flex()
                     .gap(px(12.))
-                    .when(self.disabled, |field| field.opacity(0.45))
+                    .when(self.disabled, |field| field.opacity(Fade::Disabled.share()))
                     .children(groups),
             )
     }

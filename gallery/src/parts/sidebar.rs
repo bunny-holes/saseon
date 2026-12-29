@@ -1,18 +1,18 @@
 //! The examples of [`Sidebar`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
-};
 use saseon::sidebar::{
     Sidebar, SidebarFooter, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarToggleButton,
 };
 use saseon::{ActiveTheme as _, Icon, IconName, Sizable as _};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+};
 
 use super::Demo;
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 2] = ["sidebar", "collapsed"];
+pub(super) const EXAMPLES: [&str; 4] = ["sidebar", "guide", "no-guide", "collapsed"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -67,7 +67,7 @@ fn row(
     }
 }
 
-pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
+pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     let Some(places) = demo
         .held
         .clone()
@@ -76,6 +76,21 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     let page = cx.entity();
+    let folders = row("Folders", Some(IconName::Folder), &places, &page, cx)
+        .default_open(true)
+        .click_to_toggle(true)
+        .submenu_guide(example != "no-guide")
+        .children([
+            row("Work", None, &places, &page, cx),
+            row("Trips", None, &places, &page, cx),
+        ]);
+    if matches!(example, "guide" | "no-guide") {
+        return div()
+            .h(px(128.))
+            .flex()
+            .child(Sidebar::new("places").child(SidebarMenu::new().child(folders)))
+            .into_any_element();
+    }
     let folded = places.read(cx).folded;
     let toggle = SidebarToggleButton::new().collapsed(folded).on_click({
         let (places, page) = (places.clone(), page.clone());
@@ -101,14 +116,7 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
                             .suffix(move |_, cx| count(cx)),
                     )
                     .child(row("Starred", Some(IconName::Star), &places, &page, cx))
-                    .child(
-                        row("Folders", Some(IconName::Folder), &places, &page, cx)
-                            .default_open(true)
-                            .children([
-                                row("Work", None, &places, &page, cx),
-                                row("Trips", None, &places, &page, cx),
-                            ]),
-                    ),
+                    .child(folders),
             ),
         )
         .child(
@@ -135,13 +143,13 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    fn focused(window: &mut gpui::VisualTestContext) -> String {
+    fn focused(window: &mut saseon::VisualTestContext) -> String {
         saseon::test::a11y_tree(window)
             .lines()
             .find(|line| line.ends_with("focused"))
@@ -149,7 +157,7 @@ mod tests {
             .to_owned()
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_rows_and_open_one(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Sidebar, "sidebar");
         // The toggle button, then the first row.
@@ -175,7 +183,7 @@ mod tests {
         assert!(line(&mut window, "Work").contains("selected=true"));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_toggle_folds_it_to_its_icons(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Sidebar, "sidebar");
         window.update(|window, cx| window.press("tab", cx));

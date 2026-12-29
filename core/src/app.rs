@@ -31,13 +31,15 @@
 use std::rc::Rc;
 
 use gpui::{
-    Action, AnyWindowHandle, App, Global, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction,
-    PlatformTarget, SharedString, SystemMenuType, Window,
+    Action, App, Global, KeyBinding, Menu, MenuItem, OperatingSystem, OsAction, PlatformTarget,
+    SharedString, SystemMenuType, Window,
 };
 
 use gpui_base::input;
+use saseon_kit::input::EditWords;
 
 use crate::keys;
+use crate::window::is_put_away;
 
 gpui::actions!(
     saseon,
@@ -222,6 +224,15 @@ impl Words {
             help: "도움말".into(),
             app_help: format!("{name} 도움말").into(),
             name,
+        }
+    }
+
+    fn in_inputs(&self) -> EditWords {
+        EditWords {
+            cut: self.cut.clone(),
+            copy: self.copy.clone(),
+            paste: self.paste.clone(),
+            select_all: self.select_all.clone(),
         }
     }
 
@@ -433,6 +444,19 @@ struct Closing(OnClose);
 
 impl Global for Closing {}
 
+/// The words an input's own menus take from the app's.
+struct InInputs(EditWords);
+
+impl Global for InInputs {}
+
+/// Cut, Copy, Paste and Select All in the words the app gave [`install`] or [`set_words`], English before that: for the
+/// menus an input opens itself.
+#[doc(hidden)]
+pub fn edit_words(cx: &App) -> EditWords {
+    cx.try_global::<InInputs>()
+        .map_or_default(|words| words.0.clone())
+}
+
 /// Does to `window` what the app's Close does ([`Commands::on_close`]): closes it, until the app says otherwise. The Close
 /// key of a window's title strip calls it.
 pub fn close(window: &mut Window, cx: &mut App) {
@@ -593,6 +617,7 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
         items,
     } = commands;
     cx.set_global(Closing(close.clone()));
+    cx.set_global(InInputs(words.in_inputs()));
     let info = cx.platform_info();
     let os = info.os;
     let given = Given {
@@ -648,8 +673,9 @@ fn install_with(cx: &mut App, commands: Commands, perform: &Perform) {
 
 /// Writes the menu bar again in `words`, as an app does when its people choose another language while it runs. What
 /// `install` was given stays: the items and what each does, their keys, and the app's own menus and items, which keep
-/// the words they were given in. Where there is no menu bar, as off macOS, it does nothing.
+/// the words they were given in. Where there is no menu bar, as off macOS, only the menus of an input take them.
 pub fn set_words(cx: &mut App, words: Words) {
+    cx.set_global(InInputs(words.in_inputs()));
     if let Some(bar) = cx.try_global::<MenuBar>() {
         bar.set(words, cx);
     }
@@ -745,14 +771,17 @@ fn cycle(cx: &mut App, forward: bool) {
     let Some(active) = cx.active_window() else {
         return;
     };
-    // The system's front-to-back order of the windows on screen, where it has one, leaves out the hidden and the
-    // minimized.
+    // The system's front-to-back order of the windows, where it has one, leaves out the minimized, and not those put
+    // away.
     let shown = cx.window_stack();
-    let windows: Vec<AnyWindowHandle> = cx
-        .windows()
-        .into_iter()
-        .filter(|window| shown.as_ref().is_none_or(|shown| shown.contains(window)))
-        .collect();
+    let mut windows = cx.windows();
+    windows.retain(|window| {
+        shown.as_ref().is_none_or(|shown| shown.contains(window))
+            // The active window is in use while its action runs, and it is on the screen.
+            && !window
+                .update(cx, |_, window, _| is_put_away(window))
+                .unwrap_or(false)
+    });
     let Some(at) = windows.iter().position(|window| *window == active) else {
         return;
     };

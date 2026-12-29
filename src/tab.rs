@@ -1,19 +1,28 @@
-//! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`, drawn in saseon's look as one box, the chosen tab filled with
-//! the plate and a hair between the tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is.
+//! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`. Along a row they are drawn as one box with a hair between the
+//! tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is, and down the side of a window ([`TabBar::axis`]) as a
+//! column of icons. A row shares one outline across its tabs.
 
+mod reorder;
+mod variant;
+
+use std::any::type_name;
 use std::rc::Rc;
 
 use gpui::{
-    App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    AnyElement, App, Axis, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Window, div, px, svg,
 };
 use gpui_base as base;
 
+use self::reorder::{MoveTab, Reorder};
 use crate::button::height;
-use crate::button::toggle_group::{Cell, Extra, Face, Look, Select, tab_focus};
+use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
+use crate::draw::{Chamfer, Fade, Outline, focus_visible};
 use crate::styled::StyledExt as _;
-use crate::theme::ActiveTheme as _;
+use crate::theme::{ActiveTheme as _, Theme, turned};
+use crate::tooltip::{Placement, with_tooltip};
 use crate::{Selectable, Sizable, component::Size};
 
 /// One tab of a [`TabBar`]: its label, or its icon alone in a square cell, named by its tooltip. GPUI Kit's `Tab`, which
@@ -26,12 +35,13 @@ pub struct Tab {
     tip: Option<SharedString>,
     selected: bool,
     disabled: bool,
+    dot: bool,
     size: Option<Size>,
+    variant: Option<TabVariant>,
     extra: Extra,
 }
 
-/// GPUI Kit's looks of a tab bar. saseon draws tabs in one look, the line language's box with the chosen tab filled, so
-/// a bar takes them and draws that look.
+/// The selection mark for a tab, a whole bar or a dock's tab strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TabVariant {
     /// Kit's default.
@@ -49,7 +59,7 @@ pub enum TabVariant {
     Folder,
 }
 
-/// GPUI Kit's builders for a [`TabVariant`], on a [`Tab`] and a [`TabBar`]; saseon draws its one look whatever is given.
+/// Set the look of a whole [`TabBar`] or override it for one [`Tab`].
 pub trait TabVariants: Sized {
     /// Takes `variant`.
     #[must_use]
@@ -122,18 +132,22 @@ impl From<crate::icon::IconName> for Tab {
 }
 
 impl TabVariants for Tab {
-    fn with_variant(self, _variant: TabVariant) -> Self {
+    fn with_variant(mut self, variant: TabVariant) -> Self {
+        self.variant = Some(variant);
         self
     }
 }
 
 impl TabVariants for TabBar {
-    fn with_variant(self, _variant: TabVariant) -> Self {
+    fn with_variant(mut self, variant: TabVariant) -> Self {
+        self.variant = variant;
         self
     }
 }
 
 /// As GPUI Kit's, what the app styles is laid over the tab: its room, or a share of the bar's width.
+impl gpui::prelude::FluentBuilder for Tab {}
+
 impl gpui::Styled for Tab {
     fn style(&mut self) -> &mut gpui::StyleRefinement {
         &mut self.extra.style
@@ -141,31 +155,37 @@ impl gpui::Styled for Tab {
 }
 
 impl Tab {
-    /// Kit's pills, taken: the line language draws one kind of tab.
+    /// Set the selection mark with a value chosen at runtime.
+    #[must_use]
+    pub fn with_variant(self, variant: TabVariant) -> Self {
+        TabVariants::with_variant(self, variant)
+    }
+
+    /// Mark the selected tab with a pill.
     #[must_use]
     pub fn pill(self) -> Self {
         TabVariants::pill(self)
     }
 
-    /// Kit's outlined tabs, taken.
+    /// Kit's outlined tabs.
     #[must_use]
     pub fn outline(self) -> Self {
         TabVariants::outline(self)
     }
 
-    /// Kit's segmented control, taken.
+    /// Kit's segmented control.
     #[must_use]
     pub fn segmented(self) -> Self {
         TabVariants::segmented(self)
     }
 
-    /// Kit's underlined tabs, taken.
+    /// Kit's underlined tabs.
     #[must_use]
     pub fn underline(self) -> Self {
         TabVariants::underline(self)
     }
 
-    /// Kit's folder tabs, taken.
+    /// Kit's folder tabs.
     #[must_use]
     pub fn folder(self) -> Self {
         TabVariants::folder(self)
@@ -198,6 +218,12 @@ impl Tab {
         self
     }
 
+    /// Name the tab for assistive technology, as in GPUI Kit.
+    #[must_use]
+    pub fn aria_label(self, name: impl Into<SharedString>) -> Self {
+        self.accessibility_label(name)
+    }
+
     /// Show a tooltip under the pointer and the keyboard focus. A tab with only an icon is named by it too.
     #[must_use]
     pub fn tooltip(mut self, tip: impl Into<SharedString>) -> Self {
@@ -209,6 +235,16 @@ impl Tab {
     #[must_use]
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Mark the tab with a square of the accent in its top right corner: something new waits on its page. The mark goes
+    /// while the tab is chosen, its page then shown. Assistive technology is not told of it: put it in the tab's
+    /// [`Self::accessibility_label`] where it matters. Only a tab down the side of a window ([`TabBar::axis`]) has the
+    /// room for it.
+    #[must_use]
+    pub fn dot(mut self, dot: bool) -> Self {
+        self.dot = dot;
         self
     }
 
@@ -248,11 +284,12 @@ impl Selectable for Tab {
     }
 }
 
-/// A row of [`Tab`]s that show pages, one of them chosen: GPUI Kit's `TabBar`. It is the behaviour layer's `Tabs` of
-/// `Tab`s, a tab list that is one stop in the tab order, entered on the chosen tab: the arrow keys and Home and End take
-/// only the focus, wrapping, and Space or Return chooses the tab the focus is on, as the WAI-ARIA tabs pattern has it
-/// with manual activation; the pointer chooses at once. A tab chosen again is reported again. The host owns the choice
-/// and gives it again on the next render. Without [`Self::on_click`] it is a disabled specimen.
+/// A row of [`Tab`]s that show pages, one of them chosen, or a column of them down the side of a window
+/// ([`Self::axis`]): GPUI Kit's `TabBar`. It is the behaviour layer's `Tabs` of `Tab`s, a tab list that is one stop in
+/// the tab order, entered on the chosen tab: the arrow keys along the bar and Home and End take only the focus, wrapping,
+/// and Space or Return chooses the tab the focus is on, as the WAI-ARIA tabs pattern has it with manual activation; the
+/// pointer chooses at once. A tab chosen again is reported again. The host owns the choice and gives it again on the
+/// next render. Without either [`Self::on_click`] or [`Self::on_reorder`] it is a disabled specimen.
 #[derive(IntoElement)]
 pub struct TabBar {
     id: ElementId,
@@ -260,7 +297,10 @@ pub struct TabBar {
     tabs: Vec<Tab>,
     selected: Option<usize>,
     size: Size,
+    axis: Axis,
     select: Option<Callback<usize>>,
+    reorder: Option<MoveTab>,
+    variant: TabVariant,
     prefix: Option<gpui::AnyElement>,
     suffix: Option<gpui::AnyElement>,
     scroll: Option<gpui::ScrollHandle>,
@@ -278,31 +318,37 @@ type TabMenu = Rc<
 >;
 
 impl TabBar {
-    /// Kit's pills, taken: the line language draws one kind of tab.
+    /// Set the selection mark with a value chosen at runtime.
+    #[must_use]
+    pub fn with_variant(self, variant: TabVariant) -> Self {
+        TabVariants::with_variant(self, variant)
+    }
+
+    /// Mark the selected tab with a pill.
     #[must_use]
     pub fn pill(self) -> Self {
         TabVariants::pill(self)
     }
 
-    /// Kit's outlined tabs, taken.
+    /// Kit's outlined tabs.
     #[must_use]
     pub fn outline(self) -> Self {
         TabVariants::outline(self)
     }
 
-    /// Kit's segmented control, taken.
+    /// Kit's segmented control.
     #[must_use]
     pub fn segmented(self) -> Self {
         TabVariants::segmented(self)
     }
 
-    /// Kit's underlined tabs, taken.
+    /// Kit's underlined tabs.
     #[must_use]
     pub fn underline(self) -> Self {
         TabVariants::underline(self)
     }
 
-    /// Kit's folder tabs, taken.
+    /// Kit's folder tabs.
     #[must_use]
     pub fn folder(self) -> Self {
         TabVariants::folder(self)
@@ -315,7 +361,7 @@ impl TabBar {
         self
     }
 
-    /// A bar with a stable id. Name it with [`Self::accessibility_label`].
+    /// A bar with a stable id, along a row. Name it with [`Self::accessibility_label`].
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
@@ -323,7 +369,10 @@ impl TabBar {
             tabs: Vec::new(),
             selected: None,
             size: Size::Medium,
+            axis: Axis::Horizontal,
             select: None,
+            reorder: None,
+            variant: TabVariant::default(),
             prefix: None,
             suffix: None,
             scroll: None,
@@ -336,6 +385,21 @@ impl TabBar {
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
         self.name = name.into();
+        self
+    }
+
+    /// Lay the tabs along a row ([`Axis::Horizontal`], as a bar starts) or down the side of a window
+    /// ([`Axis::Vertical`]). It is the behaviour layer's `Tabs::axis`: the arrows follow the bar, Left and Right along a
+    /// row and Up and Down down the side, and assistive technology is told which way it runs. GPUI Kit's own `TabBar`
+    /// runs along a row only.
+    ///
+    /// Down the side the bar is a column of icons, 64px wide on the panel with a hair down its right edge: each tab is a
+    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a plate, cut
+    /// at its top right. The column has one size, and as many tabs as fit its height, unless it scrolls
+    /// ([`Self::track_scroll`]).
+    #[must_use]
+    pub fn axis(mut self, axis: Axis) -> Self {
+        self.axis = axis;
         self
     }
 
@@ -383,7 +447,7 @@ impl TabBar {
         self
     }
 
-    /// Scroll the tabs across with `handle`, which the app holds to bring a tab into view, as GPUI Kit's.
+    /// Scroll the tabs along the bar with `handle`, which the app holds to bring a tab into view, as GPUI Kit's.
     #[must_use]
     pub fn track_scroll(mut self, handle: &gpui::ScrollHandle) -> Self {
         self.scroll = Some(handle.clone());
@@ -400,6 +464,17 @@ impl TabBar {
     #[must_use]
     pub fn selected_index(mut self, index: usize) -> Self {
         self.selected = Some(index);
+        self
+    }
+
+    /// Let a tab be dragged within this bar. The caller owns the order. Remove the tab at
+    /// `from`, then insert it at `to`. Dropping it back in place leaves the order alone.
+    #[must_use]
+    pub fn on_reorder(
+        mut self,
+        reorder: impl Fn(usize, usize, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.reorder = Some(Rc::new(reorder));
         self
     }
 
@@ -420,7 +495,7 @@ impl Sizable for Tab {
     }
 }
 
-/// Draw the bar at a size: 36px or 28px high, as a button of that size.
+/// Draw a bar along a row at a size: 36px or 28px high, as a button of that size. A bar down the side has one size.
 impl Sizable for TabBar {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -452,12 +527,19 @@ impl RenderOnce for TabBar {
             .filter_map(|tab| tab.size)
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
-        let look = Look {
-            height: height(size),
-            wrap: false,
-        };
+        let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
+        let look = Look::new(height(size), false, count, cx)
+            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl())
+            .with_extras(self.prefix.is_some(), self.suffix.is_some());
         let bar = self.id.clone();
+        let axis = self.axis;
+        let selected_variant = selected
+            .and_then(|index| self.tabs.get(index)?.variant)
+            .unwrap_or(self.variant);
         let menu = self.context_menu;
+        let reorder = self
+            .reorder
+            .map(|callback| Reorder::new(bar.clone(), axis, count, callback, window, cx));
         let cells = self
             .tabs
             .into_iter()
@@ -465,15 +547,43 @@ impl RenderOnce for TabBar {
             .map(|(at, tab)| {
                 let chosen = selected == Some(at);
                 let id = ElementId::NamedInteger(format!("{bar}-tab").into(), at as u64);
-                let disabled = tab.disabled;
+                let (disabled, dot) = (tab.disabled, tab.dot);
                 let spoken = tab.spoken();
+                let variant = tab.variant.unwrap_or(self.variant);
+                let Tab {
+                    label,
+                    icon,
+                    tip,
+                    mut extra,
+                    ..
+                } = tab;
+                if chosen {
+                    let extent = if axis == Axis::Vertical {
+                        SIDE_TAB
+                    } else {
+                        height(size)
+                    };
+                    let joined = (axis == Axis::Horizontal && framed).then(|| look.cell_cut(at));
+                    extra.mark = variant.mark(axis, extent, joined, cx);
+                }
+                let tab = base::Tab::new(id.clone())
+                    .selected(chosen)
+                    .accessibility_label(spoken.clone())
+                    .set_position(at + 1, count);
+                let tab = if let Some(reorder) = reorder.as_ref().filter(|_| !disabled) {
+                    let (tab, targets) = reorder.attach(tab, at, spoken.clone());
+                    extra.overlay = Some(targets);
+                    tab
+                } else {
+                    tab
+                };
                 let face = Face {
                     id: id.clone(),
-                    label: tab.label,
-                    icon: tab.icon,
-                    tip: tab.tip,
+                    label,
+                    icon,
+                    tip,
                     spoken,
-                    extra: tab.extra,
+                    extra,
                 };
                 debug_assert!(
                     !face.spoken.is_empty(),
@@ -490,11 +600,16 @@ impl RenderOnce for TabBar {
                     select: select.clone().filter(|_| !disabled),
                     go: None,
                 };
-                let tab = base::Tab::new(id)
-                    .selected(chosen)
-                    .accessibility_label(cell.face.spoken.clone())
-                    .set_position(at + 1, count);
-                let drawn = cell.draw(tab, &look, &theme, window, cx);
+                let drawn = match axis {
+                    Axis::Horizontal => {
+                        debug_assert!(
+                            !dot,
+                            "a tab is marked with a dot only down the side of a window"
+                        );
+                        cell.draw(tab, &look, &theme, window, cx)
+                    }
+                    Axis::Vertical => side_tab(tab, cell, dot, &theme, window, cx),
+                };
                 match &menu {
                     Some(menu) => {
                         use crate::menu::ContextMenuExt as _;
@@ -514,25 +629,236 @@ impl RenderOnce for TabBar {
             })
             .collect::<Vec<_>>();
         let list = base::Tabs::new(self.id.clone())
-            .axis(Axis::Horizontal)
+            .axis(axis)
             .aria_label(self.name);
-        let list = match self.scroll {
-            Some(handle) => list.overflow_x_scroll().track_scroll(&handle),
-            None => list,
+        let list = match (self.scroll, axis) {
+            (Some(handle), Axis::Horizontal) => list.overflow_x_scroll().track_scroll(&handle),
+            (Some(handle), Axis::Vertical) => list.overflow_y_scroll().track_scroll(&handle),
+            (None, _) => list,
         };
-        look.group(list, &theme, bar)
-            .refine_style(&self.style)
+        let list = match axis {
+            Axis::Horizontal => look.group(list, &theme, bar),
+            Axis::Vertical => side(list, &theme, bar),
+        };
+        // The pointer and keyboard select immediately. A travelling index
+        // connects the old tab to the new one without flashing the panel.
+        let index = selected
+            .filter(|_| {
+                axis == Axis::Vertical
+                    && selected_variant == TabVariant::Tab
+                    && self.prefix.is_none()
+                    && crate::styles::StyleSheet::current(cx).outline_selection == Some(true)
+            })
+            .map(|at| {
+                let y = gpui_base::motion::transition(
+                    (self.id, "index"),
+                    px(SIDE_END + (SIDE_TAB + SIDE_GAP) * at as f32),
+                    gpui_base::motion::Transition::new(crate::motion::Pace::Slide.duration())
+                        .ease(crate::motion::standard),
+                    window,
+                    cx,
+                );
+                div()
+                    .absolute()
+                    .left_0()
+                    .top(y)
+                    .w(px(3.))
+                    .h(px(SIDE_TAB))
+                    .bg(theme.signal())
+            });
+        list.refine_style(&self.style)
+            .children(index)
             .children(self.prefix)
             .children(cells)
             .children(self.suffix)
     }
 }
 
+/// A tab down the side of a window, and its icon.
+const SIDE_TAB: f32 = 48.;
+const SIDE_ICON: f32 = 22.;
+/// The room round the tabs down the side, 8px from the column's sides and 16px from its ends, and between them.
+const SIDE_INSET: f32 = 8.;
+const SIDE_END: f32 = 16.;
+const SIDE_GAP: f32 = 4.;
+/// The hair down the column's right edge, which takes its pixel from the room beside the tabs.
+const SIDE_LINE: f32 = 1.;
+/// The dot of a tab whose page has something new, in from the tab's top and right edges.
+const DOT: f32 = 8.;
+const DOT_INSET: f32 = 8.;
+
+/// Draws the column of a bar down the side on `list`.
+fn side(list: base::Tabs, theme: &Theme, id: ElementId) -> base::Tabs {
+    list.debug_selector(move || id.to_string())
+        .flex()
+        .flex_col()
+        .flex_none()
+        .items_start()
+        .gap(px(SIDE_GAP))
+        .w(px(SIDE_TAB + 2. * SIDE_INSET))
+        .py(px(SIDE_END))
+        .pl(px(SIDE_INSET))
+        .pr(px(SIDE_INSET - SIDE_LINE))
+        .border_r(px(SIDE_LINE))
+        .border_color(theme.hair())
+        .bg(theme.panel())
+}
+
+/// Draws `cell` on `host` as a tab down the side: its icon alone, muted until the pointer is on it, when the tab is a
+/// step off the panel too; the chosen tab a plate; the `dot` while another tab is chosen; and its name in a tip at its
+/// right, its tooltip or else what assistive technology reads.
+fn side_tab(
+    host: base::Tab,
+    cell: Cell,
+    dot: bool,
+    theme: &Theme,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let Cell {
+        at,
+        chosen,
+        face,
+        handle,
+        select,
+        go: _,
+    } = cell;
+    debug_assert!(
+        face.icon.is_some(),
+        "a tab down the side of a window shows an icon"
+    );
+    let name: SharedString = face.id.to_string().into();
+    let part = |part: &str| div().debug_selector(|| format!("{name}-{part}")).absolute();
+    let shape = face.extra.mark.as_ref().map_or_else(
+        || Outline::current(cx, Chamfer::Key, chosen),
+        |mark| mark.outline,
+    );
+    let outlined = face.extra.mark.is_none()
+        && crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+    let inverted = chosen && !outlined && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
+    let mark = chosen.then(|| {
+        if let Some(mark) = face.extra.mark {
+            return part("mark").inset_0().child(mark.layer);
+        }
+        let (fill, border) = if outlined {
+            (
+                theme.panel2(),
+                Some(crate::draw::Border::Solid(theme.signal())),
+            )
+        } else {
+            (theme.plate(), None)
+        };
+        part("mark")
+            .inset_0()
+            .child(shape.plate(Some(fill), border))
+    });
+    let dot = (dot && !chosen).then(|| {
+        part("dot")
+            .top(px(DOT_INSET))
+            .right(px(DOT_INSET))
+            .size(px(DOT))
+            .bg(theme.ring())
+    });
+    let enabled = select.is_some() || face.extra.overlay.is_some();
+    let icon =
+        face.icon.map(|icon| {
+            let icon = svg().path(icon).flex_none().size(px(SIDE_ICON)).text_color(
+                if chosen && outlined {
+                    theme.signal()
+                } else if inverted {
+                    theme.onplate()
+                } else if chosen {
+                    theme.ink()
+                } else {
+                    theme.muted()
+                },
+            );
+            // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
+            if chosen || !enabled {
+                icon
+            } else {
+                let ink = theme.ink();
+                icon.group_hover(name.clone(), move |style| style.text_color(ink))
+            }
+        });
+    let Extra {
+        prefix,
+        suffix,
+        style,
+        overlay,
+        ..
+    } = face.extra;
+    let tab = host
+        .debug_selector(|| name.to_string())
+        .group(name)
+        .relative()
+        .flex()
+        .items_center()
+        .justify_center()
+        .flex_none()
+        .size(px(SIDE_TAB))
+        .refine_style(&style)
+        .children(mark)
+        .children(prefix.map(|prefix| turned(inverted, prefix)))
+        .children(icon)
+        .children(suffix.map(|suffix| turned(inverted, suffix)))
+        .children(dot)
+        .children(overlay);
+    if !enabled {
+        return tab.opacity(Fade::Disabled.share()).off();
+    }
+    let keyboard = focus_visible(&handle, window);
+    let tab = tab.cursor_pointer();
+    let tab = if chosen {
+        tab
+    } else {
+        let raised = theme.panel2();
+        tab.hover(move |style| style.bg(raised))
+    };
+    let tab = if keyboard {
+        tab.child(shape.focus(theme.ring()))
+    } else {
+        tab
+    };
+    let tab = match select {
+        Some(select) => tab.acting(select, at, chosen),
+        None => tab,
+    };
+    let tip = face.tip.unwrap_or(face.spoken);
+    with_tooltip(tab, face.id, tip, Placement::Right, keyboard, window, cx).into_any_element()
+}
+
+/// The focus of the behaviour layer's tab `tab` in the list `list`, which the tab keeps for itself. The tab keeps it as
+/// element state under its own id, where GPUI renders it: under the list's component and the list's id, then the tab's
+/// component, each component scoped by its type's name. Read from there it is the same handle, which the tab list's test
+/// shows by the ring following the focus.
+fn tab_focus(list: &ElementId, tab: &ElementId, window: &mut Window, cx: &mut App) -> FocusHandle {
+    let path = [
+        ElementId::from(type_name::<base::Tabs>()),
+        list.clone(),
+        ElementId::from(type_name::<base::Tab>()),
+    ];
+    within(&path, window, |window| {
+        window
+            .use_keyed_state(tab.clone(), cx, |_, cx| cx.focus_handle().tab_stop(false))
+            .read(cx)
+            .clone()
+    })
+}
+
+/// Runs `f` with the ids of `path` on the element id stack.
+fn within<R>(path: &[ElementId], window: &mut Window, f: impl FnOnce(&mut Window) -> R) -> R {
+    match path.split_first() {
+        Some((id, rest)) => window.with_id(id.clone(), |window| within(rest, window, f)),
+        None => f(window),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, Role,
-        TestAppContext, VisualTestContext, div, point, px, size,
+        AppContext as _, Context, Keystroke, Modifiers, MouseMoveEvent, PlatformInput, Render,
+        Role, TestAppContext, VisualTestContext, div, point, px, size,
     };
 
     use super::*;
@@ -723,6 +1049,195 @@ mod tests {
         }
     }
 
+    /// A bar down the side of a window that the keyboard and the pointer work, its last tab marked with a dot, and a
+    /// specimen beside it whose tabs are named by their accessibility labels alone.
+    struct Side {
+        page: usize,
+        /// How many times the bar has reported a choice.
+        heard: usize,
+    }
+
+    impl Render for Side {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .flex()
+                .h(px(200.))
+                .child(
+                    TabBar::new("side")
+                        .accessibility_label("Sections")
+                        .axis(Axis::Vertical)
+                        .child(Tab::new().icon(IconName::Layout).tooltip("Layout"))
+                        .child(Tab::new().icon(IconName::Settings).tooltip("Settings"))
+                        .child(
+                            Tab::new()
+                                .icon(IconName::Log)
+                                .tooltip("Log")
+                                .accessibility_label("Log, new lines")
+                                .dot(true),
+                        )
+                        .selected_index(self.page)
+                        .on_click(cx.listener(|this, at: &usize, _, cx| {
+                            this.page = *at;
+                            this.heard += 1;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    TabBar::new("still")
+                        .accessibility_label("Specimen")
+                        .axis(Axis::Vertical)
+                        .child(Tab::new().icon(IconName::Grid).accessibility_label("Grid"))
+                        .child(
+                            Tab::new()
+                                .icon(IconName::List)
+                                .accessibility_label("List")
+                                .selected(true),
+                        ),
+                )
+        }
+    }
+
+    const SIDE_BOXES: [&str; 9] = [
+        "side",
+        "side-tab-0",
+        "side-tab-0-mark",
+        "side-tab-1",
+        "side-tab-2",
+        "side-tab-2-dot",
+        "still",
+        "still-tab-1",
+        "still-tab-1-mark",
+    ];
+
+    fn open_side(cx: &mut TestAppContext) -> (gpui::Entity<Side>, VisualTestContext) {
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::app::install(cx, crate::app::Commands::new("saseon"));
+        });
+        test::open(cx, |_, _| Side { page: 0, heard: 0 })
+    }
+
+    #[gpui::test]
+    fn up_and_down_move_the_focus_down_the_side_and_space_chooses(cx: &mut TestAppContext) {
+        let (side, mut window) = open_side(cx);
+        window.run_until_parked();
+        insta::assert_snapshot!(
+            "structure_side",
+            format!(
+                "{}\n{}",
+                test::a11y_tree(&mut window),
+                test::boxes(&mut window, &SIDE_BOXES)
+            )
+        );
+        let tab = |window: &mut VisualTestContext, at: u64| {
+            window.update(|window, _| window.find(ElementId::NamedInteger("side-tab".into(), at)))
+        };
+        let drawn = |window: &mut VisualTestContext, selector: &'static str| {
+            window.debug_bounds(selector).is_some()
+        };
+        // Each tab is named by its tooltip, or by its accessibility label where it has one.
+        assert_eq!(tab(&mut window, 0).label(), Some("Layout"));
+        assert_eq!(tab(&mut window, 2).label(), Some("Log, new lines"));
+        assert_eq!(tab(&mut window, 0).selected(), Some(true));
+        // Tab enters the bar on the chosen tab; the ring shows, and its name at its right.
+        window.simulate_keystrokes("tab");
+        window.run_until_parked();
+        assert_eq!(tab(&mut window, 0).focused(), Some(true));
+        assert!(
+            drawn(&mut window, "focus-ring"),
+            "the focused tab draws the ring"
+        );
+        let at = window.debug_bounds("side-tab-0").expect("drawn");
+        let tip = window
+            .debug_bounds("tip")
+            .expect("the focused tab shows its name");
+        assert!(
+            tip.left() >= at.right() && tip.top() < at.bottom() && tip.bottom() > at.top(),
+            "the name stands at the tab's right: {tip:?} beside {at:?}"
+        );
+        // Left and Right are not the column's: they leave the focus where it is.
+        window.simulate_keystrokes("right");
+        assert_eq!(tab(&mut window, 0).focused(), Some(true));
+        // Down and Up take only the focus, wrapping; the choice stays.
+        window.simulate_keystrokes("down");
+        assert_eq!(tab(&mut window, 1).focused(), Some(true));
+        window.simulate_keystrokes("down down");
+        assert_eq!(tab(&mut window, 0).focused(), Some(true));
+        window.simulate_keystrokes("up");
+        assert_eq!(tab(&mut window, 2).focused(), Some(true));
+        window.simulate_keystrokes("home");
+        assert_eq!(tab(&mut window, 0).focused(), Some(true));
+        window.simulate_keystrokes("end");
+        assert_eq!(tab(&mut window, 2).focused(), Some(true));
+        assert_eq!(side.read_with(&window, |s, _| (s.page, s.heard)), (0, 0));
+        assert!(
+            drawn(&mut window, "side-tab-2-dot"),
+            "news waits on the last page"
+        );
+        // Space chooses the tab the focus is on: its page shows, so its dot goes, and the bar moves to it.
+        window.update(|window, cx| window.press("space", cx));
+        window.run_until_parked();
+        assert_eq!(side.read_with(&window, |s, _| (s.page, s.heard)), (2, 1));
+        assert_eq!(tab(&mut window, 2).selected(), Some(true));
+        assert!(
+            !drawn(&mut window, "side-tab-2-dot"),
+            "the chosen tab has no dot"
+        );
+        assert!(drawn(&mut window, "side-tab-2-mark"));
+        assert!(!drawn(&mut window, "side-tab-0-mark"));
+        // The pointer chooses at once.
+        let at = window.debug_bounds("side-tab-1").expect("drawn").center();
+        window.simulate_click(at, Modifiers::none());
+        assert_eq!(side.read_with(&window, |s, _| s.page), 1);
+        assert_eq!(tab(&mut window, 1).selected(), Some(true));
+        // A bar without a callback is a disabled specimen, its tabs named by their labels.
+        let list =
+            window.update(|window, _| window.find(ElementId::NamedInteger("still-tab".into(), 1)));
+        assert_eq!(list.label(), Some("List"));
+        assert_eq!(list.selected(), Some(true));
+        assert_eq!(list.disabled(), Some(true));
+    }
+
+    /// Two frames in each look: the pointer on a tab, then the keyboard's focus, which GPUI draws without the pointer's
+    /// hover.
+    #[test]
+    fn the_tabs_down_the_side_in_both_looks() {
+        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
+            let room = size(px(200.), px(200.));
+            // Under the pointer: "Settings", a tab not chosen, whose icon turns to the ink.
+            let pointer = scene.draw_after(
+                room,
+                |_, cx| cx.new(|_| Side { page: 0, heard: 0 }),
+                |window, cx| {
+                    window.dispatch_event(
+                        PlatformInput::MouseMove(MouseMoveEvent {
+                            position: point(px(32.), px(92.)),
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                },
+            );
+            // The keyboard's focus on the chosen tab: its ring, and its name at its right.
+            let keyboard = scene.draw_after(
+                room,
+                |_, cx| cx.new(|_| Side { page: 0, heard: 0 }),
+                |window, cx| {
+                    window
+                        .dispatch_keystroke(Keystroke::parse("tab").expect("a key GPUI knows"), cx);
+                },
+            );
+            insta::assert_snapshot!(
+                format!("scene_side_{name}"),
+                format!("the pointer on Settings\n{pointer}\nthe keyboard on Layout\n{keyboard}")
+            );
+        }
+    }
+
     /// A bar given no name: assistive technology cannot say what its tabs show, so a debug build stops at it.
     struct Unnamed;
 
@@ -737,6 +1252,51 @@ mod tests {
     fn a_tab_bar_without_its_name_stops_a_debug_build(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (_, window) = test::open(cx, |_, _| Unnamed);
+        window.run_until_parked();
+    }
+
+    /// A tab down the side with words and no icon: the column has room for an icon alone, so a debug build stops at it.
+    struct Worded;
+
+    impl Render for Worded {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                TabBar::new("worded")
+                    .accessibility_label("Sections")
+                    .axis(Axis::Vertical)
+                    .child(Tab::new().label("One")),
+            )
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "a tab down the side of a window shows an icon")]
+    fn a_tab_down_the_side_without_an_icon_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = test::open(cx, |_, _| Worded);
+        window.run_until_parked();
+    }
+
+    /// A dot on a tab along a row, which has no room for it: a debug build stops at it.
+    struct DotAlong;
+
+    impl Render for DotAlong {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(
+                TabBar::new("along")
+                    .accessibility_label("Pages")
+                    .child(Tab::new().label("One").dot(true)),
+            )
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    #[should_panic(expected = "a tab is marked with a dot only down the side of a window")]
+    fn a_dot_on_a_tab_along_a_row_stops_a_debug_build(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = test::open(cx, |_, _| DotAlong);
         window.run_until_parked();
     }
 }

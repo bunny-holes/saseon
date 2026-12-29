@@ -1,0 +1,83 @@
+---
+source: gallery/src/screens.rs
+expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
+---
+window 390x780
+quad  #1f1c1a  0,0 390x780
+quad  #8f8880  24,52 342x1
+quad  #8f8880  24,53 1x120
+quad  #8f8880  365,53 1x120
+quad  #1f1c1a  41,69 68x36
+quad  #ffffff  41,69 68x1
+quad  #ffffff  41,70 1x34
+quad  #ffffff  108,70 1x34
+quad  #ffffff  41,104 68x1
+quad  #1f1c1a  41,121 308x36
+quad  #8f8880  41,121 308x1
+quad  #8f8880  41,122 1x34
+quad  #8f8880  348,122 1x34
+quad  #8f8880  41,156 308x1
+quad  #8f8880  24,173 342x1
+quad  #8f8880  24,266 342x1
+quad  #8f8880  24,267 1x136
+quad  #8f8880  365,267 1x136
+quad  #1f1c1a  41,283 161x36
+quad  #ffffff  41,283 161x1
+quad  #ffffff  41,284 1x34
+quad  #ffffff  201,284 1x34
+quad  #ffffff  41,318 161x1
+quad  #1f1c1a  41,335 308x52
+quad  #8f8880  41,386 308x1
+quad  #8f8880  24,403 342x1
+quad  #8f8880  24,496 342x1
+quad  #8f8880  24,497 1x131
+quad  #8f8880  365,497 1x131
+quad  #1f1c1a  113,513 42x28
+quad  #8f8880  113,513 42x1
+quad  #8f8880  113,514 1x26
+quad  #8f8880  154,514 1x26
+quad  #8f8880  113,540 42x1
+quad  #8f8880  24,628 342x1
+quad  #8f8880  24,721 342x1
+quad  #8f8880  24,722 1x58
+quad  #8f8880  365,722 1x58
+quad  #1f1c1a  41,738 68x36
+quad  #ffffff  41,738 68x1
+quad  #ffffff  41,739 1x34
+quad  #ffffff  108,739 1x34
+quad  #ffffff  41,773 68x1
+path  #ffffff  117,69 76x36               corners 117,69 185,69 193,77 193,105 117,105
+path  #f8b162  201,69 93x36               corners 201,69 286,69 294,77 294,105 201,105
+path  #ffffff  41,513 64x28               corners 41,513 97,513 105,521 105,541 41,541
+path  #131110  163,514 52x26              corners 163,514 215,514 215,540 163,540
+path  #8f8880  163,514 52x26              edges 17
+path  #f8b162  189,517 23x20              corners 189,517 206,517 212,523 212,537 189,537
+path  #aca59d  172.23,521.73 10.54x10.53  edges 16 curved
+path  #180f09  199.4,521.78 2.2x10.44     corners 199.4,521.78 201.6,521.78 201.6,532.22 199.4,532.22
+path  #ffffff  41,557 308x55              corners 41,557 335,557 349,571 349,612 41,612
+path  #ffffff  125,738 76x36              corners 125,738 193,738 201,746 201,774 125,774
+text  #aca59d  24,31.5 50x8.5             glyphs 7
+text  #ffffff  58,86 33.5x10              glyphs 4
+text  #131110  134,86 42x10               glyphs 5
+text  #180f09  218,86 58.5x10             glyphs 7
+text  #ffffff  54,138 117.5x10            glyphs 14
+text  #aca59d  24,189.5 338x8.5           glyphs 47
+text  #aca59d  24,205.5 71.5x8.5          glyphs 10
+text  #aca59d  24,245.5 215.5x8.5         glyphs 30
+text  #ffffff  58,300 126x10              glyphs 15
+text  #aca59d  210,300.5 64.5x8.5         glyphs 9
+text  #ffffff  53,359.5 42x10             glyphs 5
+text  #aca59d  24,419.5 323.5x8.5         glyphs 45
+text  #aca59d  24,435.5 151x8.5           glyphs 21
+text  #aca59d  24,475.5 43x8.5            glyphs 6
+text  #131110  51,526.5 43x8.5            glyphs 6
+text  #ffffff  123,526.5 21x8.5           glyphs 3
+text  #131110  53,574 100.5x10            glyphs 12
+text  #6b655e  53,594.5 57x8.5            glyphs 8
+text  #aca59d  24,644.5 338x8.5           glyphs 47
+text  #aca59d  24,660.5 194x8.5           glyphs 27
+text  #aca59d  24,700.5 50x8.5            glyphs 7
+text  #ffffff  58,755 33.5x10             glyphs 4
+text  #131110  142,755 42x10              glyphs 5
+path  #f8b162  36.5,733.5 77x45           edges 17
+path  #f8b162  120.5,733.5 85x45          edges 21

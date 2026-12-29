@@ -22,7 +22,7 @@ fn side(size: Size) -> f32 {
         Size::Large => 40.,
         Size::Medium => 32.,
         // A side given in pixels is that side, as GPUI Kit's avatar takes it.
-        Size::Size(side) => f32::from(side),
+        Size::Size(given) => f32::from(given),
     }
 }
 
@@ -41,7 +41,7 @@ fn initials(name: &str) -> String {
 /// named by [`Self::name`]. Sizable: 20, 24, 32 (the default) and 40px.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::avatar::Avatar;
 ///
 /// # fn view() -> impl IntoElement {

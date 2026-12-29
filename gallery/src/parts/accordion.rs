@@ -1,8 +1,8 @@
 //! The examples of [`Accordion`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::accordion::Accordion;
 use saseon::icon::IconName;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -45,18 +45,22 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             demo.chosen = open.iter().fold(0, |mask, ix| mask | (1 << ix));
             cx.notify();
         }));
-    div().w(px(420.)).child(accordion).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(420.))
+        .child(accordion)
+        .into_any_element()
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_opens_the_focused_section(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Accordion, "accordion");
         window.update(|window, cx| window.press("tab", cx));

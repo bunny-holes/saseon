@@ -17,13 +17,13 @@ use gpui::{
 };
 
 use crate::callback::Callback;
-use gpui_base::StyledExt as _;
 use crate::draw::{Cut, plate};
 use crate::hover::Hover;
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Theme};
 use crate::tooltip::{Placement, tooltip_on};
 use crate::window_border::WINDOW_CUT;
+use gpui_base::StyledExt as _;
 
 /// How tall the strip is, as the draft's title bar.
 const HEIGHT: f32 = 40.;
@@ -229,8 +229,7 @@ impl RenderOnce for TitleBar {
             };
         let filled = !previewing && saseon_core::title_bar::is_zoomed(window);
         // A window that fills its screen has no cut, so neither has the fill under the pointer.
-        // The strip's lit fill keeps the window's cut when the window fills its screen, as the window does.
-        let square = false;
+        let square = self.maximized || (!previewing && saseon_core::window::fills_screen(window));
         let (zoom_sign, zoom_label) = if self.maximized || filled {
             (IconName::Restore, restore_label)
         } else {

@@ -1,10 +1,10 @@
 //! The examples of the code editor.
 
-use gpui::{
+use saseon::input::{Editor, EditorState};
+use saseon::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
     div, px,
 };
-use saseon::input::{Editor, EditorState};
 
 use super::Demo;
 
@@ -40,7 +40,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Editor::new(&code).h(px(160.)))
         .into_any_element()
 }

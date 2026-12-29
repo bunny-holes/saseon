@@ -1,0 +1,11 @@
+---
+source: src/readout.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test :: boxes(& mut window, & []))"
+---
+Window
+  Label  value="Latency, 5 ms"
+  Label  value="Latency, 7.2 ms"
+  Label  value="Load, — %"
+  Label  value="Temperature, 24 °C, 2 min ago"
+  Label  value="Code, 4 8 2, 9 1 3"
+  Label  value="Uptime, 14 days"

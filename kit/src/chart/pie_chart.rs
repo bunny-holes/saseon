@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/chart/pie_chart.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/chart/pie_chart.rs.
 // Changed by saseon: the colours are `crate::plot::PlotColors`, which the design layer sets from its theme, in place of
 // Kit's theme; the `IntoPlot` derive is written out; Kit's tests, which need Kit's `init`, are left out. A zero radius
 // is compared as a number, without `num_traits`.
@@ -345,7 +345,10 @@ impl<T> PieChart<T> {
             return vec![];
         };
         Pie::<T>::new()
-            .value(move |d| Some(value_fn(d)))
+            .value(move |d| {
+                let value = value_fn(d);
+                value.is_finite().then_some(value)
+            })
             .pad_angle(self.pad_angle)
             .arcs(&self.data)
     }
@@ -598,7 +601,12 @@ impl<T> Plot for PieChart<T> {
         let value_fn = self.value.as_ref()?;
         let d = self.data.get(state.index)?;
         let value = value_fn(d);
-        let total: f32 = self.data.iter().map(|d| value_fn(d).max(0.)).sum();
+        let total: f32 = self
+            .data
+            .iter()
+            .map(|d| value_fn(d))
+            .filter(|v| v.is_finite() && *v > 0.)
+            .sum();
         let share = if total > 0. { value / total * 100. } else { 0. };
         let name = match self.tooltip_name.as_ref() {
             Some(tooltip_name) => tooltip_name(d),

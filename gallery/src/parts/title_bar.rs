@@ -1,14 +1,14 @@
 //! The examples of [`TitleBar`].
 
-use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
-    div, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::draw::Cut;
 use saseon::label::Label;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::window_border::WindowBorder;
+use saseon::{
+    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
+    div, px,
+};
 
 use super::Demo;
 
@@ -30,37 +30,47 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 }
 
 fn title_bar(cx: &Context<Demo>) -> impl IntoElement {
-    div().id("window").w(px(420.)).h(px(80.)).child(
-        WindowBorder::new().child(
-            TitleBar::new()
-                .on_close_window(|_, _, _| {})
-                .child(Label::micro("TITLE").text_color(cx.theme().ink())),
-        ),
-    )
+    div()
+        .id("window")
+        .w_full()
+        .max_w(px(420.))
+        .h(px(80.))
+        .child(
+            WindowBorder::new().child(
+                TitleBar::new()
+                    .on_close_window(|_, _, _| {})
+                    .child(Label::micro("TITLE").text_color(cx.theme().ink())),
+            ),
+        )
 }
 
 fn close_only(cx: &Context<Demo>) -> impl IntoElement {
-    div().id("small-window").w(px(420.)).h(px(80.)).child(
-        WindowBorder::new()
-            .cut(Cut::top_right(16.))
-            .marks(false)
-            .child(
-                TitleBar::new()
-                    .on_close_window(|_, _, _| {})
-                    .keys([WindowKey::Close])
-                    .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
-            ),
-    )
+    div()
+        .id("small-window")
+        .w_full()
+        .max_w(px(420.))
+        .h(px(80.))
+        .child(
+            WindowBorder::new()
+                .cut(Cut::top_right(16.))
+                .marks(false)
+                .child(
+                    TitleBar::new()
+                        .on_close_window(|_, _, _| {})
+                        .keys([WindowKey::Close])
+                        .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
+                ),
+        )
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn its_keys_are_not_in_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::TitleBar, "title-bar");
         assert!(reaches_nothing(&mut window));

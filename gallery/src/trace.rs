@@ -1,13 +1,6 @@
 //! Passive input and paint log for the desktop gallery. Only the other window is notified.
 use std::collections::{BTreeMap, VecDeque};
 
-use gpui::{
-    App, AppContext as _, Bounds, Context, Div, Entity, Global, Hsla, InteractiveElement as _,
-    IntoElement, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _,
-    Pixels, Point, Quad, Render, ScrollEvent, ScrollHandle, StatefulInteractiveElement as _,
-    Styled as _, TaskExt as _, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
-    canvas, div, point, px, size,
-};
 use saseon::{
     ActiveTheme as _,
     a11y::static_text,
@@ -15,6 +8,13 @@ use saseon::{
     label::Label,
     test::{ControlEvent, ControlTrace, hex},
     theme::MONO,
+};
+use saseon::{
+    App, AppContext as _, Bounds, Context, Div, Entity, Global, Hsla, InteractiveElement as _,
+    IntoElement, MouseDownEvent, MouseExitEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _,
+    Pixels, Point, Quad, Render, ScrollEvent, ScrollHandle, StatefulInteractiveElement as _,
+    Styled as _, TaskExt as _, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions,
+    canvas, div, point, px, size,
 };
 
 const ROW_HEIGHT: f32 = 20.;
@@ -266,7 +266,8 @@ impl Target {
         // Markers occupy the padding box. Match the full surface across its 1px
         // border and device-pixel rounding. A glyph, border or parent cannot qualify.
         let bounds = self.bounds.scale(scale);
-        let near = |a: gpui::ScaledPixels, b: gpui::ScaledPixels| (a.0 - b.0).abs() <= scale + 0.6;
+        let near =
+            |a: saseon::ScaledPixels, b: saseon::ScaledPixels| (a.0 - b.0).abs() <= scale + 0.6;
         quads
             .iter()
             .rev()
@@ -426,15 +427,15 @@ pub(super) fn listen(root: Div, cx: &App) -> Div {
 mod tests {
     use super::*;
     use crate::{WINDOW, gallery::Gallery};
-    use gpui::{Modifiers, TestAppContext, VisualTestContext};
     use saseon::test as snap;
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{Modifiers, TestAppContext, VisualTestContext};
 
-    #[gpui::test]
+    #[saseon::test]
     fn trace_records_actual_input_and_paint_in_separate_windows(cx: &mut TestAppContext) {
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|w, cx| {
             install(w, cx);
             Gallery::new()
@@ -442,16 +443,29 @@ mod tests {
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
         let log = window.update(|_, cx| cx.global::<Inspector>().log.clone());
-        for (x, y) in [(480., 80.), (480., 35.), (480., 80.), (225., 180.)] {
+        for (x, y) in [(480., 100.), (480., 46.), (480., 100.), (225., 180.)] {
             window.simulate_mouse_move(point(px(x), px(y)), None, Modifiers::none());
             window.run_until_parked();
         }
         log.read_with(window, |log, _| {
             let events = log.lines.iter().cloned().collect::<Vec<_>>().join("\n");
             assert!(events.contains("ENTER   header"), "{events}");
-            assert!(events.contains("header #f5f5f3 > #ebebe9"), "{events}");
-            assert!(events.contains("header #ebebe9 > #f5f5f3"), "{events}");
+            assert!(events.contains("header #ffffff > #f4f0ea"), "{events}");
+            assert!(events.contains("header #f4f0ea > #ffffff"), "{events}");
         });
+        // The tools are on the page of examples.
+        let tab = window
+            .debug_bounds("pages-tab-1")
+            .expect("the tab is visible")
+            .center();
+        window.simulate_click(tab, Modifiers::none());
+        window.run_until_parked();
+        // Wait for the destination to come fully into the viewport before aiming at its tool.
+        window
+            .executor()
+            .advance_clock(saseon::motion::Pace::Slide.duration());
+        window.update(snap::TestWindowExt::render_frame);
+        window.run_until_parked();
         let at = window
             .debug_bounds("target")
             .expect("tool is visible")
@@ -547,7 +561,7 @@ mod tests {
             let mut scene = snap::SceneTest::new(saseon::assets::Assets);
             scene
                 .app()
-                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
             let theme = Theme::new(&Scheme::SASEON, look);
             scene.app().update(|cx| cx.set_global(theme));
             let frame = scene.draw(size(px(424.), px(620.)), |_, cx| {

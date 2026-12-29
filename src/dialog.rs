@@ -3,31 +3,31 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, ElementId, FocusHandle, InteractiveElement as _,
+    AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement as _,
     IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, point,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Cut, plate};
+use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::icon::IconName;
 #[cfg(doc)]
 use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::window_ext::WindowExt as _;
 use crate::{Sizable as _, component::Size};
 
 mod alert_dialog;
 mod parts;
 
-pub use alert_dialog::AlertDialog;
 /// What Return and Escape send inside a dialog, where GPUI Kit's `dialog` puts them.
 pub use crate::keys::{Cancel, Confirm};
+pub use alert_dialog::AlertDialog;
 pub use parts::{
     DialogAction, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogFooterButton,
     DialogHeader, DialogTitle,
@@ -48,13 +48,8 @@ type Closed = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// What draws the dialog's content.
 type ContentBuilder = Rc<dyn Fn(DialogContent, &mut Window, &mut App) -> DialogContent>;
 
-/// The corner the frame has cut, as the ask dialog's.
-const CUT: f32 = 18.;
 /// The frame's 1px border, which the plate draws without taking room, so the box keeps this much for it.
 const BORDER: f32 = 1.;
-/// The ask dialog's shadow.
-const SHADOW_DROP: f32 = 24.;
-const SHADOW_BLUR: f32 = 48.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
 
@@ -240,6 +235,7 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
 pub struct Dialog {
     id: ElementId,
     style: StyleRefinement,
+    cut: Cut,
     trigger: Option<AnyElement>,
     title: Option<AnyElement>,
     accessible_title: Option<SharedString>,
@@ -265,6 +261,7 @@ impl Dialog {
         Self {
             id: "dialog".into(),
             style: StyleRefinement::default(),
+            cut: cut(Chamfer::Plate),
             trigger: None,
             title: None,
             accessible_title: None,
@@ -287,6 +284,13 @@ impl Dialog {
     #[must_use]
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// Which corners are cut: the top right one, by [`Chamfer::Plate`], unless told.
+    #[must_use]
+    pub fn cut(mut self, cut: Cut) -> Self {
+        self.cut = cut;
         self
     }
 
@@ -578,6 +582,8 @@ impl RenderOnce for Dialog {
                                     row.child(
                                         div()
                                             .id(heading_id.clone())
+                                            // Narrower than its line, so a long one wraps.
+                                            .min_w_0()
                                             .role(Role::Heading)
                                             .aria_level(2)
                                             .when_some(name.clone(), |heading, name| {
@@ -672,19 +678,8 @@ impl RenderOnce for Dialog {
             .when_some(props.max_width, gpui::Styled::max_w)
             .max_h_full()
             .p(px(BORDER))
-            // The box shadow is a rectangle, so it ignores the cut corner.
-            .shadow(vec![BoxShadow {
-                color: theme.deep_shadow(),
-                offset: point(px(0.), px(SHADOW_DROP)),
-                blur_radius: px(SHADOW_BLUR),
-                spread_radius: px(0.),
-                inset: false,
-            }])
-            .child(plate(
-                Cut::bottom_right(CUT),
-                Some(theme.panel()),
-                Some(theme.ink()),
-            ))
+            .child(shadow(self.cut, Lift::Dialog, cast(props.overlay, &theme)))
+            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .refine_style(&self.style)
@@ -752,6 +747,15 @@ pub(crate) fn answers(
     (decided(button_props.ok()), decided(button_props.cancel()))
 }
 
+/// What a dialog or a sheet casts: more of it where its veil has darkened the page.
+pub(crate) fn cast(veiled: bool, theme: &Theme) -> Hsla {
+    if veiled {
+        theme.deep_shadow()
+    } else {
+        theme.shadow()
+    }
+}
+
 /// The veil over the whole window that a dialog stands on, in its middle, kept `MARGIN` from the edges by its host. It
 /// takes every press and the pointer, so nothing behind is reached; a press on it runs `close`, when there is one. It is
 /// drawn only when `drawn`.
@@ -788,7 +792,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::switch::Switch;
     use crate::test::{self, SceneTest, TestWindowExt as _};
-    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::theme::{Scheme, ThemeMode};
 
     /// As GPUI Kit's, an action can carry how a dialog comes in, and a size, read from JSON by their names.
     #[test]
@@ -868,6 +872,42 @@ mod tests {
                     )
                 })
         }
+    }
+
+    /// A dialog narrower than its title.
+    struct Long;
+
+    impl Render for Long {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(
+                Dialog::new(cx)
+                    .id("long")
+                    .title("Another computer wants to share this keyboard and mouse")
+                    .note("1.2.0")
+                    .width(320.),
+            )
+        }
+    }
+
+    /// A title longer than its line wraps between the dialog's edge and its close button.
+    #[gpui::test]
+    fn a_long_title_wraps_inside_the_dialog(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, mut window) = test::open(cx, |_, _| Long);
+        window.simulate_resize(size(px(480.), px(360.)));
+        window.run_until_parked();
+        let mut bounds = |selector: &'static str| {
+            window
+                .debug_bounds(selector)
+                .unwrap_or_else(|| panic!("{selector} is drawn"))
+        };
+        let (title, close) = (bounds("long-title"), bounds("long-close"));
+        assert!(title.left() >= bounds("long").left(), "{title:?}");
+        assert!(title.right() < close.left(), "{title:?} beside {close:?}");
+        assert!(
+            title.size.height > px(Step::Title.line_height()),
+            "{title:?}"
+        );
     }
 
     const BOXES: [&str; 6] = [

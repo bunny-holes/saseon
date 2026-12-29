@@ -1,6 +1,5 @@
 //! The examples of [`WindowBorder`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::draw::Cut;
@@ -8,6 +7,7 @@ use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
 use saseon::theme::Tone;
 use saseon::window_border::WindowBorder;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -40,13 +40,14 @@ fn body(line: &'static str, cx: &Context<Demo>) -> impl IntoElement {
 
 fn window_border(cx: &Context<Demo>) -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .h(px(110.))
         .child(WindowBorder::new().child(body("A window's own edge", cx)))
 }
 
 fn cut(cx: &Context<Demo>) -> impl IntoElement {
-    div().w(px(420.)).h(px(110.)).child(
+    div().w_full().max_w(px(420.)).h(px(110.)).child(
         WindowBorder::new()
             .cut(Cut::top_right(16.))
             .marks(false)
@@ -55,7 +56,7 @@ fn cut(cx: &Context<Demo>) -> impl IntoElement {
 }
 
 fn maximized(cx: &Context<Demo>) -> impl IntoElement {
-    div().w(px(420.)).h(px(110.)).child(
+    div().w_full().max_w(px(420.)).h(px(110.)).child(
         WindowBorder::new()
             .maximized(true)
             .child(body("Edge to edge", cx)),
@@ -64,12 +65,12 @@ fn maximized(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_edge_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::WindowBorder, "window-border");
         assert!(reaches_nothing(&mut window));

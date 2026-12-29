@@ -1,14 +1,14 @@
 //! The examples of [`Table`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    SharedString, Styled as _, Window, div, px,
-};
 use saseon::table::{
     Column, ColumnSort, DataTable, Table, TableBody, TableCaption, TableCell, TableDelegate,
     TableFooter, TableHead, TableHeader, TableRow, TableState,
 };
 use saseon::{ActiveTheme as _, Sizable as _};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    SharedString, Styled as _, Window, div, px,
+};
 
 use super::Demo;
 
@@ -108,7 +108,11 @@ pub(super) fn prepare(example: &str, demo: &mut Demo, window: &mut Window, cx: &
     let releases = Releases {
         minors: (1..=60).rev().collect(),
     };
-    let state: Entity<TableState<Releases>> = cx.new(|cx| TableState::new(releases, window, cx));
+    let state: Entity<TableState<Releases>> = cx.new(|cx| {
+        let mut state = TableState::new(releases, window, cx);
+        state.set_selected_row(1, cx);
+        state
+    });
     demo.held = Some(state.into_any());
 }
 
@@ -123,7 +127,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             return div().into_any_element();
         };
         return div()
-            .w(px(440.))
+            .w_full()
+            .max_w(px(440.))
             .h(px(280.))
             .child(
                 DataTable::new(&state)
@@ -166,32 +171,37 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             )
             .child(TableCaption::new().child("The last four releases."))
     };
-    div().w(px(520.)).child(table).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(520.))
+        .child(table)
+        .into_any_element()
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn plain_rows_take_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Table, "table");
         assert!(reaches_nothing(&mut window));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_data_tables_rows(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Table, "data");
         window.update(|window, cx| window.press("tab", cx));
         window.run_until_parked();
         assert!(line(&mut window, "Every release").contains("focused"));
-        window.update(|window, cx| window.press("down", cx));
-        window.update(|window, cx| window.press("down", cx));
-        window.update(|window, cx| window.press("up", cx));
+        // The second row is chosen: down to the third, and back up to the first.
+        for key in ["down", "up", "up"] {
+            window.update(|window, cx| window.press(key, cx));
+        }
         window.run_until_parked();
         assert!(line(&mut window, "0.60.0, 2026-01-05, 7.0 MB").contains("selected=true"));
         window.update(|window, cx| window.press("end", cx));

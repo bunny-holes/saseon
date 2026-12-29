@@ -3,9 +3,16 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Label  value=Name
-  Label  value=saseon
-  Label  value=Version
-  Label  value="0.6.0"
-  Label  value=Licence
-  Label  value="MIT OR Apache-2.0"
+  DescriptionList
+    Term
+      Label  value=Name
+    Definition
+      Label  value=saseon
+    Term
+      Label  value=Version
+    Definition
+      Label  value="0.6.0"
+    Term
+      Label  value=Licence
+    Definition
+      Label  value="MIT OR Apache-2.0"

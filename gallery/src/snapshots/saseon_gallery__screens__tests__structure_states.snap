@@ -1,0 +1,52 @@
+---
+source: gallery/src/screens.rs
+expression: a11y_tree(&mut window)
+---
+Window
+  Group "At rest"
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+    Button "Primary"  on_action=Click,Focus
+    TextInput "Mail"  on_action=Focus,SetTextSelection,SetValue value="ann@studio.dev"
+      TextRun  value="ann@studio.dev"
+  Group "Under the pointer, and pressed"
+    Button "Point and press"  on_action=Click,Focus
+    Button "A row"  on_action=Click,Focus
+      Label  value="A row"
+  Group "Chosen"
+    Button "Chosen"  on_action=Click,Focus toggled=True
+    Button "Not"  on_action=Click,Focus toggled=False
+    Switch "On"  toggled=True
+    Group "A chosen row"  selected=true
+      Label  value="A chosen row"
+      Label  value="12 of 80"
+  Group "Focused"
+    Button "Line"  on_action=Click,Focus
+    Button "Plate"  on_action=Click,Focus
+  Group "Disabled"
+    Button "Line"
+    Button "Plate"
+    Switch "Not now"  toggled=False
+    Button "A row not now"
+      Label  value="A row not now"
+  Group "Waiting"
+    Button "Saving"
+    Label  value=Waiting
+    ProgressIndicator "Copy"  max_numeric_value=100.0 min_numeric_value=0.0
+  Group "Failed"
+    Group "Mail"
+      TextInput "Mail that fails"  on_action=Focus,SetTextSelection,SetValue value="ann@"
+        TextRun  value="ann@"
+      Status "It has no domain."  value="It has no domain."
+    Label  value="Could not connect"
+  Group "Done"
+    Status "Every file was copied."
+    ProgressIndicator "Copied"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=100.0 value="All of it"
+  Group "Held"
+    Button "Power"  description="Hold it down" on_action=Focus
+    Button "Hold"  description="Hold it down" on_action=Focus
+  Group "Dragged, and where it may be let go"
+    Group "Cells"
+      Group "carried"
+      Button "Let it go here"
+      Button "Taken"

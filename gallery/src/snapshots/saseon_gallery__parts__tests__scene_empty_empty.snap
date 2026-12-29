@@ -3,22 +3,56 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2    0,0 720x240
-quad  #88888e00  24,24 672x1.5       border 1 #88888e dashed
-quad  #88888e00  24,25.5 1.5x195     border 1 #88888e dashed
-quad  #88888e00  694.5,25.5 1.5x195  border 1 #88888e dashed
-quad  #ebebe9    340,49 40x40
-quad  #88888e    340,49 40x1
-quad  #88888e    340,50 1x38
-quad  #88888e    379,50 1x38
-quad  #88888e    340,88 40x1
-quad  #ed5f1e    305,161 110x36
-quad  #ed5f1e    305,161 110x1
-quad  #ed5f1e    305,162 1x34
-quad  #ed5f1e    414,162 1x34
-quad  #ed5f1e    305,196 110x1
-quad  #88888e00  24,220.5 672x1.5    border 1 #88888e dashed
-icon  #5a5a5f    350,59 20x20
-text  #0d0d0f    313.5,110 92.5x10   glyphs 11
-text  #5a5a5f    255,134 210x10      glyphs 25
-text  #1a0b06    322,178 75.5x10     glyphs 9
+quad  #ece8e2    0,0 720x240
+quad  #f4f0ea    340,49 40x40
+quad  #8f8880    340,49 40x1
+quad  #8f8880    340,50 1x38
+quad  #8f8880    379,50 1x38
+quad  #8f8880    340,88 40x1
+path  #f5a34d    305,161 110x36      corners 305,161 407,161 415,169 415,197 305,197
+icon  #8f888057  25,25 93x15
+icon  #8f888057  118,25 96x15
+icon  #8f888057  214,25 96x15
+icon  #8f888057  310,25 96x15
+icon  #8f888057  406,25 96x15
+icon  #8f888057  502,25 96x15
+icon  #8f888057  598,25 96x15
+icon  #8f888057  694,25 1x15
+icon  #8f888057  25,40 93x78
+icon  #8f888057  118,40 96x78
+icon  #8f888057  214,40 24x78
+icon  #8f888057  484,40 18x78
+icon  #8f888057  502,40 96x78
+icon  #8f888057  598,40 96x78
+icon  #8f888057  694,40 1x78
+icon  #6b655e    350,59 20x20
+text  #131110    313.5,110 92.5x10   glyphs 11
+icon  #8f888057  25,118 93x90
+icon  #8f888057  118,118 96x90
+icon  #8f888057  214,118 24x90
+icon  #8f888057  484,118 18x90
+icon  #8f888057  502,118 96x90
+icon  #8f888057  598,118 96x90
+icon  #8f888057  694,118 1x90
+text  #6b655e    255,134 210x10      glyphs 25
+text  #180f09    322,178 75.5x10     glyphs 9
+icon  #8f888057  25,208 93x6
+icon  #8f888057  118,208 96x6
+icon  #8f888057  214,208 96x6
+icon  #8f888057  310,208 96x6
+icon  #8f888057  406,208 96x6
+icon  #8f888057  502,208 96x6
+icon  #8f888057  598,208 96x6
+icon  #8f888057  694,208 1x6
+icon  #8f888057  25,214 93x7
+icon  #8f888057  118,214 96x7
+icon  #8f888057  214,214 96x7
+icon  #8f888057  310,214 96x7
+icon  #8f888057  406,214 96x7
+icon  #8f888057  502,214 96x7
+icon  #8f888057  598,214 96x7
+icon  #8f888057  694,214 1x7
+quad  #8f888000  24,24 672x1.5       border 1 #8f8880 dashed
+quad  #8f888000  24,25.5 1.5x195     border 1 #8f8880 dashed
+quad  #8f888000  694.5,25.5 1.5x195  border 1 #8f8880 dashed
+quad  #8f888000  24,220.5 672x1.5    border 1 #8f8880 dashed

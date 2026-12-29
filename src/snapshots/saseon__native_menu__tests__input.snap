@@ -3,7 +3,7 @@ source: src/native_menu.rs
 expression: "crate::test::a11y_tree(&mut window)"
 ---
 Window
-  TextInput  on_action=Focus,SetValue value=words
+  TextInput  on_action=Focus,SetTextSelection,SetValue value=words
     TextRun  value=words
   Menu  on_action=Focus  focused
     MenuItem "Cut"

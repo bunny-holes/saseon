@@ -14,6 +14,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
+use crate::draw::Fade;
 use crate::icon::{IconName, IconNamed};
 use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
@@ -346,8 +347,8 @@ impl Focusable for CommandState {
 /// ```no_run
 /// # use saseon::command::{Command, CommandGroup, CommandItem, CommandState};
 /// # use saseon::IconName;
-/// # use gpui::AppContext as _;
-/// # fn palette(window: &mut gpui::Window, cx: &mut gpui::App) -> Command {
+/// # use saseon::AppContext as _;
+/// # fn palette(window: &mut saseon::Window, cx: &mut saseon::App) -> Command {
 /// let state = cx.new(|cx| CommandState::new(window, cx));
 /// Command::new(&state)
 ///     .group(
@@ -932,7 +933,7 @@ fn option(
         .step(Step::Body)
         .tone(Tone::Ink, theme)
         .when(selected && !disabled, |row| row.bg(theme.panel2()))
-        .when(disabled, |row| row.opacity(0.45))
+        .when(disabled, |row| row.fade(Fade::Disabled))
         .map(|row| match drawn {
             Some(drawn) => row.child(div().flex_1().min_w_0().child(drawn)),
             None => row
@@ -1001,6 +1002,8 @@ mod tests {
 
     impl Probe {
         fn new(query: &str, window: &mut Window, cx: &mut Context<Self>) -> Self {
+            // Shortcuts are written as the system writes them: ⌘O here, on every system the test runs on.
+            crate::test::system(cx, gpui::OperatingSystem::Mac);
             cx.bind_keys([gpui::KeyBinding::new("cmd-o", Open, None)]);
             let state = cx.new(|cx| CommandState::new(window, cx));
             if !query.is_empty() {

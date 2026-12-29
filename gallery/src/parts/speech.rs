@@ -3,15 +3,15 @@
 use std::f32::consts::TAU;
 use std::time::Duration;
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    Styled as _, Subscription, div, px,
-};
 use saseon::speech::{
     AudioFormat, AudioInput, AudioSink, RecognitionSession, SpeechButton, SpeechError,
     SpeechRecognizer, SpeechSink, SpeechState, SpeechWaveform,
 };
 use saseon::{ActiveTheme as _, Sizable as _};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    Styled as _, Subscription, div, px,
+};
 
 use super::Demo;
 
@@ -34,7 +34,7 @@ struct Listener;
 /// Its session: the words on their way.
 struct Heard {
     sink: SpeechSink,
-    _words: gpui::Task<()>,
+    _words: saseon::Task<()>,
 }
 
 impl RecognitionSession for Heard {
@@ -125,7 +125,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         .gap(px(8.))
         .child(SpeechButton::new(&state));
     let row = if example == "liquid" {
-        row.child(SpeechWaveform::new(&state).liquid().w(px(320.)).large())
+        row.child(
+            SpeechWaveform::new(&state)
+                .liquid()
+                .w_full()
+                .max_w(px(320.))
+                .large(),
+        )
     } else {
         row.child(SpeechWaveform::new(&state))
     };
@@ -133,7 +139,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         .flex()
         .flex_col()
         .gap(px(12.))
-        .w(px(400.))
+        .w_full()
+        .max_w(px(400.))
         .child(row)
         .child(
             div()
@@ -154,18 +161,19 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, Window};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, Window};
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_button_and_space_starts_listening(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Speech, "speech");
         window.update(Window::focus_next);
         window.update(|window, cx| window.press("space", cx));
         window.run_until_parked();
-        assert!(line(&mut window, "Stop dictation").contains("selected=true"));
+        // Its name says it is under way.
+        assert!(line(&mut window, "Stop dictation").contains("Click"));
     }
 }

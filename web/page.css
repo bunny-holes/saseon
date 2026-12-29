@@ -1,0 +1,1454 @@
+/*
+  saseon's line language for a page that a server writes: no Tailwind, no Skeleton and nothing to build. It reads the same
+  tokens as line.css; the crate `saseon-web` puts the scheme, the tokens and this file together as one stylesheet, and
+  page.js is what its parts do beyond links and forms.
+
+  A part is a class, named as the crate names the part where it has one. What a page can use:
+
+    the frame    .top (.mark, nav, .find) · .side in <nav popover> · .place (.crumbs) · main · .foot
+    text         .soft .micro .section .tag .prose .plain .path
+    layout       .bar (.grow, .end) · .pair · .sides (with an aside) · .narrow .reading · .counts-grid · .scroll
+    controls     .button (.main .small .danger .chosen) · .link .bare · .check · .form · .copy · .attach · .switch · .parts
+    boxes        .card (header) · .menu[popover] · details.sure · details.add · .right .wrong · .empty · .notice
+    lists        .rows · table.list (td.long) · .pager · .files
+    marks        .avatar (.square .big) · .state .run (.good .bad .busy .done) · .dot
+    pictures     table.bars · figure.line · .picture
+    code         pre.code · table.diff (.beside) · pre.log (.t-red …)
+
+  Everything is in the layers below, so what a page writes in no layer goes before it.
+*/
+@layer saseon.base, saseon.parts;
+
+@layer saseon.base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 0.9375rem/1.55 var(--font-sans);
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(ko),
+  :lang(ja),
+  :lang(zh) {
+    word-break: keep-all;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  pre {
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h1 {
+    font: 600 1.5rem/1.3 var(--font-display);
+  }
+  h2 {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  h3 {
+    font-size: 0.9375rem;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+  code,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-variant-ligatures: none;
+  }
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--faint);
+  }
+  ::selection {
+    background: var(--selection);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer saseon.parts {
+  /* The frame: a strip across the top, and under it the page, with a menu at its side when it has one. */
+
+  .skip {
+    position: absolute;
+    inset: -4rem auto auto 1rem;
+    z-index: 9;
+    padding: 0.5rem 1rem;
+    background: var(--plate);
+    color: var(--onplate);
+    &:focus {
+      inset-block-start: 0.5rem;
+    }
+  }
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.625rem 1.5rem;
+    border-block-end: 1px solid var(--hair);
+    background: var(--panel);
+
+    .mark {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.1875rem 0.75rem;
+      background: var(--accent);
+      color: var(--onaccent);
+      font: 600 1.125rem/1.5 var(--font-display);
+      text-decoration: none;
+      @supports (corner-shape: bevel) {
+        border-end-end-radius: 8px;
+        corner-shape: bevel;
+      }
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    nav a {
+      padding: 0.25rem 0.625rem;
+      border-block-end: 2px solid transparent;
+      color: var(--muted);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    nav a:hover {
+      color: var(--ink);
+    }
+    nav a[aria-current] {
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .find {
+      flex: 1;
+      min-width: 10rem;
+      max-width: 20rem;
+      margin-inline-start: auto;
+    }
+  }
+
+  main {
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+  main > * + *,
+  .reading > * + *,
+  .narrow > * + *,
+  .flow > * + * {
+    margin-block-start: 1rem;
+  }
+  .narrow {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .reading {
+    max-width: 52rem;
+  }
+  .foot {
+    padding: 1rem 1.5rem 2rem;
+    border-block-start: 1px solid var(--hair);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    summary {
+      cursor: pointer;
+    }
+  }
+
+  .place {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    border-block-end: 1px solid var(--hair);
+    background: var(--panel);
+  }
+  .crumbs {
+    font-size: 1rem;
+    a {
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+    .name {
+      font-weight: 600;
+    }
+  }
+
+  .side {
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3125rem 0.75rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    /* An arrow of the line's: two sides of a square, turned. */
+    summary::after {
+      width: 6px;
+      height: 6px;
+      border: solid var(--hair);
+      border-width: 0 1.5px 1.5px 0;
+      rotate: -45deg;
+      content: "";
+    }
+    details[open] > summary::after {
+      rotate: 45deg;
+    }
+    summary:hover {
+      color: var(--ink);
+    }
+    details[open] {
+      padding-block-end: 0.5rem;
+    }
+    a {
+      display: block;
+      padding: 0.25rem 0.75rem;
+      border-inline-start: 3px solid transparent;
+      text-decoration: none;
+    }
+    a:hover {
+      background: var(--panel2);
+    }
+    a[aria-current] {
+      border-color: var(--accent);
+      background: var(--panel2);
+      font-weight: 600;
+    }
+  }
+  body:has(> .side) {
+    display: grid;
+    grid-template: "top top" auto "side place" auto "side main" 1fr "side foot" auto / 13.5rem minmax(0, 1fr);
+    min-block-size: 100vh;
+
+    > .top {
+      grid-area: top;
+    }
+    > .side {
+      position: static;
+      grid-area: side;
+      display: block;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 1rem 0;
+      border: 0;
+      border-inline-end: 1px solid var(--hair);
+      background: var(--panel);
+      color: var(--ink);
+    }
+    > .place {
+      grid-area: place;
+    }
+    > main {
+      grid-area: main;
+      width: 100%;
+      margin: 0;
+    }
+    > .foot {
+      grid-area: foot;
+    }
+    .more {
+      display: none;
+    }
+  }
+  /* A way out of these pages. */
+  .away::after {
+    color: var(--muted);
+    font: 0.8125em var(--font-mono);
+    content: " ↗";
+  }
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    border-block-end: 1px solid var(--hair);
+    a {
+      margin-block-end: -1px;
+      padding: 0.375rem 0;
+      border-block-end: 2px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    a:hover {
+      color: var(--ink);
+    }
+    a[aria-current] {
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  /* Text and layout. */
+
+  .soft {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .micro,
+  .section {
+    color: var(--muted);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  /* The mono face has no letters for it, and spaced syllables fall apart. */
+  :is(.micro, .section):lang(ko) {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .section {
+    margin-block: 1.75rem 0.5rem;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .end {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .cut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .bar > :is(select, input:not(.grow)) {
+    width: auto;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+  }
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 2rem;
+    aside h2 {
+      margin-block-start: 1.25rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    aside h2:first-child {
+      margin: 0;
+    }
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .counts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    > div {
+      padding: 0.75rem 1rem;
+    }
+    dt {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    dd {
+      font: 600 1.625rem/1.3 var(--font-display);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* Controls: square, one line, and the one that matters in the accent. */
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.4375rem 0.9375rem;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+    font: 600 0.875rem/1.3 var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--panel2);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    &.main {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--onaccent);
+    }
+    &.main:hover:not(:disabled) {
+      border-color: var(--accent-hover);
+      background: var(--accent-hover);
+    }
+    &.small {
+      padding: 0.25rem 0.625rem;
+      border-color: var(--hair);
+      font-size: 0.8125rem;
+    }
+    &.small:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
+    &.danger {
+      border-color: var(--error);
+      color: var(--error);
+    }
+    &.chosen {
+      border-color: var(--plate);
+      background: var(--plate);
+      color: var(--onplate);
+    }
+  }
+  .pick::after {
+    width: 5px;
+    height: 5px;
+    margin: -3px 1px 0 3px;
+    border: solid;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    content: "";
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* A button that is only what is in it. */
+  .bare {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    border: 1px solid var(--hair);
+    border-radius: 0;
+    background: var(--panel);
+    color: inherit;
+    font: inherit;
+  }
+  :is(input, select, textarea):hover {
+    border-color: var(--ink);
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  textarea {
+    field-sizing: content;
+    min-block-size: 4lh;
+    max-block-size: 60vh;
+    resize: vertical;
+  }
+  input[type="file"] {
+    max-width: 100%;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    &::file-selector-button {
+      margin-inline-end: 0.625rem;
+      padding: 0.25rem 0.625rem;
+      border: 1px solid var(--hair);
+      background: var(--panel);
+      color: var(--ink);
+      font: 600 0.8125rem/1.3 var(--font-sans);
+      cursor: pointer;
+    }
+  }
+  .mono {
+    font-family: var(--font-mono) !important;
+    font-size: 0.8125rem !important;
+    tab-size: 4;
+  }
+
+  input:is([type="checkbox"], [type="radio"]) {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    margin: 0;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    color: var(--onaccent);
+    vertical-align: -0.1875rem;
+    appearance: none;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--ink);
+    }
+    /* A radio is that too while none of its group is chosen. */
+    &:checked,
+    &[type="checkbox"]:indeterminate {
+      border-color: var(--ink);
+      background: var(--accent);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+  /* A tick is two sides of a rectangle, turned; a dash is one. */
+  input[type="checkbox"]:checked::before {
+    width: 0.3125rem;
+    height: 0.5625rem;
+    margin-block-start: -0.125rem;
+    border: solid;
+    border-width: 0 1.75px 1.75px 0;
+    rotate: 45deg;
+    content: "";
+  }
+  input[type="checkbox"]:indeterminate::before {
+    width: 0.5rem;
+    border-block-start: 1.75px solid;
+    content: "";
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+    &:checked::before {
+      width: 0.4375rem;
+      height: 0.4375rem;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+  }
+
+  .form {
+    display: grid;
+    gap: 0.375rem;
+    > label:not(.check, :first-child),
+    > fieldset,
+    > .pair {
+      margin-block-start: 0.75rem;
+    }
+    > :is(.button, .bar) {
+      justify-self: start;
+      margin-block-start: 1rem;
+    }
+    label,
+    legend {
+      padding: 0;
+      font-weight: 600;
+    }
+    fieldset {
+      margin-inline: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 1.75rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .form .check {
+    margin-block-start: 0;
+    font-weight: 400;
+  }
+  .attach {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .form .attach {
+    font-weight: 400;
+  }
+  .copy {
+    display: flex;
+    gap: 0.5rem;
+    input {
+      font-family: var(--font-mono) !important;
+      font-size: 0.8125rem !important;
+    }
+  }
+
+  /* One of a few, drawn as one box: the one chosen is a plate. */
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    a {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    a + a {
+      border-inline-start: 1px solid var(--faint);
+    }
+    a:hover {
+      background: var(--panel2);
+    }
+    a[aria-current] {
+      background: var(--plate);
+      color: var(--onplate);
+    }
+    &.wide {
+      width: fit-content;
+    }
+  }
+
+  /* What a field offers while it is written in (page.js). */
+  .suggest {
+    margin-block-start: 0.25rem;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    li {
+      padding: 0.25rem 0.625rem;
+      cursor: pointer;
+    }
+    [aria-selected="true"] {
+      background: var(--plate);
+      color: var(--onplate);
+    }
+  }
+
+  /* Boxes: a panel in one hair line, one corner cut. */
+
+  .card {
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    overflow: clip;
+    @supports (corner-shape: bevel) {
+      border-end-end-radius: 12px;
+      corner-shape: bevel;
+    }
+    > header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      border-block-end: 1px solid var(--faint);
+      background: var(--panel2);
+    }
+    &:is(.form, .start) {
+      padding: 1rem;
+    }
+    &.start > * + * {
+      margin-block-start: 0.75rem;
+    }
+  }
+  details.add {
+    > summary {
+      padding: 0.625rem 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    > .form {
+      padding: 0 0.875rem 0.875rem;
+    }
+  }
+
+  .menu {
+    inset: auto;
+    position-area: block-end span-inline-start;
+    min-width: 13rem;
+    max-width: min(28rem, 90vw);
+    margin: 0.375rem 0;
+    padding: 0.375rem;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 10px 10px 0 var(--shadow);
+    p,
+    label {
+      padding: 0.25rem 0.625rem;
+    }
+    label {
+      font-weight: 600;
+    }
+    a,
+    form button,
+    > button {
+      display: block;
+      width: 100%;
+      padding: 0.3125rem 0.625rem;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    :is(a, form button):hover,
+    > button:hover {
+      background: var(--panel2);
+    }
+    a[aria-current] {
+      background: var(--plate);
+      color: var(--onplate);
+    }
+    .copy {
+      padding: 0 0.625rem 0.5rem;
+    }
+  }
+  /* What a script puts under a text that is written: its buttons stand beside each other, and a list opens under its own. */
+  textarea ~ .menu {
+    position-area: block-end span-inline-end;
+    max-height: 18rem;
+    overflow: auto;
+    + .link {
+      margin-inline-start: 0.875rem;
+    }
+  }
+  @supports not (position-area: block-end) {
+    .menu {
+      inset: 4rem 1rem auto auto;
+    }
+  }
+
+  /* Something that asks once more, or opens where it stands. */
+  .sure {
+    position: relative;
+    > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    > summary:not(.button) {
+      width: fit-content;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-decoration: underline;
+      text-decoration-color: var(--hair);
+      text-underline-offset: 0.2em;
+    }
+    > summary::-webkit-details-marker {
+      display: none;
+    }
+    &[open] > form {
+      display: grid;
+      gap: 0.375rem;
+      margin-block-start: 0.5rem;
+    }
+  }
+  :is(.bar, .rows, .acts) .sure[open] > form {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 0;
+    min-width: max-content;
+    padding: 0.875rem;
+    border: 1px solid var(--ink);
+    background: var(--panel);
+    box-shadow: 10px 10px 0 var(--shadow);
+  }
+  .bar .sure[open] > .form {
+    min-width: 16rem;
+  }
+  /* What scrolls cuts what hangs out of it: there the row grows. */
+  .scroll .sure[open] > form {
+    position: static;
+    box-shadow: none;
+  }
+
+  .right,
+  .wrong {
+    padding: 0.625rem 0.875rem;
+    border: 1px solid;
+    border-inline-start-width: 4px;
+    background: var(--panel);
+    font-weight: 500;
+  }
+  .right {
+    color: var(--success);
+  }
+  .wrong {
+    color: var(--error);
+  }
+
+  /* What everybody is to read, above or below a page and as wide as it: a plate, which its button takes away. */
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.5rem 1.5rem;
+    background: var(--plate);
+    color: var(--onplate);
+    + .notice {
+      border-block-start: 1px solid var(--muted);
+    }
+    p {
+      margin: 0;
+    }
+  }
+
+  /* A cell for words of any length: they break where they must, and the table stays as wide as it is. */
+  table.list td.long {
+    min-width: 12rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Nothing is there: a plate with nothing behind it. */
+  .empty {
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--hair);
+    color: var(--muted);
+    text-align: center;
+    .button {
+      margin-block-start: 0.75rem;
+    }
+    .card > & {
+      border: 0;
+    }
+  }
+
+  /* Lists. */
+
+  .rows {
+    > li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.875rem;
+      padding: 0.6875rem 0;
+      border-block-end: 1px solid var(--faint);
+    }
+    &.card > li {
+      padding-inline: 0.875rem;
+    }
+    &.card > li:last-child {
+      border: 0;
+    }
+    :is(h2, h3) a {
+      text-decoration: none;
+    }
+    :is(h2, h3) a:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+  .list {
+    width: 100%;
+    border-spacing: 0;
+    :is(th, td) {
+      padding: 0.5rem 0.875rem;
+      border-block-end: 1px solid var(--faint);
+      text-align: start;
+      white-space: nowrap;
+    }
+    /* A form that opens in a row is read as it is anywhere else. */
+    .form {
+      white-space: normal;
+    }
+    thead th {
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    tr:last-child > :is(th, td) {
+      border-block-end: 0;
+    }
+    tbody tr:hover > td {
+      background: color-mix(in oklab, var(--panel2) 55%, transparent);
+    }
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    justify-content: flex-end;
+  }
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .files {
+    li {
+      display: flex;
+      align-items: center;
+      border-block-end: 1px solid var(--faint);
+    }
+    li:last-child {
+      border: 0;
+    }
+    li:hover {
+      background: var(--panel2);
+    }
+    li > .tag {
+      margin-inline-end: 0.875rem;
+    }
+    a {
+      flex: 1;
+      padding: 0.375rem 0.875rem;
+      text-decoration: none;
+    }
+    a::before {
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-inline-end: 0.75rem;
+      border: 1px solid var(--hair);
+      content: "";
+    }
+    a.dir {
+      font-weight: 600;
+    }
+    a.dir::before {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+  }
+
+  /* Marks. */
+
+  .avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--plate);
+    color: var(--onplate);
+    font: 600 0.8125rem/1 var(--font-display);
+    object-fit: cover;
+    &.square {
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 1px solid var(--hair);
+      border-radius: 0;
+      background: var(--panel2);
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    &.big {
+      width: 3rem;
+      height: 3rem;
+      font-size: 1.375rem;
+    }
+  }
+  .tag {
+    display: inline-block;
+    padding: 0 0.4375rem;
+    border: 1px solid var(--hair);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.55;
+    text-decoration: none;
+    vertical-align: 0.08em;
+    &.label {
+      background: var(--panel2);
+      color: var(--ink);
+    }
+  }
+  .state,
+  .run {
+    flex: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    &::before {
+      display: inline-block;
+      width: 0.5625rem;
+      height: 0.5625rem;
+      margin-inline-end: 0.4375rem;
+      background: currentColor;
+      content: "";
+    }
+    &.good {
+      color: var(--success);
+    }
+    &.bad {
+      color: var(--error);
+    }
+    &.busy {
+      color: var(--warning);
+    }
+    &.done {
+      color: var(--ink);
+    }
+    /* What has not come to anything is a box that nothing is in. */
+    &:not(.good, .bad, .busy, .done)::before {
+      border: 1.5px solid;
+      background: none;
+    }
+  }
+  .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    vertical-align: -0.0625rem;
+  }
+  progress,
+  meter {
+    accent-color: var(--accent);
+  }
+  progress {
+    width: 12rem;
+    max-width: 100%;
+    height: 0.5rem;
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    appearance: none;
+    &::-webkit-progress-bar {
+      background: none;
+    }
+    &::-webkit-progress-value {
+      background: var(--accent);
+    }
+    &::-moz-progress-bar {
+      background: var(--accent);
+    }
+  }
+
+  /* Pictures of numbers. */
+
+  .bars {
+    width: 100%;
+    border-spacing: 0 0.25rem;
+    th {
+      width: 30%;
+      padding-inline-end: 0.75rem;
+      font-weight: 400;
+      text-align: start;
+    }
+    .count {
+      width: 1%;
+      padding-inline-start: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+      white-space: nowrap;
+    }
+    meter {
+      display: block;
+      width: 100%;
+      height: 0.875rem;
+      border: 1px solid var(--faint);
+      background: none;
+      appearance: none;
+      &::-webkit-meter-inner-element,
+      &::-webkit-meter-bar {
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        background: none;
+      }
+      &::-webkit-meter-optimum-value {
+        background: var(--accent);
+      }
+      &::-moz-meter-bar {
+        background: var(--accent);
+      }
+    }
+  }
+  .line {
+    figcaption {
+      font-weight: 600;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 7.5rem;
+      border: solid var(--hair);
+      border-width: 0 0 1px 1px;
+      overflow: visible;
+    }
+    polyline {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+    }
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+    }
+    details {
+      font-size: 0.875rem;
+    }
+  }
+  .picture {
+    padding: 1.5rem;
+    text-align: center;
+    img {
+      max-width: 100%;
+    }
+  }
+
+  /* Text that was written as markup. */
+
+  .prose {
+    padding: 0.875rem 1rem;
+    :is(p, ul, ol, blockquote, pre, table, h1, h2, h3, h4, details) {
+      margin-block: 0.75rem;
+    }
+    > :first-child {
+      margin-block-start: 0;
+    }
+    > :last-child {
+      margin-block-end: 0;
+    }
+    :is(h1, h2) {
+      padding-block-end: 0.25rem;
+      border-block-end: 1px solid var(--faint);
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+    h2 {
+      margin-block-start: 1.5rem;
+      font-size: 1.25rem;
+    }
+    h3 {
+      font-size: 1.0625rem;
+    }
+    :is(p, li) {
+      max-width: 48rem;
+      text-wrap: pretty;
+    }
+    :is(ul, ol) {
+      padding-inline-start: 1.5rem;
+    }
+    ul {
+      list-style: square;
+    }
+    ol {
+      list-style: decimal;
+    }
+    a {
+      text-decoration-color: var(--accent);
+    }
+    blockquote {
+      margin-inline: 0;
+      padding-inline-start: 1rem;
+      border-inline-start: 3px solid var(--hair);
+      color: var(--muted);
+    }
+    :not(pre) > code {
+      padding: 0.0625rem 0.3125rem;
+      background: var(--panel2);
+    }
+    pre {
+      padding: 0.75rem 1rem;
+      background: var(--panel2);
+      overflow-x: auto;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+    table {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      border-collapse: collapse;
+      overflow-x: auto;
+    }
+    :is(th, td) {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid var(--hair);
+    }
+    input[type="checkbox"] {
+      margin-inline-end: 0.375rem;
+    }
+  }
+
+  /* Code: the ink, and the few colours the line has. The classes are those of Pygments and Rouge. */
+
+  .plain {
+    padding: 0.75rem 1rem;
+    background: var(--panel2);
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .path {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  pre.code {
+    padding-block: 0.5rem;
+    line-height: 1.55;
+    tab-size: 4;
+    word-break: normal;
+    overflow-wrap: normal;
+    .line {
+      display: block;
+      padding-inline-end: 1rem;
+    }
+    .line > a:first-child {
+      display: inline-block;
+      width: 3.75rem;
+      padding-inline-end: 1rem;
+      color: var(--muted);
+      text-align: end;
+      text-decoration: none;
+      user-select: none;
+    }
+    .line:target {
+      background: var(--selection);
+    }
+  }
+  /* A page numbers the lines of a box, so that they are not copied with the code. */
+  .card pre.code {
+    counter-reset: line;
+    .line {
+      counter-increment: line;
+    }
+    .line > a:first-child::before {
+      content: counter(line) / "";
+    }
+  }
+  :is(.code, .prose) {
+    :is(.k, .kd, .kn, .kc, .kr, .kt, .kp, .kv, .ow) {
+      color: var(--signal);
+    }
+    :is(.s, .s1, .s2, .sb, .sc, .se, .sh, .si, .sr, .ss, .sx, .dl) {
+      color: var(--success);
+    }
+    :is(.c, .c1, .cm, .cp, .cs, .ch, .cd) {
+      color: var(--muted);
+    }
+    :is(.m, .mi, .mf, .mh, .mo, .mb, .il) {
+      color: var(--warning);
+    }
+    :is(.nf, .nc, .nn, .nt, .nd, .fm) {
+      font-weight: 600;
+    }
+    .gi {
+      background: color-mix(in oklab, var(--success) 16%, transparent);
+    }
+    .gd {
+      background: color-mix(in oklab, var(--error) 14%, transparent);
+    }
+  }
+
+  .diff {
+    width: 100%;
+    border-spacing: 0;
+    font: 0.8125rem/1.55 var(--font-mono);
+    tab-size: 4;
+    word-break: normal;
+    overflow-wrap: normal;
+    td {
+      padding: 0;
+      vertical-align: top;
+    }
+    .no {
+      width: 3rem;
+      min-width: 3rem;
+      padding-inline-end: 0.625rem;
+      color: var(--muted);
+      text-align: end;
+      user-select: none;
+      &::before {
+        content: attr(data-no);
+      }
+    }
+    /* The text takes what the numbers leave, however short its lines are. */
+    .text {
+      width: 100%;
+      padding-inline: 0.75rem;
+      white-space: pre;
+    }
+    /* The old text beside the new, as `<colgroup><col class="no"><col><col class="no"><col></colgroup>` says the columns: each half is as wide
+       as the other and breaks its long lines. The kind is on the cells, and `.gone` where the other side has a line and this one has none. */
+    &.beside {
+      table-layout: fixed;
+      .no {
+        width: 3.5rem;
+      }
+      .text {
+        width: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .no + .text + .no {
+        border-inline-start: 1px solid var(--hair);
+      }
+      .gone {
+        background: var(--panel2);
+      }
+    }
+    .add {
+      background: color-mix(in oklab, var(--success) 14%, var(--panel));
+    }
+    .del {
+      background: color-mix(in oklab, var(--error) 13%, var(--panel));
+    }
+    :is(.add .text, .text.add)::before {
+      content: "+";
+    }
+    :is(.del .text, .text.del)::before {
+      content: "−";
+    }
+    :is(.same .text, .text.same)::before {
+      content: " ";
+    }
+    .hunk {
+      background: var(--panel2);
+      color: var(--muted);
+    }
+    .note .text {
+      color: var(--muted);
+      font-style: italic;
+    }
+  }
+  .counts {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    .add {
+      color: var(--success);
+    }
+    .del {
+      color: var(--error);
+    }
+  }
+
+  /* What a terminal showed: a black plate in both looks. */
+  .log {
+    padding: 1rem;
+    border: 1px solid var(--hair);
+    background: var(--color-surface-950);
+    color: var(--color-surface-100);
+    line-height: 1.5;
+    .t-red {
+      color: var(--color-error-400);
+    }
+    .t-green {
+      color: var(--color-success-400);
+    }
+    .t-yellow {
+      color: var(--color-warning-400);
+    }
+    .t-blue {
+      color: var(--color-surface-300);
+    }
+    .t-violet {
+      color: var(--color-primary-400);
+    }
+  }
+
+  @media (width < 48rem) {
+    body:has(> .side) {
+      display: block;
+      .more {
+        display: inline-flex;
+      }
+      > .side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        display: none;
+        width: min(18rem, 85vw);
+        height: 100dvh;
+        max-height: none;
+        overflow: auto;
+      }
+      > .side:popover-open {
+        display: block;
+      }
+    }
+    .top,
+    .place,
+    main,
+    .foot {
+      padding-inline: 1rem;
+    }
+    .top .find {
+      flex-basis: 100%;
+      order: 1;
+      max-width: none;
+    }
+    .sides {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+}

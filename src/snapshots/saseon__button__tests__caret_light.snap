@@ -1,0 +1,23 @@
+---
+source: src/button.rs
+expression: frames
+---
+idle
+window 320x60
+path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
+icon  #ffffff  25,18 16x16
+icon  #ffffff  87,18 16x16
+text  #ffffff  47,25 33.5x10  glyphs 4
+hover
+window 320x60
+path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
+path  #474545  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
+icon  #ffffff  25,18 16x16
+icon  #ffffff  87,18 16x16
+text  #ffffff  47,25 33.5x10  glyphs 4
+held
+window 320x60
+path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
+icon  #ffffff  25,18 16x16
+icon  #ffffff  87,18 16x16
+text  #ffffff  47,25 33.5x10  glyphs 4

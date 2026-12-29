@@ -1,0 +1,17 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+  Button "Look"  on_action=Click,Focus
+  Button "Go"  on_action=Click,Focus
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+  Button "Look"  on_action=Click,Focus
+  Button "Go"  on_action=Click,Focus
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+  Button "Look"  on_action=Click,Focus
+  Button "Go"  on_action=Click,Focus
+  Meter "Load"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=64.0
+  Button "Look"  on_action=Click,Focus
+  Button "Go"  on_action=Click,Focus

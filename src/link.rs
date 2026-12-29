@@ -28,6 +28,7 @@ pub struct Link {
     tip: Option<SharedString>,
     href: Option<SharedString>,
     action: Option<Callback<ClickEvent>>,
+    quiet: bool,
     disabled: bool,
     style: gpui::StyleRefinement,
     children: Vec<gpui::AnyElement>,
@@ -43,6 +44,7 @@ impl Link {
             tip: None,
             href: None,
             action: None,
+            quiet: false,
             disabled: false,
             style: gpui::StyleRefinement::default(),
             children: Vec::new(),
@@ -53,6 +55,14 @@ impl Link {
     #[must_use]
     pub fn label(mut self, text: impl Into<SharedString>) -> Self {
         self.text = text.into();
+        self
+    }
+
+    /// Muted and without its line until the pointer is on it: one of the places on the way to where a person is, which
+    /// states a fact and does not call.
+    #[cfg(feature = "parts")]
+    pub(crate) fn quiet(mut self) -> Self {
+        self.quiet = true;
         self
     }
 
@@ -130,8 +140,13 @@ impl RenderOnce for Link {
             .relative()
             .flex_none()
             .whitespace_nowrap()
-            .text_color(theme.signal())
-            .underline()
+            .map(|link| {
+                if self.quiet {
+                    link.text_color(theme.muted())
+                } else {
+                    link.text_color(theme.signal()).underline()
+                }
+            })
             .refine_style(&self.style)
             .when(!self.text.is_empty(), |link| link.child(self.text.clone()))
             .children(self.children);
@@ -171,7 +186,7 @@ impl RenderOnce for Link {
         let keyboard = focus_visible(&focus, window);
         let link = link
             .cursor_pointer()
-            .hover(move |style| style.text_color(theme.ink()))
+            .hover(move |style| style.text_color(theme.ink()).underline())
             .when(keyboard, |link| {
                 link.child(focus_ring(Cut::default(), theme.ring()))
             });

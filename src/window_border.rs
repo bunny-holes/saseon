@@ -2,7 +2,7 @@
 //! line in ink, and a crosshair in the two square corners. [`open_window`](crate::open_window) takes the system frame
 //! off, and the behaviour layer's root draws this round the window's view in its place, as GPUI Kit's root draws Kit's
 //! window border: the app lays its rows out in its view and wraps nothing. [`set_window_border`] changes how a window's
-//! edge is drawn. A window keeps its cut when it fills its screen, maximised or full screen. Where the system cuts a window
+//! edge is drawn. A window that fills its screen, maximised or full screen, has no cut. Where the system cuts a window
 //! by a region (Windows), the window takes the shape this draws; where the app draws the frame (X11 and Wayland), a
 //! press on a band along its edge resizes the window, as in Kit. Drawn in a view, it is a picture of a window.
 
@@ -17,11 +17,11 @@ use gpui::{
 
 use saseon_kit::window_border::{resize_hit_zones, resize_on_press};
 
-use crate::draw::{Corner, Cut, mark, plate};
+use crate::draw::{Chamfer, Corner, Cut, mark, plate};
 use crate::theme::ActiveTheme as _;
 
 /// How much the window's top right and bottom left corners are cut, as in the draft's window.
-pub const WINDOW_CUT: f32 = 30.;
+pub const WINDOW_CUT: f32 = Chamfer::Window.px();
 
 /// How far either side of the edge a press resizes a window whose frame the app draws, as in GPUI Kit.
 const RESIZE_HIT_SIZE: f32 = 4.;
@@ -153,8 +153,10 @@ impl RenderOnce for WindowBorder {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let cut = self.cut;
-        // The cut is saseon's mark: a window keeps it when it fills its screen too.
-        let drawn = cut;
+        let filled = self
+            .maximized
+            .unwrap_or_else(|| saseon_core::window::fills_screen(window));
+        let drawn = if filled { Cut::default() } else { cut };
         // The 1px padding keeps the rows inside the plate's line, as the draft's border does.
         div()
             .debug_selector(|| "window-frame".to_owned())

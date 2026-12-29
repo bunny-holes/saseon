@@ -1,0 +1,39 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #ece8e2    0,0 720x240
+quad  #8f888000  24,24 520x1.5             border 1 #8f8880 dashed
+quad  #8f888000  154.5,25 129.5x0.5        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  284,25 129.5x0.5          border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  413.5,25 129.5x0.5        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  24,25.5 1.5x108           border 1 #8f8880 dashed
+quad  #8f888000  154.5,25.5 1.5x108        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  283.5,25.5 0.5x108        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  284,25.5 1.5x108          border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  413,25.5 0.5x108          border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  413.5,25.5 1.5x108        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  542.5,25.5 0.5x108        border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  542.5,25.5 1.5x108        border 1 #8f8880 dashed
+quad  #8f888000  24,133.5 520x1.5          border 1 #8f8880 dashed
+quad  #8f888000  154.5,133.5 129.5x0.5     border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  284,133.5 129.5x0.5       border 0,0,0,1 #8f8880 dashed
+quad  #8f888000  413.5,133.5 129.5x0.5     border 0,0,0,1 #8f8880 dashed
+path  #ffffff    39,38.5 101.5x58.5        corners 39,38.5 126.5,38.5 140.5,52.5 140.5,97 39,97
+path  #b8691a    39,38.5 101.5x58.5        edges 21
+path  #8f8880    169.5,38.5 100.5x58       edges 256
+path  #8f8880    299,38.5 100.5x58         edges 256
+path  #6b655e    378.33,47.34 10.33x10.31  edges 16 curved
+path  #6b655ecc  251.75,50.25 4.5x4.5      edges 16 curved
+path  #6b655e    382.04,51.04 2.92x2.92    edges 8 curved
+icon  #6b655e    48,45.5 16x16
+icon  #6b655e    178.5,45.5 16x16
+icon  #6b655e    308,45.5 16x16
+text  #131110    78.5,72.5 21.5x12.5       glyphs 2
+text  #6b655e    192.5,72.5 54x12.5        glyphs 5
+text  #6b655e    316.5,72.5 65x12.5        glyphs 6
+icon  #131110    211.5,107.5 16x16
+icon  #131110    341,107.5 16x16
+icon  #131110    65.5,108 16x16
+icon  #131110    97.5,108 16x16

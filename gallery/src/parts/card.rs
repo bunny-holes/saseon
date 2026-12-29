@@ -1,9 +1,8 @@
 //! The examples of [`Card`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::card::Card;
-use saseon::draw::Cut;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::{Disableable as _, Selectable as _};
 
 use super::Demo;
@@ -28,7 +27,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 }
 
 /// A picture a card shows.
-fn picture(cx: &Context<Demo>) -> gpui::Div {
+fn picture(cx: &Context<Demo>) -> saseon::Div {
     div().h(px(64.)).bg(cx.theme().panel2())
 }
 
@@ -76,7 +75,6 @@ fn disabled(cx: &Context<Demo>) -> impl IntoElement {
         Card::new("disabled", "Not now")
             .media(picture(cx))
             .meta("Locked")
-            .cut(Cut::top_right(12.))
             .on_click(|_, _, _| {})
             .disabled(true),
     )
@@ -84,13 +82,13 @@ fn disabled(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_return_opens_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Card, "card");
         // Tab
@@ -102,7 +100,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_card_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Card, "disabled");
         assert!(reaches_nothing(&mut window));

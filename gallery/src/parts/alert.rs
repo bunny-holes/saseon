@@ -1,10 +1,10 @@
 //! The examples of [`Alert`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
 use saseon::button::Button;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -39,19 +39,22 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 fn alert() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("info", "A new version is ready"))
 }
 
 fn success() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("saved", "Saved to the library").with_variant(AlertVariant::Success))
 }
 
 fn warning() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("space", "Little room is left").with_variant(AlertVariant::Warning))
 }
 
@@ -61,7 +64,8 @@ fn error(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         presses => format!("Retried {presses} times"),
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .flex()
         .flex_col()
         .gap(px(8.))
@@ -88,18 +92,18 @@ fn closable(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
             cx.notify();
         }))
     });
-    div().w(px(420.)).children(alert)
+    div().w_full().max_w(px(420.)).children(alert)
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, Window};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, Window};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_its_command_and_return_presses_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Alert, "error");
         // Tab, Return
@@ -109,7 +113,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_its_close_button_and_space_closes_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Alert, "closable");
         // Tab, Space

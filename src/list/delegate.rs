@@ -2,13 +2,15 @@
 
 use gpui::{AnyElement, App, Context, IntoElement, SharedString, Task, Window};
 
+use gpui_base::SelectionKey;
+
 use super::ListState;
 use crate::{IndexPath, Selectable};
 
 /// The rows of a [`super::List`], as GPUI Kit's `ListDelegate` gives them: counted in sections, each drawn by the app
 /// (a [`super::ListItem`], or anything [`Selectable`]), searched when the list has a search field, and told when a row
-/// is chosen. Every row is as tall as the others, and so is every header and every footer: the list measures one of each
-/// and draws only the rows in view.
+/// is chosen. By default the list measures one row, header and footer and draws the visible rows.
+/// [`Self::variable_item_height`] opts into individual measurements.
 pub trait ListDelegate: Sized + 'static {
     /// What a row is drawn as; the list marks the selected one with [`Selectable::selected`].
     type Item: Selectable + IntoElement;
@@ -33,6 +35,25 @@ pub trait ListDelegate: Sized + 'static {
 
     /// How many rows `section` has. A section with none is not drawn, its header and footer neither.
     fn items_count(&self, section: usize, cx: &App) -> usize;
+
+    /// Measure items at the list's actual width to accommodate wrapping and different
+    /// heights. The viewport is measured first. The rest are measured in small batches.
+    /// Section headers share a height, as do footers.
+    fn variable_item_height(&self, _: &App) -> bool {
+        false
+    }
+
+    /// A stable identity for each item so a multiple selection survives filtering.
+    /// Supply every row with a distinct key, or return `None` for all rows to select by position.
+    /// This is called while painting visible rows. A stored numeric ID avoids allocations.
+    fn item_key(&self, _ix: IndexPath, _cx: &App) -> Option<SelectionKey> {
+        None
+    }
+
+    /// Whether the item is unavailable to the pointer, keyboard and range selection.
+    fn is_item_disabled(&self, _ix: IndexPath, _cx: &App) -> bool {
+        false
+    }
 
     /// The row at `ix`, or none to leave its place empty.
     fn render_item(

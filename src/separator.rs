@@ -17,7 +17,7 @@ use crate::theme::{ActiveTheme as _, Tone};
 /// mono face and muted, the line on both sides of it. It says nothing to assistive technology but its label.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::separator::Separator;
 ///
 /// # fn view() -> impl IntoElement {
@@ -29,7 +29,7 @@ pub struct Separator {
     axis: Axis,
     dashed: bool,
     label: Option<SharedString>,
-    tone: Tone,
+    color: crate::theme::Color,
     style: gpui::StyleRefinement,
 }
 
@@ -40,7 +40,7 @@ impl Separator {
             axis: Axis::Vertical,
             dashed: false,
             label: None,
-            tone: Tone::Hair,
+            color: Tone::Hair.into(),
             style: gpui::StyleRefinement::default(),
         }
     }
@@ -72,8 +72,8 @@ impl Separator {
 
     /// The tone of the line, the hair unless told: GPUI Kit's `color`, which saseon takes from the theme.
     #[must_use]
-    pub fn color(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+    pub fn color(mut self, color: impl Into<crate::theme::Color>) -> Self {
+        self.color = color.into();
         self
     }
 
@@ -94,7 +94,7 @@ impl gpui::Styled for Separator {
 impl RenderOnce for Separator {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let color = theme.tone(self.tone);
+        let color = self.color.resolve(&theme);
         let dashed = self.dashed;
         let line = move || {
             div()

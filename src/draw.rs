@@ -1,16 +1,39 @@
 //! CSS gave the web draft these shapes for free: 45-degree cut corners and rings. GPUI draws them as paths, each in a
 //! canvas that fills its parent.
 
-use std::time::Duration;
-
 use gpui::{
-    Animation, AnimationExt as _, App, Bounds, FocusHandle, Hsla, InteractiveElement, IntoElement,
-    ParentElement, PathBuilder, Pixels, Point, RenderOnce, Styled, Window, canvas, div, point, px,
+    Animation, AnimationExt as _, App, Bounds, BoxShadow, FocusHandle, Hsla, InteractiveElement,
+    IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled,
+    Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 
-use crate::motion::ease_out;
+use crate::motion::{Pace, ease_out};
 
 pub use saseon_core::geometry::Cut;
+/// The steps of form, from [`crate::theme`]: how deep a corner is cut ([`Chamfer`]), how far a shadow falls ([`Lift`]), how
+/// thick a line is ([`Stroke`]), how close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself
+/// a thing that is not now keeps ([`Fade`]).
+pub use crate::theme::{Chamfer, Dot, Fade, Hatch, Lift, Stroke};
+
+mod control;
+mod dots;
+mod outline;
+pub(crate) use control::{ControlFace, Made};
+pub(crate) use outline::Outline;
+
+pub use dots::field;
+#[cfg(feature = "parts")]
+pub(crate) use dots::{Hole, Lattice, Room, field_round, paint_field};
+
+/// How high a filled shape is, in pixels, before its corner is cut: a mark under it is square.
+#[cfg(feature = "parts")]
+pub(crate) const SMALLEST_PLATE: f32 = 24.;
+
+/// The one cut a plate has, at its top right, as deep as `chamfer` says. A shape that is only a line has none
+/// ([`Cut::default`]).
+pub fn cut(chamfer: Chamfer) -> Cut {
+    Cut::top_right(chamfer.px())
+}
 
 /// The corners of a box shrunk by `inset`, with the cuts.
 fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
@@ -56,18 +79,51 @@ fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
 
 /// A closed path through `corners`, built with `builder`: a fill or a stroke. `None` when there are no corners.
 pub fn polygon(corners: &[Point<Pixels>], mut builder: PathBuilder) -> Option<gpui::Path> {
-    let (first, rest) = corners.split_first()?;
+    if corners.is_empty() {
+        return None;
+    }
+    trace(corners, &mut builder);
+    builder.build().ok()
+}
+
+/// Goes round `corners` once with `builder`. Nothing when there are none.
+fn trace(corners: &[Point<Pixels>], builder: &mut PathBuilder) {
+    let Some((first, rest)) = corners.split_first() else {
+        return;
+    };
     builder.move_to(*first);
     for corner in rest {
         builder.line_to(*corner);
     }
     builder.close();
-    builder.build().ok()
 }
+
+/// The brackets round what is chosen where it stands free, on a board or a canvas: four corners of two bars each, 6px
+/// outside of their parent, which is `relative`. Draw them in the ink. In a list or a bar what is chosen is the plate.
+pub fn brackets(color: Hsla) -> impl IntoElement {
+    let bar = |width: f32, height: f32| div().absolute().w(px(width)).h(px(height)).bg(color);
+    let across = || bar(BRACKET_LENGTH, Stroke::Mark.px());
+    let down = || bar(Stroke::Mark.px(), BRACKET_LENGTH);
+    div()
+        .absolute()
+        .inset(px(-BRACKET_REACH))
+        .child(across().top_0().left_0())
+        .child(down().top_0().left_0())
+        .child(across().top_0().right_0())
+        .child(down().top_0().right_0())
+        .child(across().bottom_0().right_0())
+        .child(down().bottom_0().right_0())
+        .child(across().bottom_0().left_0())
+        .child(down().bottom_0().left_0())
+}
+
+/// How long a bracket's arms are, and how far outside it stands.
+const BRACKET_LENGTH: f32 = 9.;
+const BRACKET_REACH: f32 = 6.;
 
 /// The gap between an element and its focus ring, and the ring's line width, as in the draft's `:focus-visible`.
 const RING_GAP: f32 = 3.;
-const RING_WIDTH: f32 = 1.5;
+const RING_WIDTH: f32 = Stroke::Line.px();
 /// How far the ring's outer edge is from the element: the canvas that draws it is this much bigger on every side.
 const RING_REACH: f32 = RING_GAP + RING_WIDTH;
 
@@ -87,22 +143,48 @@ pub fn focus_visible(handle: &FocusHandle, window: &Window) -> bool {
 /// cuts. Draw it in [`crate::theme::Theme::ring`], the one colour of the focus ring. The parent must be `relative` and
 /// `cut` its own.
 pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
+    focus_ring_round(move |_| cut, color)
+}
+
+/// [`focus_ring`] round an element whose cuts are known once its box is.
+pub(crate) fn focus_ring_round(
+    cut: impl Fn(Bounds<Pixels>) -> Cut + 'static,
+    color: Hsla,
+) -> impl IntoElement {
+    ring_outside(color, move |element| {
+        polygon(
+            &focus_ring_outline(element, cut(element)),
+            PathBuilder::stroke(px(RING_WIDTH)),
+        )
+    })
+}
+
+/// [`focus_ring`] round a round element.
+pub(crate) fn focus_circle(color: Hsla) -> impl IntoElement {
+    ring_outside(color, |element| {
+        let radius = f32::from(element.size.width) / 2. + RING_GAP + RING_WIDTH / 2.;
+        circle(
+            element.center(),
+            radius,
+            PathBuilder::stroke(px(RING_WIDTH)),
+        )
+    })
+}
+
+/// The line `ring` gives for the parent's box, painted in `color` in the room of the focus ring round it.
+fn ring_outside(
+    color: Hsla,
+    ring: impl Fn(Bounds<Pixels>) -> Option<gpui::Path> + 'static,
+) -> impl IntoElement {
     div()
         .absolute()
-        .top(px(-RING_REACH))
-        .left(px(-RING_REACH))
-        .right(px(-RING_REACH))
-        .bottom(px(-RING_REACH))
+        .inset(px(-RING_REACH))
         .debug_selector(|| "focus-ring".to_owned())
         .child(
             canvas(
                 |_, _, _| (),
                 move |bounds, (), window: &mut Window, _: &mut App| {
-                    let element = bounds.dilate(px(-RING_REACH));
-                    if let Some(path) = polygon(
-                        &focus_ring_outline(element, cut),
-                        PathBuilder::stroke(px(RING_WIDTH)),
-                    ) {
+                    if let Some(path) = ring(bounds.dilate(px(-RING_REACH))) {
                         window.paint_path(path, color);
                     }
                 },
@@ -130,25 +212,104 @@ pub fn plate(cut: Cut, fill: Option<Hsla>, border: Option<Hsla>) -> impl IntoEle
     edged_plate(cut, fill, border.map(Border::Solid))
 }
 
+/// A plate's fill and line, what a control with cut corners has in one of its states.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Face {
+    pub(crate) fill: Option<Hsla>,
+    pub(crate) line: Option<Hsla>,
+}
+
+impl Face {
+    fn plate(self, cut: Cut) -> gpui::Div {
+        div()
+            .absolute()
+            // Over the control's border, which draws nothing.
+            .top(px(-1.))
+            .left(px(-1.))
+            .right(px(-1.))
+            .bottom(px(-1.))
+            // A line of the fill's own colour says nothing, and over it, where both are faded, it would show.
+            .child(plate(
+                cut,
+                self.fill,
+                self.line.filter(|line| Some(*line) != self.fill),
+            ))
+    }
+}
+
+/// How a control with cut corners is drawn at rest, under the pointer and held down. A fill and a border of GPUI's are a
+/// rectangle, so what they would paint of a square control these paint of a cut one.
+#[derive(Clone, Copy)]
+pub(crate) struct Faces {
+    pub(crate) rest: Face,
+    pub(crate) hover: Face,
+    pub(crate) held: Face,
+}
+
+/// The plate under a row that is chosen, cut as deep as `chamfer` says: the row's first child, which is `relative`. It
+/// goes `foot` below the inside of the row, over the line there. The row's words are drawn as they stand on it
+/// ([`crate::theme::on_plate`]).
+pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl IntoElement {
+    div()
+        .absolute()
+        .top_0()
+        .left_0()
+        .right_0()
+        .bottom(px(-foot))
+        .child(outline::Choice { chamfer, fill })
+}
+
+impl Faces {
+    /// The first children of a control that is `group`, is `relative` and has a 1px border. One that is not `live` stays
+    /// as it is at rest. Whether it is `held` down the control says: GPUI tells nothing that is not drawn of a press.
+    /// The states differ in colour alone: the outline is the same in each.
+    pub(crate) fn plates(
+        self,
+        cut: Cut,
+        group: &SharedString,
+        live: bool,
+        held: bool,
+    ) -> impl IntoElement + use<> {
+        let over = group.clone();
+        div()
+            .absolute()
+            .inset_0()
+            .when(!held, |plates| plates.child(self.rest.plate(cut)))
+            .when(live && !held, |plates| {
+                plates.child(
+                    self.hover
+                        .plate(cut)
+                        .invisible()
+                        .group_hover(over, gpui::StyleRefinement::visible),
+                )
+            })
+            .when(held, |plates| plates.child(self.held.plate(cut)))
+    }
+}
+
 /// A plate whose border may be dashed.
 pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl IntoElement {
+    Outline::Cut(cut).plate(fill, border)
+}
+
+fn shaped_plate(shape: Outline, fill: Option<Hsla>, border: Option<Border>) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
             if let Some(fill) = fill
-                && let Some(path) = polygon(&outline(bounds, 0., cut), PathBuilder::fill())
+                && let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill())
             {
                 window.paint_path(path, fill);
             }
             if let Some(border) = border {
                 let (color, line) = match border {
-                    Border::Solid(color) => (color, PathBuilder::stroke(px(1.))),
+                    Border::Solid(color) => (color, PathBuilder::stroke(px(Stroke::Hair.px()))),
                     Border::Dashed(color) => (
                         color,
-                        PathBuilder::stroke(px(1.)).dash_array(&BORDER_DASH.map(px)),
+                        PathBuilder::stroke(px(Stroke::Hair.px())).dash_array(&BORDER_DASH.map(px)),
                     ),
                 };
-                if let Some(path) = polygon(&outline(bounds, 0.5, cut), line) {
+                if let Some(path) = polygon(&shape.points(bounds, 0.5), line) {
                     window.paint_path(path, color);
                 }
             }
@@ -158,6 +319,40 @@ pub fn edged_plate(cut: Cut, fill: Option<Hsla>, border: Option<Border>) -> impl
     .top_0()
     .left_0()
     .size_full()
+}
+
+/// What a box that floats casts on what is under it: the box's own shape in `color`, `lift` to the right and as far down,
+/// with an edge as hard as the box's. `color` lets what is under it show ([`Theme::shadow`](crate::theme::Theme::shadow),
+/// and on a veil [`Theme::deep_shadow`](crate::theme::Theme::deep_shadow)). Use it as a child of a relative box, before
+/// the [`plate`] it is cast by. It paints outside of the box, takes no room and does not hear the pointer.
+///
+/// ```
+/// use saseon::{IntoElement, ParentElement as _, Styled as _, div};
+/// use saseon::draw::{Chamfer, Lift, cut, plate, shadow};
+/// use saseon::theme::Theme;
+///
+/// # fn view(theme: &Theme) -> impl IntoElement {
+/// let corner = cut(Chamfer::Row);
+/// div()
+///     .relative()
+///     .child(shadow(corner, Lift::Float, theme.shadow()))
+///     .child(plate(corner, Some(theme.panel()), Some(theme.ink())))
+/// # }
+/// ```
+pub fn shadow(cut: Cut, lift: Lift, color: Hsla) -> impl IntoElement {
+    Outline::Cut(cut).shadow(lift, color)
+}
+
+/// [`shadow`] as a style takes it, for a box with square corners that draws its own ground.
+pub(crate) fn square_shadow(lift: Lift, color: Hsla) -> BoxShadow {
+    let by = px(lift.px());
+    BoxShadow {
+        color,
+        offset: point(by, by),
+        blur_radius: px(0.),
+        spread_radius: px(0.),
+        inset: false,
+    }
 }
 
 /// What lies past a box's cut corners, painted in `behind`: the colour the box stands on. A picture that fills a box
@@ -244,11 +439,6 @@ pub fn mark(corner: Corner, color: Hsla) -> impl IntoElement {
     }
 }
 
-/// The draft's `hatch`, `repeating-linear-gradient(135deg, hair 0 1.4px, panel 1.4px 6px)`: lines at 45 degrees, 6px
-/// apart along their normal, each 1.4px thick, counted from the box's top left.
-const HATCH_PERIOD: f32 = 6.;
-const HATCH_LINE: f32 = 1.4;
-
 type Xy = (f32, f32);
 
 /// The part of a convex polygon that keeps `side(point) >= 0` (Sutherland-Hodgman, one edge of the clip).
@@ -268,6 +458,19 @@ fn clip_to_side(polygon: &[Xy], side: impl Fn(Xy) -> f32) -> Vec<Xy> {
     kept
 }
 
+/// The part of the convex polygon `inner` that is inside of the convex polygon `outer`, both clockwise.
+fn clip_to_polygon(inner: &[Point<Pixels>], outer: &[Point<Pixels>]) -> Vec<Point<Pixels>> {
+    let xy = |corner: &Point<Pixels>| (f32::from(corner.x), f32::from(corner.y));
+    let mut kept: Vec<Xy> = inner.iter().map(xy).collect();
+    for (index, from) in outer.iter().enumerate() {
+        let (from, to) = (xy(from), xy(&outer[(index + 1) % outer.len()]));
+        kept = clip_to_side(&kept, |(x, y)| {
+            (to.0 - from.0) * (y - from.1) - (to.1 - from.1) * (x - from.0)
+        });
+    }
+    kept.into_iter().map(|(x, y)| point(px(x), px(y))).collect()
+}
+
 /// The part of a convex polygon between the lines `x + y = low` and `x + y = high`. Empty when none is.
 fn clip_to_band(polygon: &[Xy], low: f32, high: f32) -> Vec<Xy> {
     let above = clip_to_side(polygon, |(x, y)| x + y - low);
@@ -277,22 +480,24 @@ fn clip_to_band(polygon: &[Xy], low: f32, high: f32) -> Vec<Xy> {
     clip_to_side(&above, |(x, y)| high - (x + y))
 }
 
-/// Paints the hatch lines of `line` across a cut-corner box, each `thickness` thick across the line.
+/// Paints the hatch lines of `line` across a cut-corner box, each `thickness` thick across the line: the draft's `hatch`,
+/// `repeating-linear-gradient(135deg, hair 0 1.4px, panel 1.4px 6px)`, whose lines are counted from the box's top left.
 fn paint_hatch_lines(
     window: &mut Window,
     bounds: Bounds<Pixels>,
-    cut: Cut,
+    shape: Outline,
     line: Hsla,
     thickness: f32,
 ) {
     let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
-    let local: Vec<Xy> = outline(bounds, 0., cut)
+    let local: Vec<Xy> = shape
+        .points(bounds, 0.)
         .iter()
         .map(|corner| (f32::from(corner.x) - left, f32::from(corner.y) - top))
         .collect();
     // A line's thickness is measured across it, which is root 2 shorter than along `x + y`.
     let (step, thickness) = (
-        HATCH_PERIOD * std::f32::consts::SQRT_2,
+        Hatch::PERIOD * std::f32::consts::SQRT_2,
         thickness * std::f32::consts::SQRT_2,
     );
     let reach = f32::from(bounds.size.width + bounds.size.height);
@@ -313,13 +518,24 @@ fn paint_hatch_lines(
 /// A cut-corner box filled with `ground` and crossed by the draft's hatch lines in `line`. Use it as a child of a
 /// relative box, under the border.
 pub fn hatch(cut: Cut, line: Hsla, ground: Hsla) -> impl IntoElement {
+    shaped_hatch(Outline::Cut(cut), Some(ground), line, Hatch::LINE)
+}
+
+pub(crate) fn shaped_hatch(
+    shape: Outline,
+    ground: Option<Hsla>,
+    line: Hsla,
+    thickness: f32,
+) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
-            if let Some(path) = polygon(&outline(bounds, 0., cut), PathBuilder::fill()) {
+            if let Some(ground) = ground
+                && let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill())
+            {
                 window.paint_path(path, ground);
             }
-            paint_hatch_lines(window, bounds, cut, line, HATCH_LINE);
+            paint_hatch_lines(window, bounds, shape, line, thickness);
         },
     )
     .absolute()
@@ -331,16 +547,7 @@ pub fn hatch(cut: Cut, line: Hsla, ground: Hsla) -> impl IntoElement {
 /// The hatch lines alone, with nothing under them: a cut-corner box crossed by lines of `line`, each `thickness`
 /// thick, 6px apart. Use it as a child of a relative box.
 pub fn hatch_lines(cut: Cut, line: Hsla, thickness: f32) -> impl IntoElement {
-    canvas(
-        |_, _, _| (),
-        move |bounds, (), window: &mut Window, _: &mut App| {
-            paint_hatch_lines(window, bounds, cut, line, thickness);
-        },
-    )
-    .absolute()
-    .top_0()
-    .left_0()
-    .size_full()
+    shaped_hatch(Outline::Cut(cut), None, line, thickness)
 }
 
 /// A circle of `radius` around `center`, built with `builder`: a fill or a stroke.
@@ -365,9 +572,13 @@ pub fn circle(center: Point<Pixels>, radius: f32, mut builder: PathBuilder) -> O
     builder.build().ok()
 }
 
-/// The rings are drawn on the web draft's 24-unit grid, where a line is one unit wide.
+/// How thick the line of a ring is: 1.25 units of the 24 it is drawn on, as an icon's, but never thinner than a pixel.
+const fn ring_width(size: f32) -> f32 {
+    (size * 1.25 / 24.).max(Stroke::Hair.px())
+}
+
 fn ring_line(size: f32) -> PathBuilder {
-    PathBuilder::stroke(px(size / 24.))
+    PathBuilder::stroke(px(ring_width(size)))
 }
 
 fn paint_circle(
@@ -396,9 +607,6 @@ fn ring_canvas(
     .size(px(size))
     .flex_none()
 }
-
-/// How long the new ring's outer circle takes to sweep out, as the draft's `--animate-sweep`.
-const SWEEP: Duration = Duration::from_secs(2);
 
 /// How far the new ring's outer circle has swept out, as the draft's `sweep` keyframes.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -453,7 +661,9 @@ impl RenderOnce for NewRing {
         }
         ring.with_animation(
             "sweep",
-            Animation::new(SWEEP).repeat().with_easing(ease_out),
+            Animation::new(Pace::Sweep.duration())
+                .repeat()
+                .with_easing(ease_out),
             |ring, progress| ring.swept(Sweep::at(progress)),
         )
         .into_any_element()
@@ -487,7 +697,7 @@ impl RenderOnce for SweptRing {
                 window,
                 center,
                 10. * unit * sweep.scale,
-                PathBuilder::stroke(px(unit * sweep.scale)),
+                PathBuilder::stroke(px(ring_width(size) * sweep.scale)),
                 accent.opacity(sweep.opacity),
             );
             paint_circle(window, center, 4.5 * unit, ring_line(size), accent);
@@ -495,9 +705,93 @@ impl RenderOnce for SweptRing {
     }
 }
 
+/// The ring of something that waits for an answer: a circle open at one place, where a dot stands, and the two go round.
+/// With reduced motion the dot stands still at the top.
+#[derive(IntoElement)]
+pub struct WaitingRing {
+    size: f32,
+    color: Hsla,
+}
+
+impl WaitingRing {
+    /// A ring `size` pixels square in `color`.
+    pub fn new(size: f32, color: Hsla) -> Self {
+        Self { size, color }
+    }
+}
+
+impl RenderOnce for WaitingRing {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        // Under reduced motion GPUI draws a repeating animation at its start: the dot at the top.
+        TurnedRing {
+            size: self.size,
+            color: self.color,
+            turn: 0.,
+        }
+        .with_animation(
+            "wait",
+            Animation::new(Pace::Sweep.duration()).repeat(),
+            |ring, turn| TurnedRing { turn, ..ring },
+        )
+    }
+}
+
+/// The waiting ring with its dot a share of a turn on from the top.
+#[derive(IntoElement)]
+struct TurnedRing {
+    size: f32,
+    color: Hsla,
+    turn: f32,
+}
+
+/// How far to each side of its dot the waiting ring is open, as an angle.
+const OPEN: f32 = 0.75;
+
+impl RenderOnce for TurnedRing {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let Self { size, color, turn } = self;
+        ring_canvas(size, move |window, center, unit| {
+            let radius = 8. * unit;
+            let on_ring = |angle: f32| {
+                let (across, down) = (turn * std::f32::consts::TAU + angle).sin_cos();
+                point(center.x + px(radius * across), center.y - px(radius * down))
+            };
+            let mut line = ring_line(size);
+            line.move_to(on_ring(OPEN));
+            line.arc_to(
+                point(px(radius), px(radius)),
+                px(0.),
+                true,
+                true,
+                on_ring(-OPEN),
+            );
+            if let Ok(path) = line.build() {
+                window.paint_path(path, color);
+            }
+            paint_circle(window, on_ring(0.), 2.5 * unit, PathBuilder::fill(), color);
+        })
+    }
+}
+
+/// The ring of something that failed: a circle with a cross in it.
+pub fn failed_ring(size: f32, color: Hsla) -> impl IntoElement {
+    ring_canvas(size, move |window, center, unit| {
+        paint_circle(window, center, 8. * unit, ring_line(size), color);
+        let arm = px(3.2 * unit);
+        let mut cross = ring_line(size);
+        for side in [1., -1.] {
+            cross.move_to(point(center.x - arm, center.y - arm * side));
+            cross.line_to(point(center.x + arm, center.y + arm * side));
+        }
+        if let Ok(path) = cross.build() {
+            window.paint_path(path, color);
+        }
+    })
+}
+
 /// How much of its colour a faint ring keeps: the set-aside and the offline rings. Drawn in `muted`, they keep 3:1 on
-/// the panel.
-pub(crate) const FAINT_RING: f32 = 0.75;
+/// the panel and on the ground.
+pub(crate) const FAINT_RING: f32 = 0.8;
 
 /// The ring of something set aside: a small hollow circle, faint.
 pub fn empty_ring(size: f32, color: Hsla) -> impl IntoElement {
@@ -601,6 +895,15 @@ mod tests {
                         .child(offline_ring(22., theme.muted()))
                         .child(empty_ring(22., theme.muted())),
                 )
+                .child(
+                    at(10., 135., 80., 40.)
+                        .child(shadow(cut(Chamfer::Row), Lift::Float, theme.shadow()))
+                        .child(plate(
+                            cut(Chamfer::Row),
+                            Some(theme.panel()),
+                            Some(theme.ink()),
+                        )),
+                )
         }
     }
 
@@ -611,7 +914,7 @@ mod tests {
         scene.app().update(|cx| cx.set_reduce_motion(true));
         insta::assert_snapshot!(
             "scene_pieces",
-            scene.draw(size(px(280.), px(130.)), |_, cx| cx.new(|_| Pieces))
+            scene.draw(size(px(280.), px(195.)), |_, cx| cx.new(|_| Pieces))
         );
     }
 
@@ -721,6 +1024,41 @@ mod tests {
             clip_to_band(&cut_box, 40., 41.).is_empty(),
             "a band past the box has nothing"
         );
+    }
+
+    #[test]
+    fn a_shadow_falls_at_45_degrees_and_the_cut_goes_on_in_it() {
+        let float = Bounds::new(point(px(20.), px(10.)), size(px(200.), px(80.)));
+        let shape = Outline::Cut(cut(Chamfer::Row));
+
+        for lift in Lift::ALL {
+            let [fallen, covered] = shape.cast(float, lift);
+
+            let by = point(px(lift.px()), px(lift.px()));
+            let own = shape.points(float, 0.);
+            assert_eq!(fallen, own.iter().map(|at| *at + by).collect::<Vec<_>>());
+            // The line of the cut, x - y, is one line for both.
+            let line = |corners: &[Point<Pixels>]| [corners[1], corners[2]].map(|at| at.x - at.y);
+            assert_eq!(line(&fallen), line(&own));
+            // What the box covers is left out, short of the pixel that goes under its edge.
+            let inner = float.dilate(px(-1.));
+            assert!(covered.len() >= 4, "{covered:?}");
+            for corner in covered {
+                assert!(corner.x >= inner.left() && corner.x <= inner.right());
+                assert!(corner.y >= inner.top() && corner.y <= inner.bottom());
+                assert!(corner.x >= float.left() + by.x && corner.y >= float.top() + by.y);
+            }
+        }
+    }
+
+    #[test]
+    fn a_box_smaller_than_its_lift_covers_nothing_of_its_shadow() {
+        let mark = Bounds::new(point(px(0.), px(0.)), size(px(9.), px(9.)));
+
+        let [fallen, covered] = Outline::Cut(Cut::default()).cast(mark, Lift::Float);
+
+        assert_eq!(fallen.len(), 4);
+        assert!(covered.is_empty(), "{covered:?}");
     }
 
     #[test]

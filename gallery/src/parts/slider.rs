@@ -1,11 +1,11 @@
 //! The examples of [`Slider`].
 
-use gpui::{
+use saseon::Disableable as _;
+use saseon::slider::{Slider, SliderState};
+use saseon::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
     div, px,
 };
-use saseon::Disableable as _;
-use saseon::slider::{Slider, SliderState};
 
 use super::{Demo, row};
 
@@ -64,7 +64,7 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
 }
 
 fn slider(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("seek")
             .accessibility_label("Position")
@@ -81,7 +81,7 @@ fn steps(demo: &Demo) -> impl IntoElement {
 }
 
 fn range(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("price")
             .accessibility_label("Price"),
@@ -98,7 +98,7 @@ fn vertical(demo: &Demo) -> impl IntoElement {
 }
 
 fn disabled(demo: &Demo) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Slider::new(state(demo))
             .id("disabled")
             .accessibility_label("Position")
@@ -108,14 +108,14 @@ fn disabled(demo: &Demo) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::{line, open};
     use super::state;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_the_keys_move_it_by_steps_and_to_the_ends(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Slider, "steps");
         let press = |window: &mut VisualTestContext, key: &str| {
@@ -141,7 +141,7 @@ mod tests {
         assert_eq!(press(&mut window, "end"), 1.);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_slider_is_out_of_the_tab_order_with_nothing_to_do(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Slider, "disabled");
         window.simulate_keystrokes("tab");

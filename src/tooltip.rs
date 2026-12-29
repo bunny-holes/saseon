@@ -11,9 +11,9 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::hover::Hover;
-use crate::motion;
+use crate::motion::{self, Pace};
 use crate::text::spaced_line;
-use crate::theme::{ActiveTheme as _, MONO};
+use crate::theme::{ActiveTheme as _, MONO, floats};
 
 pub use gpui_base::Placement;
 
@@ -24,7 +24,7 @@ pub use gpui_base::Placement;
 /// apart from other tips': give each host its own.
 ///
 /// ```
-/// # use gpui::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
+/// # use saseon::{App, InteractiveElement as _, IntoElement, ParentElement as _, Window, div};
 /// use saseon::tooltip::{Placement, with_tooltip};
 ///
 /// # fn view(window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -40,9 +40,9 @@ pub fn with_tooltip<E: StatefulInteractiveElement + ParentElement + Styled>(
     window: &mut Window,
     cx: &mut App,
 ) -> E {
-    let hover = Hover::of(id, window, cx);
-    let shown = hover.resting();
-    tooltip_on(hover.listen(host), text, at, keyboard || shown)
+    Tooltip::new(text)
+        .placement(at)
+        .attach(host, id.into(), keyboard, window, cx)
 }
 
 /// Puts the tip `text` on `host` when `shown`, which is the host's to say, as a part that already follows the pointer on
@@ -63,10 +63,10 @@ pub(crate) fn tooltip_on<E: ParentElement + Styled>(
 }
 
 /// The draft's `delay-150`: how long the pointer rests on the host before its name shows.
-const TIP_WAIT: Duration = Duration::from_millis(150);
+const TIP_WAIT: Duration = Pace::Answer.duration();
 
-/// The draft's `transition-opacity`, whose default is 150ms.
-const TIP_FADE: Duration = Duration::from_millis(150);
+/// The draft's `transition-opacity`, whose default is the same.
+const TIP_FADE: Duration = Pace::Answer.duration();
 
 const TEXT_SIZE: f32 = 11.;
 
@@ -85,7 +85,8 @@ const SIDE_GAP: f32 = 8.;
 /// The tip fades in after a short wait and goes at once.
 #[derive(IntoElement)]
 pub struct Tooltip {
-    text: SharedString,
+    pub(crate) text: SharedString,
+    delay: Duration,
     placement: Placement,
     action: Option<(Box<dyn gpui::Action>, Option<SharedString>)>,
 }
@@ -96,7 +97,40 @@ impl Tooltip {
         Self {
             text: text.into(),
             placement: Placement::Bottom,
+            delay: TIP_WAIT,
             action: None,
+        }
+    }
+
+    /// Wait this long before the tip fades in.
+    #[must_use]
+    pub fn show_delay(mut self, delay: Duration) -> Self {
+        self.delay = delay;
+        self
+    }
+
+    pub(crate) fn attach<E: StatefulInteractiveElement + ParentElement + Styled>(
+        self,
+        host: E,
+        id: ElementId,
+        keyboard: bool,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> E {
+        let hover = Hover::of(id, window, cx);
+        let shown = keyboard || hover.resting();
+        let host = hover.listen(host).relative();
+        if shown { host.child(self) } else { host }
+    }
+
+    /// A tooltip with structured content, such as a link preview. The builder runs when the
+    /// tip is drawn, and can read the current theme and the size of the window.
+    pub fn element<E: IntoElement>(
+        build: impl Fn(&mut Window, &mut App) -> E + 'static,
+    ) -> ElementTooltip {
+        ElementTooltip {
+            content: Box::new(move |window, cx| build(window, cx).into_any_element()),
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -123,6 +157,45 @@ impl Tooltip {
     pub fn placement(mut self, placement: Placement) -> Self {
         self.placement = placement;
         self
+    }
+}
+
+type TipContent = dyn Fn(&mut Window, &mut App) -> gpui::AnyElement;
+
+/// A tooltip built by [`Tooltip::element`]. Styles refine the box, so a preview that
+/// draws its own padding can set [`Styled::p_0`].
+pub struct ElementTooltip {
+    content: Box<TipContent>,
+    style: gpui::StyleRefinement,
+}
+
+impl ElementTooltip {
+    /// The tooltip as a view for a window to position beside its trigger.
+    pub fn build(self, _: &mut Window, cx: &mut App) -> gpui::AnyView {
+        gpui::AppContext::new(cx, |_| self).into()
+    }
+}
+
+impl Styled for ElementTooltip {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl gpui::Render for ElementTooltip {
+    fn render(&mut self, window: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
+        use gpui_base::StyledExt as _;
+        let theme = *cx.theme();
+        let content = (self.content)(window, cx);
+        gpui_base::Tooltip::new("tip")
+            .flex_none()
+            .px(px(8.))
+            .py(px(4.))
+            .max_w(window.viewport_size().width)
+            .bg(theme.plate())
+            .text_color(theme.onplate())
+            .refine_style(&self.style)
+            .child(content)
     }
 }
 
@@ -161,8 +234,7 @@ impl RenderOnce for Tooltip {
                     .min(visible.size.width / 2.)
                     .min(visible.size.height / 2.);
                 let room = visible.inset(margin);
-                let mut label = TooltipLabel::new(self.text.clone())
-                    .key(key.clone())
+                let mut label = floats(TooltipLabel::new(self.text.clone()).key(key.clone()))
                     .into_any_element();
                 let natural = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
                 let mut measured = label.layout_as_root(natural, window, cx);
@@ -171,7 +243,7 @@ impl RenderOnce for Tooltip {
                 if measured.width > room.size.width {
                     let mut wrapped = TooltipLabel::new(self.text).key(key);
                     wrapped.limit = Some(room.size);
-                    label = wrapped.into_any_element();
+                    label = floats(wrapped).into_any_element();
                     measured = label.layout_as_root(natural, window, cx);
                 }
                 let origin = tip_origin(host, measured, room, self.placement);
@@ -184,8 +256,8 @@ impl RenderOnce for Tooltip {
         .inset_0();
         deferred(div().absolute().inset_0().child(overlay).with_animation(
             "tip-fade",
-            Animation::new(TIP_WAIT + TIP_FADE),
-            |layer, progress| layer.opacity(fade_in(progress)),
+            Animation::new(self.delay.saturating_add(TIP_FADE)),
+            move |layer, progress| layer.opacity(fade_in(progress, self.delay)),
         ))
     }
 }
@@ -241,8 +313,11 @@ fn tip_origin(
 
 /// How visible the label is when `progress` of the wait and the fade has passed: nothing while it waits (the draft's
 /// `delay-150`), then along the curve of the draft's `transition-opacity`.
-fn fade_in(progress: f32) -> f32 {
-    let waited = TIP_WAIT.as_secs_f32() / (TIP_WAIT + TIP_FADE).as_secs_f32();
+fn fade_in(progress: f32, delay: Duration) -> f32 {
+    if progress >= 1. {
+        return 1.;
+    }
+    let waited = delay.as_secs_f32() / delay.saturating_add(TIP_FADE).as_secs_f32();
     if progress <= waited {
         return 0.;
     }
@@ -453,10 +528,11 @@ mod tests {
 
     #[test]
     fn a_tip_waits_then_fades_in() {
-        assert_eq!(fade_in(0.), 0.);
-        assert_eq!(fade_in(0.49), 0.);
-        assert_eq!(fade_in(0.75), motion::standard(0.5));
-        assert_eq!(fade_in(1.), 1.);
+        assert_eq!(fade_in(0., TIP_WAIT), 0.);
+        assert_eq!(fade_in(0.49, TIP_WAIT), 0.);
+        assert_eq!(fade_in(0.75, TIP_WAIT), motion::standard(0.5));
+        assert_eq!(fade_in(1., TIP_WAIT), 1.);
+        assert_eq!(fade_in(0.5, Duration::ZERO), motion::standard(0.5));
     }
 
     /// A tip shown under a host, as the pointer leaves it.
@@ -845,15 +921,13 @@ mod kit_shape {
                 &crate::theme::Scheme::SASEON,
                 crate::theme::ThemeMode::Light,
             ));
+            // The key is written as the system writes it: ⌘I here, on every system the test runs on.
+            crate::test::system(cx, gpui::OperatingSystem::Mac);
             cx.bind_keys([gpui::KeyBinding::new("cmd-i", Info, None)]);
         });
         let (_, mut window) = crate::test::open(cx, |_, _| Probe);
         window.run_until_parked();
         let tree = crate::test::a11y_tree(&mut window);
-        assert!(tree.contains("Info"), "{tree}");
-        assert!(
-            tree.contains("Info ⌘I") || tree.contains("Info cmd-i") || tree.contains("Info Ctrl+I"),
-            "{tree}"
-        );
+        assert!(tree.contains("Info ⌘I"), "{tree}");
     }
 }

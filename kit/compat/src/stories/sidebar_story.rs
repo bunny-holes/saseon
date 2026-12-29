@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/story/src/stories/sidebar_story.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/story/src/stories/sidebar_story.rs.
 // Changed by saseon: `gpui_kit` is `saseon`, and an icon it reads is saseon's own; nothing else.
 
 use std::collections::HashMap;
@@ -637,7 +637,7 @@ impl Render for SidebarStory {
                                             })
                                             .when(ix == 0, |this| {
                                                 this.suffix(|_, _| {
-                                                    Badge::new().dot().count(1).child(
+                                                    Badge::new().dot().child(
                                                         div()
                                                             .p_0p5()
                                                             .child(Icon::new(IconName::Bell)),
