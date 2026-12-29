@@ -17,8 +17,10 @@ default = ["gpui"]
 # The tokens as GPUI colours: `Theme`, the app's global, and setting it from the system's look. Without it the crate is
 # the numbers alone, for a build script, a web tool or another toolkit.
 gpui = ["dep:gpui"]
+shadcn = ["dep:cssparser"]
 
 [dependencies]
+cssparser = { version = "0.38", default-features = false, optional = true }
 gpui = { workspace = true, optional = true }
 
 [dev-dependencies]

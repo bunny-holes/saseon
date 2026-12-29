@@ -1,7 +1,7 @@
 //! The examples of [`Skeleton`].
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
-use saseon::draw::Cut;
+use saseon::draw::{Chamfer, cut};
 use saseon::skeleton::Skeleton;
 
 use super::Demo;
@@ -38,7 +38,7 @@ fn card() -> impl IntoElement {
         Skeleton::new()
             .id("card")
             .accessibility_label("Loading")
-            .cut(Cut::top_right(12.)),
+            .cut(cut(Chamfer::Row)),
     )
 }
 

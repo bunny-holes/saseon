@@ -24,8 +24,8 @@ quad   #981a1a  8,171 73x1
 quad   #981a1a  8,172 1x34
 quad   #981a1a  80,172 1x34
 quad   #981a1a  8,206 73x1
-path   #88888e  8,243 24x24         edges 18 curved
-path   #ed5f1e  20,243 12.02x21.71  edges 13 curved
+path   #88888e  8,243 24x24         edges 16 curved
+path   #ed5f1e  20,243 12.02x21.71  edges 12 curved
 icon   #5a5a5f  26,23 16x16
 text   #5a5a5f  50,30 50.5x10       glyphs 6
 icon   #5a5a5f  21,66 16x16

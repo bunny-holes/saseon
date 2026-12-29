@@ -442,7 +442,7 @@ mod tests {
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
         let log = window.update(|_, cx| cx.global::<Inspector>().log.clone());
-        for (x, y) in [(480., 80.), (480., 35.), (480., 80.), (225., 180.)] {
+        for (x, y) in [(480., 100.), (480., 46.), (480., 100.), (225., 180.)] {
             window.simulate_mouse_move(point(px(x), px(y)), None, Modifiers::none());
             window.run_until_parked();
         }

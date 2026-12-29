@@ -2,8 +2,10 @@
   import { m } from "#lib/paraglide/messages.js";
   import { ParaglideMessage } from "@inlang/paraglide-js-svelte";
   import Colour from "#lib/Colour.svelte";
+  import Dots from "#lib/Dots.svelte";
   import Drawing from "#lib/Drawing.svelte";
   import Figures from "#lib/Figures.svelte";
+  import Form from "#lib/Form.svelte";
   import Hero from "#lib/Hero.svelte";
   import Icons from "#lib/Icons.svelte";
   import Index from "#lib/Index.svelte";
@@ -12,6 +14,7 @@
   import { parts } from "#lib/parts.ts";
   import Platforms from "#lib/Platforms.svelte";
   import Principles from "#lib/Principles.svelte";
+  import Screens from "#lib/Screens.svelte";
   import Type from "#lib/Type.svelte";
   import Use from "#lib/Use.svelte";
   import type { PageProps } from "./$types";
@@ -32,14 +35,17 @@
     <Hero version={data.version} count={parts.length} />
     <Figures parts={parts.length} schemes={data.schemes.length} />
     <Principles numeral="I" />
-    <Platforms numeral="II" />
-    <Index numeral="III" />
-    <Colour numeral="IV" schemes={data.schemes} pairings={data.pairings} tokens={data.tokens} />
-    <Type numeral="V" />
-    <Drawing numeral="VI" />
-    <Icons numeral="VII" glyphs={data.glyphs} />
-    <Kit numeral="VIII" />
-    <Use numeral="IX" code={data.code} />
+    <Screens numeral="II" />
+    <Platforms numeral="III" />
+    <Index numeral="IV" />
+    <Colour numeral="V" schemes={data.schemes} pairings={data.pairings} tokens={data.tokens} />
+    <Type numeral="VI" {...data.type} />
+    <Form numeral="VII" {...data.form} />
+    <Dots numeral="VIII" {...data.dots} />
+    <Drawing numeral="IX" />
+    <Icons numeral="X" glyphs={data.glyphs} />
+    <Kit numeral="XI" />
+    <Use numeral="XII" code={data.code} />
   </main>
   <footer class="mt-[clamp(72px,10vw,136px)] grid gap-x-14 gap-y-5 border-t border-hair pt-7 lg:grid-cols-[13rem_minmax(0,1fr)]">
     <p class="micro">{m.colophon()}</p>

@@ -16,7 +16,7 @@ use gpui_base::{StyledExt as _, Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring, focus_visible, plate};
+use crate::draw::{Chamfer, Cut, cut, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
@@ -145,7 +145,7 @@ impl Notification {
         Self {
             id: None,
             style: StyleRefinement::default(),
-            cut: Cut::bottom_right(CUT),
+            cut: cut(Chamfer::Row),
             type_: None,
             title: None,
             message: None,
@@ -549,8 +549,6 @@ impl Styled for Notification {
 
 /// The draft's `border` is the plate's own colour, so it only takes this much room.
 const BORDER: f32 = 1.;
-/// The corner the toast has cut.
-const CUT: f32 = 9.;
 const ICON_BOX: f32 = 32.;
 const ICON: f32 = 18.;
 /// The draft's `gap-3`: between the icon box, the parts and the lines.

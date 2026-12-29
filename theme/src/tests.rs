@@ -4,7 +4,10 @@ use std::collections::{BTreeSet, HashMap};
 
 use gpui::{Hsla, WindowAppearance};
 
-use crate::{ActiveTheme as _, Oklch, Role, Scheme, Shade, Theme, ThemeMode, Token, oklch};
+use crate::{
+    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Oklch, Pace, Role, SANS, STENCIL, Scheme,
+    Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
+};
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
@@ -161,6 +164,10 @@ fn line_css() -> (Vec<CssToken<'static>>, Vec<CssMix<'static>>) {
         else {
             continue;
         };
+        if value.ends_with("%, transparent)") {
+            // A colour let through, the field of dots, which a test of its own reads.
+            continue;
+        }
         if let Some(sides) = value
             .strip_prefix("light-dark(")
             .and_then(|rest| rest.strip_suffix(')'))
@@ -232,6 +239,26 @@ fn token(theme: &Theme, name: &str) -> Hsla {
 }
 
 #[test]
+fn the_web_sets_each_step_of_text_in_the_same_font_size_line_and_weight() {
+    for step in Step::ALL {
+        let font = match step.family() {
+            STENCIL => "stencil",
+            DISPLAY => "display",
+            SANS => "sans",
+            _ => "mono",
+        };
+        let written = format!(
+            "@utility step-{} {{\n  font: {} {}px/{}px var(--font-{font});\n}}",
+            step.name(),
+            step.weight(),
+            step.size(),
+            step.line_height()
+        );
+        assert!(LINE_CSS.contains(&written), "line.css has {written}");
+    }
+}
+
+#[test]
 fn line_css_pairs_the_tokens_theme_new_pairs_in_light_and_in_dark() {
     let (tokens, mixes) = line_css();
     // The same tokens in both: line.css gives each a shade for light and for dark, and Theme has one token for both.
@@ -297,6 +324,60 @@ fn line_css_pairs_the_tokens_theme_new_pairs_in_light_and_in_dark() {
             }
         }
     }
+}
+
+/// What `line.css` gives the custom property `name`, without its semicolon.
+fn declared(name: &str) -> &'static str {
+    LINE_CSS
+        .lines()
+        .find_map(|line| line.trim().strip_prefix(name)?.strip_prefix(": "))
+        .unwrap_or_else(|| panic!("line.css declares {name}"))
+        .trim_end_matches(';')
+}
+
+/// The custom properties `line.css` declares whose name starts with `prefix`, each once.
+fn named(prefix: &str) -> BTreeSet<&'static str> {
+    LINE_CSS
+        .lines()
+        .filter_map(|line| line.trim().split_once(": "))
+        .filter_map(|(name, _)| name.strip_prefix(prefix))
+        .collect()
+}
+
+#[test]
+fn line_css_writes_the_steps_of_form() {
+    let px = |name: String| declared(&name).trim_end_matches("px").parse::<f32>();
+    for chamfer in Chamfer::ALL {
+        assert_eq!(px(format!("--cut-{}", chamfer.name())), Ok(chamfer.px()));
+    }
+    assert_eq!(named("--cut-"), Chamfer::ALL.map(Chamfer::name).into());
+    for stroke in Stroke::ALL {
+        assert_eq!(px(format!("--stroke-{}", stroke.name())), Ok(stroke.px()));
+    }
+    assert_eq!(named("--stroke-"), Stroke::ALL.map(Stroke::name).into());
+    assert_eq!(px("--hatch-period".to_owned()), Ok(Hatch::PERIOD));
+    assert_eq!(px("--hatch-line".to_owned()), Ok(Hatch::LINE));
+    for dot in Dot::ALL {
+        assert_eq!(
+            declared(&format!("--dot-{}", dot.name())).parse(),
+            Ok(dot.share())
+        );
+    }
+    assert_eq!(named("--dot-"), Dot::ALL.map(Dot::name).into());
+    for pace in Pace::ALL {
+        assert_eq!(
+            declared(&format!("--pace-{}", pace.name())),
+            format!("{}ms", pace.ms())
+        );
+    }
+    assert_eq!(named("--pace-"), Pace::ALL.map(Pace::name).into());
+    for fade in Fade::ALL {
+        assert_eq!(
+            declared(&format!("--fade-{}", fade.name())).parse(),
+            Ok(fade.share())
+        );
+    }
+    assert_eq!(named("--fade-"), Fade::ALL.map(Fade::name).into());
 }
 
 #[test]
@@ -447,6 +528,68 @@ fn the_window_is_followed_again_only_while_no_look_is_held(cx: &mut gpui::TestAp
     window.update(|window, cx| Theme::change(None, Some(window), cx));
     window.update(|window, cx| set_theme(&Scheme::SASEON, window, cx));
     assert_eq!(theme(window), Theme::new(&Scheme::SASEON, ThemeMode::Light));
+}
+
+/// What is told by it alone would need 3:1; a field is there to say nothing stands in it, and is quieter.
+#[test]
+fn a_field_of_dots_is_the_hair_at_a_third_in_the_crate_and_on_the_web() {
+    let theme = Theme::new(&Scheme::SASEON, ThemeMode::Dark);
+    assert_eq!(theme.field(), theme.hair().opacity(0.34));
+    assert_eq!(
+        declared("--field"),
+        "color-mix(in oklab, var(--hair) 34%, transparent)"
+    );
+}
+
+#[test]
+fn what_stands_on_the_plate_is_drawn_in_the_other_look_on_this_looks_plate() {
+    for scheme in Scheme::ALL {
+        for (look, other) in [
+            (ThemeMode::Light, ThemeMode::Dark),
+            (ThemeMode::Dark, ThemeMode::Light),
+        ] {
+            let theme = Theme::new(scheme, look);
+            let on = theme.inverted();
+            assert_eq!((on.scheme(), on.mode()), (theme.scheme(), other));
+            assert_eq!(on.panel(), theme.plate());
+            assert_eq!(on.ink(), theme.onplate());
+            assert_eq!(on.muted(), Theme::new(scheme, other).muted());
+            // What floats over the window does not stand on the plate, however many plates are under it.
+            assert_eq!(on.floating(), theme);
+            assert_eq!(on.inverted().floating(), theme);
+            assert_eq!(on.inverted().panel(), on.plate());
+            assert_eq!(theme.floating(), theme);
+        }
+    }
+}
+
+/// An app that draws its windows again when its theme changes would do so in every frame that draws a chosen row, were
+/// the row's look a change of the theme.
+#[gpui::test]
+fn a_look_a_part_is_drawn_in_is_no_change_of_the_theme(cx: &mut gpui::TestAppContext) {
+    let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+    let heard = std::rc::Rc::new(std::cell::Cell::new(0));
+    cx.update(|cx| {
+        cx.set_global(theme);
+        let heard = heard.clone();
+        cx.observe_global::<Theme>(move |_| heard.set(heard.get() + 1))
+            .detach();
+    });
+    let before = heard.get();
+    cx.update(|cx| {
+        theme.inverted().scope(cx, |cx| {
+            assert_eq!(*cx.theme(), theme.inverted());
+            // The last begun is the one drawn in, and the one before it comes back.
+            theme.scope(cx, |cx| assert_eq!(*cx.theme(), theme));
+            assert_eq!(*cx.theme(), theme.inverted());
+        });
+        assert_eq!(*cx.theme(), theme);
+    });
+    assert_eq!(
+        heard.get(),
+        before,
+        "nothing that observes the theme hears of it"
+    );
 }
 
 #[test]

@@ -23,9 +23,10 @@ pub(crate) fn command(tasks: &Tasks, words: &[&str]) -> Outcome {
     }
 }
 
-/// macOS: drawn headless with Metal and CoreText, as the window draws them, by the gallery's own ignored test.
+/// macOS: drawn headless with Metal and CoreText, as the window draws them, by the gallery's own ignored tests. The whole
+/// screens the homepage shows are drawn with them.
 fn macos(tasks: &Tasks) -> Outcome {
-    tasks.test(&["--", "--ignored", "macos_pictures"])?;
+    tasks.test(&["--", "--ignored", "macos_pictures", "screen_pictures"])?;
     Ok(())
 }
 
@@ -105,7 +106,14 @@ fn windows(_: &Tasks) -> Outcome {
     Err("the Windows pictures are taken on Windows".into())
 }
 
-/// Puts the pictures in target/shots on the site as WebP, for the homepage. Needs cwebp.
+/// The gallery's window on each platform, in both looks, as the homepage shows it.
+pub(crate) const PLATFORMS: [&str; 5] = ["ios", "linux", "macos", "web", "windows"];
+/// The gallery's whole screens the homepage shows beside them, in both looks.
+const SCREENS: [&str; 3] = ["desk", "rig", "settings"];
+/// None is wider on the page than the gallery's own window.
+const WIDEST: u32 = 1920;
+
+/// Puts the pictures in target/shots that the homepage shows on the site, as WebP. Needs cwebp.
 pub(crate) fn webp(_: &Tasks, words: &[&str]) -> Outcome {
     if !words.is_empty() {
         return usage("webp");
@@ -113,23 +121,32 @@ pub(crate) fn webp(_: &Tasks, words: &[&str]) -> Outcome {
     let out = Path::new("site/static/shots");
     folder(out)?;
     let shots = Path::new("target/shots");
-    let mut pictures: Vec<_> = fs::read_dir(shots)
-        .map_err(|error| format!("{}: {error}", shots.display()))?
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.extension().is_some_and(|extension| extension == "png"))
-        .collect();
-    pictures.sort();
-    for picture in pictures {
-        let name = picture
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        run(Command::new("cwebp")
-            .args(["-quiet", "-q", "90", "-m", "6"])
+    let pictures = PLATFORMS
+        .iter()
+        .chain(&SCREENS)
+        .flat_map(|name| ["light", "dark"].map(|look| format!("{name}-{look}")))
+        .map(|name| (shots.join(format!("{name}.png")), name))
+        .filter(|(picture, _)| picture.exists());
+    for (picture, name) in pictures {
+        let mut smaller = Command::new("cwebp");
+        smaller.args(["-quiet", "-q", "90", "-m", "6"]);
+        if width(&picture)? > WIDEST {
+            smaller.args(["-resize", &WIDEST.to_string(), "0"]);
+        }
+        run(smaller
             .arg(&picture)
             .arg("-o")
             .arg(out.join(format!("{name}.webp"))))?;
     }
     Ok(())
+}
+
+/// How wide the PNG at `picture` is: the first four bytes of its header chunk.
+fn width(picture: &Path) -> Result<u32, Box<dyn std::error::Error>> {
+    let bytes = fs::read(picture).map_err(|error| format!("{}: {error}", picture.display()))?;
+    let wide = bytes
+        .get(16..20)
+        .and_then(|wide| wide.try_into().ok())
+        .ok_or_else(|| format!("{} is no PNG", picture.display()))?;
+    Ok(u32::from_be_bytes(wide))
 }

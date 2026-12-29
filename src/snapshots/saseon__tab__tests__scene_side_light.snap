@@ -8,14 +8,13 @@ quad  #f5f5f3    0,0 64x200
 quad  #88888e    63,0 1x200
 quad  #f5f5f3    64,0 64x200
 quad  #88888e    127,0 1x200
-quad  #ebebe9    8,16 48x48
-quad  #b13c16    8,24 3x32
-quad  #ebebe973  72,68 48x48
-quad  #b13c1673  72,76 3x32
-icon  #0d0d0f    21,29 22x22
+quad  #ebebe9    8,68 48x48
+path  #0d0d0f    8,16 48x48      corners 8,16 48,16 56,24 56,64 8,64
+path  #0d0d0f73  72,68 48x48     corners 72,68 112,68 120,76 120,116 72,116
+icon  #f5f5f3    21,29 22x22
 icon  #5a5a5f73  85,29 22x22
 icon  #0d0d0f    21,81 22x22
-icon  #0d0d0f73  85,81 22x22
+icon  #f5f5f373  85,81 22x22
 icon  #5a5a5f    21,133 22x22
 quad  #ed5f1e    40,128 8x8
 text  #f5f5f300  73,91.5 57x7.5  glyphs 8
@@ -26,15 +25,13 @@ quad  #f5f5f3    0,0 64x200
 quad  #88888e    63,0 1x200
 quad  #f5f5f3    64,0 64x200
 quad  #88888e    127,0 1x200
-quad  #ebebe9    8,16 48x48
-quad  #b13c16    8,24 3x32
-quad  #ebebe973  72,68 48x48
-quad  #b13c1673  72,76 3x32
-icon  #0d0d0f    21,29 22x22
+path  #0d0d0f    8,16 48x48        corners 8,16 48,16 56,24 56,64 8,64
+path  #0d0d0f73  72,68 48x48       corners 72,68 112,68 120,76 120,116 72,116
+icon  #f5f5f3    21,29 22x22
 icon  #5a5a5f73  85,29 22x22
 icon  #5a5a5f    21,81 22x22
-icon  #0d0d0f73  85,81 22x22
+icon  #f5f5f373  85,81 22x22
 icon  #5a5a5f    21,133 22x22
 quad  #ed5f1e    40,128 8x8
-path  #d54e19    3.5,11.5 57x57    edges 17
+path  #d54e19    3.5,11.5 57x57    edges 21
 text  #f5f5f300  73,39.5 42.5x7.5  glyphs 6

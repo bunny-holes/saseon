@@ -7,10 +7,11 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
+use crate::draw::{Chamfer, cut, plate};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Tone};
+use crate::theme::{ActiveTheme as _, Tone};
 
 /// How a [`GroupBox`]'s content stands: as it is, on a fill, or in a frame.
 #[derive(Debug, Clone, Default, Copy, PartialEq, Eq, Hash)]
@@ -18,7 +19,7 @@ pub enum GroupBoxVariant {
     /// On the panel, without room around it.
     #[default]
     Normal,
-    /// A step off the panel, with room around it.
+    /// A plate a step off the panel, cut at its top right, with room around it.
     Fill,
     /// In a hair frame, with room around it.
     Outline,
@@ -74,8 +75,9 @@ pub trait GroupBoxVariants: Sized {
 }
 
 /// Related content under a title, GPUI Kit's `GroupBox`: a muted label over the content, which stands on the panel,
-/// on a fill a step off it, or in a hair frame ([`GroupBoxVariants`]), and a small muted line under it. A screen reader
-/// reads it as a group, named by [`Self::accessibility_label`].
+/// on a fill a step off it, or in a hair frame ([`GroupBoxVariants`]), and a small muted line under it. Given a height,
+/// its fill or its frame takes all of it, so boxes side by side end on one line. A screen reader reads it as a group,
+/// named by [`Self::accessibility_label`].
 #[derive(IntoElement)]
 pub struct GroupBox {
     id: Option<ElementId>,
@@ -202,19 +204,26 @@ impl RenderOnce for GroupBox {
                 )
             })
             .child(
+                // A box given a height fills it.
                 div()
+                    .flex_grow(1.)
                     .flex()
                     .flex_col()
                     .gap_by(Space::Near)
                     .child(
                         div()
+                            .flex_grow(1.)
                             .flex()
                             .flex_col()
                             .gap_by(Space::Inset)
                             .step(Step::Body)
                             .tone(Tone::Ink, &theme)
                             .when(self.variant == GroupBoxVariant::Fill, |content| {
-                                content.fill(Fill::Panel2, &theme)
+                                content.relative().child(plate(
+                                    cut(Chamfer::Row),
+                                    Some(theme.panel2()),
+                                    None,
+                                ))
                             })
                             .when(self.variant == GroupBoxVariant::Outline, |content| {
                                 content.border_1().border_color(theme.hair())
@@ -237,9 +246,10 @@ impl RenderOnce for GroupBox {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Context, Render, px};
+    use gpui::{Context, Render, TestAppContext, px};
 
     use super::*;
+    use crate::theme::{Scheme, Theme, ThemeMode};
 
     struct Probe;
 
@@ -268,6 +278,32 @@ mod tests {
     }
 
     crate::test::states!(|_, _| Probe, (280., 380.), ["normal", "fill", "outline"]);
+
+    /// A box as high as the one beside it asks.
+    struct Beside;
+
+    impl Render for Beside {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(400.)).flex().child(div().h(px(200.))).child(
+                GroupBox::new().outline().child(
+                    div()
+                        .debug_selector(|| "inside".into())
+                        .flex_1()
+                        .min_h(px(20.)),
+                ),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn a_box_given_a_height_fills_it(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, mut window) = crate::test::open(cx, |_, _| Beside);
+        window.run_until_parked();
+        let inside = window.debug_bounds("inside").expect("it is drawn");
+        // All but the frame and the room in it.
+        assert_eq!(inside.size.height, px(200. - 2. * (1. + Space::Inset.px())));
+    }
 }
 
 #[cfg(test)]

@@ -5,9 +5,10 @@ expression: "test::a11y_tree(&mut window)"
 Window
   Label  value=Saseon
   Label  value="A line language for GPUI"
-  TabList "Pages"  orientation=Horizontal size_of_set=2
+  TabList "Pages"  orientation=Horizontal size_of_set=3
     Tab "Examples"  on_action=Click,Focus position_in_set=0 selected=false
     Tab "Library"  on_action=Click,Focus position_in_set=1 selected=true
+    Tab "Screens"  on_action=Click,Focus position_in_set=2 selected=false
   Label  value=MACOS
   Label  value=COLOUR
   Label  value=GROUND
@@ -21,14 +22,46 @@ Window
   Label  value=PLATE
   Label  value=ONACCENT
   Label  value=TYPE
+  Label  value="A PLACE"
+  Label  value=Desk
+  Label  value="A MEASURE"
+  Label  value="7.2 98% 12:45"
+  Label  value="A NAME"
   Label  value="Chakra Petch"
+  Label  value="A SENTENCE"
   Label  value="Inter Tight sets what a window says."
-  Label  value="JetBrains Mono  0123456789  {}[]=>"
-  Label  value="Micro: small, spaced, mono"
+  Label  value="A FACT"
+  Label  value="JetBrains Mono 10.0.1.24:24800"
+  Label  value=LETTERING
+  Label  value="ABCDEFGHI JKLMNOPQR STUVWXYZ"
+  Label  value="0123456789 — + − = ×"
+  Label  value=". , : ; … · • ! ? ( ) / % ° - – ← ↑ → ↓"
+  Label  value="ÀÁÂÃÄÅ ÆÇÐÑØÞẞ"
+  Label  value=FORM
+  Label  value="KEY 8"
+  Label  value="ROW 14"
+  Label  value="PLATE 22"
+  Label  value="WINDOW 30"
+  Label  value="FIELD 0.36"
+  Label  value="EDGE 0.5"
+  Label  value="LIT 0.6"
+  Label  value="HATCHED 0.68"
+  Label  value="SWOLLEN 2"
+  Label  value="HAIR 1"
+  Label  value="LINE 1.5"
+  Label  value="MARK 2"
+  Label  value="BAR 4"
+  Label  value="WALL 6"
+  Label  value="ANSWER 150"
+  Label  value="SETTLE 200"
+  Label  value="SLIDE 300"
+  Label  value="TURN 800"
+  Label  value="SWEEP 2000"
   Label  value=DRAWING
   Label  value=PLATE
   Label  value=DASHED
   Label  value=HATCH
+  Label  value=FIELD
   Label  value=MARKS
   Label  value=RINGS
   Button "Close"  on_action=Click
@@ -88,9 +121,13 @@ Window
   Label  value=Strong
   Label  value=Lead
   Label  value=Title
+  Label  value=Name
   Label  value=Heading
+  Label  value=Banner
   Label  value=Figure
+  Label  value=Sign
   Label  value=Mono
+  Label  value=Value
   Label  value=SPACE
   Label  value="Hair 2"
   Label  value="Tight 4"

@@ -1,6 +1,8 @@
 //! The tokens as GPUI draws them: [`Theme`], one scheme's tokens in one look, set as the app's global, and set again as
 //! the system's look changes.
 
+use std::borrow::BorrowMut;
+
 use gpui::{App, Global, Hsla, Window};
 
 use crate::notification::NotificationSettings;
@@ -16,6 +18,10 @@ pub struct Theme {
     scheme: &'static Scheme,
     mode: ThemeMode,
     tokens: [Hsla; Token::ALL.len()],
+    /// The look of the window under the fill this is the theme on: see [`Theme::on`]. None when it is on none.
+    under: Option<ThemeMode>,
+    /// Whether it is the theme on a colour, where every mark is drawn in the one for text on it.
+    on_colour: bool,
     /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
     pub notification: NotificationSettings,
 }
@@ -52,17 +58,16 @@ accessors! {
     hair => Hair,
     /// The draft's `--faint`: the line of a box that only says something, quieter than `hair`.
     faint => Faint,
-    /// The one colour that calls the eye: what is on, chosen or new.
+    /// The one colour that calls the eye: what is on, new or this one. What is chosen of several is the plate.
     accent => Accent,
-    /// The filled surface of a notice: the ink colour, so it stands out from the panel.
+    /// What is chosen, and the filled surface of a notice: the ink colour, so it stands out from the panel.
     plate => Plate,
     /// Text and lines on the plate.
     onplate => OnPlate,
     /// Text and lines on the accent.
     onaccent => OnAccent,
     /// The accent dark enough in light, and light enough in dark, to be read as text on the panel and to stand 3:1 as a
-    /// line on `panel2`, where the accent itself is too light: a link, what is under way, the chosen cell of a row under
-    /// the pointer.
+    /// line on `panel2`, where the accent itself is too light: a link, what is under way.
     signal => Signal,
     /// The focus ring, the keyboard's mark round the control it is on: the accent, a step darker in light, so it stands
     /// 3:1 on `panel2` as well as on the panel in every scheme.
@@ -124,6 +129,8 @@ impl Theme {
             scheme,
             mode,
             tokens: Token::ALL.map(|token| scheme.token(token, mode).to_hsla()),
+            under: None,
+            on_colour: false,
             notification: NotificationSettings::default(),
         }
     }
@@ -133,6 +140,119 @@ impl Theme {
         let result = edit(cx.global_mut::<Theme>());
         cx.refresh_windows();
         result
+    }
+
+    /// The theme of what stands on the plate: the scheme's other look, with this look's plate for its panel. What is
+    /// chosen turns over, so its muted words, its lines and its marks are drawn in these and keep the contrast they have
+    /// on the panel.
+    ///
+    /// ```
+    /// use saseon_theme::{Scheme, Theme, ThemeMode};
+    ///
+    /// let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
+    /// assert_eq!(theme.inverted().panel(), theme.plate());
+    /// assert_eq!(theme.inverted().ink(), theme.onplate());
+    /// ```
+    #[must_use]
+    pub fn inverted(&self) -> Self {
+        if self.on_colour {
+            return self.on_colour(self.plate(), self.onplate());
+        }
+        let other = match self.mode {
+            ThemeMode::Light => ThemeMode::Dark,
+            ThemeMode::Dark => ThemeMode::Light,
+        };
+        let mut inverted = Self {
+            under: Some(self.under.unwrap_or(self.mode)),
+            notification: self.notification,
+            ..Self::new(self.scheme, other)
+        };
+        // An imported palette may not mirror the two modes. Keep precisely
+        // the ink supplied for this surface, including on a second inversion.
+        inverted.tokens[Token::Panel as usize] = self.plate();
+        inverted.tokens[Token::Ink as usize] = self.onplate();
+        inverted.tokens[Token::Plate as usize] = self.onplate();
+        inverted.tokens[Token::OnPlate as usize] = self.plate();
+        inverted
+    }
+
+    /// The theme of what stands on a box filled with `fill`. On the plate it is [`Self::inverted`]. On the accent and on
+    /// a status colour every word, line and mark is drawn in the colour for text on it, the only one that reads there: the
+    /// muted words and the lines nearer to the fill, a filled button turned over. On the panel and the ground it is this
+    /// theme.
+    ///
+    /// ```
+    /// use saseon_theme::{Fill, Scheme, Theme, ThemeMode};
+    ///
+    /// let theme = Theme::new(&Scheme::SASEON, ThemeMode::Dark);
+    /// let on = theme.on(Fill::Accent);
+    /// assert_eq!((on.panel(), on.ink()), (theme.accent(), theme.onaccent()));
+    /// assert_eq!((on.plate(), on.onplate()), (theme.onaccent(), theme.accent()));
+    /// ```
+    #[must_use]
+    pub fn on(&self, fill: Fill) -> Self {
+        match fill {
+            Fill::Plate => return self.inverted(),
+            Fill::Accent | Fill::Success | Fill::Warning | Fill::Error => {}
+            _ => return *self,
+        }
+        let (back, fore) = self.fill(fill);
+        self.on_colour(back, fore)
+    }
+
+    /// The theme on a box of `back`, all of it drawn from `fore`, the one colour that reads there.
+    fn on_colour(&self, back: Hsla, fore: Hsla) -> Self {
+        let toward = |share: f32| back.blend(fore.opacity(share));
+        // Under the pointer a control steps away from its words, which then stand out more and not less.
+        let away = if fore.l < back.l {
+            gpui::white()
+        } else {
+            gpui::black()
+        };
+        Self {
+            under: Some(self.under.unwrap_or(self.mode)),
+            on_colour: true,
+            tokens: Token::ALL.map(|token| match token {
+                Token::Ground
+                | Token::Panel
+                | Token::OnPlate
+                | Token::OnAccent
+                | Token::OnSuccess
+                | Token::OnWarning
+                | Token::OnError => back,
+                Token::Panel2 | Token::Selection => back.blend(away.opacity(0.2)),
+                // How near to the fill words may be and keep 4.5:1, and a line 3:1, in every scheme.
+                Token::Muted => toward(0.95),
+                Token::Hair => toward(0.7),
+                Token::Faint => toward(0.35),
+                _ => fore,
+            }),
+            ..*self
+        }
+    }
+
+    /// The theme of what floats over the window: the one round the plate for what stands on one ([`Self::inverted`]),
+    /// and this one for the rest. A menu opened from a chosen row is not on the plate, so it looks as any other row's.
+    #[must_use]
+    pub fn floating(&self) -> Self {
+        match self.under {
+            Some(mode) => Self {
+                notification: self.notification,
+                ..Self::new(self.scheme, mode)
+            },
+            None => *self,
+        }
+    }
+
+    /// Runs `draw` with this theme as `cx.theme()`, and the app's again after: for a part of a window that is made or
+    /// drawn in a look of its own. It is no change of the app's theme, so nothing that observes that hears of it.
+    ///
+    /// `saseon::theme::in_mode` and `on_plate` do it for an element, which is laid out and drawn after it is made.
+    pub fn scope<C: BorrowMut<App>, R>(self, cx: &mut C, draw: impl FnOnce(&mut C) -> R) -> R {
+        cx.borrow_mut().default_global::<Drawn>().0.push(self);
+        let drawn = draw(cx);
+        cx.borrow_mut().default_global::<Drawn>().0.pop();
+        drawn
     }
 
     /// The scheme the tokens are paired out of.
@@ -201,10 +321,18 @@ impl Theme {
     /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
     pub fn hover(&self, color: Hsla) -> Hsla {
         if color == self.plate() {
-            color.blend(self.panel().opacity(0.22))
+            // On a colour the plate and its words have less between them to give.
+            let share = if self.on_colour { 0.05 } else { 0.22 };
+            color.blend(self.panel().opacity(share))
         } else {
             color.blend(self.ink().opacity(0.18))
         }
+    }
+
+    /// What a field of dots is drawn in, where nothing stands: the hair at a third. It is a decoration, under the 3:1 a
+    /// mark that says something needs, so nothing is told by it alone.
+    pub fn field(&self) -> Hsla {
+        self.hair().opacity(0.34)
     }
 
     /// The colour `tone` names in this theme.
@@ -263,6 +391,8 @@ impl Theme {
     /// The colour `danger` names in this theme.
     pub fn danger(&self, danger: Danger) -> Hsla {
         match danger {
+            // Red does not read on a colour: there it is the fill's own ink, and what a command does is said by its words.
+            _ if self.on_colour => self.ink(),
             Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
             Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
             Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),
@@ -270,6 +400,14 @@ impl Theme {
         }
     }
 }
+
+/// The themes parts of a window are drawn in now, over the app's, the last begun at the end: see [`Theme::scope`]. A
+/// global of its own, since one that is changed tells whoever observes it, and an app that draws its windows again when
+/// its theme changes would do so in every frame.
+#[derive(Default)]
+struct Drawn(Vec<Theme>);
+
+impl Global for Drawn {}
 
 /// The look the app holds whatever the system's, set by [`Theme::sync_system_appearance`] and [`Theme::change`]; `None`
 /// follows the system.
@@ -338,7 +476,8 @@ impl Theme {
 
 /// The theme the app has set, read from anywhere the app is: `cx.theme()`. GPUI Kit's name for reading it.
 pub trait ActiveTheme {
-    /// The theme set as the app's global.
+    /// The theme set as the app's global, or the one of the look a part of a window is drawn in while it is drawn
+    /// ([`Theme::scope`]).
     ///
     /// # Panics
     ///
@@ -349,6 +488,8 @@ pub trait ActiveTheme {
 impl ActiveTheme for App {
     #[inline]
     fn theme(&self) -> &Theme {
-        self.global::<Theme>()
+        self.try_global::<Drawn>()
+            .and_then(|drawn| drawn.0.last())
+            .unwrap_or_else(|| self.global::<Theme>())
     }
 }

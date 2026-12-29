@@ -30,7 +30,7 @@ pub(super) fn prepare(_: &str, demo: &mut Demo, _: &mut Window, cx: &mut Context
         return;
     }
     let files: Entity<TreeState> = cx.new(|cx| {
-        TreeState::new(cx).items([
+        let mut files = TreeState::new(cx).items([
             TreeItem::new("src", "src").expanded(true).children([
                 TreeItem::new("src/button", "button").children([
                     TreeItem::new("src/button/toggle.rs", "toggle.rs"),
@@ -46,7 +46,9 @@ pub(super) fn prepare(_: &str, demo: &mut Demo, _: &mut Window, cx: &mut Context
             ]),
             TreeItem::new("Cargo.toml", "Cargo.toml"),
             TreeItem::new("README.md", "README.md"),
-        ])
+        ]);
+        files.set_selected_index(Some(4), cx);
+        files
     });
     demo.held = Some(files.into_any());
 }
@@ -101,8 +103,8 @@ mod tests {
     fn the_keys_open_and_close_a_folder(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Tree, "tree");
         window.update(|window, cx| window.press("tab", cx));
-        // From nothing to src, button, list, and back up to button.
-        for key in ["down", "down", "down", "up"] {
+        // From lib.rs up past button.rs and list to button.
+        for key in ["up", "up", "up"] {
             window.update(|window, cx| window.press(key, cx));
         }
         window.run_until_parked();

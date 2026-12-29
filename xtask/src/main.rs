@@ -15,6 +15,7 @@
 
 mod compare;
 mod ios;
+mod lettering;
 mod shots;
 #[cfg(windows)]
 mod windows;
@@ -74,6 +75,12 @@ fn main() -> ExitCode {
             "[--deploy]",
             "Builds the homepage with the gallery and Burrow's draft beside it, and checks it. --deploy sends it.",
             site,
+        )
+        .task(
+            "lettering",
+            "",
+            "Makes saseon's own font, Saseon Stencil, from its drawing (xtask/src/lettering), for the crate and the web.",
+            lettering::command,
         )
         .task(
             "compat",
@@ -198,6 +205,10 @@ fn web(tasks: &Tasks, words: &[&str]) -> Outcome {
         ])
         .arg(out)
         .arg(module))?;
+    copy(
+        Path::new("site/src/lib/assets/favicon.svg"),
+        &out.join("favicon.svg"),
+    )?;
     copy(Path::new("gallery/web/index.html"), &out.join("index.html"))
 }
 

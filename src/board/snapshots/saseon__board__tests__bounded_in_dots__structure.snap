@@ -1,0 +1,14 @@
+---
+source: src/board/tests.rs
+expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"board\", \"walled\", \"here\", \"off\"]))"
+---
+Window
+  Group "walled"
+  Group "here"
+  Group "off"
+
+
+board   0,0 480x200
+walled  17.5,52.5 125x85
+here    177.5,52.5 125x85
+off     337.5,52.5 125x85

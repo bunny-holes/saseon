@@ -1,0 +1,27 @@
+---
+source: gallery/src/screens.rs
+expression: a11y_tree(&mut window)
+---
+Window
+  Navigation
+    TextInput "Search settings"  on_action=Focus,SetValue placeholder=Search value=""
+      TextRun  value=""
+    List
+      ListItem
+        Button "Sharing"  expanded=false on_action=Click,Focus selected=true
+      ListItem
+        Button "Network"  expanded=false on_action=Click,Focus selected=false
+    Group "More"
+      List
+        ListItem
+          Button "About"  on_action=Click,Focus selected=false
+  Group "Start"
+    Switch "Share when the computer starts"  on_action=Click,Focus toggled=True
+    Switch "Share the clipboard"  on_action=Click,Focus toggled=True
+  Group "Pointer"
+    Button "Cross at: Any edge"  expanded=false on_action=Click,Focus
+    SpinButton "Wait at the edge"  max_numeric_value=1000.0 min_numeric_value=0.0 numeric_value=120.0 numeric_value_step=1.0
+      Button "Decrease"  on_action=Click
+      TextInput "Wait at the edge"  on_action=Focus,SetValue value=120
+        TextRun  value=120
+      Button "Increase"  on_action=Click

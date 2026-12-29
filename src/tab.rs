@@ -1,7 +1,6 @@
-//! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`. Along a row they are drawn as one box, the chosen tab filled
-//! with the plate and a hair between the tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is. Down the side of a
-//! window ([`TabBar::axis`]) they are a column of icons, the chosen one a step off the panel with a bar down its left
-//! edge.
+//! Tabs that show pages: GPUI Kit's `tab::{TabBar, Tab}`. Along a row they are drawn as one box with a hair between the
+//! tabs, as a [`ToggleGroup`](crate::button::ToggleGroup) is, and down the side of a window ([`TabBar::axis`]) as a
+//! column of icons. The chosen tab is a plate in both, cut at its top right.
 
 use std::any::type_name;
 use std::rc::Rc;
@@ -16,9 +15,9 @@ use gpui_base as base;
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, focus_visible};
 use crate::styled::StyledExt as _;
-use crate::theme::{ActiveTheme as _, Theme};
+use crate::theme::{ActiveTheme as _, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Selectable, Sizable, component::Size};
 
@@ -365,9 +364,9 @@ impl TabBar {
     /// runs along a row only.
     ///
     /// Down the side the bar is a column of icons, 64px wide on the panel with a hair down its right edge: each tab is a
-    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is on `panel2`
-    /// with a bar of the signal colour down its left edge. The column has one size, and as many tabs as fit its height,
-    /// unless it scrolls ([`Self::track_scroll`]).
+    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a plate, cut
+    /// at its top right. The column has one size, and as many tabs as fit its height, unless it scrolls
+    /// ([`Self::track_scroll`]).
     #[must_use]
     pub fn axis(mut self, axis: Axis) -> Self {
         self.axis = axis;
@@ -570,7 +569,33 @@ impl RenderOnce for TabBar {
             Axis::Horizontal => look.group(list, &theme, bar),
             Axis::Vertical => side(list, &theme, bar),
         };
+        // The pointer and keyboard select immediately. A travelling index
+        // connects the old tab to the new one without flashing the panel.
+        let index = selected
+            .filter(|_| {
+                axis == Axis::Vertical
+                    && self.prefix.is_none()
+                    && crate::styles::StyleSheet::current(cx).outline_selection == Some(true)
+            })
+            .map(|at| {
+                let y = gpui_base::motion::transition(
+                    (self.id, "index"),
+                    px(SIDE_END + (SIDE_TAB + SIDE_GAP) * at as f32),
+                    gpui_base::motion::Transition::new(crate::motion::Pace::Slide.duration())
+                        .ease(crate::motion::standard),
+                    window,
+                    cx,
+                );
+                div()
+                    .absolute()
+                    .left_0()
+                    .top(y)
+                    .w(px(3.))
+                    .h(px(SIDE_TAB))
+                    .bg(theme.signal())
+            });
         list.refine_style(&self.style)
+            .children(index)
             .children(self.prefix)
             .children(cells)
             .children(self.suffix)
@@ -586,9 +611,6 @@ const SIDE_END: f32 = 16.;
 const SIDE_GAP: f32 = 4.;
 /// The hair down the column's right edge, which takes its pixel from the room beside the tabs.
 const SIDE_LINE: f32 = 1.;
-/// The bar down the chosen tab's left edge, short of the tab's top and bottom.
-const MARK_WIDTH: f32 = 3.;
-const MARK_INSET: f32 = 8.;
 /// The dot of a tab whose page has something new, in from the tab's top and right edges.
 const DOT: f32 = 8.;
 const DOT_INSET: f32 = 8.;
@@ -610,9 +632,9 @@ fn side(list: base::Tabs, theme: &Theme, id: ElementId) -> base::Tabs {
         .bg(theme.panel())
 }
 
-/// Draws `cell` on `host` as a tab down the side: its icon alone, muted until the pointer is on it or it is chosen; the
-/// chosen tab on `panel2` with the signal's bar down its left edge; the `dot` while another tab is chosen; and its name
-/// in a tip at its right, its tooltip or else what assistive technology reads.
+/// Draws `cell` on `host` as a tab down the side: its icon alone, muted until the pointer is on it, when the tab is a
+/// step off the panel too; the chosen tab a plate; the `dot` while another tab is chosen; and its name in a tip at its
+/// right, its tooltip or else what assistive technology reads.
 fn side_tab(
     host: base::Tab,
     cell: Cell,
@@ -638,13 +660,20 @@ fn side_tab(
         let selector = format!("{name}-{part}");
         div().debug_selector(move || selector).absolute()
     };
+    let shape = Outline::current(cx, Chamfer::Key, chosen);
+    let outlined = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
     let mark = chosen.then(|| {
+        let (fill, border) = if outlined {
+            (
+                theme.panel2(),
+                Some(crate::draw::Border::Solid(theme.signal())),
+            )
+        } else {
+            (theme.plate(), None)
+        };
         part("mark")
-            .left_0()
-            .top(px(MARK_INSET))
-            .bottom(px(MARK_INSET))
-            .w(px(MARK_WIDTH))
-            .bg(theme.signal())
+            .inset_0()
+            .child(shape.plate(Some(fill), border))
     });
     let dot = (dot && !chosen).then(|| {
         part("dot")
@@ -653,20 +682,25 @@ fn side_tab(
             .size(px(DOT))
             .bg(theme.accent())
     });
-    let icon = face.icon.map(|icon| {
-        let icon = svg()
-            .path(icon)
-            .flex_none()
-            .size(px(SIDE_ICON))
-            .text_color(if chosen { theme.ink() } else { theme.muted() });
-        // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
-        if chosen || select.is_none() {
-            icon
-        } else {
-            let ink = theme.ink();
-            icon.group_hover(name.clone(), move |style| style.text_color(ink))
-        }
-    });
+    let icon =
+        face.icon.map(|icon| {
+            let icon = svg().path(icon).flex_none().size(px(SIDE_ICON)).text_color(
+                if chosen && outlined {
+                    theme.signal()
+                } else if chosen {
+                    theme.onplate()
+                } else {
+                    theme.muted()
+                },
+            );
+            // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
+            if chosen || select.is_none() {
+                icon
+            } else {
+                let ink = theme.ink();
+                icon.group_hover(name.clone(), move |style| style.text_color(ink))
+            }
+        });
     let selector = name.to_string();
     let Extra {
         prefix,
@@ -681,22 +715,26 @@ fn side_tab(
         .items_center()
         .justify_center()
         .flex_none()
-        .size(px(SIDE_TAB));
-    let tab = if chosen { tab.bg(theme.panel2()) } else { tab };
-    let tab = tab
+        .size(px(SIDE_TAB))
         .refine_style(&style)
         .children(mark)
-        .children(prefix)
+        .children(prefix.map(|prefix| turned(chosen && !outlined, prefix)))
         .children(icon)
-        .children(suffix)
+        .children(suffix.map(|suffix| turned(chosen && !outlined, suffix)))
         .children(dot);
     let Some(select) = select else {
-        return tab.opacity(0.45).off();
+        return tab.opacity(Fade::Disabled.share()).off();
     };
     let keyboard = focus_visible(&handle, window);
     let tab = tab.cursor_pointer();
+    let tab = if chosen {
+        tab
+    } else {
+        let raised = theme.panel2();
+        tab.hover(move |style| style.bg(raised))
+    };
     let tab = if keyboard {
-        tab.child(focus_ring(Cut::default(), theme.ring()))
+        tab.child(shape.focus(theme.ring()))
     } else {
         tab
     };

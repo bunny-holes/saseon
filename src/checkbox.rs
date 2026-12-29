@@ -8,7 +8,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
@@ -69,8 +69,6 @@ impl Measures {
 
 /// The draft's `leading-snug`, 1.375.
 const LEADING: f32 = 1.375;
-/// A disabled switch's dimming: the draft's `disabled:opacity-40`.
-const DISABLED_OPACITY: f32 = 0.4;
 
 /// A controlled checkbox. Without [`Self::on_click`] it stays a read-only specimen.
 ///
@@ -393,7 +391,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
             .items_center()
             .gap(px(measures.gap))
             .h(px(measures.row))
-            .when(disabled, |control| control.opacity(DISABLED_OPACITY)),
+            .when(disabled, |control| control.opacity(Fade::Disabled.share())),
         label: label.map(|label| {
             div()
                 .debug_selector(move || label_selector)

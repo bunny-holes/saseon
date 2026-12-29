@@ -10,7 +10,7 @@ pub use gpui_base::input::EditorState;
 
 use super::{GutterStyle, dress};
 use crate::Disableable;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -192,7 +192,7 @@ impl RenderOnce for Editor {
             .step(Step::Mono)
             .text_color(theme.ink())
             .cursor_text()
-            .when(disabled, |frame| frame.opacity(0.45))
+            .when(disabled, |frame| frame.fade(Fade::Disabled))
             .refine_style(&self.style)
             .when_some(paste, |frame, paste| {
                 frame.capture_action(move |_: &super::Paste, window, cx| {

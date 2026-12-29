@@ -1,0 +1,72 @@
+---
+source: gallery/src/screens.rs
+expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
+---
+window 390x780
+quad  #1a1a1e  0,0 390x780
+quad  #1a1a1e  0,0 160x780
+quad  #88888e  159,0 1x780
+quad  #88888e  160,0 1x780
+quad  #1a1a1e  12,12 135x36
+quad  #88888e  12,12 135x1
+quad  #88888e  12,13 1x34
+quad  #88888e  146,13 1x34
+quad  #88888e  12,47 135x1
+quad  #88888e  160,56 230x1
+quad  #fd7f44  176,191 42x22
+quad  #f5f5f3  176,191 42x1
+quad  #f5f5f3  176,192 1x20
+quad  #f5f5f3  217,192 1x20
+quad  #1a0b06  202,196 12x12
+quad  #f5f5f3  176,212 42x1
+quad  #fd7f44  176,311 42x22
+quad  #f5f5f3  176,311 42x1
+quad  #f5f5f3  176,312 1x20
+quad  #f5f5f3  217,312 1x20
+quad  #1a0b06  202,316 12x12
+quad  #f5f5f3  176,332 42x1
+quad  #1a1a1e  176,463 198x36
+quad  #f5f5f3  176,463 198x1
+quad  #f5f5f3  176,464 1x34
+quad  #f5f5f3  373,464 1x34
+quad  #f5f5f3  176,498 198x1
+quad  #1a1a1e  176,597 198x36
+quad  #88888e  176,597 198x1
+quad  #88888e  176,598 1x34
+quad  #88888e  373,598 1x34
+quad  #88888e  176,632 198x1
+path  #f5f5f3  12,60 135x28         corners 12,60 139,60 147,68 147,88 12,88
+icon  #a1a1a1  25,22 16x16
+text  #f5f5f3  176,27 75.5x12.5     glyphs 7
+text  #a1a1a1  49,29 50.5x10        glyphs 6
+icon  #0d0d0f  20,66 16x16
+icon  #5a5a5f  125,67 14x14
+text  #0d0d0f  44,73 58.5x10        glyphs 7
+text  #a1a1a1  176,80.5 35.5x8.5    glyphs 5
+icon  #a1a1a1  20,96 16x16
+icon  #a1a1a1  125,97 14x14
+text  #f5f5f3  44,103 58.5x10       glyphs 7
+text  #f5f5f3  176,114 126x10       glyphs 15
+text  #f5f5f3  176,134 126x10       glyphs 15
+text  #a1a1a1  20,143.5 28.5x8.5    glyphs 4
+text  #a1a1a1  176,154.5 165x8.5    glyphs 23
+icon  #a1a1a1  20,164 16x16
+text  #a1a1a1  176,170.5 107.5x8.5  glyphs 15
+text  #f5f5f3  44,171 42x10         glyphs 5
+text  #f5f5f3  176,238 159.5x10     glyphs 19
+text  #a1a1a1  176,258.5 158x8.5    glyphs 22
+text  #a1a1a1  176,274.5 187x8.5    glyphs 26
+text  #a1a1a1  176,290.5 35.5x8.5   glyphs 5
+text  #a1a1a1  176,372.5 50x8.5     glyphs 7
+text  #f5f5f3  176,406 67x10        glyphs 8
+text  #a1a1a1  176,426.5 165x8.5    glyphs 23
+text  #a1a1a1  176,442.5 172.5x8.5  glyphs 24
+icon  #a1a1a1  306,474 14x14
+text  #f5f5f3  230,480 67x10        glyphs 8
+text  #f5f5f3  176,524 134.5x10     glyphs 16
+text  #a1a1a1  176,544.5 172.5x8.5  glyphs 24
+text  #a1a1a1  176,560.5 172.5x8.5  glyphs 24
+text  #a1a1a1  176,576.5 93x8.5     glyphs 13
+icon  #f5f5f3  186,607 16x16
+icon  #f5f5f3  348,607 16x16
+text  #f5f5f3  219,614 25x10        glyphs 3

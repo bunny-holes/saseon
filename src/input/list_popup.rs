@@ -12,7 +12,7 @@ use gpui::{
 use super::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
 use crate::list::{List, ListDelegate, ListEvent, ListState};
 use crate::popover::{GAP, floating};
-use crate::theme::ActiveTheme as _;
+use crate::theme::{ActiveTheme as _, floats};
 
 /// The tallest the list stands before it scrolls.
 const MAX_HEIGHT: f32 = 240.;
@@ -250,7 +250,7 @@ impl ListPopup {
         if !shown {
             return frame;
         }
-        let theme = *cx.theme();
+        let theme = cx.theme().floating();
         let height = height.min(px(MAX_HEIGHT));
         // Deferred, so it is drawn over what comes after the input; as wide as the input, under it.
         frame.child(
@@ -263,7 +263,9 @@ impl ListPopup {
                     .right_0()
                     .pt(px(GAP))
                     .occlude()
-                    .child(floating(&theme).child(div().h(height).child(list.element()))),
+                    .child(floats(
+                        floating(&theme).child(div().h(height).child(list.element())),
+                    )),
             )
             .with_priority(1),
         )

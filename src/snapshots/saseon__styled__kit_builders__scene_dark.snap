@@ -24,8 +24,8 @@ quad   #f87171  8,171 73x1
 quad   #f87171  8,172 1x34
 quad   #f87171  80,172 1x34
 quad   #f87171  8,206 73x1
-path   #88888e  8,243 24x24         edges 18 curved
-path   #fd7f44  20,243 12.02x21.71  edges 13 curved
+path   #88888e  8,243 24x24         edges 16 curved
+path   #fd7f44  20,243 12.02x21.71  edges 12 curved
 icon   #a1a1a1  26,23 16x16
 text   #a1a1a1  50,30 50.5x10       glyphs 6
 icon   #a1a1a1  21,66 16x16

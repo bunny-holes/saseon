@@ -30,7 +30,7 @@ pub use gpui_base::questionnaire::{
 
 use crate::button::{Button, ButtonVariants};
 use crate::checkbox::{Mark, Measures, indicator};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::input::Input;
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
@@ -38,8 +38,6 @@ use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Danger, Tone};
 use crate::{Disableable as _, component::Size};
 
-/// How faint a choice that cannot be chosen is.
-const DISABLED_OPACITY: f32 = 0.45;
 /// The side of a choice's key.
 const KEY: f32 = 20.;
 
@@ -529,7 +527,7 @@ impl RenderOnce for QuestionnaireChoice {
                         card.cursor_pointer()
                             .hover(move |style| style.bg(theme.panel2()))
                     })
-                    .when(disabled, |card| card.opacity(DISABLED_OPACITY))
+                    .when(disabled, |card| card.fade(Fade::Disabled))
                     .when(keyboard, |card| {
                         card.child(focus_ring(Cut::default(), theme.ring()))
                     })

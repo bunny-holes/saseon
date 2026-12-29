@@ -14,6 +14,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
+use crate::draw::Fade;
 use crate::icon::{IconName, IconNamed};
 use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
@@ -932,7 +933,7 @@ fn option(
         .step(Step::Body)
         .tone(Tone::Ink, theme)
         .when(selected && !disabled, |row| row.bg(theme.panel2()))
-        .when(disabled, |row| row.opacity(0.45))
+        .when(disabled, |row| row.fade(Fade::Disabled))
         .map(|row| match drawn {
             Some(drawn) => row.child(div().flex_1().min_w_0().child(drawn)),
             None => row

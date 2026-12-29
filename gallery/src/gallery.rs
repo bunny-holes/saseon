@@ -5,9 +5,9 @@ mod examples;
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AppContext as _, ClickEvent, Context, Div, Entity, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
-    div, px, svg,
+    AnyView, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
@@ -20,8 +20,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Corner, Cut, NewRing, edged_plate, empty_ring, hatch, live_ring, marks_inside_plate,
-    offline_ring, plate,
+    Border, Chamfer, Corner, Cut, Dot, NewRing, Stroke, cut, edged_plate, empty_ring, field, hatch,
+    live_ring, marks_inside_plate, offline_ring, plate,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -30,6 +30,7 @@ use saseon::link::Link;
 use saseon::linked_text::LinkedText;
 use saseon::list::ListItem;
 use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
+use saseon::motion::{Pace, PageSlide};
 use saseon::notification::Notification;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
@@ -40,12 +41,14 @@ use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
-use saseon::theme::{DISPLAY, Fill, MONO, SANS, Theme, ThemeMode, Tone, in_mode};
+use saseon::theme::{Fill, SANS, Scheme, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
 use saseon::window_border::WindowBorder;
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
+
+use crate::screens::Screen;
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
 const PLATFORM: &str = if cfg!(target_family = "wasm") {
@@ -65,18 +68,34 @@ const GAP: f32 = 24.;
 /// A card's width before it grows into the room left in its row: two side by side in a desktop window, one on a phone.
 const CARD_BASIS: f32 = 400.;
 const CARD_PADDING: f32 = 18.;
-const CARD_CUT: f32 = 12.;
 const SWATCH: (f32, f32) = (68., 40.);
 const TILE: (f32, f32) = (120., 80.);
 const RING: f32 = 36.;
 const ICON: f32 = 20.;
+
+/// The gallery's pages, in the order of their tabs.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Page {
+    /// A few parts at work.
+    Examples,
+    /// Every part, the colours and the drawing.
+    Library,
+    /// Whole screens, as a product has them.
+    Screens,
+}
+
+impl Page {
+    const ALL: [Self; 3] = [Self::Examples, Self::Library, Self::Screens];
+}
 
 /// Every part of saseon, in the theme the window's look takes.
 pub(crate) struct Gallery {
     /// The platform the header names, in capitals.
     platform: &'static str,
     examples: Examples,
-    library: bool,
+    page: Page,
+    /// The screen on the Screens page, with its view, made when it is shown.
+    screen: (Screen, Option<AnyView>),
     /// The four switches in CONTROLS, then its checkbox.
     switches: [bool; 5],
     answer: Option<bool>,
@@ -101,7 +120,8 @@ impl Gallery {
         Self {
             platform: PLATFORM,
             examples: Examples::new(),
-            library: false,
+            page: Page::Examples,
+            screen: (Screen::Desk, None),
             switches: [false, true, true, false, false],
             answer: None,
             look: 0,
@@ -113,6 +133,100 @@ impl Gallery {
             fields: None,
             lines: None,
         }
+    }
+}
+
+impl Gallery {
+    /// The Screens page: which of them is shown, in which scheme and look, over the screen itself.
+    fn screens(&mut self, cx: &mut Context<Self>) -> Div {
+        let theme = *cx.theme();
+        let (shown, view) = &mut self.screen;
+        let shown = *shown;
+        let view = view.get_or_insert_with(|| shown.view(cx)).clone();
+        let choice = |id: &'static str, name: &'static str| {
+            ToggleGroup::new(id)
+                .segmented()
+                .single()
+                .with_size(saseon::component::Size::Small)
+                .accessibility_label(name)
+        };
+        let of = choice("screen", "Screen")
+            .children(Screen::ALL.map(|screen| {
+                Toggle::new(ElementId::Name(format!("screen-{}", screen.name()).into()))
+                    .label(screen.title())
+                    .checked(screen == shown)
+            }))
+            .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                this.screen = (Screen::ALL[chosen(cells)], None);
+                cx.notify();
+            }));
+        let schemes = choice("scheme", "Scheme")
+            .children(Scheme::ALL.map(|scheme| {
+                Toggle::new(ElementId::Name(format!("scheme-{}", scheme.name()).into()))
+                    .label(scheme.name())
+                    .checked(scheme == theme.scheme())
+            }))
+            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
+                let mode = cx.theme().mode();
+                let scheme = Scheme::ALL[chosen(cells)];
+                Theme::sync_system_appearance(scheme, Some(mode), window, cx);
+                cx.notify();
+            }));
+        let looks = choice("screen-look", "Look")
+            .children(ThemeMode::ALL.map(|mode| {
+                Toggle::new(ElementId::Name(format!("screen-{}", mode.name()).into()))
+                    .label(mode.name())
+                    .checked(mode == theme.mode())
+            }))
+            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
+                Theme::change(ThemeMode::ALL[chosen(cells)], Some(window), cx);
+                cx.notify();
+            }));
+        div()
+            .flex_1()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .flex_none()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .justify_between()
+                    .gap_by(Space::Near)
+                    .px(px(PADDING))
+                    .pad_y(Space::Near)
+                    .fill(Fill::Panel, &theme)
+                    .rule(Side::Bottom, Tone::Hair, &theme)
+                    .child(of)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap_by(Space::Near)
+                            .child(schemes)
+                            .child(looks),
+                    ),
+            )
+            .child(div().flex_1().min_h_0().child(PageSlide::new(
+                "sample-travel",
+                shown as usize,
+                gpui::Axis::Horizontal,
+                view,
+            )))
+    }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+impl Gallery {
+    /// The gallery on its library page, or on its examples.
+    pub(crate) const fn opened_at(library: bool) -> Self {
+        let mut gallery = Self::new();
+        if library {
+            gallery.page = Page::Library;
+        }
+        gallery
     }
 }
 
@@ -154,6 +268,7 @@ impl Render for Gallery {
                 ]
             })
             .clone();
+        let screens = (self.page == Page::Screens).then(|| self.screens(cx));
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -172,42 +287,66 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right),
             )
             .child(
-                div()
-                    .id(if self.library { "library" } else { "examples" })
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .flex()
-                    .flex_col()
-                    .pt(px(GAP))
-                    .pr(px(PADDING) + safe.right)
-                    .pb(px(PADDING) + safe.bottom)
-                    .pl(px(PADDING) + safe.left)
-                    .child(if self.library {
-                        div()
-                            .flex_none()
-                            .flex()
-                            .flex_wrap()
-                            .gap(px(GAP))
-                            .child(card("COLOUR", tokens(theme), theme))
-                            .child(card("TYPE", type_specimen(theme), theme))
-                            .child(card("DRAWING", drawing(theme), theme))
-                            .child(card("CONTROLS", controls(self.switches, cx), theme))
-                            .child(card("ICONS", icons(theme), theme))
-                            .child(card("ASK", ask(self.answer, cx), theme))
-                            .child(card("FILLS & TONES", fills(theme), theme))
-                            .child(card("TEXT STEPS", steps(theme), theme))
-                            .child(card("SPACE", spacing(theme), theme))
-                            .child(card("CHOOSING", choosing(self, cx), theme))
-                            .child(card("TYPING", typing(fields), theme))
-                            .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
-                            .child(card("NOTICES", notices(), theme))
-                            .child(card("CARDS & ROWS", things(theme), theme))
-                            .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme))
-                            .child(card("DIALOG & DARK", dialog_and_dark(), theme))
-                    } else {
-                        self.examples.cards(theme, cx)
-                    }),
+                div().flex_1().min_h_0().child(PageSlide::new(
+                    "gallery-travel",
+                    self.page as usize,
+                    gpui::Axis::Horizontal,
+                    div()
+                        .size_full()
+                        .flex()
+                        .flex_col()
+                        .child(if let Some(screens) = screens {
+                            screens.into_any_element()
+                        } else {
+                            div()
+                                .id(if self.page == Page::Library {
+                                    "library"
+                                } else {
+                                    "examples"
+                                })
+                                .flex_1()
+                                .min_h_0()
+                                .overflow_y_scroll()
+                                .flex()
+                                .flex_col()
+                                .pt(px(GAP))
+                                .pr(px(PADDING) + safe.right)
+                                .pb(px(PADDING) + safe.bottom)
+                                .pl(px(PADDING) + safe.left)
+                                .child(if self.page == Page::Library {
+                                    div()
+                                        .flex_none()
+                                        .flex()
+                                        .flex_wrap()
+                                        .gap(px(GAP))
+                                        .child(card("COLOUR", tokens(theme), theme))
+                                        .child(card("TYPE", type_specimen(theme), theme))
+                                        .child(card("LETTERING", lettering(theme), theme))
+                                        .child(card("FORM", form(theme), theme))
+                                        .child(card("DRAWING", drawing(theme), theme))
+                                        .child(card("CONTROLS", controls(self.switches, cx), theme))
+                                        .child(card("ICONS", icons(theme), theme))
+                                        .child(card("ASK", ask(self.answer, cx), theme))
+                                        .child(card("FILLS & TONES", fills(theme), theme))
+                                        .child(card("TEXT STEPS", steps(theme), theme))
+                                        .child(card("SPACE", spacing(theme), theme))
+                                        .child(card("CHOOSING", choosing(self, cx), theme))
+                                        .child(card("TYPING", typing(fields), theme))
+                                        .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
+                                        .child(card("NOTICES", notices(), theme))
+                                        .child(card("CARDS & ROWS", things(theme), theme))
+                                        .child(card(
+                                            "MESSAGE LIST",
+                                            message_list(&lines, theme, cx),
+                                            theme,
+                                        ))
+                                        .child(card("DIALOG & DARK", dialog_and_dark(), theme))
+                                } else {
+                                    self.examples.cards(theme, cx)
+                                })
+                                .into_any_element()
+                        }),
+                )),
             )
     }
 }
@@ -230,17 +369,14 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                         .relative()
                         .px(px(14.))
                         .py(px(4.))
-                        .child(plate(Cut::bottom_right(10.), Some(theme.accent()), None))
+                        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
                         .child(static_text(
                             "name",
                             "Saseon",
                             div()
-                                .font_family(DISPLAY)
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_size(px(26.))
-                                .line_height(px(34.))
+                                .step(Step::Sign)
                                 .text_color(theme.onaccent())
-                                .child("SASEON"),
+                                .child("Saseon"),
                         )),
                 )
                 .child(static_text(
@@ -254,9 +390,10 @@ fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
                 .accessibility_label("Pages")
                 .child(Tab::new().label("Examples"))
                 .child(Tab::new().label("Library"))
-                .selected_index(usize::from(gallery.library))
+                .child(Tab::new().label("Screens"))
+                .selected_index(gallery.page as usize)
                 .on_click(cx.listener(|this, at: &usize, _, cx| {
-                    this.library = *at == 1;
+                    this.page = Page::ALL[*at];
                     cx.notify();
                 })),
         )
@@ -286,7 +423,7 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .gap(px(16.))
         .p(px(CARD_PADDING))
         .child(plate(
-            Cut::bottom_right(CARD_CUT),
+            cut(Chamfer::Row),
             Some(theme.panel()),
             Some(theme.hair()),
         ))
@@ -335,44 +472,156 @@ fn swatch(name: &str, color: Hsla, theme: &Theme) -> impl IntoElement {
         .child(said_name("swatch", name, theme))
 }
 
+/// A line in each font, under the job it has.
 fn type_specimen(theme: &Theme) -> impl IntoElement {
+    let jobs = [
+        ("A PLACE", Step::Sign, "Desk"),
+        ("A MEASURE", Step::Figure, "7.2 98% 12:45"),
+        ("A NAME", Step::Heading, "Chakra Petch"),
+        (
+            "A SENTENCE",
+            Step::Lead,
+            "Inter Tight sets what a window says.",
+        ),
+        ("A FACT", Step::Value, "JetBrains Mono 10.0.1.24:24800"),
+    ];
     div()
         .flex()
         .flex_col()
-        .gap(px(10.))
-        .child(said(
-            "display",
-            "Chakra Petch",
+        .gap_by(Space::Gap)
+        .children(jobs.map(|(job, step, line)| {
             div()
-                .font_family(DISPLAY)
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(30.))
-                .line_height(px(36.)),
-        ))
-        .child(said(
-            "sans",
-            "Inter Tight sets what a window says.",
-            div().text_size(px(16.)).line_height(px(24.)),
-        ))
-        .child(said(
-            "mono",
-            "JetBrains Mono  0123456789  {}[]=>",
-            div()
-                .font_family(MONO)
-                .text_size(px(13.))
-                .line_height(px(20.))
-                .text_color(theme.muted()),
-        ))
-        .child(static_text(
-            "micro",
-            "Micro: small, spaced, mono",
-            Label::micro("MICRO: SMALL, SPACED, MONO").text_color(theme.muted()),
-        ))
+                .flex()
+                .flex_col()
+                .gap_by(Space::Tight)
+                .child(said_name("job", job, theme))
+                .child(said(job, line, div().step(step)))
+        }))
+}
+
+/// Every letter of saseon's own lettering but the capitals with an accent, of which there is one of each accent.
+const LETTERING: [(&str, &str); 4] = [
+    ("capitals", "ABCDEFGHI JKLMNOPQR STUVWXYZ"),
+    ("figures", "0123456789 \u{2014} + \u{2212} = \u{d7}"),
+    (
+        "marks",
+        ". , : ; \u{2026} \u{b7} \u{2022} ! ? ( ) / % \u{b0} - \u{2013} \u{2190} \u{2191} \u{2192} \u{2193}",
+    ),
+    (
+        "accents",
+        "\u{c0}\u{c1}\u{c2}\u{c3}\u{c4}\u{c5} \u{c6}\u{c7}\u{d0}\u{d1}\u{d8}\u{de}\u{1e9e}",
+    ),
+];
+
+/// saseon's own lettering, letter by letter.
+fn lettering(theme: &Theme) -> impl IntoElement {
+    div().flex().flex_col().gap_by(Space::Gap).children(
+        LETTERING.map(|(id, letters)| {
+            said(id, letters, div().step(Step::Figure).tone(Tone::Ink, theme))
+        }),
+    )
 }
 
 /// `line` drawn in `style` and read as it is drawn.
 fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
+}
+
+/// The steps of form: each cut on what it is cut from, each line, and each time as a bar of its length.
+fn form(theme: &Theme) -> impl IntoElement {
+    let named = |kind: &str, name: String, value: String| {
+        let words = format!("{} {value}", name.to_uppercase());
+        said_name(kind, &words, theme)
+    };
+    let cuts = div()
+        .flex()
+        .flex_wrap()
+        .items_end()
+        .gap_by(Space::Gap)
+        .children(Chamfer::ALL.map(|chamfer| {
+            let (width, height) = match chamfer {
+                Chamfer::Key => (64., 36.),
+                Chamfer::Row => (92., 52.),
+                _ => (104., 88.),
+            };
+            let corners = if chamfer == Chamfer::Window {
+                Cut::top_right_and_bottom_left(chamfer.px())
+            } else {
+                cut(chamfer)
+            };
+            div()
+                .flex()
+                .flex_col()
+                .gap_by(Space::Tight)
+                .child(div().relative().w(px(width)).h(px(height)).child(plate(
+                    corners,
+                    Some(theme.panel2()),
+                    None,
+                )))
+                .child(named(
+                    "cut",
+                    format!("{chamfer:?}"),
+                    chamfer.px().to_string(),
+                ))
+        }));
+    let bars = |kind: &'static str, rows: Vec<(String, String, f32, f32)>| {
+        div()
+            .flex()
+            .flex_col()
+            .gap_by(Space::Near)
+            .children(rows.into_iter().map(|(name, value, width, height)| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_by(Space::Gap)
+                    .child(div().w(px(112.)).child(named(kind, name, value)))
+                    .child(div().w(px(width)).h(px(height)).bg(theme.ink()))
+            }))
+    };
+    let lines = Stroke::ALL.map(|stroke| {
+        (
+            format!("{stroke:?}"),
+            stroke.px().to_string(),
+            96.,
+            stroke.px(),
+        )
+    });
+    let times = Pace::ALL.map(|pace| {
+        let length = pace.ms() as f32 / 16.;
+        (format!("{pace:?}"), pace.ms().to_string(), length, 2.)
+    });
+    // Each dot on its own, 20px to half a step.
+    let dots = Dot::ALL.map(|dot| {
+        let side = px(dot.share() * 20.);
+        div()
+            .flex()
+            .flex_col()
+            .justify_end()
+            .gap_by(Space::Near)
+            .child(div().size(side).rounded_full().bg(theme.ink()))
+            .child(named("dot", format!("{dot:?}"), dot.share().to_string()))
+    });
+    div()
+        .flex()
+        .flex_col()
+        .gap_by(Space::Margin)
+        .child(cuts)
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_end()
+                .gap_by(Space::Margin)
+                .children(dots),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_by(Space::Section)
+                .child(bars("stroke", lines.into()))
+                .child(bars("pace", times.into())),
+        )
 }
 
 fn drawing(theme: &Theme) -> impl IntoElement {
@@ -384,11 +633,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "PLATE",
             width,
-            plate(
-                Cut::bottom_right(14.),
-                Some(theme.panel2()),
-                Some(theme.ink()),
-            ),
+            plate(cut(Chamfer::Row), Some(theme.panel2()), Some(theme.ink())),
             theme,
         ))
         .child(tile(
@@ -404,15 +649,16 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "HATCH",
             width,
-            hatch(Cut::bottom_right(14.), theme.hair(), theme.panel()),
+            hatch(cut(Chamfer::Row), theme.hair(), theme.panel()),
             theme,
         ))
+        .child(tile("FIELD", width, field(6., theme.field()), theme))
         .child(tile(
             "MARKS",
             width,
             div()
                 .size_full()
-                .child(plate(Cut::top_right(12.), None, Some(theme.hair())))
+                .child(plate(cut(Chamfer::Row), None, Some(theme.hair())))
                 .child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight, Corner::BottomLeft],
                     theme.ink(),
@@ -463,7 +709,7 @@ fn tile(name: &str, width: f32, art: impl IntoElement, theme: &Theme) -> impl In
 
 /// A name in capitals under a swatch or a tile, as a micro line shows it, read as it is shown. `kind` keeps it apart
 /// from the same name of the other kind: the plate has a swatch and a tile.
-fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement {
+fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement + use<> {
     static_text(
         format!("{kind}-{name}"),
         name.to_owned(),
@@ -511,7 +757,7 @@ fn spacing(theme: &Theme) -> impl IntoElement {
                         .gap_by(Space::Near)
                         .child(
                             div()
-                                .w(px(64.))
+                                .w(px(80.))
                                 .step(Step::Mono)
                                 .tone(Tone::Muted, theme)
                                 .child(static_text(
@@ -1137,7 +1383,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                             )
                             .meta("12:04")
                             .on(Fill::Panel)
-                            .cut(saseon::draw::Cut::top_right(12.))
+                            .cut(cut(Chamfer::Row))
                             .new_mark(true)
                             .on_click(|_, _, _| {}),
                     ),
@@ -1183,7 +1429,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                         Skeleton::new()
                             .id("place-card")
                             .accessibility_label("Loading")
-                            .cut(saseon::draw::Cut::top_right(12.)),
+                            .cut(cut(Chamfer::Row)),
                     ),
                 )
                 .child(
@@ -1371,7 +1617,7 @@ mod tests {
     fn library() -> Gallery {
         Gallery {
             platform: "MACOS",
-            library: true,
+            page: Page::Library,
             ..Gallery::new()
         }
     }
@@ -1426,7 +1672,7 @@ mod tests {
         let (gallery, window) = cx.add_window_view(|_, _| library());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 2.)));
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
         window.run_until_parked();
         let click = |window: &mut VisualTestContext, id| {
             let at = window
@@ -1440,16 +1686,20 @@ mod tests {
         assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Dark);
         click(window, "look-light");
         assert_eq!(window.update(|_, cx| cx.theme().mode()), ThemeMode::Light);
-        // Centres of the six switches in the gallery scene at WINDOW, including both dimmed switches.
+        // Centres of the six switches in their card, from its first button on, including both dimmed switches.
+        let first = window
+            .debug_bounds("look-light")
+            .expect("the card is visible")
+            .origin;
         for (x, y) in [
-            (531., 427.),
-            (587., 427.),
-            (643., 427.),
-            (699., 427.),
-            (893., 465.),
-            (893., 503.),
+            (21., 63.),
+            (77., 63.),
+            (133., 63.),
+            (189., 63.),
+            (383., 101.),
+            (383., 139.),
         ] {
-            window.simulate_click(gpui::point(px(x), px(y)), gpui::Modifiers::none());
+            window.simulate_click(first + gpui::point(px(x), px(y)), gpui::Modifiers::none());
             window.run_until_parked();
         }
         assert_eq!(
@@ -1477,7 +1727,7 @@ mod tests {
         cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
         let (_, mut window) = test::open(cx, |_, _| library());
         let window = &mut window;
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 4.)));
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 5.)));
         window.run_until_parked();
         let at = window
             .debug_bounds("dialog-open")
@@ -1530,6 +1780,47 @@ mod tests {
     }
 
     #[gpui::test]
+    fn the_screens_page_shows_each_screen_in_each_scheme_and_look(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (gallery, mut window) = test::open(cx, |_, _| Gallery {
+            page: Page::Screens,
+            ..Gallery::new()
+        });
+        let window = &mut window;
+        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
+        window.run_until_parked();
+        let click = |window: &mut VisualTestContext, id: &'static str| {
+            let at = window.debug_bounds(id).expect(id).center();
+            window.simulate_click(at, gpui::Modifiers::none());
+            window.run_until_parked();
+        };
+        for (id, screen) in [
+            ("screen-rig", Screen::Rig),
+            ("screen-settings", Screen::Settings),
+            ("screen-states", Screen::States),
+            ("screen-styles", Screen::Styles),
+            ("screen-desk", Screen::Desk),
+        ] {
+            click(window, id);
+            assert_eq!(
+                gallery.read_with(window, |gallery, _| gallery.screen.0),
+                screen
+            );
+        }
+        click(window, "scheme-silseon");
+        click(window, "screen-dark");
+        let theme = window.update(|_, cx| *cx.theme());
+        assert_eq!(
+            (theme.scheme().name(), theme.mode()),
+            ("silseon", ThemeMode::Dark)
+        );
+        assert!(
+            test::a11y_tree(window).contains("Tab \"Desk\""),
+            "the screen stays"
+        );
+    }
+
+    #[gpui::test]
     fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
         use std::fmt::Write as _;
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
@@ -1543,14 +1834,14 @@ mod tests {
         window.run_until_parked();
         let mut trace = String::new();
         for (step, x, y, expected) in [
-            ("outside", 480., 80., theme.panel()),
-            ("blank", 480., 35., theme.panel2()),
-            ("label", 280., 35., theme.panel2()),
-            ("leave", 480., 80., theme.panel()),
-            ("padding", 500., 63., theme.panel2()),
-            ("tab", 600., 35., theme.panel2()),
-            ("blank again", 480., 35., theme.panel2()),
-            ("outside again", 480., 80., theme.panel()),
+            ("outside", 480., 100., theme.panel()),
+            ("blank", 480., 46., theme.panel2()),
+            ("label", 280., 46., theme.panel2()),
+            ("leave", 480., 100., theme.panel()),
+            ("padding", 500., 85., theme.panel2()),
+            ("tab", 600., 46., theme.panel2()),
+            ("blank again", 480., 46., theme.panel2()),
+            ("outside again", 480., 100., theme.panel()),
             ("top edge", 480., 1., theme.panel2()),
             ("exit above", 480., -1., theme.panel()),
             ("return", 480., 1., theme.panel2()),
@@ -1571,7 +1862,7 @@ mod tests {
                     .painted_quads()
                     .iter()
                     .find(|quad| {
-                        quad.bounds.size == size(px(WINDOW.0), px(70.)).scale(window.scale_factor())
+                        quad.bounds.size == size(px(WINDOW.0), px(92.)).scale(window.scale_factor())
                     })
                     .and_then(|quad| quad.background.as_solid())
                     .expect("full-width title fill")
@@ -1585,7 +1876,7 @@ mod tests {
     const LINE: &str = "ink on panel: the header's micro line";
     const RING: &str = "ink on panel: the header's live ring";
     const HOVER: &str = "ink on hovered panel: the header's micro line and ring";
-    const NAME: &str = "onaccent on accent: the name in the header, 26px semibold";
+    const NAME: &str = "onaccent on accent: the name in the header, 50px bold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
     fn pairs_drawn(theme: &Theme) -> [Pair; 8] {

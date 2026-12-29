@@ -1,8 +1,8 @@
 //! Names and what they hold, in pairs: the details of one thing.
 
 use gpui::{
-    AnyElement, App, Axis, DefiniteLength, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    AnyElement, App, Axis, DefiniteLength, Div, ElementId, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
     Styled as _, Window, div, prelude::FluentBuilder as _, px, relative,
 };
 
@@ -106,8 +106,9 @@ impl DescriptionItem {
 /// GPUI Kit's `DescriptionList` in saseon's lines: pairs of a name, muted, and what it holds, in the ink, in rows of
 /// [`Self::columns`]. Laid [`Self::horizontal`] (the default) each name stands at the left of its value,
 /// [`Self::label_width`] wide; [`Self::vertical`], over it. [`Self::bordered`] edges the list and its rows with the hair
-/// and fills the names beside their values with `panel2`. Sizable: the pairs' room grows with the size. Assistive
-/// technology reads it as a list of terms, the names, and their definitions, the values, under ids made from where they
+/// and fills the names beside their values with `panel2`. [`Self::strip`] puts every pair in one row, each as wide as it
+/// is, a fact under its name, as along the top of an instrument panel. Sizable: the pairs' room grows with the size.
+/// Assistive technology reads it as a list of terms, the names, and their definitions, the values, under ids made from where they
 /// stand, so two lists in one box each stand in a box with an id of its own.
 ///
 /// ```
@@ -121,11 +122,20 @@ impl DescriptionItem {
 #[derive(IntoElement)]
 pub struct DescriptionList {
     items: Vec<DescriptionItem>,
-    size: Size,
-    layout: Axis,
+    size: Option<Size>,
+    layout: Layout,
     label_width: DefiniteLength,
     bordered: bool,
     columns: usize,
+}
+
+/// How the pairs stand.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Layout {
+    /// In rows of columns, each name beside its value or over it.
+    Rows(Axis),
+    /// In one row, each as wide as it is.
+    Strip,
 }
 
 impl Default for DescriptionList {
@@ -139,8 +149,8 @@ impl DescriptionList {
     pub fn new() -> Self {
         Self {
             items: Vec::new(),
-            size: Size::Medium,
-            layout: Axis::Horizontal,
+            size: None,
+            layout: Layout::Rows(Axis::Horizontal),
             label_width: px(120.).into(),
             bordered: false,
             columns: 1,
@@ -157,6 +167,17 @@ impl DescriptionList {
         Self::new().layout(Axis::Horizontal)
     }
 
+    /// A list whose pairs stand in one row, each as wide as it is, a fact under its name: what stands along the top of a
+    /// panel. Where the row is too long it goes on in another. [`Self::columns`] and a pair's span mean nothing in it, and
+    /// a [`Self::separator`] is a line down between two pairs. At [`Size::Large`] the values are in the display face, to be
+    /// read from across the room.
+    pub fn strip() -> Self {
+        Self {
+            layout: Layout::Strip,
+            ..Self::new()
+        }
+    }
+
     /// How wide the names are in a horizontal list.
     #[must_use]
     pub fn label_width(mut self, label_width: impl Into<DefiniteLength>) -> Self {
@@ -167,7 +188,7 @@ impl DescriptionList {
     /// Whether each name stands beside its value or over it.
     #[must_use]
     pub fn layout(mut self, layout: Axis) -> Self {
-        self.layout = layout;
+        self.layout = Layout::Rows(layout);
         self
     }
 
@@ -223,22 +244,53 @@ impl DescriptionList {
 
 impl Sizable for DescriptionList {
     fn with_size(mut self, size: impl Into<Size>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 }
 
-impl RenderOnce for DescriptionList {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = *cx.theme();
-        let (gap, pad_x, pad_y) = match self.size {
-            Size::XSmall | Size::Small => (2., 4., 2.),
-            Size::Large => (8., 12., 6.),
-            Size::Medium | Size::Size(_) => (4., 8., 4.),
-        };
+/// The room in a cell of a list at `size`: between two rows, and at a cell's sides and its top and bottom.
+const fn room(size: Size) -> (f32, f32, f32) {
+    match size {
+        Size::XSmall | Size::Small => (2., 4., 2.),
+        Size::Large => (8., 12., 6.),
+        Size::Medium | Size::Size(_) => (4., 8., 4.),
+    }
+}
+
+/// How a pair is drawn: the steps of its name and of its value.
+type Steps = (Step, Step);
+
+/// The pair at `index`, its name and its value each with the role and the id it is read under.
+fn pair(
+    index: usize,
+    label: DescriptionText,
+    value: DescriptionText,
+    (name_step, value_step): Steps,
+    theme: &Theme,
+) -> [Stateful<Div>; 2] {
+    let label = label.draw(format!("label {index}"), name_step, Tone::Muted, theme);
+    let value = value.draw(format!("value {index}"), value_step, Tone::Ink, theme);
+    [
+        div()
+            .id(("term", index))
+            .role(Role::Term)
+            .flex_none()
+            .child(label),
+        div()
+            .id(("definition", index))
+            .role(Role::Definition)
+            .min_w_0()
+            .child(value),
+    ]
+}
+
+impl DescriptionList {
+    fn rows(self, axis: Axis, theme: &Theme) -> Vec<Div> {
+        let (gap, pad_x, pad_y) = room(self.size.unwrap_or(Size::Medium));
         let bordered = self.bordered;
         let (pad_x, pad_y) = if bordered { (pad_x, pad_y) } else { (0., 0.) };
-        let horizontal = self.layout == Axis::Horizontal;
+        let horizontal = axis == Axis::Horizontal;
         let columns = self.columns;
         let label_width = self.label_width;
         let spans: Vec<Option<usize>> = self
@@ -252,85 +304,121 @@ impl RenderOnce for DescriptionList {
         let rows = saseon_kit::description_list::rows(&spans, columns);
         let mut items: Vec<Option<DescriptionItem>> = self.items.into_iter().map(Some).collect();
         let count = rows.len();
-        div()
+        let mut cell = |(col, (index, span)): (usize, (usize, usize))| {
+            let Some(item) = items.get_mut(index).and_then(Option::take) else {
+                return div();
+            };
+            let DescriptionItem::Item { label, value, .. } = item else {
+                // Between ruled rows a line would be one more of theirs: a band parts them.
+                return if bordered {
+                    div().flex_1().h(px(gap)).fill(Fill::Panel2, theme)
+                } else {
+                    div().flex_1().my(px(gap)).h(px(1.)).bg(theme.hair())
+                };
+            };
+            let [name, value] = pair(index, label, value, (Step::Label, Step::Body), theme);
+            div()
+                .flex()
+                .when(!horizontal, gpui::Styled::flex_col)
+                .flex_1()
+                .flex_basis(relative(span as f32 / columns as f32))
+                .overflow_hidden()
+                .when(bordered && col > 0, |cell| {
+                    cell.border_l_1().border_color(theme.hair())
+                })
+                .child(
+                    name.px(px(pad_x))
+                        .py(px(pad_y))
+                        .when(horizontal, |name| name.w(label_width))
+                        .when(bordered && horizontal, |name| {
+                            name.fill(Fill::Panel2, theme)
+                                .tone(Tone::Muted, theme)
+                                .border_r_1()
+                                .border_color(theme.hair())
+                        }),
+                )
+                .child(value.flex_1().px(px(pad_x)).py(px(pad_y)))
+        };
+        rows.into_iter()
+            .enumerate()
+            .map(|(row, cells)| {
+                div()
+                    .flex()
+                    .flex_none()
+                    .when(bordered && row + 1 < count, |line| {
+                        line.border_b_1().border_color(theme.hair())
+                    })
+                    .children(cells.into_iter().enumerate().map(&mut cell))
+            })
+            .collect()
+    }
+
+    fn pairs_in_a_strip(self, theme: &Theme) -> Vec<Div> {
+        let bordered = self.bordered;
+        let (_, pad_x, pad_y) = room(self.size.unwrap_or(Size::Medium));
+        let value_step = if self.size == Some(Size::Large) {
+            Step::Heading
+        } else {
+            Step::Value
+        };
+        self.items
+            .into_iter()
+            .enumerate()
+            .map(|(index, item)| {
+                let DescriptionItem::Item { label, value, .. } = item else {
+                    return div().w(px(1.)).flex_none().bg(theme.hair());
+                };
+                let [name, value] = pair(index, label, value, (Step::Mono, value_step), theme);
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_none()
+                    .max_w_full()
+                    .when(bordered, |cell| cell.px(px(pad_x * 2.)).py(px(pad_y * 2.)))
+                    .when(bordered && index > 0, |cell| {
+                        cell.border_l_1().border_color(theme.hair())
+                    })
+                    .child(name)
+                    .child(value)
+            })
+            .collect()
+    }
+}
+
+impl RenderOnce for DescriptionList {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = *cx.theme();
+        if self.layout == Layout::Strip
+            && self.size.is_none()
+            && crate::styles::StyleSheet::current(cx)
+                .instruments
+                .large_strip
+                == Some(true)
+        {
+            self.size = Some(Size::Large);
+        }
+        let bordered = self.bordered;
+        let (gap, pad_x, _) = room(self.size.unwrap_or(Size::Medium));
+        let list = div()
             .id("description-list")
             .role(Role::DescriptionList)
             .debug_selector(|| "description-list".to_owned())
             .flex()
-            .flex_col()
-            .when(!bordered, |list| list.gap(px(gap * 2.)))
+            .w_full()
             .overflow_hidden()
-            .when(bordered, |list| list.border_1().border_color(theme.hair()))
-            .children(rows.into_iter().enumerate().map(|(row, cells)| {
-                div()
-                    .flex()
-                    .when(bordered && row + 1 < count, |line| {
-                        line.border_b_1().border_color(theme.hair())
-                    })
-                    .children(cells.into_iter().enumerate().map(|(col, (index, span))| {
-                        let Some(item) = items.get_mut(index).and_then(Option::take) else {
-                            return div().into_any_element();
-                        };
-                        match item {
-                            DescriptionItem::Separator => div()
-                                .flex_1()
-                                .my(px(gap))
-                                .h(px(1.))
-                                .bg(theme.hair())
-                                .into_any_element(),
-                            DescriptionItem::Item { label, value, .. } => {
-                                let label = label.draw(
-                                    format!("label {index}"),
-                                    Step::Label,
-                                    Tone::Muted,
-                                    &theme,
-                                );
-                                let value = value.draw(
-                                    format!("value {index}"),
-                                    Step::Body,
-                                    Tone::Ink,
-                                    &theme,
-                                );
-                                div()
-                                    .flex()
-                                    .when(!horizontal, gpui::Styled::flex_col)
-                                    .flex_1()
-                                    .flex_basis(relative(span as f32 / columns as f32))
-                                    .overflow_hidden()
-                                    .when(bordered && col > 0, |cell| {
-                                        cell.border_l_1().border_color(theme.hair())
-                                    })
-                                    .child(
-                                        div()
-                                            .id(("term", index))
-                                            .role(Role::Term)
-                                            .flex_none()
-                                            .px(px(pad_x))
-                                            .py(px(pad_y))
-                                            .when(horizontal, |name| name.w(label_width))
-                                            .when(bordered && horizontal, |name| {
-                                                name.fill(Fill::Panel2, &theme)
-                                                    .tone(Tone::Muted, &theme)
-                                                    .border_r_1()
-                                                    .border_color(theme.hair())
-                                            })
-                                            .child(label),
-                                    )
-                                    .child(
-                                        div()
-                                            .id(("definition", index))
-                                            .role(Role::Definition)
-                                            .flex_1()
-                                            .min_w_0()
-                                            .px(px(pad_x))
-                                            .py(px(pad_y))
-                                            .child(value),
-                                    )
-                                    .into_any_element()
-                            }
-                        }
-                    }))
-            }))
+            .when(bordered, |list| list.border_1().border_color(theme.hair()));
+        match self.layout {
+            Layout::Rows(axis) => list
+                .flex_col()
+                .when(!bordered, |list| list.gap(px(gap * 2.)))
+                .children(self.rows(axis, &theme)),
+            Layout::Strip => list
+                .flex_wrap()
+                .when(!bordered, |list| {
+                    list.gap_x(px(pad_x * 3.)).gap_y(px(gap * 2.))
+                })
+                .children(self.pairs_in_a_strip(&theme)),
+        }
     }
 }
 
@@ -372,8 +460,25 @@ mod tests {
                         .item("Kind", "Library", 1)
                         .item("Since", "2026", 1),
                 )
+                .child(
+                    div().id("strip").child(
+                        DescriptionList::strip()
+                            .item("Address", "192.168.0.12", 1)
+                            .item("Port", "24800", 1)
+                            .separator()
+                            .item("Cipher", "ML-KEM", 1),
+                    ),
+                )
+                .child(
+                    div().id("bordered strip").child(
+                        DescriptionList::strip()
+                            .bordered(true)
+                            .item("Address", "192.168.0.12", 1)
+                            .item("Port", "24800", 1),
+                    ),
+                )
         }
     }
 
-    crate::test::states!(|_, _| Probe, (480., 260.), ["description-list"]);
+    crate::test::states!(|_, _| Probe, (480., 400.), ["description-list"]);
 }

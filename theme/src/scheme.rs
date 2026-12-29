@@ -10,7 +10,7 @@ use crate::palettes::{
 /// What a palette is for: Skeleton's seven roles.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Role {
-    /// The signal: what is on, chosen or new.
+    /// The signal: what is on, new or this one.
     Primary,
     /// A second signal. A scheme with one signal gives this role its surface greys.
     Secondary,
@@ -213,6 +213,7 @@ pub struct Scheme {
     warning: Palette,
     error: Palette,
     surface: Palette,
+    pub(crate) overrides: [Option<[Oklch; 2]>; crate::Token::ALL.len()],
 }
 
 impl Scheme {
@@ -252,6 +253,7 @@ impl Scheme {
             warning: YELLOW,
             error: RED,
             surface,
+            overrides: [None; crate::Token::ALL.len()],
         }
     }
 

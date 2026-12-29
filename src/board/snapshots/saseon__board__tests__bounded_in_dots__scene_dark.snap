@@ -1,0 +1,31 @@
+---
+source: src/board/tests.rs
+expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Bounded(BoardVariant::Dots))(window, cx)) })"
+---
+window 480x200
+quad  #0d0d0f    0,0 480x200
+icon  #88888e57  0,0 480x200               tiles 28
+quad  #f5f5f3    18.5,44 123x6
+quad  #f5f5f3    9,53.5 6x83
+quad  #f5f5f3    145,53.5 6x83
+quad  #f5f5f3    18.5,155 123x6
+path  #1a1a1e    449,44 22x22              edges 8 curved
+path  #f5f5f3    453,48 14x14              edges 8 curved
+path  #1a1a1e    17.5,52.5 125x85          corners 17.5,52.5 128.5,52.5 142.5,66.5 142.5,137.5 17.5,137.5
+path  #f5f5f3    17.5,52.5 125x85          edges 21
+path  #fd7f44    177.5,52.5 125x85         corners 177.5,52.5 288.5,52.5 302.5,66.5 302.5,137.5 177.5,137.5
+path  #fd7f44    177.5,52.5 125x85         edges 21
+path  #1a1a1e    337.5,52.5 125x85         corners 337.5,52.5 448.5,52.5 462.5,66.5 462.5,137.5 337.5,137.5
+path  #f5f5f3    337.5,52.5 125x85         edges 21
+path  #88888e    348.5,61.15 105.35x65.35  edges 336 curved
+path  #88888e    28.5,63.5 103x63          edges 336 curved
+path  #5e2d18    185.78,63.5 105.72x65.54  edges 336 curved
+path  #fd7f44    169,116 22x22             edges 8 curved
+path  #1a0b06    173,120 14x14             edges 8 curved
+text  #f5f5f3    47.5,94 65x12.5           glyphs 6
+text  #1a0b06    218,94 43x12.5            glyphs 4
+text  #f5f5f3    383.5,94 32.5x12.5        glyphs 3
+quad  #f5f5f3    79,137.5 1.5x12.5
+quad  #fd7f44    239,137.5 1.5x12.5
+quad  #f5f5f3    60,149 40x1.5
+quad  #fd7f44    220,149 40x1.5

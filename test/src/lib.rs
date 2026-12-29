@@ -1186,6 +1186,7 @@ impl Frame {
             );
         }
         let mut glyphs = Vec::new();
+        let mut pictures = Vec::new();
         let sprites = scene
             .monochrome_sprites
             .iter()
@@ -1221,23 +1222,38 @@ impl Frame {
                     bounds,
                     mask: device(mask),
                 }),
-                held => push(
+                held => pictures.push(Picture {
                     order,
                     rank,
-                    if held == Some(Held::Image) {
+                    kind: if held == Some(Held::Image) {
                         "image"
                     } else {
                         "icon"
                     },
-                    hex(color),
+                    texture: tile.texture_id.index,
+                    color: hex(color),
                     bounds,
-                    if turned {
-                        vec![Detail::Word("transformed")]
-                    } else {
-                        Vec::new()
-                    },
-                ),
+                    turned,
+                    count: 1,
+                }),
             }
+        }
+        for picture in patterns(pictures) {
+            let mut details = Vec::new();
+            if picture.turned {
+                details.push(Detail::Word("transformed"));
+            }
+            if picture.count > 1 {
+                details.push(Detail::Count("tiles", picture.count));
+            }
+            push(
+                picture.order,
+                picture.rank,
+                picture.kind,
+                picture.color,
+                picture.bounds,
+                details,
+            );
         }
         for run in runs(glyphs) {
             push(
@@ -1329,6 +1345,67 @@ fn scene_order_of_path(path: &gpui::PaintedPath) -> u32 {
         .unwrap_or(0)
 }
 
+/// An icon or an image as a sprite drew it, or a few of them that make one pattern.
+struct Picture {
+    order: u32,
+    rank: u8,
+    kind: &'static str,
+    /// Tells one picture from another: see [`KeptAtlas`].
+    texture: u32,
+    color: String,
+    bounds: Bounds<f32>,
+    turned: bool,
+    count: usize,
+}
+
+/// The pictures, with one that is repeated edge to edge, such as a field of dots, as one pattern: the same picture in
+/// the same colour, drawn at once, whose boxes fill the box round them all.
+fn patterns(pictures: Vec<Picture>) -> Vec<Picture> {
+    let area = |bounds: &Bounds<f32>| f64::from(bounds.size.width) * f64::from(bounds.size.height);
+    // Each group is one picture in one colour, every box touching another of it.
+    let mut groups: Vec<Vec<Picture>> = Vec::new();
+    for picture in pictures.into_iter().filter(|one| !is_empty(&one.bounds)) {
+        let reach = picture.bounds.dilate(0.01);
+        let touches = |group: &Vec<Picture>| {
+            group.iter().any(|one| {
+                one.order == picture.order
+                    && one.texture == picture.texture
+                    && one.turned == picture.turned
+                    && one.color == picture.color
+                    && one.bounds.intersects(&reach)
+            })
+        };
+        let (joined, apart): (Vec<_>, Vec<_>) = groups.into_iter().partition(touches);
+        groups = apart;
+        groups.push(joined.into_iter().flatten().chain([picture]).collect());
+    }
+    groups
+        .into_iter()
+        .flat_map(|group| {
+            let round = group
+                .iter()
+                .map(|one| one.bounds)
+                .reduce(|one, other| one.union(&other))
+                .unwrap_or_default();
+            let filled: f64 = group.iter().map(|one| area(&one.bounds)).sum();
+            if group.len() < 2 || (filled - area(&round)).abs() > area(&round) * 1e-3 {
+                return group;
+            }
+            let count = group.len();
+            group
+                .into_iter()
+                .next()
+                .map(|first| Picture {
+                    bounds: round,
+                    count,
+                    ..first
+                })
+                .into_iter()
+                .collect()
+        })
+        .collect()
+}
+
 /// A letter's block as a sprite drew it.
 struct Glyph {
     order: u32,
@@ -1403,6 +1480,10 @@ fn runs(glyphs: Vec<Glyph>) -> Vec<Run> {
 /// A point of a path in 64ths of a device pixel, so the same point is the same key wherever a curve lists it.
 type At = (i64, i64);
 
+/// How long a piece of an outline is at least, in 64ths of a device pixel. Where a stroke closes on itself there are
+/// some with no length at all, how many by where it stands and by how the system rounds: they are nothing one sees.
+const SHORTEST: i64 = 4;
+
 /// How a path's outline is written: its corners when it is one straight-edged ring of at most eight, otherwise how many
 /// pieces it is cut into and whether some are curved.
 fn shape(curves: &[gpui::PathCurve]) -> Vec<Detail> {
@@ -1416,6 +1497,9 @@ fn shape(curves: &[gpui::PathCurve]) -> Vec<Detail> {
     let mut edges: BTreeMap<(At, At), bool> = BTreeMap::new();
     for curve in curves {
         let (from, to) = (quantize(curve.p0), quantize(curve.p1));
+        if (to.0 - from.0).abs().max((to.1 - from.1).abs()) < SHORTEST {
+            continue;
+        }
         let key = if from <= to { (from, to) } else { (to, from) };
         let bent = curve.a.x.abs() > 1e-3 || curve.a.y.abs() > 1e-3;
         *edges.entry(key).or_default() |= bent;
@@ -1671,6 +1755,30 @@ mod tests {
     }
 
     #[test]
+    fn a_piece_of_an_outline_with_no_length_is_not_counted() {
+        let piece = |(x, y): (f32, f32), (to_x, to_y): (f32, f32), bend: f32| gpui::PathCurve {
+            p0: point(x, y),
+            p1: point(to_x, to_y),
+            a: point(bend, 0.),
+            b: Point::default(),
+            sign: 1.,
+            pad: 0,
+        };
+        let outline = [
+            piece((0., 0.), (6., 4.), 1.),
+            piece((6., 4.), (0., 8.), 1.),
+            piece((0., 8.), (0., 0.02), 0.),
+            // Where it closes on itself.
+            piece((0., 0.02), (0., 0.), 0.),
+        ];
+        let written = shape(&outline);
+        assert!(matches!(
+            written[..],
+            [Detail::Count("edges", 3), Detail::Word("curved")]
+        ));
+    }
+
+    #[test]
     fn a_ring_of_edges_is_its_corners_from_the_top_left_going_clockwise() {
         // A box with its bottom right corner cut, its edges in no order and either way round, and a corner on a
         // straight edge.
@@ -1718,6 +1826,33 @@ mod tests {
                 size: size(100., 100.),
             },
         }
+    }
+
+    #[test]
+    fn a_picture_repeated_edge_to_edge_is_one_pattern() {
+        let picture = |x: f32, y: f32, texture: u32| Picture {
+            order: 1,
+            rank: MONOCHROME,
+            kind: "icon",
+            texture,
+            color: "#0d0d0f".to_owned(),
+            bounds: Bounds::new(point(x, y), size(8., 8.)),
+            turned: false,
+            count: 1,
+        };
+        let field = [(0., 0.), (8., 0.), (0., 8.), (8., 8.)].map(|(x, y)| picture(x, y, 1));
+        let joined = patterns(field.into_iter().chain([picture(4., 4., 2)]).collect());
+        assert_eq!(joined.len(), 2, "another picture over it stays itself");
+        assert_eq!((joined[0].count, joined[1].count), (4, 1));
+        assert_eq!(joined[0].bounds, Bounds::new(point(0., 0.), size(16., 16.)));
+        let apart = patterns(vec![picture(0., 0., 1), picture(12., 0., 1)]);
+        assert_eq!(apart.len(), 2, "two of an icon side by side stay two");
+        let two_fields = [(0., 0.), (8., 0.), (40., 0.), (48., 0.)].map(|(x, y)| picture(x, y, 1));
+        let counts: Vec<usize> = patterns(two_fields.into())
+            .iter()
+            .map(|one| one.count)
+            .collect();
+        assert_eq!(counts, [2, 2], "each field is a pattern of its own");
     }
 
     #[test]

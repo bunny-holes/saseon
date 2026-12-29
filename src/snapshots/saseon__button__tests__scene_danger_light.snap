@@ -14,16 +14,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -34,16 +24,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -69,16 +57,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -89,16 +67,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #f5f5f3    17,10 16x16
 text  #f5f5f3    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -124,16 +100,6 @@ quad  #0d0d0f    0,40 36x1
 quad  #0d0d0f    0,41 1x34
 quad  #0d0d0f    35,41 1x34
 quad  #0d0d0f    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -144,16 +110,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #f5f5f3    10,50 16x16
@@ -185,16 +149,6 @@ quad  #0d0d0f    0,80 36x1
 quad  #0d0d0f    0,81 1x34
 quad  #0d0d0f    35,81 1x34
 quad  #0d0d0f    0,115 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -205,16 +159,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -241,16 +193,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #ba1f1c    0,120 60x36
-quad  #0d0d0f    0,120 60x1
-quad  #0d0d0f    0,121 1x34
-quad  #0d0d0f    59,121 1x34
-quad  #0d0d0f    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -261,16 +203,16 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #ba1f1c    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #0d0d0f    0,120 60x36     edges 21
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -296,16 +238,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #ba1f1c    0,160 76x36
-quad  #0d0d0f    0,160 76x1
-quad  #0d0d0f    0,161 1x34
-quad  #0d0d0f    75,161 1x34
-quad  #0d0d0f    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -316,16 +248,16 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #ba1f1c    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #0d0d0f    0,160 76x36     edges 21
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -351,16 +283,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -371,16 +293,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -406,16 +326,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -426,16 +336,16 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #ba1f1c    0,280 115x36
-quad  #0d0d0f    0,280 115x1
-quad  #0d0d0f    0,281 1x34
-quad  #0d0d0f    114,281 1x34
-quad  #0d0d0f    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
+path  #ba1f1c    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
+path  #0d0d0f    0,280 115x36    edges 21
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -461,16 +371,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -481,16 +381,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -516,16 +414,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -536,16 +424,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #f5f5f3    17,10 16x16
 text  #f5f5f3    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -571,16 +457,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #460b0b    0,120 60x36
-quad  #460b0b    0,120 60x1
-quad  #460b0b    0,121 1x34
-quad  #460b0b    59,121 1x34
-quad  #460b0b    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -591,16 +467,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #460b0b    0,120 60x36     corners 0,120 48,120 60,132 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -626,16 +500,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #460b0b    0,160 76x36
-quad  #460b0b    0,160 76x1
-quad  #460b0b    0,161 1x34
-quad  #460b0b    75,161 1x34
-quad  #460b0b    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -646,16 +510,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #460b0b    0,160 76x36     corners 0,160 64,160 76,172 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -681,16 +543,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -701,16 +553,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -736,16 +586,6 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
 quad  #f5f5f3    0,200 85x36
 quad  #981a1a    0,200 85x1
 quad  #981a1a    0,201 1x34
@@ -756,16 +596,14 @@ quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #460b0b    0,280 115x36
-quad  #460b0b    0,280 115x1
-quad  #460b0b    0,281 1x34
-quad  #460b0b    114,281 1x34
-quad  #460b0b    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #460b0b    0,280 115x36    corners 0,280 103,280 115,292 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16
@@ -787,16 +625,6 @@ quad       #981a1a    0,40 36x1
 quad       #981a1a    0,41 1x34
 quad       #981a1a    35,41 1x34
 quad       #981a1a    0,75 36x1
-quad       #981a1a    0,120 60x36
-quad       #981a1a    0,120 60x1
-quad       #981a1a    0,121 1x34
-quad       #981a1a    59,121 1x34
-quad       #981a1a    0,155 60x1
-quad       #981a1a    0,160 76x36
-quad       #981a1a    0,160 76x1
-quad       #981a1a    0,161 1x34
-quad       #981a1a    75,161 1x34
-quad       #981a1a    0,195 76x1
 quad       #f5f5f3    0,200 85x36
 quad       #981a1a    0,200 85x1
 quad       #981a1a    0,201 1x34
@@ -807,16 +635,14 @@ quad       #981a1a    0,240 115x1
 quad       #981a1a    0,241 1x34
 quad       #981a1a    114,241 1x34
 quad       #981a1a    0,275 115x1
-quad       #981a1a    0,280 115x36
-quad       #981a1a    0,280 115x1
-quad       #981a1a    0,281 1x34
-quad       #981a1a    114,281 1x34
-quad       #981a1a    0,315 115x1
 quad       #f5f5f373  0,320 107x36
 quad       #0d0d0f73  0,320 107x1
 quad       #0d0d0f73  0,321 1x34
 quad       #0d0d0f73  106,321 1x34
 quad       #0d0d0f73  0,355 107x1
+path       #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path       #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path       #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 underline  #981a1a    39,24.5 50.5x1  thickness 1
 icon       #981a1a    17,10 16x16
 text       #981a1a    39,17 50.5x10   glyphs 6
@@ -848,12 +674,6 @@ quad       #981a1a    0,40 36x1
 quad       #981a1a    0,41 1x34
 quad       #981a1a    35,41 1x34
 quad       #981a1a    0,75 36x1
-quad       #981a1a    0,120 60x36
-quad       #981a1a    0,160 76x36
-quad       #981a1a    0,160 76x1
-quad       #981a1a    0,161 1x34
-quad       #981a1a    75,161 1x34
-quad       #981a1a    0,195 76x1
 quad       #f5f5f3    0,200 85x36
 quad       #981a1a    0,200 85x1
 quad       #981a1a    0,201 1x34
@@ -864,23 +684,20 @@ quad       #981a1a    0,240 115x1
 quad       #981a1a    0,241 1x34
 quad       #981a1a    114,241 1x34
 quad       #981a1a    0,275 115x1
-quad       #981a1a    0,280 115x36
-quad       #981a1a    0,280 115x1
-quad       #981a1a    0,281 1x34
-quad       #981a1a    114,281 1x34
-quad       #981a1a    0,315 115x1
 quad       #f5f5f373  0,320 107x36
 quad       #0d0d0f73  0,320 107x1
 quad       #0d0d0f73  0,321 1x34
 quad       #0d0d0f73  106,321 1x34
 quad       #0d0d0f73  0,355 107x1
+path       #981a1a    0,120 60x36      corners 0,120 52,120 60,128 60,156 0,156
+path       #f5f5f3    0,120 60x36      edges 21
+path       #981a1a    0,280 115x36     corners 0,280 107,280 115,288 115,316 0,316
 underline  #f5f5f3    17,144.5 25x1    thickness 1
 icon       #981a1a    17,10 16x16
 text       #981a1a    39,17 50.5x10    glyphs 6
 icon       #981a1a    10,50 16x16
 icon       #981a1a    10,90 16x16
 text       #f5f5f3    17,137 25x10     glyphs 3
-text       #f5f5f3    17,177 42x10     glyphs 5
 text       #981a1a    17,217 50.5x10   glyphs 6
 icon       #981a1a    17,250 16x16
 text       #981a1a    39,257 58.5x10   glyphs 7
@@ -888,11 +705,9 @@ icon       #f5f5f3    17,290 16x16
 text       #f5f5f3    39,297 58.5x10   glyphs 7
 icon       #0d0d0f73  17,330 16x16
 text       #0d0d0f73  39,337 50.5x10   glyphs 6
-path       #d54e19    0,116.5 63.5x43  edges 17
-quad       #f5f5f3    0,120 60x1
-quad       #f5f5f3    0,121 1x34
-quad       #f5f5f3    59,121 1x34
-quad       #f5f5f3    0,155 60x1
+path       #d54e19    0,116.5 63.5x43  edges 21
+path       #981a1a    0,160 76x36      corners 0,160 68,160 76,168 76,196 0,196
+text       #f5f5f3    17,177 42x10     glyphs 5
 replace-off keyboard
 window 160x360
 quad       #f5f5f3    0,0 107x36
@@ -905,32 +720,19 @@ quad       #981a1a    0,40 36x1
 quad       #981a1a    0,41 1x34
 quad       #981a1a    35,41 1x34
 quad       #981a1a    0,75 36x1
-quad       #981a1a    0,120 60x36
-quad       #981a1a    0,120 60x1
-quad       #981a1a    0,121 1x34
-quad       #981a1a    59,121 1x34
-quad       #981a1a    0,155 60x1
-quad       #981a1a    0,160 76x36
-quad       #981a1a    0,160 76x1
-quad       #981a1a    0,161 1x34
-quad       #981a1a    75,161 1x34
-quad       #981a1a    0,195 76x1
 quad       #f5f5f3    0,200 85x36
 quad       #981a1a    0,200 85x1
 quad       #981a1a    0,201 1x34
 quad       #981a1a    84,201 1x34
 quad       #981a1a    0,235 85x1
 quad       #f5f5f3    0,240 115x36
-quad       #981a1a    0,280 115x36
-quad       #981a1a    0,280 115x1
-quad       #981a1a    0,281 1x34
-quad       #981a1a    114,281 1x34
-quad       #981a1a    0,315 115x1
 quad       #f5f5f373  0,320 107x36
 quad       #0d0d0f73  0,320 107x1
 quad       #0d0d0f73  0,321 1x34
 quad       #0d0d0f73  106,321 1x34
 quad       #0d0d0f73  0,355 107x1
+path       #981a1a    0,120 60x36       corners 0,120 52,120 60,128 60,156 0,156
+path       #981a1a    0,160 76x36       corners 0,160 68,160 76,168 76,196 0,196
 underline  #981a1a    39,264.5 59x1     thickness 1
 icon       #981a1a    17,10 16x16
 text       #981a1a    39,17 50.5x10     glyphs 6
@@ -941,11 +743,12 @@ text       #f5f5f3    17,177 42x10      glyphs 5
 text       #981a1a    17,217 50.5x10    glyphs 6
 icon       #981a1a    17,250 16x16
 text       #981a1a    39,257 58.5x10    glyphs 7
-icon       #f5f5f3    17,290 16x16
-text       #f5f5f3    39,297 58.5x10    glyphs 7
 icon       #0d0d0f73  17,330 16x16
 text       #0d0d0f73  39,337 50.5x10    glyphs 6
 path       #d54e19    0,236.5 118.5x43  edges 17
+path       #981a1a    0,280 115x36      corners 0,280 107,280 115,288 115,316 0,316
+icon       #f5f5f3    17,290 16x16
+text       #f5f5f3    39,297 58.5x10    glyphs 7
 quad       #981a1a    0,240 115x1
 quad       #981a1a    0,241 1x34
 quad       #981a1a    114,241 1x34
@@ -962,16 +765,6 @@ quad       #981a1a    0,40 36x1
 quad       #981a1a    0,41 1x34
 quad       #981a1a    35,41 1x34
 quad       #981a1a    0,75 36x1
-quad       #981a1a    0,120 60x36
-quad       #981a1a    0,120 60x1
-quad       #981a1a    0,121 1x34
-quad       #981a1a    59,121 1x34
-quad       #981a1a    0,155 60x1
-quad       #981a1a    0,160 76x36
-quad       #981a1a    0,160 76x1
-quad       #981a1a    0,161 1x34
-quad       #981a1a    75,161 1x34
-quad       #981a1a    0,195 76x1
 quad       #f5f5f3    0,200 85x36
 quad       #981a1a    0,200 85x1
 quad       #981a1a    0,201 1x34
@@ -982,12 +775,15 @@ quad       #981a1a    0,240 115x1
 quad       #981a1a    0,241 1x34
 quad       #981a1a    114,241 1x34
 quad       #981a1a    0,275 115x1
-quad       #981a1a    0,280 115x36
 quad       #f5f5f373  0,320 107x36
 quad       #0d0d0f73  0,320 107x1
 quad       #0d0d0f73  0,321 1x34
 quad       #0d0d0f73  106,321 1x34
 quad       #0d0d0f73  0,355 107x1
+path       #981a1a    0,120 60x36       corners 0,120 52,120 60,128 60,156 0,156
+path       #981a1a    0,160 76x36       corners 0,160 68,160 76,168 76,196 0,196
+path       #981a1a    0,280 115x36      corners 0,280 107,280 115,288 115,316 0,316
+path       #f5f5f3    0,280 115x36      edges 21
 underline  #f5f5f3    39,304.5 59x1     thickness 1
 icon       #981a1a    17,10 16x16
 text       #981a1a    39,17 50.5x10     glyphs 6
@@ -1002,11 +798,7 @@ icon       #f5f5f3    17,290 16x16
 text       #f5f5f3    39,297 58.5x10    glyphs 7
 icon       #0d0d0f73  17,330 16x16
 text       #0d0d0f73  39,337 50.5x10    glyphs 6
-path       #d54e19    0,276.5 118.5x43  edges 17
-quad       #f5f5f3    0,280 115x1
-quad       #f5f5f3    0,281 1x34
-quad       #f5f5f3    114,281 1x34
-quad       #f5f5f3    0,315 115x1
+path       #d54e19    0,276.5 118.5x43  edges 21
 guarded armed by the keyboard
 window 160x360
 quad       #f5f5f3    0,0 107x36
@@ -1019,32 +811,21 @@ quad       #981a1a    0,40 36x1
 quad       #981a1a    0,41 1x34
 quad       #981a1a    35,41 1x34
 quad       #981a1a    0,75 36x1
-quad       #981a1a    0,120 60x36
-quad       #981a1a    0,120 60x1
-quad       #981a1a    0,121 1x34
-quad       #981a1a    59,121 1x34
-quad       #981a1a    0,155 60x1
-quad       #981a1a    0,160 76x36
-quad       #981a1a    0,160 76x1
-quad       #981a1a    0,161 1x34
-quad       #981a1a    75,161 1x34
-quad       #981a1a    0,195 76x1
-quad       #981a1a    0,200 115x36
 quad       #f5f5f3    0,240 115x36
 quad       #981a1a    0,240 115x1
 quad       #981a1a    0,241 1x34
 quad       #981a1a    114,241 1x34
 quad       #981a1a    0,275 115x1
-quad       #981a1a    0,280 115x36
-quad       #981a1a    0,280 115x1
-quad       #981a1a    0,281 1x34
-quad       #981a1a    114,281 1x34
-quad       #981a1a    0,315 115x1
 quad       #f5f5f373  0,320 107x36
 quad       #0d0d0f73  0,320 107x1
 quad       #0d0d0f73  0,321 1x34
 quad       #0d0d0f73  106,321 1x34
 quad       #0d0d0f73  0,355 107x1
+path       #981a1a    0,120 60x36       corners 0,120 52,120 60,128 60,156 0,156
+path       #981a1a    0,160 76x36       corners 0,160 68,160 76,168 76,196 0,196
+path       #981a1a    0,200 115x36      corners 0,200 107,200 115,208 115,236 0,236
+path       #f5f5f3    0,200 115x36      edges 21
+path       #981a1a    0,280 115x36      corners 0,280 107,280 115,288 115,316 0,316
 underline  #f5f5f3    39,224.5 59x1     thickness 1
 icon       #981a1a    17,10 16x16
 text       #981a1a    39,17 50.5x10     glyphs 6
@@ -1060,11 +841,7 @@ icon       #f5f5f3    17,290 16x16
 text       #f5f5f3    39,297 58.5x10    glyphs 7
 icon       #0d0d0f73  17,330 16x16
 text       #0d0d0f73  39,337 50.5x10    glyphs 6
-path       #d54e19    0,196.5 118.5x43  edges 17
-quad       #f5f5f3    0,200 115x1
-quad       #f5f5f3    0,201 1x34
-quad       #f5f5f3    114,201 1x34
-quad       #f5f5f3    0,235 115x1
+path       #d54e19    0,196.5 118.5x43  edges 21
 guarded armed
 window 160x360
 quad  #f5f5f3    0,0 107x36
@@ -1077,36 +854,20 @@ quad  #981a1a    0,40 36x1
 quad  #981a1a    0,41 1x34
 quad  #981a1a    35,41 1x34
 quad  #981a1a    0,75 36x1
-quad  #981a1a    0,120 60x36
-quad  #981a1a    0,120 60x1
-quad  #981a1a    0,121 1x34
-quad  #981a1a    59,121 1x34
-quad  #981a1a    0,155 60x1
-quad  #981a1a    0,160 76x36
-quad  #981a1a    0,160 76x1
-quad  #981a1a    0,161 1x34
-quad  #981a1a    75,161 1x34
-quad  #981a1a    0,195 76x1
-quad  #981a1a    0,200 115x36
-quad  #981a1a    0,200 115x1
-quad  #981a1a    0,201 1x34
-quad  #981a1a    114,201 1x34
-quad  #981a1a    0,235 115x1
 quad  #f5f5f3    0,240 115x36
 quad  #981a1a    0,240 115x1
 quad  #981a1a    0,241 1x34
 quad  #981a1a    114,241 1x34
 quad  #981a1a    0,275 115x1
-quad  #981a1a    0,280 115x36
-quad  #981a1a    0,280 115x1
-quad  #981a1a    0,281 1x34
-quad  #981a1a    114,281 1x34
-quad  #981a1a    0,315 115x1
 quad  #f5f5f373  0,320 107x36
 quad  #0d0d0f73  0,320 107x1
 quad  #0d0d0f73  0,321 1x34
 quad  #0d0d0f73  106,321 1x34
 quad  #0d0d0f73  0,355 107x1
+path  #981a1a    0,120 60x36     corners 0,120 52,120 60,128 60,156 0,156
+path  #981a1a    0,160 76x36     corners 0,160 68,160 76,168 76,196 0,196
+path  #981a1a    0,200 115x36    corners 0,200 107,200 115,208 115,236 0,236
+path  #981a1a    0,280 115x36    corners 0,280 107,280 115,288 115,316 0,316
 icon  #981a1a    17,10 16x16
 text  #981a1a    39,17 50.5x10   glyphs 6
 icon  #981a1a    10,50 16x16

@@ -28,10 +28,11 @@ use gpui::{App, Entity, IntoElement, RenderOnce, StyleRefinement, Styled, Window
 pub use gpui_base::{NavMotion, NavOperation, NavPage, NavStackEvent, NavStackState};
 use gpui_base::{motion::PresencePhase, motion::Transition};
 
+use crate::motion::Pace;
 use crate::{ActiveTheme as _, StyledExt as _};
 
 /// How long a page takes to slide in or out.
-const SLIDE: Duration = Duration::from_millis(300);
+const SLIDE: Duration = Pace::Slide.duration();
 /// How far a page steps back while another slides over it, as a share of the width.
 const STEP_BACK: f32 = 0.3;
 

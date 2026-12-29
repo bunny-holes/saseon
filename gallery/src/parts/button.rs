@@ -5,15 +5,15 @@ use std::time::Duration;
 use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
-use saseon::draw::Cut;
+use saseon::draw::{Chamfer, Cut};
 use saseon::icon::IconName;
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
 
 use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 9] = [
-    "button", "variants", "danger", "hold", "sizes", "icon", "cut", "chosen", "disabled",
+pub(super) const EXAMPLES: [&str; 10] = [
+    "button", "variants", "danger", "hold", "dial", "sizes", "icon", "cut", "chosen", "disabled",
 ];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
@@ -33,6 +33,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         "variants" => variants().into_any_element(),
         "danger" => danger().into_any_element(),
         "hold" => hold(demo, cx).into_any_element(),
+        "dial" => dial(demo, cx).into_any_element(),
         "sizes" => sizes().into_any_element(),
         "icon" => icon().into_any_element(),
         "cut" => cut().into_any_element(),
@@ -133,6 +134,27 @@ fn hold(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         .child(static_text("said", said.clone(), div().child(said)))
 }
 
+fn dial(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
+    let on = demo.presses.is_multiple_of(2);
+    let said = if on { "On" } else { "Off" };
+    row()
+        .child(
+            Button::dial("power", IconName::Power, "Power")
+                .large()
+                .tooltip("Hold to switch it on or off")
+                .on_hold(
+                    Duration::from_millis(800),
+                    cx.listener(|demo, (): &(), _, cx| {
+                        demo.presses += 1;
+                        cx.notify();
+                    }),
+                ),
+        )
+        .child(Button::dial("play", IconName::Play, "Play"))
+        .child(Button::dial("mute", IconName::Close, "Mute").small())
+        .child(static_text("said", said, div().child(said)))
+}
+
 fn sizes() -> impl IntoElement {
     row()
         .child(Button::new("medium").label("Medium").on_click(|_, _, _| {}))
@@ -167,13 +189,19 @@ fn cut() -> impl IntoElement {
             Button::new("go")
                 .label("Go ahead")
                 .plate()
-                .cut(Cut::bottom_right(9.))
+                .on_click(|_, _, _| {}),
+        )
+        .child(
+            Button::new("square")
+                .label("Square")
+                .plate()
+                .cut(Cut::default())
                 .on_click(|_, _, _| {}),
         )
         .child(
             Button::new("later")
                 .label("Later")
-                .cut(Cut::top_right_and_bottom_left(9.))
+                .cut(Cut::top_right_and_bottom_left(Chamfer::Key.px()))
                 .on_click(|_, _, _| {}),
         )
 }

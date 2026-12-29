@@ -7,14 +7,70 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- Diff and Markdown examples use the bundled JetBrains Mono from the first frame, so they also open in the web gallery.
+
 ### Changed
 
+- The Desk gallery screen centres the computers until Place opens the spare column. On small screens the board sits
+  directly below the power panel. Compact boards leave latency readings in the device list to keep the joins clear.
+- The dot board frames connected and offline monitors and leaves a clear band for their names. Selection and focus
+  follow the outline of each monitor. On plate boards, names stay clear of offline hatching and centre vertically
+  when there are no icons or marks. The Industrial power command follows the panel with `Button::panel_key`.
+
+- **A filled shape is a plate and has one cut, at its top right; a shape that is only a line is square.** `Dialog`,
+  `AlertDialog`, `Popover`, `HoverCard`, menus, `Notification` and `Card` were cut at the bottom right, each by its own
+  depth. A filled `Button` (primary, plate, danger and the like, and an armed guard) is cut too, and its cut deepens
+  while it is held down. `GroupBox`'s filled look has the cut of a row. Move: a part that keeps its old corner takes it
+  with `cut`, such as `.cut(Cut::bottom_right(18.))` on a `Dialog` or `.cut(Cut::default())` on a square `Button`.
+- **What is chosen turns over, the same way in every part: it is the plate, cut at its top right, and what it holds is
+  drawn in the other look.** The chosen `ListItem`, `Tree` row, `SidebarMenuItem`, settings page and tab down the side
+  were a step off the panel with a bar. The chosen `Button` (`selected`), `Pagination` page, `Carousel` slide and
+  `Calendar` day were filled with the accent, and the chosen row of a `DataTable` was tinted. The accent now says only
+  that something is on, new or this one, and `panel2` that the pointer or the keys are there. saseon's parts on a chosen
+  row follow by themselves, and so do an app's own colours read from `cx.theme()` while a `List`, a `Tree` or a
+  `DataTable` asks its delegate for a chosen row, or in `ListItem::suffix`. Move: a colour an app reads elsewhere for a
+  child of a chosen row comes from `cx.theme().inverted()`.
+- An `Empty` place stands on a field of dots, which leave what it says clear.
+- The faint rings (away, set aside) and a join that is down are drawn at 0.8 of `muted`, where it was 0.75: they keep 3:1
+  on the ground as on a panel.
+- A `GroupBox` given a height fills it: its fill or its frame takes all of it, where it kept to its content.
+- **The web gallery's `start` takes a screen after the example: `start(part, example, screen, look, scheme)`.** Move: a
+  page that loads `saseon_gallery.js` itself passes `null` there, or the name of a screen.
+- The brackets round a chosen `Piece` are in the ink, and what stays of one on a `Shelf` while the pointer carries it is as
+  faint as any picture that is no longer how things are, 0.6 where it was 0.4.
+- **`Step::Figure` is set in saseon's own lettering, 40px on 40px; it was Chakra Petch, 34px on 40px.** Its figures are
+  all one width, so a value that changes moves nothing. `OtpInput` shows its digits in the lettering, and `NumberInput`
+  and `TimeField` theirs in figures of one width. Move: a line that keeps the old look takes `Step::Banner`.
+- **`Step::ALL` holds thirteen steps.** Move: an array written `[Step; 9]` becomes `[Step; 13]`.
+- The rings (`draw::live_ring` and the others) are drawn in the icons' line, 1.25 units of 24 and never under a pixel. At
+  16px they were two thirds of one.
+- `Stepper`: the steps that are done are plates and the step at hand alone is the accent.
+- `Breadcrumb`: the places on the way are muted, and take the ink and a line under the pointer. They were links in the
+  accent.
+- The chosen card of a `GridLayout` is ringed in the ink. `SpeechButton` is filled with the accent while it listens, and
+  is no longer selected: its name says what it does.
+- `saseon::test`: a scene counts only the pieces of an outline that have a length, so a ring has the same `edges` wherever
+  it stands and on every system. Move: accept the scenes with a ring in them again (`cargo insta review`).
+- `theme::in_mode` is no change of the app's theme any more: what observes `Theme` hears nothing, where it was told in
+  every frame.
+- Filled buttons joined in a `ButtonGroup` or a `DropdownButton` stand a seam apart, where their shared line did not
+  show, and are cut once, as one plate.
+- What is disabled is faded alike in every part, to 0.45. A `Checkbox`, a `Radio` and a `Switch` went to 0.4, and a
+  switch in a line with its label faded twice.
+- The ring of a `ProgressCircle` that cannot say how far it is turns as a `Spinner` does, once in 800 ms, and a chart
+  draws in over 300 ms, as a page slides.
+- `web/`: the utility `brackets` is in the ink, as what is chosen is; it was in the accent. `[--c:var(--color-accent)]`
+  beside it has it as it was.
+- `web/`: a filled command (`cmd-primary`) has its corner cut, and `cmd-plate` is the plate's. A line command and a ghost
+  stay square.
 - On macOS saseon asks only for the AppKit and Foundation bindings it calls. The first build of an app gets shorter once
   `gpui-base` does the same; until then that turns all of them on.
 - **Working on saseon: the one check is `cargo xtask verify`, which was `cargo xtask check`.** `check` is Clippy alone
   and `test` the tests, the quick ones; both came with the words all our repositories share. `cargo xtask dev` opens the
   gallery (it was `cargo run -p saseon-gallery`), and `cargo xtask site --deploy` sends the homepage (it was `vp run
-  deploy`).
+  deploy`). `cargo xtask compare` draws the gallery's whole screens and every part's examples beside its window.
 - **`IconName::ALL` is GPUI Kit's: every name, a `&'static [IconName]`; the glyphs saseon draws are
   `IconName::DRAWN`.** Move: `IconName::ALL` where saseon's own glyphs were meant becomes `IconName::DRAWN` (the same
   array as before).
@@ -159,10 +215,10 @@ says so here with how to move.
   completions, LSP providers, actions and rope types; `dock` its layout types; `styled`, `text`, `tooltip`,
   `popover`, `hover_card`, `slider`, `grid_layout` theirs. `component` has `Root`, `TITLE_BAR_HEIGHT`, `IconNamed` and
   `live_region`; `assets` has `IconName`; `progress` has `ProgressCircle`.
-- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, nine
-  numbered chapters (the principles as a list, the platforms, an index of every part, colour with its token table
-  folded, type, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules list is gone; the
-  parts index and the parts' pages say it.
+- The homepage reads as a short book: a masthead, a quiet title with the two install lines, four figures, twelve
+  numbered chapters (the principles as a list, whole screens, the platforms, an index of every part, colour with its
+  token table folded, type, form, dots, drawing, icons, saseon and GPUI Kit, how to begin) and a colophon. The modules
+  list is gone; the parts index and the parts' pages say it.
 - The gallery's web build is made for size (opt-level `s`, LTO, one codegen unit, no debug info or name section):
   16 MB, down from 30 MB, under the 25 MiB a host takes for one file.
 - **GPUI Kit's names where saseon had its own** (#132). Move: rename the call.
@@ -183,6 +239,70 @@ says so here with how to move.
 
 ### Added
 
+- `BoardVariant::Neural` draws a network of nodes with breathing contours and flexible links. The board
+  respects reduced motion. Selection settles on a spring. Try it with `?screen=desk&preset=neural`.
+- `motion::PageSlide` slides a page along the navigation axis. The Industrial desk uses it for Desk, Settings and Log.
+  Narrow windows now keep the three pages available across the top. The selection brackets travel between monitors,
+  the spare column slides into place and meters follow new readings. Reduced motion skips these transitions.
+
+- Apps can install a `styles::StyleSheet`, scope overrides to a group and use `Button::appearance` on one command.
+  `StyleSheet::corners` sets a common edge for commands, panels, rows, tabs and monitors.
+  The five presets leave colours to the app. Use `theme::in_scheme` for a local palette and `Scheme::with_token`
+  for one light and dark pair. The optional `shadcn` feature reads literal OKLCH variables from CSS.
+- The gallery's Styles screen puts two working panels side by side. Select a channel or adjust its level in either
+  to see both change. Open it with `SASEON_SCREEN=styles cargo xtask dev` or `/gallery/?screen=styles`.
+
+- **Whole screens in the gallery**, to begin an app from (`gallery/src/screens/`): a control desk, instruments with an
+  alarm, settings, and every state a part has on one page. They are made of saseon's parts alone, with no shape, colour
+  or size of a letter of their own, work with the keyboard and stand in a phone's window too. The gallery's Screens page
+  shows each in every scheme and look, `/gallery/?screen=desk` one alone, and the homepage has a chapter of them.
+- **saseon's own lettering, Saseon Stencil**, for the name of a place and for what is measured: a font cut as a stencil
+  is, drawn for saseon (OFL-1.1). It has the capitals of the languages written in Latin letters, which small letters
+  show, so a title is written `Desk` and read as a word; figures all one width with the signs beside them, a dash for a
+  value not known and a space (U+2007) for a figure that is not there; and the marks and arrows an instrument needs.
+  Korean is set in the system's font beside it, as bold. `saseon-assets` compiles it in (`fonts::STENCIL`) and
+  `web/line.css` brings it (`font-stencil`). `cargo xtask lettering` makes the file from its drawing.
+- `plate::Plate`, a box filled with a `Fill` and cut at its top right, for the one thing a window is about. What stands on
+  it is drawn in the look that reads there: on the accent a button has its line and its words in dark ink, and a filled
+  one turns over. `Theme::on(fill)` is that look, for any fill, and `theme::on_fill` draws an element in it.
+- `Button::dial`, a round key: a ring round an icon, 36, 48 or 56px across. With `on_hold` its own ring fills from the
+  mark at its top while it is held, by the pointer, a finger, Space or Return.
+- `ListItem` at `Size::Large`, the row of a thing among a few, such as a device: 76px high, its name in the display face
+  and a fact under it. `StatusBar` at `Size::Large` says what is going on now in words read from across the room, and so
+  do the values of a `DescriptionList::strip` at `Size::Large`.
+- `draw::brackets`, the four corners round what is chosen where it stands free.
+- `readout::Readout`, one measured value: its figures in saseon's lettering, its unit small beside them on the same line,
+  its name over them. It keeps room for the `widest` value it will show, so nothing beside it moves; a code is shown and
+  read in groups (`grouped`), an old value says how old it is (`stale`), and one not known is a dash.
+- `meter::Meter`, where a value stands in its range: a row of slanted strokes lit up to it. Past its `limit` they are
+  thicker, lit or not. It has the role of a meter, with its value and its range.
+- `lamp::Lamp`, what state a thing is in: on, waiting, away, new, failed or off (`LampState`), each a ring of its own
+  shape with its word beside it, or only read (`ring_only`). `draw::WaitingRing` and `draw::failed_ring` are its new
+  rings.
+- `DescriptionList::strip` puts every pair in one row, each as wide as it is, a fact under its name.
+- `Step::Sign` (50px, the name of a place), `Step::Banner` and `Step::Name` (36px and 18px, a thing's name) and
+  `Step::Value` (14px mono, a fact that is looked for), and `Step::name`. `web/line.css` has every step as a utility:
+  `step-sign`, `step-figure`, `step-body` and the rest.
+- **A board in dots.** `Board::with_variant(BoardVariant::Dots)`, and `Shelf`'s, draws one field of faint dots on a lattice
+  at 45 degrees and each `Piece` as a small screen of lit ones. Which dots are lit tells its state: all of them when it is
+  there, hatching when it is away, every other one of its edge while it waits. A free `Slot` is an edge of small dots with
+  a crosshair, and what stands in a taken one steps back to hatching. Plates stay the default. The dots fall on whole
+  pixels of the screen, so each looks as the next, and get no larger than 8px: in a larger board the field goes on round
+  the cells. In small cells a name is as large as in a row, 14px.
+- `Piece::pointer` shows a pointer on a piece, and in dots those round it swell until they run together, still under
+  Reduce Motion. `Piece::wall` shows a bar on a side where nothing goes on. `Board` takes a style, such as a height, and in
+  dots the field goes on round its cells.
+- `draw::field`, a field of dots for a place nothing stands in, `Theme::field`, its colour, and `draw::Dot`, how large a dot
+  is by what it says. `web/line.css` has `--field`, `--dot-*` and the utility `dots-6`.
+- `saseon::test`: a scene writes a picture repeated edge to edge as one line with how many `tiles` it is.
+- `theme::on_plate`, which draws an element and what is in it as it stands on the plate, `Theme::inverted`, the theme it
+  is drawn in, `Theme::floating`, that of a box which opens over the window from there, and `Theme::scope`, which has
+  `cx.theme()` be a theme while something is made.
+- Steps of form, named by their use, beside `Space` and `Step`: `draw::Chamfer` (how deep a corner is cut: a key, a row, a
+  plate, the window), `draw::Stroke` (how thick a line is), `draw::Hatch`, `draw::Fade` (how much of itself a thing that
+  is not now keeps) and `motion::Pace` (how long a change takes). `draw::cut` makes a plate's cut from a `Chamfer`, and
+  `ThemeStyled::fade` draws a box as faint as a `Fade` says. `web/line.css` has the same steps as custom properties
+  (`--cut-row`, `--stroke-mark`, `--pace-answer`, `--fade-disabled`), and `cut-tr-row` takes one.
 - Features that leave parts out, so that an app compiles less: `parts` (every part no other one stands on, from
   `accordion` to `tree`), `chart`, `diff`, `carousel` and `speech`. All are on by default; an app that uses none of them
   takes saseon with `default-features = false`. The README says what each holds.
@@ -439,6 +559,11 @@ says so here with how to move.
 
 ### Fixed
 
+- A `DescriptionList` takes its parent's width. Where nothing gave it one it shrank to its narrowest, and its rows were cut
+  short. A separator between ruled rows is a band, where it was a third line beside two.
+- The name of a `DataTable`'s column stands at the end of it where its values do. The line of a `Stepper` in a column stops
+  short of the next step's square. The stop square of a `SpeechButton` shows under the pointer, where it had the colour of
+  what it stood on.
 - A notification over the window keeps the pointer: a press on it, or on its action, was also one on what lies under it.
 - Tab reaches a notification, after everything else in the window. It stays while it has the focus, its close button
   shown then too; Space and Return press it, Escape closes it, and the focus goes back to what had it before. One that is

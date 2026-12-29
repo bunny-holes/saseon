@@ -1,0 +1,9 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Button "Power"  description="Hold to switch it on or off" on_action=Focus
+  Button "Play"  on_action=Click,Focus
+  Button "Mute"  on_action=Click,Focus
+  Label  value=On

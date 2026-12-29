@@ -44,7 +44,7 @@ quad  #f5f5f3    79,276 1x34
 quad  #f5f5f3    114,276 1x34
 quad  #f5f5f3    79,310 36x1
 quad  #88888e    8,411 120x1
-path  #88888e    26,96 20x20         edges 18 curved
+path  #88888e    26,96 20x20         edges 16 curved
 path  #fd7f44    36,96 10.01x18.09   edges 12 curved
 icon  #f5f5f300  272,12 16x16
 text  #f5f5f3    65,32 84x10         glyphs 10

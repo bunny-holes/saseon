@@ -1,25 +1,28 @@
 //! The shelf beside a board.
 
 use gpui::{
-    App, ElementId, FocusHandle, InteractiveElement, IntoElement, ParentElement as _, RenderOnce,
-    Role, SharedString, StatefulInteractiveElement, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, relative,
+    App, DefiniteLength, Div, ElementId, FocusHandle, InteractiveElement, IntoElement,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px, relative,
 };
 
-use super::{CELL_ASPECT, MARGIN_BOTTOM, MARGIN_SIDE, MARGIN_TOP, Piece};
+use super::dots::{self, OnLattice};
+use super::{BoardVariant, CELL_ASPECT, Cell, Grid, MARGIN_BOTTOM, MARGIN_SIDE, MARGIN_TOP, Piece};
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::styled::{Side, ThemeStyled as _};
-use crate::theme::{ActiveTheme as _, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 
 /// What a cell has under its four to three, so that a piece's commands do not touch the shelf's line.
 const FOOT: f32 = 12.;
 
 /// Where what is not on the [`Board`](super::Board) yet waits: a dashed row of cells as large as the board's, a [`Piece`]
-/// in each. It keeps its [columns](Self::new) while it has fewer pieces, and scrolls sideways when it has more.
+/// in each. It keeps its [columns](Self::new) while it has fewer pieces, and scrolls sideways when it has more. In dots
+/// ([`BoardVariant::Dots`]) one field runs under them all.
 #[derive(IntoElement)]
 pub struct Shelf {
     id: ElementId,
     columns: u16,
+    variant: Option<BoardVariant>,
     name: Option<SharedString>,
     description: Option<SharedString>,
     pieces: Vec<Piece>,
@@ -32,11 +35,19 @@ impl Shelf {
         Self {
             id: id.into(),
             columns: columns.max(1),
+            variant: None,
             name: None,
             description: None,
             pieces: Vec::new(),
             focus: None,
         }
+    }
+
+    /// Draws it and what waits on it as plates, as it is unless told, or in dots: as the board it is beside.
+    #[must_use]
+    pub fn with_variant(mut self, variant: BoardVariant) -> Self {
+        self.variant = Some(variant);
+        self
     }
 
     /// The name assistive technology says for the shelf, which it reads as a region.
@@ -85,7 +96,7 @@ impl RenderOnce for Shelf {
             .is_some_and(|focus| focus_visible(focus, window));
         let count = self.pieces.len().max(usize::from(self.columns));
         let width = relative(1. / f32::from(self.columns));
-        let mut pieces = self.pieces.into_iter();
+        let pieces = self.pieces.into_iter();
         let selector = self.id.to_string();
         let row = div()
             .id(self.id)
@@ -101,33 +112,17 @@ impl RenderOnce for Shelf {
             .w_full()
             .overflow_x_scroll()
             .rule(Side::Around, Tone::Hair, &theme)
-            .border_dashed()
-            .children((0..count).map(|index| {
-                div()
-                    .w(width)
-                    .flex_none()
-                    .flex()
-                    .flex_col()
-                    .when(index > 0, |cell| {
-                        cell.rule(Side::Left, Tone::Hair, &theme).border_dashed()
-                    })
-                    .child(
-                        div()
-                            .w_full()
-                            .aspect_ratio(CELL_ASPECT)
-                            .flex()
-                            .flex_col()
-                            .children(pieces.next().map(|piece| {
-                                div()
-                                    .flex_1()
-                                    .mx(relative(MARGIN_SIDE))
-                                    .mt(relative(MARGIN_TOP))
-                                    .mb(relative(MARGIN_BOTTOM))
-                                    .child(piece.on_shelf())
-                            })),
-                    )
-                    .child(div().h(px(FOOT)))
-            }));
+            .border_dashed();
+        let variant = self
+            .variant
+            .or_else(|| crate::styles::StyleSheet::current(cx).instruments.board)
+            .unwrap_or_default();
+        let row = match variant {
+            BoardVariant::Plates => row.children(in_plates(pieces, count, width, &theme)),
+            BoardVariant::Dots | BoardVariant::Neural => {
+                row.child(in_dots(pieces, count, self.columns, &theme, variant))
+            }
+        };
         // It scrolls, so what it holds is clipped to it: the ring stands round the scrolling box.
         div()
             .relative()
@@ -137,4 +132,75 @@ impl RenderOnce for Shelf {
             })
             .child(row)
     }
+}
+
+/// The cells of a shelf of plates, a piece in each as long as there are any.
+fn in_plates(
+    mut pieces: impl Iterator<Item = Piece>,
+    count: usize,
+    width: DefiniteLength,
+    theme: &Theme,
+) -> Vec<Div> {
+    (0..count)
+        .map(|index| {
+            div()
+                .w(width)
+                .flex_none()
+                .flex()
+                .flex_col()
+                .when(index > 0, |cell| {
+                    cell.rule(Side::Left, Tone::Hair, theme).border_dashed()
+                })
+                .child(
+                    div()
+                        .w_full()
+                        .aspect_ratio(CELL_ASPECT)
+                        .flex()
+                        .flex_col()
+                        .children(pieces.next().map(|piece| {
+                            div()
+                                .flex_1()
+                                .mx(relative(MARGIN_SIDE))
+                                .mt(relative(MARGIN_TOP))
+                                .mb(relative(MARGIN_BOTTOM))
+                                .child(piece.on_shelf())
+                        })),
+                )
+                .child(div().h(px(FOOT)))
+        })
+        .collect()
+}
+
+/// The cells of a shelf in dots: one field as long as all of them, the pieces on it.
+fn in_dots(
+    pieces: impl Iterator<Item = Piece>,
+    count: usize,
+    columns: u16,
+    theme: &Theme,
+    variant: BoardVariant,
+) -> Div {
+    let count = u16::try_from(count).unwrap_or(u16::MAX);
+    let grid = Grid {
+        columns: count,
+        rows: 1,
+    };
+    let standing = OnLattice::new(grid, theme, variant);
+    let standing = (0..count)
+        .zip(pieces)
+        .fold(standing, |on, (column, piece)| {
+            let piece = piece.on_shelf().in_dots(on.half(), false, on.phase());
+            on.screen(Cell::new(column, 0), piece, true)
+        });
+    div()
+        .relative()
+        .flex_none()
+        .w(relative(f32::from(count) / f32::from(columns)))
+        .fill(Fill::Ground, theme)
+        .child(
+            div()
+                .w_full()
+                .aspect_ratio(dots::ACROSS * f32::from(count) / dots::DOWN),
+        )
+        .child(div().h(px(FOOT)))
+        .child(standing.animated())
 }

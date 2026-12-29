@@ -98,6 +98,8 @@ pub mod input;
 pub mod kbd;
 pub mod keys;
 pub mod label;
+#[cfg(feature = "parts")]
+pub mod lamp;
 pub mod link;
 #[cfg(feature = "parts")]
 pub mod linked_text;
@@ -110,6 +112,8 @@ pub mod menu;
 pub mod message;
 #[cfg(feature = "parts")]
 pub mod message_scroller;
+#[cfg(feature = "parts")]
+pub mod meter;
 pub mod motion;
 pub mod native_menu;
 #[cfg(feature = "parts")]
@@ -117,6 +121,8 @@ pub mod nav_stack;
 pub mod notification;
 #[cfg(feature = "parts")]
 pub mod pagination;
+#[cfg(feature = "parts")]
+pub mod plate;
 #[cfg(feature = "chart")]
 pub mod plot;
 pub mod popover;
@@ -128,6 +134,8 @@ pub mod questionnaire;
 pub mod radio;
 #[cfg(feature = "parts")]
 pub mod rating;
+#[cfg(feature = "parts")]
+pub mod readout;
 #[cfg(feature = "parts")]
 pub mod resizable;
 pub mod scroll;
@@ -157,6 +165,7 @@ pub mod status_bar;
 #[cfg(feature = "parts")]
 pub mod stepper;
 pub mod styled;
+pub mod styles;
 pub mod surface;
 pub mod switch;
 #[cfg(feature = "parts")]

@@ -1,0 +1,62 @@
+---
+source: gallery/src/parts.rs
+expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
+---
+window 720x240
+quad  #d4d4d2    0,0 720x240
+quad  #d4d4d2    24,24 520x216
+icon  #88888e57  24,24 520x216              tiles 40
+path  #f5f5f3    170,44 100x68              corners 170,44 256,44 270,58 270,112 170,112
+path  #5a5a5f    170,44 100x68              edges 21
+path  #f5f5f3    298,44 100x68              corners 298,44 384,44 398,58 398,112 298,112
+path  #5a5a5f    298,44 100x68              edges 21
+path  #b13c16    43,45 98x66                edges 160 curved
+path  #b13c16    427,45 98x66               edges 160 curved
+path  #5a5a5f    178.64,52.64 78.72x50.72   edges 80 curved
+path  #5a5a5f    306.64,52.64 78.72x50.72   edges 80 curved
+path  #b13c16    91,67.32 2x5.48            corners 91,67.32 93,67.32 93,72.8 91,72.8
+path  #b13c16    475,67.32 2x5.48           corners 475,67.32 477,67.32 477,72.8 475,72.8
+path  #b13c16    84.32,70.32 15.36x15.35    edges 16 curved
+path  #b13c16    468.32,70.33 15.36x15.34   edges 16 curved
+path  #b13c16    81.32,77 5.48x2            corners 81.32,77 86.8,77 86.8,79 81.32,79
+path  #b13c16    97.2,77 5.48x2             corners 97.2,77 102.68,77 102.68,79 97.2,79
+path  #b13c16    465.32,77 5.48x2           corners 465.32,77 470.8,77 470.8,79 465.32,79
+path  #b13c16    481.2,77 5.48x2            corners 481.2,77 486.68,77 486.68,79 481.2,79
+path  #5a5a5f    270,77.25 27x1.5           edges 20
+path  #b13c16    91,83.2 2x5.48             corners 91,83.2 93,83.2 93,88.68 91,88.68
+path  #b13c16    475,83.2 2x5.48            corners 475,83.2 477,83.2 477,88.68 475,88.68
+path  #5a5a5f    219.25,122 1.5x33          edges 24
+path  #f5f5f3    170,156 100x68             corners 170,156 256,156 270,170 270,224 170,224
+path  #5a5a5f    170,156 100x68             edges 21
+path  #b13c16    43,157 98x66               edges 160 curved
+path  #b13c16    299,157 98x66              edges 160 curved
+path  #b13c16    427,157 98x66              edges 160 curved
+path  #5a5a5f    178.64,164.64 78.72x50.72  edges 80 curved
+path  #b13c16    91,179.32 2x5.48           corners 91,179.32 93,179.32 93,184.8 91,184.8
+path  #b13c16    347,179.32 2x5.48          corners 347,179.32 349,179.32 349,184.8 347,184.8
+path  #b13c16    475,179.32 2x5.48          corners 475,179.32 477,179.32 477,184.8 475,184.8
+path  #b13c16    84.32,182.32 15.36x15.35   edges 16 curved
+path  #b13c16    340.32,182.33 15.36x15.34  edges 16 curved
+path  #b13c16    468.32,182.33 15.36x15.34  edges 16 curved
+path  #b13c16    81.32,189 5.48x2           corners 81.32,189 86.8,189 86.8,191 81.32,191
+path  #b13c16    97.2,189 5.48x2            corners 97.2,189 102.68,189 102.68,191 97.2,191
+path  #b13c16    337.32,189 5.48x2          corners 337.32,189 342.8,189 342.8,191 337.32,191
+path  #b13c16    353.2,189 5.48x2           corners 353.2,189 358.68,189 358.68,191 353.2,191
+path  #b13c16    465.32,189 5.48x2          corners 465.32,189 470.8,189 470.8,191 465.32,191
+path  #b13c16    481.2,189 5.48x2           corners 481.2,189 486.68,189 486.68,191 481.2,191
+path  #b13c16    91,195.2 2x5.48            corners 91,195.2 93,195.2 93,200.68 91,200.68
+path  #b13c16    347,195.2 2x5.48           corners 347,195.2 349,195.2 349,200.68 347,200.68
+path  #b13c16    475,195.2 2x5.48           corners 475,195.2 477,195.2 477,200.68 475,200.68
+text  #5a5a5f    194.5,77 50.5x10           glyphs 6
+text  #5a5a5f    327,77 42x10               glyphs 5
+text  #5a5a5f    194.5,189 50.5x10          glyphs 6
+quad  #5a5a5f    281,75 6x6
+quad  #d4d4d2    282.5,76.5 3x3
+quad  #5a5a5f    219,112 1.5x10
+quad  #5a5a5f    347,112 1.5x10
+quad  #5a5a5f    204,121 32x1.5
+quad  #5a5a5f    332,121 32x1.5
+quad  #5a5a5f    217,136 6x6
+quad  #d4d4d2    218.5,137.5 3x3
+quad  #5a5a5f    219,224 1.5x10
+quad  #5a5a5f    204,233 32x1.5

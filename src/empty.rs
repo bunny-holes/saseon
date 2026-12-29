@@ -1,19 +1,25 @@
 //! What a place shows while it holds nothing: what would be here, and what to do about it.
 
+use std::rc::Rc;
+
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
     SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 
 use crate::a11y::static_text;
+use crate::draw::{Hole, field_round};
 use crate::space::Space;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 
-/// GPUI Kit's `Empty` in saseon's lines: a box edged with a dashed hair line, its parts in a column in its middle: the
-/// [`EmptyHeader`] (a picture, a title and a line under it), then the [`EmptyContent`] (what to do, such as a button),
+/// Half a step of the field, in pixels.
+const FIELD: f32 = 6.;
+
+/// GPUI Kit's `Empty` in saseon's lines: a box edged with a dashed hair line on a field of dots, where nothing stands, its
+/// parts in a column in its middle, which the dots leave clear: the [`EmptyHeader`] (a picture, a title and a line under it), then the [`EmptyContent`] (what to do, such as a button),
 /// then any other children.
 ///
 /// ```
@@ -80,8 +86,17 @@ impl gpui::Styled for Empty {
 impl RenderOnce for Empty {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        let hole = Hole::default();
+        let stands = Rc::clone(&hole);
         div()
             .debug_selector(|| "empty".to_owned())
+            .relative()
+            .on_children_prepainted(move |children, _, _| {
+                // The first is the field itself.
+                let round = children.into_iter().skip(1);
+                stands.set(round.reduce(|one, other| one.union(&other)));
+            })
+            .child(field_round(FIELD, theme.field(), hole))
             .flex()
             .flex_col()
             .flex_1()

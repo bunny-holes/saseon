@@ -1,0 +1,6 @@
+---
+source: gallery/src/parts.rs
+expression: "test::a11y_tree(&mut window)"
+---
+Window
+  Label  value="Pairing code, 4 8 2, 9 1 3"

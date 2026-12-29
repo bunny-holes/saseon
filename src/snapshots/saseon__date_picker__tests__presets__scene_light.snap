@@ -12,18 +12,17 @@ quad    #0d0d0f    8,43 180x1
 icon    #5a5a5f    21,18 16x16
 text    #0d0d0f    45,25 117.5x10      glyphs 14
 shadow  #00000040  8,56 369x254        blur 24
-path    #f5f5f3    8,48 369x254        corners 8,48 377,48 377,294 369,302 8,302
+path    #f5f5f3    8,48 369x254        corners 8,48 363,48 377,62 377,302 8,302
 path    #0d0d0f    8,48 369x254        edges 21
 text    #0d0d0f    35.5,70.5 64.5x8.5  glyphs 9
 text    #0d0d0f    28,102.5 79x8.5     glyphs 11
 quad    #88888e    127,49 1x252
 quad    #f5f5f3    128,49 248x252
-quad    #ed5f1e    172,161 32x32
-quad    #ebebe9    204,161 32x32
 quad    #ebebe9    236,161 32x32
 quad    #ebebe9    268,161 32x32
 quad    #ebebe9    300,161 32x32
-quad    #ed5f1e    332,161 32x32
+path    #0d0d0f    172,161 32x32       corners 172,161 196,161 204,169 204,193 172,193
+path    #0d0d0f    332,161 32x32       corners 332,161 356,161 364,169 364,193 332,193
 icon    #5a5a5f    148,69 16x16
 icon    #5a5a5f    340,69 16x16
 text    #0d0d0f    197.5,76 42x10      glyphs 5
@@ -43,12 +42,11 @@ text    #0d0d0f    279.5,144 8.5x10    glyphs 1
 text    #0d0d0f    311.5,144 8.5x10    glyphs 1
 text    #0d0d0f    343.5,144 8.5x10    glyphs 1
 text    #0d0d0f    151.5,176 8.5x10    glyphs 1
-text    #1a0b06    183.5,176 8.5x10    glyphs 1
-text    #0d0d0f    211.5,176 16.5x10   glyphs 2
+text    #f5f5f3    183.5,176 8.5x10    glyphs 1
 text    #0d0d0f    243.5,176 16.5x10   glyphs 2
 text    #0d0d0f    275.5,176 16.5x10   glyphs 2
 text    #0d0d0f    307.5,176 16.5x10   glyphs 2
-text    #1a0b06    339.5,176 16.5x10   glyphs 2
+text    #f5f5f3    339.5,176 16.5x10   glyphs 2
 text    #0d0d0f    147.5,208 16.5x10   glyphs 2
 text    #0d0d0f    179.5,208 16.5x10   glyphs 2
 text    #0d0d0f    211.5,208 16.5x10   glyphs 2
@@ -70,3 +68,5 @@ text    #5a5a5f    247.5,272 8.5x10    glyphs 1
 text    #5a5a5f    279.5,272 8.5x10    glyphs 1
 text    #5a5a5f    311.5,272 8.5x10    glyphs 1
 text    #5a5a5f    343.5,272 8.5x10    glyphs 1
+quad    #ebebe9    204,161 32x32
+text    #0d0d0f    211.5,176 16.5x10   glyphs 2

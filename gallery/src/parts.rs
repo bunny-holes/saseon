@@ -43,6 +43,7 @@ mod icon;
 mod input;
 mod kbd;
 mod label;
+mod lamp;
 mod link;
 mod linked_text;
 mod list;
@@ -51,18 +52,21 @@ mod live_region;
 mod menu;
 mod message;
 mod message_scroller;
+mod meter;
 mod native_menu;
 mod nav_stack;
 mod notification;
 mod number_input;
 mod otp_input;
 mod pagination;
+mod plate;
 mod popover;
 mod progress;
 mod progress_circle;
 mod questionnaire;
 mod radio;
 mod rating;
+mod readout;
 mod resizable;
 mod scroll;
 mod select;
@@ -149,6 +153,9 @@ pub(crate) enum Part {
     Alert,
     Progress,
     ProgressCircle,
+    Meter,
+    Readout,
+    Lamp,
     Chart,
     Speech,
     Spinner,
@@ -159,6 +166,7 @@ pub(crate) enum Part {
     CornerLabel,
     Avatar,
     Card,
+    Plate,
     GroupBox,
     Collapsible,
     Accordion,
@@ -199,7 +207,7 @@ pub(crate) enum Part {
 
 impl Part {
     /// Every part with a page, in the order of the homepage's list.
-    pub(crate) const ALL: [Self; 88] = [
+    pub(crate) const ALL: [Self; 92] = [
         Self::Button,
         Self::Toggle,
         Self::ToggleGroup,
@@ -242,6 +250,9 @@ impl Part {
         Self::Alert,
         Self::Progress,
         Self::ProgressCircle,
+        Self::Meter,
+        Self::Readout,
+        Self::Lamp,
         Self::Chart,
         Self::Speech,
         Self::Spinner,
@@ -252,6 +263,7 @@ impl Part {
         Self::CornerLabel,
         Self::Avatar,
         Self::Card,
+        Self::Plate,
         Self::GroupBox,
         Self::Collapsible,
         Self::Accordion,
@@ -335,6 +347,9 @@ impl Part {
             Self::Alert => "alert",
             Self::Progress => "progress",
             Self::ProgressCircle => "progress-circle",
+            Self::Meter => "meter",
+            Self::Readout => "readout",
+            Self::Lamp => "lamp",
             Self::Chart => "chart",
             Self::Speech => "speech",
             Self::Spinner => "spinner",
@@ -345,6 +360,7 @@ impl Part {
             Self::CornerLabel => "corner-label",
             Self::Avatar => "avatar",
             Self::Card => "card",
+            Self::Plate => "plate",
             Self::GroupBox => "group-box",
             Self::Collapsible => "collapsible",
             Self::Accordion => "accordion",
@@ -434,6 +450,9 @@ impl Part {
             Self::Alert => &alert::EXAMPLES,
             Self::Progress => &progress::EXAMPLES,
             Self::ProgressCircle => &progress_circle::EXAMPLES,
+            Self::Meter => &meter::EXAMPLES,
+            Self::Readout => &readout::EXAMPLES,
+            Self::Lamp => &lamp::EXAMPLES,
             Self::Chart => &chart::EXAMPLES,
             Self::Speech => &speech::EXAMPLES,
             Self::Spinner => &spinner::EXAMPLES,
@@ -444,6 +463,7 @@ impl Part {
             Self::CornerLabel => &corner_label::EXAMPLES,
             Self::Avatar => &avatar::EXAMPLES,
             Self::Card => &card::EXAMPLES,
+            Self::Plate => &plate::EXAMPLES,
             Self::GroupBox => &group_box::EXAMPLES,
             Self::Collapsible => &collapsible::EXAMPLES,
             Self::Accordion => &accordion::EXAMPLES,
@@ -626,6 +646,9 @@ impl Render for Demo {
             Part::Alert => alert::draw(self.example, self, cx),
             Part::Progress => progress::draw(self.example, self, cx),
             Part::ProgressCircle => progress_circle::draw(self.example, self, cx),
+            Part::Meter => meter::draw(self.example, self, cx),
+            Part::Readout => readout::draw(self.example, self, cx),
+            Part::Lamp => lamp::draw(self.example, self, cx),
             Part::Chart => chart::draw(self.example, self, cx),
             Part::Speech => speech::draw(self.example, self, cx),
             Part::Spinner => spinner::draw(self.example, self, cx),
@@ -636,6 +659,7 @@ impl Render for Demo {
             Part::CornerLabel => corner_label::draw(self.example, self, cx),
             Part::Avatar => avatar::draw(self.example, self, cx),
             Part::Card => card::draw(self.example, self, cx),
+            Part::Plate => plate::draw(self.example, self, cx),
             Part::GroupBox => group_box::draw(self.example, self, cx),
             Part::Collapsible => collapsible::draw(self.example, self, cx),
             Part::Accordion => accordion::draw(self.example, self, cx),
@@ -787,6 +811,9 @@ mod tests {
             &super::alert::KEYS[..],
             &super::progress::KEYS[..],
             &super::progress_circle::KEYS[..],
+            &super::meter::KEYS[..],
+            &super::readout::KEYS[..],
+            &super::lamp::KEYS[..],
             &super::chart::KEYS[..],
             &super::speech::KEYS[..],
             &super::spinner::KEYS[..],
@@ -797,6 +824,7 @@ mod tests {
             &super::corner_label::KEYS[..],
             &super::avatar::KEYS[..],
             &super::card::KEYS[..],
+            &super::plate::KEYS[..],
             &super::group_box::KEYS[..],
             &super::collapsible::KEYS[..],
             &super::accordion::KEYS[..],

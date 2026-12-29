@@ -1,7 +1,5 @@
 //! How far along something is, as a ring that fills.
 
-use std::time::Duration;
-
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, Hsla, InteractiveElement as _, IntoElement,
     ParentElement as _, PathBuilder, Pixels, Point, RenderOnce, SharedString, Styled as _, Window,
@@ -10,12 +8,10 @@ use gpui::{
 use gpui_base as base;
 
 use crate::draw::circle;
+use crate::motion::Pace;
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
-
-/// How long the ring of a progress that cannot say how far it is takes to go round once.
-const TURN: Duration = Duration::from_millis(1000);
 
 /// GPUI Kit's `ProgressCircle` in saseon's lines, on the behaviour layer's progress: a ring in the hair, filled
 /// clockwise from the top by [`Self::value`] (0 to 100) in its tone, the accent unless told. While [`Self::loading`] it
@@ -201,7 +197,7 @@ impl RenderOnce for ProgressCircle {
         let drawn = if self.loading && !cx.reduce_motion() {
             ring.with_animation(
                 "progress-circle-turn",
-                Animation::new(TURN).repeat(),
+                Animation::new(Pace::Turn.duration()).repeat(),
                 |ring, delta| Ring {
                     start: delta,
                     ..ring

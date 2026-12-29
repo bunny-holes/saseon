@@ -9,9 +9,8 @@ quad  #f5f5f3  24,24 280x28
 quad  #f5f5f3  24,52 280x28
 quad  #f5f5f3  24,80 280x28
 quad  #f5f5f3  24,108 280x28
-quad  #f5f5f3  24,136 280x28
-quad  #f5f5f3  24,164 280x28
 quad  #f5f5f3  24,192 280x24
+path  #0d0d0f  24,136 280x28   corners 24,136 296,136 304,144 304,164 24,164
 icon  #5a5a5f  32,31 14x14
 text  #0d0d0f  52,37 25x10     glyphs 3
 icon  #5a5a5f  48,59 14x14
@@ -19,6 +18,7 @@ text  #0d0d0f  68,65 50.5x10   glyphs 6
 icon  #5a5a5f  48,87 14x14
 text  #0d0d0f  68,93 33.5x10   glyphs 4
 text  #0d0d0f  68,121 75.5x10  glyphs 9
-text  #0d0d0f  68,149 50.5x10  glyphs 6
-text  #0d0d0f  68,177 58.5x10  glyphs 7
+text  #f5f5f3  68,149 50.5x10  glyphs 6
 text  #0d0d0f  52,205 84x10    glyphs 10
+quad  #f5f5f3  24,164 280x28
+text  #0d0d0f  68,177 58.5x10  glyphs 7

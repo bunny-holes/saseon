@@ -40,10 +40,10 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date, Matcher};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
-use crate::theme::{ActiveTheme as _, SANS};
+use crate::theme::{ActiveTheme as _, SANS, floats};
 use crate::time_field::{HourCycle, TimeField, TimeFieldEvent, TimeFieldState, TimePrecision};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -643,7 +643,7 @@ impl RenderOnce for DatePicker {
                         });
                     })
             })
-            .when(self.disabled, |field| field.opacity(0.45))
+            .when(self.disabled, |field| field.opacity(Fade::Disabled.share()))
             .child(
                 svg()
                     .flex_none()
@@ -666,11 +666,12 @@ impl RenderOnce for DatePicker {
             )
             .children(clear);
         let popup = open.then(|| {
+            let theme = theme.floating();
             let outside = self.state.clone();
             div().absolute().top_full().left_0().child(
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
-                        div().mt(px(GAP)).child(
+                        div().mt(px(GAP)).child(floats(
                             floating(&theme).child(
                                 div()
                                     .occlude()
@@ -715,7 +716,7 @@ impl RenderOnce for DatePicker {
                                             }),
                                     ),
                             ),
-                        ),
+                        )),
                     ),
                 )
                 .with_priority(1),

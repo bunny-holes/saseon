@@ -8,8 +8,9 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
   greys), `silseon` (blue on cool greys) and `gwangseon` (amber on ink and paper, dark first). Import one beside
   `theme.css` and take it with `data-theme`, on the page or on one box.
 - `line.css`: the tokens (`--ground`, `--panel`, `--ink`, `--accent` …, also as Tailwind colours `bg-panel`,
-  `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, and the utilities `cut-tr-14` (and `tl`,
-  `br`, `bl`), `hatch`, `cross`, `brackets`, `stack`.
+  `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, the steps of form
+  (`--cut-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `cut-tr-row` (`key`, `row`, `plate`, `window` or a
+  number of pixels; and `tl`, `br`, `bl`), `hatch`, `dots-6` (the field of dots nothing stands in, 6px to half a step), `cross`, `brackets`, `stack`.
 
 ```css
 @import "tailwindcss";
@@ -62,5 +63,11 @@ name of your own, change the numbers, import it after `theme.css`, and take it w
 To keep a scheme the same in an app, give the GPUI crate the same numbers as a `Scheme` (`saseon_theme::Scheme::new`),
 and check its contrast with `saseon::test::pairs`.
 
-The page loads the fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
+A line of text takes a step, which is its font, size, line and weight: `step-sign` the name of a place, `step-figure` a
+measure, `step-name`, `step-heading` and `step-banner` the name of a thing, `step-small`, `step-label`, `step-body`,
+`step-strong`, `step-lead` and `step-title` a sentence, `step-mono` and `step-value` a fact. They are the GPUI crate's
+`Step`.
+
+`line.css` brings saseon's own lettering, Saseon Stencil 700 (`fonts/`, OFL-1.1), which is nowhere else. The page loads
+the other fonts itself: Chakra Petch 600, Inter Tight 400 to 600, JetBrains Mono 400 and 500 (the files are in
 `assets/fonts` of this repository, OFL-1.1).

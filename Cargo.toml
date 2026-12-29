@@ -22,6 +22,8 @@ default = ["carousel", "chart", "diff", "parts", "speech"]
 #
 # Every part nothing else stands on, from `accordion` to `tree` (`src/component.rs` lists them).
 parts = []
+# Read shadcn-style OKLCH variables without bringing a CSS tokenizer to apps that have no CSS.
+shadcn = ["saseon-theme/shadcn"]
 # `chart` and `plot`.
 chart = ["saseon-kit/chart", "dep:saseon-kit-macros"]
 # `diff` and `highlighter`.

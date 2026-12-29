@@ -20,7 +20,7 @@
   <dl class="mt-10 grid gap-x-10 border-t border-faint sm:grid-cols-2">
     {#each terms as [term, note] (term)}
       <div class="border-b border-faint py-6">
-        <dt class="font-display text-[17px] font-semibold">{term}</dt>
+        <dt class="step-name">{term}</dt>
         <dd class="mt-2 max-w-[52ch] text-[15px] leading-[1.65] text-muted [&_code]:text-ink">{note}</dd>
       </div>
     {/each}

@@ -38,6 +38,28 @@ Window
       Label  value=Since
     Definition
       Label  value=2026
+  DescriptionList
+    Term
+      Label  value=Address
+    Definition
+      Label  value="192.168.0.12"
+    Term
+      Label  value=Port
+    Definition
+      Label  value=24800
+    Term
+      Label  value=Cipher
+    Definition
+      Label  value=ML-KEM
+  DescriptionList
+    Term
+      Label  value=Address
+    Definition
+      Label  value="192.168.0.12"
+    Term
+      Label  value=Port
+    Definition
+      Label  value=24800
 
 
-description-list  8,174 464x36
+description-list  8,273 464x54

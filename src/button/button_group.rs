@@ -8,12 +8,18 @@ use gpui::{
 };
 
 use super::{Action, Button, ButtonVariant};
+use crate::draw::Stroke;
 use crate::{Disableable, component::Size};
+
+/// What parts two filled buttons joined edge to edge, whose lines would not show: the ground through a slot, as the
+/// lettering's strokes are parted.
+pub(super) const SEAM: f32 = Stroke::Mark.px();
 
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
 /// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
-/// column ([`Self::layout`]). A selected button is drawn as one; [`Self::on_click`] gives the app which buttons are
+/// column ([`Self::layout`]). Buttons that are all filled stand as one plate, parted by a seam and cut once, at the
+/// group's top right. A selected button is drawn as one; [`Self::on_click`] gives the app which buttons are
 /// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///
@@ -159,68 +165,78 @@ impl RenderOnce for ButtonGroup {
         });
         let horizontal = self.layout == Axis::Horizontal;
         let selector = self.id.to_string();
+        let buttons: Vec<Button> = self
+            .children
+            .into_iter()
+            .map(|mut button| {
+                button.outline |= self.outline;
+                if let Some(variant) = self.variant {
+                    button.variant = variant;
+                }
+                if let Some(size) = size {
+                    button.size = size;
+                }
+                button.disabled |= self.disabled;
+                button
+            })
+            .collect();
+        let plate = buttons.iter().all(Button::fills);
+        // The plate's one cut is at its top right: in the last of a row, in the first of a column.
+        let corner = if horizontal {
+            buttons.len().saturating_sub(1)
+        } else {
+            0
+        };
+        let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
         div()
             .id(self.id)
             .debug_selector(move || selector)
             .flex()
             .when(!horizontal, gpui::Styled::flex_col)
-            .children(
-                self.children
-                    .into_iter()
-                    .enumerate()
-                    .map(|(ix, mut button)| {
-                        if self.outline {
-                            button.outline = true;
-                        }
-                        if let Some(variant) = self.variant {
-                            button.variant = variant;
-                        }
-                        if let Some(size) = size {
-                            button.size = size;
-                        }
-                        button.disabled |= self.disabled;
-                        if let Some(clicks) = self.on_click.clone() {
-                            let own = button.action.take();
-                            let (multiple, selected) = (self.multiple, selected.clone());
-                            let report = move |window: &mut Window, cx: &mut App| {
-                                let pressed = if multiple {
-                                    let mut now = selected.clone();
-                                    if let Some(at) = now.iter().position(|&it| it == ix) {
-                                        now.remove(at);
-                                    } else {
-                                        now.push(ix);
-                                        now.sort_unstable();
-                                    }
-                                    now
-                                } else {
-                                    vec![ix]
-                                };
-                                clicks(&pressed, window, cx);
-                            };
-                            button.action = Some(match own {
-                                // One that is held is pressed once it was held for its time.
-                                Some(Action::Hold(time, run)) => Action::Hold(
-                                    time,
-                                    Rc::new(move |held, window, cx| {
-                                        run(held, window, cx);
-                                        report(window, cx);
-                                    }),
-                                ),
-                                own => Action::Click(Box::new(move |event, window, cx| {
-                                    if let Some(Action::Click(own)) = &own {
-                                        own(event, window, cx);
-                                    }
-                                    report(window, cx);
-                                })),
-                            });
-                        }
-                        // Each button after the first lies over the line of the one before, so the lines are shared.
-                        div()
-                            .when(ix > 0 && horizontal, |joined| joined.ml(px(-1.)))
-                            .when(ix > 0 && !horizontal, |joined| joined.mt(px(-1.)))
-                            .child(button)
-                    }),
-            )
+            .children(buttons.into_iter().enumerate().map(|(ix, mut button)| {
+                button.stand_in(plate, ix == corner);
+                if let Some(clicks) = self.on_click.clone() {
+                    let own = button.action.take();
+                    let (multiple, selected) = (self.multiple, selected.clone());
+                    let report = move |window: &mut Window, cx: &mut App| {
+                        let pressed = if multiple {
+                            let mut now = selected.clone();
+                            if let Some(at) = now.iter().position(|&it| it == ix) {
+                                now.remove(at);
+                            } else {
+                                now.push(ix);
+                                now.sort_unstable();
+                            }
+                            now
+                        } else {
+                            vec![ix]
+                        };
+                        clicks(&pressed, window, cx);
+                    };
+                    button.action = Some(match own {
+                        // One that is held is pressed once it was held for its time.
+                        Some(Action::Hold(time, run)) => Action::Hold(
+                            time,
+                            Rc::new(move |held, window, cx| {
+                                run(held, window, cx);
+                                report(window, cx);
+                            }),
+                        ),
+                        own => Action::Click(Box::new(move |event, window, cx| {
+                            if let Some(Action::Click(own)) = &own {
+                                own(event, window, cx);
+                            }
+                            report(window, cx);
+                        })),
+                    });
+                }
+                // Each button after the first lies over the line of the one before, so the lines are shared;
+                // one filled as its neighbour has no line to share, and stands a seam apart.
+                div()
+                    .when(ix > 0 && horizontal, |joined| joined.ml(seam))
+                    .when(ix > 0 && !horizontal, |joined| joined.mt(seam))
+                    .child(button)
+            }))
     }
 }
 

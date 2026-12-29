@@ -1,26 +1,27 @@
-//! A choice of one among a few, drawn as one box: the chosen cell filled with the plate, a hair between the cells.
+//! A choice of one among a few, drawn as one box: the chosen cell a plate, cut at its top right, a hair between the
+//! cells.
 
 use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Axis, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement,
-    StyleRefinement, Styled, Window, px, svg,
+    StyleRefinement, Styled, Window, div, px, svg,
 };
 use gpui_base as base;
 use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, Stroke, focus_visible};
 
-use crate::theme::{ActiveTheme as _, SANS, Theme};
+use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
 /// Toggles that belong together, as GPUI Kit's `ToggleGroup`: by itself any number of them on at once, each cell
 /// standing apart in its own hair box. [`Self::single`] makes it a choice of one, and [`Self::segmented`] draws it as one
-/// box with a hair line round it and between its cells, the chosen cell filled with the plate. Each cell is
+/// box with a hair line round it and between its cells, the chosen cell a plate, cut at its top right. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
@@ -497,10 +498,12 @@ impl Cell {
             .justify_center()
             .gap(px(6.));
         let cell = if look.wrap {
-            cell.h(px(height))
-                .border_1()
-                .border_color(theme.hair())
-                .bg(theme.panel())
+            let cell = cell.h(px(height)).border_1();
+            if chosen {
+                cell.border_color(gpui::transparent_black())
+            } else {
+                cell.border_color(theme.hair()).bg(theme.panel())
+            }
         } else {
             cell.h_full()
         };
@@ -514,21 +517,35 @@ impl Cell {
         } else {
             cell
         };
-        let cell = if chosen { cell.bg(theme.plate()) } else { cell };
+        let shape = Outline::current(cx, Chamfer::Key, chosen);
+        let cell = if chosen {
+            // The plate lies over the line of a cell that has one of its own.
+            let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
+            cell.child(
+                div()
+                    .absolute()
+                    .inset(px(over))
+                    .child(shape.plate(Some(theme.plate()), None)),
+            )
+        } else {
+            cell
+        };
         let cell = cell.text_color(fore);
         let Extra {
             prefix,
             suffix,
             style,
         } = face.extra;
-        let cell = cell.refine_style(&style).children(prefix);
+        let cell = cell
+            .refine_style(&style)
+            .children(prefix.map(|prefix| turned(chosen, prefix)));
         let cell = match face.icon {
             Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
             None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
         };
-        let cell = cell.children(suffix);
+        let cell = cell.children(suffix.map(|suffix| turned(chosen, suffix)));
         let Some(select) = select else {
-            return cell.opacity(0.45).off();
+            return cell.opacity(Fade::Disabled.share()).off();
         };
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
@@ -538,7 +555,7 @@ impl Cell {
             cell.hover(move |style| style.bg(theme.panel2()))
         };
         let cell = if keyboard {
-            cell.child(focus_ring(Cut::default(), theme.ring()))
+            cell.child(shape.focus(theme.ring()))
         } else {
             cell
         };

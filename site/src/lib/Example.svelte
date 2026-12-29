@@ -45,7 +45,7 @@
   <fieldset class="mt-3.5 flex gap-1.5 border-b border-hair">
     <legend class="sr-only">{title}</legend>
     {#each tabs as tab, index (tab.tab)}
-      <label class="tab micro cursor-pointer border-b-2 border-transparent px-3 py-2">
+      <label class="tab micro cursor-pointer px-3 py-2 cut-tr-key has-checked:bg-plate has-checked:text-onplate">
         <input class="sr-only" type="radio" name="tabs-{frame}" value={tab.tab} checked={index === 0} />
         {tab.name()}
       </label>
@@ -83,12 +83,8 @@
   .example:has(input[value="tree"]:checked) .tree {
     display: block;
   }
-  .tab:has(input:checked) {
-    border-color: var(--color-accent);
-    color: var(--color-ink);
-  }
   .tab:has(input:focus-visible) {
-    outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
+    outline: var(--stroke-line) solid var(--color-ring);
+    outline-offset: 3px;
   }
 </style>

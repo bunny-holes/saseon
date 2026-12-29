@@ -61,9 +61,9 @@ pub enum Token {
     Hair,
     /// The line of a box that only says something, quieter than `Hair`.
     Faint,
-    /// The one colour that calls the eye: what is on, chosen or new.
+    /// The one colour that calls the eye: what is on, new or this one. What is chosen of several is `Plate`.
     Accent,
-    /// The filled surface of a notice: the ink colour, so it stands out from the panel.
+    /// What is chosen, and the filled surface of a notice: the ink colour, so it stands out from the panel.
     Plate,
     /// Text and lines on the plate.
     OnPlate,
@@ -212,8 +212,19 @@ impl Token {
 }
 
 impl Scheme {
+    /// Give a semantic token its light and dark values. The underlying palettes
+    /// stay available for the roles the app has not changed.
+    #[must_use]
+    pub const fn with_token(mut self, token: Token, light: Oklch, dark: Oklch) -> Self {
+        self.overrides[token as usize] = Some([light, dark]);
+        self
+    }
+
     /// The colour `token` takes in this scheme in `mode`.
     pub const fn token(&self, token: Token, mode: ThemeMode) -> Oklch {
+        if let Some(values) = self.overrides[token as usize] {
+            return values[mode as usize];
+        }
         let pairing = token.pairing();
         let palette = self.palette(pairing.role);
         let shade = pairing.shade(mode);

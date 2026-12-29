@@ -29,13 +29,13 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, chosen_plate, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Theme, Tone, making, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Collapsible, Selectable, Side, Sizable as _};
 
@@ -561,7 +561,7 @@ impl SidebarItem for SidebarMenu {
 }
 
 /// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
-/// under the pointer; the active row stands on `panel2` with an ink bar at its start. A row with children opens a
+/// under the pointer; the active row turns over, a plate cut at its top right. A row with children opens a
 /// submenu under it, set in behind a hair line: a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]
@@ -747,7 +747,10 @@ impl SidebarMenuItem {
         window: &mut Window,
         cx: &mut App,
     ) -> AnyElement {
-        let theme = *cx.theme();
+        let outer = *cx.theme();
+        let outline = crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
+        let invert = self.active && !outline;
+        let theme = if invert { outer.inverted() } else { outer };
         let has_submenu = !self.children.is_empty();
         let open_state = has_submenu.then(|| {
             window.use_keyed_state((id.clone(), SharedString::from("open")), cx, {
@@ -777,7 +780,11 @@ impl SidebarMenuItem {
         let label = self.label.clone();
         let name = self.accessibility_label.clone().unwrap_or(label.clone());
         let suffix = (!self.collapsed)
-            .then(|| self.suffix.as_ref().map(|suffix| suffix(window, cx)))
+            .then(|| {
+                self.suffix
+                    .as_ref()
+                    .map(|suffix| making(invert, cx, |cx| suffix(window, cx)))
+            })
             .flatten();
         let row = div()
             .id("sidebar-item")
@@ -801,15 +808,14 @@ impl SidebarMenuItem {
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(self.active, |row| {
-                row.fill(Fill::Panel2, &theme).child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top_0()
-                        .bottom_0()
-                        .w(px(3.))
-                        .bg(theme.ink()),
-                )
+                if outline {
+                    row.child(Outline::current(cx, Chamfer::Key, true).plate(
+                        Some(theme.panel2()),
+                        Some(crate::draw::Border::Solid(theme.signal())),
+                    ))
+                } else {
+                    row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                }
             })
             .when(!self.active && !self.disabled, |row| {
                 row.hover(move |style| style.bg(theme.panel2()))
@@ -850,7 +856,8 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                row.child(focus_ring(Cut::default(), theme.ring()))
+                let shape = Outline::current(cx, Chamfer::Key, self.active);
+                row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
             .when(!self.disabled, |row| {
@@ -892,7 +899,7 @@ impl SidebarMenuItem {
             row
         };
         let row = if self.disabled {
-            crate::a11y::disabled(row.opacity(0.45)).into_any_element()
+            crate::a11y::disabled(row.fade(Fade::Disabled)).into_any_element()
         } else if let Some(menu) = self.context_menu.clone() {
             use crate::menu::ContextMenuExt as _;
             row.context_menu(move |popup, window, cx| menu(popup, window, cx))
@@ -922,7 +929,7 @@ impl SidebarMenuItem {
                 .ms(px(14.), cx)
                 .ps(px(8.), cx)
                 .border_s(px(1.), cx)
-                .border_color(theme.hair())
+                .border_color(outer.hair())
                 .children(children)
         });
         div()
@@ -932,7 +939,7 @@ impl SidebarMenuItem {
             .flex()
             .flex_col()
             .gap_by(Space::Hair)
-            .child(row)
+            .child(turned(invert, row))
             .children(submenu)
             .into_any_element()
     }

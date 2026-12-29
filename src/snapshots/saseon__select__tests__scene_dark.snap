@@ -20,7 +20,7 @@ text    #f5f5f3    21,25 50.5x10   glyphs 6
 icon    #a1a1a1    211,58 16x16
 text    #a1a1a1    17,65.5 50x8.5  glyphs 7
 shadow  #00000040  8,56 222x154    blur 24
-path    #1a1a1e    8,48 222x154    corners 8,48 230,48 230,194 222,202 8,202
+path    #1a1a1e    8,48 222x154    corners 8,48 216,48 230,62 230,202 8,202
 path    #f5f5f3    8,48 222x154    edges 21
 text    #f5f5f3    45,98 42x10     glyphs 5
 text    #f5f5f3    45,154 50.5x10  glyphs 6

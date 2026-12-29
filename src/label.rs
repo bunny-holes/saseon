@@ -8,8 +8,9 @@ use gpui::{
     Window, div, px,
 };
 
-use crate::text::spaced_line;
-use crate::theme::{ActiveTheme as _, DISPLAY, MONO};
+use crate::styled::ThemeStyled as _;
+use crate::text::{Step, spaced_line};
+use crate::theme::{ActiveTheme as _, MONO};
 
 pub use saseon_kit::label::HighlightsMatch;
 
@@ -84,12 +85,7 @@ impl Label {
     /// A compact wordmark in the display face. The strip around it supplies its colour.
     pub fn title(text: impl Into<SharedString>) -> Self {
         let mut label = Self::new(text);
-        label.base = label
-            .base
-            .font_family(DISPLAY)
-            .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(18.))
-            .line_height(px(24.));
+        label.base = label.base.step(Step::Name);
         label
     }
 

@@ -6,7 +6,7 @@
 
 <!-- The page's name at the left, the ways on and the other language at the right, over one hairline. -->
 <header class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-hair pb-4">
-  <a class="font-display text-[17px] font-semibold tracking-[0.08em] text-ink" href={localizeHref("/")}>
+  <a class="step-name tracking-[0.08em] text-ink" href={localizeHref("/")}>
     {m.wordmark()}
   </a>
   <nav class="micro flex flex-wrap items-baseline gap-x-6 gap-y-2 [&_a:hover]:text-ink" aria-label={m.shortcuts()}>

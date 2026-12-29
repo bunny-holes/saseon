@@ -47,25 +47,30 @@ pub fn system(cx: &mut gpui::App, os: gpui::OperatingSystem) {
 }
 
 const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
-const INK_HOVER: &str =
-    "ink on panel2: a control under the pointer, the icon of a chosen tab down the side";
-const INK_PAGE: &str = "ink on ground: the page";
+const INK_HOVER: &str = "ink on panel2: a control under the pointer";
+const INK_PAGE: &str = "ink on ground: the page, the dots of what is there";
+const MUTED_DOTS: &str =
+    "muted on ground: the hatching in dots of what is away and its name, a join that is down";
+const SIGNAL_DOTS: &str = "signal on ground: the dots of the one piece, the edge of a free cell";
 const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side";
 const ONPLATE: &str =
-    "onplate on plate: tips and toasts, a window control's sign under the pointer";
+    "onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer";
 const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
 const HAIR: &str =
     "hair on panel: a switch's line and knob while off, the line of a bar down the side";
 const ACCENT: &str = "accent on panel: the new ring, the dot of a tab down the side";
 const RING: &str = "ring on panel: the focus ring";
-const RING_HOVER: &str =
-    "ring on panel2: the focus ring round a control under the pointer or chosen";
-const FAINT_RINGS: &str = "muted at 75% on panel: the offline and empty rings";
+const RING_HOVER: &str = "ring on panel2: the focus ring round a control under the pointer";
+const FAINT_RINGS: &str = "muted at 80% on panel: the offline and empty rings";
 const SIGNAL: &str = "signal on panel: a link, what is under way";
-const SIGNAL_HOVER: &str = "signal on panel2: a link or a chosen mark under the pointer, the bar of a chosen tab down the side";
+const SIGNAL_HOVER: &str = "signal on panel2: a link under the pointer";
 const SUCCESS: &str = "success on panel: what went well";
 const WARNING: &str = "warning on panel: what asks for a look";
 const ERROR: &str = "error on panel: what failed";
+const FAINT_RINGS_PAGE: &str =
+    "muted at 80% on ground: the offline and empty rings, a meter's strokes past its limit";
+const WARNING_PAGE: &str = "warning on ground: a meter past its limit";
+const ERROR_PAGE: &str = "error on ground: the ring of a lamp for what failed";
 const ON_SUCCESS: &str = "onsuccess on success: a notice of what went well";
 const ON_WARNING: &str = "onwarning on warning: a notice of what asks for a look";
 const ON_ERROR: &str = "onerror on error: a notice of what failed";
@@ -73,6 +78,12 @@ const SELECTION: &str = "ink on selection: what is chosen in a field";
 const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
 const ONPLATE_HOVER: &str =
     "onplate on the plate lightened: a plate button or chosen chip under the pointer";
+const PLATE_MUTED: &str = "muted on plate, turned over: the details of a chosen row";
+const PLATE_HAIR: &str = "hair on plate, turned over: a line on a chosen row";
+const PLATE_ACCENT: &str = "accent on plate, turned over: the new mark of a chosen row";
+const PLATE_SIGNAL: &str = "signal on plate, turned over: a link on a chosen row";
+const PLATE_RING: &str =
+    "ring on plate, turned over: the focus ring round a control on a chosen row";
 const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
 const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
 const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
@@ -87,7 +98,7 @@ const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button h
 const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
 const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
 const JOIN_WORDS: &str = "muted on panel2: what a join on a board says";
-const JOIN_DOWN: &str = "muted at 75% on panel2: a join that is down";
+const JOIN_DOWN: &str = "muted at 80% on panel2: a join that is down";
 const SLOT_HATCH: &str = "muted at 80% on panel2: the hatching of a taken cell";
 const SLOT_WORDS: &str = "ink on accent at 20% over panel2: the name in a free cell";
 const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell";
@@ -109,10 +120,14 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
     let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
     // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
     let veil = gpui::white().blend(crate::theme::Theme::VEIL);
+    // What stands on the plate is drawn in the theme turned over.
+    let on = theme.inverted();
     vec![
         pair(INK, theme.ink(), theme.panel(), Need::Text),
         pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
         pair(INK_PAGE, theme.ink(), theme.ground(), Need::Text),
+        pair(MUTED_DOTS, theme.muted(), theme.ground(), Need::Text),
+        pair(SIGNAL_DOTS, theme.signal(), theme.ground(), Need::Graphic),
         pair(MUTED, theme.muted(), theme.panel(), Need::Text),
         pair(ONPLATE, theme.onplate(), theme.plate(), Need::Text),
         pair(ONACCENT, theme.onaccent(), theme.accent(), Need::Text),
@@ -131,6 +146,14 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(SUCCESS, theme.success(), theme.panel(), Need::Text),
         pair(WARNING, theme.warning(), theme.panel(), Need::Text),
         pair(ERROR, theme.error(), theme.panel(), Need::Text),
+        pair(
+            FAINT_RINGS_PAGE,
+            theme.muted().opacity(crate::draw::FAINT_RING),
+            theme.ground(),
+            Need::Graphic,
+        ),
+        pair(WARNING_PAGE, theme.warning(), theme.ground(), Need::Graphic),
+        pair(ERROR_PAGE, theme.error(), theme.ground(), Need::Graphic),
         pair(ON_SUCCESS, theme.onsuccess(), theme.success(), Need::Text),
         pair(ON_WARNING, theme.onwarning(), theme.warning(), Need::Text),
         pair(ON_ERROR, theme.onerror(), theme.error(), Need::Text),
@@ -142,6 +165,11 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
             theme.hover(theme.plate()),
             Need::Text,
         ),
+        pair(PLATE_MUTED, on.muted(), theme.plate(), Need::Text),
+        pair(PLATE_HAIR, on.hair(), theme.plate(), Need::Graphic),
+        pair(PLATE_ACCENT, on.accent(), theme.plate(), Need::Graphic),
+        pair(PLATE_SIGNAL, on.signal(), theme.plate(), Need::Text),
+        pair(PLATE_RING, on.ring(), theme.plate(), Need::Graphic),
         pair(SUCCESS_HOVER, theme.success(), theme.panel2(), Need::Text),
         pair(WARNING_HOVER, theme.warning(), theme.panel2(), Need::Text),
         pair(ERROR_HOVER, theme.error(), theme.panel2(), Need::Text),

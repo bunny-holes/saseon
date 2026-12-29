@@ -1,0 +1,49 @@
+---
+source: src/theme.rs
+expression: "scene.draw(size(px(480.), px(300.)), |_, cx| cx.new(|_| Probe))"
+---
+window 480x300
+quad       #0d0d0f    0,0 480x300
+quad       #1a1a1e    8,8 464x55
+quad       #88888e    8,62 464x1
+path       #f5f5f3    8,63 464x55         corners 8,63 458,63 472,77 472,118 8,118
+path       #0d0d0f    276,76 42x28        corners 276,76 310,76 318,84 318,104 276,104
+path       #ed5f1e    368,76 37x28        corners 368,76 397,76 405,84 405,104 368,104
+path       #f5f5f3    8,118 464x55        corners 8,118 458,118 472,132 472,173 8,173
+underline  #b13c16    238,96.5 33.5x1     thickness 1
+text       #f5f5f3    20,25 50.5x10       glyphs 6
+text       #a1a1a1    20,45.5 35.5x8.5    glyphs 5
+icon       #5a5a5f    40,80 20x20
+text       #0d0d0f    72,80 58.5x10       glyphs 7
+text       #5a5a5f    209,89 16.5x10      glyphs 2
+text       #b13c16    238,89 33.5x10      glyphs 4
+text       #f5f5f3    286,89.5 21x8.5     glyphs 3
+text       #1a0b06    379,89.5 14x8.5     glyphs 2
+text       #5a5a5f    72,100.5 64.5x8.5   glyphs 9
+text       #5a5a5f    20,135 33.5x10      glyphs 4
+text       #5a5a5f    20,155.5 57x8.5     glyphs 8
+quad       #f5f5f3    409,76 51x28
+quad       #0d0d0f    409,76 51x1
+quad       #0d0d0f    409,77 1x26
+quad       #0d0d0f    459,77 1x26
+quad       #ed5f1e    322,79 42x22
+quad       #0d0d0f    322,79 42x1
+quad       #0d0d0f    322,80 1x20
+quad       #0d0d0f    363,80 1x20
+quad       #1a0b06    348,84 12x12
+quad       #ed5f1e    20,86 8x8
+quad       #0d0d0f    322,100 42x1
+quad       #0d0d0f    409,103 51x1
+quad       #ba1f1c    452,129 16x16
+text       #0d0d0f    420,89.5 28.5x8.5   glyphs 4
+text       #fef2f2    457,136.5 6x7       glyphs 1
+shadow     #00000040  303,116 169x82      blur 24
+path       #1a1a1e    303,108 169x82      corners 303,108 458,108 472,122 472,190 303,190
+path       #f5f5f3    303,108 169x82      edges 21
+text       #a1a1a1    320,134 134.5x10    glyphs 16
+quad       #1a1a1e    320,145 135x28
+quad       #f5f5f3    320,145 135x1
+quad       #f5f5f3    320,146 1x26
+quad       #f5f5f3    454,146 1x26
+quad       #f5f5f3    320,172 135x1
+text       #f5f5f3    365.5,158.5 43x8.5  glyphs 6

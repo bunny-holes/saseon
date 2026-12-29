@@ -18,7 +18,7 @@
 </script>
 
 <Section id="index" {numeral} title={m.index_title()} lede={m.index_lede({ count: parts.length })}>
-  <div class="mt-10 columns-2 gap-x-10 sm:columns-3 xl:columns-4">
+  <div class="mt-10 columns-2 gap-x-6 sm:columns-3 sm:gap-x-10 xl:columns-4">
     {#each letters as [letter, entries] (letter)}
       <section class="mb-7 break-inside-avoid" aria-label={letter}>
         <p class="mb-2 font-display text-[15px] font-semibold text-ink" aria-hidden="true">{letter}</p>
@@ -26,7 +26,7 @@
           {#each entries ?? [] as { part, name } (part.name)}
             <li class="flex items-baseline gap-2">
               <a class="text-ink decoration-accent underline-offset-3 hover:underline" href={localizeHref(`/parts/${part.name}/`)}>{name}</a>
-              {#if part.types.length > 1}<span class="text-[13px] text-muted tabular-nums">+{part.types.length - 1}</span>{/if}
+              {#if part.types.length > 1}<span class="shrink-0 text-[13px] text-muted tabular-nums">+{part.types.length - 1}</span>{/if}
               {#if !part.kit}<span class="size-1.5 shrink-0 translate-y-[-2px] rotate-45 border border-ink" title={m.part_own_short()}></span>{/if}
             </li>
           {/each}

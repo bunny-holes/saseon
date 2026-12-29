@@ -6,14 +6,13 @@ window 720x240
 quad  #d4d4d2  0,0 720x240
 quad  #f5f5f3  24,24 255x216
 quad  #88888e  278,24 1x216
-quad  #ebebe9  36,104 230x28
-quad  #0d0d0f  36,104 3x28
 quad  #88888e  50,194 1x2
+path  #0d0d0f  36,104 230x28     corners 36,104 258,104 266,112 266,132 36,132
 icon  #0d0d0f  42,42 16x16
 text  #5a5a5f  44,89.5 28.5x8.5  glyphs 4
-icon  #0d0d0f  44,110 16x16
-text  #0d0d0f  68,117 42x10      glyphs 5
-text  #5a5a5f  241,117 16.5x10   glyphs 2
+icon  #f5f5f3  44,110 16x16
+text  #f5f5f3  68,117 42x10      glyphs 5
+text  #a1a1a1  241,117 16.5x10   glyphs 2
 icon  #5a5a5f  44,140 16x16
 text  #0d0d0f  68,147 58.5x10    glyphs 7
 icon  #5a5a5f  44,170 16x16

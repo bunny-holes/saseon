@@ -9,6 +9,7 @@ use gpui::{
 use gpui_base as base;
 
 use crate::callback::Callback;
+use crate::draw::Fade;
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
@@ -76,14 +77,8 @@ impl Measures {
     }
 }
 
-/// The draft's `disabled:opacity-40`.
-const DISABLED_OPACITY: f32 = 0.4;
-
 /// The draft's `leading-snug`, 1.375, for the line with a label: the draft's `Option`.
 const LEADING: f32 = 1.375;
-/// The draft's `opacity-55` on a disabled option. Its switch dims on its own as well, so that one is under 0.4 of
-/// this.
-const ROW_DISABLED_OPACITY: f32 = 0.55;
 
 /// A controlled switch. Without [`Self::on_change`] it stays a read-only specimen.
 ///
@@ -227,7 +222,9 @@ impl RenderOnce for Switch {
         // order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
         let id = self.id.clone();
-        let control = switch(self.id, name, checked, self.disabled, measures, &theme)
+        // A line with a label dims whole, the switch in it.
+        let dimmed = self.disabled && row.is_none();
+        let control = switch(self.id, name, checked, dimmed, measures, &theme)
             .disabled(change.is_none())
             .when(row.is_none(), |control| control.refine_style(&style));
         let control = match self.tip {
@@ -274,7 +271,7 @@ impl RenderOnce for Switch {
             .gap(px(12.))
             .h(px(measures.row))
             .refine_style(&style)
-            .when(self.disabled, |row| row.opacity(ROW_DISABLED_OPACITY))
+            .when(self.disabled, |row| row.opacity(Fade::Disabled.share()))
             .when_some(icon, |row, icon| {
                 row.child(
                     svg()
@@ -342,7 +339,7 @@ fn switch(
         .border_1()
         .border_color(line)
         .bg(fill)
-        .when(dimmed, |switch| switch.opacity(DISABLED_OPACITY))
+        .when(dimmed, |switch| switch.opacity(Fade::Disabled.share()))
         .child(knob)
 }
 

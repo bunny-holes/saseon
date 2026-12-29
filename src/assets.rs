@@ -5,13 +5,14 @@ pub use saseon_assets::{AllAssets, Assets, IconName, IconNamed, WithAssets, font
 
 #[cfg(test)]
 mod tests {
-    use crate::theme::{DISPLAY, MONO, SANS};
+    use crate::theme::{DISPLAY, MONO, SANS, STENCIL};
 
     #[test]
     fn the_steps_ask_for_the_families_the_fonts_carry() {
         assert_eq!(
-            [DISPLAY, SANS, MONO],
+            [STENCIL, DISPLAY, SANS, MONO],
             [
+                saseon_assets::fonts::STENCIL,
                 saseon_assets::fonts::DISPLAY,
                 saseon_assets::fonts::SANS,
                 saseon_assets::fonts::MONO

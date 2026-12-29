@@ -9,9 +9,9 @@ pub use gpui_base::input::{NumberInputEvent, NumberStep};
 
 use super::{InputState, dress};
 use crate::button::height;
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
-use crate::styled::StyledExt as _;
+use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -123,7 +123,7 @@ impl RenderOnce for NumberInput {
                 .size(px(side))
                 .cursor_pointer()
                 .hover(move |style| style.bg(theme.panel2()))
-                .styles(|styles| styles.disabled(|style| style.opacity(0.45)))
+                .styles(|styles| styles.disabled(|style| style.opacity(Fade::Disabled.share())))
                 .child(
                     svg()
                         .path(icon.path())
@@ -163,9 +163,10 @@ impl RenderOnce for NumberInput {
             .font_weight(FontWeight::NORMAL)
             .text_size(px(if small { 12. } else { 14. }))
             .line_height(px(if small { 16. } else { 20. }))
+            .tabular()
             .text_color(theme.ink())
             .refine_style(&self.style)
-            .when(self.disabled, |frame| frame.opacity(0.45))
+            .when(self.disabled, |frame| frame.opacity(Fade::Disabled.share()))
             .when(keyboard, |frame| {
                 frame.child(focus_ring(draw::Cut::default(), theme.ring()))
             })

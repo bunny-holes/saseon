@@ -166,6 +166,7 @@ mod tests {
         window.update(Window::focus_next);
         window.update(|window, cx| window.press("space", cx));
         window.run_until_parked();
-        assert!(line(&mut window, "Stop dictation").contains("selected=true"));
+        // Its name says it is under way.
+        assert!(line(&mut window, "Stop dictation").contains("Click"));
     }
 }
