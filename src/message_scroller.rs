@@ -1463,7 +1463,8 @@ mod tests {
                 weak.update(cx, |probe, cx| {
                     let older = pending.borrow_mut().next().expect("one request per page");
                     if older.end == 100 {
-                        assert_eq!(probe.state.read(cx).top(), px(0.));
+                        let list = probe.state.read(cx).list_state();
+                        assert_eq!(list.scroll_px_offset_for_scrollbar().y, px(0.));
                     }
                     probe.prepend(older, cx);
                 })

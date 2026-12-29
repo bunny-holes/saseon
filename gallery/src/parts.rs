@@ -881,7 +881,7 @@ mod tests {
             saseon::test::system(cx, gpui::OperatingSystem::Mac);
         });
         let mut out_of_sight = Vec::new();
-        for part in Part::ALL {
+        for part in Part::all() {
             for example in part.examples() {
                 let (page, mut window) = test::open(cx, move |_, cx| Page {
                     demo: cx.new(|_| Demo::new(part, example)),
