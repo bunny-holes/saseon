@@ -67,9 +67,9 @@ are right that are otherwise wrong:
    floating window (a notice, a picture in picture) takes the focus from the window the user is typing in when it is
    shown.
 
-Cargo reads `[patch]` only in the workspace root it builds, never in a dependency, so to take them an app copies the
-`[patch.crates-io]` table of saseon's [`Cargo.toml`](Cargo.toml) into its own workspace root, whole: every GPUI crate
-must come from one source. The GPUI release that brings all three drops the table.
+To apply all three fixes, copy the entire [`[patch.crates-io]` table](https://github.com/bunny-holes/saseon/blob/v0.7.0/Cargo.toml#L103-L122)
+into the workspace root of your app. Cargo reads patches only from that manifest. Every GPUI crate must come
+from the same source. Remove the table when the pinned GPUI release includes all three fixes.
 
 ### Leaving parts out
 
@@ -119,7 +119,7 @@ the homepage.
 ## A scheme and icons of your own
 
 A `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface), each eleven OKLCH shades with
-the colour text takes on each; light and dark are two pairings of one scheme. saseon gives three, named after lines:
+the colour text takes on each. Light and dark are two pairings of one scheme. The six built-in schemes are
 `saseon` (apricot, the default), `jikseon` (orange), `gokseon` (coral), `neungseon` (green), `silseon` (blue) and
 `gwangseon` (amber). An app makes its own from the palettes, or from palettes of its own:
 
