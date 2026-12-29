@@ -1,14 +1,14 @@
 //! The examples of [`TitleBar`].
 
-use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
-    div, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::draw::Cut;
 use saseon::label::Label;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::window_border::WindowBorder;
+use saseon::{
+    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
+    div, px,
+};
 
 use super::Demo;
 
@@ -65,12 +65,12 @@ fn close_only(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn its_keys_are_not_in_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::TitleBar, "title-bar");
         assert!(reaches_nothing(&mut window));

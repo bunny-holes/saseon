@@ -11,7 +11,7 @@
 //! docks; its tab shows its `panel_name`.
 //!
 //! ```
-//! use gpui::{Context, Entity, Window};
+//! use saseon::{Context, Entity, Window};
 //! use saseon::dock::{DockArea, DockSkin};
 //!
 //! fn area<V: 'static>(window: &mut Window, cx: &mut Context<V>) -> Entity<DockArea> {

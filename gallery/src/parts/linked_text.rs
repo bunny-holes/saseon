@@ -1,11 +1,11 @@
 //! The examples of [`LinkedText`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::linked_text::LinkedText;
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -58,13 +58,13 @@ fn linked_text(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, Window};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, Window};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_goes_from_part_to_part_and_return_and_space_press_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::LinkedText, "linked-text");
         // Tab, Return: the first part

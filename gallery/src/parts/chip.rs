@@ -1,10 +1,10 @@
 //! The examples of [`Chip`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::chip::Chip;
 use saseon::icon::IconName;
 use saseon::theme::Tone;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, div};
 use saseon::{Disableable as _, Sizable as _};
 
 use super::{Demo, row};
@@ -81,13 +81,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_a_tag_that_acts_and_space_and_return_press_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Chip, "chip");
         // Tab: past the tag that does nothing, to the one that acts
@@ -103,7 +103,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 2);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_tag_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Chip, "disabled");
         window.simulate_keystrokes("tab");

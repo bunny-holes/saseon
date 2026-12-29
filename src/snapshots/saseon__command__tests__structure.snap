@@ -3,7 +3,7 @@ source: src/command.rs
 expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut window), $crate :: test ::\nmarks(), $crate :: test ::\nboxes(& mut window, & [\"command\", \"commands\", \"command-0-0\", \"command-1-0\"]))"
 ---
 Window
-  TextInput "Commands"  on_action=Focus,SetValue placeholder="Type a command" value=""
+  TextInput "Commands"  on_action=Focus,SetTextSelection,SetValue placeholder="Type a command" value=""
     TextRun  value=""
   ListBox "Commands"
     ListBoxOption "Open"  on_action=Click selected=true

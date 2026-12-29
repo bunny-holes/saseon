@@ -7,7 +7,7 @@
 //! [`NavMotion::Immediate`], or any change while the system reduces motion, switches the page at once.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Render, Styled as _, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Render, Styled as _, Window};
 //! use saseon::nav_stack::{NavStack, NavStackState};
 //!
 //! struct Pages {
@@ -19,7 +19,7 @@
 //!         NavStack::new(&self.stack).size_full()
 //!     }
 //! }
-//! # let _ = |cx: &mut gpui::App| Pages { stack: cx.new(|_| NavStackState::new()) };
+//! # let _ = |cx: &mut saseon::App| Pages { stack: cx.new(|_| NavStackState::new()) };
 //! ```
 
 use std::time::Duration;

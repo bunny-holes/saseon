@@ -1,10 +1,6 @@
 //! Only a deliberate Apply adds colours to the gallery. The pasted text never
 //! leaves the editor, and an unsuccessful edit leaves the preview alone.
 
-use gpui::{
-    App, AppContext as _, Context, Entity, Global, IntoElement, ParentElement as _, Styled as _,
-    Window, div, prelude::FluentBuilder as _,
-};
 use saseon::Disableable as _;
 use saseon::a11y::static_text;
 use saseon::alert::Alert;
@@ -15,6 +11,10 @@ use saseon::space::Space;
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
 use saseon::theme::{ActiveTheme as _, Fill, Scheme, Tone};
+use saseon::{
+    App, AppContext as _, Context, Entity, Global, IntoElement, ParentElement as _, Styled as _,
+    Window, div, prelude::FluentBuilder as _,
+};
 
 use super::{EXTERNAL, Styles, Tools, imported};
 
@@ -47,7 +47,7 @@ impl Palettes {
 pub(super) struct Editor {
     input: Entity<TextareaState>,
     error: Option<String>,
-    loading: Option<gpui::Task<()>>,
+    loading: Option<saseon::Task<()>>,
 }
 
 impl Editor {
@@ -160,7 +160,7 @@ impl Editor {
 
 #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
 fn choose_css(cx: &App) -> impl Future<Output = Result<Option<String>, String>> + use<> {
-    let choice = cx.prompt_for_paths(gpui::PathPromptOptions {
+    let choice = cx.prompt_for_paths(saseon::PathPromptOptions {
         files: true,
         directories: false,
         multiple: false,
@@ -216,7 +216,7 @@ impl Styles {
                 } else {
                     Tools::Css(Editor::open(window, cx))
                 };
-                page.scroll.set_offset(gpui::Point::default());
+                page.scroll.set_offset(saseon::Point::default());
                 cx.notify();
             }))
     }
@@ -230,7 +230,7 @@ impl Styles {
             Ok(palette) => {
                 self.palette = Some(cx.default_global::<Palettes>().add(&palette));
                 self.tools = Tools::Closed;
-                self.scroll.set_offset(gpui::Point::default());
+                self.scroll.set_offset(saseon::Point::default());
             }
             Err(message) => {
                 editor.error = Some(message);

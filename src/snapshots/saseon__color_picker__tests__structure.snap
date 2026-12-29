@@ -45,7 +45,7 @@ Window
   RadioButton "#2577A1"  on_action=Click,Focus selected=false toggled=False
   RadioButton "#1B4FD9"  on_action=Click,Focus selected=false toggled=False
   RadioButton "#424754"  on_action=Click,Focus selected=false toggled=False
-  TextInput  on_action=Focus,SetValue value=""
+  TextInput  on_action=Focus,SetTextSelection,SetValue value=""
     TextRun  value=""
 
 

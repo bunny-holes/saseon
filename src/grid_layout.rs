@@ -9,7 +9,7 @@
 //! focus ring while the keys drive it.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window};
 //! use saseon::grid_layout::{GridArea, GridItem, GridLayoutState, grid_layout};
 //!
 //! struct Board {
@@ -21,7 +21,7 @@
 //!         grid_layout("board", &self.grid, cx).item(GridItem::new("sales").child("Sales"))
 //!     }
 //! }
-//! # let _ = |cx: &mut gpui::App| Board {
+//! # let _ = |cx: &mut saseon::App| Board {
 //! #     grid: cx.new(|cx| GridLayoutState::new(cx).cols(4).default_areas([GridArea::new("sales").col_span(2)])),
 //! # };
 //! ```

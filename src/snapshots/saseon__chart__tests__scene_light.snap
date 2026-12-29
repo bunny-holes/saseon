@@ -429,10 +429,10 @@ path  #131110    282.35,258.4 68.56x35.6    edges 8 curved
 path  #8f8880    8,285.5 200x1              corners 8,285.5 208,285.5 208,286.5 8,286.5
 text  #6b655e    223.5,136.5 18x7           glyphs 3
 text  #6b655e    257,136.5 18x7             glyphs 3
-text  #6b655e    290.5,136.5 18x7           glyphs 3
-text  #6b655e    324.5,136.5 18x7           glyphs 3
-text  #6b655e    358,136.5 18x7             glyphs 3
-text  #6b655e    391.5,136.5 18x7           glyphs 3
+text  #6b655e    290,136.5 18x7             glyphs 3
+text  #6b655e    323.5,136.5 18x7           glyphs 3
+text  #6b655e    357,136.5 18x7             glyphs 3
+text  #6b655e    390,136.5 18x7             glyphs 3
 text  #6b655e    8,140.5 18x7               glyphs 3
 text  #6b655e    39,140.5 18x7              glyphs 3
 text  #6b655e    79,140.5 18x7              glyphs 3
@@ -454,7 +454,7 @@ quad  #131110    84,39 8x2.38               border 1 #131110 corners 4
 quad  #131110    84,41.38 2.38x3.24         border 1 #131110 corners 4
 quad  #131110    86.38,41.38 3.24x3.24
 quad  #131110    89.62,41.38 2.38x3.24      border 1 #131110 corners 4
-quad  #131110    256.5,44.5 20x85.5
+quad  #131110    256,44.5 20x85.5
 quad  #131110    84,44.62 8x2.38            border 1 #131110 corners 4
 quad  #131110    204,47.5 8x2.38            border 1 #131110 corners 4
 quad  #131110    164,49.5 8x2.38            border 1 #131110 corners 4
@@ -469,12 +469,12 @@ quad  #131110    4,57.5 8x2.38              border 1 #131110 corners 4
 quad  #131110    6.38,59.88 3.24x3.24
 quad  #131110    9.62,59.88 2.38x3.24       border 1 #131110 corners 4
 quad  #131110    4,63.12 8x2.38             border 1 #131110 corners 4
-quad  #131110    290,63.5 20x66.5
-quad  #131110    390.5,70 20x60
-quad  #131110    357,71.5 20x58.5
+quad  #131110    289.5,63.5 20x66.5
+quad  #131110    389.5,70 20x60
+quad  #131110    356,71.5 20x58.5
 quad  #131110    222.5,78 20x52
 quad  #131110    124,99 8x2.38              border 1 #131110 corners 4
 quad  #131110    124,101.38 2.38x3.24       border 1 #131110 corners 4
 quad  #131110    126.38,101.38 3.24x3.24
 quad  #131110    129.62,101.38 2.38x3.24    border 1 #131110 corners 4
-quad  #131110    323.5,109.5 20x20.5
+quad  #131110    322.5,109.5 20x20.5

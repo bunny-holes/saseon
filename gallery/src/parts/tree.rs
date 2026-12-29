@@ -1,11 +1,11 @@
 //! The examples of [`Tree`].
 
-use gpui::{
+use saseon::list::ListItem;
+use saseon::tree::{Tree, TreeItem, TreeState, tree};
+use saseon::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
     Window, div, px,
 };
-use saseon::list::ListItem;
-use saseon::tree::{Tree, TreeItem, TreeState, tree};
 
 use super::Demo;
 
@@ -93,13 +93,13 @@ fn rows(files: &Entity<TreeState>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_open_and_close_a_folder(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Tree, "tree");
         window.update(|window, cx| window.press("tab", cx));

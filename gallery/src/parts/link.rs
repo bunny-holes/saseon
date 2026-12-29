@@ -1,11 +1,11 @@
 //! The examples of [`Link`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Disableable as _;
 use saseon::a11y::static_text;
 use saseon::link::Link;
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -81,13 +81,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_return_follows_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Link, "action");
         // Tab
@@ -99,7 +99,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_link_is_out_of_the_tab_order_with_nothing_to_do(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Link, "disabled");
         window.simulate_keystrokes("tab");

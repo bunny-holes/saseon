@@ -1,7 +1,7 @@
 //! A month of days to choose a day or a span of days from, with its months and years to page through.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Window};
 //! use saseon::calendar::{Calendar, CalendarState, civil};
 //!
 //! struct View {

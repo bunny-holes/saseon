@@ -24,7 +24,7 @@ use crate::{Sizable, component::Size};
 /// mono face, [`Step::Value`], for a table or a line of facts.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::readout::Readout;
 ///
 /// # fn view() -> impl IntoElement {

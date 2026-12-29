@@ -112,7 +112,7 @@ impl DescriptionItem {
 /// stand, so two lists in one box each stand in a box with an id of its own.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::description_list::DescriptionList;
 ///
 /// # fn view() -> impl IntoElement {

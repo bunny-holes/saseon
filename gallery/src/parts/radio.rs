@@ -1,8 +1,8 @@
 //! The examples of [`Radio`] and [`RadioGroup`].
 
-use gpui::{AnyElement, Context, IntoElement};
 use saseon::Disableable as _;
 use saseon::radio::{Radio, RadioGroup};
+use saseon::{AnyElement, Context, IntoElement};
 
 use super::Demo;
 
@@ -84,8 +84,8 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
@@ -94,7 +94,7 @@ mod tests {
         window.update(|window, _| window.find(id)).checked()
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_chosen_radio_and_the_arrows_choose(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Radio, "one-disabled");
         // Tab: the chosen radio, Medium, not the first.
@@ -121,7 +121,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.chosen), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_group_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Radio, "disabled");
         window.simulate_keystrokes("tab");

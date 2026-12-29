@@ -1,7 +1,7 @@
 //! A sidebar: an app's places down one side of its window, in groups and menus, folding to their icons.
 //!
 //! ```
-//! use gpui::IntoElement;
+//! use saseon::IntoElement;
 //! use saseon::IconName;
 //! use saseon::sidebar::{Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem};
 //!

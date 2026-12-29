@@ -1,11 +1,11 @@
 //! The examples of [`Lamp`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div};
 use saseon::Sizable as _;
 use saseon::component::Size;
 use saseon::lamp::{Lamp, LampState};
 use saseon::space::Space;
 use saseon::styled::ThemeStyled as _;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div};
 
 use super::Demo;
 
@@ -69,12 +69,12 @@ fn sizes() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_lamp_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Lamp, "lamp");
         assert!(reaches_nothing(&mut window));

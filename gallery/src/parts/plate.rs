@@ -2,7 +2,6 @@
 
 use std::time::Duration;
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::draw::{Chamfer, Cut, Lift, cut, plate as outline};
@@ -14,6 +13,7 @@ use saseon::space::Space;
 use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
 use saseon::theme::{ActiveTheme as _, Fill};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -149,12 +149,12 @@ fn over(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_plate_takes_no_focus_and_what_it_holds_does(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Plate, "low");
         assert!(reaches_nothing(&mut window));

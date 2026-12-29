@@ -23,7 +23,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 /// "More options" unless told, and says whether its menu is open.
 ///
 /// ```
-/// use gpui::{IntoElement, actions};
+/// use saseon::{IntoElement, actions};
 /// use saseon::button::{Button, DropdownButton};
 ///
 /// actions!(app, [SaveAs, SaveAll]);

@@ -1,8 +1,8 @@
 //! The examples of [`ButtonGroup`].
 
-use gpui::{AnyElement, Context, IntoElement};
 use saseon::Selectable as _;
 use saseon::button::{Button, ButtonGroup};
+use saseon::{AnyElement, Context, IntoElement};
 
 use super::Demo;
 
@@ -39,13 +39,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn space_chooses_the_focused_button(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::ButtonGroup, "button-group");
         window.update(|window, cx| window.press("tab", cx));

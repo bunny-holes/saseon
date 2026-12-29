@@ -1,8 +1,8 @@
 //! The examples of [`Label`].
 
-use gpui::{AnyElement, Context, IntoElement, Styled as _};
 use saseon::ActiveTheme as _;
 use saseon::label::Label;
+use saseon::{AnyElement, Context, IntoElement, Styled as _};
 
 use super::Demo;
 
@@ -60,12 +60,12 @@ fn highlights() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_label_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Label, "label");
         assert!(reaches_nothing(&mut window));

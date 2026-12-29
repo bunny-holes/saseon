@@ -4,11 +4,6 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use gpui::{
-    AnyElement, App, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Point, Render, Role, StatefulInteractiveElement as _, Styled as _, Window,
-    div, prelude::FluentBuilder as _, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::icon::IconName;
@@ -20,6 +15,11 @@ use saseon::space::Space;
 use saseon::styled::{Side, ThemeStyled as _};
 use saseon::text::Step;
 use saseon::theme::{Theme, Tone};
+use saseon::{
+    AnyElement, App, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Point, Render, Role, StatefulInteractiveElement as _, Styled as _, Window,
+    div, prelude::FluentBuilder as _, px,
+};
 
 use super::{
     GAP, NARROW, PADDING, card, drawing, fills, form, icons, lettering, spacing, steps, tokens,
@@ -47,8 +47,8 @@ pub(crate) struct Library {
     leaving: Option<Box<Self>>,
     parts: Vec<Shown>,
     scroll: SmoothScrollHandle,
-    previous: Option<(gpui::Size<gpui::Pixels>, gpui::Pixels)>,
-    settle: Option<gpui::Task<()>>,
+    previous: Option<(saseon::Size<saseon::Pixels>, saseon::Pixels)>,
+    settle: Option<saseon::Task<()>>,
 }
 
 impl Library {
@@ -259,7 +259,7 @@ fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
         .children(shown.examples.iter().enumerate().map(|(at, (name, demo))| {
             div()
                 .flex()
-                .when(narrow, gpui::Styled::flex_col)
+                .when(narrow, saseon::Styled::flex_col)
                 .when(at < last, |row| row.rule(Side::Bottom, Tone::Faint, theme))
                 .child(
                     div()
@@ -278,7 +278,12 @@ fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
 }
 
 impl Library {
-    fn page(&self, moving: bool, window: &Window, cx: &Context<Self>) -> gpui::Stateful<gpui::Div> {
+    fn page(
+        &self,
+        moving: bool,
+        window: &Window,
+        cx: &Context<Self>,
+    ) -> saseon::Stateful<saseon::Div> {
         let theme = *cx.theme();
         // The list of groups then folds to its icons, and an example stands under its name.
         let narrow = window.viewport_size().width < px(NARROW);
@@ -363,10 +368,10 @@ impl Render for Library {
 mod tests {
     use std::time::Duration;
 
-    use gpui::{Modifiers, TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest, a11y_tree};
     use saseon::theme::{Scheme, ThemeMode};
+    use saseon::{Modifiers, TestAppContext, VisualTestContext, size};
 
     use super::*;
     use crate::WINDOW;
@@ -386,7 +391,7 @@ mod tests {
         (width, height): (f32, f32),
     ) -> (Entity<Library>, VisualTestContext) {
         cx.update(|cx| set(ThemeMode::Light, cx));
-        cx.update(|cx| test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| test::system(cx, saseon::OperatingSystem::Mac));
         let (library, window) = test::open(cx, move |_, cx| Library::new(group, cx));
         window.simulate_resize(size(px(width), px(height)));
         window.run_until_parked();
@@ -399,7 +404,7 @@ mod tests {
         window.run_until_parked();
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn scrolling_skips_unseen_examples_without_moving_the_page(cx: &mut TestAppContext) {
         cx.disable_accessibility();
         let (library, mut window) = open(cx, Some(Group::Navigation), WINDOW);
@@ -434,7 +439,7 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_press_on_a_group_shows_its_parts_and_one_on_a_part_goes_to_it(cx: &mut TestAppContext) {
         let (library, mut window) = open(cx, None, WINDOW);
         for group in Group::ALL {
@@ -457,7 +462,7 @@ mod tests {
         let position = top(&window);
         for expanded in [false, true] {
             let row = window.debug_bounds("data").expect("the group row");
-            let arrow = gpui::point(row.right() - px(15.), row.center().y);
+            let arrow = saseon::point(row.right() - px(15.), row.center().y);
             window.simulate_click(arrow, Modifiers::none());
             window.run_until_parked();
             assert_eq!(window.debug_bounds("go-table").is_some(), expanded);
@@ -475,7 +480,7 @@ mod tests {
 
     /// The page runs to a part, and the list marks it from the press on, also when the page ends before the part is at its
     /// top.
-    #[gpui::test]
+    #[saseon::test]
     fn a_press_on_a_part_takes_the_page_and_the_mark_to_it(cx: &mut TestAppContext) {
         let (library, mut window) = open(cx, Some(Group::Overlays), WINDOW);
         window.update(|_, cx| cx.set_reduce_motion(false));
@@ -508,7 +513,7 @@ mod tests {
         assert_eq!(marked(&mut window), ["Overlays"]);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_example_stays_as_it_is_left_until_its_group_is(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Some(Group::Status), WINDOW);
         let untouched = "Not retried yet";
@@ -522,7 +527,7 @@ mod tests {
     }
 
     /// In the gallery's own window and on a phone, where only two months side by side have no room.
-    #[gpui::test]
+    #[saseon::test]
     fn no_example_runs_past_its_row(cx: &mut TestAppContext) {
         for (width, edge, wider) in [
             (WINDOW.0, PADDING, &[][..]),
@@ -559,7 +564,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_group_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         for (room, name) in [(WINDOW, "window"), (PHONE, "phone")] {
             let (_, mut window) = open(cx, Some(Group::Navigation), room);
@@ -576,7 +581,7 @@ mod tests {
             let mut scene = SceneTest::new(Assets);
             scene
                 .app()
-                .update(|cx| test::system(cx, gpui::OperatingSystem::Mac));
+                .update(|cx| test::system(cx, saseon::OperatingSystem::Mac));
             scene.app().update(|cx| set(look, cx));
             insta::assert_snapshot!(
                 format!("scene_{name}"),

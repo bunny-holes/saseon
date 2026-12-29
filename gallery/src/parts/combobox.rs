@@ -1,12 +1,12 @@
 //! The examples of [`Combobox`].
 
-use gpui::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
-    Window, div, px,
-};
 use saseon::IndexPath;
 use saseon::combobox::{Combobox, ComboboxState};
 use saseon::searchable_list::SearchableVec;
+use saseon::{
+    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
+    Window, div, px,
+};
 
 use super::Demo;
 
@@ -68,13 +68,13 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_chooses_several(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Combobox, "combobox");
         window.update(|window, cx| window.press("tab", cx));

@@ -110,7 +110,7 @@ impl ParentElement for AccordionItem {
 /// after a title is pressed (one at most, unless [`Self::multiple`]), and the app opens them.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::accordion::Accordion;
 ///
 /// # fn view(open: usize) -> impl IntoElement {

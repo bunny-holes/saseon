@@ -1,10 +1,10 @@
 //! The examples of [`Notification`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::WindowExt as _;
 use saseon::button::Button;
 use saseon::icon::IconName;
 use saseon::notification::Notification;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -60,13 +60,13 @@ fn titled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_the_button_and_space_shows_the_note(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Notification, "notification");
         // Tab

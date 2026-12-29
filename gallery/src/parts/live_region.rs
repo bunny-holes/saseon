@@ -1,9 +1,9 @@
 //! The examples of [`LiveRegion`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _};
 use saseon::ActiveTheme as _;
 use saseon::button::Button;
 use saseon::live_region::LiveRegion;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _};
 
 use super::{Demo, row};
 
@@ -41,13 +41,13 @@ fn live_region(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::{self, TestWindowExt as _};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn space_on_the_button_changes_what_the_region_says(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::LiveRegion, "live-region");
         assert!(test::a11y_tree(&mut window).contains("Nothing saved yet"));

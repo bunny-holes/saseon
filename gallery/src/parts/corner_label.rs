@@ -1,11 +1,11 @@
 //! The examples of [`CornerLabel`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::corner_label::CornerLabel;
 use saseon::draw::Corner;
 use saseon::icon::IconName;
 use saseon::theme::Fill;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -28,7 +28,7 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 }
 
 /// A picture a badge stands on.
-fn picture(cx: &Context<Demo>) -> gpui::Div {
+fn picture(cx: &Context<Demo>) -> saseon::Div {
     div()
         .relative()
         .w(px(180.))
@@ -51,12 +51,12 @@ fn icon(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_corner_label_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::CornerLabel, "corner-label");
         assert!(reaches_nothing(&mut window));

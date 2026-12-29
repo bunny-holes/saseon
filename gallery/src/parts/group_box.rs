@@ -1,8 +1,8 @@
 //! The examples of [`GroupBox`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::group_box::{GroupBox, GroupBoxVariant, GroupBoxVariants as _};
 use saseon::switch::Switch;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

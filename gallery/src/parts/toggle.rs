@@ -1,8 +1,8 @@
 //! The examples of [`Toggle`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::button::Toggle;
 use saseon::icon::IconName;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::{Disableable as _, Sizable as _};
 
 use super::{Demo, row};
@@ -66,13 +66,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_space_and_return_turn_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Toggle, "toggle");
         let pin = |window: &mut VisualTestContext| window.update(|window, _| window.find("pin"));
@@ -90,7 +90,7 @@ mod tests {
         assert!(!demo.read_with(&window, |demo, _| demo.on));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_toggle_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Toggle, "disabled");
         window.simulate_keystrokes("tab");

@@ -25,14 +25,18 @@ parts = []
 # Read shadcn-style OKLCH variables without bringing a CSS tokenizer to apps that have no CSS.
 shadcn = ["saseon-theme/shadcn"]
 # `chart` and `plot`.
-chart = ["saseon-kit/chart", "dep:saseon-kit-macros"]
+chart = ["saseon-kit/chart"]
 # `diff` and `highlighter`.
 diff = ["saseon-kit/diff"]
 carousel = ["saseon-kit/carousel"]
 speech = ["saseon-kit/speech"]
+# Keep GPUI’s inspector and its reflection macro available in release builds.
+inspector = ["gpui/inspector", "gpui-base/inspector"]
+# The `#[saseon::bench]` macro uses both the scheduler and the headless platform.
+bench-support = ["gpui/bench-support", "saseon-core/bench-support"]
 # `saseon::test`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes, the
 # scene drawn with no GPU and no window, as text a test can snapshot, and GPUI Kit's helpers that click, press and type
-# in a window. It turns on GPUI's own test support too, for `#[gpui::test]`, and the headless renderer and CoreText of
+# in a window. It turns on GPUI's own test support too, for `#[saseon::test]`, and the headless renderer and CoreText of
 # `platform`, for pictures drawn with no window.
 test-support = [
   "gpui/test-support",
@@ -43,14 +47,13 @@ test-support = [
 
 [dependencies]
 gpui.workspace = true
-# GPUI Kit's behaviour layer: focus, keys, accessibility, the window's root. saseon draws it in its own design and never
-# hands it to an app (AGENTS.md).
+# GPUI Kit’s behaviour layer, available as `saseon::base`.
 gpui-base.workspace = true
 # What saseon takes from GPUI Kit rather than writes again, under Kit's licence (Apache-2.0), apart from saseon's own: the
 # size trait the parts share, and with `test-support` Kit's UI test helpers (`test`). saseon re-exports what it uses.
 saseon-kit.workspace = true
-# GPUI Kit's derive macros, under Kit's licence: `plot::IntoPlot`, with `chart`.
-saseon-kit-macros = { workspace = true, optional = true }
+# The GPUI macros and Kit's IntoPlot resolve through the name an app gives saseon.
+saseon-kit-macros.workspace = true
 # The fonts and the icons, compiled in, and the asset source that holds them.
 saseon-assets.workspace = true
 # Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
@@ -68,6 +71,10 @@ jiff = "1"
 serde.workspace = true
 # `test`, with `test-support`: the tables, the accessibility tree and the scene as text.
 saseon-test = { workspace = true, optional = true }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# The same browser backend as gpui_platform, available as `saseon::web`.
+gpui_platform_web.workspace = true
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
@@ -121,10 +128,9 @@ gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca7
 gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
 gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
 
-# The gallery is an app of its own beside the library: the pictures and the live window on saseon.xiyo.dev. `gpui` is
-# GPUI as an app takes it from saseon.
+# The gallery uses the same facade as any application.
 [workspace]
-members = ["assets", "core", "gallery", "gpui", "kit", "kit/macros", "os", "test", "theme", "web", "xtask"]
+members = ["assets", "core", "gallery", "kit", "kit/macros", "os", "test", "theme", "web", "xtask"]
 exclude = ["kit/compat"]
 
 # What every published crate shares. They are released together, at one version (`cargo xtask publish`).
@@ -136,8 +142,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/bunny-holes/saseon"
 homepage = "https://saseon.xiyo.dev"
 
-# The GPUI release, written here only: saseon, `saseon-gpui` and `platform` take it from this table, and an app takes it
-# from them, with no GPUI crate of its own (gpui -> saseon -> the apps). Pinned exactly; bump every line together.
+# The app takes GPUI through saseon. Bump these pins together and refresh the macro ports in kit/macros/src/gpui.
 [workspace.dependencies]
 gpui = { version = "=0.3.0", default-features = false }
 # Without its default `multithreaded`, the web build needs neither a nightly toolchain nor a cross-origin-isolated page.
@@ -145,9 +150,10 @@ gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
 gpui_platform_apple = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
 gpui_platform_ios = "=0.3.0"
+gpui_platform_web = { version = "=0.3.0", default-features = false }
 # GPUI Kit's behaviour layer, which pins the GPUI above exactly: a GPUI bump waits for the release of it that takes the
 # new GPUI. Pinned exactly too (#56).
-gpui-base = "=1.1.0"
+gpui-base = "=1.2.0"
 # What GPUI Kit's speech input reports its errors in, and its clock, which runs on the web too.
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }

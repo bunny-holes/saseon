@@ -52,7 +52,7 @@ mod sealed {
 /// it closes.
 ///
 /// ```
-/// use gpui::{IntoElement, actions};
+/// use saseon::{IntoElement, actions};
 /// use saseon::button::Button;
 /// use saseon::menu::DropdownMenu as _;
 ///

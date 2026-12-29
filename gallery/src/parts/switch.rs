@@ -1,6 +1,5 @@
 //! The examples of [`Switch`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Disableable as _;
 use saseon::checkbox::Checkbox;
 use saseon::icon::IconName;
@@ -10,6 +9,7 @@ use saseon::styled::ThemeStyled as _;
 use saseon::styles::{Controls, StyleSheet};
 use saseon::switch::Switch;
 use saseon::text::Step;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::{Demo, row};
 
@@ -51,7 +51,7 @@ fn styles(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         .flex_wrap()
         .gap_by(Space::Section)
         .children(ways.map(|(name, way)| {
-            let id = |part: &str| gpui::ElementId::Name(format!("{name}-{part}").into());
+            let id = |part: &str| saseon::ElementId::Name(format!("{name}-{part}").into());
             let turn = || {
                 cx.listener(|demo, on: &bool, _, cx| {
                     demo.on = *on;
@@ -176,13 +176,13 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_space_and_return_turn_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Switch, "switch");
         // Tab
@@ -201,7 +201,7 @@ mod tests {
         assert!(!demo.read_with(&window, |demo, _| demo.on));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_switch_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Switch, "disabled");
         window.simulate_keystrokes("tab");

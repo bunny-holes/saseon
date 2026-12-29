@@ -1,11 +1,11 @@
 //! The examples of [`h_resizable`] and [`v_resizable`].
 
-use gpui::{
+use saseon::ActiveTheme as _;
+use saseon::resizable::{h_resizable, resizable_panel, v_resizable};
+use saseon::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
     div, px,
 };
-use saseon::ActiveTheme as _;
-use saseon::resizable::{h_resizable, resizable_panel, v_resizable};
 
 use super::Demo;
 
@@ -56,12 +56,12 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_divider_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Resizable, "resizable");
         assert!(reaches_nothing(&mut window));

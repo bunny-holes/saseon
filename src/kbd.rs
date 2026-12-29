@@ -24,7 +24,7 @@ const SIDE: f32 = 20.;
 /// words it shows.
 ///
 /// ```
-/// use gpui::{IntoElement, Keystroke};
+/// use saseon::{IntoElement, Keystroke};
 /// use saseon::kbd::Kbd;
 ///
 /// # fn view() -> impl IntoElement {

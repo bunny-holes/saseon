@@ -1,12 +1,12 @@
 //! The examples of [`DockArea`] drawn by [`DockSkin`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, EventEmitter, FocusHandle, Focusable, IntoElement,
-    ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::dock::{
     BasePanel, DockArea, DockLayout, DockPlacement, DockSkin, Panel, PanelEvent, panel_handle,
+};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, EventEmitter, FocusHandle, Focusable, IntoElement,
+    ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
 };
 
 use super::Demo;
@@ -127,12 +127,12 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_tabs_take_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Dock, "dock");
         assert!(reaches_nothing(&mut window));

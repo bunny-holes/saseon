@@ -4,11 +4,11 @@ expression: "format!\n(\"{}\\n{}\\n{}\", $crate :: test :: a11y_tree(& mut windo
 ---
 Window
   Group
-    TextInput "Search"  on_action=Focus,SetValue placeholder=Search value=""
+    TextInput "Search"  on_action=Focus,SetTextSelection,SetValue placeholder=Search value=""
       TextRun  value=""
     Button "Go"  on_action=Click,Focus selected=false
   Group
-    MultilineTextInput "Note"  on_action=Focus,SetValue placeholder="A note" value=""
+    MultilineTextInput "Note"  on_action=Focus,SetTextSelection,SetValue placeholder="A note" value=""
       TextRun  value=""
 
 

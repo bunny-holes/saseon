@@ -2,11 +2,11 @@
 
 use std::time::Duration;
 
-use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::draw::{Chamfer, Cut};
 use saseon::icon::IconName;
+use saseon::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
 
 use super::{Demo, row};
@@ -231,18 +231,18 @@ fn disabled() -> impl IntoElement {
 mod tests {
     use std::time::Duration;
 
-    use gpui::{
-        AppContext as _, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
-        MouseDownEvent, MouseMoveEvent, PlatformInput, TestAppContext, VisualTestContext, px, size,
-    };
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest, TestWindowExt};
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{
+        AppContext as _, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
+        MouseDownEvent, MouseMoveEvent, PlatformInput, TestAppContext, VisualTestContext, px, size,
+    };
 
     use super::super::tests::{FRAME, open};
     use super::super::{Demo, Part};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_space_and_return_press_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Button, "button");
         // Tab
@@ -259,7 +259,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 2);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_button_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Button, "disabled");
         window.simulate_keystrokes("tab");
@@ -294,11 +294,11 @@ mod tests {
         window.run_until_parked();
     }
 
-    fn held(demo: &gpui::Entity<Demo>, window: &VisualTestContext) -> usize {
+    fn held(demo: &saseon::Entity<Demo>, window: &VisualTestContext) -> usize {
         demo.read_with(window, |demo, _| demo.presses)
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn space_return_and_the_pointer_held_for_its_time_run_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Button, "hold");
         // Tab
@@ -344,7 +344,7 @@ mod tests {
     }
 
     /// The example held halfway and done, as a screen reader is told and as it is drawn.
-    #[gpui::test]
+    #[saseon::test]
     fn the_hold_example_held_halfway_and_done(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Button, "hold");
         window.simulate_keystrokes("tab");
@@ -360,7 +360,7 @@ mod tests {
             let mut scene = SceneTest::new(Assets);
             scene
                 .app()
-                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
             scene.app().update(|cx| {
                 saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
@@ -370,7 +370,7 @@ mod tests {
                 |_, cx| cx.new(|_| Demo::new(Part::Button, "hold")),
                 |window, cx| {
                     // The pointer on the button's left part, held down.
-                    let at = gpui::point(px(40.), px(42.));
+                    let at = saseon::point(px(40.), px(42.));
                     window.dispatch_event(
                         PlatformInput::MouseMove(MouseMoveEvent {
                             position: at,

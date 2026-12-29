@@ -7,7 +7,7 @@ mod settings;
 mod states;
 pub(crate) mod styles;
 
-use gpui::{AnyView, App, AppContext as _};
+use saseon::{AnyView, App, AppContext as _};
 
 /// A screen, by the name an address takes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -75,10 +75,10 @@ impl Screen {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Context, IntoElement, Render, TestAppContext, Window, px, size};
     use saseon::assets::Assets;
     use saseon::test::{SceneTest, a11y_tree};
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{Context, IntoElement, Render, TestAppContext, Window, px, size};
 
     use super::*;
 
@@ -92,7 +92,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn each_screen_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         for screen in Screen::ALL {
             cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
@@ -119,11 +119,21 @@ mod tests {
                 scene
                     .app()
                     .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
-                insta::assert_snapshot!(
-                    format!("scene_{}_{name}", screen.name()),
-                    scene.draw(size(px(width), px(780.)), |_, cx| cx
-                        .new(|_| Alone(screen, None)))
-                );
+                // init installs the chart transition before the first paint. Capture the
+                // complete line after its reveal, using the headless clock.
+                let size = size(px(width), px(780.));
+                let build = |_: &mut Window, cx: &mut App| cx.new(|_| Alone(screen, None));
+                let frame = if screen == Screen::Rig {
+                    scene.draw_after_waiting(
+                        size,
+                        build,
+                        |_, _| {},
+                        saseon::motion::Pace::Slide.duration(),
+                    )
+                } else {
+                    scene.draw(size, build)
+                };
+                insta::assert_snapshot!(format!("scene_{}_{name}", screen.name()), frame);
             }
         }
     }

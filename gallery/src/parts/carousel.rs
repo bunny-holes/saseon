@@ -1,14 +1,14 @@
 //! The examples of [`Carousel`].
 
-use gpui::{
-    AnyElement, AppContext as _, Axis, Context, Entity, IntoElement, ParentElement as _,
-    Styled as _, div, px,
-};
 use saseon::carousel::{
     Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPagination,
     CarouselPaginationItem, CarouselPrevious, CarouselState,
 };
 use saseon::{ActiveTheme as _, Sizable as _};
+use saseon::{
+    AnyElement, AppContext as _, Axis, Context, Entity, IntoElement, ParentElement as _,
+    Styled as _, div, px,
+};
 
 use super::Demo;
 
@@ -102,13 +102,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_slides(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Carousel, "carousel");
         window.update(|window, cx| window.press("tab", cx));

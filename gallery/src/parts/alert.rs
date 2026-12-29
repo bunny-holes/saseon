@@ -1,10 +1,10 @@
 //! The examples of [`Alert`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
 use saseon::button::Button;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -97,13 +97,13 @@ fn closable(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, Window};
     use saseon::test::TestWindowExt as _;
+    use saseon::{TestAppContext, Window};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_its_command_and_return_presses_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Alert, "error");
         // Tab, Return
@@ -113,7 +113,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.presses), 1);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_its_close_button_and_space_closes_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Alert, "closable");
         // Tab, Space

@@ -71,7 +71,7 @@ impl LampState {
 /// word longer than its place takes another line, and the ring stays beside the first.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::lamp::{Lamp, LampState};
 ///
 /// # fn view() -> impl IntoElement {

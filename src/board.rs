@@ -14,7 +14,7 @@
 //! [`BoardVariant::Neural`] uses the same grid for a network of soft contours, with motion on live connections.
 //!
 //! ```
-//! use gpui::IntoElement;
+//! use saseon::IntoElement;
 //! use saseon::IconName;
 //! use saseon::board::{Board, Cell, Join, Piece, PieceVariant};
 //!

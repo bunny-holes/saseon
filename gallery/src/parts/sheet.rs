@@ -1,8 +1,8 @@
 //! The examples of [`Sheet`](saseon::sheet::Sheet), opened over the window.
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::switch::Switch;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::{Placement, WindowExt as _};
 
 use super::Demo;
@@ -72,14 +72,14 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::WindowExt;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_opens_it_and_escape_closes_it(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Sheet, "sheet");
         window.update(|window, cx| window.press("tab", cx));

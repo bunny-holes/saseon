@@ -1,8 +1,8 @@
 //! The examples of [`Checkbox`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::Disableable as _;
 use saseon::checkbox::Checkbox;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 
 use super::{Demo, row};
 
@@ -63,16 +63,16 @@ fn disabled() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_space_and_return_turn_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Checkbox, "checkbox");
-        let checked = |window: &mut gpui::VisualTestContext| {
+        let checked = |window: &mut saseon::VisualTestContext| {
             window.update(|window, _| window.find("wrap")).checked()
         };
         // Tab
@@ -92,7 +92,7 @@ mod tests {
         assert!(!demo.read_with(&window, |demo, _| demo.on));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_checkbox_is_out_of_the_tab_order(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Checkbox, "disabled");
         window.simulate_keystrokes("tab");

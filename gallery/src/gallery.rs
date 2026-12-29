@@ -4,12 +4,6 @@ mod examples;
 mod library;
 
 use examples::Examples;
-use gpui::prelude::FluentBuilder as _;
-use gpui::{
-    AnyView, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, Hsla,
-    InteractiveElement as _, IntoElement, ParentElement as _, Render,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
-};
 use library::Library;
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
@@ -34,6 +28,7 @@ use saseon::list::ListItem;
 use saseon::message_scroller::{MessageRow, MessageScroller, MessageScrollerState};
 use saseon::motion::{Pace, PageSlide};
 use saseon::notification::Notification;
+use saseon::prelude::FluentBuilder as _;
 use saseon::progress::Progress;
 use saseon::skeleton::Skeleton;
 use saseon::slider::{Slider, SliderState};
@@ -50,6 +45,11 @@ use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
 use saseon::window_border::WindowBorder;
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
+use saseon::{
+    AnyView, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
+};
 
 use crate::groups::Group;
 use crate::screens::Screen;
@@ -195,7 +195,7 @@ impl Gallery {
                 .flex_none()
                 .size(px(24.))
                 .cursor_pointer()
-                .role(gpui::Role::RadioButton)
+                .role(saseon::Role::RadioButton)
                 .aria_label(name)
                 .aria_selected(chosen)
                 .child(plate(cut(Chamfer::Key), Some(accent), None))
@@ -283,7 +283,7 @@ impl Gallery {
         let mut slide = PageSlide::new(
             "sample-travel",
             shown as usize,
-            gpui::Axis::Horizontal,
+            saseon::Axis::Horizontal,
             view,
         )
         .paired(window, cx);
@@ -385,7 +385,7 @@ impl Render for Gallery {
         let mut slide = PageSlide::new(
             "gallery-travel",
             index as usize,
-            gpui::Axis::Horizontal,
+            saseon::Axis::Horizontal,
             body(self, index, window, cx),
         )
         .paired(window, cx);
@@ -1327,7 +1327,7 @@ fn message_list(
                 })
                 .accessibility_label("Lines")
                 .gap(px(4.))
-                .head(Some(move |_: &mut Window, _: &mut gpui::App| {
+                .head(Some(move |_: &mut Window, _: &mut saseon::App| {
                     static_text(
                         "message-list-start",
                         "The first line",
@@ -1395,10 +1395,12 @@ fn sliders(
                 .justify_center()
                 .h(px(72.))
                 .fill(Fill::Panel2, &theme)
-                .on_press(cx.listener(|this, at: &gpui::Point<gpui::Pixels>, _, cx| {
-                    this.pressed = Some((f32::from(at.x), f32::from(at.y)));
-                    cx.notify();
-                }))
+                .on_press(
+                    cx.listener(|this, at: &saseon::Point<saseon::Pixels>, _, cx| {
+                        this.pressed = Some((f32::from(at.x), f32::from(at.y)));
+                        cx.notify();
+                    }),
+                )
                 .child(static_text(
                     "surface-said",
                     said.clone(),
@@ -1580,8 +1582,8 @@ fn dark_strip() -> DarkStrip {
     DarkStrip
 }
 
-impl gpui::RenderOnce for DarkStrip {
-    fn render(self, window: &mut Window, cx: &mut gpui::App) -> impl IntoElement {
+impl saseon::RenderOnce for DarkStrip {
+    fn render(self, window: &mut Window, cx: &mut saseon::App) -> impl IntoElement {
         let theme = *cx.theme();
         let seek = window.use_keyed_state("dark-seek", cx, |_, _| {
             SliderState::new().max(1.).step(0.05).default_value(0.3)
@@ -1697,10 +1699,10 @@ fn ask(answer: Option<bool>, cx: &mut Context<Gallery>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
     use saseon::test::{self, Need, Pair, SceneTest, TestWindowExt as _};
     use saseon::theme::{Scheme, ThemeMode};
+    use saseon::{TestAppContext, VisualTestContext, size};
 
     use super::*;
     use crate::WINDOW;
@@ -1730,7 +1732,7 @@ mod tests {
             let mut scene = SceneTest::new(Assets);
             scene
                 .app()
-                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
             scene.app().update(|cx| {
                 saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));
@@ -1744,8 +1746,8 @@ mod tests {
                     |_, cx| cx.new(|_| library()),
                     |window, cx| {
                         window.dispatch_event(
-                            gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
-                                position: gpui::point(px(2.), px(100.)),
+                            saseon::PlatformInput::MouseMove(saseon::MouseMoveEvent {
+                                position: saseon::point(px(2.), px(100.)),
                                 ..Default::default()
                             }),
                             cx,
@@ -1756,20 +1758,20 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_gallery_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (_gallery, window) = cx.add_window_view(|_, _| library());
         let mut window: VisualTestContext = window.clone();
         window.run_until_parked();
         insta::assert_snapshot!("structure", test::a11y_tree(&mut window));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (gallery, window) = cx.add_window_view(|_, _| examples());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
@@ -1780,7 +1782,7 @@ mod tests {
                 .debug_bounds(id)
                 .expect("the example is visible")
                 .center();
-            window.simulate_click(at, gpui::Modifiers::none());
+            window.simulate_click(at, saseon::Modifiers::none());
             window.run_until_parked();
         };
         click(window, "look-dark");
@@ -1800,7 +1802,10 @@ mod tests {
             (383., 101.),
             (383., 139.),
         ] {
-            window.simulate_click(first + gpui::point(px(x), px(y)), gpui::Modifiers::none());
+            window.simulate_click(
+                first + saseon::point(px(x), px(y)),
+                saseon::Modifiers::none(),
+            );
             window.run_until_parked();
         }
         assert_eq!(
@@ -1819,13 +1824,13 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_example_dialog_opens_over_the_gallery_and_escape_closes_it(cx: &mut TestAppContext) {
         cx.update(|cx| {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (_, mut window) = test::open(cx, |_, _| examples());
         let window = &mut window;
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 5.)));
@@ -1834,7 +1839,7 @@ mod tests {
             .debug_bounds("dialog-open")
             .expect("the button is visible")
             .center();
-        window.simulate_click(at, gpui::Modifiers::none());
+        window.simulate_click(at, saseon::Modifiers::none());
         test::marks();
         window.update(|window, cx| window.press("tab", cx));
         window.run_until_parked();
@@ -1865,7 +1870,7 @@ mod tests {
         window.run_until_parked();
         assert!(!open(window));
         // Return is Save from anywhere in it.
-        window.simulate_click(at, gpui::Modifiers::none());
+        window.simulate_click(at, saseon::Modifiers::none());
         assert!(open(window));
         window.update(|window, cx| window.press("enter", cx));
         window.run_until_parked();
@@ -1880,7 +1885,7 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_screens_page_shows_each_screen_in_each_scheme_and_look(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (gallery, mut window) = test::open(cx, |_, _| Gallery {
@@ -1892,7 +1897,7 @@ mod tests {
         window.run_until_parked();
         let click = |window: &mut VisualTestContext, id: &'static str| {
             let at = window.debug_bounds(id).expect(id).center();
-            window.simulate_click(at, gpui::Modifiers::none());
+            window.simulate_click(at, saseon::Modifiers::none());
             window.run_until_parked();
         };
         for (id, screen) in [
@@ -1921,12 +1926,12 @@ mod tests {
         );
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
         use std::fmt::Write as _;
         let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
         cx.update(|cx| cx.set_global(theme));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| Gallery {
             platform: "MACOS",
             ..Gallery::new()
@@ -1948,14 +1953,14 @@ mod tests {
             ("return", 480., 1., theme.panel2()),
             ("exit at boundary", 480., 0., theme.panel()),
         ] {
-            let position = gpui::point(px(x), px(y));
+            let position = saseon::point(px(x), px(y));
             if y <= 0. {
-                window.simulate_event(gpui::MouseExitEvent {
+                window.simulate_event(saseon::MouseExitEvent {
                     position,
                     ..Default::default()
                 });
             } else {
-                window.simulate_mouse_move(position, None, gpui::Modifiers::none());
+                window.simulate_mouse_move(position, None, saseon::Modifiers::none());
             }
             window.run_until_parked();
             let fill = window.update(|window, _| {

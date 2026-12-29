@@ -1,10 +1,10 @@
 //! The examples of [`StatusBar`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::Sizable as _;
 use saseon::description_list::DescriptionList;
 use saseon::readout::Readout;
 use saseon::status_bar::StatusBar;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

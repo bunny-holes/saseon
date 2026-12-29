@@ -1,12 +1,12 @@
 //! The examples of [`Input`].
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
-    div, px,
-};
 use saseon::Disableable as _;
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, Window,
+    div, px,
+};
 
 use super::Demo;
 
@@ -66,7 +66,7 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
     }
 }
 
-fn input(search: &gpui::Entity<InputState>) -> impl IntoElement {
+fn input(search: &saseon::Entity<InputState>) -> impl IntoElement {
     div().w_full().max_w(px(320.)).child(
         Input::new(search)
             .id("search")
@@ -76,7 +76,7 @@ fn input(search: &gpui::Entity<InputState>) -> impl IntoElement {
     )
 }
 
-fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
+fn masked(token: &saseon::Entity<InputState>) -> impl IntoElement {
     div().w_full().max_w(px(320.)).child(
         Input::new(token)
             .id("token")
@@ -87,7 +87,7 @@ fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
     )
 }
 
-fn suffix(timeout: &gpui::Entity<InputState>) -> impl IntoElement {
+fn suffix(timeout: &saseon::Entity<InputState>) -> impl IntoElement {
     div().w_full().max_w(px(320.)).child(
         Input::new(timeout)
             .id("timeout")
@@ -96,7 +96,7 @@ fn suffix(timeout: &gpui::Entity<InputState>) -> impl IntoElement {
     )
 }
 
-fn disabled(kept: &gpui::Entity<InputState>) -> impl IntoElement {
+fn disabled(kept: &saseon::Entity<InputState>) -> impl IntoElement {
     div()
         .w_full()
         .max_w(px(320.))
@@ -105,16 +105,16 @@ fn disabled(kept: &gpui::Entity<InputState>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_reaches_it_and_escape_empties_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Input, "input");
-        let text = |window: &mut gpui::VisualTestContext| {
+        let text = |window: &mut saseon::VisualTestContext| {
             let field = demo.read_with(window, |demo, _| demo.field.clone().expect("drawn"));
             field.read_with(window, |field, _| field.value().to_string())
         };
@@ -132,11 +132,11 @@ mod tests {
     }
 
     /// Tab goes on from the text to the key after it, and Space and Return on it show the token and hide it again.
-    #[gpui::test]
+    #[saseon::test]
     fn space_and_return_show_and_hide_the_token(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Input, "masked");
         let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));
-        let shows = |window: &mut gpui::VisualTestContext| {
+        let shows = |window: &mut saseon::VisualTestContext| {
             window.run_until_parked();
             let key = window.update(|window, _| window.find("token-reveal"));
             assert_eq!(key.label(), Some("Show the token"));
@@ -158,7 +158,7 @@ mod tests {
     }
 
     /// Tab and Shift-Tab pass a disabled input by, and what is typed then does not reach it.
-    #[gpui::test]
+    #[saseon::test]
     fn a_disabled_input_keeps_its_text_and_tab_passes_it(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Input, "disabled");
         let field = demo.read_with(&window, |demo, _| demo.field.clone().expect("drawn"));

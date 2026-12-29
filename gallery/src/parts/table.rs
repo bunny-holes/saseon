@@ -1,14 +1,14 @@
 //! The examples of [`Table`].
 
-use gpui::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
-    SharedString, Styled as _, Window, div, px,
-};
 use saseon::table::{
     Column, ColumnSort, DataTable, Table, TableBody, TableCaption, TableCell, TableDelegate,
     TableFooter, TableHead, TableHeader, TableRow, TableState,
 };
 use saseon::{ActiveTheme as _, Sizable as _};
+use saseon::{
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    SharedString, Styled as _, Window, div, px,
+};
 
 use super::Demo;
 
@@ -180,19 +180,19 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn plain_rows_take_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Table, "table");
         assert!(reaches_nothing(&mut window));
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn the_keys_go_along_the_data_tables_rows(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Table, "data");
         window.update(|window, cx| window.press("tab", cx));

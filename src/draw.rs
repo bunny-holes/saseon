@@ -327,7 +327,7 @@ fn shaped_plate(shape: Outline, fill: Option<Hsla>, border: Option<Border>) -> i
 /// the [`plate`] it is cast by. It paints outside of the box, takes no room and does not hear the pointer.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _, Styled as _, div};
+/// use saseon::{IntoElement, ParentElement as _, Styled as _, div};
 /// use saseon::draw::{Chamfer, Lift, cut, plate, shadow};
 /// use saseon::theme::Theme;
 ///

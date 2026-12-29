@@ -122,7 +122,7 @@ impl ToolbarGroup {
 /// a hair line. Controls added with [`Self::child`] take its size; anything else ([`Self::content`]) stands as it is.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::button::{Button, ButtonVariants as _};
 /// use saseon::icon::IconName;
 /// use saseon::toolbar::Toolbar;

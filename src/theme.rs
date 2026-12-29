@@ -100,21 +100,29 @@ pub(crate) fn keep_base_in_theme(cx: &mut App) {
     // The first window can draw before the theme observer runs. A browser has
     // only the bundled faces, including for inline code and the diff.
     cx.global_mut::<gpui_base::Theme>().tokens.typography.mono = MONO.into();
-    if let Some(theme) = cx.try_global::<Theme>().copied() {
-        hand_to_base(&theme, cx);
-    } else {
-        #[cfg(feature = "diff")]
-        cx.set_global(crate::diff::theme(&Theme::new(
-            &Scheme::SASEON,
-            ThemeMode::Light,
-        )));
-    }
+    // A Kit-style app calls only init before rendering. Preserve an explicit theme and
+    // make the first frame use the same scheme in both layers, before observers run.
+    let initial = cx.try_global::<Theme>().copied().unwrap_or_else(|| {
+        let theme = Theme::new(&Scheme::SASEON, cx.window_appearance().into());
+        cx.set_global(theme);
+        theme
+    });
+    hand_to_base(&initial, cx);
     cx.observe_global::<Theme>(|cx| {
         if let Some(theme) = cx.try_global::<Theme>().copied() {
             hand_to_base(&theme, cx);
         }
     })
     .detach();
+    // GPUI coalesces writes in one update and activates observers at its end. An app may
+    // choose another scheme immediately after init, before this observer becomes active.
+    cx.defer(move |cx| {
+        if let Some(theme) = cx.try_global::<Theme>().copied()
+            && theme != initial
+        {
+            hand_to_base(&theme, cx);
+        }
+    });
 }
 
 /// Draws a subtree with `scheme` in the current light or dark mode. Like [`in_mode`],
@@ -136,7 +144,7 @@ pub fn in_scheme<E: IntoElement>(scheme: &'static Scheme, element: E) -> InMode<
 /// `mode` for that time too. It is no change of the app's theme: what observes that hears nothing.
 ///
 /// ```
-/// # use gpui::{IntoElement, ParentElement as _, div};
+/// # use saseon::{IntoElement, ParentElement as _, div};
 /// use saseon::theme::{ThemeMode, in_mode};
 /// use saseon::button::{Button, ButtonVariants as _};
 ///
@@ -159,7 +167,7 @@ pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element
 /// before that stays: take it from [`Theme::inverted`] there.
 ///
 /// ```
-/// # use gpui::{App, IntoElement, ParentElement as _, Styled as _, div};
+/// # use saseon::{App, IntoElement, ParentElement as _, Styled as _, div};
 /// use saseon::draw::{Chamfer, cut, plate};
 /// use saseon::label::Label;
 /// use saseon::theme::{ActiveTheme as _, on_plate};
@@ -179,7 +187,7 @@ pub fn on_plate<E: IntoElement>(element: E) -> InMode<E::Element> {
 /// on the accent are then in the dark ink that reads there. [`crate::plate::Plate`] does it for what it holds.
 ///
 /// ```
-/// # use gpui::{App, IntoElement, ParentElement as _, Styled as _, div};
+/// # use saseon::{App, IntoElement, ParentElement as _, Styled as _, div};
 /// use saseon::button::Button;
 /// use saseon::theme::{ActiveTheme as _, Fill, on_fill};
 ///
@@ -961,6 +969,22 @@ mod tests {
                 MONO
             );
         });
+    }
+
+    #[gpui::test]
+    fn init_supplies_the_first_theme_and_keeps_an_app_override(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            let mode = ThemeMode::from(cx.window_appearance());
+            crate::init(cx);
+            assert_eq!(cx.theme().scheme().name(), Scheme::SASEON.name());
+            assert_eq!(cx.theme().mode(), mode);
+            assert_eq!(base_now(cx), base_in(&Scheme::SASEON, mode));
+            cx.set_global(Theme::new(&Scheme::SILSEON, ThemeMode::Dark));
+            crate::init(cx);
+            assert_eq!(cx.theme().scheme().name(), Scheme::SILSEON.name());
+            assert_eq!(cx.theme().mode(), ThemeMode::Dark);
+        });
+        cx.update(|cx| assert_eq!(base_now(cx), base_in(&Scheme::SILSEON, ThemeMode::Dark)));
     }
 
     #[gpui::test]

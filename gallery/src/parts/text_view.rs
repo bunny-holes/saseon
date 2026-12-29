@@ -1,8 +1,8 @@
 //! The examples of rich text.
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::text::{SelectableText, TextView};
 use saseon::{ActiveTheme as _, styled::ThemeStyled as _, text::Step};
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 

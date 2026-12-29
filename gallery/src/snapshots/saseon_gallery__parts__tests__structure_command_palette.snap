@@ -3,7 +3,7 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  TextInput "Commands"  on_action=Focus,SetValue placeholder="Type a command or search…" value=""
+  TextInput "Commands"  on_action=Focus,SetTextSelection,SetValue placeholder="Type a command or search…" value=""
     TextRun  value=""
   ListBox "Commands"
     ListBoxOption "Undo"  on_action=Click selected=true

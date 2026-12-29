@@ -32,7 +32,7 @@ enum Mark {
 /// without a label is a picture for the eye alone.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::badge::Badge;
 /// use saseon::button::Button;
 /// use saseon::icon::IconName;

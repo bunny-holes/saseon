@@ -21,7 +21,7 @@ use crate::{Sizable, component::Size};
 /// It is [`Sizable`]: 6, 10, 16 (the default) and 24px high.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::meter::Meter;
 ///
 /// # fn view() -> impl IntoElement {

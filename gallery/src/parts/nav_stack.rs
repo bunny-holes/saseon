@@ -1,12 +1,12 @@
 //! The examples of the navigation stack.
 
-use gpui::{
-    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Render, SharedString,
-    Styled as _, WeakEntity, Window, div, px,
-};
 use saseon::button::Button;
 use saseon::nav_stack::{NavMotion, NavStack, NavStackState};
 use saseon::{ActiveTheme as _, StyledExt as _, styled::ThemeStyled as _, text::Step};
+use saseon::{
+    AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Render, SharedString,
+    Styled as _, WeakEntity, Window, div, px,
+};
 
 use super::Demo;
 

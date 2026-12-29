@@ -23,7 +23,7 @@ const FIELD: f32 = 6.;
 /// then any other children.
 ///
 /// ```
-/// use gpui::{IntoElement, ParentElement as _};
+/// use saseon::{IntoElement, ParentElement as _};
 /// use saseon::button::Button;
 /// use saseon::empty::{Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle};
 /// use saseon::icon::{Icon, IconName};

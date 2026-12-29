@@ -6,7 +6,7 @@
 //! While the system reduces motion the words stand still.
 //!
 //! ```
-//! use gpui::{IntoElement, Styled as _};
+//! use saseon::{IntoElement, Styled as _};
 //! use saseon::shimmer::ShimmerText;
 //! use saseon::styled::ThemeStyled as _;
 //! use saseon::text::Step;

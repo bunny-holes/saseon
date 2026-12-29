@@ -20,7 +20,7 @@ use crate::{Sizable, component::Size};
 /// 16, 20, 24 (the default) and 32px.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::progress_circle::ProgressCircle;
 ///
 /// # fn view() -> impl IntoElement {

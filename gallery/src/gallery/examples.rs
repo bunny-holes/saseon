@@ -1,5 +1,5 @@
 //! Live examples. Every action stays within the gallery.
-use gpui::{
+use saseon::{
     App, ClickEvent, Context, Div, FocusHandle, IntoElement, ParentElement as _, Styled as _,
     Window, div, prelude::FluentBuilder as _, px,
 };
@@ -380,11 +380,11 @@ mod tests {
     use super::super::Page;
     use super::*;
     use crate::WINDOW;
-    use gpui::{AppContext as _, Modifiers, TestAppContext, VisualTestContext, point, size};
     use saseon::ActiveTheme as _;
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest};
     use saseon::theme::Scheme;
+    use saseon::{AppContext as _, Modifiers, TestAppContext, VisualTestContext, point, size};
 
     fn gallery() -> Gallery {
         Gallery {
@@ -427,10 +427,10 @@ mod tests {
         )
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn examples_respond_and_can_be_undone(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (view, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -489,14 +489,14 @@ mod tests {
     }
 
     /// The column choices are a radio group: the arrows choose the next or the previous one, round from either end.
-    #[gpui::test]
+    #[saseon::test]
     fn arrows_move_along_the_column_choices(cx: &mut TestAppContext) {
         cx.update(|cx| {
             saseon::init(cx);
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (view, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -518,10 +518,10 @@ mod tests {
         }
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn tips_follow_pointer_and_keyboard_not_click_focus(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (_, window) = cx.add_window_view(|_, _| gallery());
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
@@ -555,7 +555,7 @@ mod tests {
             let mut scene = SceneTest::new(Assets);
             scene
                 .app()
-                .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
             scene.app().update(|cx| {
                 saseon::init(cx);
                 cx.set_global(Theme::new(&Scheme::SASEON, look));
@@ -579,7 +579,7 @@ mod tests {
                     },
                     |window, cx| {
                         window.dispatch_event(
-                            gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
+                            saseon::PlatformInput::MouseMove(saseon::MouseMoveEvent {
                                 position: if changed {
                                     point(px(420.), px(180.))
                                 } else {

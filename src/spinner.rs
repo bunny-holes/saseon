@@ -18,7 +18,7 @@ use crate::{Sizable, component::Size};
 /// say what is busy, as the label tells them apart.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::spinner::Spinner;
 ///
 /// # fn view() -> impl IntoElement {

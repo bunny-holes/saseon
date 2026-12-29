@@ -54,8 +54,8 @@ use crate::title_bar::{TitleBar, WindowKey};
 /// is off, so it is never seen in the system's frame: on macOS it opens windowed too and is then zoomed or made full
 /// screen, and on Windows the system zooms it or makes it full screen as it shows it.
 ///
-/// A small window of another kind opens the same way: a [`WindowKind::PopUp`](gpui::WindowKind::PopUp) that stands over every window and never
-/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`](gpui::WindowKind::Floating) one that stands over the app's own
+/// A small window of another kind opens the same way: a [`WindowKind::PopUp`](crate::WindowKind::PopUp) that stands over every window and never
+/// takes the app forward (a notice, a pairing code), or a [`WindowKind::Floating`](crate::WindowKind::Floating) one that stands over the app's own
 /// (a picture in picture). On macOS both stay shown while the app is in the background, as such a window should, where
 /// `AppKit` would hide them; a pop-up keeps leaving the app where it was when it is pressed.
 pub fn open_window<V: 'static + Render>(

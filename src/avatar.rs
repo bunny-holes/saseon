@@ -41,7 +41,7 @@ fn initials(name: &str) -> String {
 /// named by [`Self::name`]. Sizable: 20, 24, 32 (the default) and 40px.
 ///
 /// ```
-/// use gpui::IntoElement;
+/// use saseon::IntoElement;
 /// use saseon::avatar::Avatar;
 ///
 /// # fn view() -> impl IntoElement {

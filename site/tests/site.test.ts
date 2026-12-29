@@ -93,6 +93,20 @@ describe.each(pages)("%s", (path) => {
     }
   });
 
+  if (base === "/" || /^\/parts\/[\w-]+\/$/.test(base)) {
+    it("shows one UI dependency on the homepage and each component page", () => {
+      const manifests = [...document.querySelectorAll("pre code")]
+        .map((block) => block.textContent.trim())
+        .filter((code) => code.startsWith("[dependencies]"));
+      expect(manifests).toHaveLength(1);
+      expect(manifests[0].split("\n")).toEqual([
+        "[dependencies]",
+        expect.stringMatching(/^saseon = /),
+      ]);
+      expect(document.body.textContent).not.toContain("saseon-gpui");
+    });
+  }
+
   if (base === "/parts/") {
     it("lists every part once, under a group its list goes to", () => {
       const sections = [...document.querySelectorAll("main section")];

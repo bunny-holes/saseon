@@ -7,7 +7,7 @@ Window
     Button "Line"  on_action=Click,Focus
     Button "Plate"  on_action=Click,Focus
     Button "Primary"  on_action=Click,Focus
-    TextInput "Mail"  on_action=Focus,SetValue value="ann@studio.dev"
+    TextInput "Mail"  on_action=Focus,SetTextSelection,SetValue value="ann@studio.dev"
       TextRun  value="ann@studio.dev"
   Group "Under the pointer, and pressed"
     Button "Point and press"  on_action=Click,Focus
@@ -35,7 +35,7 @@ Window
     ProgressIndicator "Copy"  max_numeric_value=100.0 min_numeric_value=0.0
   Group "Failed"
     Group "Mail"
-      TextInput "Mail that fails"  on_action=Focus,SetValue value="ann@"
+      TextInput "Mail that fails"  on_action=Focus,SetTextSelection,SetValue value="ann@"
         TextRun  value="ann@"
       Status "It has no domain."  value="It has no domain."
     Label  value="Could not connect"

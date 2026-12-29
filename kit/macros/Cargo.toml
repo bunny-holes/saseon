@@ -3,8 +3,8 @@ name = "saseon-kit-macros"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "The derive macros saseon takes from GPUI Kit, under GPUI Kit's own licence: `IntoPlot`, which makes a plot an element."
-# GPUI Kit's licence: the derive is Kit's code (bunny-holes/saseon#56).
+description = "GPUI and GPUI Kit macros that resolve through the saseon facade."
+# GPUI and GPUI Kit both license their macros under Apache-2.0.
 license = "Apache-2.0"
 repository.workspace = true
 homepage.workspace = true
@@ -15,16 +15,17 @@ categories = ["gui"]
 
 [lib]
 proc-macro = true
-# The derive is tested where it is used, in `saseon::plot`.
+# Tested in the gallery and saseon's plot module.
 test = false
 bench = false
 
 [dependencies]
+heck = "0.5"
 # Finds the name an app gives saseon in its manifest, as GPUI Kit's derive finds Kit's.
 proc-macro-crate = "3.5"
 proc-macro2 = "1"
 quote = "1"
-syn = "2"
+syn = { version = "2", features = ["full", "extra-traits", "visit-mut"] }
 
 [lints]
 workspace = true

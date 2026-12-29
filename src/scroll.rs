@@ -1,4 +1,4 @@
-//! A scroll area: an element that scrolls, with a scrollbar over its edge while it moves.
+//! A scroll area: an element that scrolls, with a scrollbar over its edge while the user scrolls.
 //!
 //! GPUI Kit's, taken into `saseon-kit`: [`ScrollableElement::overflow_y_scrollbar`] (and `_x_`, and both) on a `div`
 //! keeps the element as the area that scrolls and lays a scrollbar over it; [`ScrollableElement::vertical_scrollbar`]
@@ -15,7 +15,7 @@
 //! timer that scrolls while a drag is held past an edge.
 //!
 //! ```
-//! use gpui::{ParentElement as _, Styled as _, div, px};
+//! use saseon::{ParentElement as _, Styled as _, div, px};
 //! use saseon::scroll::ScrollableElement as _;
 //!
 //! let rows = div().h(px(240.)).overflow_y_scrollbar().child("A long text");

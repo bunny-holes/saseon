@@ -1,7 +1,7 @@
 //! The examples of [`Pagination`].
 
-use gpui::{AnyElement, Context, IntoElement};
 use saseon::pagination::Pagination;
+use saseon::{AnyElement, Context, IntoElement};
 
 use super::Demo;
 
@@ -37,13 +37,13 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
     use saseon::test::TestWindowExt as _;
 
     use super::super::Part;
     use super::super::tests::{line, open};
 
-    #[gpui::test]
+    #[saseon::test]
     fn return_goes_to_the_focused_page(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Pagination, "pagination");
         window.update(|window, cx| window.press("tab", cx));

@@ -9,11 +9,11 @@
 //! ```
 //! use std::rc::Rc;
 //!
-//! use gpui::{Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px, size};
+//! use saseon::{Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px, size};
 //! use saseon::virtual_list::{VirtualListScrollHandle, v_virtual_list};
 //!
 //! struct Rows {
-//!     sizes: Rc<Vec<gpui::Size<gpui::Pixels>>>,
+//!     sizes: Rc<Vec<saseon::Size<saseon::Pixels>>>,
 //!     scroll: VirtualListScrollHandle,
 //! }
 //!

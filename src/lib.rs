@@ -5,26 +5,34 @@
 //! [bunny-holes/burrow](https://github.com/bunny-holes/burrow)); "the draft" in these docs is that, and the sizes here
 //! are measured against it. Colours come only from [`theme::Theme`]; nothing here knows what an app is about.
 //!
-//! An app gives [`assets::Assets`] to `Application::with_assets`, calls [`init`] once, and sets a [`theme::Theme`] as a
-//! global before it draws, and [`app::install`] gives it the keys and menus of the system it runs on, as a `SwiftUI` app
-//! has them. It opens its windows with [`open_window`].
+//! Give [`assets::Assets`] to [`Application::with_assets`], call [`init`] once and open a window with
+//! [`open_window`]. The default scheme uses the system appearance at startup. An app can select its
+//! own scheme with [`Theme::sync_system_appearance`] and install system menus with [`app::install`].
 //!
-//! The structure and the names are [GPUI Kit](https://github.com/longbridge/gpui-kit)'s, the design is saseon's own. A
-//! part is used by its full path, in the module Kit gives it (`saseon::button::Button`, `saseon::switch::Switch`), and
-//! what saseon has of what Kit's `gpui_component` puts at its root stands at saseon's too, its module kept: the traits
-//! the parts share, [`Sizable`] and [`Size`], [`Disableable`], [`Selectable`], [`ThemeStyled`] and [`ActiveTheme`], the
-//! behaviour layer's [`StyledExt`] with [`h_flex`] and [`v_flex`], and [`Theme`], [`ThemeMode`], [`Icon`], [`IconName`],
-//! [`TitleBar`], [`WindowBorder`] and [`Placement`], and [`WindowExt`], which opens dialogs and notifications over a
-//! window. There is no prelude.
+//! Use `saseon` as the application's one UI dependency. As in [GPUI Kit](https://github.com/longbridge/gpui-kit),
+//! GPUI is at the crate root and in [`prelude`]. [`base`] supplies behaviour, [`component`] supplies the styled
+//! controls and [`assets`] supplies their icons and fonts. [`Size`] is GPUI's geometry, [`component::Size`] a control
+//! size. [`platform`] selects the backend. The macros use the same dependency, including when Cargo renames it.
 //!
-//! An app reaches GPUI only through saseon: GPUI itself is the workspace's `saseon-gpui` crate, which the app depends on
-//! under the name `gpui`, and the platform it starts on is [`platform`]. The GPUI release is written in saseon only.
+//! ```
+//! use saseon::{component::button::Button, *};
 //!
-//! Under the parts is the behaviour layer of GPUI Kit, `gpui-base`, drawn in saseon's design: [`init`] starts it. What
-//! saseon takes from Kit's own code rather than writes again is the crate `saseon-kit`, under Kit's licence; saseon
-//! re-exports what it uses.
+//! actions!(example, [Open]);
+//!
+//! #[derive(IntoElement)]
+//! struct Greeting;
+//!
+//! impl RenderOnce for Greeting {
+//!     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+//!         div().child(Button::new("open").label("Open"))
+//!     }
+//! }
+//! ```
 
 #![forbid(unsafe_code)]
+
+// Give derives inside the library and its doctests the same absolute path.
+extern crate self as saseon;
 
 pub mod a11y;
 #[cfg(feature = "parts")]
@@ -254,22 +262,66 @@ pub fn set_locale(locale: &str) {
     locale.clone_into(&mut held);
 }
 
-/// GPUI, all of it, at the root, as `gpui_kit` has it: an app written for GPUI Kit writes `saseon::div` and
-/// `saseon::Window` where it wrote `gpui_kit::div`, and may name saseon `gpui` (`extern crate saseon as gpui;`) so
-/// GPUI's macros find GPUI through it. saseon's own names come first; `Size` here is GPUI's.
-pub use gpui::*;
+// Keep the Kit import surface. Explicit macros override the GPUI glob in the macro namespace
+// while the traits with the same names still come from GPUI.
+#[doc(hidden)]
+pub use crate as gpui;
+pub use ::gpui::*;
+#[cfg(any(feature = "inspector", debug_assertions))]
+pub use saseon_kit_macros::derive_inspector_reflection;
+pub use saseon_kit_macros::{
+    Action, AppContext, IntoElement, Render, VisualContext, bench, border_style_methods,
+    box_shadow_style_methods, cursor_style_methods, margin_style_methods, overflow_style_methods,
+    padding_style_methods, position_style_methods, property_test, register_action, style_helpers,
+    test, visibility_style_methods,
+};
+
+/// GPUI's common traits with the derives that work through saseon.
+pub mod prelude {
+    pub use crate::{IntoElement, Render, VisualContext};
+    pub use ::gpui::prelude::*;
+}
+
+/// Defines and registers unit actions, optionally in a namespace.
+///
+/// ```
+/// saseon::actions!(editor, [Undo, Redo]);
+/// saseon::actions!([Quit]);
+/// ```
+#[macro_export]
+macro_rules! actions {
+    ($namespace:path, [$($(#[$attr:meta])* $name:ident),* $(,)?]) => {
+        $crate::actions!([$(
+            #[action(namespace = $namespace)]
+            $(#[$attr])* $name
+        ),*]);
+    };
+    ([$($(#[$attr:meta])* $name:ident),* $(,)?]) => {
+        $(
+            #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::default::Default, ::std::fmt::Debug, $crate::Action)]
+            $(#[$attr])*
+            pub struct $name;
+        )*
+    };
+}
+
 /// GPUI Kit's behaviour layer, `gpui-base`, as `gpui_kit::base`.
 pub use gpui_base as base;
+/// Observes a native element in UI tests and preserves its type in normal builds.
+pub use gpui_base::TestSupportExt;
 /// Whether the app runs on a phone, as `gpui_kit::is_mobile`.
 pub use gpui_base::is_mobile;
+/// The browser integration used by [`platform`] on WebAssembly.
+#[cfg(target_family = "wasm")]
+pub use gpui_platform_web as web;
 /// Starts the app on the platform it runs on, as `gpui_kit::application`.
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub use saseon_core::platform::application;
 
 /// Readies saseon in `app`, once, at start, before the first window: loads the compiled-in fonts, starts the behaviour
-/// layer under the parts and keeps it in saseon's [`theme::Theme`], the one set now and each one set after, and starts
-/// the table [`window::view`] reads. Call it before [`app::install`], whose keys then come first where the two bind the
-/// same one, and before [`open_window`]. A second call changes nothing.
+/// layer and keeps its colours in sync with [`Theme`]. If the app has not set a theme, the default is
+/// [`theme::Scheme::SASEON`] in the current system appearance. Call it before [`app::install`]
+/// and [`open_window`]. A second call changes nothing.
 ///
 /// # Panics
 ///

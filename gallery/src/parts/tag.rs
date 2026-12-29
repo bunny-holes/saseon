@@ -1,8 +1,8 @@
 //! The examples of [`Tag`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _};
 use saseon::Sizable as _;
 use saseon::tag::Tag;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _};
 
 use super::{Demo, row};
 
@@ -80,14 +80,14 @@ fn small() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use saseon::test as snap;
 
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn a_tag_is_read_as_its_words_and_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::Tag, "tag");
         let tree = snap::a11y_tree(&mut window);

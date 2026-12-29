@@ -1,9 +1,9 @@
 //! The examples of [`TabBar`] and its [`Tab`]s.
 
-use gpui::{AnyElement, Axis, Context, IntoElement};
 use saseon::Sizable as _;
 use saseon::icon::IconName;
 use saseon::tab::{Tab, TabBar};
+use saseon::{AnyElement, Axis, Context, IntoElement};
 
 use super::Demo;
 
@@ -74,13 +74,13 @@ fn side(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{ElementId, TestAppContext, VisualTestContext};
     use saseon::test::TestWindowExt as _;
+    use saseon::{ElementId, TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
 
-    #[gpui::test]
+    #[saseon::test]
     fn tab_lands_on_the_chosen_tab_the_arrows_move_the_focus_and_space_chooses(
         cx: &mut TestAppContext,
     ) {
@@ -110,7 +110,7 @@ mod tests {
         assert_eq!(demo.read_with(&window, |demo, _| demo.chosen), 2);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn down_the_side_the_arrows_are_down_and_up(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::Tabs, "side");
         let focused = |window: &mut VisualTestContext, at: u64| {

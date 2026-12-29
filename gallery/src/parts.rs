@@ -98,15 +98,15 @@ mod tree;
 mod virtual_list;
 mod window_border;
 
-use gpui::{
-    AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
-};
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
 use saseon::message_scroller::MessageScrollerState;
 use saseon::slider::SliderState;
 use saseon::theme::SANS;
+use saseon::{
+    AnyElement, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
+};
 
 use crate::groups::Group;
 
@@ -458,9 +458,9 @@ pub(crate) struct Demo {
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
     /// The state the part's view reads, made the first time it is drawn, of the part's own type.
-    held: Option<gpui::AnyEntity>,
+    held: Option<saseon::AnyEntity>,
     /// Where the scroll page's strip of tags has been scrolled to.
-    strip: gpui::ScrollHandle,
+    strip: saseon::ScrollHandle,
     /// Where the scroll page's releases have been taken to.
     releases: saseon::scroll::SmoothScrollHandle,
 }
@@ -481,7 +481,7 @@ impl Demo {
             pressed: None,
             lines: None,
             held: None,
-            strip: gpui::ScrollHandle::new(),
+            strip: saseon::ScrollHandle::new(),
             releases: saseon::scroll::SmoothScrollHandle::new(),
         };
         match part {
@@ -658,16 +658,16 @@ const PADDING: f32 = 24.;
 pub(crate) const ROW_PADDING: f32 = 12.;
 
 /// Parts side by side, as an example shows a part's kinds.
-fn row() -> gpui::Div {
+fn row() -> saseon::Div {
     div().flex().flex_wrap().items_center().gap(px(12.))
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext, size};
     use saseon::assets::Assets;
     use saseon::test::{self, SceneTest};
     use saseon::theme::{Scheme, Theme, ThemeMode};
+    use saseon::{AppContext as _, Entity, TestAppContext, VisualTestContext, size};
 
     use super::*;
 
@@ -685,7 +685,7 @@ mod tests {
             // Return and Escape in a dialog, as the gallery has them.
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
-        cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
         let (demo, window) = test::open(cx, move |_, _| Demo::new(part, example));
         window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
         window.run_until_parked();
@@ -829,7 +829,7 @@ mod tests {
         assert_eq!(Part::named("no such part"), None);
     }
 
-    #[gpui::test]
+    #[saseon::test]
     fn each_example_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
         for part in Part::all() {
             for example in part.examples() {
@@ -847,13 +847,13 @@ mod tests {
     /// An example under the fold of a page that scrolls.
     struct Page {
         demo: Entity<Demo>,
-        scroll: gpui::ScrollHandle,
+        scroll: saseon::ScrollHandle,
     }
 
     impl Render for Page {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            use gpui::{InteractiveElement as _, StatefulInteractiveElement as _};
             use saseon::scroll::ScrollableElement as _;
+            use saseon::{InteractiveElement as _, StatefulInteractiveElement as _};
 
             let room = || div().flex_none().w(px(FRAME.0)).h(px(FRAME.1));
             div()
@@ -879,25 +879,25 @@ mod tests {
     const OUT_OF_SIGHT: [&str; 1] = ["text-view/markdown: Link \"the changelog\""];
 
     /// Who presses Tab sees where it went: the page scrolls to each control it reaches.
-    #[gpui::test]
+    #[saseon::test]
     fn a_page_follows_the_keyboard_to_every_control(cx: &mut TestAppContext) {
         cx.update(|cx| {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
-            saseon::test::system(cx, gpui::OperatingSystem::Mac);
+            saseon::test::system(cx, saseon::OperatingSystem::Mac);
         });
         let mut out_of_sight = Vec::new();
         for part in Part::all() {
             for example in part.examples() {
                 let (page, mut window) = test::open(cx, move |_, cx| Page {
                     demo: cx.new(|_| Demo::new(part, example)),
-                    scroll: gpui::ScrollHandle::new(),
+                    scroll: saseon::ScrollHandle::new(),
                 });
                 window.simulate_resize(size(px(FRAME.0), px(FRAME.1)));
                 let scroll = page.read_with(&window, |page, _| page.scroll.clone());
                 let mut reached = Vec::new();
                 for _ in 0..20 {
-                    scroll.set_offset(gpui::Point::default());
+                    scroll.set_offset(saseon::Point::default());
                     window.update(|window, _| window.refresh());
                     window.run_until_parked();
                     window.simulate_keystrokes("tab");
@@ -932,15 +932,15 @@ mod tests {
                 let mut scene = SceneTest::new(Assets);
                 scene
                     .app()
-                    .update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
+                    .update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
                 scene.app().update(|cx| {
                     saseon::init(cx);
                     // The scene uses Mac labels on every host. Windows and Linux also bind
                     // Ctrl+Insert and Shift+Insert in Input, and have a different Redo key.
                     cx.bind_keys([
-                        gpui::KeyBinding::new("cmd-shift-z", saseon::input::Redo, None),
-                        gpui::KeyBinding::new("cmd-c", saseon::input::Copy, Some("Input")),
-                        gpui::KeyBinding::new("cmd-v", saseon::input::Paste, Some("Input")),
+                        saseon::KeyBinding::new("cmd-shift-z", saseon::input::Redo, None),
+                        saseon::KeyBinding::new("cmd-c", saseon::input::Copy, Some("Input")),
+                        saseon::KeyBinding::new("cmd-v", saseon::input::Paste, Some("Input")),
                     ]);
                     cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
                     cx.set_reduce_motion(true);

@@ -8,7 +8,7 @@
 //! time, each change is told as it happens, and a press on the chosen day again closes it.
 //!
 //! ```
-//! use gpui::{AppContext as _, Context, Entity, IntoElement, Window};
+//! use saseon::{AppContext as _, Context, Entity, IntoElement, Window};
 //! use saseon::date_picker::{DatePicker, DatePickerState};
 //!
 //! struct View {

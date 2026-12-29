@@ -1,6 +1,5 @@
 //! The examples of [`WindowBorder`].
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 use saseon::ActiveTheme as _;
 use saseon::a11y::static_text;
 use saseon::draw::Cut;
@@ -8,6 +7,7 @@ use saseon::styled::ThemeStyled as _;
 use saseon::text::Step;
 use saseon::theme::Tone;
 use saseon::window_border::WindowBorder;
+use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::Demo;
 
@@ -65,12 +65,12 @@ fn maximized(cx: &Context<Demo>) -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use gpui::TestAppContext;
+    use saseon::TestAppContext;
 
     use super::super::Part;
     use super::super::tests::{open, reaches_nothing};
 
-    #[gpui::test]
+    #[saseon::test]
     fn an_edge_takes_no_focus(cx: &mut TestAppContext) {
         let (_, mut window) = open(cx, Part::WindowBorder, "window-border");
         assert!(reaches_nothing(&mut window));

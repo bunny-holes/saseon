@@ -14,7 +14,7 @@
 //! entry's label in saseon's row.
 //!
 //! ```
-//! use gpui::{App, AppContext as _, Entity};
+//! use saseon::{App, AppContext as _, Entity};
 //! use saseon::tree::{TreeItem, TreeState};
 //!
 //! fn files(cx: &mut App) -> Entity<TreeState> {

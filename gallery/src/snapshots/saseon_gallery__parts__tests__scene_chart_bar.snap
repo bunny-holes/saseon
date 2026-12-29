@@ -229,22 +229,22 @@ quad  #8f8880  348,151 4x1
 quad  #8f8880  354,151 4x1
 quad  #8f8880  360,151 4x1
 quad  #8f8880  366,151 4x1
-path  #8f8880  36,185.5 336x1    corners 36,185.5 372,185.5 372,186.5 36,186.5
-text  #131110  109.5,73.5 18x7   glyphs 3
-text  #131110  166,96.5 18x7     glyphs 3
-text  #131110  335.5,104.5 18x7  glyphs 3
-text  #131110  279,106.5 18x7    glyphs 3
-text  #131110  53,114.5 18x7     glyphs 3
-text  #131110  225.5,153.5 12x7  glyphs 2
-text  #6b655e  53,192.5 18x7     glyphs 3
-text  #6b655e  109.5,192.5 18x7  glyphs 3
-text  #6b655e  166,192.5 18x7    glyphs 3
-text  #6b655e  222.5,192.5 18x7  glyphs 3
-text  #6b655e  279,192.5 18x7    glyphs 3
-text  #6b655e  335.5,192.5 18x7  glyphs 3
-quad  #131110  103.5,81 30x105
-quad  #131110  160,104 30x82
-quad  #131110  329.5,112 30x74
-quad  #131110  273,114 30x72
+path  #8f8880  36,185.5 336x1  corners 36,185.5 372,185.5 372,186.5 36,186.5
+text  #131110  109,73.5 18x7   glyphs 3
+text  #131110  165,96.5 18x7   glyphs 3
+text  #131110  333,104.5 18x7  glyphs 3
+text  #131110  277,106.5 18x7  glyphs 3
+text  #131110  53,114.5 18x7   glyphs 3
+text  #131110  224,153.5 12x7  glyphs 2
+text  #6b655e  53,192.5 18x7   glyphs 3
+text  #6b655e  109,192.5 18x7  glyphs 3
+text  #6b655e  165,192.5 18x7  glyphs 3
+text  #6b655e  221,192.5 18x7  glyphs 3
+text  #6b655e  277,192.5 18x7  glyphs 3
+text  #6b655e  333,192.5 18x7  glyphs 3
+quad  #131110  103,81 30x105
+quad  #131110  159,104 30x82
+quad  #131110  327,112 30x74
+quad  #131110  271,114 30x72
 quad  #131110  47,122 30x64
-quad  #131110  216.5,161 30x25
+quad  #131110  215,161 30x25
