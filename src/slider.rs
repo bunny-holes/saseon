@@ -211,7 +211,7 @@ impl RenderOnce for Slider {
                 .disabled(disabled)
                 .debug_selector(move || selector.to_owned())
                 .absolute()
-                .bg(theme.accent())
+                .bg(theme.ring())
                 .map(|mark| {
                     let along = px(-MARK.0 / 2.);
                     let across = px((HEIGHT - MARK.1) / 2.);

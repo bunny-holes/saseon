@@ -15,5 +15,5 @@ line        8,8 106.5x24
 avatar      8,40 48x48
 circle      8,96 40x40
 rule        8,144 200x1
-agree       32,153 71x22
-option-row  8,183 200x22
+agree       32,153 75x22
+option-row  8,183 200x26

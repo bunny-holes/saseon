@@ -3,29 +3,27 @@ source: src/dialog.rs
 expression: frame
 ---
 window 400x300
-quad  #d4d4d2    0,0 400x300
-quad  #f5f5f3    10,10 380x36
-quad  #0d0d0f    10,10 380x1
-quad  #0d0d0f    10,11 1x34
-quad  #0d0d0f    389,11 1x34
-quad  #0d0d0f    10,45 380x1
-text  #0d0d0f    166,27 67x10       glyphs 8
+quad  #ece8e2    0,0 400x300
+quad  #ffffff    10,10 380x36
+quad  #131110    10,10 380x1
+quad  #131110    10,11 1x34
+quad  #131110    389,11 1x34
+quad  #131110    10,45 380x1
+text  #131110    166,27 67x10              glyphs 8
 quad  #00000099  0,0 400x300
-path  #f5f5f3    40,52 320x196      corners 40,52 338,52 360,74 360,248 40,248
-path  #0d0d0f    40,52 320x196      edges 21
-path  #00000059  56,68 320x196      edges 10
-path  #0d0d0f    279,199 68x36      corners 279,199 339,199 347,207 347,235 279,235
-icon  #0d0d0f    325,73 16x16
-text  #0d0d0f    61,78 86.5x12.5    glyphs 8
-text  #5a5a5f    156,82.5 35.5x8.5  glyphs 5
-text  #5a5a5f    61,100.5 122x8.5   glyphs 17
-text  #0d0d0f    203,216 50.5x10    glyphs 6
-text  #f5f5f3    296,216 33.5x10    glyphs 4
-quad  #88888e    41,123 318x1
-quad  #ed5f1e    61,144 42x22
-quad  #0d0d0f    61,144 42x1
-quad  #0d0d0f    61,145 1x20
-quad  #0d0d0f    102,145 1x20
-quad  #1a0b06    87,149 12x12
-quad  #0d0d0f    61,165 42x1
-quad  #88888e    41,186 318x1
+path  #ffffff    40,50 320x200             corners 40,50 338,50 360,72 360,250 40,250
+path  #131110    40,50 320x200             edges 21
+path  #00000059  56,66 320x200             edges 10
+path  #131110    61,142 52x26              corners 61,142 113,142 113,168 61,168
+path  #f8b162    87,145 23x20              corners 87,145 104,145 110,151 110,165 87,165
+path  #aca59d    70.23,149.73 10.54x10.53  edges 16 curved
+path  #180f09    97.4,149.78 2.2x10.44     corners 97.4,149.78 99.6,149.78 99.6,160.22 97.4,160.22
+path  #131110    279,201 68x36             corners 279,201 339,201 347,209 347,237 279,237
+icon  #131110    325,71 16x16
+text  #131110    61,76 86.5x12.5           glyphs 8
+text  #6b655e    156,80.5 35.5x8.5         glyphs 5
+text  #6b655e    61,98.5 122x8.5           glyphs 17
+text  #131110    203,218 50.5x10           glyphs 6
+text  #ffffff    296,218 33.5x10           glyphs 4
+quad  #8f8880    41,121 318x1
+quad  #8f8880    41,188 318x1

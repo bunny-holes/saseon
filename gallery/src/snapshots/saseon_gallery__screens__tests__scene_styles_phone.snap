@@ -3,113 +3,112 @@ source: gallery/src/screens.rs
 expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
 ---
 window 390x780
-quad  #1a1a1e    0,0 390x780
-quad  #1a1a1e    285,12 93x36
-quad  #f5f5f3    285,12 93x1
-quad  #f5f5f3    285,13 1x34
-quad  #f5f5f3    377,13 1x34
-quad  #f5f5f3    285,47 93x1
-quad  #1a1a1e    12,56 103x36
-quad  #f5f5f3    12,56 103x1
-quad  #1a1a1e    342,56 36x36
-quad  #f5f5f3    342,56 36x1
-quad  #f5f5f3    12,57 1x34
-quad  #f5f5f3    114,57 1x34
-quad  #f5f5f3    342,57 1x34
-quad  #f5f5f3    377,57 1x34
-quad  #fd7f44    245,63 42x22
-quad  #f5f5f3    245,63 42x1
-quad  #f5f5f3    245,64 1x20
-quad  #f5f5f3    286,64 1x20
-quad  #1a0b06    271,68 12x12
-quad  #f5f5f3    245,84 42x1
-quad  #f5f5f3    12,91 103x1
-quad  #f5f5f3    342,91 36x1
-quad  #88888e    0,104 390x1
-quad  #0d0d0f    0,105 390x675
-quad  #1a1a1e    16,157 358x471.5
-quad  #88888e    16,157 358x1
-quad  #88888e    16,158 1x469.5
-quad  #88888e    373,158 1x469.5
-quad  #1a1a1e    33,364 60x36
-quad  #f5f5f3    33,364 60x1
-quad  #1a1a1e    101,364 60x36
-quad  #f5f5f3    101,364 60x1
-quad  #f5f5f3    33,365 1x34
-quad  #f5f5f3    92,365 1x34
-quad  #f5f5f3    101,365 1x34
-quad  #f5f5f3    160,365 1x34
-quad  #f5f5f3    33,399 60x1
-quad  #f5f5f3    101,399 60x1
-quad  #0d0d0f    33,416 324x94.5
-quad  #1a1a1e    17,578.5 356x49
-quad  #88888e    17,578.5 356x1
-quad  #88888e    16,627.5 358x1
-quad  #1a1a1e    16,644.5 358x135.5
-quad  #88888e    16,644.5 358x1
-quad  #88888e    16,645.5 1x134.5
-quad  #88888e    373,645.5 1x134.5
-path  #f5f5f3    301.17,185.17 11.67x11.66  edges 16 curved
-path  #f5f5f3    305.33,189.34 3.33x3.32    edges 8 curved
-path  #fd7f44    33,224 324x124             corners 33,224 335,224 357,246 357,348 33,348
-path  #1a0b06    285,242 56x56              corners 285,242 333,242 341,250 341,298 285,298
-path  #1a0b06    49,316 200x16              edges 92
-path  #5e2d18    237.18,316 44.55x16        edges 16
-path  #261009cc  269.91,316 71.09x16        edges 28
-path  #fd7f44    169,364 151x36             corners 169,364 312,364 320,372 320,400 169,400
-path  #f5f5f3    301.17,672.67 11.67x11.66  edges 16 curved
-path  #f5f5f3    305.33,676.84 3.33x3.32    edges 8 curved
-path  #fd7f44    33,711.5 324x68.5          corners 33,711.5 335,711.5 357,733.5 357,843.5 33,843.5
-path  #1a0b06    281,733.5 56x46.5          corners 281,733.5 329,733.5 337,741.5 337,789.5 281,789.5
-text  #f5f5f3    12,29 93.5x18              glyphs 6
-text  #f5f5f3    302,29 58.5x10             glyphs 7
-icon  #f5f5f3    352,66 16x16
-text  #f5f5f3    21,73 84x10                glyphs 10
-text  #f5f5f3    170,73 63x10.5             glyphs 7
-text  #f5f5f3    16,130 310.5x10            glyphs 37
-text  #f5f5f3    33,190 155.5x18            glyphs 10
-text  #f5f5f3    323,190 33.5x10            glyphs 4
-text  #261009    49,247.5 64.5x8.5          glyphs 9
-icon  #fd7f44    301,258 24x24
-text  #1a0b06    49,278 48x28               glyphs 2
-text  #261009    101,290 7x8.5              glyphs 1
-icon  #1a0b06    186,374 16x16
-text  #f5f5f3    50,381 25x10               glyphs 3
-text  #f5f5f3    118,381 25x10              glyphs 3
-text  #1a0b06    210,381 92.5x10            glyphs 11
-icon  #88888e57  33,416 324x94.5            tiles 24
-text  #a1a1a1    33,534 35.5x8.5            glyphs 5
-text  #a1a1a1    93,534 21x8.5              glyphs 3
-text  #a1a1a1    143,534 21x8.5             glyphs 3
-text  #f5f5f3    33,551.5 25x10             glyphs 3
-text  #f5f5f3    93,551.5 25x10             glyphs 3
-text  #f5f5f3    143,551.5 25x10            glyphs 3
-text  #f5f5f3    41,603 93x8.5              glyphs 13
-text  #f5f5f3    33,677.5 109x18            glyphs 7
-text  #f5f5f3    323,677.5 33.5x10          glyphs 4
-text  #261009    53,739 64.5x8.5            glyphs 9
-icon  #fd7f44    297,749.5 24x24
-text  #1a0b06    53,769.5 48x10.5           glyphs 2
-path  #fd7f44    61.5,435 75x51             corners 61.5,435 128.5,435 136.5,443 136.5,486 61.5,486
-path  #fd7f44    61.5,435 75x51             edges 21
-path  #1a1a1e    157.5,435 75x51            corners 157.5,435 224.5,435 232.5,443 232.5,486 157.5,486
-path  #f5f5f3    157.5,435 75x51            edges 21
-path  #1a1a1e    253.5,435 75x51            corners 253.5,435 320.5,435 328.5,443 328.5,486 253.5,486
-path  #f5f5f3    253.5,435 75x51            edges 21
-path  #5e2d18    68.1,441.6 61.8x37.8       edges 248 curved
-path  #88888e    164.1,441.6 61.8x37.8      edges 248 curved
-path  #88888e    260.1,441.6 61.8x37.8      edges 248 curved
-path  #f5f5f3    136.5,459.75 21x1.5        corners 136.5,459.75 157.5,459.75 157.5,461.25 136.5,461.25
-path  #f5f5f3    232.5,459.75 21x1.5        corners 232.5,459.75 253.5,459.75 253.5,461.25 232.5,461.25
-text  #1a0b06    78,459.5 42x10             glyphs 5
-text  #f5f5f3    182,459.5 25x10            glyphs 3
-text  #f5f5f3    278,459.5 25x10            glyphs 3
-quad  #f5f5f3    144,457.5 6x6
-quad  #f5f5f3    240,457.5 6x6
-quad  #fd7f44    98,486 1.5x7.5
-quad  #f5f5f3    194,486 1.5x7.5
-quad  #f5f5f3    290,486 1.5x7.5
-quad  #fd7f44    87,492.5 24x1.5
-quad  #f5f5f3    183,492.5 24x1.5
-quad  #f5f5f3    279,492.5 24x1.5
-path  #f5f5f3    151.81,429.31 86.38x62.38  edges 36
+quad  #1f1c1a    0,0 390x780
+quad  #1f1c1a    285,12 93x36
+quad  #ffffff    285,12 93x1
+quad  #ffffff    285,13 1x34
+quad  #ffffff    377,13 1x34
+quad  #ffffff    285,47 93x1
+quad  #1f1c1a    12,56 103x36
+quad  #ffffff    12,56 103x1
+quad  #1f1c1a    342,56 36x36
+quad  #ffffff    342,56 36x1
+quad  #ffffff    12,57 1x34
+quad  #ffffff    114,57 1x34
+quad  #ffffff    342,57 1x34
+quad  #ffffff    377,57 1x34
+quad  #ffffff    12,91 103x1
+quad  #ffffff    342,91 36x1
+quad  #8f8880    0,104 390x1
+quad  #131110    0,105 390x675
+quad  #1f1c1a    16,157 358x471.5
+quad  #8f8880    16,157 358x1
+quad  #8f8880    16,158 1x469.5
+quad  #8f8880    373,158 1x469.5
+quad  #1f1c1a    33,364 60x36
+quad  #ffffff    33,364 60x1
+quad  #1f1c1a    101,364 60x36
+quad  #ffffff    101,364 60x1
+quad  #ffffff    33,365 1x34
+quad  #ffffff    92,365 1x34
+quad  #ffffff    101,365 1x34
+quad  #ffffff    160,365 1x34
+quad  #ffffff    33,399 60x1
+quad  #ffffff    101,399 60x1
+quad  #131110    33,416 324x94.5
+quad  #1f1c1a    17,578.5 356x49
+quad  #8f8880    17,578.5 356x1
+quad  #8f8880    16,627.5 358x1
+quad  #1f1c1a    16,644.5 358x135.5
+quad  #8f8880    16,644.5 358x1
+quad  #8f8880    16,645.5 1x134.5
+quad  #8f8880    373,645.5 1x134.5
+path  #131110    240,61 52x26               corners 240,61 292,61 292,87 240,87
+path  #8f8880    240,61 52x26               edges 17
+path  #f8b162    266,64 23x20               corners 266,64 283,64 289,70 289,84 266,84
+path  #aca59d    249.23,68.73 10.54x10.54   edges 16 curved
+path  #180f09    276.4,68.78 2.2x10.44      corners 276.4,68.78 278.6,68.78 278.6,79.22 276.4,79.22
+path  #ffffff    301.17,185.17 11.67x11.66  edges 16 curved
+path  #ffffff    305.33,189.34 3.33x3.32    edges 8 curved
+path  #f8b162    33,224 324x124             corners 33,224 335,224 357,246 357,348 33,348
+path  #180f09    285,242 56x56              corners 285,242 333,242 341,250 341,298 285,298
+path  #180f09    49,316 200x16              edges 92
+path  #5b4023    237.18,316 44.55x16        edges 16
+path  #23180dcc  269.91,316 71.09x16        edges 28
+path  #f8b162    169,364 151x36             corners 169,364 312,364 320,372 320,400 169,400
+path  #ffffff    301.17,672.67 11.67x11.66  edges 16 curved
+path  #ffffff    305.33,676.84 3.33x3.32    edges 8 curved
+path  #f8b162    33,711.5 324x68.5          corners 33,711.5 335,711.5 357,733.5 357,843.5 33,843.5
+path  #180f09    281,733.5 56x46.5          corners 281,733.5 329,733.5 337,741.5 337,789.5 281,789.5
+text  #ffffff    12,29 93.5x18              glyphs 6
+text  #ffffff    302,29 58.5x10             glyphs 7
+icon  #ffffff    352,66 16x16
+text  #ffffff    21,73 84x10                glyphs 10
+text  #ffffff    165,73 63x10.5             glyphs 7
+text  #ffffff    16,130 310.5x10            glyphs 37
+text  #ffffff    33,190 155.5x18            glyphs 10
+text  #ffffff    323,190 33.5x10            glyphs 4
+text  #23180d    49,247.5 64.5x8.5          glyphs 9
+icon  #f8b162    301,258 24x24
+text  #180f09    49,278 48x28               glyphs 2
+text  #23180d    101,290 7x8.5              glyphs 1
+icon  #180f09    186,374 16x16
+text  #ffffff    50,381 25x10               glyphs 3
+text  #ffffff    118,381 25x10              glyphs 3
+text  #180f09    210,381 92.5x10            glyphs 11
+icon  #8f888057  33,416 324x94.5            tiles 24
+text  #aca59d    33,534 35.5x8.5            glyphs 5
+text  #aca59d    93,534 21x8.5              glyphs 3
+text  #aca59d    143,534 21x8.5             glyphs 3
+text  #ffffff    33,551.5 25x10             glyphs 3
+text  #ffffff    93,551.5 25x10             glyphs 3
+text  #ffffff    143,551.5 25x10            glyphs 3
+text  #ffffff    41,603 93x8.5              glyphs 13
+text  #ffffff    33,677.5 109x18            glyphs 7
+text  #ffffff    323,677.5 33.5x10          glyphs 4
+text  #23180d    53,739 64.5x8.5            glyphs 9
+icon  #f8b162    297,749.5 24x24
+text  #180f09    53,769.5 48x10.5           glyphs 2
+path  #f8b162    61.5,435 75x51             corners 61.5,435 128.5,435 136.5,443 136.5,486 61.5,486
+path  #f8b162    61.5,435 75x51             edges 21
+path  #1f1c1a    157.5,435 75x51            corners 157.5,435 224.5,435 232.5,443 232.5,486 157.5,486
+path  #ffffff    157.5,435 75x51            edges 21
+path  #1f1c1a    253.5,435 75x51            corners 253.5,435 320.5,435 328.5,443 328.5,486 253.5,486
+path  #ffffff    253.5,435 75x51            edges 21
+path  #5b4023    68.1,441.6 61.8x37.8       edges 248 curved
+path  #8f8880    164.1,441.6 61.8x37.8      edges 248 curved
+path  #8f8880    260.1,441.6 61.8x37.8      edges 248 curved
+path  #ffffff    136.5,459.75 21x1.5        corners 136.5,459.75 157.5,459.75 157.5,461.25 136.5,461.25
+path  #ffffff    232.5,459.75 21x1.5        corners 232.5,459.75 253.5,459.75 253.5,461.25 232.5,461.25
+text  #180f09    78,459.5 42x10             glyphs 5
+text  #ffffff    182,459.5 25x10            glyphs 3
+text  #ffffff    278,459.5 25x10            glyphs 3
+quad  #ffffff    144,457.5 6x6
+quad  #ffffff    240,457.5 6x6
+quad  #f8b162    98,486 1.5x7.5
+quad  #ffffff    194,486 1.5x7.5
+quad  #ffffff    290,486 1.5x7.5
+quad  #f8b162    87,492.5 24x1.5
+quad  #ffffff    183,492.5 24x1.5
+quad  #ffffff    279,492.5 24x1.5
+path  #ffffff    151.81,429.31 86.38x62.38  edges 36

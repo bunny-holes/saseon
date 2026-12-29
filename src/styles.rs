@@ -35,6 +35,22 @@ pub enum Corner {
     Rounded(Space),
 }
 
+/// How a switch, a checkbox and a radio are made. The three of one kind are one family; which one an app has is its choice,
+/// for all of it or for a region ([`StyleSheet::controls`]).
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Controls {
+    /// A dark case with a cell lit in it, as on an instrument. A switch is marked with a ring for off and a bar for on.
+    #[default]
+    Instrument,
+    /// A plate with its corner cut slides, and the colour comes in along a diagonal. A radio is a diamond.
+    Cut,
+    /// A block in an ink line, which stands out over a hard shadow while it is on and goes in while it is pressed.
+    Block,
+    /// Round and full.
+    Round,
+}
+
 /// One family of edges for a window's controls, rows, panels and board pieces.
 /// A locally specified corner still takes precedence. An actual dial stays round.
 #[non_exhaustive]
@@ -164,6 +180,7 @@ properties! {
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StyleSheet {
     corners: Option<Corners>,
+    controls: Option<Controls>,
     pub(crate) outline_selection: Option<bool>,
     pub(crate) command: ButtonStyle,
     pub(crate) primary: ButtonStyle,
@@ -189,6 +206,17 @@ impl StyleSheet {
     pub const fn corners(mut self, corners: Corners) -> Self {
         self.corners = Some(corners);
         self
+    }
+
+    /// Make switches, checkboxes and radios in one of saseon's ways.
+    #[must_use]
+    pub const fn controls(mut self, controls: Controls) -> Self {
+        self.controls = Some(controls);
+        self
+    }
+
+    pub(crate) fn made(self) -> Controls {
+        self.controls.unwrap_or_default()
     }
 
     pub(crate) fn corner(self, scale: Chamfer, filled: bool) -> Corner {
@@ -251,6 +279,7 @@ impl StyleSheet {
     pub fn over(self, parent: Self) -> Self {
         Self {
             corners: self.corners.or(parent.corners),
+            controls: self.controls.or(parent.controls),
             outline_selection: self.outline_selection.or(parent.outline_selection),
             command: self.command.over(parent.command),
             primary: self.primary.over(parent.primary),
@@ -350,6 +379,12 @@ impl Preset {
         let command = ButtonStyle::default().label(label).padding(inset);
         let sheet = StyleSheet::default()
             .corners(corners)
+            .controls(match self {
+                Self::Industrial => Controls::Instrument,
+                Self::Minimal => Controls::Cut,
+                Self::Brutalist => Controls::Block,
+                Self::Neural | Self::Fluent => Controls::Round,
+            })
             .outline_selection(matches!(self, Self::Industrial | Self::Neural))
             .primary(primary)
             .command(command)

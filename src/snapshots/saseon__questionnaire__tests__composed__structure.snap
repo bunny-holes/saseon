@@ -10,4 +10,4 @@ Window
         RadioButton "Roomy"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
 
 
-composed  47,17 292x42
+composed  51,17 288x42

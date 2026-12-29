@@ -3,8 +3,8 @@
 
 use crate::color::Oklch;
 use crate::palettes::{
-    AMBER, BLUE, BRIGHT_AMBER, COOL_GREY, EMERALD, GREEN, ICE, INK_PAPER, LEAF, MINT, ORANGE, RED,
-    ROSE, SAND, WARM_GREY, YELLOW,
+    AMBER, APRICOT, BLUE, BRIGHT_AMBER, COOL_GREY, CORAL, EMERALD, GREEN, ICE, INK_PAPER, JADE,
+    LEAF, MINT, PAPER, RED, ROSE, SAND, TANGERINE, YELLOW,
 };
 
 /// What a palette is for: Skeleton's seven roles.
@@ -217,9 +217,18 @@ pub struct Scheme {
 }
 
 impl Scheme {
-    /// saseon (사선, 斜線, "diagonal line"): one orange signal on warm greys, the line language's own colours and the
-    /// default. Its second and third signals are its surface greys.
-    pub const SASEON: Self = Self::new("saseon", ORANGE, WARM_GREY);
+    /// saseon (사선, 斜線, "diagonal line"): one apricot signal on white panels and warm paper, the line language's own
+    /// colours. Its second and third signals are its surface greys.
+    pub const SASEON: Self = Self::new("saseon", APRICOT, PAPER);
+
+    /// jikseon (직선, 直線, "straight line"): saseon with a clear orange for its signal.
+    pub const JIKSEON: Self = Self::new("jikseon", TANGERINE, PAPER);
+
+    /// gokseon (곡선, 曲線, "curved line"): saseon with coral for its signal.
+    pub const GOKSEON: Self = Self::new("gokseon", CORAL, PAPER);
+
+    /// neungseon (능선, 稜線, "ridge line"): saseon with a fresh green for its signal.
+    pub const NEUNGSEON: Self = Self::new("neungseon", JADE, PAPER);
 
     /// silseon (실선, 實線, "solid line"): one blue signal on cool greys, plain and quiet. Its second and third signals
     /// are its surface greys.
@@ -237,7 +246,14 @@ impl Scheme {
         .error(ROSE);
 
     /// Every scheme saseon gives, the default first.
-    pub const ALL: [&'static Self; 3] = [&Self::SASEON, &Self::SILSEON, &Self::GWANGSEON];
+    pub const ALL: [&'static Self; 6] = [
+        &Self::SASEON,
+        &Self::JIKSEON,
+        &Self::GOKSEON,
+        &Self::NEUNGSEON,
+        &Self::SILSEON,
+        &Self::GWANGSEON,
+    ];
 
     /// A scheme named `name` with `primary` as its signal and `surface` as its greys. Its second and third signals are
     /// the surface greys, as a scheme with one signal has them, and its statuses saseon's own green, yellow and red

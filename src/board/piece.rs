@@ -80,7 +80,7 @@ impl PieceVariant {
             }
             Self::Pending => (Some(panel), Border::Dashed(ink), ink, ink),
             Self::Offline => (None, Border::Solid(ink), muted, muted),
-            Self::New => (Some(panel), Border::Solid(theme.accent()), ink, muted),
+            Self::New => (Some(panel), Border::Solid(theme.ring()), ink, muted),
             Self::Aside => (None, Border::Dashed(theme.hair()), muted, muted),
         };
         Face {

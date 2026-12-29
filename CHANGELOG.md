@@ -9,6 +9,21 @@ says so here with how to move.
 
 ### Changed
 
+- **saseon's own colours are brighter: an apricot signal on white panels and warm paper, where it was a burnt orange on cool
+  greys.** The old ones are `palettes::ORANGE` and `palettes::WARM_GREY`. Move: an app that keeps them makes its scheme,
+  `Scheme::new("mine", palettes::ORANGE, palettes::WARM_GREY)`. (#209)
+- **Switches, checkboxes and radios are made anew, in one of four ways that an app picks with
+  `StyleSheet::controls`:** `Instrument`, a dark case with a cell lit in it, unless told; `Cut`, a plate that slides and a
+  diamond for a radio; `Block`, which stands out over a hard shadow while it is on; `Round`. They move as they change, and
+  their check is thick enough to see. A switch is 52 by 26, where it was 42 by 22, and a checkbox and a radio 22, where
+  they were 18; the other sizes grew alike. A style preset picks a way too. Move: a row that was as tall as a switch grows by
+  4px. (#209)
+- **`Tone::Accent` is the accent in the shade of `ring`.** The accent itself is a fill, and a bright one does not stand 3:1
+  off the panel as a line. The mark of what is new, a slider's thumb, a rating and a progress circle take it. Move: a fill
+  takes `Fill::Accent`. (#209)
+- **`Scheme::ALL` holds six schemes.** Move: an array written `[&Scheme; 3]` becomes `[&Scheme; 6]`. (#209)
+- The gallery has a strip under its header, on every page, with the colour, the shape and the look of the whole window.
+  (#209)
 - **What floats over the window casts a hard shadow in its own shape, at 45 degrees to the right and down.** `Popover`,
   `HoverCard`, menus, the lists of a `Select`, a `Combobox` and an `Input`, `DatePicker`, `ColorPicker`, `Dialog`,
   `AlertDialog`, `Sheet`, `Notification`, `popover_style` and the card dragged in a `GridLayout` cast a blurred rectangle,
@@ -264,6 +279,10 @@ says so here with how to move.
 
 ### Added
 
+- Three more schemes, saseon with another signal: `Scheme::JIKSEON` (직선, orange), `Scheme::GOKSEON` (곡선, coral) and
+  `Scheme::NEUNGSEON` (능선, green), and their palettes, with `APRICOT` and `PAPER`. The web has them in `web/themes/`. (#209)
+- `styles::Controls` and `StyleSheet::controls`. An app picks one way of making controls for itself or for a region, beside
+  any scheme of its own. (#209)
 - `draw::Lift`, how far a shadow falls: `Float` for a box beside its control, 10px, and `Dialog`, 16px. `draw::shadow`
   casts it for a box of an app's own, and `Plate::lift` for a plate that stands over a drawing, a map or a picture. In
   `web/line.css` they are `--lift-float`, `--lift-dialog`, `--shadow` and `--deep-shadow`, and the utilities

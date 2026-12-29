@@ -15,8 +15,10 @@ pub use saseon_core::geometry::Cut;
 /// a thing that is not now keeps ([`Fade`]).
 pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Lift, Stroke};
 
+mod control;
 mod dots;
 mod outline;
+pub(crate) use control::{ControlFace, Made};
 pub(crate) use outline::Outline;
 
 pub use dots::field;

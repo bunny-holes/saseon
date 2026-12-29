@@ -407,7 +407,7 @@ impl RenderOnce for ListItem {
                 )
             })
             .when(state.new, |row| {
-                row.child(div().flex_none().size(px(NEW)).bg(theme.accent()))
+                row.child(div().flex_none().size(px(NEW)).bg(theme.ring()))
             })
             .children(self.leading.map(|leading| div().flex_none().child(leading)))
             .child(div().flex_1().min_w_0().children(words).children(children))

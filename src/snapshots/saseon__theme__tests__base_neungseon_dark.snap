@@ -1,0 +1,38 @@
+---
+source: src/theme.rs
+expression: base_table(&theme)
+---
+neungseon dark
+background              #1f1c1a
+foreground              #ffffff
+surface                 #1f1c1a
+surface_foreground      #ffffff
+primary                 #63dea3
+primary_foreground      #0a140f
+secondary               #2f2a27
+secondary_foreground    #ffffff
+muted                   #2f2a27
+muted_foreground        #aca59d
+accent                  #2f2a27
+accent_foreground       #ffffff
+destructive             #fcc9c9
+destructive_foreground  #131110
+border                  #8f8880
+input                   #8f8880
+ring                    #63dea3
+selection               #135535
+
+foreground on background: the behaviour layer's text                               #ffffff  on #1f1c1a  16.95  text >= 4.5   ok
+surface_foreground on surface: its text on a raised box                            #ffffff  on #1f1c1a  16.95  text >= 4.5   ok
+muted_foreground on background: its quieter text                                   #aca59d  on #1f1c1a   6.95  text >= 4.5   ok
+muted_foreground on muted: its quieter text on a quieter fill                      #aca59d  on #2f2a27   5.82  text >= 4.5   ok
+primary on background: a link                                                      #63dea3  on #1f1c1a  10.10  text >= 4.5   ok
+primary_foreground on primary: text on its primary fill                            #0a140f  on #63dea3  11.16  text >= 4.5   ok
+secondary_foreground on secondary: text on its secondary fill                      #ffffff  on #2f2a27  14.19  text >= 4.5   ok
+accent_foreground on accent: text on a control under the pointer                   #ffffff  on #2f2a27  14.19  text >= 4.5   ok
+destructive_foreground on destructive: text on the danger fill                     #131110  on #fcc9c9  12.82  text >= 4.5   ok
+border on background: its lines                                                    #8f8880  on #1f1c1a   4.83  graphic >= 3  ok
+input on background: the line of a field                                           #8f8880  on #1f1c1a   4.83  graphic >= 3  ok
+ring on background: its focus ring                                                 #63dea3  on #1f1c1a  10.10  graphic >= 3  ok
+ring on accent, secondary and muted (panel2): its focus ring round a quieter fill  #63dea3  on #2f2a27   8.46  graphic >= 3  ok
+foreground on selection: chosen text                                               #ffffff  on #135535   8.83  text >= 4.5   ok

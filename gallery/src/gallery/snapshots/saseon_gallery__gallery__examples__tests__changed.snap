@@ -10,6 +10,23 @@ Window
     Tab "Examples"  on_action=Click,Focus position_in_set=1 selected=true
     Tab "Screens"  on_action=Click,Focus position_in_set=2 selected=false
   Label  value=MACOS
+  Label  value=COLOUR
+  RadioButton "Apricot"  on_action=Click selected=true
+  RadioButton "Orange"  on_action=Click selected=false
+  RadioButton "Coral"  on_action=Click selected=false
+  RadioButton "Green"  on_action=Click selected=false
+  RadioButton "Blue"  on_action=Click selected=false
+  RadioButton "Amber"  on_action=Click selected=false
+  Label  value=SHAPE
+  RadioGroup "Shape"  orientation=Horizontal size_of_set=4
+    RadioButton "Instrument"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Cut"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+    RadioButton "Block"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    RadioButton "Round"  on_action=Click,Focus position_in_set=3 selected=false toggled=False
+  Label  value=LOOK
+  RadioGroup "Look"  orientation=Horizontal size_of_set=2
+    RadioButton "Light"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+    RadioButton "Dark"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
   Label  value="WINDOW PREVIEW"
   Button "Close"  on_action=Click
   Button "Minimize"  on_action=Click
@@ -168,13 +185,13 @@ Window
 
 pages-tab-0          521.5,29 87x34
 pages-tab-1          608.5,29 97x34
-window-bar-minimize  99,174 30x22
-window-bar-zoom      130,174 30x22
-window-bar-close     68,174 30x22
-target               554,164 36x36
-two                  115,438 53x22
-pin                  46,506 42x28
-check                96,509 116x22
-details              510,438 157x36
-remove               46,668 166x36
-night                597,675 62x22
+window-bar-minimize  99,227 30x22
+window-bar-zoom      130,227 30x22
+window-bar-close     68,227 30x22
+target               554,217 36x36
+two                  119,491 57x22
+pin                  46,559 42x28
+check                96,562 120x22
+details              510,491 157x36
+remove               46,721 166x36
+night                601,728 66x22

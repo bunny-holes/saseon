@@ -3,19 +3,14 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2    0,0 720x240
-quad  #f5f5f373  24,24 42x22
-quad  #88888e73  24,24 42x1
-quad  #ed5f1e73  78,24 42x22
-quad  #0d0d0f73  78,24 42x1
-quad  #88888e73  24,25 1x20
-quad  #88888e73  65,25 1x20
-quad  #0d0d0f73  78,25 1x20
-quad  #0d0d0f73  119,25 1x20
-quad  #88888e73  29,29 12x1
-quad  #1a0b0673  104,29 12x12
-quad  #88888e73  29,30 1x10
-quad  #88888e73  40,30 1x10
-quad  #88888e73  29,40 12x1
-quad  #88888e73  24,45 42x1
-quad  #0d0d0f73  78,45 42x1
+quad  #ece8e2    0,0 720x240
+path  #131110    24,24 52x26              corners 24,24 76,24 76,50 24,50
+path  #ffffff8c  24,24 52x26              corners 24,24 76,24 76,50 24,50
+path  #131110    88,24 52x26              corners 88,24 140,24 140,50 88,50
+path  #ffffff8c  88,24 52x26              corners 88,24 140,24 140,50 88,50
+path  #8f8880    27,27 23x20              corners 27,27 44,27 50,33 50,47 27,47
+path  #f8b162    114,27 23x20             corners 114,27 131,27 137,33 137,47 114,47
+path  #ffffff    33.23,31.73 10.54x10.53  edges 16 curved
+path  #aca59d    97.23,31.73 10.54x10.53  edges 16 curved
+path  #aca59d    60.4,31.78 2.2x10.44     corners 60.4,31.78 62.6,31.78 62.6,42.22 60.4,42.22
+path  #180f09    124.4,31.78 2.2x10.44    corners 124.4,31.78 126.6,31.78 126.6,42.22 124.4,42.22

@@ -3,25 +3,25 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2  0,0 720x240
-quad  #0d0d0f  33,46 1x16
-quad  #88888e  33,88 1x16
-quad  #88888e  24,108 18x1
-quad  #88888e  24,109 1x16
-quad  #88888e  41,109 1x16
-quad  #88888e  24,125 18x1
-quad  #88888e  33,130 1x16
-quad  #88888e  24,150 18x1
-quad  #88888e  24,151 1x16
-quad  #88888e  41,151 1x16
-quad  #88888e  24,167 18x1
-path  #0d0d0f  24,24 18x18        corners 24,24 42,24 42,42 24,42
-path  #ed5f1e  24,66 18x18        corners 24,66 42,66 42,84 24,84
-text  #0d0d0f  50,31.5 50x8.5     glyphs 7
-text  #f5f5f3  29,32.5 7x8.5      glyphs 1
-text  #0d0d0f  50,73.5 28.5x8.5   glyphs 4
-text  #1a0b06  29,74.5 7x8.5      glyphs 1
-text  #5a5a5f  50,115.5 50x8.5    glyphs 7
-text  #5a5a5f  29,116.5 7x8.5     glyphs 1
-icon  #5a5a5f  27.5,153.5 11x11
-text  #5a5a5f  50,157.5 28.5x8.5  glyphs 4
+quad  #ece8e2  0,0 720x240
+quad  #131110  33,46 1x16
+quad  #8f8880  33,88 1x16
+quad  #8f8880  24,108 18x1
+quad  #8f8880  24,109 1x16
+quad  #8f8880  41,109 1x16
+quad  #8f8880  24,125 18x1
+quad  #8f8880  33,130 1x16
+quad  #8f8880  24,150 18x1
+quad  #8f8880  24,151 1x16
+quad  #8f8880  41,151 1x16
+quad  #8f8880  24,167 18x1
+path  #131110  24,24 18x18        corners 24,24 42,24 42,42 24,42
+path  #f5a34d  24,66 18x18        corners 24,66 42,66 42,84 24,84
+text  #131110  50,31.5 50x8.5     glyphs 7
+text  #ffffff  29,32.5 7x8.5      glyphs 1
+text  #131110  50,73.5 28.5x8.5   glyphs 4
+text  #180f09  29,74.5 7x8.5      glyphs 1
+text  #6b655e  50,115.5 50x8.5    glyphs 7
+text  #6b655e  29,116.5 7x8.5     glyphs 1
+icon  #6b655e  27.5,153.5 11x11
+text  #6b655e  50,157.5 28.5x8.5  glyphs 4

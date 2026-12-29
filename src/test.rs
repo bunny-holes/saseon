@@ -58,8 +58,15 @@ const ONPLATE: &str =
 const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
 const HAIR: &str =
     "hair on panel: a switch's line and knob while off, the line of a bar down the side";
-const ACCENT: &str = "accent on panel: the new ring, the dot of a tab down the side";
-const RING: &str = "ring on panel: the focus ring";
+const RING: &str = "ring on panel: the focus ring, and the accent as a line or a small mark: the new ring, what is new, a slider's mark, how far a hold has come";
+const LIT: &str =
+    "the accent of the dark look on surface 950: what is on, lit in the case of an instrument";
+const UNLIT: &str =
+    "surface 500 on surface 950: the cell of a switch that is off, in the case of an instrument";
+const OFF_RING: &str =
+    "surface 50 on surface 500: the ring of a switch that is off, on an instrument";
+const OFF_KNOB: &str =
+    "surface 600 on 300, in dark 400 on 700: the knob of a cut switch that is off";
 const RING_HOVER: &str = "ring on panel2: the focus ring round a control under the pointer";
 const FAINT_RINGS: &str = "muted at 80% on panel: the offline and empty rings";
 const SIGNAL: &str = "signal on panel: a link, what is under way";
@@ -80,10 +87,8 @@ const ONPLATE_HOVER: &str =
     "onplate on the plate lightened: a plate button or chosen chip under the pointer";
 const PLATE_MUTED: &str = "muted on plate, turned over: the details of a chosen row";
 const PLATE_HAIR: &str = "hair on plate, turned over: a line on a chosen row";
-const PLATE_ACCENT: &str = "accent on plate, turned over: the new mark of a chosen row";
 const PLATE_SIGNAL: &str = "signal on plate, turned over: a link on a chosen row";
-const PLATE_RING: &str =
-    "ring on plate, turned over: the focus ring round a control on a chosen row";
+const PLATE_RING: &str = "ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row";
 const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
 const WARNING_HOVER: &str = "warning on panel2: a chip in that tone under the pointer";
 const ERROR_HOVER: &str = "error on panel2: a chip in that tone under the pointer";
@@ -117,11 +122,17 @@ const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell
 /// }
 /// ```
 pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
+    use crate::theme::{Role, Shade};
+
     let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
     // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
     let veil = gpui::white().blend(crate::theme::Theme::VEIL);
     // What stands on the plate is drawn in the theme turned over.
     let on = theme.inverted();
+    // An instrument's case, and what is in it, is a piece of the dark look in both looks.
+    let night = crate::theme::Theme::new(theme.scheme(), crate::theme::ThemeMode::Dark);
+    let shade = |shade: Shade| night.pair(Role::Surface, shade, shade);
+    let case = shade(Shade::S950);
     vec![
         pair(INK, theme.ink(), theme.panel(), Need::Text),
         pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
@@ -132,8 +143,21 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(ONPLATE, theme.onplate(), theme.plate(), Need::Text),
         pair(ONACCENT, theme.onaccent(), theme.accent(), Need::Text),
         pair(HAIR, theme.hair(), theme.panel(), Need::Graphic),
-        pair(ACCENT, theme.accent(), theme.panel(), Need::Graphic),
         pair(RING, theme.ring(), theme.panel(), Need::Graphic),
+        pair(LIT, night.accent(), case, Need::Graphic),
+        pair(UNLIT, shade(Shade::S500), case, Need::Graphic),
+        pair(
+            OFF_RING,
+            shade(Shade::S50),
+            shade(Shade::S600),
+            Need::Graphic,
+        ),
+        pair(
+            OFF_KNOB,
+            theme.pair(Role::Surface, Shade::S600, Shade::S400),
+            theme.pair(Role::Surface, Shade::S300, Shade::S700),
+            Need::Graphic,
+        ),
         pair(RING_HOVER, theme.ring(), theme.panel2(), Need::Graphic),
         pair(
             FAINT_RINGS,
@@ -167,7 +191,6 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         ),
         pair(PLATE_MUTED, on.muted(), theme.plate(), Need::Text),
         pair(PLATE_HAIR, on.hair(), theme.plate(), Need::Graphic),
-        pair(PLATE_ACCENT, on.accent(), theme.plate(), Need::Graphic),
         pair(PLATE_SIGNAL, on.signal(), theme.plate(), Need::Text),
         pair(PLATE_RING, on.ring(), theme.plate(), Need::Graphic),
         pair(SUCCESS_HOVER, theme.success(), theme.panel2(), Need::Text),

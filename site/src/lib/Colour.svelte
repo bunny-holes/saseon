@@ -13,6 +13,9 @@
     saseon: m.colour_saseon(),
     silseon: m.colour_silseon(),
     gwangseon: m.colour_gwangseon(),
+    jikseon: m.colour_jikseon(),
+    gokseon: m.colour_gokseon(),
+    neungseon: m.colour_neungseon(),
   };
 
   const roles: Record<string, string> = {

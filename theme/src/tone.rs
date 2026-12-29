@@ -13,7 +13,8 @@ pub enum Tone {
     Hair,
     /// `faint`: the quieter line of a box that only says something. Not for text.
     Faint,
-    /// `accent`: a line or mark that calls the eye on the panel. Not for text; `Signal` is the accent for text.
+    /// A line or a mark that calls the eye on the panel: the accent in the shade of `ring`, which stands 3:1 off the panel,
+    /// as the accent itself, a fill, may not. Not for text; `Signal` is the accent for text.
     Accent,
     /// `signal`: the accent as text, or as a line on `panel2`.
     Signal,

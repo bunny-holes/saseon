@@ -3,29 +3,29 @@ source: src/board/tests.rs
 expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Bounded(BoardVariant::Dots))(window, cx)) })"
 ---
 window 480x200
-quad  #d4d4d2    0,0 480x200
-icon  #88888e57  0,0 480x200               tiles 28
-quad  #0d0d0f    18.5,44 123x6
-quad  #0d0d0f    9,53.5 6x83
-quad  #0d0d0f    145,53.5 6x83
-quad  #0d0d0f    18.5,155 123x6
-path  #f5f5f3    449,44 22x22              edges 8 curved
-path  #0d0d0f    453,48 14x14              edges 8 curved
-path  #f5f5f3    17.5,52.5 125x85          corners 17.5,52.5 128.5,52.5 142.5,66.5 142.5,137.5 17.5,137.5
-path  #0d0d0f    17.5,52.5 125x85          edges 21
-path  #ed5f1e    177.5,52.5 125x85         corners 177.5,52.5 288.5,52.5 302.5,66.5 302.5,137.5 177.5,137.5
-path  #b13c16    177.5,52.5 125x85         edges 21
-path  #f5f5f3    337.5,52.5 125x85         corners 337.5,52.5 448.5,52.5 462.5,66.5 462.5,137.5 337.5,137.5
-path  #0d0d0f    337.5,52.5 125x85         edges 21
-path  #88888e    348.5,61.15 105.35x65.35  edges 336 curved
-path  #88888e    28.5,63.5 103x63          edges 336 curved
-path  #5a240d    185.78,63.5 105.72x65.54  edges 336 curved
-path  #ed5f1e    169,116 22x22             edges 8 curved
-path  #1a0b06    173,120 14x14             edges 8 curved
-text  #0d0d0f    47.5,94 65x12.5           glyphs 6
-text  #1a0b06    218,94 43x12.5            glyphs 4
-text  #0d0d0f    383.5,94 32.5x12.5        glyphs 3
-quad  #0d0d0f    79,137.5 1.5x12.5
-quad  #b13c16    239,137.5 1.5x12.5
-quad  #0d0d0f    60,149 40x1.5
-quad  #b13c16    220,149 40x1.5
+quad  #ece8e2    0,0 480x200
+icon  #8f888057  0,0 480x200               tiles 28
+quad  #131110    18.5,44 123x6
+quad  #131110    9,53.5 6x83
+quad  #131110    145,53.5 6x83
+quad  #131110    18.5,155 123x6
+path  #ffffff    449,44 22x22              edges 8 curved
+path  #131110    453,48 14x14              edges 8 curved
+path  #ffffff    17.5,52.5 125x85          corners 17.5,52.5 128.5,52.5 142.5,66.5 142.5,137.5 17.5,137.5
+path  #131110    17.5,52.5 125x85          edges 21
+path  #f5a34d    177.5,52.5 125x85         corners 177.5,52.5 288.5,52.5 302.5,66.5 302.5,137.5 177.5,137.5
+path  #8a4b01    177.5,52.5 125x85         edges 21
+path  #ffffff    337.5,52.5 125x85         corners 337.5,52.5 448.5,52.5 462.5,66.5 462.5,137.5 337.5,137.5
+path  #131110    337.5,52.5 125x85         edges 21
+path  #8f8880    348.5,61.15 105.35x65.35  edges 336 curved
+path  #8f8880    28.5,63.5 103x63          edges 336 curved
+path  #5b3c1d    185.78,63.5 105.72x65.54  edges 336 curved
+path  #f5a34d    169,116 22x22             edges 8 curved
+path  #180f09    173,120 14x14             edges 8 curved
+text  #131110    47.5,94 65x12.5           glyphs 6
+text  #180f09    218,94 43x12.5            glyphs 4
+text  #131110    383.5,94 32.5x12.5        glyphs 3
+quad  #131110    79,137.5 1.5x12.5
+quad  #8a4b01    239,137.5 1.5x12.5
+quad  #131110    60,149 40x1.5
+quad  #8a4b01    220,149 40x1.5

@@ -3,67 +3,67 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2    0,0 720x240
-quad  #f5f5f3    24,24 672x192
-quad  #88888e    24,24 672x1
-quad  #88888e    24,25 1x190
-quad  #88888e    695,25 1x190
-quad  #88888e    25,57 670x1
-quad  #ebebe959  25,58 670x24
-quad  #88888e    359,82 1x21
-quad  #88888e    359,103 1x21
+quad  #ece8e2    0,0 720x240
+quad  #ffffff    24,24 672x192
+quad  #8f8880    24,24 672x1
+quad  #8f8880    24,25 1x190
+quad  #8f8880    695,25 1x190
+quad  #8f8880    25,57 670x1
+quad  #f4f0ea59  25,58 670x24
+quad  #8f8880    359,82 1x21
+quad  #8f8880    359,103 1x21
 quad  #ba1f1c1f  25,124 334x21
 quad  #ba1f1c4d  144,124 39x21
-quad  #88888e    359,124 1x21
+quad  #8f8880    359,124 1x21
 quad  #17813e1f  360,124 335x21
 quad  #17813e4d  479,124 39x21
 quad  #ba1f1c1f  25,145 334x21
 quad  #ba1f1c4d  105,145 39x21
 quad  #ba1f1c4d  160,145 39x21
-quad  #88888e    359,145 1x21
+quad  #8f8880    359,145 1x21
 quad  #17813e1f  360,145 335x21
 quad  #17813e4d  440,145 39x21
 quad  #17813e4d  495,145 39x21
-quad  #ebebe94d  25,166 335x21
-quad  #88888e    359,166 1x21
+quad  #f4f0ea4d  25,166 335x21
+quad  #8f8880    359,166 1x21
 quad  #17813e1f  360,166 335x21
-quad  #88888e    359,187 1x21
-quad  #88888e    359,208 1x7
-quad  #88888e    24,215 672x1
-icon  #0d0d0f    33,33 16x16
-text  #0d0d0f    57,40 84x10      glyphs 10
-text  #4c4c54    647,40 35.5x8.5  glyphs 5
-text  #4c4c54    37,69 107.5x8.5  glyphs 15
-text  #4c4c54    42,92 8x9        glyphs 1
-text  #4c4c54    58,92 8x9        glyphs 1
-text  #0d0d0f    74,92 203x9      glyphs 26
-text  #4c4c54    377,92 8x9       glyphs 1
-text  #4c4c54    393,92 8x9       glyphs 1
-text  #0d0d0f    409,92 203x9     glyphs 26
-text  #4c4c54    42,113 8x9       glyphs 1
-text  #4c4c54    58,113 8x9       glyphs 1
-text  #0d0d0f    74,113 156x9     glyphs 20
-text  #4c4c54    377,113 8x9      glyphs 1
-text  #4c4c54    393,113 8x9      glyphs 1
-text  #0d0d0f    409,113 156x9    glyphs 20
-text  #4c4c54    42,134 8x9       glyphs 1
+quad  #8f8880    359,187 1x21
+quad  #8f8880    359,208 1x7
+quad  #8f8880    24,215 672x1
+icon  #131110    33,33 16x16
+text  #131110    57,40 84x10      glyphs 10
+text  #4a443e    647,40 35.5x8.5  glyphs 5
+text  #4a443e    37,69 107.5x8.5  glyphs 15
+text  #4a443e    42,92 8x9        glyphs 1
+text  #4a443e    58,92 8x9        glyphs 1
+text  #131110    74,92 203x9      glyphs 26
+text  #4a443e    377,92 8x9       glyphs 1
+text  #4a443e    393,92 8x9       glyphs 1
+text  #131110    409,92 203x9     glyphs 26
+text  #4a443e    42,113 8x9       glyphs 1
+text  #4a443e    58,113 8x9       glyphs 1
+text  #131110    74,113 156x9     glyphs 20
+text  #4a443e    377,113 8x9      glyphs 1
+text  #4a443e    393,113 8x9      glyphs 1
+text  #131110    409,113 156x9    glyphs 20
+text  #4a443e    42,134 8x9       glyphs 1
 text  #ba1f1c    58,134 8x9       glyphs 1
-text  #0d0d0f    74,134 117x9     glyphs 15
-text  #4c4c54    377,134 8x9      glyphs 1
+text  #131110    74,134 117x9     glyphs 15
+text  #4a443e    377,134 8x9      glyphs 1
 text  #17813e    393,134 8x9      glyphs 1
-text  #0d0d0f    409,134 117x9    glyphs 15
-text  #4c4c54    42,155 8x9       glyphs 1
+text  #131110    409,134 117x9    glyphs 15
+text  #4a443e    42,155 8x9       glyphs 1
 text  #ba1f1c    58,155 8x9       glyphs 1
-text  #0d0d0f    74,155 132.5x9   glyphs 17
-text  #4c4c54    377,155 8x9      glyphs 1
+text  #131110    74,155 132.5x9   glyphs 17
+text  #4a443e    377,155 8x9      glyphs 1
 text  #17813e    393,155 8x9      glyphs 1
-text  #0d0d0f    409,155 132.5x9  glyphs 17
-text  #4c4c54    377,176 8x9      glyphs 1
+text  #131110    409,155 132.5x9  glyphs 17
+text  #4a443e    377,176 8x9      glyphs 1
 text  #17813e    393,176 8x9      glyphs 1
-text  #0d0d0f    409,176 125x9    glyphs 16
-text  #4c4c54    42,197 8x9       glyphs 1
-text  #4c4c54    58,197 8x9       glyphs 1
-text  #0d0d0f    74,197 8x9       glyphs 1
-text  #4c4c54    377,197 8x9      glyphs 1
-text  #4c4c54    393,197 8x9      glyphs 1
-text  #0d0d0f    409,197 8x9      glyphs 1
+text  #131110    409,176 125x9    glyphs 16
+text  #4a443e    42,197 8x9       glyphs 1
+text  #4a443e    58,197 8x9       glyphs 1
+text  #131110    74,197 8x9       glyphs 1
+text  #4a443e    377,197 8x9      glyphs 1
+text  #4a443e    393,197 8x9      glyphs 1
+text  #131110    409,197 8x9      glyphs 1

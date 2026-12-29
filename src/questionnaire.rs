@@ -29,7 +29,8 @@ pub use gpui_base::questionnaire::{
 };
 
 use crate::button::{Button, ButtonVariants};
-use crate::checkbox::{Mark, Measures, indicator};
+use crate::checkbox::{Measures, indicator};
+use crate::draw::Made;
 use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::input::Input;
 use crate::space::Space;
@@ -437,9 +438,10 @@ impl RenderOnce for QuestionnaireChoice {
                 &selector,
                 group.clone(),
                 Measures::of(Size::Medium),
-                if multiple { Mark::Check } else { Mark::Dot },
+                if multiple { Made::Check } else { Made::Radio },
                 selected,
                 !disabled,
+                false,
                 false,
                 &theme,
             )

@@ -348,7 +348,7 @@ impl Theme {
             Tone::Muted => self.muted(),
             Tone::Hair => self.hair(),
             Tone::Faint => self.faint(),
-            Tone::Accent => self.accent(),
+            Tone::Accent => self.ring(),
             Tone::Signal => self.signal(),
             Tone::Success => self.success(),
             Tone::Warning => self.warning(),

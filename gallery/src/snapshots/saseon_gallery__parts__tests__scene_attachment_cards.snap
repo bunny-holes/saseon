@@ -3,28 +3,28 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2  0,0 720x240
-quad  #f5f5f3  24,28 120x150
-quad  #88888e  24,28 120x1
-quad  #f5f5f3  156,28 120x150
-quad  #88888e  156,28 120x1
-quad  #f5f5f3  288,28 120x150
-quad  #88888e  288,28 120x1
-quad  #88888e  24,29 1x148
-quad  #88888e  143,29 1x148
-quad  #88888e  156,29 1x148
-quad  #88888e  275,29 1x148
-quad  #88888e  288,29 1x148
-quad  #88888e  407,29 1x148
-quad  #ebebe9  33,37 102x102
-quad  #ebebe9  165,37 102x102
-quad  #ebebe9  297,37 102x102
-quad  #88888e  24,177 120x1
-quad  #88888e  156,177 120x1
-quad  #88888e  288,177 120x1
-text  #0d0d0f  71,87 25x10      glyphs 3
-text  #0d0d0f  203,87 25x10     glyphs 3
-text  #0d0d0f  335,87 25x10     glyphs 3
-text  #0d0d0f  37,158 92.5x10   glyphs 11
-text  #0d0d0f  169,158 84x10    glyphs 10
-text  #0d0d0f  301,158 92.5x10  glyphs 11
+quad  #ece8e2  0,0 720x240
+quad  #ffffff  24,28 120x150
+quad  #8f8880  24,28 120x1
+quad  #ffffff  156,28 120x150
+quad  #8f8880  156,28 120x1
+quad  #ffffff  288,28 120x150
+quad  #8f8880  288,28 120x1
+quad  #8f8880  24,29 1x148
+quad  #8f8880  143,29 1x148
+quad  #8f8880  156,29 1x148
+quad  #8f8880  275,29 1x148
+quad  #8f8880  288,29 1x148
+quad  #8f8880  407,29 1x148
+quad  #f4f0ea  33,37 102x102
+quad  #f4f0ea  165,37 102x102
+quad  #f4f0ea  297,37 102x102
+quad  #8f8880  24,177 120x1
+quad  #8f8880  156,177 120x1
+quad  #8f8880  288,177 120x1
+text  #131110  71,87 25x10      glyphs 3
+text  #131110  203,87 25x10     glyphs 3
+text  #131110  335,87 25x10     glyphs 3
+text  #131110  37,158 92.5x10   glyphs 11
+text  #131110  169,158 84x10    glyphs 10
+text  #131110  301,158 92.5x10  glyphs 11

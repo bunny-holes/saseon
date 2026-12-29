@@ -3,18 +3,18 @@ source: src/group_box.rs
 expression: "scene.draw(gpui :: size(gpui :: px(280.), gpui :: px(380.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 280x380
-quad  #f5f5f3  0,0 280x380
-quad  #88888e  8,248 264x1
-quad  #88888e  8,249 1x52
-quad  #88888e  271,249 1x52
-quad  #88888e  8,301 264x1
-path  #ebebe9  8,128 264x52     corners 8,128 258,128 272,142 272,180 8,180
-text  #5a5a5f  8,15.5 93x8.5    glyphs 13
-text  #0d0d0f  8,49 75.5x10     glyphs 9
-text  #5a5a5f  8,75.5 158x8.5   glyphs 22
-text  #5a5a5f  8,107.5 93x8.5   glyphs 13
-text  #0d0d0f  24,153 75.5x10   glyphs 9
-text  #5a5a5f  8,195.5 158x8.5  glyphs 22
-text  #5a5a5f  8,227.5 93x8.5   glyphs 13
-text  #0d0d0f  25,274 75.5x10   glyphs 9
-text  #5a5a5f  8,317.5 158x8.5  glyphs 22
+quad  #ffffff  0,0 280x380
+quad  #8f8880  8,248 264x1
+quad  #8f8880  8,249 1x52
+quad  #8f8880  271,249 1x52
+quad  #8f8880  8,301 264x1
+path  #f4f0ea  8,128 264x52     corners 8,128 258,128 272,142 272,180 8,180
+text  #6b655e  8,15.5 93x8.5    glyphs 13
+text  #131110  8,49 75.5x10     glyphs 9
+text  #6b655e  8,75.5 158x8.5   glyphs 22
+text  #6b655e  8,107.5 93x8.5   glyphs 13
+text  #131110  24,153 75.5x10   glyphs 9
+text  #6b655e  8,195.5 158x8.5  glyphs 22
+text  #6b655e  8,227.5 93x8.5   glyphs 13
+text  #131110  25,274 75.5x10   glyphs 9
+text  #6b655e  8,317.5 158x8.5  glyphs 22

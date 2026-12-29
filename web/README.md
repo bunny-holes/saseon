@@ -4,8 +4,7 @@ The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v
 [Skeleton](https://www.skeleton.dev) v5: the same colours, lines and cuts as the GPUI crate.
 
 - `theme.css`: saseon's colour for Skeleton: the default scheme, `saseon`, set on the page with no `data-theme`.
-- `themes/`: the schemes, one Skeleton theme each (seven roles of eleven OKLCH shades): `saseon` (orange on warm
-  greys), `silseon` (blue on cool greys) and `gwangseon` (amber on ink and paper, dark first). Import one beside
+- `themes/`: the schemes, one Skeleton theme each (seven roles of eleven OKLCH shades): `saseon` (apricot on white and warm paper), `jikseon`, `gokseon` and `neungseon` (the same with an orange, a coral or a green signal), `silseon` (blue on cool greys) and `gwangseon` (amber on ink and paper, dark first). Import one beside
   `theme.css` and take it with `data-theme`, on the page or on one box.
 - `line.css`: the tokens (`--ground`, `--panel`, `--ink`, `--accent` …, also as Tailwind colours `bg-panel`,
   `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, the steps of form

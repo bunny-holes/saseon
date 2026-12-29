@@ -76,7 +76,7 @@ pub fn grid_layout(
                 .bg(theme.accent().opacity(0.08))
                 .border_1()
                 .border_dashed()
-                .border_color(theme.accent())
+                .border_color(theme.ring())
                 .into_any_element()
         })
         .resize_handle(|_, cx| {

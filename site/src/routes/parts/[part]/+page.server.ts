@@ -126,8 +126,11 @@ export const load: PageServerLoad = ({ params }) => {
   };
 };
 
-/** saseon's scheme first, then silseon and gwangseon; light before dark. */
+/** The schemes in the order of `Scheme::ALL`; light before dark. */
 function order(look: string): number {
   const [scheme, mode] = look.split(" ");
-  return ["saseon", "silseon", "gwangseon"].indexOf(scheme) * 2 + (mode === "dark" ? 1 : 0);
+  return (
+    ["saseon", "jikseon", "gokseon", "neungseon", "silseon", "gwangseon"].indexOf(scheme) * 2 +
+    (mode === "dark" ? 1 : 0)
+  );
 }

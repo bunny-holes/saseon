@@ -3,13 +3,13 @@ source: src/button/toggle_group.rs
 expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Filters)(window, cx)) })"
 ---
 window 300x60
-quad  #1a1a1e  65,10 66x28
-quad  #88888e  65,10 66x1
-quad  #88888e  65,11 1x26
-quad  #88888e  130,11 1x26
-quad  #88888e  65,37 66x1
-path  #f5f5f3  10,10 51x28        corners 10,10 53,10 61,18 61,38 10,38
-path  #f5f5f3  135,10 58x28       corners 135,10 185,10 193,18 193,38 135,38
-text  #0d0d0f  21,23.5 28.5x8.5   glyphs 4
-text  #f5f5f3  76,23.5 43x8.5     glyphs 6
-text  #0d0d0f  146,23.5 35.5x8.5  glyphs 5
+quad  #1f1c1a  65,10 66x28
+quad  #8f8880  65,10 66x1
+quad  #8f8880  65,11 1x26
+quad  #8f8880  130,11 1x26
+quad  #8f8880  65,37 66x1
+path  #ffffff  10,10 51x28        corners 10,10 53,10 61,18 61,38 10,38
+path  #ffffff  135,10 58x28       corners 135,10 185,10 193,18 193,38 135,38
+text  #131110  21,23.5 28.5x8.5   glyphs 4
+text  #ffffff  76,23.5 43x8.5     glyphs 6
+text  #131110  146,23.5 35.5x8.5  glyphs 5

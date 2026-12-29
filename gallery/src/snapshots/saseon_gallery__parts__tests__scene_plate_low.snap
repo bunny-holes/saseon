@@ -3,8 +3,8 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2  0,0 720x240
-path  #ed5f1e  24,24 320x100   corners 24,24 330,24 344,38 344,124 24,124
-text  #250f07  44,51.5 50x8.5  glyphs 7
-text  #1a0b06  44,82 72x28     glyphs 3
-text  #250f07  120,94 14x8.5   glyphs 2
+quad  #ece8e2  0,0 720x240
+path  #f5a34d  24,24 320x100   corners 24,24 330,24 344,38 344,124 24,124
+text  #23170c  44,51.5 50x8.5  glyphs 7
+text  #180f09  44,82 72x28     glyphs 3
+text  #23170c  120,94 14x8.5   glyphs 2

@@ -4,34 +4,34 @@ expression: "format!(\"the pointer on Settings\\n{pointer}\\nthe keyboard on Lay
 ---
 the pointer on Settings
 window 200x200
-quad  #f5f5f3    0,0 64x200
-quad  #88888e    63,0 1x200
-quad  #f5f5f3    64,0 64x200
-quad  #88888e    127,0 1x200
-quad  #ebebe9    8,68 48x48
-path  #0d0d0f    8,16 48x48      corners 8,16 48,16 56,24 56,64 8,64
-path  #0d0d0f73  72,68 48x48     corners 72,68 112,68 120,76 120,116 72,116
-icon  #f5f5f3    21,29 22x22
-icon  #5a5a5f73  85,29 22x22
-icon  #0d0d0f    21,81 22x22
-icon  #f5f5f373  85,81 22x22
-icon  #5a5a5f    21,133 22x22
-quad  #ed5f1e    40,128 8x8
-text  #f5f5f300  73,91.5 57x7.5  glyphs 8
+quad  #ffffff    0,0 64x200
+quad  #8f8880    63,0 1x200
+quad  #ffffff    64,0 64x200
+quad  #8f8880    127,0 1x200
+quad  #f4f0ea    8,68 48x48
+path  #131110    8,16 48x48      corners 8,16 48,16 56,24 56,64 8,64
+path  #13111073  72,68 48x48     corners 72,68 112,68 120,76 120,116 72,116
+icon  #ffffff    21,29 22x22
+icon  #6b655e73  85,29 22x22
+icon  #131110    21,81 22x22
+icon  #ffffff73  85,81 22x22
+icon  #6b655e    21,133 22x22
+quad  #b8691a    40,128 8x8
+text  #ffffff00  73,91.5 57x7.5  glyphs 8
 
 the keyboard on Layout
 window 200x200
-quad  #f5f5f3    0,0 64x200
-quad  #88888e    63,0 1x200
-quad  #f5f5f3    64,0 64x200
-quad  #88888e    127,0 1x200
-path  #0d0d0f    8,16 48x48        corners 8,16 48,16 56,24 56,64 8,64
-path  #0d0d0f73  72,68 48x48       corners 72,68 112,68 120,76 120,116 72,116
-icon  #f5f5f3    21,29 22x22
-icon  #5a5a5f73  85,29 22x22
-icon  #5a5a5f    21,81 22x22
-icon  #f5f5f373  85,81 22x22
-icon  #5a5a5f    21,133 22x22
-quad  #ed5f1e    40,128 8x8
-path  #d54e19    3.5,11.5 57x57    edges 21
-text  #f5f5f300  73,39.5 42.5x7.5  glyphs 6
+quad  #ffffff    0,0 64x200
+quad  #8f8880    63,0 1x200
+quad  #ffffff    64,0 64x200
+quad  #8f8880    127,0 1x200
+path  #131110    8,16 48x48        corners 8,16 48,16 56,24 56,64 8,64
+path  #13111073  72,68 48x48       corners 72,68 112,68 120,76 120,116 72,116
+icon  #ffffff    21,29 22x22
+icon  #6b655e73  85,29 22x22
+icon  #6b655e    21,81 22x22
+icon  #ffffff73  85,81 22x22
+icon  #6b655e    21,133 22x22
+quad  #b8691a    40,128 8x8
+path  #b8691a    3.5,11.5 57x57    edges 21
+text  #ffffff00  73,39.5 42.5x7.5  glyphs 6

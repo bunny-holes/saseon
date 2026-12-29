@@ -366,7 +366,7 @@ impl RenderOnce for Card {
                         .top(px(6.))
                         .left(px(6.))
                         .size(px(NEW))
-                        .bg(theme.accent()),
+                        .bg(theme.ring()),
                 )
             })
             .when(keyboard, |card| card.child(focus_ring(cut, theme.ring())));

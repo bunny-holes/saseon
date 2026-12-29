@@ -3,36 +3,36 @@ source: src/empty.rs
 expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(240.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 360x240
-quad  #f5f5f3    0,0 360x240
-quad  #ebebe9    160,46 40x40
-quad  #88888e    160,46 40x1
-quad  #88888e    160,47 1x38
-quad  #88888e    199,47 1x38
-quad  #88888e    160,85 40x1
-quad  #f5f5f3    125,158 110x36
-quad  #0d0d0f    125,158 110x1
-quad  #0d0d0f    125,159 1x34
-quad  #0d0d0f    234,159 1x34
-quad  #0d0d0f    125,193 110x1
-icon  #88888e57  9,9 93x27
-icon  #88888e57  102,9 96x27
-icon  #88888e57  198,9 96x27
-icon  #88888e57  294,9 57x27
-icon  #88888e57  9,36 51x66
-icon  #88888e57  300,36 51x66
-icon  #5a5a5f    170,56 20x20
-icon  #88888e57  9,102 51x96
-icon  #88888e57  300,102 51x96
-text  #0d0d0f    133.5,107 92.5x10  glyphs 11
-text  #5a5a5f    75,131 210x10      glyphs 25
-text  #0d0d0f    142,175 75.5x10    glyphs 9
-icon  #88888e57  9,198 51x6
-icon  #88888e57  300,198 51x6
-icon  #88888e57  9,204 93x27
-icon  #88888e57  102,204 96x27
-icon  #88888e57  198,204 96x27
-icon  #88888e57  294,204 57x27
-quad  #88888e00  8,8 344x1.5        border 1 #88888e dashed
-quad  #88888e00  8,9.5 1.5x221      border 1 #88888e dashed
-quad  #88888e00  350.5,9.5 1.5x221  border 1 #88888e dashed
-quad  #88888e00  8,230.5 344x1.5    border 1 #88888e dashed
+quad  #ffffff    0,0 360x240
+quad  #f4f0ea    160,46 40x40
+quad  #8f8880    160,46 40x1
+quad  #8f8880    160,47 1x38
+quad  #8f8880    199,47 1x38
+quad  #8f8880    160,85 40x1
+quad  #ffffff    125,158 110x36
+quad  #131110    125,158 110x1
+quad  #131110    125,159 1x34
+quad  #131110    234,159 1x34
+quad  #131110    125,193 110x1
+icon  #8f888057  9,9 93x27
+icon  #8f888057  102,9 96x27
+icon  #8f888057  198,9 96x27
+icon  #8f888057  294,9 57x27
+icon  #8f888057  9,36 51x66
+icon  #8f888057  300,36 51x66
+icon  #6b655e    170,56 20x20
+icon  #8f888057  9,102 51x96
+icon  #8f888057  300,102 51x96
+text  #131110    133.5,107 92.5x10  glyphs 11
+text  #6b655e    75,131 210x10      glyphs 25
+text  #131110    142,175 75.5x10    glyphs 9
+icon  #8f888057  9,198 51x6
+icon  #8f888057  300,198 51x6
+icon  #8f888057  9,204 93x27
+icon  #8f888057  102,204 96x27
+icon  #8f888057  198,204 96x27
+icon  #8f888057  294,204 57x27
+quad  #8f888000  8,8 344x1.5        border 1 #8f8880 dashed
+quad  #8f888000  8,9.5 1.5x221      border 1 #8f8880 dashed
+quad  #8f888000  350.5,9.5 1.5x221  border 1 #8f8880 dashed
+quad  #8f888000  8,230.5 344x1.5    border 1 #8f8880 dashed

@@ -44,7 +44,11 @@ const PRESETS: [(&str, Option<Preset>); 6] = [
     ("Custom", None),
     ("Neural", Some(Preset::Neural)),
 ];
-const PALETTES: [&str; 3] = ["Saseon", "Silseon", "Gwangseon"];
+const PALETTES: [(&str, &Scheme); 3] = [
+    ("Saseon", &Scheme::SASEON),
+    ("Silseon", &Scheme::SILSEON),
+    ("Gwangseon", &Scheme::GWANGSEON),
+];
 
 fn imported(css: &str) -> Result<Scheme, String> {
     shadcn::import(
@@ -247,7 +251,7 @@ impl Styles {
         });
         let palettes = PALETTES
             .into_iter()
-            .zip(Scheme::ALL.map(Some))
+            .map(|(label, scheme)| (label, Some(scheme)))
             .chain([("shadcn", EXTERNAL.as_ref().ok())])
             .enumerate()
             .map(|(index, (label, scheme))| {

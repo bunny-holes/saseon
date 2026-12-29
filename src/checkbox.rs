@@ -3,13 +3,12 @@
 use gpui::{
     App, Div, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce,
     SharedString, StatefulInteractiveElement as _, Styled, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_base as base;
 
 use crate::callback::Callback;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
-use crate::icon::IconName;
+use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -19,8 +18,6 @@ use crate::{Disableable, Selectable, Sizable, component::Size};
 #[derive(Clone, Copy)]
 pub(crate) struct Measures {
     side: f32,
-    check: f32,
-    dot: f32,
     row: f32,
     label: f32,
     gap: f32,
@@ -32,33 +29,25 @@ impl Measures {
     pub(crate) const fn of(size: Size) -> Self {
         match size {
             Size::XSmall => Self {
-                side: 12.,
-                check: 10.,
-                dot: 4.,
+                side: 14.,
                 row: 16.,
                 label: 12.,
                 gap: 6.,
             },
             Size::Small => Self {
-                side: 14.,
-                check: 12.,
-                dot: 6.,
+                side: 18.,
                 row: 18.,
                 label: 13.,
                 gap: 6.,
             },
             Size::Large => Self {
-                side: 22.,
-                check: 18.,
-                dot: 10.,
+                side: 26.,
                 row: 26.,
                 label: 17.,
                 gap: 10.,
             },
             Size::Medium | Size::Size(_) => Self {
-                side: 18.,
-                check: 14.,
-                dot: 8.,
+                side: 22.,
                 row: 22.,
                 label: 15.,
                 gap: 8.,
@@ -235,12 +224,13 @@ impl RenderOnce for Checkbox {
             group.clone(),
             measures,
             if self.indeterminate {
-                Mark::Dash
+                Made::Dash
             } else {
-                Mark::Check
+                Made::Check
             },
             checked || self.indeterminate,
             change.is_some(),
+            self.disabled,
             keyboard,
             &theme,
         );
@@ -291,87 +281,45 @@ impl RenderOnce for Checkbox {
     }
 }
 
-/// What a checked indicator shows: a checkbox's check or dash, or a radio's dot.
-#[derive(Clone, Copy)]
-pub(crate) enum Mark {
-    Check,
-    Dash,
-    Dot,
-}
-
-/// The box of a checkbox or the ring of a radio, `selector` naming it and what it holds for tests: off, the panel in a
-/// hair line; on, the accent in an ink line with its mark in the colour on the accent. Under the pointer its line turns
-/// ink, when it can be turned, and where the keyboard has taken the focus the ring goes round it.
+/// The box of a checkbox or the ring of a radio, in the way the style sheet has controls made, `selector` naming it for
+/// tests. It shows the pointer and the press while it is `live`, and the ring while the keyboard has it.
 #[expect(
     clippy::too_many_arguments,
+    clippy::fn_params_excessive_bools,
     reason = "what the indicator draws from, each a plain value"
 )]
 pub(crate) fn indicator(
     selector: &str,
     group: SharedString,
     measures: Measures,
-    mark: Mark,
+    made: Made,
     checked: bool,
-    interactive: bool,
+    live: bool,
+    dim: bool,
     keyboard: bool,
     theme: &Theme,
 ) -> Div {
-    let (line, fill) = if checked {
-        (theme.ink(), theme.accent())
-    } else {
-        (theme.hair(), theme.panel())
-    };
     let box_selector = format!("{selector}-box");
-    let mark_selector = format!("{selector}-mark");
-    let theme = *theme;
     div()
         .debug_selector(move || box_selector)
         .relative()
         .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
         .size(px(measures.side))
-        .border_1()
-        .border_color(line)
-        .bg(fill)
-        .when(matches!(mark, Mark::Dot), Styled::rounded_full)
-        .when(interactive, |indicator| {
-            indicator.group_hover(group, move |style| {
-                style.border_color(theme.ink()).bg(if checked {
-                    theme.hover(theme.accent())
-                } else {
-                    theme.panel2()
-                })
-            })
-        })
-        .when(checked, |indicator| {
-            indicator.child(match mark {
-                Mark::Check | Mark::Dash => svg()
-                    .debug_selector(move || mark_selector)
-                    .path(if matches!(mark, Mark::Dash) {
-                        IconName::Minus.path()
-                    } else {
-                        IconName::Check.path()
-                    })
-                    .size(px(measures.check))
-                    .text_color(theme.onaccent())
-                    .into_any_element(),
-                Mark::Dot => div()
-                    .debug_selector(move || mark_selector)
-                    .size(px(measures.dot))
-                    .rounded_full()
-                    .bg(theme.onaccent())
-                    .into_any_element(),
-            })
-        })
-        .when(keyboard, |indicator| {
-            indicator.child(focus_ring(Cut::default(), theme.ring()))
+        .child(ControlFace {
+            id: ElementId::Name(format!("{selector}-face").into()),
+            made,
+            size: (measures.side, measures.side),
+            on: checked,
+            live,
+            dim,
+            keyboard,
+            group,
+            theme: *theme,
         })
 }
 
 /// Lays out the behaviour layer's checkbox or radio as the line it is drawn as: the indicator the caller adds, then the
-/// label if it has one. A disabled one dims, label and all.
+/// label if it has one. The label of a disabled one dims, as its indicator does by itself.
 pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude::FluentBuilder>(
     control: E,
     selector: &str,
@@ -390,8 +338,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
             .flex_none()
             .items_center()
             .gap(px(measures.gap))
-            .h(px(measures.row))
-            .when(disabled, |control| control.opacity(Fade::Disabled.share())),
+            .h(px(measures.row)),
         label: label.map(|label| {
             div()
                 .debug_selector(move || label_selector)
@@ -400,6 +347,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
                 .font_weight(FontWeight::MEDIUM)
                 .line_height(px(measures.label * LEADING))
                 .text_color(ink)
+                .when(disabled, |label| label.opacity(Fade::Disabled.share()))
                 .child(label)
         }),
     }

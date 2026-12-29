@@ -3,35 +3,35 @@ source: src/stepper.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe { picks: Rc::default() })(window, cx)) })"
 ---
 window 320x200
-quad  #f5f5f3  0,0 320x200
-quad  #88888e  283,8 24x1
-quad  #88888e  283,9 1x22
-quad  #88888e  306,9 1x22
-quad  #0d0d0f  67,20 70.5x1
-quad  #88888e  182.5,20 92.5x1
-quad  #88888e  283,31 24x1
-quad  #88888e  17,90 1x16
-quad  #88888e  8,110 18x1
-quad  #88888e  8,111 1x16
-quad  #88888e  25,111 1x16
-quad  #88888e  8,127 18x1
-quad  #88888e  17,132 1x16
-quad  #88888e  8,152 18x1
-quad  #88888e  8,153 1x16
-quad  #88888e  25,153 1x16
-quad  #88888e  8,169 18x1
-path  #0d0d0f  8,8 24x24             corners 8,8 24,8 32,16 32,32 8,32
-path  #ed5f1e  145.5,8 24x24         corners 145.5,8 161.5,8 169.5,16 169.5,32 145.5,32
-path  #ed5f1e  8,68 18x18            corners 8,68 26,68 26,86 8,86
-icon  #5a5a5f  287.5,12.5 14.5x14.5
-text  #f5f5f3  16,19.5 7x8.5         glyphs 1
-text  #1a0b06  153.5,19.5 7x8.5      glyphs 1
-text  #0d0d0f  8,43.5 50x8.5         glyphs 7
-text  #0d0d0f  145.5,43.5 28.5x8.5   glyphs 4
-text  #5a5a5f  283,43.5 28.5x8.5     glyphs 4
-text  #0d0d0f  34,75.5 50x8.5        glyphs 7
-text  #1a0b06  13,76.5 7x8.5         glyphs 1
-text  #5a5a5f  34,117.5 28.5x8.5     glyphs 4
-text  #5a5a5f  13,118.5 7x8.5        glyphs 1
-icon  #5a5a5f  11.5,155.5 11x11
-text  #5a5a5f  34,159.5 28.5x8.5     glyphs 4
+quad  #ffffff  0,0 320x200
+quad  #8f8880  283,8 24x1
+quad  #8f8880  283,9 1x22
+quad  #8f8880  306,9 1x22
+quad  #131110  67,20 70.5x1
+quad  #8f8880  182.5,20 92.5x1
+quad  #8f8880  283,31 24x1
+quad  #8f8880  17,90 1x16
+quad  #8f8880  8,110 18x1
+quad  #8f8880  8,111 1x16
+quad  #8f8880  25,111 1x16
+quad  #8f8880  8,127 18x1
+quad  #8f8880  17,132 1x16
+quad  #8f8880  8,152 18x1
+quad  #8f8880  8,153 1x16
+quad  #8f8880  25,153 1x16
+quad  #8f8880  8,169 18x1
+path  #131110  8,8 24x24             corners 8,8 24,8 32,16 32,32 8,32
+path  #f5a34d  145.5,8 24x24         corners 145.5,8 161.5,8 169.5,16 169.5,32 145.5,32
+path  #f5a34d  8,68 18x18            corners 8,68 26,68 26,86 8,86
+icon  #6b655e  287.5,12.5 14.5x14.5
+text  #ffffff  16,19.5 7x8.5         glyphs 1
+text  #180f09  153.5,19.5 7x8.5      glyphs 1
+text  #131110  8,43.5 50x8.5         glyphs 7
+text  #131110  145.5,43.5 28.5x8.5   glyphs 4
+text  #6b655e  283,43.5 28.5x8.5     glyphs 4
+text  #131110  34,75.5 50x8.5        glyphs 7
+text  #180f09  13,76.5 7x8.5         glyphs 1
+text  #6b655e  34,117.5 28.5x8.5     glyphs 4
+text  #6b655e  13,118.5 7x8.5        glyphs 1
+icon  #6b655e  11.5,155.5 11x11
+text  #6b655e  34,159.5 28.5x8.5     glyphs 4
