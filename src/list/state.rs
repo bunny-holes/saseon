@@ -1,5 +1,7 @@
 //! The state of a list of many rows, and the element that draws it.
 
+mod selection;
+
 use std::ops::Range;
 use std::time::Duration;
 
@@ -10,14 +12,17 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
     prelude::FluentBuilder as _, px, size,
 };
-use gpui_base::actions::{Cancel, Confirm, SelectDown, SelectUp};
+use gpui_base::actions::{
+    Cancel, Confirm, ExtendSelectionDown, ExtendSelectionUp, SelectDown, SelectUp,
+};
 use gpui_base::{Scrollbar, StyledExt as _, VirtualListScrollHandle, v_virtual_list};
+use saseon_core::selection::{Pick, RowSelection};
 use saseon_kit::list_rows::{MeasuredEntrySize, RowEntry, RowsCache};
 
 use super::ListDelegate;
 use crate::draw::{Cut, focus_ring, focus_visible};
 use crate::icon::IconName;
-use crate::input::{Input, InputEvent, InputState};
+use crate::input::{Input, InputEvent, InputState, SelectAll};
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -30,7 +35,7 @@ const CONTEXT: &str = "List";
 /// Binds a list's keys: Up and Down move the selection, Return chooses the selected row (with the platform's command
 /// key, as the secondary choice), Escape lets go. [`crate::init`] calls it.
 pub(crate) fn init(cx: &mut App) {
-    let secondary = if cfg!(target_os = "macos") {
+    let secondary = if cx.platform_info().is_mac() {
         "cmd-enter"
     } else {
         "ctrl-enter"
@@ -41,6 +46,17 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new(secondary, Confirm { secondary: true }, Some(CONTEXT)),
         KeyBinding::new("up", SelectUp, Some(CONTEXT)),
         KeyBinding::new("down", SelectDown, Some(CONTEXT)),
+        KeyBinding::new("shift-up", ExtendSelectionUp, Some(CONTEXT)),
+        KeyBinding::new("shift-down", ExtendSelectionDown, Some(CONTEXT)),
+        KeyBinding::new(
+            if cx.platform_info().is_mac() {
+                "cmd-a"
+            } else {
+                "ctrl-a"
+            },
+            SelectAll,
+            Some(CONTEXT),
+        ),
     ]);
 }
 
@@ -63,6 +79,7 @@ pub struct ListState<D: ListDelegate> {
     query: Entity<InputState>,
     delegate: D,
     rows: RowsCache,
+    selection: RowSelection,
     selected: Option<IndexPath>,
     scroll: VirtualListScrollHandle,
     deferred_scroll: Option<(IndexPath, ScrollStrategy)>,
@@ -95,6 +112,7 @@ impl<D: ListDelegate> ListState<D> {
             query,
             delegate,
             rows: RowsCache::default(),
+            selection: RowSelection::new(cx),
             selected: None,
             scroll: VirtualListScrollHandle::new(),
             deferred_scroll: None,
@@ -152,21 +170,29 @@ impl<D: ListDelegate> ListState<D> {
         self.focus_handle(cx).focus(window, cx);
     }
 
-    /// Select the row at `ix`, or none, without scrolling to it and without telling the subscribers.
+    /// Select only `ix`, or none. This leaves scrolling and `ListEvent` subscribers alone.
     pub fn set_selected_index(
         &mut self,
         ix: Option<IndexPath>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.selected = ix;
-        self.delegate.set_selected_index(ix, window, cx);
-        cx.notify();
+        if ix.is_some_and(|ix| self.delegate.is_item_disabled(ix, cx)) {
+            return;
+        }
+        if self.is_multiple() {
+            self.set_selected_indices(ix, window, cx);
+        } else {
+            self.selected = ix;
+            self.delegate.set_selected_index(ix, window, cx);
+            cx.notify();
+        }
     }
 
-    /// The selected row.
+    /// The lead row, provided it is selected.
     pub fn selected_index(&self) -> Option<IndexPath> {
         self.selected
+            .filter(|_| !self.is_multiple() || self.selection.lead_selected())
     }
 
     /// Write `query` in the search field and search for it.
@@ -206,8 +232,11 @@ impl<D: ListDelegate> ListState<D> {
     /// under it ([`crate::input::Input::list`]).
     pub(crate) fn suggest(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
         let search = self.delegate.perform_search(query, window, cx);
-        self.selected = None;
-        self.delegate.set_selected_index(None, window, cx);
+        if self.is_multiple() {
+            self.filter_selection(window, cx);
+        } else {
+            self.set_selected_index(None, window, cx);
+        }
         self.searching = cx.spawn_in(window, async move |this, window| {
             search.await;
             _ = this.update_in(window, |this, _, cx| {
@@ -218,23 +247,9 @@ impl<D: ListDelegate> ListState<D> {
         cx.notify();
     }
 
-    /// Moves the selection one row down, or up, round from the ends, among the rows as last drawn, and tells the
-    /// subscribers.
-    pub(crate) fn step(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if self.rows.is_empty() {
-            return;
-        }
-        let ix = if down {
-            self.rows.next(self.selected)
-        } else {
-            self.rows.prev(self.selected)
-        };
-        self.select(Some(ix), true, window, cx);
-    }
-
     /// Chooses the selected row, as Return does, and says whether there was one.
     pub(crate) fn accept(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.selected.is_none() {
+        if self.selected_index().is_none() {
             return false;
         }
         self.on_confirm(&Confirm { secondary: false }, window, cx);
@@ -272,14 +287,22 @@ impl<D: ListDelegate> ListState<D> {
         }
     }
 
-    /// Asks the delegate for the rows `query` keeps, selects the first of them, and scrolls to the top once the search
-    /// is done.
+    /// Search the delegate's rows, preserving multiple selection by key. In single selection
+    /// the first enabled result is selected. Scroll to the top once the search finishes.
     fn search(&mut self, query: String, window: &mut Window, cx: &mut Context<Self>) {
         self.query
             .update(cx, |input, cx| input.set_loading(true, window, cx));
         let search = self.delegate.perform_search(&query, window, cx);
-        let first = self.first_row(cx);
-        self.select(first, false, window, cx);
+        if self.is_multiple() {
+            self.filter_selection(window, cx);
+        } else {
+            let first = (0..self.delegate.sections_count(cx).max(1)).find_map(|section| {
+                (0..self.delegate.items_count(section, cx))
+                    .map(|row| IndexPath::new(row).section(section))
+                    .find(|&ix| !self.delegate.is_item_disabled(ix, cx))
+            });
+            self.select(first, false, window, cx);
+        }
         self.searching = cx.spawn_in(window, async move |this, window| {
             search.await;
             _ = this.update_in(window, |this, _, _| {
@@ -316,8 +339,7 @@ impl<D: ListDelegate> ListState<D> {
         if !self.selectable {
             return;
         }
-        self.selected = ix;
-        self.delegate.set_selected_index(ix, window, cx);
+        self.set_selected_index(ix, window, cx);
         self.scroll_to_selected_item(window, cx);
         if let (true, Some(ix)) = (tell, ix) {
             cx.emit(ListEvent::Select(ix));
@@ -326,21 +348,18 @@ impl<D: ListDelegate> ListState<D> {
     }
 
     fn on_select_up(&mut self, _: &SelectUp, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.rows.is_empty() {
-            let ix = self.rows.prev(self.selected);
-            self.select(Some(ix), true, window, cx);
-        }
+        self.step(false, window, cx);
     }
 
     fn on_select_down(&mut self, _: &SelectDown, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.rows.is_empty() {
-            let ix = self.rows.next(self.selected);
-            self.select(Some(ix), true, window, cx);
-        }
+        self.step(true, window, cx);
     }
 
     fn on_confirm(&mut self, confirm: &Confirm, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(ix) = self.selected.filter(|_| !self.rows.is_empty()) else {
+        let Some(ix) = self
+            .selected_index()
+            .filter(|&ix| !self.rows.is_empty() && !self.delegate.is_item_disabled(ix, cx))
+        else {
             return;
         };
         self.delegate.set_selected_index(Some(ix), window, cx);
@@ -352,8 +371,7 @@ impl<D: ListDelegate> ListState<D> {
     fn on_cancel(&mut self, _: &Cancel, window: &mut Window, cx: &mut Context<Self>) {
         // A dialog or a popup around the list closes on Escape too.
         cx.propagate();
-        self.selected = None;
-        self.delegate.set_selected_index(None, window, cx);
+        self.set_selected_index(None, window, cx);
         self.delegate.cancel(window, cx);
         cx.emit(ListEvent::Cancel);
         cx.notify();
@@ -399,10 +417,7 @@ impl<D: ListDelegate> ListState<D> {
         let mut measured = MeasuredEntrySize::default();
         let sample = self.first_row(cx);
         if let Some(ix) = sample {
-            measured.item_size = self
-                .row(ix, window, cx)
-                .into_any_element()
-                .layout_as_root(space, window, cx);
+            measured.item_size = self.row(ix, window, cx).layout_as_root(space, window, cx);
         }
         let section = sample.map_or(0, |ix| ix.section);
         let header = self
@@ -424,6 +439,9 @@ impl<D: ListDelegate> ListState<D> {
             .prepare_if_needed(sections, measured, cx, |section, cx| {
                 delegate.items_count(section, cx)
             });
+        if self.is_multiple() && self.selection.resize(self.rows.items_count()) {
+            self.selection.emit(cx);
+        }
     }
 
     /// The row at `ix` in its place: a list item to a screen reader, with where it stands, chosen by a press.
@@ -432,13 +450,20 @@ impl<D: ListDelegate> ListState<D> {
         ix: IndexPath,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> gpui::Stateful<gpui::Div> {
-        let selected = self.selected.is_some_and(|at| at.eq_row(ix));
+    ) -> gpui::AnyElement {
+        let disabled = self.delegate.is_item_disabled(ix, cx);
         let label = self.delegate.item_accessibility_label(ix, cx);
         let position = self.rows.item_position_of(&ix).unwrap_or(ix.row + 1);
         let count = self.rows.items_count();
-        let selectable = self.selectable;
-        div()
+        let selected = !disabled
+            && if self.is_multiple() {
+                self.selection
+                    .model()
+                    .is_row_selected(position - 1, || self.delegate.item_key(ix, cx))
+            } else {
+                self.selected.is_some_and(|at| at.eq_row(ix))
+            };
+        let row = div()
             .id(SharedString::from(format!("list-item-{ix}")))
             .role(Role::ListItem)
             .when_some(label, gpui::StatefulInteractiveElement::aria_label)
@@ -452,26 +477,47 @@ impl<D: ListDelegate> ListState<D> {
                 making(selected, cx, |cx| self.delegate.render_item(ix, window, cx))
                     .map(|item| item.selected(selected)),
             )
-            .on_mouse_down(
-                MouseButton::Right,
-                cx.listener(move |this, _, window, cx| {
-                    this.set_right_clicked_index(Some(ix), window, cx);
-                }),
-            )
-            .when(selectable, |row| {
+            .when(!disabled, |row| {
+                row.on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |this, _, window, cx| {
+                        this.set_right_clicked_index(Some(ix), window, cx);
+                    }),
+                )
+            })
+            .when(self.selectable && !disabled, |row| {
                 row.cursor_pointer().on_click(cx.listener(
                     move |this, event: &ClickEvent, window, cx| {
-                        this.selected = Some(ix);
+                        if this.is_multiple() {
+                            this.focus(window, cx);
+                            let double = event.click_count() >= 2;
+                            let pick = if double {
+                                Pick::Only
+                            } else {
+                                Pick::from_modifiers(event.modifiers(), cx)
+                            };
+                            this.pick(ix, pick, window, cx);
+                            if !double {
+                                return;
+                            }
+                        } else {
+                            this.selected = Some(ix);
+                        }
                         this.on_confirm(
                             &Confirm {
-                                secondary: event.modifiers().secondary(cx),
+                                secondary: !this.is_multiple() && event.modifiers().secondary(cx),
                             },
                             window,
                             cx,
                         );
                     },
                 ))
-            })
+            });
+        if disabled {
+            crate::a11y::disabled(row).into_any_element()
+        } else {
+            row.into_any_element()
+        }
     }
 
     /// The rows in view, drawn one under another, with a scrollbar over their right edge.
@@ -495,9 +541,7 @@ impl<D: ListDelegate> ListState<D> {
                         range
                             .map(|at| {
                                 div().children(match rows.get(at) {
-                                    Some(RowEntry::Entry(ix)) => {
-                                        Some(list.row(ix, window, cx).into_any_element())
-                                    }
+                                    Some(RowEntry::Entry(ix)) => Some(list.row(ix, window, cx)),
                                     Some(RowEntry::SectionHeader(section)) => list
                                         .delegate
                                         .render_section_header(section, window, cx)
@@ -556,6 +600,7 @@ impl<D: ListDelegate> Render for ListState<D> {
         }
         let keyboard = focus_visible(&self.focus_handle, window);
         let empty = self.rows.items_count() == 0;
+        let multiple = self.selectable && self.is_multiple();
         div()
             .id("list")
             .key_context(CONTEXT)
@@ -572,6 +617,15 @@ impl<D: ListDelegate> Render for ListState<D> {
             .on_action(cx.listener(Self::on_select_down))
             .on_action(cx.listener(Self::on_confirm))
             .on_action(cx.listener(Self::on_cancel))
+            .when(multiple, |list| {
+                list.on_action(cx.listener(|this, _: &ExtendSelectionUp, window, cx| {
+                    this.extend(false, window, cx);
+                }))
+                .on_action(cx.listener(|this, _: &ExtendSelectionDown, window, cx| {
+                    this.extend(true, window, cx);
+                }))
+                .on_action(cx.listener(|this, _: &SelectAll, _, cx| this.select_all(cx)))
+            })
             .when(self.searchable, |list| {
                 list.child(
                     div()
@@ -625,6 +679,7 @@ impl<D: ListDelegate> Render for ListState<D> {
                 list.child(focus_ring(Cut::default(), theme.ring()))
             })
             .map(crate::a11y::brought_into_view)
+            .map(|list| crate::a11y::multiselectable(multiple, list))
     }
 }
 

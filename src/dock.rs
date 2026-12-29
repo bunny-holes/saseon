@@ -47,6 +47,7 @@ use crate::icon::IconName;
 use crate::menu::{DropdownMenu as _, PopupMenu, PopupMenuItem};
 use crate::resizable::{resize_handle, resize_handle_appearance};
 use crate::styled::{Side, ThemeStyled as _};
+use crate::tab::TabVariant;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable as _, component::Size};
@@ -367,6 +368,7 @@ impl gpui::EventEmitter<DockToggleEvent> for DockArea {}
 struct SkinShared {
     area: WeakEntity<DockArea>,
     panel_style: Cell<PanelStyle>,
+    tab_variant: Cell<TabVariant>,
     toggle_button_visible: Cell<bool>,
     close_button_visible: Cell<bool>,
     collapsed_tab_bar_visible: Cell<bool>,
@@ -417,6 +419,7 @@ impl DockSkin {
             shared: Rc::new(SkinShared {
                 area: cx.weak_entity(),
                 panel_style: Cell::new(PanelStyle::default()),
+                tab_variant: Cell::new(TabVariant::default()),
                 toggle_button_visible: Cell::new(true),
                 close_button_visible: Cell::new(false),
                 collapsed_tab_bar_visible: Cell::new(true),
@@ -434,6 +437,18 @@ impl DockSkin {
     pub fn set_panel_style(&self, style: PanelStyle, cx: &mut App) {
         self.shared.panel_style.set(style);
         self.shared.notify(cx);
+    }
+
+    /// The selection mark shared by this dock's tab strips.
+    pub fn tab_variant(&self) -> TabVariant {
+        self.shared.tab_variant.get()
+    }
+
+    /// Change how the selected tab is marked without rebuilding the layout.
+    pub fn set_tab_variant(&self, variant: TabVariant, cx: &mut App) {
+        if self.shared.tab_variant.replace(variant) != variant {
+            self.shared.notify(cx);
+        }
     }
 
     /// Whether a dock's tab bar carries the button that closes the dock.
@@ -693,6 +708,7 @@ impl TabGroupRenderer for TabBar {
     ) -> AnyElement {
         let theme = *cx.theme();
         let every_close = self.0.close_button_visible.get();
+        let variant = self.0.tab_variant.get();
         // A group of one whose panel draws its own chrome has no bar.
         let shown_panels = group
             .panels()
@@ -722,7 +738,13 @@ impl TabGroupRenderer for TabBar {
                 let name = tab_words(panel, cx);
                 let shown = ix == group.active_ix();
                 let closable = group.is_panel_closable(id, cx) && (shown || every_close);
-                let label = title_of(panel, window, cx);
+                let mark = if shown {
+                    variant.mark(gpui::Axis::Horizontal, STRIP, None, cx)
+                } else {
+                    None
+                };
+                let inverted = mark.as_ref().is_some_and(|mark| mark.inverted);
+                let label = crate::theme::making(inverted, cx, |cx| title_of(panel, window, cx));
                 let dragged = panel.clone();
                 let drag = group
                     .is_draggable()
@@ -747,10 +769,19 @@ impl TabGroupRenderer for TabBar {
                     .h_full()
                     .pl(px(12.))
                     .pr(px(if closable { 4. } else { 12. }))
-                    .rule(Side::Right, Tone::Hair, &theme)
+                    .when(variant == TabVariant::Tab, |tab| {
+                        tab.rule(Side::Right, Tone::Hair, &theme)
+                    })
                     .step(Step::Body)
                     .map(|tab| {
-                        if shown {
+                        if let Some(mark) = mark {
+                            let ink = if inverted {
+                                theme.onplate()
+                            } else {
+                                theme.ink()
+                            };
+                            tab.relative().text_color(ink).child(mark.layer)
+                        } else if shown {
                             tab.fill(Fill::Panel, &theme)
                         } else {
                             tab.tone(Tone::Muted, &theme)
@@ -768,9 +799,10 @@ impl TabGroupRenderer for TabBar {
                     .on_drop(move |drag: &DragPanel, window, cx| {
                         drop.drop_panel(drag.clone(), Some(ix), true, window, cx);
                     })
-                    .child(label)
+                    .child(crate::theme::turned(inverted, label))
                     .when(closable, |tab| {
-                        tab.child(
+                        tab.child(crate::theme::turned(
+                            inverted,
                             Button::icon_only(
                                 ("dock-close", id.as_u64()),
                                 IconName::Close,
@@ -780,7 +812,7 @@ impl TabGroupRenderer for TabBar {
                             .tab_stop(false)
                             .with_size(Size::XSmall)
                             .on_click(move |_, window, cx| close.close(id, window, cx)),
-                        )
+                        ))
                     })
                     .into_any_element()
             })
@@ -898,7 +930,13 @@ mod tests {
 
     impl Probe {
         fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-            let (area, _) = DockSkin::dock_area("workspace", Some(1), window, cx);
+            Self::with_variant(TabVariant::Tab, window, cx)
+        }
+
+        fn with_variant(variant: TabVariant, window: &mut Window, cx: &mut Context<Self>) -> Self {
+            let (area, skin) = DockSkin::dock_area("workspace", Some(1), window, cx);
+            skin.set_tab_variant(variant, cx);
+            assert_eq!(skin.tab_variant(), variant);
             let files = panel_handle(Page::new("Files", cx));
             let readme = panel_handle(Page::new("README.md", cx));
             let main = panel_handle(Page::new("main.rs", cx));
@@ -951,6 +989,29 @@ mod tests {
             "dock-tab-Log"
         ]
     );
+
+    #[test]
+    fn each_variant_draws_a_distinct_selection() {
+        let variants = [
+            TabVariant::Tab,
+            TabVariant::Outline,
+            TabVariant::Pill,
+            TabVariant::Segmented,
+            TabVariant::Underline,
+            TabVariant::Folder,
+        ];
+        let mut frames = std::collections::BTreeSet::new();
+        for variant in variants {
+            let mut scene = crate::test::SceneTest::new(crate::assets::Assets);
+            let frame = scene.draw(gpui::size(px(720.), px(420.)), |window, cx| {
+                cx.new(|cx| Probe::with_variant(variant, window, cx))
+            });
+            assert!(
+                frames.insert(frame),
+                "{variant:?} repeats another tab variant"
+            );
+        }
+    }
 
     #[gpui::test]
     fn a_tab_shows_its_panel(cx: &mut TestAppContext) {

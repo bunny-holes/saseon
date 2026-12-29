@@ -335,6 +335,8 @@ pub(crate) struct Look {
     wrap: bool,
     count: usize,
     case: Cut,
+    framed: bool,
+    rtl: bool,
 }
 
 impl Look {
@@ -349,23 +351,49 @@ impl Look {
             wrap,
             count,
             case,
+            framed: true,
+            rtl: false,
         }
+    }
+
+    /// Only default and segmented tabs share a frame. Match the physical ends of
+    /// the bar to the logical order the keyboard and drop targets follow.
+    #[cfg(feature = "parts")]
+    pub(crate) fn for_tabs(mut self, framed: bool, rtl: bool) -> Self {
+        self.framed = framed;
+        self.rtl = rtl;
+        if !framed {
+            self.case = Cut::default();
+        }
+        self
     }
 
     /// A tab bar can put another element between a tab and the end of the case.
     #[cfg(any(feature = "parts", test))]
     pub(crate) fn with_extras(mut self, prefix: bool, suffix: bool) -> Self {
-        if prefix {
+        let (left, right) = if self.rtl {
+            (suffix, prefix)
+        } else {
+            (prefix, suffix)
+        };
+        if left {
             self.case.bottom_left = 0.;
         }
-        if suffix {
+        if right {
             self.case.top_right = 0.;
         }
         self
     }
 
-    fn cell_cut(&self, at: usize) -> Cut {
-        super::end_cut(self.case, at == 0, at + 1 == self.count).grown(-Stroke::Hair.px())
+    pub(crate) fn cell_cut(&self, at: usize) -> Cut {
+        let first = at == 0;
+        let last = at + 1 == self.count;
+        let (left, right) = if self.rtl {
+            (last, first)
+        } else {
+            (first, last)
+        };
+        super::end_cut(self.case, left, right).grown(-Stroke::Hair.px())
     }
 
     /// Draws the group's box on `group`.
@@ -376,8 +404,15 @@ impl Look {
         id: ElementId,
     ) -> E {
         let group = group.debug_selector(move || id.to_string()).flex();
+        let group = if self.rtl {
+            group.flex_row_reverse()
+        } else {
+            group
+        };
         let group = if self.wrap {
             group.flex_wrap().gap(px(4.))
+        } else if !self.framed {
+            group.flex_none().h(px(self.height))
         } else {
             let group = group.flex_none().h(px(self.height)).border_1();
             if self.case == Cut::default() {
@@ -472,6 +507,15 @@ pub(crate) struct Extra {
     pub(crate) prefix: Option<AnyElement>,
     pub(crate) suffix: Option<AnyElement>,
     pub(crate) style: gpui::StyleRefinement,
+    pub(crate) mark: Option<CellMark>,
+    pub(crate) overlay: Option<AnyElement>,
+}
+
+/// A tab's own selection mark and the ink and focus outline that go with it.
+pub(crate) struct CellMark {
+    pub(crate) layer: AnyElement,
+    pub(crate) outline: Outline,
+    pub(crate) inverted: bool,
 }
 
 impl Face {
@@ -520,7 +564,12 @@ impl Cell {
         let height = look.height;
         let id = face.id.clone();
         let selector = id.to_string();
-        let fore = if chosen { theme.onplate() } else { theme.ink() };
+        let inverted = chosen && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
+        let fore = if inverted {
+            theme.onplate()
+        } else {
+            theme.ink()
+        };
         let cell = cell
             .debug_selector(move || selector)
             .relative()
@@ -544,17 +593,26 @@ impl Cell {
         } else {
             cell.px(px(if height < 36. { 10. } else { 14. }))
         };
-        let cell = if at > 0 && !look.wrap {
-            cell.border_l_1().border_color(theme.hair())
+        let cell = if at > 0 && !look.wrap && look.framed {
+            let cell = if look.rtl {
+                cell.border_r_1()
+            } else {
+                cell.border_l_1()
+            };
+            cell.border_color(theme.hair())
         } else {
             cell
         };
-        let shape = if look.wrap {
+        let shape = if let Some(mark) = &face.extra.mark {
+            mark.outline
+        } else if look.wrap {
             Outline::current(cx, Chamfer::Key, chosen)
         } else {
             Outline::Cut(look.cell_cut(at))
         };
-        let cell = if chosen {
+        let cell = if let Some(mark) = face.extra.mark {
+            cell.child(mark.layer)
+        } else if chosen {
             // The plate lies over the line of a cell that has one of its own.
             let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
             cell.child(
@@ -567,7 +625,8 @@ impl Cell {
             cell
         };
         let cut_hover = !chosen && look.cell_cut(at) != Cut::default();
-        let cell = if cut_hover && select.is_some() {
+        let enabled = select.is_some() || face.extra.overlay.is_some();
+        let cell = if cut_hover && enabled {
             let group: SharedString = format!("cell-{id}").into();
             cell.group(group.clone()).child(
                 div()
@@ -585,18 +644,22 @@ impl Cell {
             prefix,
             suffix,
             style,
+            overlay,
+            ..
         } = face.extra;
         let cell = cell
             .refine_style(&style)
-            .children(prefix.map(|prefix| turned(chosen, prefix)));
+            .children(prefix.map(|prefix| turned(inverted, prefix)));
         let cell = match face.icon {
             Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
             None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
         };
-        let cell = cell.children(suffix.map(|suffix| turned(chosen, suffix)));
-        let Some(select) = select else {
+        let cell = cell
+            .children(suffix.map(|suffix| turned(inverted, suffix)))
+            .children(overlay);
+        if !enabled {
             return cell.opacity(Fade::Disabled.share()).off();
-        };
+        }
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
         let cell = if chosen || cut_hover {
@@ -609,7 +672,10 @@ impl Cell {
         } else {
             cell
         };
-        let cell = cell.acting(select, at, chosen);
+        let cell = match select {
+            Some(select) => cell.acting(select, at, chosen),
+            None => cell,
+        };
         let cell = match go {
             Some(go) => cell.on_key_down(move |event: &KeyDownEvent, window, cx| {
                 if let Some(to) = Move::of_key(&event.keystroke.key) {
