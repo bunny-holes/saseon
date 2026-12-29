@@ -39,19 +39,22 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 fn alert() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("info", "A new version is ready"))
 }
 
 fn success() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("saved", "Saved to the library").with_variant(AlertVariant::Success))
 }
 
 fn warning() -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(Alert::new("space", "Little room is left").with_variant(AlertVariant::Warning))
 }
 
@@ -61,7 +64,8 @@ fn error(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
         presses => format!("Retried {presses} times"),
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .flex()
         .flex_col()
         .gap(px(8.))
@@ -88,7 +92,7 @@ fn closable(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
             cx.notify();
         }))
     });
-    div().w(px(420.)).children(alert)
+    div().w_full().max_w(px(420.)).children(alert)
 }
 
 #[cfg(test)]

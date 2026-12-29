@@ -1,0 +1,414 @@
+//! The library page: the language on its first page, then the parts by what they are for ([`Group`]), each with its
+//! examples live beside their names, as on a data sheet.
+
+use gpui::{
+    AnyElement, App, AppContext as _, Axis, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Render, Role, ScrollHandle, StatefulInteractiveElement as _, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
+};
+use saseon::ActiveTheme as _;
+use saseon::a11y::static_text;
+use saseon::icon::IconName;
+use saseon::label::Label;
+use saseon::motion::PageSlide;
+use saseon::sidebar::{Sidebar, SidebarMenu, SidebarMenuItem};
+use saseon::space::Space;
+use saseon::styled::{Side, ThemeStyled as _};
+use saseon::text::Step;
+use saseon::theme::{Theme, Tone};
+
+use super::{
+    GAP, NARROW, PADDING, card, drawing, fills, form, icons, lettering, spacing, steps, tokens,
+    type_specimen,
+};
+use crate::groups::Group;
+use crate::parts::{Demo, Part, ROW_PADDING};
+
+/// The width of the list of groups.
+const LIST: f32 = 208.;
+/// The column of the examples' names, as wide as the longest of them.
+const NAMES: f32 = 128.;
+
+/// A part and its examples, each as it was left while its group is on show.
+struct Shown {
+    part: Part,
+    examples: Vec<(&'static str, Entity<Demo>)>,
+}
+
+pub(crate) struct Library {
+    /// The group on show; the language when there is none.
+    group: Option<Group>,
+    parts: Vec<Shown>,
+    scroll: ScrollHandle,
+}
+
+impl Library {
+    /// The library opened at `group`, or at the language.
+    pub(crate) fn new(group: Option<Group>, cx: &mut App) -> Self {
+        Self {
+            group,
+            parts: shown(group, cx),
+            scroll: ScrollHandle::new(),
+        }
+    }
+
+    /// Goes to the top of `group`, or of the language. The examples of the group before are let go.
+    fn open(&mut self, group: Option<Group>, cx: &mut Context<Self>) {
+        if self.group != group {
+            *self = Self::new(group, cx);
+        }
+        self.scroll.set_offset(gpui::Point::default());
+        cx.notify();
+    }
+
+    /// The language and the groups, the one on show with its parts under it.
+    fn list(&self, narrow: bool, cx: &Context<Self>) -> impl IntoElement {
+        let row = |id: &'static str, title: &'static str, icon, group| {
+            SidebarMenuItem::new(title)
+                .id(id)
+                .icon(icon)
+                .active(self.group == group)
+                .on_click(cx.listener(move |library, _, _, cx| library.open(group, cx)))
+        };
+        let groups = Group::ALL.map(|group| {
+            row(group.name(), group.title(), group.icon(), Some(group))
+                .suffix(move |_, cx| {
+                    div()
+                        .step(Step::Mono)
+                        .tone(Tone::Muted, cx.theme())
+                        .child(group.parts().len().to_string())
+                })
+                .when(self.group == Some(group), |row| {
+                    row.default_open(true)
+                        .children(group.parts().iter().enumerate().map(|(at, part)| {
+                            SidebarMenuItem::new(part.title())
+                                .id(format!("go-{}", part.name()))
+                                .on_click(cx.listener(move |library, _, _, cx| {
+                                    // The page's heading is its first child.
+                                    library.scroll.scroll_to_top_of_item(at + 1);
+                                    cx.notify();
+                                }))
+                        }))
+                })
+        });
+        Sidebar::new("groups").w(px(LIST)).collapsed(narrow).child(
+            SidebarMenu::new()
+                .child(row("language", "Language", IconName::Palette, None))
+                .children(groups),
+        )
+    }
+}
+
+/// The examples of every part of `group`, as they start.
+fn shown(group: Option<Group>, cx: &mut App) -> Vec<Shown> {
+    let parts = group.map_or(&[][..], Group::parts);
+    parts
+        .iter()
+        .map(|&part| Shown {
+            part,
+            examples: part
+                .examples()
+                .iter()
+                .map(|&example| {
+                    let demo = cx.new(|_| Demo::new(part, example).in_row());
+                    (example, demo)
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+/// A page's name in the lettering, what it holds in a line, and how much of it there is.
+fn heading(
+    title: &'static str,
+    says: &'static str,
+    count: Option<String>,
+    narrow: bool,
+    theme: &Theme,
+) -> AnyElement {
+    div()
+        .flex_none()
+        .flex()
+        .flex_wrap()
+        .items_end()
+        .justify_between()
+        .gap_by(Space::Gap)
+        .child(
+            div()
+                .min_w_0()
+                .child(static_text(
+                    "library-title",
+                    title,
+                    div()
+                        .step(if narrow { Step::Figure } else { Step::Sign })
+                        .child(title),
+                ))
+                .child(static_text(
+                    "library-says",
+                    says,
+                    div().step(Step::Body).tone(Tone::Muted, theme).child(says),
+                )),
+        )
+        .when_some(count, |row, count| {
+            row.child(static_text(
+                "library-count",
+                count.clone(),
+                Label::micro(count).text_color(theme.muted()),
+            ))
+        })
+        .into_any_element()
+}
+
+/// The language itself: what every part is drawn from. The cards side by side are about as tall as each other.
+fn language(theme: &Theme) -> AnyElement {
+    div()
+        .flex_none()
+        .flex()
+        .flex_wrap()
+        .gap(px(GAP))
+        .child(card("COLOUR", tokens(theme), theme))
+        .child(card("FILLS & TONES", fills(theme), theme))
+        .child(card("TYPE", type_specimen(theme), theme))
+        .child(card("LETTERING", lettering(theme), theme))
+        .child(card("TEXT STEPS", steps(theme), theme))
+        .child(card("SPACE", spacing(theme), theme))
+        .child(card("FORM", form(theme), theme))
+        .child(card("DRAWING", drawing(theme), theme))
+        .child(card("ICONS", icons(theme), theme))
+        .into_any_element()
+}
+
+/// A part: its name over its examples, each beside the name an address takes it by.
+fn sheet(shown: &Shown, narrow: bool, theme: &Theme) -> AnyElement {
+    let title = shown.part.title();
+    let last = shown.examples.len() - 1;
+    div()
+        .id(shown.part.name())
+        .role(Role::Group)
+        .aria_label(title.clone())
+        .flex_none()
+        .flex()
+        .flex_col()
+        .child(
+            div()
+                .step(Step::Name)
+                .pb(px(Space::Near.px()))
+                .rule(Side::Bottom, Tone::Hair, theme)
+                .child(title),
+        )
+        .children(shown.examples.iter().enumerate().map(|(at, (name, demo))| {
+            div()
+                .flex()
+                .when(narrow, gpui::Styled::flex_col)
+                .when(at < last, |row| row.rule(Side::Bottom, Tone::Faint, theme))
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(NAMES))
+                        .pt(px(ROW_PADDING))
+                        .child(static_text(
+                            format!("{}-{name}", shown.part.name()),
+                            *name,
+                            div().step(Step::Mono).tone(Tone::Muted, theme).child(*name),
+                        )),
+                )
+                .child(div().flex_1().min_w_0().child(demo.clone()))
+        }))
+        .into_any_element()
+}
+
+impl Render for Library {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = *cx.theme();
+        // The list of groups then folds to its icons, and an example stands under its name.
+        let narrow = window.viewport_size().width < px(NARROW);
+        // What the home indicator covers on a phone; nothing on a desktop.
+        let safe = window.insets().safe_area;
+        let edge = px(if narrow { Space::Inset.px() } else { PADDING });
+        let page = div()
+            .id("library")
+            .size_full()
+            .overflow_y_scroll()
+            .track_scroll(&self.scroll)
+            .flex()
+            .flex_col()
+            .gap_by(Space::Wide)
+            .pt(px(GAP))
+            .pr(edge + safe.right)
+            .pb(edge + safe.bottom)
+            .pl(edge);
+        let page = if let Some(group) = self.group {
+            let count = format!("{} PARTS", self.parts.len());
+            page.child(heading(
+                group.title(),
+                group.says(),
+                Some(count),
+                narrow,
+                &theme,
+            ))
+            .children(self.parts.iter().map(|part| sheet(part, narrow, &theme)))
+        } else {
+            page.child(heading(
+                "Language",
+                "What every part is drawn from.",
+                None,
+                narrow,
+                &theme,
+            ))
+            .child(language(&theme))
+        };
+        let at = self.group.map_or(0, |group| group as usize + 1);
+        div()
+            .size_full()
+            .flex()
+            .pl(safe.left)
+            .child(self.list(narrow, cx))
+            .child(div().flex_1().min_w_0().h_full().child(PageSlide::new(
+                "library-travel",
+                at,
+                Axis::Vertical,
+                page,
+            )))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Modifiers, TestAppContext, VisualTestContext, size};
+    use saseon::assets::Assets;
+    use saseon::test::{self, SceneTest, a11y_tree};
+    use saseon::theme::{Scheme, ThemeMode};
+
+    use super::*;
+    use crate::WINDOW;
+
+    /// A phone's window.
+    const PHONE: (f32, f32) = (390., 780.);
+
+    fn set(look: ThemeMode, cx: &mut App) {
+        saseon::init(cx);
+        cx.set_global(Theme::new(&Scheme::SASEON, look));
+        cx.set_reduce_motion(true);
+    }
+
+    fn open(
+        cx: &mut TestAppContext,
+        group: Option<Group>,
+        (width, height): (f32, f32),
+    ) -> (Entity<Library>, VisualTestContext) {
+        cx.update(|cx| set(ThemeMode::Light, cx));
+        cx.update(|cx| test::system(cx, gpui::OperatingSystem::Mac));
+        let (library, window) = test::open(cx, move |_, cx| Library::new(group, cx));
+        window.simulate_resize(size(px(width), px(height)));
+        window.run_until_parked();
+        (library, window)
+    }
+
+    fn click(window: &mut VisualTestContext, id: &'static str) {
+        let at = window.debug_bounds(id).expect(id).center();
+        window.simulate_click(at, Modifiers::none());
+        window.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn a_press_on_a_group_shows_its_parts_and_one_on_a_part_goes_to_it(cx: &mut TestAppContext) {
+        let (library, mut window) = open(cx, None, WINDOW);
+        for group in Group::ALL {
+            click(&mut window, group.name());
+            let tree = a11y_tree(&mut window);
+            for part in group.parts() {
+                let title = format!("Group \"{}\"", part.title());
+                assert!(tree.contains(&title), "no {title} in {}", group.name());
+            }
+        }
+        let top = |window: &VisualTestContext| {
+            library.read_with(window, |library, _| library.scroll.top_item())
+        };
+        click(&mut window, "data");
+        assert_eq!(top(&window), 0, "a group opens at its heading");
+        click(&mut window, "go-table");
+        let table = Group::Data.parts().iter().position(|&p| p == Part::Table);
+        assert_eq!(Some(top(&window) - 1), table);
+        click(&mut window, "data");
+        assert_eq!(top(&window), 0, "a press on its row goes back up");
+    }
+
+    #[gpui::test]
+    fn an_example_stays_as_it_is_left_until_its_group_is(cx: &mut TestAppContext) {
+        let (_, mut window) = open(cx, Some(Group::Status), WINDOW);
+        let untouched = "Not retried yet";
+        assert!(a11y_tree(&mut window).contains(untouched));
+        click(&mut window, "retry");
+        click(&mut window, "go-meter");
+        assert!(!a11y_tree(&mut window).contains(untouched));
+        click(&mut window, "data");
+        click(&mut window, "status");
+        assert!(a11y_tree(&mut window).contains(untouched));
+    }
+
+    /// In the gallery's own window and on a phone, where only two months side by side have no room.
+    #[gpui::test]
+    fn no_example_runs_past_its_row(cx: &mut TestAppContext) {
+        for (width, edge, wider) in [
+            (WINDOW.0, PADDING, &[][..]),
+            (PHONE.0, Space::Inset.px(), &[Part::Calendar][..]),
+        ] {
+            for group in Group::ALL {
+                let (library, mut window) = open(cx, Some(group), (width, 9000.));
+                let rows: Vec<_> = library.read_with(&window, |library, _| {
+                    // The page's heading is its first child.
+                    let places = (1..).map_while(|at: usize| library.scroll.bounds_for_item(at));
+                    group.parts().iter().copied().zip(places).collect()
+                });
+                assert_eq!(rows.len(), group.parts().len());
+                let past = window.update(|window, _| {
+                    let scale = window.scale_factor();
+                    let end = (width - edge + 0.5) * scale;
+                    let quads = window.painted_quads();
+                    let past = quads.iter().filter(|quad| {
+                        quad.bounds.intersect(&quad.content_mask.bounds).right().0 > end
+                    });
+                    let tops: Vec<f32> = past.map(|quad| quad.bounds.top().0 / scale).collect();
+                    rows.iter()
+                        .filter(|(_, row)| {
+                            let row = f32::from(row.top())..f32::from(row.bottom());
+                            tops.iter().any(|top| row.contains(top))
+                        })
+                        .map(|(part, _)| *part)
+                        .collect::<Vec<_>>()
+                });
+                let known: Vec<_> = wider.iter().filter(|p| group.parts().contains(p)).collect();
+                assert_eq!(past.iter().collect::<Vec<_>>(), known, "at {width}");
+                window.update(|window, _| window.remove_window());
+            }
+        }
+    }
+
+    #[gpui::test]
+    fn a_group_keeps_what_a_screen_reader_is_told(cx: &mut TestAppContext) {
+        for (room, name) in [(WINDOW, "window"), (PHONE, "phone")] {
+            let (_, mut window) = open(cx, Some(Group::Navigation), room);
+            insta::assert_snapshot!(format!("structure_{name}"), a11y_tree(&mut window));
+        }
+    }
+
+    #[test]
+    fn a_group_keeps_its_scene() {
+        for (look, (width, height), name) in [
+            (ThemeMode::Light, WINDOW, "window"),
+            (ThemeMode::Dark, PHONE, "phone"),
+        ] {
+            let mut scene = SceneTest::new(Assets);
+            scene
+                .app()
+                .update(|cx| test::system(cx, gpui::OperatingSystem::Mac));
+            scene.app().update(|cx| set(look, cx));
+            insta::assert_snapshot!(
+                format!("scene_{name}"),
+                scene.draw(size(px(width), px(height)), |_, cx| {
+                    cx.new(|cx| Library::new(Some(Group::Navigation), cx))
+                })
+            );
+        }
+    }
+}

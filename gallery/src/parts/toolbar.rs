@@ -31,7 +31,8 @@ pub(super) fn draw(_: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
         })
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             Toolbar::new("editor")
                 .group(

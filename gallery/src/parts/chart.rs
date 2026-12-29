@@ -84,7 +84,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .into_any_element(),
     };
     div()
-        .w(px(360.))
+        .w_full()
+        .max_w(px(360.))
         .h(px(220.))
         .p(px(12.))
         .bg(cx.theme().panel())

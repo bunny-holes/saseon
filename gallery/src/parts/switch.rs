@@ -42,7 +42,7 @@ fn switch(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
 }
 
 fn with_a_label(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Switch::new("keep")
             .label("Keep in sync")
             .icon(IconName::Link)

@@ -66,7 +66,11 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             .child(stepper.vertical().small())
             .into_any_element()
     } else {
-        div().w(px(520.)).child(stepper).into_any_element()
+        div()
+            .w_full()
+            .max_w(px(520.))
+            .child(stepper)
+            .into_any_element()
     }
 }
 

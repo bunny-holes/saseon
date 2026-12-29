@@ -98,7 +98,8 @@ pub(super) fn draw(_: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(700.))
+        .w_full()
+        .max_w(px(700.))
         .h(px(220.))
         .child(
             Settings::new("settings")

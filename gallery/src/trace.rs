@@ -452,6 +452,13 @@ mod tests {
             assert!(events.contains("header #f5f5f3 > #ebebe9"), "{events}");
             assert!(events.contains("header #ebebe9 > #f5f5f3"), "{events}");
         });
+        // The tools are on the page of examples.
+        let tab = window
+            .debug_bounds("pages-tab-1")
+            .expect("the tab is visible")
+            .center();
+        window.simulate_click(tab, Modifiers::none());
+        window.run_until_parked();
         let at = window
             .debug_bounds("target")
             .expect("tool is visible")

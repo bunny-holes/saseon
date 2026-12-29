@@ -80,7 +80,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             .child(CarouselNext::new(&state).small())
     } else {
         carousel
-            .w(px(320.))
+            .w_full()
+            .max_w(px(320.))
             .child(content)
             .child(CarouselPrevious::new(&state))
             .child(CarouselNext::new(&state))
@@ -92,6 +93,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             )
     };
     div()
+        .w_full()
         .px(px(64.))
         .py(px(if example == "vertical" { 48. } else { 8. }))
         .child(carousel)

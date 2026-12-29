@@ -30,7 +30,7 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 }
 
 fn meter() -> impl IntoElement {
-    div().w(px(420.)).child(
+    div().w_full().max_w(px(420.)).child(
         Meter::new("charge")
             .accessibility_label("Charge")
             .value(62.)
@@ -43,7 +43,8 @@ fn limit() -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_by(Space::Section)
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             Meter::new("before")
                 .accessibility_label("Load")
@@ -65,7 +66,8 @@ fn range() -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_by(Space::Near)
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             Readout::new("signal")
                 .label("Signal")
@@ -93,7 +95,8 @@ fn sizes() -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_by(Space::Inset)
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .children(sizes.map(|(id, size)| {
             Meter::new(id)
                 .accessibility_label("Charge")

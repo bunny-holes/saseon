@@ -1,6 +1,7 @@
-//! The one view: a header, then a card for each part of the line language.
+//! The gallery's window: a header with its pages, the library, the examples and the screens, over the one on show.
 
 mod examples;
+mod library;
 
 use examples::Examples;
 use gpui::prelude::FluentBuilder as _;
@@ -9,6 +10,7 @@ use gpui::{
     InteractiveElement as _, IntoElement, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Window, div, px, svg,
 };
+use library::Library;
 use saseon::a11y::static_text;
 use saseon::alert::{Alert, AlertVariant};
 use saseon::button::{Button, ButtonVariant, ButtonVariants as _};
@@ -48,6 +50,7 @@ use saseon::tooltip::TooltipLabel;
 use saseon::window_border::WindowBorder;
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
 
+use crate::groups::Group;
 use crate::screens::Screen;
 
 /// The platform the gallery was built for, as its header names it: in capitals, as a micro line shows it.
@@ -63,6 +66,8 @@ const PLATFORM: &str = if cfg!(target_family = "wasm") {
     "LINUX"
 };
 
+/// The width of a window under which it is laid out as a phone's.
+const NARROW: f32 = 760.;
 const PADDING: f32 = 28.;
 const GAP: f32 = 24.;
 /// A card's width before it grows into the room left in its row: two side by side in a desktop window, one on a phone.
@@ -73,27 +78,29 @@ const TILE: (f32, f32) = (120., 80.);
 const RING: f32 = 36.;
 const ICON: f32 = 20.;
 
-/// The gallery's pages, in the order of their tabs.
+/// The gallery's pages, in the order of their tabs: from what a part is drawn from to what the parts make.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Page {
-    /// A few parts at work.
-    Examples,
-    /// Every part, the colours and the drawing.
+    /// The language, and every part by what it is for.
     Library,
+    /// A few parts at work together, a card for each few.
+    Examples,
     /// Whole screens, as a product has them.
     Screens,
 }
 
 impl Page {
-    const ALL: [Self; 3] = [Self::Examples, Self::Library, Self::Screens];
+    const ALL: [Self; 3] = [Self::Library, Self::Examples, Self::Screens];
 }
 
 /// Every part of saseon, in the theme the window's look takes.
 pub(crate) struct Gallery {
     /// The platform the header names, in capitals.
     platform: &'static str,
-    examples: Examples,
     page: Page,
+    /// The group the library opens at, or the language, and the library itself, made when it is shown.
+    library: (Option<Group>, Option<Entity<Library>>),
+    examples: Examples,
     /// The screen on the Screens page, with its view, made when it is shown.
     screen: (Screen, Option<AnyView>),
     /// The four switches in CONTROLS, then its checkbox.
@@ -119,8 +126,9 @@ impl Gallery {
     pub(crate) const fn new() -> Self {
         Self {
             platform: PLATFORM,
+            page: Page::Library,
+            library: (None, None),
             examples: Examples::new(),
-            page: Page::Examples,
             screen: (Screen::Desk, None),
             switches: [false, true, true, false, false],
             answer: None,
@@ -134,9 +142,21 @@ impl Gallery {
             lines: None,
         }
     }
-}
 
-impl Gallery {
+    /// The gallery opened at `group` of its library, or at the language.
+    pub(crate) const fn opened_at(group: Option<Group>) -> Self {
+        let mut gallery = Self::new();
+        gallery.library.0 = group;
+        gallery
+    }
+
+    fn library(&mut self, cx: &mut Context<Self>) -> Entity<Library> {
+        let (group, library) = &mut self.library;
+        library
+            .get_or_insert_with(|| cx.new(|cx| Library::new(*group, cx)))
+            .clone()
+    }
+
     /// The Screens page: which of them is shown, in which scheme and look, over the screen itself.
     fn screens(&mut self, cx: &mut Context<Self>) -> Div {
         let theme = *cx.theme();
@@ -183,8 +203,7 @@ impl Gallery {
                 cx.notify();
             }));
         div()
-            .flex_1()
-            .min_h_0()
+            .size_full()
             .flex()
             .flex_col()
             .child(
@@ -218,18 +237,6 @@ impl Gallery {
     }
 }
 
-#[cfg(all(test, target_os = "macos"))]
-impl Gallery {
-    /// The gallery on its library page, or on its examples.
-    pub(crate) const fn opened_at(library: bool) -> Self {
-        let mut gallery = Self::new();
-        if library {
-            gallery.page = Page::Library;
-        }
-        gallery
-    }
-}
-
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = &cx.theme().clone();
@@ -237,6 +244,7 @@ impl Render for Gallery {
         crate::trace::observe_frame(window, cx);
         // What the status bar and the home indicator cover on a phone; nothing on a desktop.
         let safe = window.insets().safe_area;
+        let narrow = window.viewport_size().width < px(NARROW);
         let fields = self
             .fields
             .get_or_insert_with(|| {
@@ -268,7 +276,34 @@ impl Render for Gallery {
                 ]
             })
             .clone();
-        let screens = (self.page == Page::Screens).then(|| self.screens(cx));
+        let page = match self.page {
+            Page::Library => self.library(cx).into_any_element(),
+            Page::Screens => self.screens(cx).into_any_element(),
+            Page::Examples => div()
+                .id("examples")
+                .size_full()
+                .overflow_y_scroll()
+                .flex()
+                .flex_col()
+                .pt(px(GAP))
+                .pr(px(PADDING) + safe.right)
+                .pb(px(PADDING) + safe.bottom)
+                .pl(px(PADDING) + safe.left)
+                .child(
+                    self.examples
+                        .cards(theme, cx)
+                        .child(card("CHOOSING", choosing(self, cx), theme))
+                        .child(card("TYPING", typing(fields), theme))
+                        .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
+                        .child(card("NOTICES", notices(), theme))
+                        .child(card("CONTROLS", controls(self.switches, cx), theme))
+                        .child(card("CARDS & ROWS", things(theme), theme))
+                        .child(card("ASK", ask(self.answer, cx), theme))
+                        .child(card("DIALOG & DARK", dialog_and_dark(), theme))
+                        .child(card("MESSAGE LIST", message_list(&lines, theme, cx), theme)),
+                )
+                .into_any_element(),
+        };
         let root = div();
         #[cfg(any(test, feature = "trace"))]
         let root = crate::trace::listen(root, cx);
@@ -280,135 +315,78 @@ impl Render for Gallery {
             .text_color(theme.ink())
             .font_family(SANS)
             .child(
-                header(theme, self, cx)
+                header(theme, self, narrow, cx)
                     .pt(px(14.) + safe.top)
                     .pb(px(14.))
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
-            .child(
-                div().flex_1().min_h_0().child(PageSlide::new(
-                    "gallery-travel",
-                    self.page as usize,
-                    gpui::Axis::Horizontal,
-                    div()
-                        .size_full()
-                        .flex()
-                        .flex_col()
-                        .child(if let Some(screens) = screens {
-                            screens.into_any_element()
-                        } else {
-                            div()
-                                .id(if self.page == Page::Library {
-                                    "library"
-                                } else {
-                                    "examples"
-                                })
-                                .flex_1()
-                                .min_h_0()
-                                .overflow_y_scroll()
-                                .flex()
-                                .flex_col()
-                                .pt(px(GAP))
-                                .pr(px(PADDING) + safe.right)
-                                .pb(px(PADDING) + safe.bottom)
-                                .pl(px(PADDING) + safe.left)
-                                .child(if self.page == Page::Library {
-                                    div()
-                                        .flex_none()
-                                        .flex()
-                                        .flex_wrap()
-                                        .gap(px(GAP))
-                                        .child(card("COLOUR", tokens(theme), theme))
-                                        .child(card("TYPE", type_specimen(theme), theme))
-                                        .child(card("LETTERING", lettering(theme), theme))
-                                        .child(card("FORM", form(theme), theme))
-                                        .child(card("DRAWING", drawing(theme), theme))
-                                        .child(card("CONTROLS", controls(self.switches, cx), theme))
-                                        .child(card("ICONS", icons(theme), theme))
-                                        .child(card("ASK", ask(self.answer, cx), theme))
-                                        .child(card("FILLS & TONES", fills(theme), theme))
-                                        .child(card("TEXT STEPS", steps(theme), theme))
-                                        .child(card("SPACE", spacing(theme), theme))
-                                        .child(card("CHOOSING", choosing(self, cx), theme))
-                                        .child(card("TYPING", typing(fields), theme))
-                                        .child(card("SLIDERS", sliders(&pulls, self, cx), theme))
-                                        .child(card("NOTICES", notices(), theme))
-                                        .child(card("CARDS & ROWS", things(theme), theme))
-                                        .child(card(
-                                            "MESSAGE LIST",
-                                            message_list(&lines, theme, cx),
-                                            theme,
-                                        ))
-                                        .child(card("DIALOG & DARK", dialog_and_dark(), theme))
-                                } else {
-                                    self.examples.cards(theme, cx)
-                                })
-                                .into_any_element()
-                        }),
-                )),
-            )
+            .child(div().flex_1().min_h_0().child(PageSlide::new(
+                "gallery-travel",
+                self.page as usize,
+                gpui::Axis::Horizontal,
+                page,
+            )))
     }
 }
 
-fn header(theme: &Theme, gallery: &Gallery, cx: &Context<Gallery>) -> Div {
-    let platform = gallery.platform;
+/// The name, the pages and the platform in a strip. In a narrow window the pages take a row of their own, and the line
+/// beside the name goes.
+fn header(theme: &Theme, gallery: &Gallery, narrow: bool, cx: &Context<Gallery>) -> Div {
     let bar = strip(theme);
     #[cfg(any(test, feature = "trace"))]
     let bar = saseon::test::ControlTrace::watch(bar, "header", None, cx);
-    bar.flex_wrap()
-        .justify_between()
-        .gap(px(16.))
-        .child(
+    let name = div()
+        .relative()
+        .px(px(14.))
+        .py(px(4.))
+        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
+        .child(static_text(
+            "name",
+            "Saseon",
             div()
-                .flex()
-                .items_center()
-                .gap(px(16.))
-                .child(
-                    div()
-                        .relative()
-                        .px(px(14.))
-                        .py(px(4.))
-                        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
-                        .child(static_text(
-                            "name",
-                            "Saseon",
-                            div()
-                                .step(Step::Sign)
-                                .text_color(theme.onaccent())
-                                .child("Saseon"),
-                        )),
-                )
-                .child(static_text(
-                    "tagline",
-                    "A line language for GPUI",
-                    Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink()),
-                )),
-        )
-        .child(
-            TabBar::new("pages")
-                .accessibility_label("Pages")
-                .child(Tab::new().label("Examples"))
-                .child(Tab::new().label("Library"))
-                .child(Tab::new().label("Screens"))
-                .selected_index(gallery.page as usize)
-                .on_click(cx.listener(|this, at: &usize, _, cx| {
-                    this.page = Page::ALL[*at];
-                    cx.notify();
-                })),
-        )
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .gap(px(10.))
-                .child(static_text(
-                    "platform",
-                    platform,
-                    Label::micro(platform).text_color(theme.ink()),
-                ))
-                .child(live_ring(20., theme.ink())),
-        )
+                .step(Step::Sign)
+                .text_color(theme.onaccent())
+                .child("Saseon"),
+        ));
+    let pages = TabBar::new("pages")
+        .accessibility_label("Pages")
+        .child(Tab::new().label("Library"))
+        .child(Tab::new().label("Examples"))
+        .child(Tab::new().label("Screens"))
+        .selected_index(gallery.page as usize)
+        .on_click(cx.listener(|this, at: &usize, _, cx| {
+            this.page = Page::ALL[*at];
+            cx.notify();
+        }));
+    let platform = div()
+        .flex()
+        .items_center()
+        .gap(px(10.))
+        .child(static_text(
+            "platform",
+            gallery.platform,
+            Label::micro(gallery.platform).text_color(theme.ink()),
+        ))
+        .child(live_ring(20., theme.ink()));
+    let bar = bar.flex_wrap().justify_between().gap(px(16.));
+    if narrow {
+        return bar.child(name).child(platform).child(pages);
+    }
+    bar.child(
+        div()
+            .flex()
+            .items_center()
+            .gap(px(16.))
+            .child(name)
+            .child(static_text(
+                "tagline",
+                "A line language for GPUI",
+                Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink()),
+            )),
+    )
+    .child(pages)
+    .child(platform)
 }
 
 /// A box with its name over what it shows, the name read as it is shown.
@@ -927,7 +905,8 @@ fn icons(theme: &Theme) -> impl IntoElement {
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::DRAWN.map(|icon| {
+        // One by one, as an array of them all would fill the stack; see `parts::icon`.
+        .children(IconName::DRAWN.iter().map(|icon| {
             svg()
                 .path(icon.path())
                 .size(px(ICON))
@@ -1613,12 +1592,19 @@ mod tests {
 
     const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
-    /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it.
+    /// The gallery as it is drawn on macOS, so the scene is the same whichever OS draws it. It opens on its library.
     fn library() -> Gallery {
         Gallery {
             platform: "MACOS",
-            page: Page::Library,
             ..Gallery::new()
+        }
+    }
+
+    /// The same on the page of examples.
+    fn examples() -> Gallery {
+        Gallery {
+            page: Page::Examples,
+            ..library()
         }
     }
 
@@ -1669,7 +1655,7 @@ mod tests {
     fn the_gallery_changes_look_and_resets_its_example(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
-        let (gallery, window) = cx.add_window_view(|_, _| library());
+        let (gallery, window) = cx.add_window_view(|_, _| examples());
         // As wide as the window, so the switches stand where its scene has them, and tall enough that every card is in
         // view without scrolling.
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 3.)));
@@ -1725,7 +1711,7 @@ mod tests {
             saseon::app::install(cx, saseon::app::Commands::new("saseon"));
         });
         cx.update(|cx| saseon::test::system(cx, gpui::OperatingSystem::Mac));
-        let (_, mut window) = test::open(cx, |_, _| library());
+        let (_, mut window) = test::open(cx, |_, _| examples());
         let window = &mut window;
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1 * 5.)));
         window.run_until_parked();

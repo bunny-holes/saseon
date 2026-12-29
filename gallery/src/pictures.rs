@@ -18,6 +18,7 @@ use saseon::assets::Assets;
 use saseon::theme::{Theme, ThemeMode};
 
 use crate::gallery::Gallery;
+use crate::groups::Group;
 use crate::parts::{Demo, Part};
 use crate::screens::Screen;
 use crate::{WINDOW, scheme};
@@ -71,20 +72,50 @@ fn macos_pictures() {
     }
 }
 
-#[test]
-#[ignore = "draws the gallery's library page whole, for the last comparison"]
-fn library_pictures() {
+/// Draws a page of the library whole, a group of parts or the language: in light at a desktop's width and in dark at a
+/// phone's, so each is seen in both. A part's own pictures are in both looks.
+fn library_pictures(group: Option<Group>) {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots");
     fs::create_dir_all(&folder).expect("the target folder is ours to write");
-    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+    let name = group.map_or("language", Group::name);
+    for (look, width, of) in [
+        (ThemeMode::Light, WINDOW.0, "light"),
+        (ThemeMode::Dark, PHONE.0, "phone"),
+    ] {
         picture(
             look,
-            (WINDOW.0, WINDOW.1 * 5.),
-            &folder.join(format!("library-{name}.png")),
-            || Gallery::opened_at(true),
+            // As tall as the longest of them; Metal draws no taller.
+            (width, 8000.),
+            &folder.join(format!("library-{name}-{of}.png")),
+            move || Gallery::opened_at(group),
         );
     }
 }
+
+macro_rules! library_pictures {
+    ($($name:ident => $group:expr),* $(,)?) => {
+        $(
+            #[test]
+            #[ignore = "draws the gallery's library pages whole, for the last comparison"]
+            fn $name() {
+                library_pictures($group);
+            }
+        )*
+    };
+}
+
+library_pictures!(
+    library_pictures_language => None,
+    library_pictures_actions => Some(Group::Actions),
+    library_pictures_choices => Some(Group::Choices),
+    library_pictures_fields => Some(Group::Fields),
+    library_pictures_navigation => Some(Group::Navigation),
+    library_pictures_overlays => Some(Group::Overlays),
+    library_pictures_status => Some(Group::Status),
+    library_pictures_data => Some(Group::Data),
+    library_pictures_content => Some(Group::Content),
+    library_pictures_layout => Some(Group::Layout),
+);
 
 /// The window a screen is drawn in, wide enough for its board beside its column, and a phone's.
 const SCREEN: (f32, f32) = (1200., 780.);
@@ -125,8 +156,7 @@ fn part_pictures(share: usize) {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/shots/parts");
     fs::create_dir_all(&folder).expect("the target folder is ours to write");
     let only = std::env::var("SASEON_PART").ok();
-    let examples = Part::ALL
-        .into_iter()
+    let examples = Part::all()
         .filter(|part| only.as_deref().is_none_or(|only| only == part.name()))
         .flat_map(|part| part.examples().iter().map(move |example| (part, *example)));
     for (part, example) in examples.skip(share).step_by(SHARES) {

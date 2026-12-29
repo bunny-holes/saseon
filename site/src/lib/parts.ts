@@ -1,6 +1,6 @@
-// The parts of saseon with a page, in the order of the list. What a page shows of its part is read out of the Rust
-// (`rust.ts`); what is here is what the Rust cannot say: when to use it, and the GPUI Kit part it answers to. The
-// gallery's `Part::name`s must be these and no others (`partNames`).
+// The parts of saseon with a page. What a page shows of its part is read out of the Rust (`rust.ts`), and so are the
+// groups the parts are listed in (`partGroups`); what is here is what the Rust cannot say: when to use it, and the GPUI
+// Kit part it answers to. The gallery's `Part::name`s must be these and no others (`partNames`).
 
 import * as messages from "#lib/paraglide/messages.js";
 
@@ -345,7 +345,7 @@ export const parts: Part[] = [
     use: messages.part_menu,
   },
   {
-    name: "native_menu",
+    name: "native-menu",
     types: [{ type: "NativeMenu", module: "native_menu", file: "src/native_menu.rs" }],
     kit: "native_menu::NativeMenu",
     on: ["ground", "panel"],
@@ -893,9 +893,9 @@ export function partNamed(name: string): Part | undefined {
   return parts.find((part) => part.name === name);
 }
 
-/** The heading of a part's page: its types' names. */
+/** What a part is called: its first type's name. */
 export function title(part: Part): string {
-  return part.types.map(({ type }) => type).join(", ");
+  return part.types[0].type;
 }
 
 /**
@@ -912,6 +912,38 @@ export function partNames(partsRs: string): string[] {
     if (!names.includes(name)) throw new Error(`gallery/src/parts.rs: no part named ${name}`);
   }
   return names;
+}
+
+/** A group of the parts, by what they are for, with the names of its parts in the gallery's order. */
+export interface Group {
+  name: string;
+  parts: string[];
+}
+
+/**
+ * The groups of `gallery/src/groups.rs` in the order of its `parts` (`Self::Actions => &[Part::Button, …]`), each by the
+ * name its `name` gives it, with the names `gallery/src/parts.rs` gives its parts. A part in no group, or in two, stops
+ * the build.
+ */
+export function partGroups(groupsRs: string, partsRs: string): Group[] {
+  const names = (source: string) =>
+    new Map([...source.matchAll(/Self::(\w+) => "([a-z-]+)",/g)].map(([, from, to]) => [from, to]));
+  const [groupName, partName] = [names(groupsRs), names(partsRs)];
+  const groups = [...groupsRs.matchAll(/Self::(\w+) => &\[([^\]]+)\]/g)].map(([, group, held]) => ({
+    name: groupName.get(group) ?? "",
+    parts: [...held.matchAll(/Part::(\w+)/g)].map(([, part]) => partName.get(part) ?? part),
+  }));
+  const grouped = groups.flatMap((group) => group.parts);
+  for (const name of new Set([...partName.values(), ...grouped])) {
+    const times = grouped.filter((part) => part === name).length;
+    if (times !== 1) throw new Error(`gallery/src/groups.rs: ${name} is in ${times} groups`);
+  }
+  return groups;
+}
+
+/** A group's heading and its line. */
+export function groupWords(name: string): { title: Message; says: Message } {
+  return { title: message(`group_${name}`), says: message(`group_${name}_says`) };
 }
 
 /** The message named `key`; a name with no words stops the build, in English and Korean alike. */

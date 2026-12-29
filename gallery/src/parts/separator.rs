@@ -24,7 +24,12 @@ pub(super) fn draw(example: &str, _: &Demo, _: &Context<Demo>) -> AnyElement {
 }
 
 fn column() -> gpui::Div {
-    div().flex().flex_col().gap(px(12.)).w(px(320.))
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .w_full()
+        .max_w(px(320.))
 }
 
 fn separator() -> impl IntoElement {

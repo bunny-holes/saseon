@@ -45,7 +45,8 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         return div().into_any_element();
     };
     div()
-        .w(px(320.))
+        .w_full()
+        .max_w(px(320.))
         .h(px(200.))
         .border_1()
         .border_color(cx.theme().hair())

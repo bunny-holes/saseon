@@ -30,7 +30,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
 
 /// Rows down a column, as a list holds them.
 fn rows() -> gpui::Div {
-    div().w(px(420.)).flex().flex_col().gap(px(4.))
+    div().w_full().max_w(px(420.)).flex().flex_col().gap(px(4.))
 }
 
 fn list_item(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
@@ -63,7 +63,8 @@ fn large() -> impl IntoElement {
         ("thinkpad", "192.168.0.34", None),
     ];
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .flex()
         .flex_col()
         .children(devices.map(|(name, address, latency)| {

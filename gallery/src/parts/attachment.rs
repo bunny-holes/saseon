@@ -50,7 +50,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
                     .media(AttachmentMedia::new().child("PNG"))
                     .content(AttachmentContent::new().title(AttachmentTitle::new(name)))
             }))
-            .w(px(420.))
+            .w_full()
+            .max_w(px(420.))
             .into_any_element();
     }
     div()

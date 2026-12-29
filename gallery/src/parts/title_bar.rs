@@ -30,27 +30,37 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 }
 
 fn title_bar(cx: &Context<Demo>) -> impl IntoElement {
-    div().id("window").w(px(420.)).h(px(80.)).child(
-        WindowBorder::new().child(
-            TitleBar::new()
-                .on_close_window(|_, _, _| {})
-                .child(Label::micro("TITLE").text_color(cx.theme().ink())),
-        ),
-    )
+    div()
+        .id("window")
+        .w_full()
+        .max_w(px(420.))
+        .h(px(80.))
+        .child(
+            WindowBorder::new().child(
+                TitleBar::new()
+                    .on_close_window(|_, _, _| {})
+                    .child(Label::micro("TITLE").text_color(cx.theme().ink())),
+            ),
+        )
 }
 
 fn close_only(cx: &Context<Demo>) -> impl IntoElement {
-    div().id("small-window").w(px(420.)).h(px(80.)).child(
-        WindowBorder::new()
-            .cut(Cut::top_right(16.))
-            .marks(false)
-            .child(
-                TitleBar::new()
-                    .on_close_window(|_, _, _| {})
-                    .keys([WindowKey::Close])
-                    .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
-            ),
-    )
+    div()
+        .id("small-window")
+        .w_full()
+        .max_w(px(420.))
+        .h(px(80.))
+        .child(
+            WindowBorder::new()
+                .cut(Cut::top_right(16.))
+                .marks(false)
+                .child(
+                    TitleBar::new()
+                        .on_close_window(|_, _, _| {})
+                        .keys([WindowKey::Close])
+                        .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
+                ),
+        )
 }
 
 #[cfg(test)]

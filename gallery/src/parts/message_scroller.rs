@@ -44,7 +44,8 @@ fn message_scroller(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     let muted = cx.theme().muted();
     let add = lines.clone();
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .flex()
         .flex_col()
         .gap(px(12.))

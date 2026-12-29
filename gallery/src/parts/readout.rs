@@ -104,7 +104,8 @@ fn in_a_row() -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_by(Space::Near)
-        .w(px(300.))
+        .w_full()
+        .max_w(px(300.))
         .children(rows.map(|(name, latency)| {
             div()
                 .flex()

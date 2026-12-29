@@ -4,26 +4,27 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #d4d4d2    0,0 720x240
-quad  #f5f5f3    24,24 696x192
-quad  #88888e    24,24 696x1
+quad  #f5f5f3    24,24 672x192
+quad  #88888e    24,24 672x1
 quad  #88888e    24,25 1x190
-quad  #88888e    25,57 695x1
-quad  #ebebe959  25,58 695x24
-quad  #ba1f1c1f  25,124 695x21
+quad  #88888e    695,25 1x190
+quad  #88888e    25,57 670x1
+quad  #ebebe959  25,58 670x24
+quad  #ba1f1c1f  25,124 670x21
 quad  #ba1f1c4d  169,124 39x21
-quad  #ba1f1c1f  25,145 695x21
+quad  #ba1f1c1f  25,145 670x21
 quad  #ba1f1c4d  130,145 39x21
 quad  #ba1f1c4d  185,145 39x21
-quad  #17813e1f  25,166 695x21
+quad  #17813e1f  25,166 670x21
 quad  #17813e4d  169,166 39x21
-quad  #17813e1f  25,187 695x21
+quad  #17813e1f  25,187 670x21
 quad  #17813e4d  130,187 39x21
 quad  #17813e4d  185,187 39x21
-quad  #17813e1f  25,208 695x7
-quad  #88888e    24,215 696x1
+quad  #17813e1f  25,208 670x7
+quad  #88888e    24,215 672x1
 icon  #0d0d0f    33,33 16x16
 text  #0d0d0f    57,40 84x10      glyphs 10
-text  #4c4c54    675,40 35.5x8.5  glyphs 5
+text  #4c4c54    647,40 35.5x8.5  glyphs 5
 text  #4c4c54    37,69 107.5x8.5  glyphs 15
 text  #4c4c54    42,92 8x9        glyphs 1
 text  #4c4c54    67,92 8x9        glyphs 1

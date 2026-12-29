@@ -1,8 +1,8 @@
 //! The last comparison, for a release pull request or when asked; a change of look is otherwise checked with the text
 //! snapshots the tests leave. Draws the gallery headless with Metal (the renderer and text system its window uses) on
-//! the base, `main` unless a ref is given, and on this checkout: its window in every scheme and look, its library page,
-//! its whole screens and every part's examples in both looks. It puts side by side, the base on the left, only the
-//! pictures that changed, in target/compare/changed. With `--attach` it attaches the windows, the page and the screens to
+//! the base, `main` unless a ref is given, and on this checkout: its window in every scheme and look, its library's
+//! pages, its whole screens and every part's examples in both looks. It puts side by side, the base on the left, only the
+//! pictures that changed, in target/compare/changed. With `--attach` it attaches the windows, the pages and the screens to
 //! this branch's pull request; the parts' stay in the folder, some hundreds when a look changes. macOS only: GPUI 0.3.0
 //! has no headless renderer on Windows.
 

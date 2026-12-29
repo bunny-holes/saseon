@@ -40,13 +40,14 @@ fn body(line: &'static str, cx: &Context<Demo>) -> impl IntoElement {
 
 fn window_border(cx: &Context<Demo>) -> impl IntoElement {
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .h(px(110.))
         .child(WindowBorder::new().child(body("A window's own edge", cx)))
 }
 
 fn cut(cx: &Context<Demo>) -> impl IntoElement {
-    div().w(px(420.)).h(px(110.)).child(
+    div().w_full().max_w(px(420.)).h(px(110.)).child(
         WindowBorder::new()
             .cut(Cut::top_right(16.))
             .marks(false)
@@ -55,7 +56,7 @@ fn cut(cx: &Context<Demo>) -> impl IntoElement {
 }
 
 fn maximized(cx: &Context<Demo>) -> impl IntoElement {
-    div().w(px(420.)).h(px(110.)).child(
+    div().w_full().max_w(px(420.)).h(px(110.)).child(
         WindowBorder::new()
             .maximized(true)
             .child(body("Edge to edge", cx)),

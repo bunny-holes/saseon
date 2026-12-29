@@ -73,7 +73,8 @@ pub(super) fn draw(_: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
         )
     };
     div()
-        .w(px(400.))
+        .w_full()
+        .max_w(px(400.))
         .child(
             grid_layout("board", &grid, cx)
                 // A name over its figure, with the room round them.

@@ -67,7 +67,7 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
 }
 
 fn input(search: &gpui::Entity<InputState>) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Input::new(search)
             .id("search")
             .prefix(IconName::Search)
@@ -77,7 +77,7 @@ fn input(search: &gpui::Entity<InputState>) -> impl IntoElement {
 }
 
 fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Input::new(token)
             .id("token")
             .mask_toggle()
@@ -88,7 +88,7 @@ fn masked(token: &gpui::Entity<InputState>) -> impl IntoElement {
 }
 
 fn suffix(timeout: &gpui::Entity<InputState>) -> impl IntoElement {
-    div().w(px(320.)).child(
+    div().w_full().max_w(px(320.)).child(
         Input::new(timeout)
             .id("timeout")
             .accessibility_label("Timeout in seconds")
@@ -98,7 +98,8 @@ fn suffix(timeout: &gpui::Entity<InputState>) -> impl IntoElement {
 
 fn disabled(kept: &gpui::Entity<InputState>) -> impl IntoElement {
     div()
-        .w(px(320.))
+        .w_full()
+        .max_w(px(320.))
         .child(Input::new(kept).id("kept").disabled(true))
 }
 

@@ -194,7 +194,7 @@ impl Render for Desk {
                 (cell, slot)
             })
             .collect();
-        div().w(px(WIDTH)).child(
+        div().w_full().max_w(px(WIDTH)).child(
             Board::new("desk", COLUMNS, ROWS)
                 .with_variant(self.variant)
                 .accessibility_label("Desk")
@@ -279,7 +279,8 @@ impl Render for Crossing {
         };
         let place = cx.entity().downgrade();
         div()
-            .w(px(WIDTH))
+            .w_full()
+            .max_w(px(WIDTH))
             .flex()
             .flex_col()
             .gap_by(Space::Gap)
@@ -363,7 +364,7 @@ fn shelf(cx: &Context<Demo>) -> impl IntoElement {
             .with_size(Size::Small)
             .on_click(|_, _, _| {})
     };
-    div().w(px(WIDTH)).child(
+    div().w_full().max_w(px(WIDTH)).child(
         Shelf::new("shelf", COLUMNS)
             .accessibility_label("Found nearby")
             .accessibility_description("1 waiting")

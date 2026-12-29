@@ -129,7 +129,10 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   made in both, and a test there fails when they differ. It is published to npm as `saseon`.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
   It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
-  draws saseon's frame, as an app does. `gallery/src/screens/` holds whole screens as a product has them, made of
+  draws saseon's frame, as an app does. `gallery/src/groups.rs` is the one list of the parts: it puts each in a group by
+  what it is for. The library page shows a group at a time, and the homepage's lists of parts read the same file, so a
+  new part goes there first; one in no group or in two stops the homepage's build.
+  `gallery/src/screens/` holds whole screens as a product has them, made of
   saseon's parts alone: what one cannot be made without is missing from saseon, and is never drawn there.
   Its pictures on the homepage are retaken at a release: `cargo xtask shots <macos|ios|linux|windows>` on each
   platform, then `cargo xtask webp` puts them on the site.
@@ -164,7 +167,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   was checked. A pair under its contrast is a test failure, unless the test lists it with its issue.
 - Pictures of before and after (a video when it moves) are made only for the last comparison: a release pull request,
   or when asked. `cargo xtask compare [ref] --attach` draws the base and this checkout headless (the window in every
-  scheme, the library page, the whole screens and every part's examples) and attaches only the pictures of a window that
+  scheme, the library's pages, the whole screens and every part's examples) and attaches only the pictures of a window that
   changed to the pull request itself (`gh pr edit --attach`), never kept in the repository or in a branch of it; those of
   the parts stay in `target/compare/changed`. The other platforms' pictures (iOS, Linux, Windows, the web) are taken at a
   release.

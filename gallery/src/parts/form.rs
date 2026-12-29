@@ -51,7 +51,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         v_form()
     };
     div()
-        .w(px(420.))
+        .w_full()
+        .max_w(px(420.))
         .child(
             form.child(
                 field()

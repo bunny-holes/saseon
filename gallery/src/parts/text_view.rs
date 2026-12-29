@@ -30,7 +30,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
 fn markdown(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     div()
-        .w(px(320.))
+        .w_full()
+        .max_w(px(320.))
         .p(px(12.))
         .bg(theme.panel())
         .text_color(theme.ink())
@@ -42,7 +43,7 @@ fn markdown(cx: &Context<Demo>) -> impl IntoElement {
 fn selectable(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     div()
-        .w(px(320.))
+        .w_full().max_w(px(320.))
         .p(px(12.))
         .bg(theme.panel())
         .text_color(theme.ink())

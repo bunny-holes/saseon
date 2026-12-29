@@ -46,11 +46,13 @@ fn icon() -> impl IntoElement {
 fn all(cx: &Context<Demo>) -> impl IntoElement {
     let ink = cx.theme().ink();
     div()
-        .w(px(640.))
+        .w_full()
+        .max_w(px(640.))
         .flex()
         .flex_wrap()
         .gap(px(16.))
-        .children(IconName::DRAWN.map(|name| {
+        // One by one: an array of them all, handed on by value, takes nearly all of a thread's stack in a debug build.
+        .children(IconName::DRAWN.iter().map(|name| {
             gpui::svg()
                 .path(name.path())
                 .size(px(20.))

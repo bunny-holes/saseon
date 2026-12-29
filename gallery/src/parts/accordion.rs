@@ -45,7 +45,11 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             demo.chosen = open.iter().fold(0, |mask, ix| mask | (1 << ix));
             cx.notify();
         }));
-    div().w(px(420.)).child(accordion).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(420.))
+        .child(accordion)
+        .into_any_element()
 }
 
 #[cfg(test)]

@@ -127,7 +127,8 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             return div().into_any_element();
         };
         return div()
-            .w(px(440.))
+            .w_full()
+            .max_w(px(440.))
             .h(px(280.))
             .child(
                 DataTable::new(&state)
@@ -170,7 +171,11 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             )
             .child(TableCaption::new().child("The last four releases."))
     };
-    div().w(px(520.)).child(table).into_any_element()
+    div()
+        .w_full()
+        .max_w(px(520.))
+        .child(table)
+        .into_any_element()
 }
 
 #[cfg(test)]

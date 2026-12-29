@@ -1,0 +1,108 @@
+---
+source: gallery/src/gallery/library.rs
+expression: "scene.draw(size(px(width), px(height)), |_, cx|\n{ cx.new(|cx| Library::new(Some(Group::Navigation), cx)) })"
+---
+window 960x870
+quad  #f5f5f3  0,0 208x870
+quad  #88888e  207,0 1x870
+quad  #88888e  26,162 1x178
+quad  #88888e  236,164 696x1
+quad  #f5f5f3  364,177 257x36
+quad  #88888e  549,178 1x34
+quad  #88888e  620,178 1x34
+quad  #c7c7c5  236,225 696x1
+quad  #f5f5f3  364,238 62x28
+quad  #88888e  425,239 1x26
+quad  #c7c7c5  236,278 696x1
+quad  #f5f5f3  364,291 64x184
+quad  #88888e  427,291 1x184
+quad  #88888e  236,551 696x1
+quad  #f5f5f3  364,564 255x220
+quad  #88888e  618,564 1x220
+quad  #88888e  390,734 1x2
+quad  #c7c7c5  236,796 696x1
+quad  #f5f5f3  364,809 48x61
+quad  #88888e  411,809 1x61
+path  #0d0d0f  12,132 183x28       corners 12,132 187,132 195,140 195,160 12,160
+path  #0d0d0f  365,178 96x34       corners 365,178 453,178 461,186 461,212 365,212
+path  #0d0d0f  365,239 30x26       corners 365,239 387,239 395,247 395,265 365,265
+path  #0d0d0f  372,307 48x48       corners 372,307 412,307 420,315 420,355 372,355
+path  #0d0d0f  376,644 230x28      corners 376,644 598,644 606,652 606,672 376,672
+path  #0d0d0f  372,853 31x17       corners 372,853 395,853 403,861 403,881 372,881
+icon  #5a5a5f  20,18 16x16
+text  #0d0d0f  44,25 67x10         glyphs 8
+icon  #5a5a5f  20,48 16x16
+text  #000000  236,49.5 300x35     glyphs 10
+text  #0d0d0f  44,55 58.5x10       glyphs 7
+text  #5a5a5f  172,55.5 14x8.5     glyphs 2
+icon  #5a5a5f  20,78 16x16
+text  #0d0d0f  44,85 58.5x10       glyphs 7
+text  #5a5a5f  172,85.5 14x8.5     glyphs 2
+text  #5a5a5f  236,89 369.5x10     glyphs 44
+text  #5a5a5f  872,92.5 58x8       glyphs 7
+icon  #5a5a5f  20,108 16x16
+text  #0d0d0f  44,115 50.5x10      glyphs 6
+text  #5a5a5f  179,115.5 7x8.5     glyphs 1
+icon  #f5f5f3  20,138 16x16
+icon  #a1a1a1  173,139 14x14
+text  #000000  236,143 43x12.5     glyphs 4
+text  #f5f5f3  44,145 84x10        glyphs 10
+text  #a1a1a1  157,145.5 7x8.5     glyphs 1
+text  #0d0d0f  43,175 33.5x10      glyphs 4
+text  #5a5a5f  236,184.5 28.5x8.5  glyphs 4
+text  #f5f5f3  379,194 67x10       glyphs 8
+text  #0d0d0f  476,194 58.5x10     glyphs 7
+text  #0d0d0f  564,194 42x10       glyphs 5
+text  #0d0d0f  43,205 58.5x10      glyphs 7
+text  #0d0d0f  43,235 84x10        glyphs 10
+icon  #f5f5f3  372,244 16x16
+icon  #0d0d0f  402.5,244 16x16
+text  #5a5a5f  236,245.5 35.5x8.5  glyphs 5
+text  #0d0d0f  43,265 84x10        glyphs 10
+text  #0d0d0f  43,295 58.5x10      glyphs 7
+text  #5a5a5f  236,298.5 28.5x8.5  glyphs 4
+icon  #f5f5f3  385,320 22x22
+text  #0d0d0f  43,325 67x10        glyphs 8
+icon  #5a5a5f  20,348 16x16
+text  #0d0d0f  44,355 67x10        glyphs 8
+text  #5a5a5f  179,355.5 7x8.5     glyphs 1
+icon  #5a5a5f  385,372 22x22
+icon  #5a5a5f  20,378 16x16
+text  #0d0d0f  44,385 50.5x10      glyphs 6
+text  #5a5a5f  172,385.5 14x8.5    glyphs 2
+icon  #5a5a5f  20,408 16x16
+text  #0d0d0f  44,415 33.5x10      glyphs 4
+text  #5a5a5f  179,415.5 7x8.5     glyphs 1
+icon  #5a5a5f  385,424 22x22
+icon  #5a5a5f  20,438 16x16
+text  #0d0d0f  44,445 58.5x10      glyphs 7
+text  #5a5a5f  172,445.5 14x8.5    glyphs 2
+icon  #5a5a5f  20,468 16x16
+text  #0d0d0f  44,475 50.5x10      glyphs 6
+text  #5a5a5f  172,475.5 14x8.5    glyphs 2
+text  #000000  236,530 75.5x12.5   glyphs 7
+text  #5a5a5f  236,571.5 50x8.5    glyphs 7
+icon  #0d0d0f  382,582 16x16
+text  #5a5a5f  384,629.5 28.5x8.5  glyphs 4
+icon  #f5f5f3  384,650 16x16
+text  #f5f5f3  408,657 42x10       glyphs 5
+text  #a1a1a1  581,657 16.5x10     glyphs 2
+icon  #5a5a5f  384,680 16x16
+text  #0d0d0f  408,687 58.5x10     glyphs 7
+icon  #5a5a5f  384,710 16x16
+icon  #5a5a5f  584,711 14x14
+text  #0d0d0f  408,717 58.5x10     glyphs 7
+icon  #5a5a5f  384,746 16x16
+text  #0d0d0f  408,753 25x10       glyphs 3
+text  #5a5a5f  236,816.5 64.5x8.5  glyphs 9
+icon  #0d0d0f  378,823 16x16
+icon  #f5f5f3  379.5,859 16x11
+quad  #88888e  364,177 257x1
+quad  #88888e  364,178 1x34
+quad  #88888e  461,178 1x34
+quad  #88888e  364,212 257x1
+quad  #88888e  364,238 62x1
+quad  #88888e  364,239 1x26
+quad  #88888e  395,239 1x26
+quad  #88888e  364,265 62x1
+quad  #ed5f1e  404,419 8x8

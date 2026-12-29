@@ -7,15 +7,19 @@
   import Example from "#lib/Example.svelte";
   import Panel from "#lib/Panel.svelte";
   import PartsNav from "#lib/PartsNav.svelte";
-  import { exampleWords, message, partNamed, parts, title } from "#lib/parts.ts";
+  import { exampleWords, groupWords, message, partNamed, title } from "#lib/parts.ts";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
   let part = $derived(partNamed(data.name)!);
   let heading = $derived(title(part));
-  let at = $derived(parts.indexOf(part));
-  let previous = $derived(parts[at - 1]);
-  let next = $derived(parts[at + 1]);
+  let others = $derived(part.types.slice(1).map(({ type }) => type));
+  let group = $derived(data.groups.find((group) => group.parts.includes(part.name))!);
+  // The pages follow each other as the list does, from a group's last part to the next group's first.
+  let order = $derived(data.groups.flatMap((group) => group.parts));
+  let at = $derived(order.indexOf(part.name));
+  let previous = $derived(partNamed(order[at - 1]));
+  let next = $derived(partNamed(order[at + 1]));
   let examples = $derived(
     data.examples.map((example) => ({ ...example, words: exampleWords(part.name, example.name) })),
   );
@@ -45,15 +49,16 @@
 {#snippet term({ children }: { children?: import("svelte").Snippet })}<code>{@render children?.()}</code>{/snippet}
 
 <main class="mx-auto max-w-360 px-[max(4vw,16px)] pt-[clamp(28px,4vw,64px)] pb-12">
-  <Bar part={heading} />
+  <Bar part={heading} group={{ name: group.name, title: groupWords(group.name).title() }} />
   <div class="mt-8 grid gap-10 lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[180px_minmax(0,1fr)_180px]">
     <aside class="hidden lg:block">
-      <div class="sticky top-6"><PartsNav current={part.name} /></div>
+      <div class="sticky top-6"><PartsNav groups={data.groups} current={part.name} /></div>
     </aside>
 
     <article class="min-w-0">
       <p class="micro">saseon::{part.types[0].module}</p>
       <h1 class="mt-2 font-mono text-[clamp(28px,4vw,40px)] leading-tight font-medium">{heading}</h1>
+      {#if others.length}<p class="mt-1 font-mono text-[14px] text-muted">{others.join(", ")}</p>{/if}
       <p class="mt-3 max-w-155 text-[17px] text-muted">{part.use()}</p>
       <p class="mt-3 max-w-155 text-[15px] text-muted [&_code]:text-ink">
         {#if part.kit}
