@@ -867,7 +867,7 @@ impl ButtonVariants for Button {
 fn group_cut(cx: &App) -> Cut {
     match Outline::current(cx, Chamfer::Key, true) {
         Outline::Cut(cut) => Cut::top_right_and_bottom_left(cut.top_right),
-        _ => Cut::default(),
+        Outline::Rounded(_) => Cut::default(),
     }
 }
 

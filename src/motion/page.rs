@@ -4,7 +4,7 @@ use gpui::{
     AnyElement, App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _, relative,
 };
-use gpui_base::motion::{Transition, TransitionState, transition};
+use gpui_base::motion::{MotionStatus, Transition, TransitionState, transition};
 
 use super::{Pace, standard};
 
@@ -44,15 +44,15 @@ impl Travel {
         }
         let forward = index == self.to;
         let target = if forward { 1. } else { 0. };
-        let position = self.progress.sample(target, policy, window, cx).value;
-        if position == target {
+        let position = self.progress.sample(target, policy, window, cx);
+        if matches!(position.status, MotionStatus::Idle | MotionStatus::Finished) {
             *self = Self::new(index);
             return None;
         }
         let sign = if self.to > self.from { 1. } else { -1. };
         Some((
             if forward { self.from } else { self.to },
-            sign * (target - position),
+            sign * (target - position.value),
         ))
     }
 }
@@ -88,7 +88,7 @@ impl PageSlide {
     }
 
     /// Track the previous page for a full push. Call every frame, then supply
-    /// the page requested by [Self::previous_index] with [Self::outgoing].
+    /// the page requested by [`Self::previous_index`] with [`Self::outgoing`].
     #[must_use]
     pub fn paired(mut self, window: &mut Window, cx: &mut App) -> Self {
         let state = window.use_keyed_state(
@@ -147,6 +147,7 @@ impl RenderOnce for PageSlide {
         };
         let old_index = self.previous_index().unwrap_or(self.index);
         let selector = format!("{}-page", self.id);
+        let outgoing = format!("{}-outgoing", self.id);
         div()
             .id(self.id)
             .w_full()
@@ -156,6 +157,7 @@ impl RenderOnce for PageSlide {
             .when_some(self.outgoing.filter(|_| offset != 0.), |stage, old| {
                 stage.child(
                     place(div().absolute().size_full(), offset - offset.signum())
+                        .debug_selector(move || outgoing)
                         .id(("page", old_index))
                         .child(old)
                         .child(div().absolute().inset_0().occlude()),

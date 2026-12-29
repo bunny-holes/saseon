@@ -691,6 +691,14 @@ mod tests {
             let start = page(&mut window);
             advance(&mut window, 100);
             let halfway = page(&mut window);
+            let leaving = window
+                .debug_bounds("desk-travel-outgoing")
+                .expect("both pages travel together");
+            if width < NARROW {
+                assert_eq!(leaving.right(), halfway.x);
+            } else {
+                assert_eq!(leaving.bottom(), halfway.y);
+            }
             assert_eq!(rail, window.debug_bounds("rail-tab-1"));
             let axis =
                 |point: gpui::Point<gpui::Pixels>| if width < NARROW { point.x } else { point.y };
@@ -702,6 +710,7 @@ mod tests {
             assert!(axis(page(&mut window)) < axis(origin));
             advance(&mut window, 330);
             assert_eq!(page(&mut window), origin);
+            assert!(window.debug_bounds("desk-travel-outgoing").is_none());
         }
     }
 
