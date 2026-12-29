@@ -197,7 +197,7 @@ impl RenderOnce for Calendar {
                 let today = if chosen {
                     theme.inverted().accent()
                 } else {
-                    theme.accent()
+                    theme.ring()
                 };
                 let item = item
                     .h(px(side))

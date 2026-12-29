@@ -1130,7 +1130,7 @@ impl<D: TableDelegate> TableState<D> {
                 })
                 .drag_over::<DragColumn>(move |style, drag, _, _| {
                     if drag.entity_id == entity_id && drag.col_ix != col_ix {
-                        style.border_l_2().border_color(theme.accent())
+                        style.border_l_2().border_color(theme.ring())
                     } else {
                         style
                     }

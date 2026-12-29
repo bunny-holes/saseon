@@ -680,7 +680,7 @@ fn side_tab(
             .top(px(DOT_INSET))
             .right(px(DOT_INSET))
             .size(px(DOT))
-            .bg(theme.accent())
+            .bg(theme.ring())
     });
     let icon =
         face.icon.map(|icon| {

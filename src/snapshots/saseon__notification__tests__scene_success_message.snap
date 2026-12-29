@@ -3,8 +3,8 @@ source: src/notification.rs
 expression: "scene.draw(size(px(320.), px(200.)), |_, cx| cx.new(|_| Probe { make }))"
 ---
 window 320x200
-path  #0d0d0f    100,100 217x50    corners 100,100 303,100 317,114 317,150 100,150
+path  #131110    100,100 217x50    corners 100,100 303,100 317,114 317,150 100,150
 path  #00000026  110,110 210x50    edges 10
-text  #f5f5f3    153,124 142.5x10  glyphs 17
+text  #ffffff    153,124 142.5x10  glyphs 17
 quad  #186634    109,109 32x32
 icon  #effcf3    116,116 18x18

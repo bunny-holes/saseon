@@ -430,7 +430,7 @@ impl RenderOnce for Attachment {
                         .bottom_0()
                         .h(px(2.))
                         .w(relative(percent / 100.))
-                        .bg(theme.accent()),
+                        .bg(theme.ring()),
                 )
             })
             .when_some(self.id.zip(self.on_click), |this, (id, on_click)| {

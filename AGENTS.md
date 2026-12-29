@@ -33,7 +33,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 - Colours are made only in `saseon-theme` (`theme/`). Every other file reads `Theme` tokens. Colour is Skeleton's colour system as it
   is: a `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface) of eleven OKLCH shades
   with their contrast colours, and light and dark are two pairings of one scheme, not two schemes. The built-in schemes
-  are few and named after lines (`saseon`, the default; `silseon`; `gwangseon`), never after an app. An app brings its
+  are few and named after lines (`saseon`, the default; `jikseon`, `gokseon` and `neungseon`, which differ from it in their
+  signal; `silseon`; `gwangseon`), never after an app. An app brings its
   own colours as a `Scheme` of its own (`Scheme::new`, `const`), and checks it with `saseon::test::pairs`.
 - The look is saseon's own: the line language's tokens, the `draw` primitives, the gallery and `web/`. A new part
   is drawn from those; Burrow's draft is no longer the reference.
@@ -61,8 +62,15 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   pair of `saseon::test::pairs` on every fill, in every scheme.
 - What is chosen turns over: the chosen one of several is the plate, with its cut, and all it holds is drawn as it
   stands on the plate (`theme::on_plate`, `Theme::inverted`; what floats over the window from it is not). `panel2` says
-  only that the pointer or the keys are there. The accent says on, new or this one, never chosen. A picture that is
+  only that the pointer or the keys are there. The accent says on, new or this one, never chosen. It is a fill, with its
+  own colour for what stands on it, and may be too light for the panel: a line or a small mark of it that stands on the
+  panel alone takes `ring` (`Tone::Accent`), and a word `signal`. A picture that is
   chosen (a card, a piece on a board) keeps its face and is marked round in the ink.
+- Colour and shape are two choices. An app brings any colours as a `Scheme`, and picks one of saseon's shapes: a
+  `styles::Controls` says how a switch, a checkbox and a radio are made (`Instrument`, `Cut`, `Block`, `Round`), a
+  `styles::Corners` how edges are cut, for all of an app or for a region (`StyleSheet`). One painter draws every way
+  (`src/draw/control.rs`), and a way changes the picture alone: a test holds what is read, the room it takes and what the
+  pointer and the keys do to be the same in all. A new shape is made here, in every state and both looks.
 - GPUI is pinned exactly (`=0.3.0`), here only, in `[workspace.dependencies]`. An app reaches GPUI only through saseon
   (gpui -> saseon -> the apps): GPUI as `saseon-gpui` (`gpui/`), which it depends on under the name `gpui` because
   GPUI's macros write `::gpui`, and the platform as `saseon::platform`. It has no GPUI crate of its own, so a bump here

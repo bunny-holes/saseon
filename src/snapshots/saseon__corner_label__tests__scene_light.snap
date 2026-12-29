@@ -1,9 +1,9 @@
 ---
-source: src/badge.rs
+source: src/corner_label.rs
 expression: "scene.draw(size(px(256.), px(151.)), |_, cx| cx.new(|_| Probe))"
 ---
 window 256x151
-quad  #ebebe9    8,8 240x135
+quad  #f4f0ea    8,8 240x135
 quad  #864e10    16,16 59x20
 quad  #00000099  220,16 20x20
 quad  #00000099  16,115 32x20

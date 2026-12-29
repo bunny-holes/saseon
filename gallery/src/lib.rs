@@ -14,6 +14,7 @@ mod parts;
 #[cfg(all(test, target_os = "macos"))]
 mod pictures;
 mod screens;
+mod tones;
 #[cfg(any(test, feature = "trace"))]
 mod trace;
 

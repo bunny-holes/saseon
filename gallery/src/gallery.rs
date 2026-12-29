@@ -39,11 +39,12 @@ use saseon::skeleton::Skeleton;
 use saseon::slider::{Slider, SliderState};
 use saseon::space::Space;
 use saseon::styled::{Side, ThemeStyled as _};
+use saseon::styles::{Controls, Corners, StyleSheet};
 use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
-use saseon::theme::{Fill, SANS, Scheme, Theme, ThemeMode, Tone, in_mode};
+use saseon::theme::{Fill, SANS, Theme, ThemeMode, Tone, in_mode};
 use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
@@ -115,11 +116,21 @@ pub(crate) struct Gallery {
     sliders: Option<[Entity<SliderState>; 2]>,
     /// Where the picture's area was last pressed.
     pressed: Option<(f32, f32)>,
+    /// The place in [`SHAPES`] of the shape chosen in the strip under the header.
+    shape: usize,
     /// The two inputs' text, made the first time they are drawn.
     fields: Option<[Entity<InputState>; 2]>,
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
 }
+
+/// The shapes the strip under the header offers: how the controls are made, and the edges of what stands beside them.
+const SHAPES: [(&str, Controls, Corners); 4] = [
+    ("Instrument", Controls::Instrument, Corners::Cut),
+    ("Cut", Controls::Cut, Corners::Cut),
+    ("Block", Controls::Block, Corners::Square),
+    ("Round", Controls::Round, Corners::Rounded),
+];
 
 impl Gallery {
     /// The gallery as the platform it was built for draws it.
@@ -138,6 +149,7 @@ impl Gallery {
             starred: true,
             sliders: None,
             pressed: None,
+            shape: 0,
             fields: None,
             lines: None,
         }
@@ -157,7 +169,85 @@ impl Gallery {
             .clone()
     }
 
-    /// The Screens page: which of them is shown, in which scheme and look, over the screen itself.
+    /// The strip under the header, on every page: the colour of the whole window, the shape of what is in it, and whether
+    /// it is light or dark.
+    fn pickers(&self, cx: &mut Context<Self>) -> Div {
+        let theme = *cx.theme();
+        let named = |name: &'static str| {
+            static_text(name, name, Label::micro(name).text_color(theme.muted()))
+        };
+        let group = || div().flex().flex_wrap().items_center().gap_by(Space::Gap);
+        let choice = |id: &'static str, name: &'static str| {
+            ToggleGroup::new(id)
+                .segmented()
+                .single()
+                .with_size(saseon::component::Size::Small)
+                .accessibility_label(name)
+        };
+        let colours = crate::tones::all().map(|(name, scheme)| {
+            let chosen = scheme == theme.scheme();
+            let accent = Theme::new(scheme, theme.mode()).accent();
+            div()
+                .id(name)
+                .debug_selector(move || format!("scheme-{}", scheme.name()))
+                .relative()
+                .flex_none()
+                .size(px(24.))
+                .cursor_pointer()
+                .role(gpui::Role::RadioButton)
+                .aria_label(name)
+                .aria_selected(chosen)
+                .child(plate(cut(Chamfer::Key), Some(accent), None))
+                .when(chosen, |swatch| {
+                    swatch.child(saseon::draw::focus_ring(cut(Chamfer::Key), theme.ink()))
+                })
+                .on_click(cx.listener(move |_, _, window, cx| {
+                    let mode = cx.theme().mode();
+                    Theme::sync_system_appearance(scheme, Some(mode), window, cx);
+                    cx.notify();
+                }))
+        });
+        let shapes = choice("shape", "Shape")
+            .children(SHAPES.iter().enumerate().map(|(at, (name, _, _))| {
+                Toggle::new(("shape", at))
+                    .label(*name)
+                    .checked(at == self.shape)
+            }))
+            .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
+                this.shape = chosen(cells);
+                let (_, controls, corners) = SHAPES[this.shape];
+                StyleSheet::default()
+                    .controls(controls)
+                    .corners(corners)
+                    .install(cx);
+                cx.notify();
+            }));
+        let looks = choice("window-look", "Look")
+            .children(ThemeMode::ALL.map(|mode| {
+                Toggle::new(ElementId::Name(format!("window-{}", mode.name()).into()))
+                    .label(if mode == ThemeMode::Light {
+                        "Light"
+                    } else {
+                        "Dark"
+                    })
+                    .checked(mode == theme.mode())
+            }))
+            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
+                Theme::change(ThemeMode::ALL[chosen(cells)], Some(window), cx);
+                cx.notify();
+            }));
+        group()
+            .flex_none()
+            .gap_by(Space::Wide)
+            .pad_y(Space::Gap)
+            .fill(Fill::Panel, &theme)
+            .rule(Side::Bottom, Tone::Hair, &theme)
+            .child(group().child(named("COLOUR")).children(colours))
+            .child(group().child(named("SHAPE")).child(shapes))
+            .child(group().child(named("LOOK")).child(looks))
+    }
+
+    /// The Screens page: which of them is shown, over the screen itself.
     fn screens(&mut self, cx: &mut Context<Self>) -> Div {
         let theme = *cx.theme();
         let (shown, view) = &mut self.screen;
@@ -180,28 +270,6 @@ impl Gallery {
                 this.screen = (Screen::ALL[chosen(cells)], None);
                 cx.notify();
             }));
-        let schemes = choice("scheme", "Scheme")
-            .children(Scheme::ALL.map(|scheme| {
-                Toggle::new(ElementId::Name(format!("scheme-{}", scheme.name()).into()))
-                    .label(scheme.name())
-                    .checked(scheme == theme.scheme())
-            }))
-            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
-                let mode = cx.theme().mode();
-                let scheme = Scheme::ALL[chosen(cells)];
-                Theme::sync_system_appearance(scheme, Some(mode), window, cx);
-                cx.notify();
-            }));
-        let looks = choice("screen-look", "Look")
-            .children(ThemeMode::ALL.map(|mode| {
-                Toggle::new(ElementId::Name(format!("screen-{}", mode.name()).into()))
-                    .label(mode.name())
-                    .checked(mode == theme.mode())
-            }))
-            .on_click(cx.listener(|_, cells: &Vec<bool>, window, cx| {
-                Theme::change(ThemeMode::ALL[chosen(cells)], Some(window), cx);
-                cx.notify();
-            }));
         div()
             .size_full()
             .flex()
@@ -218,15 +286,7 @@ impl Gallery {
                     .pad_y(Space::Near)
                     .fill(Fill::Panel, &theme)
                     .rule(Side::Bottom, Tone::Hair, &theme)
-                    .child(of)
-                    .child(
-                        div()
-                            .flex()
-                            .flex_wrap()
-                            .gap_by(Space::Near)
-                            .child(schemes)
-                            .child(looks),
-                    ),
+                    .child(of),
             )
             .child(div().flex_1().min_h_0().child(PageSlide::new(
                 "sample-travel",
@@ -318,6 +378,11 @@ impl Render for Gallery {
                 header(theme, self, narrow, cx)
                     .pt(px(14.) + safe.top)
                     .pb(px(14.))
+                    .pl(px(PADDING) + safe.left)
+                    .pr(px(PADDING) + safe.right),
+            )
+            .child(
+                self.pickers(cx)
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
@@ -1821,7 +1886,7 @@ mod tests {
             );
         }
         click(window, "scheme-silseon");
-        click(window, "screen-dark");
+        click(window, "window-dark");
         let theme = window.update(|_, cx| *cx.theme());
         assert_eq!(
             (theme.scheme().name(), theme.mode()),

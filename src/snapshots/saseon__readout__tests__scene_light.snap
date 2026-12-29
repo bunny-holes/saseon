@@ -3,21 +3,21 @@ source: src/readout.rs
 expression: "scene.draw(gpui :: size(gpui :: px(560.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 560x200
-quad  #d4d4d2  0,0 560x200
-text  #5a5a5f  8,15.5 50x8.5       glyphs 7
-text  #5a5a5f  238,15.5 28.5x8.5   glyphs 4
-text  #0d0d0f  8,46 24x28          glyphs 1
-text  #0d0d0f  123,46 72x28        glyphs 3
-text  #5a5a5f  238,46 24x28        glyphs 1
-text  #5a5a5f  36,58 14x8.5        glyphs 2
-text  #5a5a5f  199,58 14x8.5       glyphs 2
-text  #5a5a5f  266,58 7x8.5        glyphs 1
-text  #5a5a5f  176,91.5 28.5x8.5   glyphs 4
-text  #5a5a5f  8,107.5 79x8.5      glyphs 11
-text  #5a5a5f  410,127.5 43x8.5    glyphs 6
-text  #0d0d0f  176,129.5 210x35    glyphs 7
-text  #5a5a5f  8,138 48x28         glyphs 2
-text  #0d0d0f  410,149 16.5x10     glyphs 2
-text  #5a5a5f  60,150 14x8.5       glyphs 2
-text  #5a5a5f  87,150 64.5x8.5     glyphs 9
-text  #5a5a5f  431,150.5 28.5x8.5  glyphs 4
+quad  #ece8e2  0,0 560x200
+text  #6b655e  8,15.5 50x8.5       glyphs 7
+text  #6b655e  238,15.5 28.5x8.5   glyphs 4
+text  #131110  8,46 24x28          glyphs 1
+text  #131110  123,46 72x28        glyphs 3
+text  #6b655e  238,46 24x28        glyphs 1
+text  #6b655e  36,58 14x8.5        glyphs 2
+text  #6b655e  199,58 14x8.5       glyphs 2
+text  #6b655e  266,58 7x8.5        glyphs 1
+text  #6b655e  176,91.5 28.5x8.5   glyphs 4
+text  #6b655e  8,107.5 79x8.5      glyphs 11
+text  #6b655e  410,127.5 43x8.5    glyphs 6
+text  #131110  176,129.5 210x35    glyphs 7
+text  #6b655e  8,138 48x28         glyphs 2
+text  #131110  410,149 16.5x10     glyphs 2
+text  #6b655e  60,150 14x8.5       glyphs 2
+text  #6b655e  87,150 64.5x8.5     glyphs 9
+text  #6b655e  431,150.5 28.5x8.5  glyphs 4

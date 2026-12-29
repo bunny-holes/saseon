@@ -120,7 +120,8 @@ the homepage.
 
 A `Scheme` is seven roles (primary, secondary, tertiary, success, warning, error, surface), each eleven OKLCH shades with
 the colour text takes on each; light and dark are two pairings of one scheme. saseon gives three, named after lines:
-`saseon` (the default), `silseon` and `gwangseon`. An app makes its own from the palettes, or from palettes of its own:
+`saseon` (apricot, the default), `jikseon` (orange), `gokseon` (coral), `neungseon` (green), `silseon` (blue) and
+`gwangseon` (amber). An app makes its own from the palettes, or from palettes of its own:
 
 ```rust
 use saseon::theme::{Scheme, Theme, palettes};

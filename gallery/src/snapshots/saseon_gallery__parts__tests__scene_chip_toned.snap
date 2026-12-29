@@ -3,12 +3,12 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2    0,0 720x240
-quad  #f5f5f373  24,24 78x28
+quad  #ece8e2    0,0 720x240
+quad  #ffffff73  24,24 78x28
 quad  #ba1f1c73  24,24 78x1
-quad  #f5f5f373  114,24 71x28
+quad  #ffffff73  114,24 71x28
 quad  #864e1073  114,24 71x1
-quad  #f5f5f373  197,24 49x28
+quad  #ffffff73  197,24 49x28
 quad  #18663473  197,24 49x1
 quad  #ba1f1c73  24,25 1x26
 quad  #ba1f1c73  101,25 1x26

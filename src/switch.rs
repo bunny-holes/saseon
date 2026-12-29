@@ -1,79 +1,61 @@
-//! The draft's `Toggle` (`design/src/lib/components/Toggle.svelte`): a switch, 42 by 22. With a label it is the draft's
-//! `Option` (`design/src/lib/components/Option.svelte`): an icon, the label and the switch on one line.
+//! A switch, 52 by 26, made in the way the style sheet says ([`Controls`](crate::styles::Controls)). With a label it is a
+//! line: an icon, the label and the switch.
 
 use gpui::{
     App, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base as base;
 
 use crate::callback::Callback;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
 
-/// The measures of a switch at one size: its box, its knob and where the knob stands, and the line with a label.
+/// The measures of a switch at one size: its box, and the line with a label.
 #[derive(Clone, Copy)]
 struct Measures {
     width: f32,
     height: f32,
-    knob: f32,
-    /// How far the knob stands from the inside of the line, at the top and, while off, at the left.
-    inset: f32,
     row: f32,
     icon: f32,
     title: f32,
 }
 
 impl Measures {
-    /// The measures at `size`. Medium is the draft's: 42 by 22, a 12px knob 4px in (25px from the left while on).
+    /// The measures at `size`.
     const fn of(size: Size) -> Self {
         match size {
             Size::XSmall => Self {
-                width: 28.,
-                height: 16.,
-                knob: 8.,
-                inset: 3.,
-                row: 16.,
+                width: 32.,
+                height: 18.,
+                row: 18.,
                 icon: 14.,
                 title: 12.,
             },
             Size::Small => Self {
-                width: 34.,
-                height: 18.,
-                knob: 10.,
-                inset: 3.,
-                row: 18.,
+                width: 42.,
+                height: 22.,
+                row: 22.,
                 icon: 16.,
                 title: 13.,
             },
             Size::Large => Self {
-                width: 50.,
-                height: 26.,
-                knob: 14.,
-                inset: 5.,
-                row: 26.,
+                width: 64.,
+                height: 32.,
+                row: 32.,
                 icon: 22.,
                 title: 17.,
             },
             Size::Medium | Size::Size(_) => Self {
-                width: 42.,
-                height: 22.,
-                knob: 12.,
-                inset: 4.,
-                row: 22.,
+                width: 52.,
+                height: 26.,
+                row: 26.,
                 icon: 20.,
                 title: 15.,
             },
         }
-    }
-
-    /// Where the knob stands from the left while on: as far from the right of the line as it stands from the left
-    /// while off.
-    const fn knob_on(self) -> f32 {
-        self.width - self.knob - self.inset - 1.
     }
 }
 
@@ -227,9 +209,8 @@ impl RenderOnce for Switch {
         // order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
         let id = self.id.clone();
-        // A line with a label dims whole, the switch in it.
-        let dimmed = self.disabled && row.is_none();
-        let control = switch(self.id, name, checked, dimmed, measures, &theme)
+        let state = (change.is_some(), self.disabled, keyboard);
+        let control = switch(self.id, name, checked, state, measures, &theme)
             .track_focus(&focus)
             .disabled(change.is_none())
             .when(row.is_none(), |control| control.refine_style(&style));
@@ -251,17 +232,6 @@ impl RenderOnce for Switch {
             None => control.into_any_element(),
             Some(change) => control
                 .cursor_pointer()
-                .hover(|style| {
-                    style.border_color(theme.ink()).bg(if checked {
-                        theme.hover(theme.accent())
-                    } else {
-                        theme.panel2()
-                    })
-                })
-                .when(keyboard, |control| {
-                    control.child(focus_ring(Cut::default(), theme.ring()))
-                })
-                .active(|style| style.opacity(0.75))
                 .on_change(move |checked, _, window, cx| {
                     #[cfg(feature = "test-support")]
                     crate::test::ControlTrace::activated(&trace, window, cx);
@@ -279,10 +249,10 @@ impl RenderOnce for Switch {
             .gap(px(12.))
             .h(px(measures.row))
             .refine_style(&style)
-            .when(self.disabled, |row| row.opacity(Fade::Disabled.share()))
             .when_some(icon, |row, icon| {
                 row.child(
                     svg()
+                        .when(self.disabled, |icon| icon.opacity(Fade::Disabled.share()))
                         .debug_selector(|| "option-icon".to_owned())
                         .path(icon)
                         .size(px(measures.icon))
@@ -293,6 +263,7 @@ impl RenderOnce for Switch {
             .child(
                 div()
                     .debug_selector(|| "option-title".to_owned())
+                    .when(self.disabled, |title| title.opacity(Fade::Disabled.share()))
                     .flex_1()
                     .font_family(SANS)
                     .text_size(px(measures.title))
@@ -306,57 +277,43 @@ impl RenderOnce for Switch {
     }
 }
 
-/// The behaviour layer's switch, drawn as the draft's `Toggle`. It takes the pointer, Enter and Space, the focus and the
-/// Tab order, and tells assistive technology its role, its state and whether it is disabled.
+/// The behaviour layer's switch, drawn in the way the style sheet has controls made. It takes the pointer, Enter and
+/// Space, the focus and the Tab order, and tells assistive technology its role, its state and whether it is disabled.
 fn switch(
     id: ElementId,
     name: SharedString,
     checked: bool,
-    dimmed: bool,
+    (live, dim, keyboard): (bool, bool, bool),
     measures: Measures,
     theme: &Theme,
 ) -> base::Switch {
-    let knob = div()
-        .debug_selector(|| "toggle-knob".to_owned())
-        .absolute()
-        .top(px(measures.inset))
-        .size(px(measures.knob));
-    let (line, fill, knob) = if checked {
-        (
-            theme.ink(),
-            theme.accent(),
-            knob.left(px(measures.knob_on())).bg(theme.onaccent()),
-        )
-    } else {
-        (
-            theme.hair(),
-            theme.panel(),
-            knob.left(px(measures.inset))
-                .border_1()
-                .border_color(theme.hair()),
-        )
+    let group = SharedString::from(format!("switch-{id}"));
+    let face = ControlFace {
+        id: ElementId::Name(format!("{id}-face").into()),
+        made: Made::Switch,
+        size: (measures.width, measures.height),
+        on: checked,
+        live,
+        dim,
+        keyboard,
+        group: group.clone(),
+        theme: *theme,
     };
     base::Switch::new(id)
         .checked(checked)
         .accessibility_label(name)
         .debug_selector(|| "toggle".to_owned())
+        .group(group)
         .relative()
         .flex_none()
         .w(px(measures.width))
         .h(px(measures.height))
-        .border_1()
-        .border_color(line)
-        .bg(fill)
-        .when(dimmed, |switch| switch.opacity(Fade::Disabled.share()))
-        .child(knob)
+        .child(face)
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{
-        AppContext as _, Bounds, Context, Pixels, Render, Role, TestAppContext, VisualTestContext,
-        size,
-    };
+    use gpui::{AppContext as _, Context, Render, Role, TestAppContext, VisualTestContext, size};
 
     use super::*;
     use crate::Disableable as _;
@@ -540,40 +497,6 @@ mod tests {
                 scene.draw(size(px(160.), px(130.)), |_, cx| {
                     cx.new(|_| Probe { checked, disabled })
                 })
-            );
-        }
-    }
-
-    fn drawn(cx: &mut TestAppContext, checked: bool) -> (Bounds<Pixels>, Bounds<Pixels>) {
-        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
-        let (_probe, window) = cx.add_window_view(|_, _| Probe {
-            checked,
-            disabled: false,
-        });
-        window.run_until_parked();
-        let mut window: VisualTestContext = window.clone();
-        (
-            window.debug_bounds("toggle").expect("the toggle is drawn"),
-            window
-                .debug_bounds("toggle-knob")
-                .expect("the knob is drawn"),
-        )
-    }
-
-    #[gpui::test]
-    fn the_knob_stands_four_pixels_inside_the_line_when_off_and_twenty_five_when_on(
-        cx: &mut TestAppContext,
-    ) {
-        // The line is 1px, so from the outside edge the knob is at 5 when off and 26 when on.
-        for (checked, left) in [(false, 5.), (true, 26.)] {
-            let (toggle, knob) = drawn(cx, checked);
-
-            assert_eq!(toggle.size, gpui::size(px(42.), px(22.)));
-            assert_eq!(knob.size, gpui::size(px(12.), px(12.)));
-            assert_eq!(
-                knob.origin - toggle.origin,
-                gpui::point(px(left), px(5.)),
-                "checked: {checked}"
             );
         }
     }

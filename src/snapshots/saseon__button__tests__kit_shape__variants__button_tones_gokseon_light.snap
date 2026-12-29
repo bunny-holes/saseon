@@ -1,0 +1,25 @@
+---
+source: src/button.rs
+expression: "test::contrast_table(&pairs)"
+---
+a link on the panel              #b12537  on #ffffff   6.59  text >= 4.5  ok
+danger: words on the panel       #981a1a  on #ffffff   8.44  text >= 4.5  ok
+danger: words on panel2          #981a1a  on #f4f0ea   7.44  text >= 4.5  ok
+danger: words on its fill        #ffffff  on #981a1a   8.44  text >= 4.5  ok
+danger: words on its fill lit    #ffffff  on #ba1f1c   6.34  text >= 4.5  ok
+danger: words on its fill held   #ffffff  on #460b0b  16.03  text >= 4.5  ok
+info: words on the panel         #2f2a27  on #ffffff  14.19  text >= 4.5  ok
+info: words on panel2            #2f2a27  on #f4f0ea  12.52  text >= 4.5  ok
+info: words on its fill          #ffffff  on #2f2a27  14.19  text >= 4.5  ok
+info: words on its fill lit      #ffffff  on #4a443e   9.59  text >= 4.5  ok
+info: words on its fill held     #ffffff  on #131110  18.82  text >= 4.5  ok
+success: words on the panel      #186634  on #ffffff   7.07  text >= 4.5  ok
+success: words on panel2         #186634  on #f4f0ea   6.23  text >= 4.5  ok
+success: words on its fill       #ffffff  on #186634   7.07  text >= 4.5  ok
+success: words on its fill lit   #ffffff  on #17813e   4.96  text >= 4.5  ok
+success: words on its fill held  #ffffff  on #062f17  14.73  text >= 4.5  ok
+warning: words on the panel      #864e10  on #ffffff   6.74  text >= 4.5  ok
+warning: words on panel2         #864e10  on #f4f0ea   5.94  text >= 4.5  ok
+warning: words on its fill       #ffffff  on #864e10   6.74  text >= 4.5  ok
+warning: words on its fill lit   #ffffff  on #a06105   5.01  text >= 4.5  ok
+warning: words on its fill held  #ffffff  on #432107  14.37  text >= 4.5  ok

@@ -4,7 +4,7 @@
 use crate::color::oklch;
 use crate::scheme::{Palette, Shade};
 
-/// saseon's signal: orange, light text from 600 on.
+/// A burnt orange, light text from 600 on.
 pub const ORANGE: Palette = Palette::new(
     [
         oklch(0.97, 0.02, 50.),
@@ -24,7 +24,107 @@ pub const ORANGE: Palette = Palette::new(
     Shade::S600,
 );
 
-/// saseon's surface: warm greys in the light shades, cool in the dark.
+/// saseon's signal: apricot, dark text up to 500.
+pub const APRICOT: Palette = Palette::new(
+    [
+        oklch(0.977, 0.019, 75.),
+        oklch(0.947, 0.042, 74.),
+        oklch(0.898, 0.075, 69.),
+        oklch(0.848, 0.109, 69.),
+        oklch(0.812, 0.127, 67.),
+        oklch(0.781, 0.14, 64.),
+        oklch(0.598, 0.132, 59.),
+        oklch(0.479, 0.112, 60.),
+        oklch(0.405, 0.092, 61.),
+        oklch(0.326, 0.069, 62.),
+        oklch(0.234, 0.044, 65.),
+    ],
+    oklch(0.18, 0.02, 60.),
+    oklch(0.977, 0.019, 75.),
+    Shade::S600,
+);
+
+/// jikseon's signal: a clear orange, dark text up to 500.
+pub const TANGERINE: Palette = Palette::new(
+    [
+        oklch(0.975, 0.02, 55.),
+        oklch(0.945, 0.045, 52.),
+        oklch(0.895, 0.085, 48.),
+        oklch(0.83, 0.125, 45.),
+        oklch(0.765, 0.165, 43.),
+        oklch(0.705, 0.2, 40.),
+        oklch(0.6, 0.185, 38.),
+        oklch(0.52, 0.16, 37.),
+        oklch(0.44, 0.13, 36.),
+        oklch(0.36, 0.1, 35.),
+        oklch(0.24, 0.06, 34.),
+    ],
+    oklch(0.18, 0.02, 40.),
+    oklch(0.975, 0.02, 55.),
+    Shade::S600,
+);
+
+/// gokseon's signal: coral, dark text up to 500.
+pub const CORAL: Palette = Palette::new(
+    [
+        oklch(0.975, 0.015, 15.),
+        oklch(0.945, 0.035, 14.),
+        oklch(0.89, 0.075, 13.),
+        oklch(0.82, 0.12, 14.),
+        oklch(0.75, 0.165, 15.),
+        oklch(0.7, 0.195, 17.),
+        oklch(0.585, 0.2, 19.),
+        oklch(0.5, 0.175, 20.),
+        oklch(0.42, 0.145, 20.),
+        oklch(0.345, 0.11, 20.),
+        oklch(0.24, 0.07, 20.),
+    ],
+    oklch(0.18, 0.02, 20.),
+    oklch(0.975, 0.015, 15.),
+    Shade::S600,
+);
+
+/// neungseon's signal: a fresh green, dark text up to 500.
+pub const JADE: Palette = Palette::new(
+    [
+        oklch(0.98, 0.02, 165.),
+        oklch(0.95, 0.05, 163.),
+        oklch(0.905, 0.09, 162.),
+        oklch(0.86, 0.12, 161.),
+        oklch(0.815, 0.14, 160.),
+        oklch(0.765, 0.15, 159.),
+        oklch(0.56, 0.125, 158.),
+        oklch(0.47, 0.105, 157.),
+        oklch(0.4, 0.085, 157.),
+        oklch(0.33, 0.065, 158.),
+        oklch(0.23, 0.045, 160.),
+    ],
+    oklch(0.18, 0.02, 160.),
+    oklch(0.98, 0.02, 165.),
+    Shade::S600,
+);
+
+/// saseon's surface: white panels on warm paper, with a warm ink.
+pub const PAPER: Palette = Palette::new(
+    [
+        oklch(1., 0., 0.),
+        oklch(0.957, 0.009, 78.),
+        oklch(0.932, 0.009, 78.),
+        oklch(0.878, 0.014, 78.),
+        oklch(0.725, 0.014, 71.),
+        oklch(0.63, 0.014, 71.),
+        oklch(0.51, 0.013, 72.),
+        oklch(0.391, 0.013, 67.),
+        oklch(0.289, 0.009, 53.),
+        oklch(0.229, 0.006, 56.),
+        oklch(0.18, 0.004, 48.),
+    ],
+    oklch(0.18, 0.004, 48.),
+    oklch(1., 0., 0.),
+    Shade::S500,
+);
+
+/// Warm greys in the light shades, cool in the dark.
 pub const WARM_GREY: Palette = Palette::new(
     [
         oklch(0.97, 0.003, 106.),

@@ -138,7 +138,7 @@ impl Styled for SpeechWaveform {
 impl RenderOnce for SpeechWaveform {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        self.inner.colors(theme.accent(), theme.muted())
+        self.inner.colors(theme.ring(), theme.muted())
     }
 }
 

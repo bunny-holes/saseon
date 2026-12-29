@@ -449,8 +449,8 @@ mod tests {
         log.read_with(window, |log, _| {
             let events = log.lines.iter().cloned().collect::<Vec<_>>().join("\n");
             assert!(events.contains("ENTER   header"), "{events}");
-            assert!(events.contains("header #f5f5f3 > #ebebe9"), "{events}");
-            assert!(events.contains("header #ebebe9 > #f5f5f3"), "{events}");
+            assert!(events.contains("header #ffffff > #f4f0ea"), "{events}");
+            assert!(events.contains("header #f4f0ea > #ffffff"), "{events}");
         });
         // The tools are on the page of examples.
         let tab = window

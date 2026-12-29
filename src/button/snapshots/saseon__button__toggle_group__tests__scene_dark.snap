@@ -3,52 +3,52 @@ source: src/button/toggle_group.rs
 expression: frame
 ---
 window 260x220
-quad  #1a1a1e  10,10 215x36
-quad  #88888e  10,11 1x34
-quad  #26262a  11,11 79x34
-quad  #88888e  224,11 1x34
-quad  #1a1a1e  10,56 92x28
-quad  #88888e  10,57 1x26
-quad  #88888e  41,57 1x26
-quad  #1a1a1e  10,94 51x28
-quad  #88888e  10,94 51x1
-quad  #1a1a1e  65,94 37x28
-quad  #88888e  65,94 37x1
-quad  #1a1a1e  106,94 51x28
-quad  #88888e  106,94 51x1
-quad  #88888e  10,95 1x26
-quad  #88888e  60,95 1x26
-quad  #88888e  65,95 1x26
-quad  #88888e  101,95 1x26
-quad  #88888e  106,95 1x26
-quad  #88888e  156,95 1x26
-quad  #88888e  10,121 51x1
-quad  #88888e  65,121 37x1
-quad  #88888e  106,121 51x1
-quad  #1a1a1e  51,126 37x28
-quad  #88888e  51,126 37x1
-quad  #88888e  51,127 1x26
-quad  #88888e  87,127 1x26
-quad  #88888e  51,153 37x1
-path  #f5f5f3  91,11 70x34         corners 91,11 153,11 161,19 161,45 91,45
-path  #f5f5f3  72,57 29x26         corners 72,57 93,57 101,65 101,83 72,83
-path  #f5f5f3  10,126 37x28        corners 10,126 39,126 47,134 47,154 10,154
-text  #f5f5f3  25,27 50.5x10       glyphs 6
-text  #0d0d0f  105,27 42x10        glyphs 5
-text  #f5f5f3  176,27 33.5x10      glyphs 4
-icon  #f5f5f3  18,62 16x16
-icon  #f5f5f3  48.5,62 16x16
-icon  #0d0d0f  78.5,62 16x16
-text  #f5f5f3  21,107.5 28.5x8.5   glyphs 4
-text  #f5f5f3  76,107.5 14x8.5     glyphs 2
-text  #f5f5f3  117,107.5 28.5x8.5  glyphs 4
-text  #0d0d0f  21,139.5 14x8.5     glyphs 2
-text  #f5f5f3  62,139.5 14x8.5     glyphs 2
-quad  #88888e  10,10 215x1
-quad  #88888e  90,11 1x34
-quad  #88888e  161,11 1x34
-quad  #88888e  10,45 215x1
-quad  #88888e  10,56 92x1
-quad  #88888e  71,57 1x26
-quad  #88888e  101,57 1x26
-quad  #88888e  10,83 92x1
+quad  #1f1c1a  10,10 215x36
+quad  #8f8880  10,11 1x34
+quad  #2f2a27  11,11 79x34
+quad  #8f8880  224,11 1x34
+quad  #1f1c1a  10,56 92x28
+quad  #8f8880  10,57 1x26
+quad  #8f8880  41,57 1x26
+quad  #1f1c1a  10,94 51x28
+quad  #8f8880  10,94 51x1
+quad  #1f1c1a  65,94 37x28
+quad  #8f8880  65,94 37x1
+quad  #1f1c1a  106,94 51x28
+quad  #8f8880  106,94 51x1
+quad  #8f8880  10,95 1x26
+quad  #8f8880  60,95 1x26
+quad  #8f8880  65,95 1x26
+quad  #8f8880  101,95 1x26
+quad  #8f8880  106,95 1x26
+quad  #8f8880  156,95 1x26
+quad  #8f8880  10,121 51x1
+quad  #8f8880  65,121 37x1
+quad  #8f8880  106,121 51x1
+quad  #1f1c1a  51,126 37x28
+quad  #8f8880  51,126 37x1
+quad  #8f8880  51,127 1x26
+quad  #8f8880  87,127 1x26
+quad  #8f8880  51,153 37x1
+path  #ffffff  91,11 70x34         corners 91,11 153,11 161,19 161,45 91,45
+path  #ffffff  72,57 29x26         corners 72,57 93,57 101,65 101,83 72,83
+path  #ffffff  10,126 37x28        corners 10,126 39,126 47,134 47,154 10,154
+text  #ffffff  25,27 50.5x10       glyphs 6
+text  #131110  105,27 42x10        glyphs 5
+text  #ffffff  176,27 33.5x10      glyphs 4
+icon  #ffffff  18,62 16x16
+icon  #ffffff  48.5,62 16x16
+icon  #131110  78.5,62 16x16
+text  #ffffff  21,107.5 28.5x8.5   glyphs 4
+text  #ffffff  76,107.5 14x8.5     glyphs 2
+text  #ffffff  117,107.5 28.5x8.5  glyphs 4
+text  #131110  21,139.5 14x8.5     glyphs 2
+text  #ffffff  62,139.5 14x8.5     glyphs 2
+quad  #8f8880  10,10 215x1
+quad  #8f8880  90,11 1x34
+quad  #8f8880  161,11 1x34
+quad  #8f8880  10,45 215x1
+quad  #8f8880  10,56 92x1
+quad  #8f8880  71,57 1x26
+quad  #8f8880  101,57 1x26
+quad  #8f8880  10,83 92x1

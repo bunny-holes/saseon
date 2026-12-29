@@ -12,8 +12,20 @@ use crate::{
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
 
 /// Each scheme's web side, as `web/themes/` writes it.
-const WEB: [(&Scheme, &str); 3] = [
+const WEB: [(&Scheme, &str); 6] = [
     (&Scheme::SASEON, include_str!("../../web/themes/saseon.css")),
+    (
+        &Scheme::JIKSEON,
+        include_str!("../../web/themes/jikseon.css"),
+    ),
+    (
+        &Scheme::GOKSEON,
+        include_str!("../../web/themes/gokseon.css"),
+    ),
+    (
+        &Scheme::NEUNGSEON,
+        include_str!("../../web/themes/neungseon.css"),
+    ),
     (
         &Scheme::SILSEON,
         include_str!("../../web/themes/silseon.css"),
@@ -428,15 +440,15 @@ fn saseon_pairs_to_the_colours_the_line_language_was_drawn_in() {
     assert_eq!(
         tokens(Theme::new(&Scheme::SASEON, ThemeMode::Light)),
         [
-            "#d4d4d2", "#f5f5f3", "#ebebe9", "#0d0d0f", "#5a5a5f", "#88888e", "#c7c7c5", "#ed5f1e",
-            "#0d0d0f", "#f5f5f3", "#1a0b06",
+            "#ece8e2", "#ffffff", "#f4f0ea", "#131110", "#6b655e", "#8f8880", "#dcd6cd", "#f5a34d",
+            "#131110", "#ffffff", "#180f09",
         ]
     );
     assert_eq!(
         tokens(Theme::new(&Scheme::SASEON, ThemeMode::Dark)),
         [
-            "#0d0d0f", "#1a1a1e", "#26262a", "#f5f5f3", "#a1a1a1", "#88888e", "#26262a", "#fd7f44",
-            "#f5f5f3", "#0d0d0f", "#1a0b06",
+            "#131110", "#1f1c1a", "#2f2a27", "#ffffff", "#aca59d", "#8f8880", "#2f2a27", "#f8b162",
+            "#ffffff", "#131110", "#180f09",
         ]
     );
 }
@@ -630,7 +642,7 @@ fn the_plate_lightens_toward_the_panel_and_other_fills_darken_toward_the_ink() {
 
 #[test]
 fn a_scheme_of_an_apps_own_pairs_as_saseons_do() {
-    static MINE: Scheme = Scheme::new("mine", crate::palettes::BLUE, crate::palettes::WARM_GREY)
+    static MINE: Scheme = Scheme::new("mine", crate::palettes::BLUE, crate::palettes::PAPER)
         .error(crate::palettes::ROSE);
     let theme = Theme::new(&MINE, ThemeMode::Dark);
     assert_eq!(theme.scheme().name(), "mine");

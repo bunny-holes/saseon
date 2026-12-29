@@ -3,37 +3,23 @@ source: src/switch.rs
 expression: "scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))"
 ---
 window 216x160
-quad  #ed5f1e  164,8 28x16
-quad  #0d0d0f  164,8 28x1
-quad  #0d0d0f  164,9 1x14
-quad  #0d0d0f  191,9 1x14
-quad  #1a0b06  181,12 8x8
-quad  #0d0d0f  164,23 28x1
-quad  #f5f5f3  158,32 34x18
-quad  #88888e  158,32 34x1
-quad  #88888e  158,33 1x16
-quad  #88888e  191,33 1x16
-quad  #88888e  162,36 10x1
-quad  #88888e  162,37 1x8
-quad  #88888e  171,37 1x8
-quad  #88888e  162,45 10x1
-quad  #88888e  158,49 34x1
-quad  #ed5f1e  150,58 42x22
-quad  #0d0d0f  150,58 42x1
-quad  #0d0d0f  150,59 1x20
-quad  #0d0d0f  191,59 1x20
-quad  #1a0b06  176,63 12x12
-quad  #0d0d0f  150,79 42x1
-quad  #f5f5f3  142,88 50x26
-quad  #88888e  142,88 50x1
-quad  #88888e  142,89 1x24
-quad  #88888e  191,89 1x24
-quad  #88888e  148,94 14x1
-quad  #88888e  148,95 1x12
-quad  #88888e  161,95 1x12
-quad  #88888e  148,107 14x1
-quad  #88888e  142,113 50x1
-text  #0d0d0f  8,15 35.5x8.5  glyphs 5
-text  #0d0d0f  8,40.5 39x9    glyphs 5
-text  #0d0d0f  8,68 45x10.5   glyphs 5
-text  #0d0d0f  8,100 50.5x12  glyphs 5
+path  #131110  160,8 32x18                corners 160,8 192,8 192,26 160,26
+path  #f8b162  176,11 13x12               corners 176,11 185,11 189,15 189,23 176,23
+path  #aca59d  165.59,13.09 7.82x7.81     edges 16 curved
+path  #180f09  181.4,13.14 2.2x7.72       corners 181.4,13.14 183.6,13.14 183.6,20.86 181.4,20.86
+path  #131110  150,34 42x22               corners 150,34 192,34 192,56 150,56
+path  #8f8880  153,37 18x16               corners 153,37 166,37 171,42 171,53 153,53
+path  #ffffff  157.41,40.41 9.18x9.18     edges 16 curved
+path  #aca59d  178.9,40.46 2.2x9.08       corners 178.9,40.46 181.1,40.46 181.1,49.54 178.9,49.54
+path  #131110  140,64 52x26               corners 140,64 192,64 192,90 140,90
+path  #f8b162  166,67 23x20               corners 166,67 183,67 189,73 189,87 166,87
+path  #aca59d  149.23,71.73 10.54x10.53   edges 16 curved
+path  #180f09  176.4,71.78 2.2x10.44      corners 176.4,71.78 178.6,71.78 178.6,82.22 176.4,82.22
+path  #131110  128,98 64x32               corners 128,98 192,98 192,130 128,130
+path  #8f8880  131,101 29x26              corners 131,101 153,101 160,108 160,127 131,127
+path  #ffffff  139.21,107.71 12.58x12.58  edges 16 curved
+path  #aca59d  173.4,107.76 2.2x12.48     corners 173.4,107.76 175.6,107.76 175.6,120.24 173.4,120.24
+text  #131110  8,16 35.5x8.5              glyphs 5
+text  #131110  8,44.5 39x9                glyphs 5
+text  #131110  8,76 45x10.5               glyphs 5
+text  #131110  8,113 50.5x12              glyphs 5

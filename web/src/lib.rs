@@ -23,13 +23,19 @@ pub const SCRIPT: &str = include_str!("../page.js");
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Scheme {
-    /// Orange on warm greys.
+    /// Apricot on white panels and warm paper.
     #[default]
     Saseon,
     /// Blue on cool greys.
     Silseon,
     /// Amber on ink and paper.
     Gwangseon,
+    /// A clear orange on warm paper.
+    Jikseon,
+    /// Coral on warm paper.
+    Gokseon,
+    /// A fresh green on warm paper.
+    Neungseon,
 }
 
 /// A font the line language is drawn in.
@@ -74,6 +80,9 @@ impl Scheme {
             Self::Saseon => include_str!("../themes/saseon.css"),
             Self::Silseon => include_str!("../themes/silseon.css"),
             Self::Gwangseon => include_str!("../themes/gwangseon.css"),
+            Self::Jikseon => include_str!("../themes/jikseon.css"),
+            Self::Gokseon => include_str!("../themes/gokseon.css"),
+            Self::Neungseon => include_str!("../themes/neungseon.css"),
         }
     }
 
@@ -82,6 +91,9 @@ impl Scheme {
             Self::Saseon => "saseon",
             Self::Silseon => "silseon",
             Self::Gwangseon => "gwangseon",
+            Self::Jikseon => "jikseon",
+            Self::Gokseon => "gokseon",
+            Self::Neungseon => "neungseon",
         }
     }
 }
@@ -153,7 +165,14 @@ mod tests {
 
     #[test]
     fn every_token_a_part_reads_is_declared() {
-        for scheme in [Scheme::Saseon, Scheme::Silseon, Scheme::Gwangseon] {
+        for scheme in [
+            Scheme::Saseon,
+            Scheme::Jikseon,
+            Scheme::Gokseon,
+            Scheme::Neungseon,
+            Scheme::Silseon,
+            Scheme::Gwangseon,
+        ] {
             let css = stylesheet(scheme, "/");
             for read in css.split("var(").skip(1) {
                 let name = read.split([')', ',']).next().unwrap_or_default();

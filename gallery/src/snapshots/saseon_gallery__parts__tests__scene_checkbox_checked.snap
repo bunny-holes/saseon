@@ -3,11 +3,9 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2  0,0 720x240
-quad  #ed5f1e  24,26 18x18
-quad  #0d0d0f  24,26 18x1
-quad  #0d0d0f  24,27 1x16
-quad  #0d0d0f  41,27 1x16
-quad  #0d0d0f  24,43 18x1
-icon  #1a0b06  26,28 14x14
-text  #0d0d0f  50,34 171x10.5  glyphs 19
+quad  #ece8e2  0,0 720x240
+path  #131110  24,24 22x22              corners 24,24 46,24 46,46 24,46
+path  #ffd5a8  27,27 16x16              corners 27,27 43,27 43,43 27,43
+path  #f8b162  27.01,27.76 15.98x15.23  corners 27.01,27.76 42.99,27.76 42.99,42.99 27.01,42.99
+path  #180f09  28.95,30.25 12.09x9.5    corners 38.88,30.25 41.05,32.41 33.7,39.75 28.95,35 31.12,32.84 33.7,35.43
+text  #131110  54,34 171x10.5           glyphs 19

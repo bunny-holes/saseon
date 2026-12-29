@@ -3,32 +3,32 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #d4d4d2    0,0 720x240
-quad  #d4d4d2    24,24 520x216
-icon  #88888e57  24,24 520x216              tiles 40
-path  #ed5f1e    170,44 100x68              corners 170,44 256,44 270,58 270,112 170,112
-path  #b13c16    170,44 100x68              edges 21
-path  #f5f5f3    298,44 100x68              corners 298,44 384,44 398,58 398,112 298,112
-path  #0d0d0f    298,44 100x68              edges 21
-path  #5a240d    178.8,52.8 82.4x50.4       edges 248 curved
-path  #88888e    306.8,52.8 82.4x50.4       edges 248 curved
-path  #0d0d0f    270,77.25 28x1.5           corners 270,77.25 298,77.25 298,78.75 270,78.75
-path  #5a5a5f    219.25,122 1.5x33          edges 24
-path  #f5f5f3    170,156 100x68             corners 170,156 256,156 270,170 270,224 170,224
-path  #5a5a5f    170,156 100x68             edges 21
-path  #5a5a5f    178.64,164.64 78.72x50.72  edges 80 curved
-text  #1a0b06    194.5,77 50.5x10           glyphs 6
-text  #0d0d0f    327,77 42x10               glyphs 5
-text  #5a5a5f    194.5,189 50.5x10          glyphs 6
-quad  #0d0d0f    281,75 6x6
-quad  #b13c16    219,112 1.5x10
-quad  #0d0d0f    347,112 1.5x10
-quad  #b13c16    204,121 32x1.5
-quad  #0d0d0f    332,121 32x1.5
-quad  #5a5a5f    217,136 6x6
-quad  #d4d4d2    218.5,137.5 3x3
-quad  #5a5a5f    219,224 1.5x10
-quad  #5a5a5f    204,233 32x1.5
-path  #0d0d0f    290.75,36.75 114.5x82.5    edges 36
-quad  #d4d4d2    266,52 36x16
-text  #0d0d0f    269.5,60.5 28.5x8.5        glyphs 4
+quad  #ece8e2    0,0 720x240
+quad  #ece8e2    24,24 520x216
+icon  #8f888057  24,24 520x216              tiles 40
+path  #f5a34d    170,44 100x68              corners 170,44 256,44 270,58 270,112 170,112
+path  #8a4b01    170,44 100x68              edges 21
+path  #ffffff    298,44 100x68              corners 298,44 384,44 398,58 398,112 298,112
+path  #131110    298,44 100x68              edges 21
+path  #5b3c1d    178.8,52.8 82.4x50.4       edges 248 curved
+path  #8f8880    306.8,52.8 82.4x50.4       edges 248 curved
+path  #131110    270,77.25 28x1.5           corners 270,77.25 298,77.25 298,78.75 270,78.75
+path  #6b655e    219.25,122 1.5x33          edges 24
+path  #ffffff    170,156 100x68             corners 170,156 256,156 270,170 270,224 170,224
+path  #6b655e    170,156 100x68             edges 21
+path  #6b655e    178.64,164.64 78.72x50.72  edges 80 curved
+text  #180f09    194.5,77 50.5x10           glyphs 6
+text  #131110    327,77 42x10               glyphs 5
+text  #6b655e    194.5,189 50.5x10          glyphs 6
+quad  #131110    281,75 6x6
+quad  #8a4b01    219,112 1.5x10
+quad  #131110    347,112 1.5x10
+quad  #8a4b01    204,121 32x1.5
+quad  #131110    332,121 32x1.5
+quad  #6b655e    217,136 6x6
+quad  #ece8e2    218.5,137.5 3x3
+quad  #6b655e    219,224 1.5x10
+quad  #6b655e    204,233 32x1.5
+path  #131110    290.75,36.75 114.5x82.5    edges 36
+quad  #ece8e2    266,52 36x16
+text  #131110    269.5,60.5 28.5x8.5        glyphs 4
