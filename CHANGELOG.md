@@ -7,6 +7,10 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Fixed
+
+- A sidebar tree row can display actions and a tooltip together without registering two hover listeners. (#239)
+
 ### Added
 
 - `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.2 and this checkout side by side.
