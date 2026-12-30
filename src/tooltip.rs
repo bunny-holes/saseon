@@ -1,12 +1,12 @@
 //! A tooltip, the draft's `Tip` (`design/src/lib/components/Tip.svelte`): the name of a control, shown beside it.
-//! Where it stands is gpui-base's [`Placement`].
+//! The preferred side is gpui-base's [`Placement`]. A tip tries all four sides inside the visible window.
 
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationExt as _, App, ElementId, FontWeight, InteractiveElement as _, IntoElement,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, deferred,
-    div, px, relative,
+    Animation, AnimationExt as _, App, AvailableSpace, Bounds, ElementId, FontWeight,
+    InteractiveElement as _, IntoElement, ParentElement, Pixels, Point, RenderOnce, SharedString,
+    Size, StatefulInteractiveElement, Styled, Window, canvas, deferred, div, point, px, size,
 };
 
 use crate::a11y::static_text;
@@ -79,9 +79,10 @@ const GAP: f32 = 6.;
 /// The gap between the host and its tip beside it, as in the draft's `left-[calc(100%+8px)]`.
 const SIDE_GAP: f32 = 8.;
 
-/// The draft's `Tip`: the name of a control, floating beside it (6px under it, centred, unless given another
-/// [`Placement`]), so it never moves anything. The host is `relative()` and puts a `Tooltip` in only while its name shows: while
-/// the pointer is on it, or the keyboard focus. It fades in after a short wait and goes at once.
+/// The name of a control, floating beside it without moving the layout. A standalone
+/// tip prefers the bottom, centred 6px below its host. [`Self::placement`] changes
+/// the first side to try. Text wider than the visible window wraps to fit.
+/// The tip fades in after a short wait and goes at once.
 #[derive(IntoElement)]
 pub struct Tooltip {
     pub(crate) text: SharedString,
@@ -150,7 +151,8 @@ impl Tooltip {
         .into()
     }
 
-    /// Where the tip floats beside its host.
+    /// The preferred side. If it is full, try the opposite side, then the other axis.
+    /// The tip slides along the edge to stay inside the visible window.
     #[must_use]
     pub fn placement(mut self, placement: Placement) -> Self {
         self.placement = placement;
@@ -223,58 +225,90 @@ impl gpui::Render for TipView {
 impl RenderOnce for Tooltip {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let key = key_of(self.action.as_ref(), window, cx);
-        let label = TooltipLabel::new(self.text).key(key).with_animation(
+        // Measure in the same frame as the host, after scrolling and before paint.
+        // The absolute canvas takes no layout space. Deferring escapes the host's clip.
+        let overlay = canvas(
+            move |host, window, cx| {
+                let visible = window.fully_visible_bounds();
+                let margin = px(4.)
+                    .min(visible.size.width / 2.)
+                    .min(visible.size.height / 2.);
+                let room = visible.inset(margin);
+                let mut label = floats(TooltipLabel::new(self.text.clone()).key(key.clone()))
+                    .into_any_element();
+                let natural = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
+                let mut measured = label.layout_as_root(natural, window, cx);
+                // A single line wider than the entire window cannot fit on any side.
+                // Reflow just that case, retaining the whole accessible name.
+                if measured.width > room.size.width {
+                    let mut wrapped = TooltipLabel::new(self.text).key(key);
+                    wrapped.limit = Some(room.size);
+                    label = floats(wrapped).into_any_element();
+                    measured = label.layout_as_root(natural, window, cx);
+                }
+                let origin = tip_origin(host, measured, room, self.placement);
+                label.prepaint_at(origin, window, cx);
+                label
+            },
+            |_, mut label, window, cx| label.paint(window, cx),
+        )
+        .absolute()
+        .inset_0();
+        deferred(div().absolute().inset_0().child(overlay).with_animation(
             "tip-fade",
             Animation::new(self.delay.saturating_add(TIP_FADE)),
-            move |label, progress| label.opacity(fade_in(progress, self.delay)),
-        );
-        let label = floats(label);
-        // Deferred, so it is drawn over what comes after its host, such as the panel under the toolbar.
-        deferred(match self.placement {
-            // The box spans the host and centres the label, which then overflows both sides alike when it is the
-            // wider.
-            Placement::Bottom => div()
-                .absolute()
-                .top_full()
-                .left_0()
-                .right_0()
-                .pt(px(GAP))
-                .flex()
-                .justify_center()
-                .child(label),
-            // The mirror of `Bottom`: the box's bottom edge is the host's top, so the label stands 6px over the host.
-            Placement::Top => div()
-                .absolute()
-                .bottom(relative(1.))
-                .left_0()
-                .right_0()
-                .pb(px(GAP))
-                .flex()
-                .justify_center()
-                .child(label),
-            // The box spans the host's height and centres the label on it.
-            Placement::Right => div()
-                .absolute()
-                .left(relative(1.))
-                .top_0()
-                .bottom_0()
-                .pl(px(SIDE_GAP))
-                .flex()
-                .items_center()
-                .child(label),
-            // The mirror of `Right`.
-            Placement::Left => div()
-                .absolute()
-                .right(relative(1.))
-                .top_0()
-                .bottom_0()
-                .pr(px(SIDE_GAP))
-                .flex()
-                .items_center()
-                .justify_end()
-                .child(label),
-        })
+            move |layer, progress| layer.opacity(fade_in(progress, self.delay)),
+        ))
     }
+}
+
+/// Try the requested axis first. Slide along a side before giving up its gap.
+/// In a very small window choose the least overlap, keeping the earlier side on ties.
+fn tip_origin(
+    host: Bounds<Pixels>,
+    tip: Size<Pixels>,
+    room: Bounds<Pixels>,
+    preferred: Placement,
+) -> Point<Pixels> {
+    use Placement::{Bottom, Left, Right, Top};
+    let order = match preferred {
+        Top => [Top, Bottom, Right, Left],
+        Bottom => [Bottom, Top, Right, Left],
+        Right => [Right, Left, Top, Bottom],
+        Left => [Left, Right, Top, Bottom],
+    };
+    let x = host.center().x - tip.width / 2.;
+    let y = host.center().y - tip.height / 2.;
+    let last_x = (room.right() - tip.width).max(room.left());
+    let last_y = (room.bottom() - tip.height).max(room.top());
+    let mut best = room.origin;
+    let mut least = f32::INFINITY;
+    for side in order {
+        let candidate = match side {
+            Top => point(x, host.top() - tip.height - px(GAP)),
+            Bottom => point(x, host.bottom() + px(GAP)),
+            Right => point(host.right() + px(SIDE_GAP), y),
+            Left => point(host.left() - tip.width - px(SIDE_GAP), y),
+        };
+        let origin = point(
+            candidate.x.clamp(room.left(), last_x),
+            candidate.y.clamp(room.top(), last_y),
+        );
+        let fits = match side {
+            Top | Bottom => candidate.y == origin.y,
+            Left | Right => candidate.x == origin.x,
+        };
+        if fits {
+            return origin;
+        }
+        let overlap = Bounds::new(origin, tip).intersect(&host).size;
+        let area = f32::from(overlap.width) * f32::from(overlap.height);
+        if area < least {
+            best = origin;
+            least = area;
+        }
+    }
+    best
 }
 
 /// How visible the label is when `progress` of the wait and the fade has passed: nothing while it waits (the draft's
@@ -295,7 +329,7 @@ fn fade_in(progress: f32, delay: Duration) -> f32 {
 pub struct TooltipLabel {
     text: SharedString,
     key: Option<SharedString>,
-    opacity: f32,
+    limit: Option<Size<Pixels>>,
 }
 
 impl TooltipLabel {
@@ -304,18 +338,13 @@ impl TooltipLabel {
         Self {
             text: text.into(),
             key: None,
-            opacity: 1.,
+            limit: None,
         }
     }
 
     /// The key that does what the tip names, after its words.
     fn key(mut self, key: Option<SharedString>) -> Self {
         self.key = key;
-        self
-    }
-
-    fn opacity(mut self, opacity: f32) -> Self {
-        self.opacity = opacity;
         self
     }
 }
@@ -329,35 +358,44 @@ impl RenderOnce for TooltipLabel {
             Some(key) => SharedString::from(format!("{} {key}", self.text)),
             None => self.text.clone(),
         };
+        let label = div()
+            .debug_selector(|| "tip".to_owned())
+            .flex_none()
+            .px(px(8.))
+            .py(px(4.))
+            .border_1()
+            .border_color(theme.plate())
+            .bg(theme.plate())
+            .font_family(MONO)
+            .text_size(px(TEXT_SIZE))
+            .font_weight(FontWeight::MEDIUM)
+            .line_height(px(TEXT_SIZE))
+            .text_color(theme.onplate());
+        let label = if let Some(limit) = self.limit {
+            let lines = (f32::from(limit.height - px(10.)) / TEXT_SIZE)
+                .floor()
+                .max(1.) as usize;
+            label
+                .w(limit.width)
+                .max_h(limit.height)
+                .whitespace_normal()
+                .line_clamp(lines)
+                .child(words.clone())
+        } else {
+            label
+                .whitespace_nowrap()
+                .flex()
+                .gap(px(6.))
+                .child(spaced_line(self.text, SPACING_EM))
+                .children(
+                    self.key
+                        .map(|key| div().opacity(0.7).child(spaced_line(key, SPACING_EM))),
+                )
+        };
         gpui_base::Tooltip::new("tip")
             .flex()
             .flex_none()
-            .child(static_text(
-                "tip-words",
-                words,
-                div()
-                    .debug_selector(|| "tip".to_owned())
-                    .flex_none()
-                    .whitespace_nowrap()
-                    .px(px(8.))
-                    .py(px(4.))
-                    .border_1()
-                    .border_color(theme.plate())
-                    .bg(theme.plate())
-                    .font_family(MONO)
-                    .text_size(px(TEXT_SIZE))
-                    .font_weight(FontWeight::MEDIUM)
-                    .line_height(px(TEXT_SIZE))
-                    .text_color(theme.onplate())
-                    .opacity(self.opacity)
-                    .flex()
-                    .gap(px(6.))
-                    .child(spaced_line(self.text, SPACING_EM))
-                    .children(
-                        self.key
-                            .map(|key| div().opacity(0.7).child(spaced_line(key, SPACING_EM))),
-                    ),
-            ))
+            .child(static_text("tip-words", words, label))
     }
 }
 
@@ -376,6 +414,117 @@ mod tests {
     use crate::motion;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
+
+    #[test]
+    fn tries_all_four_sides_before_covering_the_host() {
+        use Placement::{Bottom, Left, Right, Top};
+        let tip = size(px(48.), px(20.));
+        let room = Bounds::new(point(px(10.), px(10.)), size(px(200.), px(100.)));
+        for (side, x, y, w, h, left, top) in [
+            (Top, 90., 40., 40., 20., 86., 14.),
+            (Top, 90., 35., 40., 20., 86., 61.),
+            (Top, 30., 30., 40., 60., 78., 50.),
+            (Top, 150., 30., 40., 60., 94., 50.),
+            (Bottom, 10., 90., 20., 20., 10., 64.),
+            (Right, 180., 10., 30., 10., 124., 10.),
+            (Right, 50., 60., 120., 20., 86., 34.),
+            (Left, 50., 10., 120., 20., 86., 36.),
+            // No side fits. The top overlaps the host by just one pixel.
+            (Bottom, 10., 29., 200., 81., 86., 10.),
+        ] {
+            let host = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+            assert_eq!(
+                tip_origin(host, tip, room, side),
+                point(px(left), px(top)),
+                "{side:?} near {host:?}"
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn a_visible_tip_repositions_when_the_window_shrinks(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Probe { host_width: 20. });
+        let mut window: VisualTestContext = window.clone();
+        for (width, height, above) in [(300., 200., false), (125., 125., true), (300., 200., false)]
+        {
+            window.simulate_resize(size(px(width), px(height)));
+            window.run_until_parked();
+            let host = window.debug_bounds("host").expect("host is drawn");
+            let tip = window.debug_bounds("tip").expect("tip is drawn");
+            assert!(
+                tip.right() <= px(width - 4.) && tip.left() >= px(4.),
+                "{tip:?}"
+            );
+            assert_eq!(tip.bottom() <= host.top(), above, "{tip:?} near {host:?}");
+            assert!(!tip.intersects(&host));
+        }
+    }
+
+    #[gpui::test]
+    fn a_long_tip_wraps_inside_the_window(cx: &mut TestAppContext) {
+        struct Long;
+        const WORDS: &str = "A long description that needs multiple lines in a narrow window";
+        impl Render for Long {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .absolute()
+                    .left(px(8.))
+                    .top(px(8.))
+                    .size(px(24.))
+                    .child(Tooltip::new(WORDS))
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Long);
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(150.), px(200.)));
+        window.run_until_parked();
+        let tip = window
+            .debug_bounds("tip")
+            .expect("the wrapped tip is drawn");
+        assert!(tip.left() >= px(4.) && tip.right() <= px(146.), "{tip:?}");
+        assert!(
+            tip.size.height > px(21.) && tip.bottom() <= px(196.),
+            "{tip:?}"
+        );
+        assert!(test::a11y_tree(&mut window).contains(WORDS));
+    }
+
+    #[gpui::test]
+    fn button_tips_prefer_the_top_and_fall_back_at_the_edges(cx: &mut TestAppContext) {
+        struct Buttons;
+        impl Render for Buttons {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                div()
+                    .size_full()
+                    .children([("high", 5.), ("low", 95.)].map(|(name, y)| {
+                        div().absolute().top(px(y)).left(px(80.)).child(
+                            crate::button::Button::new(name)
+                                .label("Go")
+                                .tooltip("Start"),
+                        )
+                    }))
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (_, window) = cx.add_window_view(|_, _| Buttons);
+        let mut window: VisualTestContext = window.clone();
+        window.update(|window, _| window.activate_window());
+        window.simulate_resize(size(px(240.), px(200.)));
+        window.run_until_parked();
+        for name in ["low", "high"] {
+            let host = window.debug_bounds(name).expect("button is drawn");
+            point_at(&mut window, host.center());
+            window.run_until_parked();
+            let tip = window.debug_bounds("tip").expect("button shows a tooltip");
+            if name == "low" {
+                assert!(tip.bottom() <= host.top(), "{tip:?} above {host:?}");
+            } else {
+                assert!(tip.top() >= host.bottom(), "{tip:?} below {host:?}");
+            }
+        }
+    }
 
     #[test]
     fn a_tip_waits_then_fades_in() {

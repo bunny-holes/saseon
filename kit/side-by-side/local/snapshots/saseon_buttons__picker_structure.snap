@@ -1,0 +1,135 @@
+---
+source: local/main.rs
+expression: "format!(\"{tree}\\n{rows}\")"
+---
+Window
+  Button "Close"  on_action=Click
+  Button "Minimize"  on_action=Click
+  Button "Full Screen"  on_action=Click
+  Toolbar "Navigation"  on_action=Focus orientation=Horizontal
+    Button "Expand sidebar"  expanded=false on_action=Click,Focus
+    Button "Close component search"  expanded=true on_action=Click,Focus
+  Toolbar "Display"  on_action=Focus orientation=Horizontal
+    Button "Exit focus mode · Esc"  on_action=Click,Focus toggled=True
+    Button "Colors · saseon"  expanded=false on_action=Click,Focus
+    Button "Appearance · Light"  expanded=false on_action=Click,Focus
+    Button "View options"  expanded=false on_action=Click,Focus
+  Main "Find a component"
+    TextInput "All components"  on_action=Focus,SetValue placeholder="Find a component…" value=""  focused
+      TextRun  value=""
+    ListBox "All components"
+      ListBoxOption "Buttons"  on_action=Click selected=true
+      ListBoxOption "Checkboxes"  on_action=Click selected=false
+      ListBoxOption "Radios"  on_action=Click selected=false
+      ListBoxOption "Switches"  on_action=Click selected=false
+      ListBoxOption "Toggle"  on_action=Click selected=false
+      ListBoxOption "Toggle Group"  on_action=Click selected=false
+      ListBoxOption "Button Group"  on_action=Click selected=false
+      ListBoxOption "Dropdown Button"  on_action=Click selected=false
+      ListBoxOption "Toolbar"  on_action=Click selected=false
+      ListBoxOption "Tabs"  on_action=Click selected=false
+      ListBoxOption "Tag"  on_action=Click selected=false
+      ListBoxOption "Link"  on_action=Click selected=false
+      ListBoxOption "Clipboard"  on_action=Click selected=false
+      ListBoxOption "Breadcrumb"  on_action=Click selected=false
+      ListBoxOption "Pagination"  on_action=Click selected=false
+      ListBoxOption "Stepper"  on_action=Click selected=false
+      ListBoxOption "Input"  on_action=Click selected=false
+      ListBoxOption "Textarea"  on_action=Click selected=false
+      ListBoxOption "Editor"  on_action=Click selected=false
+      ListBoxOption "Number Input"  on_action=Click selected=false
+      ListBoxOption "OTP Input"  on_action=Click selected=false
+      ListBoxOption "Form"  on_action=Click selected=false
+      ListBoxOption "Questionnaire"  on_action=Click selected=false
+      ListBoxOption "Slider"  on_action=Click selected=false
+      ListBoxOption "Rating"  on_action=Click selected=false
+      ListBoxOption "Select"  on_action=Click selected=false
+      ListBoxOption "Combobox"  on_action=Click selected=false
+      ListBoxOption "Command"  on_action=Click selected=false
+      ListBoxOption "Calendar"  on_action=Click selected=false
+      ListBoxOption "Date Picker"  on_action=Click selected=false
+      ListBoxOption "Time Field"  on_action=Click selected=false
+      ListBoxOption "Color Picker"  on_action=Click selected=false
+      ListBoxOption "Tooltip"  on_action=Click selected=false
+      ListBoxOption "Popover"  on_action=Click selected=false
+      ListBoxOption "Hover Card"  on_action=Click selected=false
+      ListBoxOption "Menu"  on_action=Click selected=false
+      ListBoxOption "Native Menu"  on_action=Click selected=false
+      ListBoxOption "Notification"  on_action=Click selected=false
+      ListBoxOption "Dialog"  on_action=Click selected=false
+      ListBoxOption "Alert Dialog"  on_action=Click selected=false
+      ListBoxOption "Sheet"  on_action=Click selected=false
+      ListBoxOption "Alert"  on_action=Click selected=false
+      ListBoxOption "Progress"  on_action=Click selected=false
+      ListBoxOption "Progress Circle"  on_action=Click selected=false
+      ListBoxOption "Chart"  on_action=Click selected=false
+      ListBoxOption "Speech"  on_action=Click selected=false
+      ListBoxOption "Spinner"  on_action=Click selected=false
+      ListBoxOption "Skeleton"  on_action=Click selected=false
+      ListBoxOption "Shimmer"  on_action=Click selected=false
+      ListBoxOption "Empty"  on_action=Click selected=false
+      ListBoxOption "Badge"  on_action=Click selected=false
+      ListBoxOption "Avatar"  on_action=Click selected=false
+      ListBoxOption "Card"  on_action=Click selected=false
+      ListBoxOption "Group Box"  on_action=Click selected=false
+      ListBoxOption "Collapsible"  on_action=Click selected=false
+      ListBoxOption "Accordion"  on_action=Click selected=false
+      ListBoxOption "Separator"  on_action=Click selected=false
+      ListBoxOption "Setting"  on_action=Click selected=false
+      ListBoxOption "Carousel"  on_action=Click selected=false
+      ListBoxOption "Grid Layout"  on_action=Click selected=false
+      ListBoxOption "Diff"  on_action=Click selected=false
+      ListBoxOption "List"  on_action=Click selected=false
+      ListBoxOption "Tree"  on_action=Click selected=false
+      ListBoxOption "List Item"  on_action=Click selected=false
+      ListBoxOption "Description List"  on_action=Click selected=false
+      ListBoxOption "Table"  on_action=Click selected=false
+      ListBoxOption "Scroll"  on_action=Click selected=false
+      ListBoxOption "Virtual List"  on_action=Click selected=false
+      ListBoxOption "Searchable List"  on_action=Click selected=false
+      ListBoxOption "Attachment"  on_action=Click selected=false
+      ListBoxOption "Message"  on_action=Click selected=false
+      ListBoxOption "Message Scroller"  on_action=Click selected=false
+      ListBoxOption "Live Region"  on_action=Click selected=false
+      ListBoxOption "Label"  on_action=Click selected=false
+      ListBoxOption "Text View"  on_action=Click selected=false
+      ListBoxOption "Keyboard"  on_action=Click selected=false
+      ListBoxOption "Icon"  on_action=Click selected=false
+      ListBoxOption "Bubble"  on_action=Click selected=false
+      ListBoxOption "Image"  on_action=Click selected=false
+      ListBoxOption "Marker"  on_action=Click selected=false
+      ListBoxOption "Title Bar"  on_action=Click selected=false
+      ListBoxOption "Status Bar"  on_action=Click selected=false
+      ListBoxOption "Sidebar"  on_action=Click selected=false
+      ListBoxOption "Resizable"  on_action=Click selected=false
+      ListBoxOption "Dock"  on_action=Click selected=false
+      ListBoxOption "Window Border"  on_action=Click selected=false
+      ListBoxOption "Chip"  on_action=Click selected=false
+      ListBoxOption "Linked Text"  on_action=Click selected=false
+      ListBoxOption "Corner Label"  on_action=Click selected=false
+      ListBoxOption "Nav Stack"  on_action=Click selected=false
+      ListBoxOption "Surface"  on_action=Click selected=false
+
+window-bar      0,0 390x40
+fold            130,5.5 28x28
+page-picker     162,5.5 28x28
+groups          -
+focus-mode      206,5.5 28x28
+colors          238,5.5 28x28
+appearance      270,5.5 28x28
+view-menu       302,5.5 28x28
+pages           -
+Buttons         -
+Checkboxes      -
+Radios          -
+Switches        -
+nav-Buttons     -
+nav-Checkboxes  -
+nav-Radios      -
+nav-Switches    -
+backgrounds-0   -
+sidebar-top     -
+sidebar-bottom  -
+page-body       0,40 390x650
+page-footer     -
+finder          0,40 390x563

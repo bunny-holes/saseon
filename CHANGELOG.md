@@ -9,6 +9,11 @@ says so here with how to move.
 
 ### Added
 
+- `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.2 and this checkout side by side.
+  Use `components --list` for the page names or `check-components` to check the pair without opening windows.
+  Both windows support search, folding groups, focus mode and a shared choice of colour schemes.
+  The Instruments category covers Board, Lamp, Meter, Plate and Readout. (#231)
+
 - Give `Toolbar` a spoken name with `aria_label`. Use `checkbox::CheckboxState`, `TestTextExt` and
   `test::texts` directly through Saseon. Controls now format debug selectors only when recorded. (#229)
 
@@ -31,6 +36,9 @@ says so here with how to move.
   share six selection styles through `with_variant` and `DockSkin::set_tab_variant`. (#196)
 
 ### Changed
+
+- Button tooltips prefer the top edge. A tooltip can switch sides or wrap to fit the available space.
+  `Button::tooltip_placement` chooses the first side to try. (#231)
 
 - **The separate `saseon-theme` and `saseon-test` packages are retired.** Replace
   `saseon_theme::` with `saseon::theme::`. For tests, enable `test-support` on the

@@ -1,0 +1,18 @@
+[package]
+name = "saseon-buttons"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "saseon-buttons"
+path = "main.rs"
+
+[dependencies]
+async-channel = "2"
+saseon.workspace = true
+
+[dev-dependencies]
+insta = "1"
+saseon = { workspace = true, features = ["test-support"] }

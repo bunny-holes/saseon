@@ -144,7 +144,7 @@ members = [
   "assets", "core", "gallery", "kit", "kit/component-macros", "kit/gpui-macros",
   "os", "web", "xtask",
 ]
-exclude = ["kit/compat"]
+exclude = ["kit/compat", "kit/side-by-side"]
 
 # The six Saseon release packages inherit this version. The GPUI macros have their own version.
 [workspace.package]

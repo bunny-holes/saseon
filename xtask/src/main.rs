@@ -15,6 +15,7 @@
 
 mod compare;
 mod compat;
+mod components;
 mod ios;
 mod lettering;
 mod shots;
@@ -112,6 +113,24 @@ fn main() -> ExitCode {
             "",
             "Makes saseon's own font, Saseon Stencil, from its drawing (xtask/src/lettering), for the crate and the web.",
             lettering::command,
+        )
+        .task(
+            "components",
+            "[<page>] [light|dark|system]",
+            "Compares the two libraries in separate windows. Pass --list for the pages.",
+            components::command,
+        )
+        .task(
+            "buttons",
+            "[light|dark|system]",
+            "Opens the Button page in both windows.",
+            components::buttons,
+        )
+        .task(
+            "check-components",
+            "",
+            "Checks both comparison apps without opening windows.",
+            components::check,
         )
         .task(
             "compat",

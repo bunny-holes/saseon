@@ -1,4 +1,6 @@
 /target
+# The live comparison pair keeps its locks through cargo clean.
+/kit/side-by-side/.run/
 # What insta writes while a snapshot waits to be accepted.
 *.snap.new
 *.pending-snap

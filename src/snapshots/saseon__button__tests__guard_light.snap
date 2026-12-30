@@ -10,6 +10,6 @@ quad  #131110    35,45 1x34
 quad  #131110    0,79 36x1
 path  #981a1a    0,0 115x36     corners 0,0 107,0 115,8 115,36 0,36
 icon  #ffffff    17,10 16x16
-text  #ffffff    39,17 58.5x10  glyphs 7
+text  #ffffff    39,17 58.5x10   glyphs 7
+text  #ffffff00  13,28 35.5x7.5  glyphs 5
 icon  #ffffff    10,54 16x16
-text  #ffffff00  0,95 35.5x5    glyphs 5
