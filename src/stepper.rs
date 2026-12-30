@@ -218,7 +218,7 @@ impl RenderOnce for Stepper {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let count = self.items.len();
         let horizontal = self.layout == Axis::Horizontal;
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let place = Place {
             id: self.id.clone(),
             step: 0,
@@ -232,7 +232,7 @@ impl RenderOnce for Stepper {
         let disabled = self.disabled;
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::List)
             .w_full()
             .map(|stepper| {
@@ -313,10 +313,9 @@ impl RenderOnce for StepperItem {
                     None => (step + 1).to_string().into_any_element(),
                 })
             });
-        let selector = format!("{}-step-{step}", place.id);
         let trigger = div()
             .id(("step", step))
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("{}-step-{step}", place.id))
             .relative()
             .role(Role::Button)
             .when_some(self.accessibility_label, |trigger, label| {

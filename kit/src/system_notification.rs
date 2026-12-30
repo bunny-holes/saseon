@@ -54,6 +54,19 @@ pub fn init(cx: &mut App) {
     cx.on_system_notification_response(handle_response);
 }
 
+type ResponseHandler = dyn Fn(SystemNotificationResponse, &mut App);
+struct AppResponse(Rc<ResponseHandler>);
+impl Global for AppResponse {}
+
+/// Register the handler for system notifications posted directly by the application.
+/// Responses to notifications sent by a window still go to that window.
+pub fn on_app_notification_response(
+    cx: &mut App,
+    handler: impl Fn(SystemNotificationResponse, &mut App) + 'static,
+) {
+    cx.set_global(AppResponse(Rc::new(handler)));
+}
+
 /// Posts `title` and `body` under `id` from `window`; a press on it brings the app and the window forward and runs
 /// `on_response` there.
 pub fn post(
@@ -111,6 +124,12 @@ pub fn of_type(id: &NotificationId, kind: TypeId) -> bool {
 
 fn handle_response(response: SystemNotificationResponse, cx: &mut App) {
     if !response.tag.starts_with(TAG_PREFIX) {
+        if let Some(callback) = cx
+            .try_global::<AppResponse>()
+            .map(|handler| handler.0.clone())
+        {
+            callback(response, cx);
+        }
         return;
     }
     // Some systems keep a pressed notification; take it back.

@@ -15,6 +15,35 @@ Saseon follows the [GPUI Kit 1.2](https://github.com/longbridge/gpui-kit/tree/v1
 Controls use Kit's builder names (`with_size`, `disabled`, `selected`, `on_click`) and the behaviour in
 `gpui-base` 1.2.0. Saseon supplies the theme, drawing and icons.
 
+## Compare components
+
+`cargo xtask check-components` checks both examples without launching a window. This separate workspace
+keeps Kit out of applications using saseon. The reference window reads colour presets exported at build time.
+
+Run `cargo xtask components` from this checkout to open GPUI Kit 1.2 on the left and saseon on the right.
+Each window keeps its own page, selections and appearance. Run `cargo xtask components --list` to see the
+[catalogue](kit/side-by-side/catalog.rs), or open a page directly with `cargo xtask components date-picker dark`.
+The default is Buttons in system mode. Running the command again replaces the pair after a successful build.
+Close both windows to finish.
+
+- Click the magnifying glass or press ⌘K on macOS or Ctrl+K elsewhere. Type a name or category, move with the
+  arrow keys and press Enter. This also works in focus mode. ⌘1–4 or Ctrl+1–4 jump to Buttons, Checkboxes,
+  Radios and Switches.
+- The grid at the right of the component toolbar changes category. The toolbar and sidebar show the current
+  category's pages. Hover for names, or use the left and right arrow keys within the toolbar. Click the grid at
+  the top of the sidebar to show or hide its labels. The icons stay in place.
+- **Colors** changes the palette. The swatch and hex code show the current accent. GPUI Kit starts on
+  **Default** and keeps its own fonts, corners and shadows when using a matching palette. **Appearance**
+  follows the system or fixes the window in light or dark mode. **Background** changes just the page fill.
+- **Focus on samples** hides the sidebar, toolbar and status bar together. Escape restores the previous layout.
+  **View options** (⋯) toggles each region separately and resets the layout.
+- Click a section heading, or focus it with Tab and press Enter or Space, to fold the examples out of the tab
+  order. The examples keep their state. Narrow windows reflow the comparison tables with local state labels.
+
+The **Saseon** category includes Chip, Linked Text, Corner Label, Nav Stack and Surface. **Instruments** includes
+Board, Lamp, Meter, Plate and Readout. The left window names the related Kit or GPUI primitive for each.
+The commands `cargo xtask buttons` and `cargo xtask components layout` still open the Buttons page.
+
 ## Install
 
 Add one UI dependency. The single-dependency macros are available on the development branch following v0.7.0.
@@ -74,6 +103,15 @@ password fields keep their contents and selection private.
 The default overlay scrollbar first appears when the user scrolls. Opening a message list at its tail,
 following new messages and jumping to a row programmatically keep a hidden scrollbar hidden.
 
+For a large, already expanded sidebar, collect the visible order into `SidebarRows` when the data
+changes. Pass a clone to `SidebarMenu::from_rows` and keep the same list state with `track_scroll`.
+The menu can navigate to an offscreen row from its ID and level. The builder creates labels, menus
+and actions for the current viewport. The owner retains the selection and expanded branches.
+
+A normal list uses one row height. Delegates that wrap text can opt into
+`ListDelegate::variable_item_height` and invalidate cached measurements after an offscreen edit with
+`ListState::invalidate_item_heights`. A select can opt in with `Select::variable_item_height(true)`.
+
 ### GPUI's patches
 
 GPUI 0.3.0 lacks three fixes saseon's own builds take from [XIYO/gpui](https://github.com/XIYO/gpui) (v0.3.0 and the
@@ -107,6 +145,11 @@ saseon = { git = "https://github.com/bunny-holes/saseon", branch = "main", defau
 | `diff` | `diff` and `highlighter` |
 | `carousel` | `carousel` |
 | `speech` | `speech` |
+| `profiler` | GPUI frame and foreground task timing |
+| `capture` | Offscreen images and platform text. Enables GPUI's own test support, including debug selectors in debug builds |
+| `test-support` | Component observations and `saseon::test` helpers, including capture |
+| `driver` | Desktop window control in debug builds. Includes test support and starts only when `GPUI_KIT_DRIVER` requests it |
+| `driver-in-release` | Permits driver activation in internal release builds. Keep this out of distributed binaries |
 | `bench-support` | GPUI scheduler and headless platform for `#[saseon::bench]`, off by default |
 | `inspector` | GPUI inspector support in release builds, off by default |
 | `shadcn` | Optional import of OKLCH colour variables from CSS, off by default |
@@ -121,17 +164,22 @@ built and tested with the newest stable Rust ([`rust-toolchain.toml`](rust-toolc
 
 ## The crates
 
-Applications declare only `saseon`. Eight Rust packages share its release version. A ninth package,
+Applications declare only `saseon`. Six Rust packages share its release version. A seventh package,
 `saseon-gpui-macros`, has its own version and an exact pin. Cargo resolves both sets of macros through
 the name the application gives `saseon`, including when the dependency is renamed.
 
+Use `saseon::theme` to supply a palette, or select a built-in scheme. For the optional
+accessibility, contrast and scene helpers, enable `test-support` on the dev-dependency and
+import `saseon::test`. Both modules ship in the main crate. Applications migrating direct
+imports can remove `saseon-theme` and `saseon-test` from their manifests. Use
+`Theme::set_scheme` to change the palette without changing how the light or dark appearance
+is selected. Use `Theme::set_typography` to set window and editor sizes independently.
+
 | Crate | What |
 | --- | --- |
-| `saseon` | Every part, the drawing and the window: what an app uses |
-| `saseon-theme` | The colours and steps: `Scheme` (Skeleton's colour system in OKLCH), `Theme` (its light and dark tokens), `Space`, `Step`, the font families. GPUI's side is behind its default `gpui` feature |
+| `saseon` | The components, window, built-in palettes, application-supplied `Scheme`s and optional `saseon::test` helpers |
 | `saseon-assets` | The fonts and icons compiled in, as a GPUI asset source an app's own can stand behind |
 | `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
-| `saseon-test` | Tests that keep text instead of pictures: the colour and contrast tables, the accessibility tree, the boxes, the scene drawn with no GPU and no window |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
 | `saseon-component-macros` | Kit's `component::icon_named!` and `plot::IntoPlot`, released with the UI |
 | `saseon-gpui-macros` | The separately versioned GPUI derives, actions, styles and test macros |

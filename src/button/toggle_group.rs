@@ -563,7 +563,6 @@ impl Cell {
         } = self;
         let height = look.height;
         let id = face.id.clone();
-        let selector = id.to_string();
         let inverted = chosen && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
         let fore = if inverted {
             theme.onplate()
@@ -571,7 +570,7 @@ impl Cell {
             theme.ink()
         };
         let cell = cell
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .relative()
             .flex_none()
             .flex()

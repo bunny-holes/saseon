@@ -51,8 +51,8 @@ pub trait ThemeStyled: Styled + Sized {
     fn step(self, step: Step) -> Self {
         let (family, size, line_height, weight) = step.font();
         self.font_family(family)
-            .text_size(px(size))
-            .line_height(px(line_height))
+            .text_size(gpui::rems(size / 16.))
+            .line_height(gpui::rems(line_height / 16.))
             .font_weight(weight)
     }
 

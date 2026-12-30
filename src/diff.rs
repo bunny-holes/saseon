@@ -21,7 +21,7 @@ pub use saseon_kit::diff::{
     Diff, DiffAnnotation, DiffChangeIndicator, DiffConflict, DiffConflictResolution,
     DiffDecoration, DiffEvent, DiffFile, DiffFileStatus, DiffGutterMarker, DiffHoverHighlight,
     DiffHunkSeparator, DiffInlineUnit, DiffLinePosition, DiffLineRange, DiffMode, DiffParseError,
-    DiffParseOptions, DiffSide, DiffSpanHighlight, DiffState, DiffTextPosition,
+    DiffParseOptions, DiffPlace, DiffSide, DiffSpanHighlight, DiffState, DiffTextPosition,
 };
 
 use saseon_kit::diff::{DiffButton, DiffIcon, DiffTheme};

@@ -1,6 +1,7 @@
 //! The state of a list of many rows, and the element that draws it.
 
 mod selection;
+mod variable;
 
 use std::ops::Range;
 use std::time::Duration;
@@ -10,12 +11,14 @@ use gpui::{
     Focusable, InteractiveElement as _, IntoElement, KeyBinding, MouseButton, ParentElement as _,
     Pixels, Render, RenderOnce, Role, ScrollStrategy, SharedString,
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
-    prelude::FluentBuilder as _, px, size,
+    prelude::FluentBuilder as _, size,
 };
 use gpui_base::actions::{
     Cancel, Confirm, ExtendSelectionDown, ExtendSelectionUp, SelectDown, SelectUp,
 };
-use gpui_base::{Scrollbar, StyledExt as _, VirtualListScrollHandle, v_virtual_list};
+use gpui_base::{
+    ElementExt as _, Scrollbar, StyledExt as _, VirtualListScrollHandle, v_virtual_list,
+};
 use saseon_core::selection::{Pick, RowSelection};
 use saseon_kit::list_rows::{MeasuredEntrySize, RowEntry, RowsCache};
 
@@ -79,6 +82,8 @@ pub struct ListState<D: ListDelegate> {
     query: Entity<InputState>,
     delegate: D,
     rows: RowsCache,
+    measurements: Option<Box<variable::Measurements>>,
+    viewport: Option<gpui::Size<Pixels>>,
     selection: RowSelection,
     selected: Option<IndexPath>,
     scroll: VirtualListScrollHandle,
@@ -98,6 +103,7 @@ pub struct ListState<D: ListDelegate> {
 struct Options {
     size: Size,
     scrollbar_hidden: bool,
+    expose_all_rows: bool,
     search_placeholder: Option<SharedString>,
     accessibility_label: Option<SharedString>,
 }
@@ -112,6 +118,8 @@ impl<D: ListDelegate> ListState<D> {
             query,
             delegate,
             rows: RowsCache::default(),
+            measurements: None,
+            viewport: None,
             selection: RowSelection::new(cx),
             selected: None,
             scroll: VirtualListScrollHandle::new(),
@@ -162,6 +170,7 @@ impl<D: ListDelegate> ListState<D> {
 
     /// The app's rows, to change; call `cx.notify()` after.
     pub fn delegate_mut(&mut self) -> &mut D {
+        self.invalidate_item_heights();
         &mut self.delegate
     }
 
@@ -223,6 +232,35 @@ impl<D: ListDelegate> ListState<D> {
         }
     }
 
+    /// True while the list's search field is composing text.
+    pub fn is_composing(&self, cx: &App) -> bool {
+        self.searchable && self.query.read(cx).is_composing()
+    }
+
+    /// Move to the next enabled item, as with Down.
+    pub fn select_next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.selectable && !self.is_composing(cx) {
+            self.step(true, window, cx);
+        }
+    }
+
+    /// Move to the previous enabled item, as with Up.
+    pub fn select_previous(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.selectable && !self.is_composing(cx) {
+            self.step(false, window, cx);
+        }
+    }
+
+    /// Confirm the current selection only if it still exists and the input method is idle.
+    pub fn confirm_selection(
+        &mut self,
+        secondary: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.confirm(secondary, window, cx);
+    }
+
     /// The handle the rows scroll by.
     pub fn scroll_handle(&self) -> &VirtualListScrollHandle {
         &self.scroll
@@ -231,6 +269,7 @@ impl<D: ListDelegate> ListState<D> {
     /// Asks the delegate for the rows `query` keeps and selects none of them, for an input that offers the list
     /// under it ([`crate::input::Input::list`]).
     pub(crate) fn suggest(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.measurements = None;
         let search = self.delegate.perform_search(query, window, cx);
         if self.is_multiple() {
             self.filter_selection(window, cx);
@@ -249,11 +288,7 @@ impl<D: ListDelegate> ListState<D> {
 
     /// Chooses the selected row, as Return does, and says whether there was one.
     pub(crate) fn accept(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.selected_index().is_none() {
-            return false;
-        }
-        self.on_confirm(&Confirm { secondary: false }, window, cx);
-        true
+        self.confirm(false, window, cx)
     }
 
     /// How tall the rows stand together, and whether the delegate is still looking for them.
@@ -263,12 +298,12 @@ impl<D: ListDelegate> ListState<D> {
         cx: &mut Context<Self>,
     ) -> (Pixels, bool) {
         self.prepare_rows(window, cx);
-        let height = self
-            .rows
-            .entries_sizes()
-            .iter()
-            .fold(px(0.), |height, size| height + size.height);
-        (height, self.delegate.loading(cx))
+        (
+            self.measurements
+                .as_ref()
+                .map_or_else(|| self.rows.height(), |m| m.height),
+            self.delegate.loading(cx),
+        )
     }
 
     fn on_query(
@@ -292,6 +327,7 @@ impl<D: ListDelegate> ListState<D> {
     fn search(&mut self, query: String, window: &mut Window, cx: &mut Context<Self>) {
         self.query
             .update(cx, |input, cx| input.set_loading(true, window, cx));
+        self.measurements = None;
         let search = self.delegate.perform_search(&query, window, cx);
         if self.is_multiple() {
             self.filter_selection(window, cx);
@@ -348,24 +384,36 @@ impl<D: ListDelegate> ListState<D> {
     }
 
     fn on_select_up(&mut self, _: &SelectUp, window: &mut Window, cx: &mut Context<Self>) {
-        self.step(false, window, cx);
+        self.select_previous(window, cx);
     }
 
     fn on_select_down(&mut self, _: &SelectDown, window: &mut Window, cx: &mut Context<Self>) {
-        self.step(true, window, cx);
+        self.select_next(window, cx);
     }
 
     fn on_confirm(&mut self, confirm: &Confirm, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(ix) = self
-            .selected_index()
-            .filter(|&ix| !self.rows.is_empty() && !self.delegate.is_item_disabled(ix, cx))
-        else {
-            return;
+        self.confirm_selection(confirm.secondary, window, cx);
+    }
+
+    fn confirm(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(ix) = self.selected_index() else {
+            return false;
         };
+        // The delegate can already have new search results while the layout cache
+        // still describes the previous frame.
+        if !self.selectable
+            || self.is_composing(cx)
+            || ix.section >= self.delegate.sections_count(cx).max(1)
+            || ix.row >= self.delegate.items_count(ix.section, cx)
+            || self.delegate.is_item_disabled(ix, cx)
+        {
+            return false;
+        }
         self.delegate.set_selected_index(Some(ix), window, cx);
-        self.delegate.confirm(confirm.secondary, window, cx);
+        self.delegate.confirm(secondary, window, cx);
         cx.emit(ListEvent::Confirm(ix));
         cx.notify();
+        true
     }
 
     fn on_cancel(&mut self, _: &Cancel, window: &mut Window, cx: &mut Context<Self>) {
@@ -416,8 +464,23 @@ impl<D: ListDelegate> ListState<D> {
         let space = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
         let mut measured = MeasuredEntrySize::default();
         let sample = self.first_row(cx);
+        let individual = sample.is_some() && self.delegate.variable_item_height(cx);
         if let Some(ix) = sample {
-            measured.item_size = self.row(ix, window, cx).layout_as_root(space, window, cx);
+            let available = if individual {
+                let width = self
+                    .viewport
+                    .unwrap_or_else(|| window.viewport_size())
+                    .width;
+                size(AvailableSpace::Definite(width), AvailableSpace::MinContent)
+            } else {
+                space
+            };
+            measured.item_size = self
+                .row(ix, window, cx)
+                .layout_as_root(available, window, cx);
+            if let AvailableSpace::Definite(width) = available.width {
+                measured.item_size = size(width, measured.item_size.height.max(gpui::px(1.)));
+            }
         }
         let section = sample.map_or(0, |ix| ix.section);
         let header = self
@@ -439,6 +502,11 @@ impl<D: ListDelegate> ListState<D> {
             .prepare_if_needed(sections, measured, cx, |section, cx| {
                 delegate.items_count(section, cx)
             });
+        if individual {
+            self.measure_variable(measured, window, cx);
+        } else {
+            self.measurements = None;
+        }
         if self.is_multiple() && self.selection.resize(self.rows.items_count()) {
             self.selection.emit(cx);
         }
@@ -520,12 +588,70 @@ impl<D: ListDelegate> ListState<D> {
         }
     }
 
+    fn entries(
+        &mut self,
+        rows: &RowsCache,
+        range: Range<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui::Div> {
+        rows.entries(range)
+            .map(|entry| {
+                div().children(match entry {
+                    RowEntry::Entry(ix) => Some(self.row(ix, window, cx)),
+                    RowEntry::SectionHeader(section) => self
+                        .delegate
+                        .render_section_header(section, window, cx)
+                        .map(IntoElement::into_any_element),
+                    RowEntry::SectionFooter(section) => self
+                        .delegate
+                        .render_section_footer(section, window, cx)
+                        .map(IntoElement::into_any_element),
+                })
+            })
+            .collect()
+    }
+
+    fn accessible_rows(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let rows = self.rows.clone();
+        let items = self.entries(&rows, 0..rows.len(), window, cx);
+        let scroll = self.scroll.base_handle();
+        div()
+            .id("rows")
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .size_full()
+            .flex()
+            .flex_col()
+            .overflow_y_scroll()
+            .track_scroll(scroll)
+            .children(items.into_iter().map(gpui::Styled::flex_none))
+            .when(!self.options.scrollbar_hidden, |view| {
+                view.child(
+                    Scrollbar::vertical(scroll)
+                        .id("scrollbar")
+                        .viewport_from_layout(),
+                )
+            })
+    }
+
     /// The rows in view, drawn one under another, with a scrollbar over their right edge.
     fn rows_view(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let rows = self.rows.clone();
         let scroll = self.scroll.clone();
         let scrollbar = !self.options.scrollbar_hidden;
+        let sizes = self
+            .measurements
+            .as_ref()
+            .map_or_else(|| rows.entries_sizes(), |m| m.entries.clone());
         div()
+            .when(self.measurements.is_some(), |view| {
+                let entity = cx.weak_entity();
+                view.on_prepaint(move |bounds, window, cx| {
+                    _ = entity.update(cx, |list, cx| list.remember_size(bounds.size, window, cx));
+                })
+            })
             .relative()
             .flex_1()
             .min_h_0()
@@ -535,25 +661,10 @@ impl<D: ListDelegate> ListState<D> {
                 v_virtual_list(
                     cx.entity(),
                     "rows",
-                    rows.entries_sizes(),
+                    sizes,
                     move |list, range: Range<usize>, window, cx| {
                         list.load_more_if_needed(range.end, window, cx);
-                        range
-                            .map(|at| {
-                                div().children(match rows.get(at) {
-                                    Some(RowEntry::Entry(ix)) => Some(list.row(ix, window, cx)),
-                                    Some(RowEntry::SectionHeader(section)) => list
-                                        .delegate
-                                        .render_section_header(section, window, cx)
-                                        .map(IntoElement::into_any_element),
-                                    Some(RowEntry::SectionFooter(section)) => list
-                                        .delegate
-                                        .render_section_footer(section, window, cx)
-                                        .map(IntoElement::into_any_element),
-                                    _ => None,
-                                })
-                            })
-                            .collect::<Vec<_>>()
+                        list.entries(&rows, range, window, cx)
                     },
                 )
                 .with_item_to_measure_index(self.rows.first_entry_position().unwrap_or(0))
@@ -586,10 +697,16 @@ impl<D: ListDelegate> Render for ListState<D> {
         // With a search field, the field is the list's stop in the tab order.
         let _ = self.focus_handle.clone().tab_stop(!self.searchable);
         self.prepare_rows(window, cx);
+        let accessible =
+            self.options.expose_all_rows && window.is_a11y_active() && !self.delegate.has_more(cx);
         if let Some((ix, strategy)) = self.deferred_scroll.take()
             && let Some(at) = self.rows.position_of(&ix)
         {
-            self.scroll.scroll_to_item(at, strategy);
+            if accessible {
+                self.scroll.base_handle().scroll_to_item(at);
+            } else {
+                self.scroll.scroll_to_item(at, strategy);
+            }
         }
         let theme = *cx.theme();
         let options = self.options.clone();
@@ -665,6 +782,8 @@ impl<D: ListDelegate> Render for ListState<D> {
                             .tone(Tone::Muted, &theme)
                             .child(self.delegate.render_empty(window, cx).into_any_element()),
                     )
+                } else if accessible {
+                    list.child(self.accessible_rows(window, cx))
                 } else {
                     list.child(self.rows_view(cx))
                 }
@@ -683,8 +802,8 @@ impl<D: ListDelegate> Render for ListState<D> {
     }
 }
 
-/// A list of many rows, GPUI Kit's `List`: draws the rows of a [`ListState`] in view, one under another and each as tall
-/// as the others, so a list of thousands draws as fast as one of ten. A search field stands over the rows when the state
+/// A list of many rows, GPUI Kit's `List`: draws the rows of a [`ListState`] in view, one under another.
+/// Delegates can opt into [`ListDelegate::variable_item_height`] for content that wraps. A search field stands over the rows when the state
 /// is [`ListState::searchable`], and a scrollbar over their right edge. It fills the box it is given.
 #[derive(IntoElement)]
 pub struct List<D: ListDelegate> {
@@ -707,6 +826,14 @@ impl<D: ListDelegate> List<D> {
     #[must_use]
     pub fn scrollbar_visible(mut self, visible: bool) -> Self {
         self.options.scrollbar_hidden = !visible;
+        self
+    }
+
+    /// Draw the whole finite list while assistive technology is active, so offscreen
+    /// rows are available to the screen reader. Paged lists stay virtualized.
+    #[must_use]
+    pub fn render_all_for_accessibility(mut self, enabled: bool) -> Self {
+        self.options.expose_all_rows = enabled;
         self
     }
 

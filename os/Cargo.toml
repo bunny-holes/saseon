@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 description = "The calls saseon makes to the system that Rust cannot make safe."
-license.workspace = true
+license = "(MIT OR Apache-2.0) AND Apache-2.0"
 repository.workspace = true
 homepage.workspace = true
 documentation = "https://docs.rs/saseon-os"
@@ -12,7 +12,15 @@ readme = "README.md"
 keywords = ["gpui", "ui", "ffi"]
 categories = ["gui", "os"]
 
+[features]
+driver = ["dep:windows"]
+
 [target.'cfg(windows)'.dependencies]
+# The optional driver's per-user named pipe, with the bindings GPUI uses.
+windows = { version = "0.62", optional = true, features = [
+    "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading",
+] }
 # The version GPUI's Windows platform brings in.
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
 

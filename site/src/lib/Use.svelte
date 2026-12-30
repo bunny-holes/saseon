@@ -54,7 +54,7 @@
       {#snippet text()}
         <ParaglideMessage message={m.step_look_note} {term} />
       {/snippet}
-      <Code file="theme/src/theme.rs · gallery/src/lib.rs" code={code.look} />
+      <Code file="src/theme/appearance.rs · gallery/src/lib.rs" code={code.look} />
     </Step>
 
     <Step number="04" label={m.step_plate()} title={m.step_plate_title()}>
@@ -108,7 +108,7 @@
               <th scope="row">{m.web()}</th>
               <td>
                 <code>rustup target add wasm32-unknown-unknown</code>,
-                <code>cargo install wasm-bindgen-cli --version 0.2.130</code>
+                <code>cargo install wasm-bindgen-cli --version 0.2.131</code>
               </td>
               <td><ParaglideMessage message={m.serve_web} {term} /></td>
             </tr>

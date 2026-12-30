@@ -25,6 +25,12 @@ pub mod child_element;
 pub mod description_list;
 #[cfg(feature = "diff")]
 pub mod diff;
+#[cfg(all(
+    feature = "driver",
+    any(unix, windows),
+    not(any(target_os = "ios", target_os = "android"))
+))]
+pub mod driver;
 pub mod gutter_style;
 #[cfg(feature = "diff")]
 pub mod highlighter;

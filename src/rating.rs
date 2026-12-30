@@ -236,10 +236,10 @@ impl RenderOnce for Rating {
                 }
             })
             .collect();
-        let selector = id.to_string();
+        let selector = id.clone();
         div()
             .id(id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex_row_dir(cx)
             .flex_nowrap()
             .items_center()

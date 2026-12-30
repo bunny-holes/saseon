@@ -146,10 +146,8 @@ impl RenderOnce for PageSlide {
             }
         };
         let old_index = self.previous_index().unwrap_or(self.index);
-        let selector = format!("{}-page", self.id);
-        let outgoing = format!("{}-outgoing", self.id);
         div()
-            .id(self.id)
+            .id(self.id.clone())
             .w_full()
             .when(!self.fit, gpui::Styled::h_full)
             .relative()
@@ -157,7 +155,7 @@ impl RenderOnce for PageSlide {
             .when_some(self.outgoing.filter(|_| offset != 0.), |stage, old| {
                 stage.child(
                     place(div().absolute().size_full(), offset - offset.signum())
-                        .debug_selector(move || outgoing)
+                        .debug_selector(|| format!("{}-outgoing", self.id))
                         .id(("page", old_index))
                         .child(old)
                         .child(div().absolute().inset_0().occlude()),
@@ -165,13 +163,16 @@ impl RenderOnce for PageSlide {
             })
             .child(
                 place(
-                    div().debug_selector(move || selector).w_full().map(|page| {
-                        if self.fit {
-                            page.relative()
-                        } else {
-                            page.absolute().h_full()
-                        }
-                    }),
+                    div()
+                        .debug_selector(|| format!("{}-page", self.id))
+                        .w_full()
+                        .map(|page| {
+                            if self.fit {
+                                page.relative()
+                            } else {
+                                page.absolute().h_full()
+                            }
+                        }),
                     offset,
                 )
                 .id(("page", self.index))

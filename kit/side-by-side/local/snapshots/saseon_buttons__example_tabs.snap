@@ -1,0 +1,296 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Tabs"
+    Button "Collapse Interactive"  expanded=true on_action=Click,Focus
+    TabList "Workspace sections"  orientation=Horizontal size_of_set=3
+      Tab "Account"  on_action=Click,Focus position_in_set=0 selected=true
+      Tab "Billing"  on_action=Click,Focus position_in_set=1 selected=false
+      Tab "Team"  on_action=Click,Focus position_in_set=2 selected=false
+    Button "Update profile (0)"  on_action=Click,Focus
+    Button "Collapse Variants"  expanded=true on_action=Click,Focus
+    Group "Underline"
+      TabList "Underline"  orientation=Horizontal size_of_set=3
+        Tab "One"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Two"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Three"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Pill"
+      TabList "Pill"  orientation=Horizontal size_of_set=3
+        Tab "One"  on_action=Click,Focus position_in_set=0 selected=false
+        Tab "Two"  on_action=Click,Focus position_in_set=1 selected=true
+        Tab "Three"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Outline"
+      TabList "Outline"  orientation=Horizontal size_of_set=3
+        Tab "One"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Two"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Three"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Segmented"
+      TabList "Segmented"  orientation=Horizontal size_of_set=3
+        Tab "One"  on_action=Click,Focus position_in_set=0 selected=false
+        Tab "Two"  on_action=Click,Focus position_in_set=1 selected=true
+        Tab "Three"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Folder"
+      TabList "Folder"  orientation=Horizontal size_of_set=3
+        Tab "One"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Two"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Three"  on_action=Click,Focus position_in_set=2 selected=false
+    Button "Collapse Features"  expanded=true on_action=Click,Focus
+    Group "Icons"
+      TabList "Icon views"  orientation=Horizontal size_of_set=3
+        Tab "Home"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Search"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Settings"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Disabled"
+      TabList "Status tabs"  orientation=Horizontal size_of_set=3
+        Tab "Open"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Review"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Locked"  on_action=Focus position_in_set=2 selected=false
+    Group "Scrollable"
+      TabList "Scrollable tabs"  orientation=Horizontal size_of_set=8
+        Tab "Tab 1"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Tab 2"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Tab 3"  on_action=Click,Focus position_in_set=2 selected=false
+        Tab "Tab 4"  on_action=Click,Focus position_in_set=3 selected=false
+        Tab "Tab 5"  on_action=Click,Focus position_in_set=4 selected=false
+        Tab "Tab 6"  on_action=Click,Focus position_in_set=5 selected=false
+        Tab "Tab 7"  on_action=Click,Focus position_in_set=6 selected=false
+        Tab "Tab 8"  on_action=Click,Focus position_in_set=7 selected=false
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "XSmall"
+      TabList "XSmall"  orientation=Horizontal size_of_set=3
+        Tab "Day"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Week"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Month"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Small"
+      TabList "Small"  orientation=Horizontal size_of_set=3
+        Tab "Day"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Week"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Month"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Medium"
+      TabList "Medium"  orientation=Horizontal size_of_set=3
+        Tab "Day"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Week"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Month"  on_action=Click,Focus position_in_set=2 selected=false
+    Group "Large"
+      TabList "Large"  orientation=Horizontal size_of_set=3
+        Tab "Day"  on_action=Click,Focus position_in_set=0 selected=true
+        Tab "Week"  on_action=Click,Focus position_in_set=1 selected=false
+        Tab "Month"  on_action=Click,Focus position_in_set=2 selected=false
+  Status "Account  ·  Scroll: Tab 1"  value="Account  ·  Scroll: Tab 1"
+
+page-body    48,88 696x776
+examples     48,88 696x878
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3    0,40 744x48
+quad  #ed5f1e    170,50 28x28
+quad  #ed5f1e    170,50 28x1
+quad  #ed5f1e    170,51 1x26
+quad  #ed5f1e    197,51 1x26
+quad  #ed5f1e    170,77 28x1
+quad  #88888e    0,87 744x1
+quad  #f5f5f3    0,88 48x776
+quad  #88888e    47,88 1x776
+quad  #d4d4d2    48,88 696x776
+quad  #88888e    66,133 660x1
+quad  #f5f5f3    66,144 660x36
+quad  #88888e    66,144 660x1
+quad  #88888e    66,145 1x34
+quad  #0d0d0f    67,145 87x34
+quad  #88888e    154,145 1x34
+quad  #88888e    242,145 1x34
+quad  #88888e    725,145 1x34
+quad  #88888e    66,179 660x1
+quad  #88888e    66,188 660x1
+quad  #88888e    66,189 1x52
+quad  #88888e    725,189 1x52
+quad  #f5f5f3    561,201 152x28
+quad  #0d0d0f    561,201 152x1
+quad  #0d0d0f    561,202 1x26
+quad  #0d0d0f    712,202 1x26
+quad  #0d0d0f    561,228 152x1
+quad  #88888e    66,241 660x1
+quad  #ebebe9    8,288 31x28
+quad  #0d0d0f    8,288 3x28
+quad  #88888e    66,297 660x1
+quad  #f5f5f3    170,303.5 182x36
+quad  #88888e    170,303.5 182x1
+quad  #88888e    170,304.5 1x34
+quad  #0d0d0f    171,304.5 54x34
+quad  #88888e    225,304.5 1x34
+quad  #88888e    280,304.5 1x34
+quad  #88888e    351,304.5 1x34
+quad  #88888e    170,338.5 182x1
+quad  #f5f5f3    170,350.5 182x36
+quad  #88888e    170,350.5 182x1
+quad  #88888e    170,351.5 1x34
+quad  #0d0d0f    225,351.5 55x34
+quad  #88888e    225,351.5 1x34
+quad  #88888e    280,351.5 1x34
+quad  #88888e    351,351.5 1x34
+quad  #88888e    170,385.5 182x1
+quad  #f5f5f3    170,397.5 182x36
+quad  #88888e    170,397.5 182x1
+quad  #88888e    170,398.5 1x34
+quad  #0d0d0f    171,398.5 54x34
+quad  #88888e    225,398.5 1x34
+quad  #88888e    280,398.5 1x34
+quad  #88888e    351,398.5 1x34
+quad  #88888e    170,432.5 182x1
+quad  #f5f5f3    170,444.5 182x36
+quad  #88888e    170,444.5 182x1
+quad  #88888e    170,445.5 1x34
+quad  #0d0d0f    225,445.5 55x34
+quad  #88888e    225,445.5 1x34
+quad  #88888e    280,445.5 1x34
+quad  #88888e    351,445.5 1x34
+quad  #88888e    170,479.5 182x1
+quad  #f5f5f3    170,491.5 182x36
+quad  #88888e    170,491.5 182x1
+quad  #88888e    170,492.5 1x34
+quad  #0d0d0f    171,492.5 54x34
+quad  #88888e    225,492.5 1x34
+quad  #88888e    280,492.5 1x34
+quad  #88888e    351,492.5 1x34
+quad  #88888e    170,526.5 182x1
+quad  #88888e    66,578 660x1
+quad  #f5f5f3    170,584.5 116x36
+quad  #88888e    170,584.5 116x1
+quad  #88888e    170,585.5 1x34
+quad  #0d0d0f    171,585.5 38x34
+quad  #88888e    209,585.5 1x34
+quad  #88888e    247,585.5 1x34
+quad  #88888e    285,585.5 1x34
+quad  #88888e    170,619.5 116x1
+quad  #f5f5f3    170,631.5 224x36
+quad  #88888e    170,631.5 224x1
+quad  #88888e    170,632.5 1x34
+quad  #0d0d0f    171,632.5 62x34
+quad  #88888e    233,632.5 1x34
+quad  #88888e73  313,632.5 1x34
+quad  #88888e    393,632.5 1x34
+quad  #88888e    170,666.5 224x1
+quad  #f5f5f3    170,678.5 260x36
+quad  #88888e    170,678.5 260x1
+quad  #88888e    170,679.5 1x34
+quad  #0d0d0f    171,679.5 70x34
+quad  #88888e    241,679.5 1x34
+quad  #88888e    312,679.5 1x34
+quad  #88888e    383,679.5 1x34
+quad  #88888e    170,713.5 260x1
+quad  #88888e    66,765 660x1
+quad  #f5f5f3    170,777.5 151x24
+quad  #88888e    170,777.5 151x1
+quad  #88888e    170,778.5 1x22
+quad  #0d0d0f    171,778.5 42x22
+quad  #88888e    213,778.5 1x22
+quad  #88888e    263,778.5 1x22
+quad  #88888e    320,778.5 1x22
+quad  #88888e    170,800.5 151x1
+quad  #f5f5f3    170,822.5 151x28
+quad  #88888e    170,822.5 151x1
+quad  #88888e    170,823.5 1x26
+quad  #0d0d0f    171,823.5 42x26
+quad  #88888e    213,823.5 1x26
+quad  #88888e    263,823.5 1x26
+quad  #88888e    320,823.5 1x26
+quad  #88888e    170,849.5 151x1
+quad  #f5f5f3    30,864 714x36
+quad  #88888e    30,864 714x1
+quad  #ed5f1e    664,876 13x13
+quad  #88888e    664,876 13x1
+quad  #88888e    664,877 1x11
+quad  #88888e    676,877 1x11
+quad  #88888e    664,888 13x1
+path  #ebebe9    0,0 744x39         corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3    20,8 94x24         corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f    20,8 94x24         edges 25
+icon  #0d0d0f    136,11.5 16x16
+icon  #0d0d0f    168,11.5 16x16
+icon  #0d0d0f    566,11.5 16x16
+icon  #0d0d0f    598,11.5 16x16
+icon  #0d0d0f    630,11.5 16x16
+icon  #0d0d0f    662,11.5 16x16
+icon  #0d0d0f    28,12 16x16
+icon  #0d0d0f    59,12 16x16
+icon  #0d0d0f    90,12 16x16
+text  #0d0d0f    200,19 101.5x9     glyphs 13
+icon  #0d0d0f    16,56 16x16
+icon  #0d0d0f    48,56 16x16
+icon  #0d0d0f    80,56 16x16
+icon  #0d0d0f    112,56 16x16
+icon  #0d0d0f    144,56 16x16
+icon  #1a0b06    176,56 16x16
+icon  #0d0d0f    208,56 16x16
+icon  #0d0d0f    712,56 16x16
+icon  #0d0d0f    72,102.5 16x16
+text  #0d0d0f    94,110 79x8.5      glyphs 11
+icon  #5a5a5f    16,114 16x16
+icon  #5a5a5f    16,144 16x16
+text  #f5f5f3    81,161 58.5x10     glyphs 7
+text  #0d0d0f    169,161 58.5x10    glyphs 7
+text  #0d0d0f    257,161 33.5x10    glyphs 4
+icon  #5a5a5f    16,174 16x16
+icon  #5a5a5f    16,204 16x16
+text  #0d0d0f    79,214.5 288.5x9   glyphs 37
+text  #0d0d0f    572,214.5 129x8.5  glyphs 18
+icon  #5a5a5f    16,234 16x16
+icon  #5a5a5f    16,264 16x16
+icon  #0d0d0f    72,266.5 16x16
+text  #0d0d0f    94,274 57x8.5      glyphs 8
+icon  #0d0d0f    16,294 16x16
+text  #f5f5f3    185,320.5 25x10    glyphs 3
+text  #0d0d0f    240,320.5 25x10    glyphs 3
+text  #0d0d0f    295,320.5 42x10    glyphs 5
+text  #0d0d0f    66,321 70x9        glyphs 9
+icon  #5a5a5f    16,324 16x16
+icon  #5a5a5f    16,354 16x16
+text  #0d0d0f    185,367.5 25x10    glyphs 3
+text  #f5f5f3    240,367.5 25x10    glyphs 3
+text  #0d0d0f    295,367.5 42x10    glyphs 5
+text  #0d0d0f    66,368 31x9        glyphs 4
+text  #f5f5f3    185,414.5 25x10    glyphs 3
+text  #0d0d0f    240,414.5 25x10    glyphs 3
+text  #0d0d0f    295,414.5 42x10    glyphs 5
+text  #0d0d0f    66,415 54.5x9      glyphs 7
+text  #0d0d0f    185,461.5 25x10    glyphs 3
+text  #f5f5f3    240,461.5 25x10    glyphs 3
+text  #0d0d0f    295,461.5 42x10    glyphs 5
+text  #0d0d0f    66,462 70x9        glyphs 9
+text  #f5f5f3    185,508.5 25x10    glyphs 3
+text  #0d0d0f    240,508.5 25x10    glyphs 3
+text  #0d0d0f    295,508.5 42x10    glyphs 5
+text  #0d0d0f    66,509 47x9        glyphs 6
+icon  #0d0d0f    72,547.5 16x16
+text  #0d0d0f    94,555 57x8.5      glyphs 8
+icon  #f5f5f3    182,594.5 16x16
+icon  #0d0d0f    220.5,594.5 16x16
+icon  #0d0d0f    258.5,594.5 16x16
+text  #0d0d0f    66,602 39x9        glyphs 5
+text  #f5f5f3    185,648.5 33.5x10  glyphs 4
+text  #0d0d0f    248,648.5 50.5x10  glyphs 6
+text  #0d0d0f73  328,648.5 50.5x10  glyphs 6
+text  #0d0d0f    66,649 62.5x9      glyphs 8
+text  #f5f5f3    185,695.5 42x10    glyphs 5
+text  #0d0d0f    256,695.5 42x10    glyphs 5
+text  #0d0d0f    327,695.5 42x10    glyphs 5
+text  #0d0d0f    398,695.5 32x10    glyphs 4
+text  #0d0d0f    66,696 78x9        glyphs 10
+icon  #0d0d0f    72,734.5 16x16
+text  #0d0d0f    94,742 28.5x8.5    glyphs 4
+text  #0d0d0f    66,789 47x9        glyphs 6
+text  #f5f5f3    181,789 21x8.5     glyphs 3
+text  #0d0d0f    224,789 28.5x8.5   glyphs 4
+text  #0d0d0f    274,789 35.5x8.5   glyphs 5
+text  #0d0d0f    66,836 39x9        glyphs 5
+text  #f5f5f3    181,836 21x8.5     glyphs 3
+text  #0d0d0f    224,836 28.5x8.5   glyphs 4
+text  #0d0d0f    274,836 35.5x8.5   glyphs 5
+text  #5a5a5f    38,882 179.5x8.5   glyphs 25
+text  #5a5a5f    685,882 50x8.5     glyphs 7
+quad  #0d0d0f    51,9 1x22
+quad  #0d0d0f    82,9 1x22
+quad  #88888e    0,39 744x1
+quad  #88888e    429,679.5 1x34

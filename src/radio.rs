@@ -182,10 +182,9 @@ impl RenderOnce for Radio {
         let trace = name.clone();
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("radio-{}", self.id));
-        let selector = self.id.to_string();
         let measures = Measures::of(self.size);
         let ring = indicator(
-            &selector,
+            &self.id,
             group.clone(),
             measures,
             Made::Radio,
@@ -206,7 +205,7 @@ impl RenderOnce for Radio {
             .group(group);
         let control = row(
             control,
-            &selector,
+            &self.id,
             measures,
             self.label,
             self.disabled,
@@ -363,10 +362,10 @@ impl gpui::Styled for RadioGroup {
 impl RenderOnce for RadioGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let count = self.radios.len();
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let group = base::RadioGroup::new(self.id)
             .axis(self.axis)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
             .flex()
             .map(|group| match self.axis {

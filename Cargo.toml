@@ -23,7 +23,7 @@ default = ["carousel", "chart", "diff", "parts", "speech"]
 # Every part nothing else stands on, from `accordion` to `tree` (`src/component.rs` lists them).
 parts = []
 # Read shadcn-style OKLCH variables without bringing a CSS tokenizer to apps that have no CSS.
-shadcn = ["saseon-theme/shadcn"]
+shadcn = ["dep:cssparser"]
 # `chart` and `plot`.
 chart = ["saseon-kit/chart"]
 # `diff` and `highlighter`.
@@ -32,6 +32,14 @@ carousel = ["saseon-kit/carousel"]
 speech = ["saseon-kit/speech"]
 # Keep GPUI’s inspector and its reflection macro available in release builds.
 inspector = ["gpui/inspector", "gpui-base/inspector"]
+# Frame timings are independent of the component test harness.
+profiler = ["gpui/profiler"]
+# Stock GPUI gates offscreen images behind its own test support. Application
+# users can enable it without the component harness or the window driver.
+capture = ["saseon-core/capture"]
+# The desktop driver is opt-in even in debug builds. Never include it in a distributed app.
+driver = ["test-support", "saseon-kit/driver"]
+driver-in-release = ["driver", "saseon-kit/driver-in-release"]
 # The `#[saseon::bench]` macro uses both the scheduler and the headless platform.
 bench-support = ["gpui/bench-support", "saseon-core/bench-support"]
 # `saseon::test`, for an app's dev-dependencies: the token and contrast tables, the accessibility tree and the boxes, the
@@ -42,7 +50,8 @@ test-support = [
   "gpui/test-support",
   "saseon-kit/test-support",
   "saseon-core/test-support",
-  "dep:saseon-test",
+  "dep:image",
+  "dep:serde_json",
 ]
 
 [dependencies]
@@ -57,8 +66,8 @@ saseon-gpui-macros.workspace = true
 saseon-component-macros.workspace = true
 # The fonts and the icons, compiled in, and the asset source that holds them.
 saseon-assets.workspace = true
-# Every colour, the tokens paired for light and dark, the space and text steps: the crate that makes colours.
-saseon-theme.workspace = true
+# Optional input for application-supplied palettes.
+cssparser = { version = "0.38", default-features = false, optional = true }
 # The behaviour under the parts, with no colour, size or shape: the window, the keys and menus, the accessibility marks.
 saseon-core.workspace = true
 # Writes accessibility properties GPUI's div has no method for: disabled, modal and hidden (`a11y`). The version GPUI uses.
@@ -71,7 +80,8 @@ jiff = "1"
 # Reads and writes the values GPUI Kit's actions carry (a `Size`, a `DialogEntrance`), as Kit's do.
 serde.workspace = true
 # `test`, with `test-support`: the tables, the accessibility tree and the scene as text.
-saseon-test = { workspace = true, optional = true }
+image = { version = "0.25", default-features = false, optional = true }
+serde_json = { version = "1", optional = true }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # The same browser backend as gpui_platform, available as `saseon::web`.
@@ -83,8 +93,7 @@ gpui = { workspace = true, features = ["test-support"] }
 saseon-kit = { workspace = true, features = ["test-support"] }
 # The accessibility marks noted for the tree the tests keep.
 saseon-core = { workspace = true, features = ["test-support"] }
-# What `test` re-exports, for the crate's own tests.
-saseon-test.workspace = true
+image = { version = "0.25", default-features = false }
 # Reads the accessibility tree GPUI dumps as JSON, in the tests that look at one node's properties.
 serde_json = "1"
 # Keeps the text the tests leave as snapshots in `snapshots/` beside them.
@@ -133,11 +142,11 @@ gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d
 [workspace]
 members = [
   "assets", "core", "gallery", "kit", "kit/component-macros", "kit/gpui-macros",
-  "os", "test", "theme", "web", "xtask",
+  "os", "web", "xtask",
 ]
-exclude = ["kit/compat"]
+exclude = ["kit/compat", "kit/side-by-side"]
 
-# The eight Saseon release packages inherit this version. The GPUI macros have their own version.
+# The six Saseon release packages inherit this version. The GPUI macros have their own version.
 [workspace.package]
 version = "0.7.0"
 edition = "2024"
@@ -178,8 +187,6 @@ saseon-core = { path = "core", version = "0.7.0" }
 saseon-kit = { path = "kit", version = "0.7.0", default-features = false }
 saseon-component-macros = { path = "kit/component-macros", version = "0.7.0" }
 saseon-os = { path = "os", version = "0.7.0" }
-saseon-test = { path = "test", version = "0.7.0" }
-saseon-theme = { path = "theme", version = "0.7.0" }
 
 # While developing: quick to build again and small on disk. On macOS a backtrace has lines for our libraries, and only
 # names for what is linked last, an app or a test program: `--config 'profile.dev.split-debuginfo="unpacked"'` gives it

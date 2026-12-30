@@ -131,7 +131,7 @@ icon  #131110    17,290 16x16
 text  #131110    39,297 58.5x10  glyphs 7
 icon  #ffffff73  17,330 16x16
 text  #ffffff73  39,337 50.5x10  glyphs 6
-text  #13111000  0,91 38.5x7.5   glyphs 6
+text  #13111000  13,24 42.5x7.5  glyphs 6
 ghost hover
 window 160x360
 quad  #1f1c1a    0,0 107x36
@@ -180,7 +180,7 @@ icon  #131110    17,290 16x16
 text  #131110    39,297 58.5x10  glyphs 7
 icon  #ffffff73  17,330 16x16
 text  #ffffff73  39,337 50.5x10  glyphs 6
-text  #13111000  0,131 38.5x7.5  glyphs 6
+text  #13111000  13,64 42.5x7.5  glyphs 6
 end hover
 window 160x360
 quad  #1f1c1a    0,0 107x36

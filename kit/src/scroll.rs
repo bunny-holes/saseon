@@ -5,9 +5,9 @@
 // Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/scroll/scrollable.rs.
 // Changed by saseon: the behaviour layer's helpers (`InteractiveElementExt`, `StyledExt`, `ScrollBounce`,
 // `ScrollableMask`, `Scrollbar`) are named from `gpui-base`, since Kit's component crate is not a dependency; left out
-// the inspector's picking check (saseon draws no inspector), the impl for the behaviour layer's test wrapper and the
+// the inspector's picking check (saseon draws no inspector) and the
 // tests, which draw Kit's parts. The scrollbar takes its colours from the behaviour layer's theme, which saseon fills
-// with its own tokens.
+// with its own tokens. Updated the test wrapper from v1.2.0 (418ca938) and accept an external scroll handle.
 
 //! An element that scrolls with a scrollbar over it: GPUI Kit's scroll area.
 
@@ -85,6 +85,7 @@ pub struct Scrollable<E: InteractiveElement + Styled + ParentElement + Element> 
     element: E,
     axis: ScrollbarAxis,
     scroll_bounce: Option<bool>,
+    scroll_handle: Option<ScrollHandle>,
 }
 
 impl<E> Scrollable<E>
@@ -98,6 +99,7 @@ where
             element,
             axis: axis.into(),
             scroll_bounce: None,
+            scroll_handle: None,
         }
     }
 
@@ -107,6 +109,13 @@ where
     /// otherwise share a single scroll position.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// Keep the position in this handle, including while the element is hidden.
+    #[must_use]
+    pub fn track_scroll(mut self, handle: &ScrollHandle) -> Self {
+        self.scroll_handle = Some(handle.clone());
         self
     }
 
@@ -155,7 +164,10 @@ where
     E: InteractiveElement + Styled + ParentElement + Element + 'static,
 {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let scroll_handle = scroll_handle_for(&self.id, window, cx);
+        let scroll_handle = self
+            .scroll_handle
+            .take()
+            .unwrap_or_else(|| scroll_handle_for(&self.id, window, cx));
 
         // Preserve the caller-requested size on the wrapper, while keeping the
         // caller's element as the actual scroll-tracked layout container.
@@ -246,6 +258,12 @@ where
 }
 
 impl ScrollableElement for Div {}
+
+#[cfg(feature = "test-support")]
+impl<E> ScrollableElement for gpui_base::test_support::Observed<E> where
+    E: ScrollableElement + Element<PrepaintState = Option<gpui::Hitbox>>
+{
+}
 impl<E> ScrollableElement for Stateful<E>
 where
     E: ParentElement + Styled + Element,

@@ -99,6 +99,8 @@ pub fn press_strip(click_count: usize, window: &mut Window) {
         return;
     }
     if click_count != 2 {
+        // Native movement may consume the corresponding pointer-up event.
+        window.release_pointer();
         window.start_window_move();
     } else if cfg!(target_os = "macos") {
         window.titlebar_double_click();

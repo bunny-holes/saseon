@@ -392,11 +392,10 @@ impl RenderOnce for Piece {
                 })
             });
 
-        let selector = self.id.to_string();
         let is_button = self.on_click.is_some();
         let piece = div()
             .id(self.id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| self.id.to_string())
             .role(if is_button { Role::Button } else { Role::Group })
             .aria_label(self.label.take().unwrap_or_else(|| self.name.clone()))
             .when(is_button && neural, gpui::Styled::cursor_pointer)

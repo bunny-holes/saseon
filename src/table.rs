@@ -368,11 +368,11 @@ holds_children!(TableRow);
 impl RenderOnce for TableRow {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        let selector = self.id.as_ref().map(ToString::to_string);
+        let selector = self.id.clone();
         let id = self.id.unwrap_or_else(|| ("table-row", self.ix).into());
         gpui_base::TableRow::new(id, self.ix + 1)
             .when_some(selector, |row, selector| {
-                row.debug_selector(move || selector)
+                row.debug_selector(|| selector.to_string())
             })
             .w_full()
             .flex_row_dir(cx)

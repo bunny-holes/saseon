@@ -1,0 +1,31 @@
+# Two desktop apps. Only the reference app links GPUI Kit.
+[workspace]
+members = ["reference", "local"]
+resolver = "3"
+
+[workspace.dependencies]
+gpui-kit = "=1.2.0"
+saseon = { path = "../.." }
+
+[profile.dev]
+debug = 0
+
+[patch.crates-io]
+gpui = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui-macros = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_derive_refineable = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_http_client = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_apple = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_ios = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_linux = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_macos = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_web = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_platform_windows = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_refineable = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_renderer_d3d11 = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_renderer_wgpu = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_scheduler = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_shared_string = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_sum_tree = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }
+gpui_util = { git = "https://github.com/XIYO/gpui", rev = "11050f9d3ca78c66b332d707cfaf174dc36074e1" }

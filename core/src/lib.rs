@@ -30,6 +30,9 @@ pub mod hover;
 pub mod image;
 pub mod keys;
 pub mod live_picture;
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub mod marks;
 pub mod message_scroller;
 pub mod motion;
 pub mod native_menu;

@@ -7,6 +7,7 @@ use gpui::{
     Anchor, App, Context, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
+use gpui_base::StyledExt as _;
 
 use super::button_group::SEAM;
 use super::{Button, ButtonVariant, ButtonVariants};
@@ -37,6 +38,7 @@ type Builder = Rc<dyn Fn(PopupMenu, &mut Window, &mut Context<PopupMenu>) -> Pop
 #[derive(IntoElement)]
 pub struct DropdownButton {
     id: ElementId,
+    style: gpui::StyleRefinement,
     button: Option<Button>,
     menu: Option<Builder>,
     anchor: Anchor,
@@ -53,6 +55,7 @@ impl DropdownButton {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            style: gpui::StyleRefinement::default(),
             button: None,
             menu: None,
             anchor: Anchor::TopRight,
@@ -158,6 +161,12 @@ impl DropdownButton {
     }
 }
 
+impl gpui::Styled for DropdownButton {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for DropdownButton {
     fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
         debug_assert!(
@@ -173,7 +182,7 @@ impl RenderOnce for DropdownButton {
             button.stand_in(plate, !split);
             button
         });
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let caret = self.menu.take().map(|menu| {
             let name = self
                 .menu_name
@@ -193,8 +202,9 @@ impl RenderOnce for DropdownButton {
         });
         div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex()
+            .refine_style(&self.style)
             .children(main)
             .when_some(caret, |split, caret| {
                 // The chevron lies over the button's line, so the line is shared, or a seam from a filled one.

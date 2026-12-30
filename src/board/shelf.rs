@@ -97,10 +97,10 @@ impl RenderOnce for Shelf {
         let count = self.pieces.len().max(usize::from(self.columns));
         let width = relative(1. / f32::from(self.columns));
         let pieces = self.pieces.into_iter();
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let row = div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::Region)
             .when_some(self.name, StatefulInteractiveElement::aria_label)
             .when_some(

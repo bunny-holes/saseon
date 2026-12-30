@@ -39,7 +39,7 @@ SPDX-License-Identifier = "ISC AND MIT"
 # saseon changed (bunny-holes/saseon#56). A file's own header, which says where it came from or that saseon wrote it,
 # comes first.
 [[annotations]]
-path = "kit/src/**"
+path = ["kit/src/**", "os/src/driver_pipe.rs"]
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"
 
@@ -69,9 +69,9 @@ path = "kit/Cargo.toml"
 SPDX-FileCopyrightText = "2026 Saseon Devs"
 SPDX-License-Identifier = "Apache-2.0"
 
-# GPUI Kit 1.1's stories, built against saseon to measure that an app written for Kit moves by its name alone. Kit's
+# GPUI Kit 1.2's stories, built against saseon to measure that an app written for Kit moves by its name alone. Kit's
 # code, Kit's licence; each file's header says where it came from.
 [[annotations]]
-path = ["kit/compat/src/**", "kit/compat/Cargo.toml"]
+path = ["kit/compat/src/**", "kit/compat/Cargo.toml", "kit/compat/locales/**"]
 SPDX-FileCopyrightText = ["2024-2026 Longbridge <https://longbridge.com>", "2026 Saseon Devs"]
 SPDX-License-Identifier = "Apache-2.0"

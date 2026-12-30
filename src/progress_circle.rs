@@ -32,7 +32,7 @@ pub struct ProgressCircle {
     id: ElementId,
     value: f32,
     loading: bool,
-    tone: Tone,
+    color: crate::theme::Color,
     name: SharedString,
     value_text: Option<SharedString>,
     size: Size,
@@ -47,7 +47,7 @@ impl ProgressCircle {
             id: id.into(),
             value: 0.,
             loading: false,
-            tone: Tone::Accent,
+            color: Tone::Accent.into(),
             name: SharedString::default(),
             value_text: None,
             size: Size::Medium,
@@ -65,8 +65,8 @@ impl ProgressCircle {
 
     /// The tone the ring fills in, the accent unless told: GPUI Kit's `color`, which saseon takes from the theme.
     #[must_use]
-    pub fn color(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+    pub fn color(mut self, color: impl Into<crate::theme::Color>) -> Self {
+        self.color = color.into();
         self
     }
 
@@ -193,7 +193,7 @@ impl RenderOnce for ProgressCircle {
                 self.value / 100.
             },
             hair: theme.hair(),
-            fill: theme.tone(self.tone),
+            fill: self.color.resolve(&theme),
         };
         // GPUI draws a repeating animation at its start under reduced motion, which is the quarter at the top.
         let drawn = if self.loading && !cx.reduce_motion() {

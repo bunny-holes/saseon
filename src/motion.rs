@@ -9,9 +9,9 @@ mod page;
 pub use page::PageSlide;
 
 pub use saseon_core::motion::*;
-/// How long a change takes, by what changes, from `saseon-theme`: `Animation::new(Pace::Answer.duration())`, along
+/// How long a change takes, by what changes, from [`crate::theme`]: `Animation::new(Pace::Answer.duration())`, along
 /// [`standard`] for what answers the pointer or takes its place, [`ease_out`] for what lets go or sweeps out.
-pub use saseon_theme::Pace;
+pub use crate::theme::Pace;
 
 /// CSS `ease`, that is cubic-bezier(0.25, 0.1, 0.25, 1): GPUI has no such curve, and the draft's notice moves along it.
 pub fn ease(t: f32) -> f32 {

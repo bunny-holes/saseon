@@ -5,7 +5,7 @@ use gpui::{
     SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, relative,
 };
 
-use gpui_base as base;
+use gpui_base::{self as base, StyledExt as _};
 
 use crate::draw::{Cut, hatch};
 use crate::theme::{ActiveTheme as _, Tone};
@@ -36,9 +36,10 @@ pub struct Progress {
     value: f32,
     loading: bool,
     segments: usize,
-    tone: Tone,
+    color: crate::theme::Color,
     value_text: Option<SharedString>,
     size: Size,
+    style: gpui::StyleRefinement,
 }
 
 impl Progress {
@@ -50,9 +51,10 @@ impl Progress {
             value: 0.,
             loading: false,
             segments: 1,
-            tone: Tone::Ink,
+            color: Tone::Ink.into(),
             value_text: None,
             size: Size::Medium,
+            style: gpui::StyleRefinement::default(),
         }
     }
 
@@ -87,8 +89,8 @@ impl Progress {
     /// Fill what is done in `tone` instead of ink: a status, such as an error. GPUI Kit's `color`, which saseon takes
     /// from the theme.
     #[must_use]
-    pub fn color(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+    pub fn color(mut self, color: impl Into<crate::theme::Color>) -> Self {
+        self.color = color.into();
         self
     }
 
@@ -97,6 +99,12 @@ impl Progress {
     pub fn value_text(mut self, text: impl Into<SharedString>) -> Self {
         self.value_text = Some(text.into());
         self
+    }
+}
+
+impl gpui::Styled for Progress {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -134,6 +142,7 @@ impl RenderOnce for Progress {
             .w_full()
             .h(px(height(self.size)))
             .flex_none()
+            .refine_style(&self.style)
             .child(hatch(Cut::default(), theme.hair(), theme.panel()))
             .child(
                 div()
@@ -142,7 +151,7 @@ impl RenderOnce for Progress {
                     .bottom_0()
                     .left_0()
                     .w(relative(done))
-                    .bg(theme.tone(self.tone)),
+                    .bg(self.color.resolve(&theme)),
             )
             // The gaps between the cells, in the panel, over both.
             .children((1..self.segments).map(|cell| {

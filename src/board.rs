@@ -278,11 +278,10 @@ impl RenderOnce for Board {
             );
             follow_pointer(grid, variant, held, on_drag, lifted)
         });
-        let selector = self.id.to_string();
         let style = std::mem::take(&mut self.style);
         let board = div()
             .id(self.id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| self.id.to_string())
             .when_some(self.name.take(), |board, name| {
                 board.role(Role::Group).aria_label(name)
             })

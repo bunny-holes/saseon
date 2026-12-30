@@ -11,6 +11,8 @@ use gpui::{
 use crate::styled::ThemeStyled as _;
 use crate::text::{Step, spaced_line};
 use crate::theme::{ActiveTheme as _, MONO};
+use gpui::{StatefulInteractiveElement as _, prelude::FluentBuilder as _};
+use gpui_base::{TestSupportExt as _, TestTextExt as _};
 
 pub use saseon_kit::label::HighlightsMatch;
 
@@ -27,8 +29,8 @@ const MICRO_SPACING: f32 = 0.14;
 const MICRO_LINE_HEIGHT: f32 = 1.2;
 
 /// A line of words, drawn as it is given, in the text style around it unless it is styled. Like a div, it takes any
-/// style and an id; unlike GPUI's `Text`, it puts nothing in the accessibility tree: wrap it in
-/// [`static_text`](crate::a11y::static_text) for that. With [`Self::letter_spacing`] it is drawn with the same space
+/// style and an id. When its parent does not already announce the words, use
+/// [`Self::accessible`] or [`static_text`](crate::a11y::static_text). With [`Self::letter_spacing`] it is drawn with the same space
 /// after every letter, which GPUI text has not.
 #[derive(IntoElement)]
 pub struct Label {
@@ -37,6 +39,8 @@ pub struct Label {
     spacing: Option<f32>,
     secondary: Option<SharedString>,
     masked: bool,
+    selectable: bool,
+    accessible: bool,
     highlights: Option<HighlightsMatch>,
 }
 
@@ -49,6 +53,8 @@ impl Label {
             spacing: None,
             secondary: None,
             masked: false,
+            selectable: false,
+            accessible: false,
             highlights: None,
         }
     }
@@ -57,6 +63,34 @@ impl Label {
     #[must_use]
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.base.interactivity().element_id = Some(id.into());
+        self
+    }
+
+    /// Expose the displayed words as a native label, except for masked content.
+    /// Give repeated labels in the same parent distinct [`Self::id`]s.
+    #[must_use]
+    #[track_caller]
+    pub fn accessible(mut self) -> Self {
+        self.accessible = true;
+        self.base
+            .interactivity()
+            .element_id
+            .get_or_insert(ElementId::from(std::panic::Location::caller()));
+        self
+    }
+
+    /// Lets the user select and copy this text, including across adjacent labels.
+    /// Masked content stays private. Give repeating rows distinct [`Self::id`]s.
+    #[must_use]
+    #[track_caller]
+    pub fn selectable(mut self, selectable: bool) -> Self {
+        self.selectable = selectable;
+        if selectable {
+            self.base
+                .interactivity()
+                .element_id
+                .get_or_insert(ElementId::from(std::panic::Location::caller()));
+        }
         self
     }
 
@@ -125,21 +159,17 @@ impl InteractiveElement for Label {
 }
 
 impl RenderOnce for Label {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let text: SharedString = match &self.secondary {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let mut text: SharedString = match &self.secondary {
             Some(secondary) => format!("{} {secondary}", self.text).into(),
             None => self.text.clone(),
         };
         if self.masked {
-            let dots = MASK.repeat(text.chars().count());
-            return match self.spacing {
-                Some(em) => self.base.child(spaced_line(SharedString::from(dots), em)),
-                None => self.base.child(dots),
-            };
+            text = MASK.repeat(text.chars().count()).into();
         }
         // Only a label with marks reads the theme, so a plain one draws with none set.
         let mut highlights = Vec::new();
-        if self.secondary.is_some() {
+        if !self.masked && self.secondary.is_some() {
             highlights.push((
                 self.text.len()..text.len(),
                 HighlightStyle {
@@ -148,7 +178,9 @@ impl RenderOnce for Label {
                 },
             ));
         }
-        if let Some(matched) = &self.highlights {
+        if !self.masked
+            && let Some(matched) = &self.highlights
+        {
             let accent = HighlightStyle {
                 color: Some(cx.theme().signal()),
                 ..HighlightStyle::default()
@@ -160,13 +192,42 @@ impl RenderOnce for Label {
                     .map(|range| (range, accent)),
             );
         }
-        match self.spacing {
-            Some(em) => self.base.child(spaced_line(text, em)),
-            None if highlights.is_empty() => self.base.child(text),
-            None => self.base.child(
-                StyledText::new(text)
-                    .with_highlights(gpui::combine_highlights(Vec::new(), highlights)),
-            ),
+        let shown = !self.masked && !text.is_empty();
+        let value = self.accessible.then(|| text.clone());
+        let id = self.accessible.then(|| {
+            self.base
+                .interactivity()
+                .element_id
+                .take()
+                .expect("accessible labels have an id")
+        });
+        let line = if self.selectable && shown {
+            let span = gpui_base::SelectableText::new("selection", text).in_paint_order();
+            self.base.child(if highlights.is_empty() {
+                span
+            } else {
+                span.highlights(gpui::combine_highlights(Vec::new(), highlights))
+            })
+        } else {
+            match self.spacing {
+                Some(em) => self.base.child(spaced_line(text, em)),
+                None if highlights.is_empty() => self.base.child(text),
+                None => self.base.child(
+                    StyledText::new(text)
+                        .with_highlights(gpui::combine_highlights(Vec::new(), highlights)),
+                ),
+            }
+        };
+        if let (Some(id), Some(value)) = (id, value) {
+            line.id(id)
+                .when(shown, |label| {
+                    label.role(gpui::Role::Label).aria_value(value.clone())
+                })
+                .test_support()
+                .test_text(value)
+                .into_any_element()
+        } else {
+            line.into_any_element()
         }
     }
 }
