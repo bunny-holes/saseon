@@ -1,0 +1,172 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Spinner"
+    Button "Collapse Controls"  expanded=true on_action=Click,Focus
+    Group "Glyph"
+      Button "Loader"  on_action=Click,Focus selected=true
+      Button "Circle"  on_action=Click,Focus selected=false
+    Group "Easing"
+      Button "Default"  on_action=Click,Focus selected=true
+      Button "Linear"  on_action=Click,Focus selected=false
+      Button "Bounce"  on_action=Click,Focus selected=false
+      Button "Quint"  on_action=Click,Focus selected=false
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "Size"
+      Label  value="Extra small spinner"
+      Label  value="Small spinner"
+      Label  value="Medium spinner"
+      Label  value="Large spinner"
+      Label  value="40px spinner"
+    Button "Collapse Tone"  expanded=true on_action=Click,Focus
+    Group "Tone"
+      Label  value="Default spinner"
+      Label  value="Accent spinner"
+      Label  value="Success spinner"
+      Label  value="Warning spinner"
+      Label  value="Error spinner"
+    Button "Collapse Curves"  expanded=true on_action=Click,Focus
+    Group "Curve"
+      Label  value="Default easing"
+      Label  value="Linear easing"
+      Label  value="Bounce easing"
+      Label  value="Quint easing"
+  Status "Loader · Default"  value="Loader · Default"
+
+page-body    48,88 696x776
+examples     48,88 696x431
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3  0,40 744x48
+quad  #ed5f1e  138,50 28x28
+quad  #ed5f1e  138,50 28x1
+quad  #ed5f1e  138,51 1x26
+quad  #ed5f1e  165,51 1x26
+quad  #ed5f1e  138,77 28x1
+quad  #88888e  0,87 744x1
+quad  #f5f5f3  0,88 48x776
+quad  #88888e  47,88 1x776
+quad  #d4d4d2  48,88 696x776
+quad  #88888e  66,133 660x1
+quad  #ed5f1e  170,143.5 66x28
+quad  #ed5f1e  170,143.5 66x1
+quad  #f5f5f3  242,143.5 66x28
+quad  #0d0d0f  242,143.5 66x1
+quad  #ed5f1e  170,144.5 1x26
+quad  #ed5f1e  235,144.5 1x26
+quad  #0d0d0f  242,144.5 1x26
+quad  #0d0d0f  307,144.5 1x26
+quad  #ed5f1e  170,170.5 66x1
+quad  #0d0d0f  242,170.5 66x1
+quad  #ed5f1e  170,190.5 73x28
+quad  #ed5f1e  170,190.5 73x1
+quad  #f5f5f3  249,190.5 66x28
+quad  #0d0d0f  249,190.5 66x1
+quad  #f5f5f3  321,190.5 66x28
+quad  #0d0d0f  321,190.5 66x1
+quad  #f5f5f3  393,190.5 58x28
+quad  #0d0d0f  393,190.5 58x1
+quad  #ed5f1e  170,191.5 1x26
+quad  #ed5f1e  242,191.5 1x26
+quad  #0d0d0f  249,191.5 1x26
+quad  #0d0d0f  314,191.5 1x26
+quad  #0d0d0f  321,191.5 1x26
+quad  #0d0d0f  386,191.5 1x26
+quad  #0d0d0f  393,191.5 1x26
+quad  #0d0d0f  450,191.5 1x26
+quad  #ed5f1e  170,217.5 73x1
+quad  #0d0d0f  249,217.5 66x1
+quad  #0d0d0f  321,217.5 66x1
+quad  #0d0d0f  393,217.5 58x1
+quad  #ebebe9  8,258 31x28
+quad  #0d0d0f  8,258 3x28
+quad  #88888e  66,273 660x1
+quad  #88888e  66,366 660x1
+quad  #88888e  66,459 660x1
+quad  #f5f5f3  30,864 714x36
+quad  #88888e  30,864 714x1
+quad  #ed5f1e  664,876 13x13
+quad  #88888e  664,876 13x1
+quad  #88888e  664,877 1x11
+quad  #88888e  676,877 1x11
+quad  #88888e  664,888 13x1
+path  #ebebe9  0,0 744x39            corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3  20,8 94x24            corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f  20,8 94x24            edges 25
+icon  #0d0d0f  136,11.5 16x16
+icon  #0d0d0f  168,11.5 16x16
+icon  #0d0d0f  566,11.5 16x16
+icon  #0d0d0f  598,11.5 16x16
+icon  #0d0d0f  630,11.5 16x16
+icon  #0d0d0f  662,11.5 16x16
+icon  #0d0d0f  28,12 16x16
+icon  #0d0d0f  59,12 16x16
+icon  #0d0d0f  90,12 16x16
+text  #0d0d0f  200,19 125x9          glyphs 16
+icon  #0d0d0f  16,56 16x16
+icon  #0d0d0f  48,56 16x16
+icon  #0d0d0f  80,56 16x16
+icon  #0d0d0f  112,56 16x16
+icon  #1a0b06  144,56 16x16
+icon  #0d0d0f  712,56 16x16
+icon  #0d0d0f  72,102.5 16x16
+text  #0d0d0f  94,110 57x8.5         glyphs 8
+icon  #5a5a5f  16,114 16x16
+icon  #5a5a5f  16,144 16x16
+text  #0d0d0f  66,157 39x9           glyphs 5
+text  #1a0b06  181,157 43x8.5        glyphs 6
+text  #0d0d0f  253,157 43x8.5        glyphs 6
+icon  #5a5a5f  16,174 16x16
+icon  #5a5a5f  16,204 16x16
+text  #0d0d0f  66,204 47x9           glyphs 6
+text  #1a0b06  181,204 50x8.5        glyphs 7
+text  #0d0d0f  260,204 43x8.5        glyphs 6
+text  #0d0d0f  332,204 43x8.5        glyphs 6
+text  #0d0d0f  404,204 35.5x8.5      glyphs 5
+icon  #5a5a5f  16,234 16x16
+icon  #0d0d0f  72,242.5 16x16
+text  #0d0d0f  203.5,249.5 43x8.5    glyphs 6
+text  #0d0d0f  319,249.5 35.5x8.5    glyphs 5
+text  #0d0d0f  426,249.5 43x8.5      glyphs 6
+text  #0d0d0f  541,249.5 35.5x8.5    glyphs 5
+text  #0d0d0f  652.5,249.5 35.5x8.5  glyphs 5
+text  #0d0d0f  94,250 28.5x8.5       glyphs 4
+icon  #0d0d0f  16,264 16x16
+icon  #5a5a5f  650.5,277.5 40x40
+icon  #5a5a5f  547,285.5 24x24
+icon  #5a5a5f  440,289.5 16x16
+icon  #5a5a5f  330,290.5 14x14
+icon  #5a5a5f  219.5,291.5 12x12
+icon  #5a5a5f  16,294 16x16
+text  #0d0d0f  66,297 31x9           glyphs 4
+icon  #0d0d0f  72,335.5 16x16
+text  #0d0d0f  200,342.5 50x8.5      glyphs 7
+text  #0d0d0f  315,342.5 43x8.5      glyphs 6
+text  #0d0d0f  422.5,342.5 50x8.5    glyphs 7
+text  #0d0d0f  533.5,342.5 50x8.5    glyphs 7
+text  #0d0d0f  652.5,342.5 35.5x8.5  glyphs 5
+text  #0d0d0f  94,343 28.5x8.5       glyphs 4
+icon  #5a5a5f  213.5,378.5 24x24
+icon  #ed5f1e  325,378.5 24x24
+icon  #186634  436,378.5 24x24
+icon  #864e10  547,378.5 24x24
+icon  #ba1f1c  658.5,378.5 24x24
+text  #0d0d0f  66,390 31x9           glyphs 4
+icon  #0d0d0f  72,428.5 16x16
+text  #0d0d0f  214,435.5 50x8.5      glyphs 7
+text  #0d0d0f  356.5,435.5 43x8.5    glyphs 6
+text  #0d0d0f  495.5,435.5 43x8.5    glyphs 6
+text  #0d0d0f  638.5,435.5 35.5x8.5  glyphs 5
+text  #0d0d0f  94,436 43x8.5         glyphs 6
+icon  #5a5a5f  227.5,471.5 24x24
+icon  #5a5a5f  366.5,471.5 24x24
+icon  #5a5a5f  505.5,471.5 24x24
+icon  #5a5a5f  644.5,471.5 24x24
+text  #0d0d0f  66,483 39x9           glyphs 5
+text  #5a5a5f  38,882 115x8.5        glyphs 16
+text  #5a5a5f  685,882 50x8.5        glyphs 7
+quad  #0d0d0f  51,9 1x22
+quad  #0d0d0f  82,9 1x22
+quad  #88888e  0,39 744x1

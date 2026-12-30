@@ -213,7 +213,7 @@ export function api(source: string, type: string, path: string): Api {
 }
 
 /**
- * What each case of a theme's enum names, read from the arms of its function in `theme/src/theme.rs`: `Tone::Ink =>
+ * What each case of a theme's enum names, read from the arms of its function in `src/theme/appearance.rs`: `Tone::Ink =>
  * self.ink()` in `fn tone`, `Fill::Plate => (self.plate(), self.onplate())` in `fn fill`. `Self::ON_VEIL` is
  * `on_veil`.
  */
@@ -230,21 +230,21 @@ function arms(themeRs: string, enumName: string, fnHead: string): Map<string, st
       ),
     );
   }
-  if (!named.size) throw new Error(`theme/src/theme.rs: no ${enumName} arms in ${fnHead}`);
+  if (!named.size) throw new Error(`src/theme/appearance.rs: no ${enumName} arms in ${fnHead}`);
   return named;
 }
 
 /** The function of `impl Theme` whose line starts with `head`, down to its closing brace at its indent. */
 function rustItemIn(source: string, head: string): string {
   const start = source.indexOf(head);
-  if (start < 0) throw new Error(`theme/src/theme.rs: no ${head}`);
+  if (start < 0) throw new Error(`src/theme/appearance.rs: no ${head}`);
   const end = source.indexOf("\n    }\n", start);
   return source.slice(start, end);
 }
 
 /**
  * The tokens `sources` draw with, in the order first written: `theme.<token>` and `cx.theme().<token>`, and the
- * colours a `Tone::<case>` or a `Fill::<case>` names in `theme/src/theme.rs` (`themeRs`).
+ * colours a `Tone::<case>` or a `Fill::<case>` names in `src/theme/appearance.rs` (`themeRs`).
  */
 export function tokens(sources: string[], themeRs: string): string[] {
   const tones = arms(themeRs, "Tone", "const fn tone(");
@@ -254,7 +254,7 @@ export function tokens(sources: string[], themeRs: string): string[] {
     for (const [, token] of source.matchAll(/theme(?:\(\))?\.(\w+)\b(?!\()/g)) found.add(token);
     for (const [, kind, name] of source.matchAll(/\b(Tone|Fill)::(\w+)/g)) {
       const colours = (kind === "Tone" ? tones : fills).get(name);
-      if (!colours) throw new Error(`theme/src/theme.rs: no ${kind}::${name}`);
+      if (!colours) throw new Error(`src/theme/appearance.rs: no ${kind}::${name}`);
       for (const colour of colours) found.add(colour);
     }
     // A colour the theme works out, by the name its contrast snapshots give it.

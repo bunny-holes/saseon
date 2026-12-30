@@ -15,7 +15,7 @@
 //! A bar of controls is as tall as the controls with [`Space::Near`] over and under them ([`bar`]). An element takes a
 //! step by [`ThemeStyled`](crate::styled::ThemeStyled)'s `gap_by`, `pad`, `pad_x` and `pad_y`.
 
-pub use saseon_theme::space::{Space, bar};
+pub use crate::theme::space::{Space, bar};
 
 #[cfg(test)]
 mod tests {

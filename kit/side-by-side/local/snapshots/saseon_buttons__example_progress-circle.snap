@@ -1,0 +1,194 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Progress Circle"
+    Button "Collapse Interactive"  expanded=true on_action=Click,Focus
+    Group "Controls"
+      Button "Decrease circle by 15%"  on_action=Click,Focus
+      Button "Increase circle by 15%"  on_action=Click,Focus
+      Button "0%"  on_action=Click,Focus selected=false
+      Button "35%"  on_action=Click,Focus selected=false
+      Button "65%"  on_action=Click,Focus selected=true
+      Button "100%"  on_action=Click,Focus selected=false
+      Button "Loading"  on_action=Click,Focus selected=false
+    Group "Labeled"
+      ProgressIndicator "Indexed progress"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "Ring"
+      ProgressIndicator "Extra small circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Small circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Medium circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Large circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Custom 48px circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+    Button "Collapse Tone"  expanded=true on_action=Click,Focus
+    Group "Tone"
+      ProgressIndicator "Default tone circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Success tone circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Warning tone circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+      ProgressIndicator "Error tone circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=65.0
+    Button "Collapse Reference"  expanded=true on_action=Click,Focus
+    Group "State"
+      ProgressIndicator "Zero percent circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=0.0
+      ProgressIndicator "Thirty five percent circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=35.0
+      ProgressIndicator "Complete circle"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=100.0
+      ProgressIndicator "Loading circle"  max_numeric_value=100.0 min_numeric_value=0.0
+  Status "65%"  value="65%"
+
+page-body    48,88 696x776
+examples     48,88 696x460
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3  0,40 744x48
+quad  #ed5f1e  42,50 28x28
+quad  #ed5f1e  42,50 28x1
+quad  #ed5f1e  42,51 1x26
+quad  #ed5f1e  69,51 1x26
+quad  #ed5f1e  42,77 28x1
+quad  #88888e  0,87 744x1
+quad  #f5f5f3  0,88 48x776
+quad  #88888e  47,88 1x776
+quad  #d4d4d2  48,88 696x776
+quad  #88888e  66,133 660x1
+quad  #f5f5f3  170,143.5 28x28
+quad  #0d0d0f  170,143.5 28x1
+quad  #f5f5f3  204,143.5 28x28
+quad  #0d0d0f  204,143.5 28x1
+quad  #f5f5f3  238,143.5 37x28
+quad  #0d0d0f  238,143.5 37x1
+quad  #f5f5f3  281,143.5 44x28
+quad  #0d0d0f  281,143.5 44x1
+quad  #ed5f1e  331,143.5 44x28
+quad  #ed5f1e  331,143.5 44x1
+quad  #f5f5f3  381,143.5 51x28
+quad  #0d0d0f  381,143.5 51x1
+quad  #f5f5f3  438,143.5 73x28
+quad  #0d0d0f  438,143.5 73x1
+quad  #0d0d0f  170,144.5 1x26
+quad  #0d0d0f  197,144.5 1x26
+quad  #0d0d0f  204,144.5 1x26
+quad  #0d0d0f  231,144.5 1x26
+quad  #0d0d0f  238,144.5 1x26
+quad  #0d0d0f  274,144.5 1x26
+quad  #0d0d0f  281,144.5 1x26
+quad  #0d0d0f  324,144.5 1x26
+quad  #ed5f1e  331,144.5 1x26
+quad  #ed5f1e  374,144.5 1x26
+quad  #0d0d0f  381,144.5 1x26
+quad  #0d0d0f  431,144.5 1x26
+quad  #0d0d0f  438,144.5 1x26
+quad  #0d0d0f  510,144.5 1x26
+quad  #ebebe9  8,168 31x28
+quad  #0d0d0f  8,168 3x28
+quad  #0d0d0f  170,170.5 28x1
+quad  #0d0d0f  204,170.5 28x1
+quad  #0d0d0f  238,170.5 37x1
+quad  #0d0d0f  281,170.5 44x1
+quad  #ed5f1e  331,170.5 44x1
+quad  #0d0d0f  381,170.5 51x1
+quad  #0d0d0f  438,170.5 73x1
+quad  #88888e  66,302 660x1
+quad  #88888e  66,395 660x1
+quad  #88888e  66,488 660x1
+quad  #f5f5f3  30,864 714x36
+quad  #88888e  30,864 714x1
+quad  #ed5f1e  664,876 13x13
+quad  #88888e  664,876 13x1
+quad  #88888e  664,877 1x11
+quad  #88888e  676,877 1x11
+quad  #88888e  664,888 13x1
+path  #ebebe9  0,0 744x39                corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3  20,8 94x24                corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f  20,8 94x24                edges 25
+path  #88888e  170,187 24x24             edges 18 curved
+path  #ed5f1e  172.29,187 21.72x24.02    edges 18 curved
+path  #88888e  652.5,308.5 36x36         edges 16 curved
+path  #ed5f1e  655.94,308.5 32.59x36.03  edges 18 curved
+path  #88888e  543,310.5 32x32           edges 20 curved
+path  #ed5f1e  546.05,310.5 28.97x32.03  edges 19 curved
+path  #88888e  436,314.5 24x24           edges 17 curved
+path  #ed5f1e  438.29,314.5 21.72x24.02  edges 18 curved
+path  #88888e  327,316.5 20x20           edges 18 curved
+path  #ed5f1e  328.91,316.5 18.1x20.02   edges 18 curved
+path  #88888e  217.5,318.5 16x16         edges 19 curved
+path  #ed5f1e  219.03,318.5 14.48x16.01  edges 19 curved
+path  #88888e  223.5,403.5 32x32         edges 17 curved
+path  #ed5f1e  226.55,403.5 28.97x32.03  edges 18 curved
+path  #88888e  362.5,403.5 32x32         edges 17 curved
+path  #186634  365.55,403.5 28.97x32.03  edges 19 curved
+path  #88888e  501.5,403.5 32x32         edges 17 curved
+path  #864e10  504.55,403.5 28.97x32.03  edges 18 curved
+path  #88888e  640.5,403.5 32x32         edges 18 curved
+path  #ba1f1c  643.55,403.5 28.97x32.03  edges 18 curved
+path  #88888e  223.5,496.5 32x32         edges 19 curved
+path  #88888e  362.5,496.5 32x32         edges 19 curved
+path  #ed5f1e  378.5,496.5 16.01x25.4    edges 10 curved
+path  #88888e  501.5,496.5 32x32         edges 19 curved
+path  #ed5f1e  501.5,496.5 32x32         edges 19 curved
+path  #88888e  640.5,496.5 32x32         edges 20 curved
+path  #ed5f1e  656.5,496.5 16x16         edges 8 curved
+icon  #0d0d0f  136,11.5 16x16
+icon  #0d0d0f  168,11.5 16x16
+icon  #0d0d0f  566,11.5 16x16
+icon  #0d0d0f  598,11.5 16x16
+icon  #0d0d0f  630,11.5 16x16
+icon  #0d0d0f  662,11.5 16x16
+icon  #0d0d0f  28,12 16x16
+icon  #0d0d0f  59,12 16x16
+icon  #0d0d0f  90,12 16x16
+text  #0d0d0f  200,19 187x9              glyphs 24
+icon  #0d0d0f  16,56 16x16
+icon  #1a0b06  48,56 16x16
+icon  #0d0d0f  80,56 16x16
+icon  #0d0d0f  112,56 16x16
+icon  #0d0d0f  144,56 16x16
+icon  #0d0d0f  712,56 16x16
+icon  #0d0d0f  72,102.5 16x16
+text  #0d0d0f  94,110 79x8.5             glyphs 11
+icon  #5a5a5f  16,114 16x16
+icon  #5a5a5f  16,144 16x16
+icon  #0d0d0f  176,149.5 16x16
+icon  #0d0d0f  210,149.5 16x16
+text  #0d0d0f  66,157 62.5x9             glyphs 8
+text  #0d0d0f  249,157 14x8.5            glyphs 2
+text  #0d0d0f  292,157 21x8.5            glyphs 3
+text  #1a0b06  342,157 21x8.5            glyphs 3
+text  #0d0d0f  392,157 28.5x8.5          glyphs 4
+text  #0d0d0f  449,157 50x8.5            glyphs 7
+icon  #0d0d0f  16,174 16x16
+icon  #5a5a5f  16,204 16x16
+text  #0d0d0f  248,207.5 62.5x9          glyphs 8
+text  #0d0d0f  66,218.5 54.5x9           glyphs 7
+text  #0d0d0f  190,218.5 23.5x9          glyphs 3
+text  #5a5a5f  248,229.5 86x8.5          glyphs 12
+icon  #5a5a5f  16,234 16x16
+icon  #5a5a5f  16,264 16x16
+icon  #0d0d0f  72,271.5 16x16
+text  #0d0d0f  203.5,278.5 43x8.5        glyphs 6
+text  #0d0d0f  319,278.5 35.5x8.5        glyphs 5
+text  #0d0d0f  426,278.5 43x8.5          glyphs 6
+text  #0d0d0f  541,278.5 35.5x8.5        glyphs 5
+text  #0d0d0f  652.5,278.5 35.5x8.5      glyphs 5
+text  #0d0d0f  94,279 28.5x8.5           glyphs 4
+icon  #5a5a5f  16,294 16x16
+text  #0d0d0f  66,326 31x9               glyphs 4
+icon  #0d0d0f  72,364.5 16x16
+text  #0d0d0f  214,371.5 50x8.5          glyphs 7
+text  #0d0d0f  353,371.5 50x8.5          glyphs 7
+text  #0d0d0f  492,371.5 50x8.5          glyphs 7
+text  #0d0d0f  638.5,371.5 35.5x8.5      glyphs 5
+text  #0d0d0f  94,372 28.5x8.5           glyphs 4
+text  #0d0d0f  66,419 31x9               glyphs 4
+icon  #0d0d0f  72,457.5 16x16
+text  #0d0d0f  232,464.5 14x8.5          glyphs 2
+text  #0d0d0f  367.5,464.5 21x8.5        glyphs 3
+text  #0d0d0f  503,464.5 28.5x8.5        glyphs 4
+text  #0d0d0f  631,464.5 50x8.5          glyphs 7
+text  #0d0d0f  94,465 64.5x8.5           glyphs 9
+text  #0d0d0f  66,512 39x9               glyphs 5
+text  #5a5a5f  38,882 21x8.5             glyphs 3
+text  #5a5a5f  685,882 50x8.5            glyphs 7
+quad  #0d0d0f  51,9 1x22
+quad  #0d0d0f  82,9 1x22
+quad  #88888e  0,39 744x1

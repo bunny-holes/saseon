@@ -181,10 +181,10 @@ impl RenderOnce for GroupBox {
         let theme = *cx.theme();
         let roomy = self.variant != GroupBoxVariant::Normal;
         let id = self.id.unwrap_or_else(|| "group-box".into());
-        let selector = id.to_string();
+        let selector = id.clone();
         div()
             .id(id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::Group)
             .when_some(self.accessibility_label, |group, label| {
                 group.aria_label(label)

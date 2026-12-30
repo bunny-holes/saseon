@@ -3,12 +3,12 @@ import galleryMain from "../../../gallery/src/main.rs?raw";
 import galleryView from "../../../gallery/src/gallery.rs?raw";
 import dotsRs from "../../../src/board/dots.rs?raw";
 import dotsSnap from "../../../src/board/snapshots/saseon__board__dots__tests__dots.snap?raw";
-import formRs from "../../../theme/src/form.rs?raw";
+import formRs from "../../../src/theme/form.rs?raw";
 import iconRs from "../../../assets/src/icon.rs?raw";
-import schemeRs from "../../../theme/src/scheme.rs?raw";
-import stepRs from "../../../theme/src/step.rs?raw";
-import themeRs from "../../../theme/src/theme.rs?raw";
-import tokenRs from "../../../theme/src/token.rs?raw";
+import schemeRs from "../../../src/theme/scheme.rs?raw";
+import stepRs from "../../../src/theme/step.rs?raw";
+import themeRs from "../../../src/theme/appearance.rs?raw";
+import tokenRs from "../../../src/theme/token.rs?raw";
 import drawingRs from "../../../xtask/src/lettering/drawing.rs?raw";
 import lineCss from "../../../web/line.css?raw";
 import pageCss from "./layout.css?raw";
@@ -66,8 +66,8 @@ export const load: PageServerLoad = () => {
       run: [lib("fn run("), lib("fn launch("), lib("fn start(")].join("\n\n"),
       main: rustItem(galleryMain, "fn main(", "gallery/src/main.rs"),
       look: [
-        rustItem(themeRs, "fn set_theme(", "theme/src/theme.rs"),
-        rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "theme/src/theme.rs"),
+        rustItem(themeRs, "fn set_theme(", "src/theme/appearance.rs"),
+        rustItemHolding(themeRs, "impl Theme {", "pub fn change(", "src/theme/appearance.rs"),
         lib("struct Launch {"),
         lib("impl Launch {"),
         lib("fn mode_named("),

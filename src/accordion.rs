@@ -207,9 +207,8 @@ impl RenderOnce for Accordion {
             .collect();
         let count = self.items.len();
         let id = self.id;
-        let selector = id.to_string();
         let mut accordion = base::Accordion::new(id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .flex()
             .flex_col()
             .w_full()
@@ -228,11 +227,11 @@ impl RenderOnce for Accordion {
             let keyboard = focus_visible(&focus, window);
             let toggle = self.on_toggle_click.clone();
             let (multiple, was_open) = (self.multiple, open.clone());
-            let selector = trigger_id.to_string();
+            let selector = trigger_id.clone();
             let trigger = base::AccordionTrigger::new(trigger_id)
                 .open(item.open)
                 .disabled(disabled)
-                .debug_selector(move || selector)
+                .debug_selector(|| selector.to_string())
                 .aria_label(item.name.clone())
                 .when(!disabled, |trigger| {
                     trigger

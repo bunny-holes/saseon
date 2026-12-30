@@ -111,9 +111,8 @@ fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme) -> Option<Div> {
                 .into_any_element();
             line.into_iter().chain([button])
         });
-    let selector = format!("{id}-commands");
     let row = floating(theme)
-        .debug_selector(move || selector)
+        .debug_selector(|| format!("{id}-commands"))
         // A press here leaves the focus in the text.
         .capture_any_mouse_down(|_, window, _| window.prevent_default())
         // Room round them, as in a menu: held down, a square one keeps off the row's cut corner.

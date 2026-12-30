@@ -70,6 +70,12 @@ pub fn open_window<V: 'static + Render>(
     );
     // Without `init`, in a release build, the window still leaves the tables when it closes.
     keep_views(cx);
+    #[cfg(all(
+        feature = "driver",
+        any(unix, windows),
+        not(any(target_os = "ios", target_os = "android"))
+    ))]
+    let options = crate::driver::prepare_window(options, cx);
     let bar = SYSTEM_FRAME.then(|| Bar::of(&options)).flatten();
     saseon_core::window::open_window(
         options,
@@ -81,6 +87,12 @@ pub fn open_window<V: 'static + Render>(
             if let Some(bar) = bar {
                 title_bar(window, bar, cx);
             }
+            #[cfg(all(
+                feature = "driver",
+                any(unix, windows),
+                not(any(target_os = "ios", target_os = "android"))
+            ))]
+            crate::driver::window_opened(window);
             build(window, cx)
         },
         rooted,

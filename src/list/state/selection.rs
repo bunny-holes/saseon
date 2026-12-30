@@ -1,32 +1,25 @@
 //! A section header or footer takes space in the virtual list but never takes a selection index.
 
-use std::ops::Range;
-
 use gpui::{App, Context, Entity, Window};
 use gpui_base::{SelectionEvents, SelectionKey, SelectionSource};
 use saseon_core::selection::Pick;
+use saseon_kit::list_rows::{RowsCache, SectionIndex};
 
 use super::{IndexPath, ListDelegate, ListEvent, ListState};
 
 /// Built from the current delegate, so programmatic changes also work before the next layout.
-/// Each section contributes one range, regardless of how many rows it holds.
+/// Unchanged sections share their offsets with the rendered layout.
 struct Items<'a, D> {
     delegate: &'a D,
-    sections: Vec<Range<usize>>,
+    sections: SectionIndex,
     cx: &'a App,
 }
 
 impl<'a, D: ListDelegate> Items<'a, D> {
-    fn new(delegate: &'a D, cx: &'a App) -> Self {
-        let mut start = 0;
-        let sections = (0..delegate.sections_count(cx).max(1))
-            .map(|section| {
-                let end = start + delegate.items_count(section, cx);
-                let range = start..end;
-                start = end;
-                range
-            })
-            .collect();
+    fn new(delegate: &'a D, rows: &RowsCache, cx: &'a App) -> Self {
+        let sections = rows.index_for(delegate.sections_count(cx).max(1), |section| {
+            delegate.items_count(section, cx)
+        });
         Self {
             delegate,
             sections,
@@ -35,14 +28,11 @@ impl<'a, D: ListDelegate> Items<'a, D> {
     }
 
     fn row(&self, item: IndexPath) -> Option<usize> {
-        let range = self.sections.get(item.section)?;
-        (item.row < range.len()).then(|| range.start + item.row)
+        self.sections.row(item)
     }
 
     fn item(&self, row: usize) -> Option<IndexPath> {
-        let section = self.sections.partition_point(|range| range.end <= row);
-        let range = self.sections.get(section)?;
-        Some(IndexPath::new(row - range.start).section(section))
+        self.sections.item(row)
     }
 
     fn enabled(&self, item: IndexPath) -> bool {
@@ -71,7 +61,7 @@ impl<'a, D: ListDelegate> Items<'a, D> {
 
 impl<D: ListDelegate> SelectionSource for Items<'_, D> {
     fn row_count(&self) -> usize {
-        self.sections.last().map_or(0, |range| range.end)
+        self.sections.items_count()
     }
 
     fn row_key(&self, row: usize) -> Option<SelectionKey> {
@@ -103,7 +93,7 @@ impl<D: ListDelegate> ListState<D> {
         if !self.is_multiple() {
             return self.selected.into_iter().collect();
         }
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         self.selection
             .model()
             .selected_rows(&items)
@@ -125,7 +115,7 @@ impl<D: ListDelegate> ListState<D> {
             self.set_selected_index(indices.into_iter().last(), window, cx);
             return;
         }
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let changed = self.selection.edit(&items, |model, items| {
             let mut rows = indices
                 .into_iter()
@@ -160,7 +150,7 @@ impl<D: ListDelegate> ListState<D> {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let Some(row) = items
             .row(ix)
             .filter(|_| self.selectable && items.enabled(ix))
@@ -178,7 +168,7 @@ impl<D: ListDelegate> ListState<D> {
     /// Keep hidden keys but release the old cursor. A positional selection has no identity
     /// across different search results, even when the two sets have the same length.
     pub(super) fn filter_selection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let changed = if self.selection.model().is_keyed() {
             self.selection.invalidate(items.row_count())
         } else {
@@ -192,7 +182,7 @@ impl<D: ListDelegate> ListState<D> {
 
     /// Move to the next enabled row, wrapping only for an ordinary arrow press.
     pub(crate) fn step(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let from = self.selected.and_then(|item| items.row(item));
         if let Some(ix) = items.adjacent(from, down, true) {
             self.select(Some(ix), true, window, cx);
@@ -200,7 +190,7 @@ impl<D: ListDelegate> ListState<D> {
     }
 
     pub(super) fn extend(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let lead = self.selection.lead(&items);
         if let Some(ix) = items.adjacent(lead, down, false) {
             self.pick(ix, Pick::Range { additive: false }, window, cx);
@@ -209,7 +199,7 @@ impl<D: ListDelegate> ListState<D> {
     }
 
     pub(super) fn select_all(&mut self, cx: &mut Context<Self>) {
-        let items = Items::new(&self.delegate, cx);
+        let items = Items::new(&self.delegate, &self.rows, cx);
         let changed = self.selection.edit(&items, |model, items| {
             let adds_item = model.selected_count(items) != items.row_count()
                 && (0..items.row_count()).any(|row| {

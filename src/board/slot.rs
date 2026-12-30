@@ -108,14 +108,14 @@ impl Slot {
 
     fn draw_taken(self, shape: Outline, theme: &Theme) -> impl IntoElement + use<> {
         let group = SharedString::from(format!("{}-group", self.id));
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let over = self.over;
         let in_dots = self.look != BoardVariant::Plates;
         let layer = || div().absolute().top_0().left_0().size_full();
         crate::a11y::disabled(
             div()
                 .id(self.id)
-                .debug_selector(move || selector)
+                .debug_selector(|| selector.to_string())
                 .role(Role::Button)
                 .aria_label(self.name)
                 .size_full()
@@ -154,7 +154,7 @@ impl Slot {
     fn draw_free(self, window: &mut Window, cx: &mut App) -> Stateful<Div> {
         let theme = *cx.theme();
         let over = self.over;
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let focus = self.on_click.is_some().then(|| {
             window
                 .use_keyed_state(
@@ -173,7 +173,7 @@ impl Slot {
         let words = self.words.filter(|_| over);
         let slot = div()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::Button)
             .aria_label(self.name)
             .relative()

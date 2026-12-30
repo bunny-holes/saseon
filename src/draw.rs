@@ -10,10 +10,10 @@ use gpui::{
 use crate::motion::{Pace, ease_out};
 
 pub use saseon_core::geometry::Cut;
-/// The steps of form, from `saseon-theme`: how deep a corner is cut ([`Chamfer`]), how far a shadow falls ([`Lift`]), how
+/// The steps of form, from [`crate::theme`]: how deep a corner is cut ([`Chamfer`]), how far a shadow falls ([`Lift`]), how
 /// thick a line is ([`Stroke`]), how close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself
 /// a thing that is not now keeps ([`Fade`]).
-pub use saseon_theme::{Chamfer, Dot, Fade, Hatch, Lift, Stroke};
+pub use crate::theme::{Chamfer, Dot, Fade, Hatch, Lift, Stroke};
 
 mod control;
 mod dots;

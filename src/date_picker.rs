@@ -177,6 +177,7 @@ pub struct DatePickerState {
     open: bool,
     date: Date,
     date_format: Option<SharedString>,
+    date_formatter: Option<Box<dyn Fn(DateTime) -> SharedString>>,
     number_of_months: Option<usize>,
     disabled: Option<Rc<Matcher>>,
     /// The time it edits to, or none where it edits days alone.
@@ -212,6 +213,7 @@ impl DatePickerState {
             open: false,
             date: Date::Single(None),
             date_format: None,
+            date_formatter: None,
             number_of_months: None,
             disabled: None,
             precision: None,
@@ -264,6 +266,19 @@ impl DatePickerState {
     #[must_use]
     pub fn date_format(mut self, format: impl Into<SharedString>) -> Self {
         self.date_format = Some(format.into());
+        self.date_formatter = None;
+        self
+    }
+
+    /// Write a complete selection with the given formatter. Empty and partial selections show the placeholder.
+    /// If both this and [`Self::date_format`] are set, the last one wins.
+    #[must_use]
+    pub fn date_formatter<S: Into<SharedString> + 'static>(
+        mut self,
+        format: impl Fn(DateTime) -> S + 'static,
+    ) -> Self {
+        self.date_format = None;
+        self.date_formatter = Some(Box::new(move |date| format(date).into()));
         self
     }
 
@@ -474,6 +489,14 @@ impl DatePickerState {
 
     /// The words the field shows: the day, or the span's two ends, in the date format.
     fn shown(&self) -> Option<SharedString> {
+        if let Some(write) = &self.date_formatter {
+            return match self.date_time() {
+                date @ (DateTime::Single(Some(_)) | DateTime::Range(Some(_), Some(_))) => {
+                    Some(write(date))
+                }
+                _ => None,
+            };
+        }
         let pattern: SharedString = match (&self.date_format, self.edited_precision()) {
             (Some(format), _) => format.clone(),
             (None, Some(precision)) => {

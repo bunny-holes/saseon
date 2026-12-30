@@ -1,0 +1,92 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Chip"
+    Button "Collapse Chip"  expanded=true on_action=Click,Focus
+    Group "Count"
+      Button "Add"  on_action=Click,Focus
+      Button "Reset count"  on_action=Click,Focus
+      Button "Disabled"
+  Status "Count · 0"  value="Count · 0"
+
+page-body    48,88 696x776
+examples     48,88 696x105
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3    0,40 744x48
+quad  #ed5f1e    10,50 28x28
+quad  #ed5f1e    10,50 28x1
+quad  #ed5f1e    10,51 1x26
+quad  #ed5f1e    37,51 1x26
+quad  #ed5f1e    10,77 28x1
+quad  #88888e    0,87 744x1
+quad  #f5f5f3    0,88 48x776
+quad  #88888e    47,88 1x776
+quad  #d4d4d2    48,88 696x776
+quad  #88888e    66,133 660x1
+quad  #ebebe9    8,138 31x28
+quad  #0d0d0f    8,138 3x28
+quad  #f5f5f3    170,143.5 84x28
+quad  #88888e    170,143.5 84x1
+quad  #f5f5f3    262,143.5 28x28
+quad  #88888e    262,143.5 28x1
+quad  #f5f5f373  298,143.5 78x28
+quad  #88888e73  298,143.5 78x1
+quad  #88888e    170,144.5 1x26
+quad  #88888e    223,144.5 1x26
+quad  #88888e    253,144.5 1x26
+quad  #88888e    262,144.5 1x26
+quad  #88888e    289,144.5 1x26
+quad  #88888e73  298,144.5 1x26
+quad  #88888e73  375,144.5 1x26
+quad  #186634    180,154.5 6x6
+quad  #88888e    170,170.5 84x1
+quad  #88888e    262,170.5 28x1
+quad  #88888e73  298,170.5 78x1
+quad  #f5f5f3    30,864 714x36
+quad  #88888e    30,864 714x1
+quad  #ed5f1e    664,876 13x13
+quad  #88888e    664,876 13x1
+quad  #88888e    664,877 1x11
+quad  #88888e    676,877 1x11
+quad  #88888e    664,888 13x1
+path  #ebebe9    0,0 744x39       corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3    20,8 94x24       corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f    20,8 94x24       edges 25
+icon  #0d0d0f    136,11.5 16x16
+icon  #0d0d0f    168,11.5 16x16
+icon  #0d0d0f    566,11.5 16x16
+icon  #0d0d0f    598,11.5 16x16
+icon  #0d0d0f    630,11.5 16x16
+icon  #0d0d0f    662,11.5 16x16
+icon  #0d0d0f    28,12 16x16
+icon  #0d0d0f    59,12 16x16
+icon  #0d0d0f    90,12 16x16
+text  #0d0d0f    200,19 101.5x9   glyphs 13
+icon  #1a0b06    16,56 16x16
+icon  #0d0d0f    48,56 16x16
+icon  #0d0d0f    80,56 16x16
+icon  #0d0d0f    112,56 16x16
+icon  #0d0d0f    144,56 16x16
+icon  #0d0d0f    712,56 16x16
+icon  #0d0d0f    72,102.5 16x16
+text  #0d0d0f    94,110 28.5x8.5  glyphs 4
+icon  #5a5a5f    16,114 16x16
+icon  #0d0d0f    16,144 16x16
+icon  #0d0d0f    268,149.5 16x16
+text  #0d0d0f    66,157 39x9      glyphs 5
+text  #0d0d0f    192,157 21x8.5   glyphs 3
+text  #0d0d0f    231,157 14x8.5   glyphs 2
+text  #0d0d0f73  308,157 57x8.5   glyphs 8
+icon  #5a5a5f    16,174 16x16
+icon  #5a5a5f    16,204 16x16
+icon  #5a5a5f    16,234 16x16
+icon  #5a5a5f    16,264 16x16
+icon  #5a5a5f    16,294 16x16
+text  #5a5a5f    38,882 64.5x8.5  glyphs 9
+text  #5a5a5f    685,882 50x8.5   glyphs 7
+quad  #0d0d0f    51,9 1x22
+quad  #0d0d0f    82,9 1x22
+quad  #88888e    0,39 744x1

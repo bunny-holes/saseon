@@ -135,10 +135,9 @@ impl RenderOnce for Breadcrumb {
         let theme = *cx.theme();
         let last = self.items.len().saturating_sub(1);
         let id = self.id;
-        let selector = id.to_string();
         div()
             .id(id.clone())
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .role(Role::Navigation)
             .aria_label("Breadcrumb")
             .flex()

@@ -6,6 +6,8 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_base as base;
+/// The value of a two- or three-state checkbox.
+pub use gpui_base::CheckboxState;
 
 use crate::callback::Callback;
 use crate::draw::{ControlFace, Fade, Made, focus_visible};
@@ -217,10 +219,9 @@ impl RenderOnce for Checkbox {
         // Tab order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("checkbox-{}", self.id));
-        let selector = self.id.to_string();
         let measures = Measures::of(self.size);
         let indicator = indicator(
-            &selector,
+            &self.id,
             group.clone(),
             measures,
             if self.indeterminate {
@@ -243,7 +244,7 @@ impl RenderOnce for Checkbox {
             .group(group);
         let control = row(
             control,
-            &selector,
+            &self.id,
             measures,
             self.label,
             self.disabled,
@@ -274,7 +275,7 @@ impl RenderOnce for Checkbox {
                 .on_change(move |state, _, window, cx| {
                     #[cfg(feature = "test-support")]
                     crate::test::ControlTrace::activated(&trace, window, cx);
-                    change(&(state == base::CheckboxState::Checked), window, cx);
+                    change(&(state == CheckboxState::Checked), window, cx);
                 })
                 .into_any_element(),
         }
@@ -289,7 +290,7 @@ impl RenderOnce for Checkbox {
     reason = "what the indicator draws from, each a plain value"
 )]
 pub(crate) fn indicator(
-    selector: &str,
+    selector: &ElementId,
     group: SharedString,
     measures: Measures,
     made: Made,
@@ -299,9 +300,8 @@ pub(crate) fn indicator(
     keyboard: bool,
     theme: &Theme,
 ) -> Div {
-    let box_selector = format!("{selector}-box");
     div()
-        .debug_selector(move || box_selector)
+        .debug_selector(|| format!("{selector}-box"))
         .relative()
         .flex_none()
         .size(px(measures.side))
@@ -322,18 +322,16 @@ pub(crate) fn indicator(
 /// label if it has one. The label of a disabled one dims, as its indicator does by itself.
 pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude::FluentBuilder>(
     control: E,
-    selector: &str,
+    selector: &ElementId,
     measures: Measures,
     label: Option<SharedString>,
     disabled: bool,
     theme: &Theme,
 ) -> RowWith<E> {
-    let row_selector = selector.to_owned();
-    let label_selector = format!("{selector}-label");
     let ink = theme.ink();
     RowWith {
         control: control
-            .debug_selector(move || row_selector)
+            .debug_selector(|| selector.to_string())
             .flex()
             .flex_none()
             .items_center()
@@ -341,7 +339,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
             .h(px(measures.row)),
         label: label.map(|label| {
             div()
-                .debug_selector(move || label_selector)
+                .debug_selector(|| format!("{selector}-label"))
                 .font_family(SANS)
                 .text_size(px(measures.label))
                 .font_weight(FontWeight::MEDIUM)

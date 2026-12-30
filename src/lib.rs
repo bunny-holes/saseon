@@ -228,6 +228,12 @@ pub use saseon_kit::Sizable;
 /// GPUI Kit's sizes as styles: the room of an input, a list or a table cell at each [`component::Size`].
 pub use saseon_kit::StyleSized;
 pub use saseon_kit::child_element::ChildElement;
+#[cfg(all(
+    feature = "driver",
+    any(unix, windows),
+    not(any(target_os = "ios", target_os = "android"))
+))]
+pub use saseon_kit::driver;
 /// GPUI Kit's `LiveRegion`: text assistive technology announces whenever it changes.
 pub use saseon_kit::live_region;
 pub use styled::{StyledExt, ThemeStyled, h_flex, v_flex};
@@ -268,8 +274,8 @@ pub fn set_locale(locale: &str) {
 pub use crate as gpui;
 pub use ::gpui::*;
 #[cfg(any(feature = "inspector", debug_assertions))]
-pub use saseon_kit_macros::derive_inspector_reflection;
-pub use saseon_kit_macros::{
+pub use saseon_gpui_macros::derive_inspector_reflection;
+pub use saseon_gpui_macros::{
     Action, AppContext, IntoElement, Render, VisualContext, bench, border_style_methods,
     box_shadow_style_methods, cursor_style_methods, margin_style_methods, overflow_style_methods,
     padding_style_methods, position_style_methods, property_test, register_action, style_helpers,
@@ -307,10 +313,10 @@ macro_rules! actions {
 
 /// GPUI Kit's behaviour layer, `gpui-base`, as `gpui_kit::base`.
 pub use gpui_base as base;
-/// Observes a native element in UI tests and preserves its type in normal builds.
-pub use gpui_base::TestSupportExt;
 /// Whether the app runs on a phone, as `gpui_kit::is_mobile`.
 pub use gpui_base::is_mobile;
+/// Observes a native element in UI tests and preserves its type in normal builds.
+pub use gpui_base::{TestSupportExt, TestTextExt};
 /// The browser integration used by [`platform`] on WebAssembly.
 #[cfg(target_family = "wasm")]
 pub use gpui_platform_web as web;
@@ -334,6 +340,19 @@ pub fn init(app: &mut App) {
     saseon_assets::load_fonts(app);
     saseon_core::init(app);
     theme::keep_base_in_theme(app);
+    #[cfg(all(
+        feature = "driver",
+        any(unix, windows),
+        not(any(target_os = "ios", target_os = "android"))
+    ))]
+    driver::on_appearance(app, |dark, window, cx| {
+        let mode = if dark {
+            ThemeMode::Dark
+        } else {
+            ThemeMode::Light
+        };
+        Theme::change(mode, Some(window), cx);
+    });
     window::keep_views(app);
     window_ext::init(app);
     saseon_kit::system_notification::init(app);

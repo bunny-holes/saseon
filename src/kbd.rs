@@ -128,9 +128,8 @@ impl RenderOnce for Kbd {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let text = self.text(saseon_core::title_bar::system(cx));
-        let selector = format!("kbd: {text}");
         let shown = div()
-            .debug_selector(move || selector)
+            .debug_selector(|| format!("kbd: {text}"))
             .flex()
             .flex_none()
             .items_center()

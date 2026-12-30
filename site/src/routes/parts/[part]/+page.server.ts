@@ -29,7 +29,6 @@ const saseon = fromRoot(
       "../../../../../kit/src/*/*.rs",
       "../../../../../core/src/*.rs",
       "../../../../../assets/src/*.rs",
-      "../../../../../theme/src/theme.rs",
     ],
     {
       query: "?raw",
@@ -90,7 +89,7 @@ export const load: PageServerLoad = ({ params }) => {
   const sources = [...new Set([...part.types.map((type) => type.file), ...(part.draws ?? [])])];
   const drawn = tokens(
     sources.map((source) => file(saseon, source)),
-    file(saseon, "theme/src/theme.rs"),
+    file(saseon, "src/theme/appearance.rs"),
   );
   const tables = Object.fromEntries(
     Object.entries(contrastTables).map(([path, table]) => {

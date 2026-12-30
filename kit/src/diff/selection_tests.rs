@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/diff/selection_tests.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/diff/selection_tests.rs.
 // Changed by saseon: nothing.
 
 use gpui::{Bounds, HighlightStyle, point, px, rgb, size};
@@ -234,6 +234,26 @@ fn native_word_selection_matches_base_for_greek_text() {
         ("Ἑλληνικὴ γλῶσσα", "λλην", "Ἑλληνικὴ"),
         // The Greek question mark is punctuation, not part of the word.
         ("κάνεις\u{037E} ναι", "άνε", "κάνεις"),
+    ] {
+        let offset = text.find(clicked).unwrap();
+        assert_eq!(
+            word_range(text, offset).map(|range| &text[range]),
+            Some(expected),
+            "{text:?} at {offset}"
+        );
+    }
+}
+
+#[test]
+fn native_word_selection_matches_base_for_math_signs() {
+    // The cases gpui_base::text_boundary pins: `×` and `÷` break words, while
+    // accented Latin and Cyrillic letters join them.
+    for (text, clicked, expected) in [
+        ("1920×1080", "1920", "1920"),
+        ("1920×1080", "1080", "1080"),
+        ("6÷3", "6", "6"),
+        ("naïve café", "fé", "café"),
+        ("Ёлка ёж", "лка", "Ёлка"),
     ] {
         let offset = text.find(clicked).unwrap();
         assert_eq!(

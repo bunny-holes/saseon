@@ -1,0 +1,27 @@
+[package]
+name = "saseon-component-macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Custom icon and plot macros for the saseon component layer."
+license = "Apache-2.0"
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/saseon-component-macros"
+readme = "README.md"
+keywords = ["gpui", "ui"]
+categories = ["gui"]
+
+[lib]
+proc-macro = true
+bench = false
+
+[dependencies]
+# Finds the name an app gives saseon in its manifest, as GPUI Kit's derive finds Kit's.
+proc-macro-crate = "3.5"
+proc-macro2 = "1"
+quote = "1"
+syn = "2"
+
+[lints]
+workspace = true

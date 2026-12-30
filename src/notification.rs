@@ -20,7 +20,8 @@ use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
 
-pub use saseon_theme::{NotificationDelivery, NotificationSettings};
+pub use crate::theme::{NotificationDelivery, NotificationSettings};
+pub use saseon_kit::system_notification::on_app_notification_response;
 
 /// What a notification says, as GPUI Kit's `NotificationType`: it picks the icon and the fill of its box.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -97,6 +98,7 @@ pub struct Notification {
     placement: Option<gpui::Anchor>,
     delivery: Option<NotificationDelivery>,
     autohide: bool,
+    closable: bool,
     action_builder: Option<Builder<Button>>,
     content_builder: Option<Builder<AnyElement>>,
     on_click: Option<OnClick>,
@@ -154,6 +156,7 @@ impl Notification {
             placement: None,
             delivery: None,
             autohide: true,
+            closable: true,
             action_builder: None,
             content_builder: None,
             on_click: None,
@@ -275,6 +278,13 @@ impl Notification {
     #[must_use]
     pub fn autohide(mut self, autohide: bool) -> Self {
         self.autohide = autohide;
+        self
+    }
+
+    /// Show the built-in close button. A custom action can call [`Self::dismiss`].
+    #[must_use]
+    pub fn closable(mut self, closable: bool) -> Self {
+        self.closable = closable;
         self
     }
 
@@ -575,11 +585,13 @@ impl Render for Notification {
                 .with_size(Size::Small)
                 .into_any_element()
         });
-        let close = Self::close_button(self.has_focus(window, cx), cx);
+        let close = self
+            .closable
+            .then(|| Self::close_button(self.has_focus(window, cx), cx));
         let leaving = self.is_leaving();
         let cut = self.cut;
         let click = self.on_click.clone().filter(|_| !leaving);
-        self.draw(content, action, Some(close), &theme)
+        self.draw(content, action, close, &theme)
             .when_some(self.focus.clone(), |toast, focus| {
                 let keyboard = focus_visible(&focus, window);
                 toast

@@ -1,0 +1,330 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Table"
+    Button "Collapse Controls"  expanded=true on_action=Click,Focus
+    Group "Size"
+      Button "XS"  on_action=Click,Focus selected=false
+      Button "S"  on_action=Click,Focus selected=false
+      Button "M"  on_action=Click,Focus selected=true
+      Button "L"  on_action=Click,Focus selected=false
+    Group "Data Table"
+      Button "Striped"  on_action=Click,Focus selected=true
+      Button "Bordered"  on_action=Click,Focus selected=true
+      Button "Cell select"  on_action=Click,Focus selected=false
+    Group "Region"
+      Button "All"  on_action=Click,Focus selected=true
+      Button "North"  on_action=Click,Focus selected=false
+      Button "West"  on_action=Click,Focus selected=false
+      Button "East"  on_action=Click,Focus selected=false
+    Button "Collapse Table"  expanded=true on_action=Click,Focus
+    Table
+      RowGroup
+        Row  row_index=1
+          ColumnHeader  column_index=1
+          ColumnHeader  column_index=2
+          ColumnHeader  column_index=3
+      RowGroup
+        Row  row_index=1
+          Cell  column_index=1
+          Cell  column_index=2
+            Label  value=Idle
+          Cell  column_index=3
+        Row  row_index=2
+          Cell  column_index=1
+          Cell  column_index=2
+            Label  value=Degraded
+          Cell  column_index=3
+        Row  row_index=3
+          Cell  column_index=1
+          Cell  column_index=2
+            Label  value=Healthy
+          Cell  column_index=3
+        Row  row_index=4
+          Cell  column_index=1
+          Cell  column_index=2
+            Label  value=Idle
+          Cell  column_index=3
+      Row  row_index=1
+        Cell  column_index=1
+        Cell  column_index=2
+    Button "Collapse Data Table"  expanded=true on_action=Click,Focus
+    Grid  column_count=4 on_action=Focus row_count=49
+      Row  row_index=1
+        ColumnHeader "ID"  column_index=1 on_action=Click
+        ColumnHeader "Node"  column_index=2 on_action=Click
+        ColumnHeader "Region"  column_index=3 on_action=Click
+        ColumnHeader "Latency"  column_index=4 on_action=Click
+      Row "#01, Node 01, North, 29 ms"  on_action=Click row_index=2 selected=false
+        Cell "#01"  column_index=1
+        Cell "Node 01"  column_index=2
+        Cell "North"  column_index=3
+        Cell "29 ms"  column_index=4
+      Row "#02, Node 02, West, 46 ms"  on_action=Click row_index=3 selected=false
+        Cell "#02"  column_index=1
+        Cell "Node 02"  column_index=2
+        Cell "West"  column_index=3
+        Cell "46 ms"  column_index=4
+      Row "#03, Node 03, East, 63 ms"  on_action=Click row_index=4 selected=false
+        Cell "#03"  column_index=1
+        Cell "Node 03"  column_index=2
+        Cell "East"  column_index=3
+        Cell "63 ms"  column_index=4
+      Row "#04, Node 04, North, 80 ms"  on_action=Click row_index=5 selected=false
+        Cell "#04"  column_index=1
+        Cell "Node 04"  column_index=2
+        Cell "North"  column_index=3
+        Cell "80 ms"  column_index=4
+      Row "#05, Node 05, West, 97 ms"  on_action=Click row_index=6 selected=false
+        Cell "#05"  column_index=1
+        Cell "Node 05"  column_index=2
+        Cell "West"  column_index=3
+        Cell "97 ms"  column_index=4
+      Row "#06, Node 06, East, 114 ms"  on_action=Click row_index=7 selected=false
+        Cell "#06"  column_index=1
+        Cell "Node 06"  column_index=2
+        Cell "East"  column_index=3
+        Cell "114 ms"  column_index=4
+      Row "#07, Node 07, North, 131 ms"  on_action=Click row_index=8 selected=false
+        Cell "#07"  column_index=1
+        Cell "Node 07"  column_index=2
+        Cell "North"  column_index=3
+        Cell "131 ms"  column_index=4
+      Row "#08, Node 08, West, 148 ms"  on_action=Click row_index=9 selected=false
+        Cell "#08"  column_index=1
+        Cell "Node 08"  column_index=2
+        Cell "West"  column_index=3
+        Cell "148 ms"  column_index=4
+  Status "48 rows · M · Click header to sort"  value="48 rows · M · Click header to sort"
+
+page-body    48,88 696x776
+examples     48,88 696x852
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3  0,40 744x48
+quad  #ed5f1e  170,50 28x28
+quad  #ed5f1e  170,50 28x1
+quad  #ed5f1e  170,51 1x26
+quad  #ed5f1e  197,51 1x26
+quad  #ed5f1e  170,77 28x1
+quad  #88888e  0,87 744x1
+quad  #f5f5f3  0,88 48x776
+quad  #88888e  47,88 1x776
+quad  #d4d4d2  48,88 696x776
+quad  #88888e  66,133 660x1
+quad  #f5f5f3  170,143.5 37x28
+quad  #0d0d0f  170,143.5 37x1
+quad  #f5f5f3  213,143.5 30x28
+quad  #0d0d0f  213,143.5 30x1
+quad  #ed5f1e  249,143.5 30x28
+quad  #ed5f1e  249,143.5 30x1
+quad  #f5f5f3  285,143.5 30x28
+quad  #0d0d0f  285,143.5 30x1
+quad  #0d0d0f  170,144.5 1x26
+quad  #0d0d0f  206,144.5 1x26
+quad  #0d0d0f  213,144.5 1x26
+quad  #0d0d0f  242,144.5 1x26
+quad  #ed5f1e  249,144.5 1x26
+quad  #ed5f1e  278,144.5 1x26
+quad  #0d0d0f  285,144.5 1x26
+quad  #0d0d0f  314,144.5 1x26
+quad  #0d0d0f  170,170.5 37x1
+quad  #0d0d0f  213,170.5 30x1
+quad  #ed5f1e  249,170.5 30x1
+quad  #0d0d0f  285,170.5 30x1
+quad  #ed5f1e  170,190.5 73x28
+quad  #ed5f1e  170,190.5 73x1
+quad  #ed5f1e  249,190.5 80x28
+quad  #ed5f1e  249,190.5 80x1
+quad  #f5f5f3  335,190.5 102x28
+quad  #0d0d0f  335,190.5 102x1
+quad  #ed5f1e  170,191.5 1x26
+quad  #ed5f1e  242,191.5 1x26
+quad  #ed5f1e  249,191.5 1x26
+quad  #ed5f1e  328,191.5 1x26
+quad  #0d0d0f  335,191.5 1x26
+quad  #0d0d0f  436,191.5 1x26
+quad  #ed5f1e  170,217.5 73x1
+quad  #ed5f1e  249,217.5 80x1
+quad  #0d0d0f  335,217.5 102x1
+quad  #ed5f1e  170,237.5 44x28
+quad  #ed5f1e  170,237.5 44x1
+quad  #f5f5f3  220,237.5 58x28
+quad  #0d0d0f  220,237.5 58x1
+quad  #f5f5f3  284,237.5 51x28
+quad  #0d0d0f  284,237.5 51x1
+quad  #f5f5f3  341,237.5 51x28
+quad  #0d0d0f  341,237.5 51x1
+quad  #ed5f1e  170,238.5 1x26
+quad  #ed5f1e  213,238.5 1x26
+quad  #0d0d0f  220,238.5 1x26
+quad  #0d0d0f  277,238.5 1x26
+quad  #0d0d0f  284,238.5 1x26
+quad  #0d0d0f  334,238.5 1x26
+quad  #0d0d0f  341,238.5 1x26
+quad  #0d0d0f  391,238.5 1x26
+quad  #ed5f1e  170,264.5 44x1
+quad  #0d0d0f  220,264.5 58x1
+quad  #0d0d0f  284,264.5 51x1
+quad  #0d0d0f  341,264.5 51x1
+quad  #ebebe9  8,288 31x28
+quad  #0d0d0f  8,288 3x28
+quad  #88888e  66,320 660x1
+quad  #f5f5f3  66,329 660x249
+quad  #0d0d0f  66,361 660x1
+quad  #5a5a5f  298,370 47x1
+quad  #5a5a5f  298,371 1x18
+quad  #5a5a5f  344,371 1x18
+quad  #5a5a5f  298,389 47x1
+quad  #88888e  66,398 660x1
+quad  #864e10  298,407 76x1
+quad  #864e10  298,408 1x18
+quad  #864e10  373,408 1x18
+quad  #864e10  298,426 76x1
+quad  #88888e  66,435 660x1
+quad  #186634  298,444 69x1
+quad  #186634  298,445 1x18
+quad  #186634  366,445 1x18
+quad  #186634  298,463 69x1
+quad  #88888e  66,472 660x1
+quad  #5a5a5f  298,481 47x1
+quad  #5a5a5f  298,482 1x18
+quad  #5a5a5f  344,482 1x18
+quad  #5a5a5f  298,500 47x1
+quad  #ebebe9  66,509 660x37
+quad  #88888e  66,509 660x1
+quad  #88888e  66,631 660x1
+quad  #f5f5f3  66,640 660x224
+quad  #88888e  66,640 660x1
+quad  #88888e  66,641 1x223
+quad  #88888e  725,641 1x223
+quad  #0d0d0f  67,672 658x1
+quad  #f5f5f3  67,673 658x32
+quad  #88888e  67,704 658x1
+quad  #ebebe9  67,705 658x32
+quad  #88888e  67,736 658x1
+quad  #f5f5f3  67,737 658x32
+quad  #88888e  67,768 658x1
+quad  #ebebe9  67,769 658x32
+quad  #88888e  67,800 658x1
+quad  #f5f5f3  67,801 658x32
+quad  #88888e  67,832 658x1
+quad  #ebebe9  67,833 658x31
+quad  #f5f5f3  30,864 714x36
+quad  #88888e  30,864 714x1
+quad  #ed5f1e  664,876 13x13
+quad  #88888e  664,876 13x1
+quad  #88888e  664,877 1x11
+quad  #88888e  676,877 1x11
+quad  #88888e  664,888 13x1
+path  #ebebe9  0,0 744x39          corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3  20,8 94x24          corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f  20,8 94x24          edges 25
+icon  #0d0d0f  136,11.5 16x16
+icon  #0d0d0f  168,11.5 16x16
+icon  #0d0d0f  566,11.5 16x16
+icon  #0d0d0f  598,11.5 16x16
+icon  #0d0d0f  630,11.5 16x16
+icon  #0d0d0f  662,11.5 16x16
+icon  #0d0d0f  28,12 16x16
+icon  #0d0d0f  59,12 16x16
+icon  #0d0d0f  90,12 16x16
+text  #0d0d0f  200,19 109x9        glyphs 14
+icon  #0d0d0f  16,56 16x16
+icon  #0d0d0f  48,56 16x16
+icon  #0d0d0f  80,56 16x16
+icon  #0d0d0f  112,56 16x16
+icon  #0d0d0f  144,56 16x16
+icon  #1a0b06  176,56 16x16
+icon  #0d0d0f  208,56 16x16
+icon  #0d0d0f  240,56 16x16
+icon  #0d0d0f  272,56 16x16
+icon  #0d0d0f  712,56 16x16
+icon  #0d0d0f  72,102.5 16x16
+text  #0d0d0f  94,110 57x8.5       glyphs 8
+icon  #5a5a5f  16,114 16x16
+icon  #5a5a5f  16,144 16x16
+text  #0d0d0f  66,157 31x9         glyphs 4
+text  #0d0d0f  181,157 14x8.5      glyphs 2
+text  #0d0d0f  224,157 7x8.5       glyphs 1
+text  #1a0b06  260,157 7x8.5       glyphs 1
+text  #0d0d0f  296,157 7x8.5       glyphs 1
+icon  #5a5a5f  16,174 16x16
+icon  #5a5a5f  16,204 16x16
+text  #0d0d0f  66,204 78x9         glyphs 10
+text  #1a0b06  181,204 50x8.5      glyphs 7
+text  #1a0b06  260,204 57x8.5      glyphs 8
+text  #0d0d0f  346,204 79x8.5      glyphs 11
+icon  #5a5a5f  16,234 16x16
+text  #0d0d0f  66,251 47x9         glyphs 6
+text  #1a0b06  181,251 21x8.5      glyphs 3
+text  #0d0d0f  231,251 35.5x8.5    glyphs 5
+text  #0d0d0f  295,251 28.5x8.5    glyphs 4
+text  #0d0d0f  352,251 28.5x8.5    glyphs 4
+icon  #5a5a5f  16,264 16x16
+icon  #0d0d0f  72,289.5 16x16
+icon  #0d0d0f  16,294 16x16
+text  #0d0d0f  94,297 35.5x8.5     glyphs 5
+icon  #5a5a5f  16,324 16x16
+text  #5a5a5f  78,344.5 28.5x8.5   glyphs 4
+text  #5a5a5f  298,344.5 43x8.5    glyphs 6
+text  #5a5a5f  663,344.5 50x8.5    glyphs 7
+icon  #5a5a5f  16,354 16x16
+text  #0d0d0f  78,379 58.5x10      glyphs 7
+text  #0d0d0f  672,379 42x10       glyphs 5
+text  #5a5a5f  307,379.5 28.5x8.5  glyphs 4
+icon  #5a5a5f  16,384 16x16
+icon  #5a5a5f  16,414 16x16
+text  #0d0d0f  78,416 58.5x10      glyphs 7
+text  #0d0d0f  672,416 42x10       glyphs 5
+text  #864e10  307,416.5 57x8.5    glyphs 8
+text  #0d0d0f  78,453 58.5x10      glyphs 7
+text  #0d0d0f  672,453 42x10       glyphs 5
+text  #186634  307,453.5 50x8.5    glyphs 7
+text  #0d0d0f  78,490 58.5x10      glyphs 7
+text  #0d0d0f  672,490 42x10       glyphs 5
+text  #5a5a5f  307,490.5 28.5x8.5  glyphs 4
+text  #0d0d0f  78,527 58.5x10      glyphs 7
+text  #0d0d0f  672,527 42x10       glyphs 5
+text  #5a5a5f  302,561.5 187x8.5   glyphs 26
+icon  #0d0d0f  72,600.5 16x16
+text  #0d0d0f  94,608 71.5x8.5     glyphs 10
+icon  #0d0d0f  109,650.5 12x12
+icon  #5a5a5f  219,650.5 12x12
+icon  #5a5a5f  309,650.5 12x12
+icon  #5a5a5f  405,650.5 12x12
+text  #5a5a5f  75,656 14x8.5       glyphs 2
+text  #5a5a5f  139,656 28.5x8.5    glyphs 4
+text  #5a5a5f  249,656 43x8.5      glyphs 6
+text  #5a5a5f  339,656 50x8.5      glyphs 7
+text  #0d0d0f  75,687.5 25x10      glyphs 3
+text  #0d0d0f  139,687.5 58.5x10   glyphs 7
+text  #0d0d0f  249,687.5 42x10     glyphs 5
+text  #0d0d0f  377,687.5 42x10     glyphs 5
+text  #0d0d0f  75,719.5 25x10      glyphs 3
+text  #0d0d0f  139,719.5 58.5x10   glyphs 7
+text  #0d0d0f  249,719.5 33.5x10   glyphs 4
+text  #0d0d0f  377,719.5 42x10     glyphs 5
+text  #0d0d0f  75,751.5 25x10      glyphs 3
+text  #0d0d0f  139,751.5 58.5x10   glyphs 7
+text  #0d0d0f  249,751.5 33.5x10   glyphs 4
+text  #0d0d0f  377,751.5 42x10     glyphs 5
+text  #0d0d0f  75,783.5 25x10      glyphs 3
+text  #0d0d0f  139,783.5 58.5x10   glyphs 7
+text  #0d0d0f  249,783.5 42x10     glyphs 5
+text  #0d0d0f  377,783.5 42x10     glyphs 5
+text  #0d0d0f  75,815.5 25x10      glyphs 3
+text  #0d0d0f  139,815.5 58.5x10   glyphs 7
+text  #0d0d0f  249,815.5 33.5x10   glyphs 4
+text  #0d0d0f  377,815.5 42x10     glyphs 5
+text  #0d0d0f  75,847.5 25x10      glyphs 3
+text  #0d0d0f  139,847.5 58.5x10   glyphs 7
+text  #0d0d0f  249,847.5 33.5x10   glyphs 4
+text  #0d0d0f  368,847.5 50.5x10   glyphs 6
+text  #5a5a5f  38,882 244.5x8.5    glyphs 34
+text  #5a5a5f  685,882 50x8.5      glyphs 7
+quad  #0d0d0f  51,9 1x22
+quad  #0d0d0f  82,9 1x22
+quad  #88888e  0,39 744x1

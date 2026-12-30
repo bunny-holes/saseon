@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/diff/tests.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/diff/tests.rs.
 // Changed by saseon: the check that needs Kit's tree-sitter grammars is left out.
 
 use std::{cell::RefCell, rc::Rc};
@@ -100,6 +100,29 @@ fn unified_changes_keep_deletions_before_additions_and_source_selection(cx: &mut
             [(Some(1), Some(1)), (Some(2), Some(2)), (None, Some(3))]
         );
         assert_eq!(state.selected_text(cx), "old one\nold two\n");
+    });
+}
+
+#[gpui::test]
+fn expanding_context_below_the_top_keeps_the_scroll_position(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| DiffState::new([context_document()], cx));
+    state.update(cx, |state, cx| {
+        let top = |state: &DiffState| {
+            let top = state.list().logical_scroll_top();
+            (top.item_ix, top.offset_in_item)
+        };
+        state.set_context_lines(Some(1), cx);
+        assert_eq!(top(state), (0, px(0.)));
+        state.expand_unchanged(cx);
+        assert_eq!(top(state), (0, px(0.)), "the header stays in view");
+
+        let scrolled = ListOffset {
+            item_ix: 2,
+            offset_in_item: px(3.),
+        };
+        state.list().scroll_to(scrolled);
+        state.set_context_lines(Some(20), cx);
+        assert_eq!(top(state), (2, px(3.)));
     });
 }
 

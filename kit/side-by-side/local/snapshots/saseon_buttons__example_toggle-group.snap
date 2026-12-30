@@ -1,0 +1,221 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Toggle Group"
+    Button "Collapse Mode"  expanded=true on_action=Click,Focus
+    Group "Single"
+      RadioGroup "Alignment"  orientation=Horizontal size_of_set=3
+        RadioButton "Left"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Center"  on_action=Click,Focus position_in_set=1 selected=true toggled=True
+        RadioButton "Right"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Group "Multiple"
+      Toolbar "Text formatting"  orientation=Horizontal
+        Button "Bold"  on_action=Click,Focus toggled=True
+        Button "Italic"  on_action=Click,Focus toggled=False
+        Button "Underline"  on_action=Click,Focus toggled=True
+    Group "Segmented"
+      RadioGroup "Date range"  orientation=Horizontal size_of_set=3
+        RadioButton "Day"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+        RadioButton "Week"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+        RadioButton "Month"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Group "Icons"
+      RadioGroup "Layout view"  orientation=Horizontal size_of_set=3
+        RadioButton "List view"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+        RadioButton "Grid view"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+        RadioButton "Column view"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Group "Disabled"
+      RadioGroup "Disabled options"  orientation=Horizontal size_of_set=2
+        RadioButton "Off"  position_in_set=0 selected=false toggled=False
+        RadioButton "On"  position_in_set=1 selected=true toggled=True
+    Button "Collapse Size"  expanded=true on_action=Click,Focus
+    Group "Small"
+      RadioGroup "Small range"  orientation=Horizontal size_of_set=3
+        RadioButton "Day"  on_action=Click,Focus position_in_set=0 selected=true toggled=True
+        RadioButton "Week"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+        RadioButton "Month"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Group "Medium"
+      RadioGroup "Medium range"  orientation=Horizontal size_of_set=3
+        RadioButton "Day"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Week"  on_action=Click,Focus position_in_set=1 selected=true toggled=True
+        RadioButton "Month"  on_action=Click,Focus position_in_set=2 selected=false toggled=False
+    Group "Large"
+      RadioGroup "Large range"  orientation=Horizontal size_of_set=3
+        RadioButton "Day"  on_action=Click,Focus position_in_set=0 selected=false toggled=False
+        RadioButton "Week"  on_action=Click,Focus position_in_set=1 selected=false toggled=False
+        RadioButton "Month"  on_action=Click,Focus position_in_set=2 selected=true toggled=True
+  Status "Center  ·  2 formats  ·  Day"  value="Center  ·  2 formats  ·  Day"
+
+page-body    48,88 696x776
+examples     48,88 696x480
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3    0,40 744x48
+quad  #ed5f1e    42,50 28x28
+quad  #ed5f1e    42,50 28x1
+quad  #ed5f1e    42,51 1x26
+quad  #ed5f1e    69,51 1x26
+quad  #ed5f1e    42,77 28x1
+quad  #88888e    0,87 744x1
+quad  #f5f5f3    0,88 48x776
+quad  #88888e    47,88 1x776
+quad  #d4d4d2    48,88 696x776
+quad  #88888e    66,133 660x1
+quad  #f5f5f3    170,139.5 64x36
+quad  #88888e    170,139.5 64x1
+quad  #0d0d0f    238,139.5 81x36
+quad  #88888e    238,139.5 81x1
+quad  #f5f5f3    323,139.5 72x36
+quad  #88888e    323,139.5 72x1
+quad  #88888e    170,140.5 1x34
+quad  #88888e    233,140.5 1x34
+quad  #88888e    238,140.5 1x34
+quad  #88888e    318,140.5 1x34
+quad  #88888e    323,140.5 1x34
+quad  #88888e    394,140.5 1x34
+quad  #ebebe9    8,168 31x28
+quad  #0d0d0f    8,168 3x28
+quad  #88888e    170,174.5 64x1
+quad  #88888e    238,174.5 81x1
+quad  #88888e    323,174.5 72x1
+quad  #0d0d0f    170,186.5 38x36
+quad  #88888e    170,186.5 38x1
+quad  #f5f5f3    212,186.5 38x36
+quad  #88888e    212,186.5 38x1
+quad  #0d0d0f    254,186.5 38x36
+quad  #88888e    254,186.5 38x1
+quad  #88888e    170,187.5 1x34
+quad  #88888e    207,187.5 1x34
+quad  #88888e    212,187.5 1x34
+quad  #88888e    249,187.5 1x34
+quad  #88888e    254,187.5 1x34
+quad  #88888e    291,187.5 1x34
+quad  #88888e    170,221.5 38x1
+quad  #88888e    212,221.5 38x1
+quad  #88888e    254,221.5 38x1
+quad  #f5f5f3    170,233.5 190x36
+quad  #88888e    170,233.5 190x1
+quad  #88888e    170,234.5 1x34
+quad  #0d0d0f    171,234.5 54x34
+quad  #88888e    225,234.5 1x34
+quad  #88888e    288,234.5 1x34
+quad  #88888e    359,234.5 1x34
+quad  #88888e    170,268.5 190x1
+quad  #f5f5f3    170,280.5 116x36
+quad  #88888e    170,280.5 116x1
+quad  #88888e    170,281.5 1x34
+quad  #0d0d0f    171,281.5 38x34
+quad  #88888e    209,281.5 1x34
+quad  #88888e    247,281.5 1x34
+quad  #88888e    285,281.5 1x34
+quad  #88888e    170,315.5 116x1
+quad  #f5f5f3    170,327.5 102x36
+quad  #88888e    170,327.5 102x1
+quad  #88888e    170,328.5 1x34
+quad  #0d0d0f73  225,328.5 46x34
+quad  #88888e73  225,328.5 1x34
+quad  #88888e    271,328.5 1x34
+quad  #88888e    170,362.5 102x1
+quad  #88888e    66,414 660x1
+quad  #f5f5f3    170,424.5 151x28
+quad  #88888e    170,424.5 151x1
+quad  #88888e    170,425.5 1x26
+quad  #0d0d0f    171,425.5 42x26
+quad  #88888e    213,425.5 1x26
+quad  #88888e    263,425.5 1x26
+quad  #88888e    320,425.5 1x26
+quad  #88888e    170,451.5 151x1
+quad  #f5f5f3    170,467.5 190x36
+quad  #88888e    170,467.5 190x1
+quad  #88888e    170,468.5 1x34
+quad  #0d0d0f    225,468.5 63x34
+quad  #88888e    225,468.5 1x34
+quad  #88888e    288,468.5 1x34
+quad  #88888e    359,468.5 1x34
+quad  #88888e    170,502.5 190x1
+quad  #f5f5f3    170,514.5 190x36
+quad  #88888e    170,514.5 190x1
+quad  #88888e    170,515.5 1x34
+quad  #88888e    225,515.5 1x34
+quad  #0d0d0f    288,515.5 71x34
+quad  #88888e    288,515.5 1x34
+quad  #88888e    359,515.5 1x34
+quad  #88888e    170,549.5 190x1
+quad  #f5f5f3    30,864 714x36
+quad  #88888e    30,864 714x1
+quad  #ed5f1e    664,876 13x13
+quad  #88888e    664,876 13x1
+quad  #88888e    664,877 1x11
+quad  #88888e    676,877 1x11
+quad  #88888e    664,888 13x1
+path  #ebebe9    0,0 744x39         corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3    20,8 94x24         corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f    20,8 94x24         edges 25
+icon  #0d0d0f    136,11.5 16x16
+icon  #0d0d0f    168,11.5 16x16
+icon  #0d0d0f    566,11.5 16x16
+icon  #0d0d0f    598,11.5 16x16
+icon  #0d0d0f    630,11.5 16x16
+icon  #0d0d0f    662,11.5 16x16
+icon  #0d0d0f    28,12 16x16
+icon  #0d0d0f    59,12 16x16
+icon  #0d0d0f    90,12 16x16
+text  #0d0d0f    200,19 164x9       glyphs 21
+icon  #0d0d0f    16,56 16x16
+icon  #1a0b06    48,56 16x16
+icon  #0d0d0f    80,56 16x16
+icon  #0d0d0f    112,56 16x16
+icon  #0d0d0f    144,56 16x16
+icon  #0d0d0f    176,56 16x16
+icon  #0d0d0f    208,56 16x16
+icon  #0d0d0f    712,56 16x16
+icon  #0d0d0f    72,102.5 16x16
+text  #0d0d0f    94,110 28.5x8.5    glyphs 4
+icon  #5a5a5f    16,114 16x16
+icon  #5a5a5f    16,144 16x16
+text  #0d0d0f    185,156.5 33.5x10  glyphs 4
+text  #f5f5f3    253,156.5 50.5x10  glyphs 6
+text  #0d0d0f    338,156.5 42x10    glyphs 5
+text  #0d0d0f    66,157 47x9        glyphs 6
+icon  #0d0d0f    16,174 16x16
+icon  #f5f5f3    181,196.5 16x16
+icon  #0d0d0f    223,196.5 16x16
+icon  #f5f5f3    265,196.5 16x16
+icon  #5a5a5f    16,204 16x16
+text  #0d0d0f    66,204 62.5x9      glyphs 8
+icon  #5a5a5f    16,234 16x16
+text  #f5f5f3    185,250.5 25x10    glyphs 3
+text  #0d0d0f    240,250.5 33.5x10  glyphs 4
+text  #0d0d0f    303,250.5 42x10    glyphs 5
+text  #0d0d0f    66,251 70x9        glyphs 9
+icon  #5a5a5f    16,264 16x16
+icon  #f5f5f3    182,290.5 16x16
+icon  #0d0d0f    220.5,290.5 16x16
+icon  #0d0d0f    258.5,290.5 16x16
+icon  #5a5a5f    16,294 16x16
+text  #0d0d0f    66,298 39x9        glyphs 5
+icon  #5a5a5f    16,324 16x16
+text  #0d0d0f73  185,344.5 25x10    glyphs 3
+text  #f5f5f373  240,344.5 16.5x10  glyphs 2
+text  #0d0d0f    66,345 62.5x9      glyphs 8
+icon  #5a5a5f    16,354 16x16
+icon  #0d0d0f    72,383.5 16x16
+text  #0d0d0f    94,391 28.5x8.5    glyphs 4
+text  #0d0d0f    66,438 39x9        glyphs 5
+text  #f5f5f3    181,438 21x8.5     glyphs 3
+text  #0d0d0f    224,438 28.5x8.5   glyphs 4
+text  #0d0d0f    274,438 35.5x8.5   glyphs 5
+text  #0d0d0f    185,484.5 25x10    glyphs 3
+text  #f5f5f3    240,484.5 33.5x10  glyphs 4
+text  #0d0d0f    303,484.5 42x10    glyphs 5
+text  #0d0d0f    66,485 47x9        glyphs 6
+text  #0d0d0f    185,531.5 25x10    glyphs 3
+text  #0d0d0f    240,531.5 33.5x10  glyphs 4
+text  #f5f5f3    303,531.5 42x10    glyphs 5
+text  #0d0d0f    66,532 39x9        glyphs 5
+text  #5a5a5f    38,882 201x8.5     glyphs 28
+text  #5a5a5f    685,882 50x8.5     glyphs 7
+quad  #0d0d0f    51,9 1x22
+quad  #0d0d0f    82,9 1x22
+quad  #88888e    0,39 744x1

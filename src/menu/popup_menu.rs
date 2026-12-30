@@ -18,6 +18,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Danger, Theme, Tone};
+use gpui_base::CheckboxState;
 
 /// The height of a command's row.
 const ROW: f32 = 28.;
@@ -53,9 +54,12 @@ pub struct PopupMenuItem {
     run: Run,
     disabled: bool,
     checked: Option<bool>,
+    toggle: Option<ReadToggle>,
     danger: bool,
     draw: Option<Draw>,
 }
+
+type ReadToggle = Rc<dyn Fn(&App) -> CheckboxState>;
 
 type Draw = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
@@ -66,6 +70,8 @@ enum Kind {
     Separator,
     Label,
 }
+
+impl gpui::prelude::FluentBuilder for PopupMenuItem {}
 
 impl PopupMenuItem {
     /// A command with the words `label`, which do nothing until [`Self::on_click`] or [`Self::action`] says.
@@ -79,6 +85,7 @@ impl PopupMenuItem {
             run: Run::Nothing,
             disabled: false,
             checked: None,
+            toggle: None,
             danger: false,
             draw: None,
         }
@@ -211,6 +218,7 @@ pub struct PopupMenu {
     max_height: Option<Pixels>,
     scrollable: bool,
     check_side: Side,
+    first_line: bool,
     external_link_icon: bool,
     /// The menu this one opens from, when it is a submenu.
     parent: Option<WeakEntity<Self>>,
@@ -231,6 +239,7 @@ impl PopupMenu {
             max_height: None,
             scrollable: false,
             check_side: Side::Left,
+            first_line: false,
             external_link_icon: true,
             parent: None,
             bounds: Bounds::default(),
@@ -325,7 +334,7 @@ impl PopupMenu {
             menu.name.get_or_insert_with(|| label.clone());
         });
         let mut item = PopupMenuItem::submenu(label, menu);
-        item.icon = icon.and_then(|icon| icon.source().err().cloned());
+        item.icon = icon.map(crate::icon::glyph);
         self.item(item)
     }
 
@@ -355,6 +364,47 @@ impl PopupMenu {
         action: Box<dyn Action>,
     ) -> Self {
         self.item(PopupMenuItem::new(label).icon(icon).action(action))
+    }
+
+    /// Keep the icons of multi-line menu items beside the first line.
+    #[must_use]
+    pub fn align_icons_to_first_line(mut self, enabled: bool) -> Self {
+        self.first_line = enabled;
+        self
+    }
+
+    /// A toggle that stays open and reads its state after each change.
+    #[must_use]
+    pub fn menu_toggle(
+        self,
+        label: impl Into<SharedString>,
+        checked: impl Fn(&App) -> bool + 'static,
+        toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.menu_toggle_state(
+            label,
+            move |cx| {
+                if checked(cx) {
+                    CheckboxState::Checked
+                } else {
+                    CheckboxState::Unchecked
+                }
+            },
+            toggle,
+        )
+    }
+
+    /// A persistent toggle that also presents a mixed state to assistive technology.
+    #[must_use]
+    pub fn menu_toggle_state(
+        self,
+        label: impl Into<SharedString>,
+        state: impl Fn(&App) -> CheckboxState + 'static,
+        toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let mut item = PopupMenuItem::new(label).on_click(toggle);
+        item.toggle = Some(Rc::new(state));
+        self.item(item)
     }
 
     /// An option that sends `action`, checked while `checked`.
@@ -673,7 +723,11 @@ impl PopupMenu {
                 });
             }
         }
-        self.dismiss(cx);
+        if item.toggle.is_some() {
+            cx.notify();
+        } else {
+            self.dismiss(cx);
+        }
     }
 
     fn shortcut(&self, item: &PopupMenuItem, window: &Window, cx: &App) -> Option<SharedString> {
@@ -713,6 +767,15 @@ impl PopupMenu {
                 .into_any_element(),
             Kind::Command | Kind::Submenu => {
                 let selected = self.selected == Some(ix);
+                let checked = item.toggle.as_ref().map(|read| read(cx)).or_else(|| {
+                    item.checked.map(|on| {
+                        if on {
+                            CheckboxState::Checked
+                        } else {
+                            CheckboxState::Unchecked
+                        }
+                    })
+                });
                 let check_end = self.check_side == Side::Right;
                 let reachable = item.reachable();
                 let ink = if item.danger {
@@ -733,23 +796,26 @@ impl PopupMenu {
                     div()
                         .size(px(MARK))
                         .flex_none()
-                        .when(item.checked == Some(true), |slot| {
+                        .when(checked == Some(CheckboxState::Checked), |slot| {
                             slot.child(mark(IconNamed::path(IconName::Check), ink))
+                        })
+                        .when(checked == Some(CheckboxState::Indeterminate), |slot| {
+                            slot.child(mark(IconNamed::path(IconName::Minus), ink))
                         })
                 };
                 div()
                     .id(ElementId::NamedInteger("menu-item".into(), ix as u64))
-                    .role(if item.checked.is_some() {
+                    .role(if checked.is_some() {
                         gpui::Role::MenuItemCheckBox
                     } else {
                         gpui::Role::MenuItem
                     })
                     .aria_label(item.name.clone().unwrap_or_else(|| item.label.clone()))
-                    .when_some(item.checked, |row, checked| {
-                        row.aria_toggled(if checked {
-                            gpui::Toggled::True
-                        } else {
-                            gpui::Toggled::False
+                    .when_some(checked, |row, value| {
+                        row.aria_toggled(match value {
+                            CheckboxState::Checked => gpui::Toggled::True,
+                            CheckboxState::Unchecked => gpui::Toggled::False,
+                            CheckboxState::Indeterminate => gpui::Toggled::Mixed,
                         })
                     })
                     .when(
@@ -760,9 +826,14 @@ impl PopupMenu {
                         row.aria_expanded(selected && reachable)
                     })
                     .relative()
-                    .h(px(ROW))
                     .flex()
-                    .items_center()
+                    .map(|row| {
+                        if self.first_line {
+                            row.min_h(px(ROW)).items_start().py(px((ROW - MARK) * 0.5))
+                        } else {
+                            row.h(px(ROW)).items_center()
+                        }
+                    })
                     .gap(px(Space::Near.px()))
                     .pad_x(Space::Near)
                     .step(Step::Body)
@@ -782,7 +853,7 @@ impl PopupMenu {
                             .flex_1()
                             .min_w_0()
                             .overflow_hidden()
-                            .whitespace_nowrap()
+                            .when(!self.first_line, gpui::Styled::whitespace_nowrap)
                             .child(drawn.unwrap_or_else(|| item.label.clone().into_any_element())),
                     )
                     .when_some(shortcut, |row, key| {
@@ -855,7 +926,10 @@ impl Focusable for PopupMenu {
 impl Render for PopupMenu {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
-        let checks = self.items.iter().any(|item| item.checked.is_some());
+        let checks = self
+            .items
+            .iter()
+            .any(|item| item.checked.is_some() || item.toggle.is_some());
         let rows: Vec<AnyElement> = (0..self.items.len())
             .map(|ix| self.row(ix, checks, &theme, window, cx))
             .collect();

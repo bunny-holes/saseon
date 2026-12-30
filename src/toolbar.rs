@@ -66,9 +66,9 @@ impl ToolbarGroup {
         last: bool,
         theme: &crate::theme::Theme,
     ) -> AnyElement {
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         base::ToolbarGroup::new(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .when_some(self.label, base::ToolbarGroup::label)
             .when(!horizontal, gpui::Styled::flex_col)
             .gap_by(Space::Tight)
@@ -136,6 +136,7 @@ impl ToolbarGroup {
 #[derive(IntoElement)]
 pub struct Toolbar {
     id: ElementId,
+    label: Option<SharedString>,
     disabled: bool,
     axis: Axis,
     size: Size,
@@ -193,12 +194,20 @@ impl Toolbar {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            label: None,
             disabled: false,
             axis: Axis::Horizontal,
             size: Size::Small,
             items: Vec::new(),
             style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// Name the toolbar for assistive technology. The name is never drawn.
+    #[must_use]
+    pub fn aria_label(mut self, name: impl Into<SharedString>) -> Self {
+        self.label = Some(name.into());
+        self
     }
 
     /// Stops the arrow keys going along it. Its controls are disabled by their owner.
@@ -287,12 +296,13 @@ impl RenderOnce for Toolbar {
         let theme = *cx.theme();
         let size = self.size;
         let horizontal = self.axis == Axis::Horizontal;
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         let count = self.items.len();
         base::Toolbar::new(self.id)
             .disabled(self.disabled)
             .axis(self.axis)
-            .debug_selector(move || selector)
+            .when_some(self.label, gpui::StatefulInteractiveElement::aria_label)
+            .debug_selector(|| selector.to_string())
             .flex()
             .when(!horizontal, gpui::Styled::flex_col)
             .items_center()
@@ -402,6 +412,26 @@ mod tests {
                         .child(Button::new("cut").label("Cut").ghost()),
                 )
         }
+    }
+
+    #[gpui::test]
+    fn a_vertical_toolbar_keeps_its_own_accessible_name(cx: &mut TestAppContext) {
+        struct Tools;
+        impl Render for Tools {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                Toolbar::new("tools")
+                    .axis(Axis::Vertical)
+                    .aria_label("Document actions")
+                    .content(Button::icon_only("undo", IconName::Undo, "Undo"))
+            }
+        }
+        let (_, mut window) = crate::test::open(cx, |_, _| Tools);
+        let tree = crate::test::a11y_tree(&mut window);
+        assert!(
+            tree.lines()
+                .any(|line| line.contains("Toolbar") && line.contains("Document actions")),
+            "{tree}"
+        );
     }
 
     #[gpui::test]

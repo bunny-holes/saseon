@@ -265,11 +265,10 @@ impl RenderOnce for Slider {
             .when(keyboard, |slider| {
                 slider.child(focus_ring(Cut::default(), theme.ring()))
             });
-        let selector = id.to_string();
         #[cfg(feature = "test-support")]
-        let traced = selector.clone();
+        let traced = id.to_string();
         let host = div()
-            .debug_selector(move || selector)
+            .debug_selector(|| id.to_string())
             .flex_none()
             .map(|host| {
                 if vertical {

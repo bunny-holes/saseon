@@ -25,8 +25,8 @@ use gpui::{
 
 /// A named step of text: its font, size, weight and line height, so an app names what a line is and never sets a size.
 /// [`ThemeStyled::step`](crate::styled::ThemeStyled::step) sets one on any element; its colour is a
-/// [`Tone`](crate::theme::Tone). The values are `saseon-theme`'s.
-pub use saseon_theme::Step;
+/// [`Tone`](crate::theme::Tone). The values are [`crate::theme`]'s.
+pub use crate::theme::Step;
 
 pub use gpui_base::text::{
     CaretAffinity, InlineElement, InlineRenderContext, MarkdownExtensions, MarkdownNode,

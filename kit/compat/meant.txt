@@ -1,4 +1,4 @@
-# What GPUI Kit 1.1 has and saseon has another way on purpose, or not at all. One name a line, as `cargo xtask compat`
+# What GPUI Kit 1.2 has and saseon has another way on purpose, or not at all. One name a line, as `cargo xtask compat`
 # gives it: a type and its member, or a path. An app that moves from Kit changes these by hand. All else that Kit's
 # stories use has to compile, and a name that no error is about any more has to go.
 

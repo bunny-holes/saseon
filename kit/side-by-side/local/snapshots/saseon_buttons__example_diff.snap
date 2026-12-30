@@ -1,0 +1,411 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Diff"
+    Button "Collapse Options"  expanded=true on_action=Click,Focus
+    Group "Patch"
+      Button "Multi-file"  on_action=Click,Focus selected=true
+      Button "Conflict"  on_action=Click,Focus selected=false
+    Group "Layout"
+      Button "Split"  on_action=Click,Focus selected=true
+      Button "Unified"  on_action=Click,Focus selected=false
+      Button "Lines"  on_action=Click,Focus selected=true
+      Button "Tint"  on_action=Click,Focus selected=true
+      Button "Wrap"  on_action=Click,Focus selected=false
+    Group "Inline"
+      Button "Words"  on_action=Click,Focus selected=true
+      Button "Chars"  on_action=Click,Focus selected=false
+      Button "Off"  on_action=Click,Focus selected=false
+    Group "Markers"
+      Button "Signs"  on_action=Click,Focus selected=true
+      Button "Bars"  on_action=Click,Focus selected=false
+      Button "None"  on_action=Click,Focus selected=false
+      Button "Header"  on_action=Click,Focus selected=true
+      Button "Counts"  on_action=Click,Focus selected=false
+      Button "Rule"  on_action=Click,Focus selected=false
+    Group "Actions"
+      Button "Previous change"  on_action=Click,Focus
+      Button "Next change"  on_action=Click,Focus
+      Button "Expand"  on_action=Click,Focus selected=false
+      Button "Collapse"  on_action=Click,Focus selected=false
+    Button "Collapse Diff"  expanded=true on_action=Click,Focus
+    Document "Diff for 2 files"  on_action=Focus
+      Button "Collapse layout.rs"  on_action=Click,Focus
+      Button "Select Original line 1"
+      Label  description="Original line 1" value="pub struct Metrics {"
+      Button "Add annotation to line 1"  on_action=Click
+      Button "Select Modified line 1"
+      Label  description="Modified line 1" value="pub struct Metrics {"
+      Button "Add annotation to line 1"  on_action=Click
+      Button "Select Original line 2"
+      Label  description="Original line 2" value="    pub gap: f32,"
+      Button "Add annotation to line 2"  on_action=Click
+      Button "Select Modified line 2"
+      Label  description="Modified line 2" value="    pub gap: f32,"
+      Button "Add annotation to line 2"  on_action=Click
+      Button "Select Original line 3"
+      Label  description="Original line 3, removed" value="    pub inset: f32,"
+      Button "Add annotation to line 3"  on_action=Click
+      Button "Select Modified line 3"
+      Label  description="Modified line 3, added" value="    pub inset_x: f32,"
+      Button "Add annotation to line 3"  on_action=Click
+      Button "Remove note"  on_action=Click,Focus
+      Button "Select Modified line 4"
+      Label  description="Modified line 4, added" value="    pub inset_y: f32,"
+      Button "Add annotation to line 4"  on_action=Click
+      Button "Select Original line 4"
+      Label  description="Original line 4" value="    pub min_width: f32,"
+      Button "Add annotation to line 4"  on_action=Click
+      Button "Select Modified line 5"
+      Label  description="Modified line 5" value="    pub min_width: f32,"
+      Button "Add annotation to line 5"  on_action=Click
+      Button "Select Original line 5"
+      Label  description="Original line 5" value="}"
+      Button "Add annotation to line 5"  on_action=Click
+      Button "Select Modified line 6"
+      Label  description="Modified line 6" value="}"
+      Button "Add annotation to line 6"  on_action=Click
+      Button "Select Original line 6"
+      Label  description="Original line 6" value=""
+      Button "Add annotation to line 6"  on_action=Click
+      Button "Select Modified line 7"
+      Label  description="Modified line 7" value=""
+      Button "Add annotation to line 7"  on_action=Click
+      Button "Select Original line 7"
+      Label  description="Original line 7" value="impl Metrics {"
+      Button "Add annotation to line 7"  on_action=Click
+      Button "Select Modified line 8"
+      Label  description="Modified line 8" value="impl Metrics {"
+      Button "Add annotation to line 8"  on_action=Click
+      Button "Select Original line 8"
+      Label  description="Original line 8" value="    pub fn compact() -> Self {"
+      Button "Add annotation to line 8"  on_action=Click
+      Button "Select Modified line 9"
+      Label  description="Modified line 9" value="    pub fn compact() -> Self {"
+      Button "Add annotation to line 9"  on_action=Click
+      Button "Select Original line 9"
+      Label  description="Original line 9" value="        Self {"
+      Button "Add annotation to line 9"  on_action=Click
+      Button "Select Modified line 10"
+      Label  description="Modified line 10" value="        Self {"
+      Button "Add annotation to line 10"  on_action=Click
+      Button "Select Original line 10"
+      Label  description="Original line 10" value="            gap: 6.0,"
+      Button "Add annotation to line 10"  on_action=Click
+      Button "Select Modified line 11"
+      Label  description="Modified line 11" value="            gap: 6.0,"
+      Button "Add annotation to line 11"  on_action=Click
+  Status "Split · Multi-file · 1 notes · Ready"  value="Split · Multi-file · 1 notes · Ready"
+
+page-body    48,88 696x776
+examples     48,88 696x695
+page-footer  0,864 744x36
+
+window 744x900
+quad  #f5f5f3    0,40 744x48
+quad  #ed5f1e    10,50 28x28
+quad  #ed5f1e    10,50 28x1
+quad  #ed5f1e    10,51 1x26
+quad  #ed5f1e    37,51 1x26
+quad  #ed5f1e    10,77 28x1
+quad  #88888e    0,87 744x1
+quad  #f5f5f3    0,88 48x776
+quad  #88888e    47,88 1x776
+quad  #d4d4d2    48,88 696x776
+quad  #88888e    66,133 660x1
+quad  #ebebe9    8,138 31x28
+quad  #0d0d0f    8,138 3x28
+quad  #ed5f1e    170,143.5 94x28
+quad  #ed5f1e    170,143.5 94x1
+quad  #f5f5f3    270,143.5 80x28
+quad  #0d0d0f    270,143.5 80x1
+quad  #ed5f1e    170,144.5 1x26
+quad  #ed5f1e    263,144.5 1x26
+quad  #0d0d0f    270,144.5 1x26
+quad  #0d0d0f    349,144.5 1x26
+quad  #ed5f1e    170,170.5 94x1
+quad  #0d0d0f    270,170.5 80x1
+quad  #ed5f1e    170,190.5 58x28
+quad  #ed5f1e    170,190.5 58x1
+quad  #f5f5f3    234,190.5 73x28
+quad  #0d0d0f    234,190.5 73x1
+quad  #ed5f1e    313,190.5 58x28
+quad  #ed5f1e    313,190.5 58x1
+quad  #ed5f1e    377,190.5 51x28
+quad  #ed5f1e    377,190.5 51x1
+quad  #f5f5f3    434,190.5 51x28
+quad  #0d0d0f    434,190.5 51x1
+quad  #ed5f1e    170,191.5 1x26
+quad  #ed5f1e    227,191.5 1x26
+quad  #0d0d0f    234,191.5 1x26
+quad  #0d0d0f    306,191.5 1x26
+quad  #ed5f1e    313,191.5 1x26
+quad  #ed5f1e    370,191.5 1x26
+quad  #ed5f1e    377,191.5 1x26
+quad  #ed5f1e    427,191.5 1x26
+quad  #0d0d0f    434,191.5 1x26
+quad  #0d0d0f    484,191.5 1x26
+quad  #ed5f1e    170,217.5 58x1
+quad  #0d0d0f    234,217.5 73x1
+quad  #ed5f1e    313,217.5 58x1
+quad  #ed5f1e    377,217.5 51x1
+quad  #0d0d0f    434,217.5 51x1
+quad  #ed5f1e    170,237.5 58x28
+quad  #ed5f1e    170,237.5 58x1
+quad  #f5f5f3    234,237.5 58x28
+quad  #0d0d0f    234,237.5 58x1
+quad  #f5f5f3    298,237.5 44x28
+quad  #0d0d0f    298,237.5 44x1
+quad  #ed5f1e    170,238.5 1x26
+quad  #ed5f1e    227,238.5 1x26
+quad  #0d0d0f    234,238.5 1x26
+quad  #0d0d0f    291,238.5 1x26
+quad  #0d0d0f    298,238.5 1x26
+quad  #0d0d0f    341,238.5 1x26
+quad  #ed5f1e    170,264.5 58x1
+quad  #0d0d0f    234,264.5 58x1
+quad  #0d0d0f    298,264.5 44x1
+quad  #ed5f1e    170,284.5 58x28
+quad  #ed5f1e    170,284.5 58x1
+quad  #f5f5f3    234,284.5 51x28
+quad  #0d0d0f    234,284.5 51x1
+quad  #f5f5f3    291,284.5 51x28
+quad  #0d0d0f    291,284.5 51x1
+quad  #ed5f1e    348,284.5 66x28
+quad  #ed5f1e    348,284.5 66x1
+quad  #f5f5f3    420,284.5 66x28
+quad  #0d0d0f    420,284.5 66x1
+quad  #f5f5f3    492,284.5 51x28
+quad  #0d0d0f    492,284.5 51x1
+quad  #ed5f1e    170,285.5 1x26
+quad  #ed5f1e    227,285.5 1x26
+quad  #0d0d0f    234,285.5 1x26
+quad  #0d0d0f    284,285.5 1x26
+quad  #0d0d0f    291,285.5 1x26
+quad  #0d0d0f    341,285.5 1x26
+quad  #ed5f1e    348,285.5 1x26
+quad  #ed5f1e    413,285.5 1x26
+quad  #0d0d0f    420,285.5 1x26
+quad  #0d0d0f    485,285.5 1x26
+quad  #0d0d0f    492,285.5 1x26
+quad  #0d0d0f    542,285.5 1x26
+quad  #ed5f1e    170,311.5 58x1
+quad  #0d0d0f    234,311.5 51x1
+quad  #0d0d0f    291,311.5 51x1
+quad  #ed5f1e    348,311.5 66x1
+quad  #0d0d0f    420,311.5 66x1
+quad  #0d0d0f    492,311.5 51x1
+quad  #f5f5f3    170,331.5 28x28
+quad  #0d0d0f    170,331.5 28x1
+quad  #f5f5f3    204,331.5 28x28
+quad  #0d0d0f    204,331.5 28x1
+quad  #f5f5f3    238,331.5 66x28
+quad  #0d0d0f    238,331.5 66x1
+quad  #f5f5f3    310,331.5 80x28
+quad  #0d0d0f    310,331.5 80x1
+quad  #0d0d0f    170,332.5 1x26
+quad  #0d0d0f    197,332.5 1x26
+quad  #0d0d0f    204,332.5 1x26
+quad  #0d0d0f    231,332.5 1x26
+quad  #0d0d0f    238,332.5 1x26
+quad  #0d0d0f    303,332.5 1x26
+quad  #0d0d0f    310,332.5 1x26
+quad  #0d0d0f    389,332.5 1x26
+quad  #0d0d0f    170,358.5 28x1
+quad  #0d0d0f    204,358.5 28x1
+quad  #0d0d0f    238,358.5 66x1
+quad  #0d0d0f    310,358.5 80x1
+quad  #88888e    66,414 660x1
+quad  #f5f5f3    66,423 660x340
+quad  #88888e    66,423 660x1
+quad  #88888e    66,424 1x338
+quad  #f5f5f3    67,424 658x338
+quad  #88888e    67,424 658x1
+quad  #88888e    725,424 1x338
+quad  #88888e    67,425 1x336
+quad  #88888e    724,425 1x336
+quad  #88888e    68,457 656x1
+quad  #ebebe959  68,458 656x24
+quad  #88888e    395,482 1x21
+quad  #88888e    395,503 1x21
+quad  #ba1f1c1f  68,524 327x21
+quad  #ba1f1c4d  188.5,524 39x21
+quad  #88888e    395,524 1x85
+quad  #17813e1f  396,524 328x21
+quad  #17813e4d  516.5,524 54.5x21
+quad  #ebebe92e  396,545 328x64
+quad  #88888e    396,545 328x1
+quad  #ebebe9    408,558 304x38
+quad  #88888e    408,558 304x1
+quad  #88888e    408,595 304x1
+quad  #88888e    396,608 328x1
+quad  #ebebe94d  68,609 328x21
+quad  #88888e    395,609 1x21
+quad  #17813e1f  396,609 328x21
+quad  #88888e    395,630 1x21
+quad  #88888e    395,651 1x21
+quad  #88888e    395,672 1x21
+quad  #88888e    395,693 1x21
+quad  #88888e    395,714 1x21
+quad  #88888e    395,735 1x21
+quad  #88888e    395,756 1x5
+quad  #88888e    67,761 658x1
+quad  #88888e    66,762 660x1
+quad  #f5f5f3    30,864 714x36
+quad  #88888e    30,864 714x1
+quad  #ed5f1e    664,876 13x13
+quad  #88888e    664,876 13x1
+quad  #88888e    664,877 1x11
+quad  #88888e    676,877 1x11
+quad  #88888e    664,888 13x1
+path  #ebebe9    0,0 744x39          corners 0,0 714.59,0 744,29.41 744,39 0,39
+path  #f5f5f3    20,8 94x24          corners 20,8 108,8 114,14 114,32 26,32 20,26
+path  #0d0d0f    20,8 94x24          edges 25
+icon  #0d0d0f    136,11.5 16x16
+icon  #0d0d0f    168,11.5 16x16
+icon  #0d0d0f    566,11.5 16x16
+icon  #0d0d0f    598,11.5 16x16
+icon  #0d0d0f    630,11.5 16x16
+icon  #0d0d0f    662,11.5 16x16
+icon  #0d0d0f    28,12 16x16
+icon  #0d0d0f    59,12 16x16
+icon  #0d0d0f    90,12 16x16
+text  #0d0d0f    200,19 101.5x9      glyphs 13
+icon  #1a0b06    16,56 16x16
+icon  #0d0d0f    48,56 16x16
+icon  #0d0d0f    80,56 16x16
+icon  #0d0d0f    112,56 16x16
+icon  #0d0d0f    144,56 16x16
+icon  #0d0d0f    176,56 16x16
+icon  #0d0d0f    208,56 16x16
+icon  #0d0d0f    240,56 16x16
+icon  #0d0d0f    272,56 16x16
+icon  #0d0d0f    712,56 16x16
+icon  #0d0d0f    72,102.5 16x16
+text  #0d0d0f    94,110 50x8.5       glyphs 7
+icon  #5a5a5f    16,114 16x16
+icon  #0d0d0f    16,144 16x16
+text  #0d0d0f    66,157 39x9         glyphs 5
+text  #1a0b06    181,157 71.5x8.5    glyphs 10
+text  #0d0d0f    281,157 57x8.5      glyphs 8
+icon  #5a5a5f    16,174 16x16
+icon  #5a5a5f    16,204 16x16
+text  #0d0d0f    66,204 47x9         glyphs 6
+text  #1a0b06    181,204 35.5x8.5    glyphs 5
+text  #0d0d0f    245,204 50x8.5      glyphs 7
+text  #1a0b06    324,204 35.5x8.5    glyphs 5
+text  #1a0b06    388,204 28.5x8.5    glyphs 4
+text  #0d0d0f    445,204 28.5x8.5    glyphs 4
+icon  #5a5a5f    16,234 16x16
+text  #0d0d0f    66,251 47x9         glyphs 6
+text  #1a0b06    181,251 35.5x8.5    glyphs 5
+text  #0d0d0f    245,251 35.5x8.5    glyphs 5
+text  #0d0d0f    309,251 21x8.5      glyphs 3
+icon  #5a5a5f    16,264 16x16
+icon  #5a5a5f    16,294 16x16
+text  #0d0d0f    66,298 54.5x9       glyphs 7
+text  #1a0b06    181,298 35.5x8.5    glyphs 5
+text  #0d0d0f    245,298 28.5x8.5    glyphs 4
+text  #0d0d0f    302,298 28.5x8.5    glyphs 4
+text  #1a0b06    359,298 43x8.5      glyphs 6
+text  #0d0d0f    431,298 43x8.5      glyphs 6
+text  #0d0d0f    503,298 28.5x8.5    glyphs 4
+icon  #5a5a5f    16,324 16x16
+icon  #0d0d0f    176,337.5 16x16
+icon  #0d0d0f    210,337.5 16x16
+text  #0d0d0f    66,345 54.5x9       glyphs 7
+text  #0d0d0f    249,345 43x8.5      glyphs 6
+text  #0d0d0f    321,345 57x8.5      glyphs 8
+icon  #5a5a5f    16,354 16x16
+icon  #0d0d0f    72,383.5 16x16
+icon  #5a5a5f    16,384 16x16
+text  #0d0d0f    94,391 28.5x8.5     glyphs 4
+icon  #5a5a5f    16,414 16x16
+icon  #0d0d0f    76,433 16x16
+text  #0d0d0f    100,440 75.5x10     glyphs 9
+text  #4c4c54    676,440 35.5x8.5    glyphs 5
+text  #4c4c54    80,469 122x8.5      glyphs 17
+text  #4c4c54    94,492 8x9          glyphs 1
+text  #4c4c54    110,492 8x9         glyphs 1
+text  #0d0d0f    126,492 156x9       glyphs 20
+text  #4c4c54    422,492 8x9         glyphs 1
+text  #4c4c54    438,492 8x9         glyphs 1
+text  #0d0d0f    454,492 156x9       glyphs 20
+text  #4c4c54    94,513 8x9          glyphs 1
+text  #4c4c54    110,513 8x9         glyphs 1
+text  #0d0d0f    126,513 132.5x9     glyphs 17
+text  #4c4c54    422,513 8x9         glyphs 1
+text  #4c4c54    438,513 8x9         glyphs 1
+text  #0d0d0f    454,513 132.5x9     glyphs 17
+text  #4c4c54    94,534 8x9          glyphs 1
+text  #ba1f1c    110,534 8x9         glyphs 1
+text  #0d0d0f    126,534 148x9       glyphs 19
+text  #4c4c54    422,534 8x9         glyphs 1
+text  #17813e    438,534 8x9         glyphs 1
+text  #0d0d0f    454,534 164x9       glyphs 21
+icon  #0d0d0f    690,569 16x16
+text  #0d0d0f    418,576 259x8.5     glyphs 36
+text  #4c4c54    422,619 8x9         glyphs 1
+text  #17813e    438,619 8x9         glyphs 1
+text  #0d0d0f    454,619 164x9       glyphs 21
+text  #4c4c54    94,640 8x9          glyphs 1
+text  #4c4c54    110,640 8x9         glyphs 1
+text  #0d0d0f    126,640 179.5x9     glyphs 23
+text  #4c4c54    422,640 8x9         glyphs 1
+text  #4c4c54    438,640 8x9         glyphs 1
+text  #0d0d0f    454,640 179.5x9     glyphs 23
+text  #4c4c54    94,661 8x9          glyphs 1
+text  #4c4c54    110,661 8x9         glyphs 1
+text  #0d0d0f    126,661 8x9         glyphs 1
+text  #4c4c54    422,661 8x9         glyphs 1
+text  #4c4c54    438,661 8x9         glyphs 1
+text  #0d0d0f    454,661 8x9         glyphs 1
+text  #4c4c54    94,682 8x9          glyphs 1
+text  #4c4c54    110,682 8x9         glyphs 1
+text  #4c4c54    422,682 8x9         glyphs 1
+text  #4c4c54    438,682 8x9         glyphs 1
+text  #4c4c54    94,703 8x9          glyphs 1
+text  #4c4c54    110,703 8x9         glyphs 1
+text  #0d0d0f    126,703 109x9       glyphs 14
+text  #4c4c54    422,703 8x9         glyphs 1
+text  #4c4c54    438,703 8x9         glyphs 1
+text  #0d0d0f    454,703 109x9       glyphs 14
+text  #4c4c54    94,724 8x9          glyphs 1
+text  #4c4c54    110,724 8x9         glyphs 1
+text  #0d0d0f    126,724 234x9       glyphs 30
+text  #4c4c54    422,724 8x9         glyphs 1
+text  #4c4c54    438,724 8x9         glyphs 1
+text  #0d0d0f    454,724 234x9       glyphs 30
+text  #4c4c54    94,745 8x9          glyphs 1
+text  #4c4c54    110,745 8x9         glyphs 1
+text  #0d0d0f    126,745 109x9       glyphs 14
+text  #4c4c54    414,745 15.5x9      glyphs 2
+text  #4c4c54    438,745 8x9         glyphs 1
+text  #0d0d0f    454,745 109x9       glyphs 14
+icon  #fff2e900  114.5,760.5 12x0.5
+icon  #fff2e900  442.5,760.5 12x0.5
+text  #5a5a5f    38,882 259x8.5      glyphs 36
+text  #5a5a5f    685,882 50x8.5      glyphs 7
+quad  #0d0d0f    51,9 1x22
+quad  #0d0d0f    82,9 1x22
+quad  #88888e    0,39 744x1
+icon  #fff2e900  114.5,486.5 12x12
+icon  #fff2e900  442.5,486.5 12x12
+icon  #fff2e900  114.5,507.5 12x12
+icon  #fff2e900  442.5,507.5 12x12
+icon  #fff2e900  114.5,528.5 12x12
+icon  #fff2e900  442.5,528.5 12x12
+icon  #fff2e900  442.5,613.5 12x12
+icon  #fff2e900  114.5,634.5 12x12
+icon  #fff2e900  442.5,634.5 12x12
+icon  #fff2e900  114.5,655.5 12x12
+icon  #fff2e900  442.5,655.5 12x12
+icon  #fff2e900  114.5,676.5 12x12
+icon  #fff2e900  442.5,676.5 12x12
+icon  #fff2e900  114.5,697.5 12x12
+icon  #fff2e900  442.5,697.5 12x12
+icon  #fff2e900  114.5,718.5 12x12
+icon  #fff2e900  442.5,718.5 12x12
+icon  #fff2e900  114.5,739.5 12x12
+icon  #fff2e900  442.5,739.5 12x12

@@ -284,10 +284,10 @@ impl RenderOnce for InputGroup {
         } else {
             theme.hair()
         };
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         v_flex()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .role(Role::Group)
             .when_some(
                 self.aria_label,
@@ -372,10 +372,10 @@ impl InputGroupAddon {
     fn render_in(self, group: Presentation, cx: &App) -> AnyElement {
         let small = matches!(group.size, Size::XSmall | Size::Small);
         let side = px(if small { 8. } else { 12. });
-        let selector = self.id.to_string();
+        let selector = self.id.clone();
         h_flex()
             .id(self.id)
-            .debug_selector(move || selector)
+            .debug_selector(|| selector.to_string())
             .flex_none()
             .gap(px(8.))
             .items_center()

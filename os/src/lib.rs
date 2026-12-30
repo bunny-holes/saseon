@@ -3,6 +3,14 @@
 
 #![deny(unsafe_code)]
 
+#[cfg(all(windows, feature = "driver"))]
+#[expect(
+    unsafe_code,
+    reason = "Windows named pipes and their owner access rules use Win32 handles"
+)]
+#[doc(hidden)]
+pub mod driver_pipe;
+
 #[cfg(windows)]
 mod frame;
 

@@ -43,4 +43,5 @@ pub use crate::{chart, plot};
 pub use crate::{diff, highlighter};
 pub use crate::{locale, set_locale};
 pub use gpui_base::{Edges, Root, SelectionChange, SelectionEvents, SelectionKey};
+pub use saseon_component_macros::icon_named;
 pub use saseon_kit::Size;

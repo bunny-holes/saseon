@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saseon Devs
 // SPDX-License-Identifier: Apache-2.0
 //
-// Taken from longbridge/gpui-kit v1.0.0 (9c586e3a), crates/component/src/chart/radar_chart.rs.
+// Taken from longbridge/gpui-kit v1.2.0 (418ca938), crates/component/src/chart/radar_chart.rs.
 // Changed by saseon: the colours are `crate::plot::PlotColors`, which the design layer sets from its theme, in place of
 // Kit's theme; the `IntoPlot` derive is written out; Kit's tests, which need Kit's `init`, are left out. A zero radius
 // is compared as a number, without `num_traits`.
@@ -580,7 +580,12 @@ where
             let mut line = RadialLine::new()
                 .data(&self.data)
                 .angle(move |_, i| Some(i as f32 * angle_step))
-                .radius(move |d, _| scale.tick(&value_fn(d)).map(|r| r * appear))
+                // A NaN or infinite value has no place on the chart: its point is
+                // left out.
+                .radius(move |d, _| {
+                    let radius = scale.tick(&value_fn(d))?;
+                    radius.is_finite().then_some(radius * appear)
+                })
                 .closed()
                 .fill(fill)
                 .stroke(stroke)
