@@ -14,7 +14,6 @@ quad   #8f8880  13,14 1x34
 quad   #8f8880  302,14 1x34
 quad   #8f8880  13,48 290x1
 quad   #8f8880  9,53 298x1
-quad   #f4f0ea  13,58 290x32
 quad   #8f8880  8,134 300x1
 quad   #b8691a  66,145 4x16
 quad   #8f8880  8,150 200x6
@@ -24,6 +23,7 @@ quad   #981a1a  8,171 73x1
 quad   #981a1a  8,172 1x34
 quad   #981a1a  80,172 1x34
 quad   #981a1a  8,206 73x1
+path   #f4f0ea  13,58 290x32        corners 13,58 295,58 303,66 303,90 13,90
 path   #8f8880  8,243 24x24         edges 16 curved
 path   #b8691a  20,243 12.02x21.71  edges 12 curved
 icon   #6b655e  26,23 16x16
