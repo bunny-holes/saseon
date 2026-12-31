@@ -52,6 +52,9 @@ says so here with how to move.
 
 ### Added
 
+- `Sheet::slide()` moves a sheet in and out from its edge and fades the veil. The panel keeps its
+  size and can turn back during entry. Reduced motion keeps opening and closing immediate (#252).
+
 - The optional `hot-reload` feature forwards GPUI's Rust view hot reload for development builds (#247).
 
 - `ListItem::title_lines` gives a long title more lines than one.

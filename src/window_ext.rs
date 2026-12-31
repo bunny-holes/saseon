@@ -24,7 +24,7 @@ use crate::Placement;
 use crate::dialog::{AlertDialog, Close, Dialog};
 use crate::draw::Lift;
 use crate::notification::{DismissRequest, Notification};
-use crate::sheet::Sheet;
+use crate::sheet::{Sheet, SheetMotion};
 use crate::space::Space;
 
 /// How long a notification that hides by itself stays, as GPUI Kit's.
@@ -59,7 +59,7 @@ type Build<D> = Rc<dyn Fn(D, &mut Window, &mut App) -> D>;
 enum Layer {
     Dialog(Build<Dialog>),
     Alert(Build<AlertDialog>),
-    Sheet(Build<Sheet>, Placement),
+    Sheet(Build<Sheet>, Placement, SheetMotion),
 }
 
 /// Registers the layers with the behaviour layer's root, for the windows opened after it.
@@ -409,10 +409,10 @@ impl Render for Layers {
                     Layer::Alert(build) => build(AlertDialog::new(cx), window, cx)
                         .hosted(focus, close, layer)
                         .into_any_element(),
-                    Layer::Sheet(build, placement) => {
+                    Layer::Sheet(build, placement, motion) => {
                         let sheet = Sheet::new(window, cx);
                         build(sheet, window, cx)
-                            .hosted(focus, close, *placement)
+                            .hosted(focus, close, *placement, motion.clone())
                             .into_any_element()
                     }
                 };
@@ -608,7 +608,8 @@ pub trait WindowExt: Sized {
     /// Whether a sheet is open over the window.
     fn has_active_sheet(&mut self, cx: &mut App) -> bool;
 
-    /// Closes the newest sheet, and the dialogs opened over it.
+    /// Closes the newest sheet and the dialogs opened over it. A [`Sheet::slide`] sheet remains
+    /// active until it has left the window.
     fn close_sheet(&mut self, cx: &mut App);
 
     /// Closes the newest dialog, and gives the focus back to what had it when it opened.
@@ -689,7 +690,11 @@ impl WindowExt for Window {
         F: Fn(Sheet, &mut Window, &mut App) -> Sheet + 'static,
     {
         Layers::update(self, cx, |layers, window, cx| {
-            layers.open(Layer::Sheet(Rc::new(build), placement), window, cx);
+            layers.open(
+                Layer::Sheet(Rc::new(build), placement, SheetMotion::default()),
+                window,
+                cx,
+            );
         });
     }
 
@@ -703,13 +708,21 @@ impl WindowExt for Window {
     fn close_sheet(&mut self, cx: &mut App) {
         Layers::update(self, cx, |layers, window, cx| {
             let dialogs = layers.dialogs.dialogs();
-            let Some(at) = dialogs
-                .iter()
-                .rposition(|layer| matches!(layer.builder(), Layer::Sheet(..)))
+            let Some((at, motion)) =
+                dialogs
+                    .iter()
+                    .enumerate()
+                    .rev()
+                    .find_map(|(at, layer)| match layer.builder() {
+                        Layer::Sheet(_, _, motion) => Some((at, motion)),
+                        Layer::Dialog(_) | Layer::Alert(_) => None,
+                    })
             else {
                 return;
             };
-            let ids: Vec<DialogId> = dialogs[at..]
+            // Close everything above it now. A sliding sheet restores focus after its last frame.
+            let first = at + usize::from(motion.begin_close(cx));
+            let ids: Vec<DialogId> = dialogs[first..]
                 .iter()
                 .map(saseon_kit::window_layers::ActiveDialog::id)
                 .collect();
