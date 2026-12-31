@@ -34,6 +34,8 @@ speech = ["saseon-kit/speech"]
 inspector = ["gpui/inspector", "gpui-base/inspector"]
 # Frame timings are independent of the component test harness.
 profiler = ["gpui/profiler"]
+# Let a development app opt into GPUI's Rust view hot reload.
+hot-reload = ["gpui/hot-reload"]
 # Stock GPUI gates offscreen images behind its own test support. Application
 # users can enable it without the component harness or the window driver.
 capture = ["saseon-core/capture"]
