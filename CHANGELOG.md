@@ -183,6 +183,9 @@ says so here with how to move.
 
 ### Added
 
+- `Sheet::slide()` moves a sheet in and out from its edge and fades the veil. The panel keeps its
+  size and can turn back during entry. Reduced motion keeps opening and closing immediate (#252).
+
 - Features that leave parts out, so that an app compiles less: `parts` (every part no other one stands on, from
   `accordion` to `tree`), `chart`, `diff`, `carousel` and `speech`. All are on by default; an app that uses none of them
   takes saseon with `default-features = false`. The README says what each holds.
