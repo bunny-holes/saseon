@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Added
 
+- `SidebarMenuItem::request_reveal` brings one row of a tall group into view without moving keyboard focus.
+  Scrolling by hand afterwards keeps the new position (#250).
+
 - `TitleBar::highlight_on_hover(false)` leaves hover feedback on individual controls. Split bars can keep their own
   background without drawing a diagonal at the join. The `window_border` helpers `background`, `paint_inside` and
   `content_cut` let colors, images and controls follow the inside of the frame (#249).
