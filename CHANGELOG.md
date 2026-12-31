@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Added
 
+- `Avatar::initials` accepts custom fallback text, including two syllables from a Korean name. Long initials shrink
+  to fit the avatar. Screen readers still announce the full name.
+
 - `SidebarMenuItem::request_reveal` brings one row of a tall group into view without moving keyboard focus.
   Scrolling by hand afterwards keeps the new position (#250).
 
