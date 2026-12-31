@@ -54,12 +54,39 @@ const BORDER: f32 = 1.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
 
-/// Let the focused control handle Return only in an alert that opts into
-/// cancel-first behaviour. Other dialogs keep their normal Return binding.
+/// An alert that opens on Cancel, and the row where Return presses the focused button.
 const CANCEL_FIRST: &str = "SaseonCancelFirst";
+const CANCEL_FIRST_BUTTONS: &str = "SaseonCancelFirstButtons";
+const DIALOG_ACTION: &str = "SaseonDialogAction";
+
+/// A plain Return that no control took. Keep it distinct from an explicit Confirm and from Escape,
+/// which may be disabled independently.
+#[derive(Clone, Debug, PartialEq, gpui::Action)]
+#[action(namespace = saseon, no_register)]
+struct CancelOnReturn;
 
 pub(crate) fn init(cx: &mut App) {
-    cx.bind_keys([KeyBinding::new("enter", NoAction, Some(CANCEL_FIRST))]);
+    let action = format!("{CANCEL_FIRST} > {DIALOG_ACTION}");
+    cx.bind_keys([
+        KeyBinding::new("enter", CancelOnReturn, Some(CANCEL_FIRST)),
+        KeyBinding::new("enter", NoAction, Some(CANCEL_FIRST_BUTTONS)),
+        KeyBinding::new("enter", Confirm { secondary: false }, Some(&action)),
+        KeyBinding::new("space", Confirm { secondary: false }, Some(&action)),
+    ]);
+}
+
+/// Turning off the host's Escape binding leaves the app's global binding to
+/// Cancel. Mask the key for this layer only. An explicit Cancel still works.
+fn host_keys(host: impl IntoElement, keyboard: bool) -> AnyElement {
+    if keyboard {
+        host.into_any_element()
+    } else {
+        div()
+            .absolute()
+            .key_context(crate::keys::KEEP_ON_ESCAPE)
+            .child(host)
+            .into_any_element()
+    }
 }
 
 /// GPUI Kit's `DialogEntrance`: how a dialog comes onto the window. saseon's dialog is there at once, as with reduced
@@ -699,7 +726,7 @@ impl RenderOnce for Dialog {
         // The behaviour layer's host lays the frame over the window, keeps Tab and Shift-Tab going round the dialog's
         // controls (the window's root keeps the focus inside its trap), sets [`keys::DIALOG`] and names the dialog,
         // modal to assistive technology while it is the topmost one.
-        gpui_base::Dialog::new(cx)
+        let host = gpui_base::Dialog::new(cx)
             .layer(index, topmost)
             .focus_handle(frame_focus)
             .when_some(
@@ -725,8 +752,8 @@ impl RenderOnce for Dialog {
             .backdrop(veil(scrim, props.overlay, cx))
             .popup(frame)
             .p(unit(MARGIN))
-            .when_some(props.margin_top, gpui::Styled::pt)
-            .into_any_element()
+            .when_some(props.margin_top, gpui::Styled::pt);
+        host_keys(host, props.keyboard)
     }
 }
 

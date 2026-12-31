@@ -9,8 +9,9 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use super::{
-    CANCEL_FIRST, Close, Closed, ContentBuilder, DialogButtonProps, DialogContent, DialogEntrance,
-    DialogProps, Layer, answers, cast, plain_text, veil,
+    CANCEL_FIRST, CANCEL_FIRST_BUTTONS, CancelOnReturn, Close, Closed, ContentBuilder,
+    DialogButtonProps, DialogContent, DialogEntrance, DialogProps, Layer, answers, cast,
+    plain_text, veil,
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
@@ -109,8 +110,8 @@ impl AlertDialog {
 
     /// Asks with two answers, as [`Self::confirm`] does, and opens with the focus on Cancel: for a question before what
     /// cannot be taken back. Return is then the key of the button that has the focus, as Space is: the first one
-    /// cancels, and one after a Tab goes ahead. Return goes ahead from nowhere else in the dialog, and Escape still
-    /// cancels.
+    /// cancels, and one after a Tab goes ahead. An unhandled Return elsewhere cancels, as does Escape. An explicit
+    /// [`keys::Confirm`] or a press on a [`DialogAction`](super::DialogAction) still runs [`Self::on_ok`].
     ///
     /// The focus is given once, as the dialog opens: drawing it again leaves the focus where it has gone since. This is
     /// about the dialog's own two buttons, so with [`Self::content`] or [`Self::footer`], or with Cancel left out by
@@ -467,11 +468,7 @@ impl RenderOnce for AlertDialog {
             )),
             None => None,
         };
-        let answer = if cancel_first {
-            answer.map(|(confirm, cancel)| (confirm_unless_typed(confirm, cancel.clone()), cancel))
-        } else {
-            answer
-        };
+        let cancel_on_return = answer.as_ref().filter(|_| cancel_first);
         // Drawn in a view of the app's it stands on no veil.
         let veiled = host.is_some() && props.overlay;
         let dialog = div()
@@ -491,6 +488,12 @@ impl RenderOnce for AlertDialog {
             .children(words)
             .children(content)
             .children(footer)
+            .when_some(cancel_on_return, |dialog, (_, cancel)| {
+                let cancel = cancel.clone();
+                dialog.on_action(move |_: &CancelOnReturn, window, cx| {
+                    cancel(&ClickEvent::default(), window, cx);
+                })
+            })
             .when(props.close_button, |dialog| {
                 let cancel = answer.as_ref().map(|(_, cancel)| cancel.clone());
                 dialog.child(
@@ -518,7 +521,7 @@ impl RenderOnce for AlertDialog {
             // scrim does not answer it, as GPUI Kit's does not.
             Some((focus, (index, topmost))) => {
                 let (confirm, cancel) = answer.expect("a dialog the window's layers hold answers");
-                gpui_base::AlertDialog::new(cx)
+                let host = gpui_base::AlertDialog::new(cx)
                     .layer(index, topmost)
                     .focus_handle(focus)
                     .when_some(
@@ -541,8 +544,8 @@ impl RenderOnce for AlertDialog {
                     .backdrop(veil(None, props.overlay, cx))
                     .popup(dialog.when(cancel_first, |dialog| dialog.key_context(CANCEL_FIRST)))
                     .p(unit(super::MARGIN))
-                    .when_some(props.margin_top, gpui::Styled::pt)
-                    .into_any_element()
+                    .when_some(props.margin_top, gpui::Styled::pt);
+                super::host_keys(host, props.keyboard)
             }
             // Drawn where the app puts it, it takes the same keys itself.
             None => dialog
@@ -674,19 +677,6 @@ fn rule(theme: &Theme) -> gpui::Div {
         .border_color(theme.hair())
 }
 
-/// What [`keys::Confirm`] runs where Cancel comes first. The go-ahead takes Return itself there, so a Return that comes
-/// as far as the dialog was pressed elsewhere in it, and cancels. A press on a [`DialogAction`](super::DialogAction)
-/// sends the same action, and goes ahead.
-fn confirm_unless_typed(confirm: Closed, cancel: Closed) -> Closed {
-    std::rc::Rc::new(move |event, window, cx| {
-        if window.last_input_was_keyboard() {
-            cancel(event, window, cx);
-        } else {
-            confirm(event, window, cx);
-        }
-    })
-}
-
 /// Keeps a key that is down since before the buttons were drawn, as the one that opened the dialog can be, from
 /// pressing them: a button is pressed as its key is let go, and one that only repeats was never pressed on it.
 fn leave_held(event: &KeyDownEvent, window: &mut Window, _: &mut App) {
@@ -714,7 +704,10 @@ fn commands(
     let row = rule(theme);
     if let Some((confirm, cancel)) = answer {
         return row
-            .when(first.is_some(), |row| row.capture_key_down(leave_held))
+            .when(first.is_some(), |row| {
+                row.key_context(CANCEL_FIRST_BUTTONS)
+                    .capture_key_down(leave_held)
+            })
             .when(show_cancel, |row| {
                 row.child(
                     Button::new("ask-cancel")
@@ -1667,6 +1660,57 @@ mod tests {
         }
     }
 
+    /// With Cancel focused, a shortcut bound to Confirm goes ahead. Plain Return still presses Cancel.
+    #[gpui::test]
+    fn an_explicit_confirm_is_distinct_from_return(cx: &mut TestAppContext) {
+        let (view, ran, mut window) = risked(cx);
+        cx.update(|cx| {
+            cx.bind_keys([gpui::KeyBinding::new(
+                "ctrl-enter",
+                keys::Confirm { secondary: false },
+                Some(keys::DIALOG),
+            )]);
+        });
+        for (key, answer) in [("ctrl-enter", "ok"), ("enter", "cancel")] {
+            press(&mut window, "open");
+            assert_eq!(focused(&mut window).as_deref(), Some(ON_CANCEL), "{key}");
+            type_keys(&mut window, key);
+            assert_eq!(ran.take(), [answer], "{key} over the window");
+            assert!(!window.update(WindowExt::has_active_dialog), "{key}");
+
+            view.update(&mut window, |view, cx| {
+                view.asking = true;
+                cx.notify();
+            });
+            window.run_until_parked();
+            assert_eq!(focused(&mut window).as_deref(), Some(ON_CANCEL), "{key}");
+            type_keys(&mut window, key);
+            assert_eq!(ran.take(), [answer], "{key} in the view");
+            assert!(window.debug_bounds("ask").is_none(), "{key}");
+        }
+    }
+
+    /// Dispatching Confirm directly has the same meaning after keyboard and pointer input.
+    #[gpui::test]
+    fn confirm_ignores_the_last_input_device(cx: &mut TestAppContext) {
+        let (_, ran, mut window) = risked(cx);
+        for keyboard in [true, false] {
+            if keyboard {
+                type_keys(&mut window, "tab enter");
+            } else {
+                press(&mut window, "open");
+            }
+            assert_eq!(focused(&mut window).as_deref(), Some(ON_CANCEL));
+            window.update(|window, cx| {
+                assert_eq!(window.last_input_was_keyboard(), keyboard);
+                window.dispatch_action(Box::new(keys::Confirm { secondary: false }), cx);
+            });
+            window.run_until_parked();
+            assert_eq!(ran.take(), ["ok"]);
+            assert!(!window.update(WindowExt::has_active_dialog));
+        }
+    }
+
     /// The question is built again with every frame, and the focus stays on the button it went to, also after an answer
     /// that keeps the question open.
     #[gpui::test]
@@ -1722,8 +1766,8 @@ mod tests {
         assert_eq!(ran.take(), ["cancel"]);
     }
 
-    /// Return goes ahead from the go-ahead alone: on something of the app's that takes no Return it cancels. A press on
-    /// a `DialogAction` goes ahead, as in any dialog.
+    /// Return on something of the app's that takes no Return cancels. Pressing a `DialogAction` with the pointer
+    /// or keyboard goes ahead.
     #[gpui::test]
     fn return_elsewhere_in_it_cancels(cx: &mut TestAppContext) {
         let (_, ran, mut window) = risked(cx);
@@ -1743,9 +1787,62 @@ mod tests {
         window.update(|window, cx| note.focus(window, cx));
         type_keys(&mut window, "enter");
         assert_eq!(ran.take(), ["cancel"]);
+        assert!(!window.update(WindowExt::has_active_dialog));
         ask(&mut window);
         press(&mut window, "go");
         assert_eq!(ran.take(), ["ok"]);
+        assert!(!window.update(WindowExt::has_active_dialog));
+        for key in ["enter", "space"] {
+            ask(&mut window);
+            assert_eq!(focused(&mut window).as_deref(), Some(ON_CANCEL));
+            type_keys(&mut window, "shift-tab");
+            assert_eq!(
+                focused(&mut window).as_deref(),
+                Some("Button \"Go\"  on_action=Click,Focus  focused")
+            );
+            type_keys(&mut window, key);
+            assert_eq!(ran.take(), ["ok"], "DialogAction by {key}");
+            assert!(!window.update(WindowExt::has_active_dialog), "{key}");
+        }
+    }
+
+    /// Disabling Escape cannot turn an unhandled Return into OK, even when Cancel leaves the alert open.
+    #[gpui::test]
+    fn unhandled_return_stays_distinct_from_escape_and_confirm(cx: &mut TestAppContext) {
+        let (_, ran, mut window) = risked(cx);
+        let note = cx.update(|cx| cx.focus_handle().tab_stop(true));
+        window.update(|window, cx| {
+            let (ran, note) = (ran.clone(), note.clone());
+            window.open_alert_dialog(cx, move |_, _, cx| {
+                let cancel = ran.clone();
+                risky(&ran, cx)
+                    .keyboard(false)
+                    .child(div().track_focus(&note).size(px(10.)))
+                    .on_cancel(move |_, _, _| {
+                        cancel.borrow_mut().push("cancel");
+                        false
+                    })
+            });
+        });
+        window.run_until_parked();
+        type_keys(&mut window, "shift-tab");
+        assert!(window.update(|window, _| note.is_focused(window)));
+        type_keys(&mut window, "escape");
+        assert!(ran.borrow().is_empty());
+        window.update(|window, cx| window.dispatch_action(Box::new(keys::Cancel), cx));
+        window.run_until_parked();
+        assert_eq!(ran.take(), ["cancel"], "explicit Cancel is still available");
+        assert!(window.update(WindowExt::has_active_dialog));
+        type_keys(&mut window, "enter");
+        assert_eq!(ran.take(), ["cancel"]);
+        assert!(window.update(WindowExt::has_active_dialog));
+        window.update(|window, cx| {
+            assert!(note.is_focused(window));
+            window.dispatch_action(Box::new(keys::Confirm { secondary: false }), cx);
+        });
+        window.run_until_parked();
+        assert_eq!(ran.take(), ["ok"]);
+        assert!(!window.update(WindowExt::has_active_dialog));
     }
 
     /// A dialog opened over it, before either is drawn, keeps the focus and gives it back to Cancel.

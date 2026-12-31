@@ -24,6 +24,10 @@ says so here with how to move.
 
 ### Fixed
 
+- A cancel-first alert distinguishes Return from an explicit Confirm action, including keyboard shortcuts.
+
+- Disabling Escape on a dialog also suppresses the app-wide Escape shortcut while that dialog has focus.
+
 - Dropping on the children of an expanded sidebar row now moves a sibling to the nearest visible edge of the
   whole group. The insertion line follows that edge, and the drag preview shows the row name. Removing, disabling
   or moving the source to another parent during the drag cancels the drop.
