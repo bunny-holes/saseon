@@ -11,7 +11,7 @@ says so here with how to move.
 
 - Long dropdowns, context menus and submenus fit the current window. The wheel and scrollbar
   reach every row. Arrow keys, Home and End keep the active row in view. A dropdown with one
-  checked option opens on that value (#244).
+  checked option opens on that value. Disabled commands report their state to assistive technology (#244).
 
 - Popup menu rows expose their rendered labels, check states and bounds to `TestQueryExt` when test support is enabled.
 

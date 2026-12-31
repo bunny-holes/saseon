@@ -21,7 +21,7 @@ use crate::text::Step;
 use crate::theme::unit;
 use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, Danger, Theme, Tone};
-use gpui_base::{CheckboxState, TestSupportExt as _};
+use gpui_base::{A11yDisabledExt as _, CheckboxState, TestSupportExt as _};
 
 /// The height of a command's row.
 const ROW: f32 = 28.;
@@ -923,6 +923,7 @@ impl PopupMenu {
                         ))
                     })
                     .test_support()
+                    .a11y_disabled(!reachable)
                     .into_any_element()
             }
         }
@@ -1126,6 +1127,8 @@ mod tests {
         window.update(|window, _| {
             let command = window.find_by_label("Copy");
             let checked = window.find_by_label("Wrap lines");
+            assert_eq!(window.find_by_label("Paste").disabled(), Some(true));
+            assert_eq!(command.disabled(), None);
             assert_eq!(command.role(), Some(gpui::Role::MenuItem));
             assert_eq!(checked.role(), Some(gpui::Role::MenuItemCheckBox));
             assert_eq!(checked.checked(), Some(true));
