@@ -412,7 +412,6 @@ impl SidebarMenu {
             .id(id)
             .role(Role::Tree)
             .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
-            .track_focus(&menu.focus)
             .on_key_down(move |key, window, cx| keys.key(key, window, cx))
             .on_action(move |_: &ShowContextMenu, window, cx| {
                 commands.show_menu(window, cx);
@@ -451,6 +450,23 @@ impl SidebarMenu {
                 .flex_1()
                 .overflow_hidden()
                 .child(body)
+                .when_some(current.filter(|_| state.reveal.get()), |frame, ix| {
+                    let tree = menu.clone();
+                    let scroll = scroll.clone();
+                    frame.on_prepaint(move |_, window, cx| {
+                        // Normally the row requests autoscroll itself. A
+                        // toolbar can shrink the viewport in the same frame
+                        // and leave that row outside the virtualized list.
+                        if tree.state.read(cx).reveal.replace(false) {
+                            window.defer(cx, move |_, cx| {
+                                if tree.current(cx) == Some(ix) {
+                                    scroll.scroll_to_reveal_item(ix);
+                                    cx.notify(tree.state.entity_id());
+                                }
+                            });
+                        }
+                    })
+                })
                 .vertical_scrollbar(scroll);
         } else {
             frame = frame
@@ -460,7 +476,11 @@ impl SidebarMenu {
         // Keep an open menu and its focus alive if its row scrolls out of view.
         frame = frame.children(menu.context.read(cx).overlay());
         let multi = menu.select.is_some();
-        crate::a11y::multiselectable(multi, frame.refine_style(&self.style)).into_any_element()
+        let frame = frame
+            .refine_style(&self.style)
+            .test_support()
+            .track_focus(&menu.focus);
+        crate::a11y::multiselectable(multi, frame).into_any_element()
     }
 }
 
@@ -1088,6 +1108,54 @@ mod tests {
         window.run_until_parked();
         assert!(window.debug_bounds("row-action").is_none());
         assert!(window.debug_bounds("tip").is_none());
+    }
+
+    #[gpui::test]
+    fn an_activated_row_survives_a_smaller_viewport(cx: &mut TestAppContext) {
+        struct Resizing {
+            scroll: ListState,
+            small: bool,
+        }
+        impl Render for Resizing {
+            fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let rows = (0..10)
+                    .map(|i| SidebarRow::new(("row", i as usize), 0))
+                    .collect();
+                let owner = cx.weak_entity();
+                let menu = SidebarMenu::from_rows(rows, move |i, _, _| {
+                    let owner = owner.clone();
+                    SidebarMenuItem::new(format!("Row {i}")).on_click(move |_, _, cx| {
+                        _ = owner.update(cx, |view, cx| {
+                            view.small = true;
+                            cx.notify();
+                        });
+                    })
+                })
+                .track_scroll(&self.scroll)
+                .size_full();
+                div()
+                    .flex()
+                    .w(px(280.))
+                    .h(px(if self.small { 80. } else { 200. }))
+                    .child(menu.render("resizing", window, cx))
+            }
+        }
+        let (view, mut window) = crate::test::open(cx, |_, _| Resizing {
+            scroll: ListState::new(0, ListAlignment::Top, px(24.)),
+            small: false,
+        });
+        window.simulate_resize(gpui::size(px(300.), px(260.)));
+        window.run_until_parked();
+        let row = window.debug_bounds("row-4").expect("row before activation");
+        assert!(row.top() > px(80.));
+        window.simulate_click(row.center(), Modifiers::none());
+        window.run_until_parked();
+        assert!(view.read_with(&window, |view, _| view.small));
+        window.update(|window, _| {
+            assert_eq!(window.find("resizing").focused(), Some(true));
+        });
+        let row = window.debug_bounds("row-4").expect("activated row");
+        assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
     }
 
     #[gpui::test]

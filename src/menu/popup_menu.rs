@@ -18,7 +18,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Danger, Theme, Tone};
-use gpui_base::CheckboxState;
+use gpui_base::{CheckboxState, TestSupportExt as _};
 
 /// The height of a command's row.
 const ROW: f32 = 28.;
@@ -885,6 +885,7 @@ impl PopupMenu {
                             },
                         ))
                     })
+                    .test_support()
                     .into_any_element()
             }
         }
@@ -1056,6 +1057,22 @@ mod tests {
         });
         window.run_until_parked();
         (probe, window)
+    }
+
+    #[gpui::test]
+    fn menu_queries_read_the_rendered_label_check_and_bounds(cx: &mut TestAppContext) {
+        use crate::test::TestQueryExt as _;
+
+        let (_, mut window) = opened(cx);
+        window.update(|window, _| {
+            let command = window.find_by_label("Copy");
+            let checked = window.find_by_label("Wrap lines");
+            assert_eq!(command.role(), Some(gpui::Role::MenuItem));
+            assert_eq!(checked.role(), Some(gpui::Role::MenuItemCheckBox));
+            assert_eq!(checked.checked(), Some(true));
+            assert!(command.visible() && checked.visible());
+            assert!(command.bounds().bottom() <= checked.bounds().top());
+        });
     }
 
     #[gpui::test]

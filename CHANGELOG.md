@@ -9,6 +9,12 @@ says so here with how to move.
 
 ### Fixed
 
+- Popup menu rows expose their rendered labels, check states and bounds to `TestQueryExt` when test support is enabled.
+
+- A virtual sidebar keeps the activated row in view when the selection opens a toolbar that reduces the list height.
+
+- Dismissing a context menu leaves focus in a dialog opened by the chosen command.
+
 - A sidebar tree row can display actions and a tooltip together without registering two hover listeners. (#239)
 
 ### Added
