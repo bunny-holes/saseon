@@ -17,6 +17,7 @@ use crate::button::{Button, ButtonVariant, ButtonVariants as _};
 use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::icon::IconName;
 use crate::keys;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
 use crate::window_ext::WindowExt as _;
 use crate::{Disableable as _, Sizable as _, component::Size};
@@ -388,7 +389,7 @@ impl RenderOnce for AlertDialog {
         };
         let content = self.content.map(|build| {
             div()
-                .p(px(BODY_PADDING))
+                .p(unit(BODY_PADDING))
                 .child(build(DialogContent::new(), window, cx))
         });
         let words = content.is_none().then(|| {
@@ -421,7 +422,7 @@ impl RenderOnce for AlertDialog {
             .when_some(props.max_width, gpui::Styled::max_w)
             .flex()
             .flex_col()
-            .p(px(BORDER))
+            .p(unit(BORDER))
             .text_color(theme.ink())
             .child(shadow(self.cut, Lift::Dialog, cast(veiled, &theme)))
             .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
@@ -434,8 +435,8 @@ impl RenderOnce for AlertDialog {
                 dialog.child(
                     div()
                         .absolute()
-                        .top(px(CLOSE_TOP))
-                        .right(px(CLOSE_RIGHT))
+                        .top(unit(CLOSE_TOP))
+                        .right(unit(CLOSE_RIGHT))
                         .child(
                             Button::icon_only("ask-close", IconName::Close, "Close")
                                 .ghost()
@@ -478,7 +479,7 @@ impl RenderOnce for AlertDialog {
                     })
                     .backdrop(veil(None, props.overlay, cx))
                     .popup(dialog)
-                    .p(px(super::MARGIN))
+                    .p(unit(super::MARGIN))
                     .when_some(props.margin_top, gpui::Styled::pt)
                     .into_any_element()
             }
@@ -529,13 +530,13 @@ fn body(
     div()
         .flex()
         .items_start()
-        .gap(px(BODY_GAP))
-        .p(px(BODY_PADDING))
+        .gap(unit(BODY_GAP))
+        .p(unit(BODY_PADDING))
         .when_some(icon, |row, icon| {
             row.child(
                 div()
                     .debug_selector(|| "ask-icon".to_owned())
-                    .size(px(ICON_BOX))
+                    .size(unit(ICON_BOX))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -545,7 +546,7 @@ fn body(
                     .child(match icon {
                         Glyph::Named(path) => svg()
                             .path(path)
-                            .size(px(ICON))
+                            .size(unit(ICON))
                             .flex_none()
                             .text_color(glyph)
                             .into_any_element(),
@@ -557,7 +558,7 @@ fn body(
             div()
                 .flex_1()
                 .min_w_0()
-                .pt(px(TEXT_TOP))
+                .pt(unit(TEXT_TOP))
                 .when_some(title, |words, title| words.child(heading(title, name)))
                 .when_some(detail, |words, detail| {
                     words.child(sentence(detail, description, theme))
@@ -575,8 +576,8 @@ fn heading(title: AnyElement, name: Option<SharedString>) -> impl IntoElement {
         .debug_selector(|| "ask-title".to_owned())
         .font_family(DISPLAY)
         .font_weight(FontWeight::SEMIBOLD)
-        .text_size(px(TITLE_SIZE))
-        .line_height(px(TITLE_LINE_HEIGHT))
+        .text_size(unit(TITLE_SIZE))
+        .line_height(unit(TITLE_LINE_HEIGHT))
         .child(title)
 }
 
@@ -584,11 +585,11 @@ fn heading(title: AnyElement, name: Option<SharedString>) -> impl IntoElement {
 fn sentence(detail: AnyElement, words: Option<SharedString>, theme: &Theme) -> AnyElement {
     let text = div()
         .debug_selector(|| "ask-detail".to_owned())
-        .mt(px(DETAIL_TOP))
+        .mt(unit(DETAIL_TOP))
         .font_family(SANS)
         .font_weight(FontWeight::NORMAL)
-        .text_size(px(DETAIL_SIZE))
-        .line_height(px(DETAIL_LINE_HEIGHT))
+        .text_size(unit(DETAIL_SIZE))
+        .line_height(unit(DETAIL_LINE_HEIGHT))
         .text_color(theme.muted())
         .child(detail);
     match words {
@@ -602,8 +603,9 @@ fn rule(theme: &Theme) -> gpui::Div {
     div()
         .flex()
         .justify_end()
-        .gap(px(FOOTER_GAP))
-        .p(px(FOOTER_PADDING))
+        .flex_wrap()
+        .gap(unit(FOOTER_GAP))
+        .p(unit(FOOTER_PADDING))
         .border_t_1()
         .border_color(theme.hair())
 }
@@ -685,16 +687,16 @@ fn command(
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(COMMAND_GAP))
-            .h(px(COMMAND_HEIGHT))
+            .gap(unit(COMMAND_GAP))
+            .h(unit(COMMAND_HEIGHT))
             // The draft's 1px border is drawn by the plate, which fills its parent's padding box, so the box keeps the
             // 1px as padding and the plate stands on the whole of it.
-            .px(px(COMMAND_BORDER + COMMAND_PADDING))
+            .px(unit(COMMAND_BORDER + COMMAND_PADDING))
             .whitespace_nowrap()
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(COMMAND_TEXT))
-            .line_height(px(COMMAND_TEXT))
+            .text_size(unit(COMMAND_TEXT))
+            .line_height(unit(COMMAND_TEXT))
             .text_color(color)
             .when_some(fill, |button, fill| {
                 button.child(plate(cut(Chamfer::Key), Some(fill), Some(fill)))
@@ -703,7 +705,7 @@ fn command(
                 button.child(
                     svg()
                         .path(icon)
-                        .size(px(COMMAND_ICON))
+                        .size(unit(COMMAND_ICON))
                         .flex_none()
                         .text_color(color),
                 )

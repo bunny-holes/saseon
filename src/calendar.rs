@@ -26,7 +26,7 @@
 
 use gpui::{
     App, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px, svg,
+    SharedString, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base::{Calendar as BaseCalendar, CalendarItemKind, LayoutDirection, StyledExt as _};
 pub use gpui_base::{CalendarEvent, CalendarState, CalendarView, Date, Matcher};
@@ -39,6 +39,7 @@ use crate::draw::{Chamfer, Cut, Fade, cut, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable, component::Size};
 
@@ -181,7 +182,7 @@ impl RenderOnce for Calendar {
                     Some(chevron) => item.clear_children().child(
                         svg()
                             .path(chevron.path())
-                            .size(px(16.))
+                            .size(unit(16.))
                             .text_color(theme.muted()),
                     ),
                     None => item,
@@ -200,12 +201,12 @@ impl RenderOnce for Calendar {
                     theme.ring()
                 };
                 let item = item
-                    .h(px(side))
+                    .h(unit(side))
                     .map(|item| {
                         if wide {
-                            item.px(px(8.))
+                            item.px(unit(8.))
                         } else {
-                            item.w(px(side))
+                            item.w(unit(side))
                         }
                     })
                     .when(
@@ -254,10 +255,10 @@ impl RenderOnce for Calendar {
                         item.child(
                             div()
                                 .absolute()
-                                .bottom(px(4.))
-                                .left(px(side / 2. - 6.))
-                                .w(px(12.))
-                                .h(px(2.))
+                                .bottom(unit(4.))
+                                .left(unit(side / 2. - 6.))
+                                .w(unit(12.))
+                                .h(unit(2.))
                                 .bg(today),
                         )
                     });
@@ -276,13 +277,13 @@ impl RenderOnce for Calendar {
                     .child(item)
                     .into_any_element()
             })
-            .gap(px(4.))
-            .w(px(side * 7. * months as f32 + 16. * (months as f32 - 1.)));
+            .gap(unit(4.))
+            .w(unit(side * 7. * months as f32 + 16. * (months as f32 - 1.)));
         div()
             .id(("calendar-box", self.state.entity_id()))
             .relative()
             .flex_none()
-            .p(px(12.))
+            .p(unit(12.))
             .fill(Fill::Panel, &theme)
             .rule(crate::styled::Side::Around, Tone::Hair, &theme)
             .refine_style(&self.style)
@@ -300,6 +301,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::px;
 
     /// A day chosen in March 2026, a span over a month's end, and small.
     struct Probe {

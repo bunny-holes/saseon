@@ -22,6 +22,7 @@ use crate::live_region::LiveRegion;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -193,8 +194,8 @@ impl RenderOnce for Form {
             .w_full()
             .grid()
             .grid_cols(columns)
-            .gap_x(px(gap * 3.))
-            .gap_y(px(gap))
+            .gap_x(unit(gap * 3.))
+            .gap_y(unit(gap))
             .children(
                 self.fields
                     .into_iter()
@@ -455,12 +456,12 @@ impl RenderOnce for Field {
             .flex()
             .flex_col()
             .flex_1()
-            .gap(px(gap / 2.))
+            .gap(unit(gap / 2.))
             .col_span(self.col_span)
             .refine_style(&self.style)
             .child(
                 row(cx)
-                    .gap(px(if beside { gap } else { gap / 2. }))
+                    .gap(unit(if beside { gap } else { gap / 2. }))
                     .when_some(self.align_items, |row, align| match align {
                         AlignItems::End => row.items_end(),
                         AlignItems::Center => row.items_center(),
@@ -487,7 +488,7 @@ impl RenderOnce for Field {
             .when_some(below, |field, below| {
                 field.child(
                     row(cx)
-                        .gap(px(if beside { gap } else { gap / 2. }))
+                        .gap(unit(if beside { gap } else { gap / 2. }))
                         .when(has_label && beside, |row| row.child(label_column()))
                         .child(below),
                 )

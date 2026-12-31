@@ -13,6 +13,7 @@ use crate::button::Button;
 use crate::message::MessageAlignment;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::v_flex;
 
@@ -136,7 +137,7 @@ impl RenderOnce for Bubble {
             .min_w_0()
             .flex_col()
             .flex_none()
-            .gap(px(4.))
+            .gap(unit(4.))
             .max_w(relative(0.8))
             .when(variant == BubbleVariant::Ghost, |this| {
                 this.w_full().max_w_full()
@@ -201,7 +202,9 @@ impl RenderOnce for BubbleContent {
         div()
             .min_w_0()
             .max_w_full()
-            .when(!ghost, |this| this.overflow_hidden().px(px(12.)).py(px(8.)))
+            .when(!ghost, |this| {
+                this.overflow_hidden().px(unit(12.)).py(unit(8.))
+            })
             .step(Step::Body)
             .when_some(self.alignment, |this, alignment| {
                 if alignment.is_right(cx) {
@@ -269,7 +272,7 @@ impl RenderOnce for BubbleGroup {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         v_flex()
             .min_w_0()
-            .gap(px(8.))
+            .gap(unit(8.))
             .refine_style(&self.style)
             .children(self.children)
     }
@@ -363,21 +366,21 @@ impl RenderOnce for BubbleReactions {
             .flex_none()
             .items_center()
             .justify_center()
-            .gap(px(4.))
+            .gap(unit(4.))
             .border(px(3.))
             .border_color(theme.panel())
             .fill(Fill::Panel2, theme)
             .step(Step::Body)
-            .when(!has_action, |this| this.px(px(6.)).py(px(2.)))
+            .when(!has_action, |this| this.px(unit(6.)).py(unit(2.)))
             .map(|this| match self.side {
-                BubbleReactionSide::Top => this.top(px(-20.)),
-                BubbleReactionSide::Bottom => this.bottom(px(-20.)),
+                BubbleReactionSide::Top => this.top(unit(-20.)),
+                BubbleReactionSide::Bottom => this.bottom(unit(-20.)),
             })
             .map(|this| {
                 if is_right {
-                    this.right(px(12.))
+                    this.right(unit(12.))
                 } else {
-                    this.left(px(12.))
+                    this.left(unit(12.))
                 }
             })
             .refine_style(&self.style)

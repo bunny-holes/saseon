@@ -2,13 +2,14 @@
 
 use gpui::{
     App, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, SharedString,
-    StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px, svg,
+    StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base::input::InlineTokenContext;
 use gpui_base::{Selectable, StyledExt as _};
 
 use crate::Disableable;
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 
 /// GPUI Kit's `InputToken` in saseon's lines: a token's label in a hair-line box, one line of the text tall, filled
 /// with the selection while it is selected and faded while the input is disabled. An input draws its tokens with it
@@ -84,8 +85,8 @@ impl RenderOnce for InputToken {
             .id("input-token")
             .flex()
             .items_center()
-            .gap(px(4.))
-            .px(px(4.))
+            .gap(unit(4.))
+            .px(unit(4.))
             .h(window.line_height())
             .border_1()
             .border_color(theme.hair())
@@ -100,7 +101,7 @@ impl RenderOnce for InputToken {
                 token.child(
                     svg()
                         .flex_none()
-                        .size(px(12.))
+                        .size(unit(12.))
                         .path(icon)
                         .text_color(theme.muted()),
                 )

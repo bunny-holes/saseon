@@ -29,7 +29,7 @@ use gpui::{
     AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FocusHandle,
     InteractiveElement as _, IntoElement, ParentElement as _, Render, Role, SharedString, Stateful,
     StatefulInteractiveElement as _, Styled as _, WeakEntity, Window, div,
-    prelude::FluentBuilder as _, px,
+    prelude::FluentBuilder as _,
 };
 use gpui_base::HandleEdge;
 
@@ -49,6 +49,7 @@ use crate::resizable::{resize_handle, resize_handle_appearance};
 use crate::styled::{Side, ThemeStyled as _};
 use crate::tab::TabVariant;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable as _, component::Size};
 
@@ -523,8 +524,8 @@ impl Render for DragPanelPreview {
         let theme = *cx.theme();
         div()
             .id("drag-panel")
-            .h(px(STRIP))
-            .px(px(12.))
+            .h(unit(STRIP))
+            .px(unit(12.))
             .flex()
             .items_center()
             .fill(Fill::Panel, &theme)
@@ -595,7 +596,13 @@ impl DockAreaRenderer for DockSkin {
             .relative()
             .child(content)
             .when_some(toggle, |dock, toggle| {
-                dock.child(div().absolute().bottom(px(4.)).left(px(4.)).child(toggle))
+                dock.child(
+                    div()
+                        .absolute()
+                        .bottom(unit(4.))
+                        .left(unit(4.))
+                        .child(toggle),
+                )
             })
             .child(
                 resize_handle::<DockResize, DockResize>(id, placement.axis())
@@ -629,7 +636,12 @@ struct TabBar(Rc<SkinShared>);
 impl TabBar {
     /// The chosen panel's own buttons, its zoom where it offers one, and its menu, at the end of the strip.
     fn toolbar(group: &TabGroupContext, window: &mut Window, cx: &mut App) -> Div {
-        let bar = div().flex().items_center().gap(px(2.)).px(px(4.)).h_full();
+        let bar = div()
+            .flex()
+            .items_center()
+            .gap(unit(2.))
+            .px(unit(4.))
+            .h_full();
         let Some(panel) = group.active_panel() else {
             return bar;
         };
@@ -765,10 +777,10 @@ impl TabGroupRenderer for TabBar {
                     .flex_none()
                     .flex()
                     .items_center()
-                    .gap(px(4.))
+                    .gap(unit(4.))
                     .h_full()
-                    .pl(px(12.))
-                    .pr(px(if closable { 4. } else { 12. }))
+                    .pl(unit(12.))
+                    .pr(unit(if closable { 4. } else { 12. }))
                     .when(variant == TabVariant::Tab, |tab| {
                         tab.rule(Side::Right, Tone::Hair, &theme)
                     })
@@ -823,7 +835,7 @@ impl TabGroupRenderer for TabBar {
             .role(Role::TabList)
             .flex_none()
             .flex()
-            .h(px(STRIP))
+            .h(unit(STRIP))
             .w_full()
             .fill(Fill::Panel2, &theme)
             .rule(Side::Bottom, Tone::Hair, &theme)
@@ -873,6 +885,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::px;
 
     /// A panel that says its name.
     struct Page {

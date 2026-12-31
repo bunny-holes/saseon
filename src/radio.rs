@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use gpui::{
     App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base as base;
 
@@ -14,6 +14,7 @@ use crate::draw::focus_visible;
 use crate::draw::{Fade, Made};
 use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 use crate::{Disableable, Sizable, component::Size};
 
 /// What a group reports: the index of the radio chosen.
@@ -182,7 +183,7 @@ impl RenderOnce for Radio {
         let trace = name.clone();
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("radio-{}", self.id));
-        let measures = Measures::of(self.size);
+        let measures = Measures::of(self.size).at(window);
         let ring = indicator(
             &self.id,
             group.clone(),
@@ -369,8 +370,8 @@ impl RenderOnce for RadioGroup {
             .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
             .flex()
             .map(|group| match self.axis {
-                Axis::Vertical => group.flex_col().gap(px(GAP_DOWN)),
-                Axis::Horizontal => group.flex_wrap().items_center().gap(px(GAP_ACROSS)),
+                Axis::Vertical => group.flex_col().gap(unit(GAP_DOWN)),
+                Axis::Horizontal => group.flex_wrap().items_center().gap(unit(GAP_ACROSS)),
             })
             .refine_style(&self.style);
         let disabled = self.disabled;
@@ -399,6 +400,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     /// A host that holds the choice and gives it back, as an app does.
     struct Host {

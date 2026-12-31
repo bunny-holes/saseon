@@ -28,7 +28,7 @@
 pub use editor::{Editor, EditorState};
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
-    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use std::rc::Rc;
 
@@ -46,6 +46,8 @@ use gpui_base::{InputBase, RoleOverride, Selectable, StyledExt as _};
 pub use saseon_kit::any_input::AnyInputState;
 
 use crate::native_menu::NativeMenu;
+use crate::theme::sized;
+use crate::theme::unit;
 pub use group::{
     InputGroup, InputGroupAddon, InputGroupAddonAlignment, InputGroupButton, InputGroupControl,
     InputGroupInput, InputGroupText, InputGroupTextarea,
@@ -549,7 +551,7 @@ impl RenderOnce for Input {
         let ends_in_button = clear.is_some() || reveal.is_some();
         let paste = self.on_paste.filter(|_| editable);
         let ring = self.appearance && self.bordered && self.focus_bordered;
-        let padding = |wide: f32, narrow: f32| px(if small { narrow } else { wide });
+        let padding = |wide: f32, narrow: f32| unit(if small { narrow } else { wide });
         let popup = self.list.and_then(|list| {
             list_popup::ListPopup::new(&state, list, editable && !disabled, window, cx)
         });
@@ -560,12 +562,14 @@ impl RenderOnce for Input {
             .relative()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(unit(8.))
             .w_full()
-            .h(self.height.unwrap_or_else(|| px(height).into()))
+            .h(self
+                .height
+                .unwrap_or_else(|| sized(self.size, height).into()))
             .pl(padding(12., 8.))
             .pr(if ends_in_button {
-                px(3.)
+                unit(3.)
             } else {
                 padding(12., 8.)
             })
@@ -835,6 +839,7 @@ mod tests {
     use crate::keys;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     /// What the search sent, with its value then: an `InputEvent` is neither `Debug` nor `PartialEq`.
     #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1069,6 +1074,7 @@ mod tests {
 
     #[cfg(not(target_os = "macos"))]
     mod by_system {
+        use gpui::px;
         pub(super) const LINE_START: &str = "home";
         pub(super) const LINE_END: &str = "end";
         pub(super) const CHOOSE_TO_LINE_END: &str = "shift-end";

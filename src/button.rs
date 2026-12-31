@@ -34,6 +34,8 @@ use crate::progress_circle::ProgressCircle;
 use crate::spinner::Spinner;
 use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
 use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
@@ -379,6 +381,10 @@ impl From<ProgressCircle> for ButtonIconVariant {
 /// [`Self::accessibility_label`]), and adds what the layer has not: the variants, the sizes, the danger steps,
 /// [`Self::guarded`] and [`Self::on_hold`].
 #[derive(IntoElement)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is a builder of its own, as GPUI Kit names them"
+)]
 pub struct Button {
     id: ElementId,
     label: SharedString,
@@ -389,6 +395,8 @@ pub struct Button {
     icon: Option<SharedString>,
     shown: Option<ButtonIconVariant>,
     display: Label,
+    /// In a row of a group: its words give way in a room too narrow for them all.
+    pub(super) gives: bool,
     tip: Option<Tooltip>,
     tip_delay: Option<std::time::Duration>,
     tip_at: Placement,
@@ -451,6 +459,7 @@ impl Button {
             ended_early: EndedEarly::default(),
             trim: Trim::default(),
             cut: None,
+            gives: false,
             held: None,
             focus_style: None,
             ring: true,
@@ -1468,21 +1477,27 @@ impl RenderOnce for Button {
                 self.expanded,
                 gpui::StatefulInteractiveElement::aria_expanded,
             )
-            .flex_none()
+            .map(|button| {
+                if self.gives {
+                    button.flex_initial().min_w_0()
+                } else {
+                    button.flex_none()
+                }
+            })
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(appearance.gap.map_or(6., crate::space::Space::px)))
-            .h(px(side))
+            .gap(unit(appearance.gap.map_or(6., crate::space::Space::px)))
+            .h(sized(self.size, side))
             .map(|button| match shape {
                 Outline::Rounded(radius) => button.rounded(px(radius)),
                 Outline::Cut(_) => button,
             })
             .map(|b| {
                 if self.display != Label::Visible && !armed {
-                    b.w(px(side))
+                    b.w(sized(self.size, side))
                 } else {
-                    b.px(px(room))
+                    b.px(sized(self.size, room))
                 }
             })
             .map(|b| {
@@ -1494,8 +1509,8 @@ impl RenderOnce for Button {
             })
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(text(self.size)))
-            .line_height(px(text(self.size)))
+            .text_size(unit(text(self.size)))
+            .line_height(unit(text(self.size)))
             .when_some(appearance.label, ThemeStyled::step)
             .whitespace_nowrap()
             .text_color(theme.ink())
@@ -1503,7 +1518,7 @@ impl RenderOnce for Button {
             .when_some(glyph, |row, icon| {
                 let glyph = svg()
                     .path(icon)
-                    .size(px(icon_side))
+                    .size(unit(icon_side))
                     .flex_none()
                     .text_color(icon_color);
                 if loading {
@@ -1534,7 +1549,15 @@ impl RenderOnce for Button {
                 })
             })
             .map(|b| {
-                if armed || (self.display == Label::Visible && self.children.is_empty()) {
+                if self.gives && self.display == Label::Visible && self.children.is_empty() {
+                    b.child(
+                        gpui::div()
+                            .min_w_0()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(label),
+                    )
+                } else if armed || (self.display == Label::Visible && self.children.is_empty()) {
                     b.child(label)
                 } else {
                     b.children(self.children)
@@ -1545,7 +1568,7 @@ impl RenderOnce for Button {
                 row.child(
                     svg()
                         .path(IconName::ChevronDown.path())
-                        .size(px(16.))
+                        .size(unit(16.))
                         .flex_none()
                         .text_color(icon_color)
                         .id(ElementId::Name(format!("{id}-caret").into()))
@@ -1573,12 +1596,25 @@ impl RenderOnce for Button {
         #[cfg(feature = "test-support")]
         let button =
             crate::test::ControlTrace::watch(button, id.to_string(), Some(focus.clone()), cx);
+        let tip = said.clone().map(Tooltip::new).or(self.tip);
+        let tip = tip.filter(|_| !armed).map(|tip| {
+            let tip = match self.tip_delay {
+                Some(delay) => tip.show_delay(delay),
+                None => tip,
+            };
+            tip.placement(self.tip_at)
+        });
         let Some(action) = action else {
             let button = button.disabled(true);
-            return if loading {
-                button.into_any_element()
+            let button = if loading {
+                button
             } else {
-                button.opacity(Fade::Disabled.share()).into_any_element()
+                button.opacity(Fade::Disabled.share())
+            };
+            // One that does nothing still tells what it is, or nobody would know an icon.
+            return match tip {
+                Some(tip) => tip.attach(button, id, false, window, cx).into_any_element(),
+                None => button.into_any_element(),
             };
         };
         let focus_style = self.focus_style;
@@ -1613,16 +1649,9 @@ impl RenderOnce for Button {
             )
         });
         let shown = keyboard || said.is_some();
-        let button = if let Some(tip) = said.map(Tooltip::new).or(self.tip).filter(|_| !armed) {
-            let tip = if let Some(delay) = self.tip_delay {
-                tip.show_delay(delay)
-            } else {
-                tip
-            };
-            tip.placement(self.tip_at)
-                .attach(button, id.clone(), shown, window, cx)
-        } else {
-            button
+        let button = match tip {
+            Some(tip) => tip.attach(button, id.clone(), shown, window, cx),
+            None => button,
         };
         let button = button
             .group(group)
@@ -1748,6 +1777,30 @@ mod tests {
     };
     use gpui::{Role, div};
     use std::collections::BTreeSet;
+
+    /// An icon that does nothing for now.
+    struct Off;
+
+    impl Render for Off {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let button = Button::icon_only("off", IconName::Plus, "Add a row");
+            let button = button.disabled(true).on_click(|_, _, _| unreachable!());
+            div().p(px(40.)).child(button)
+        }
+    }
+
+    #[gpui::test]
+    fn a_disabled_button_does_nothing_and_still_tells_its_name(cx: &mut TestAppContext) {
+        let (_, mut window) = test::open(cx, |_, _| Off);
+        let at = window.debug_bounds("off").expect("it is drawn").center();
+        window.simulate_mouse_move(at, None, Modifiers::none());
+        window.run_until_parked();
+        assert!(
+            window.debug_bounds("tip").is_some(),
+            "nobody knows the icon"
+        );
+        window.simulate_click(at, Modifiers::none());
+    }
 
     #[gpui::test]
     fn a_command_inherits_only_what_it_did_not_set(cx: &mut TestAppContext) {

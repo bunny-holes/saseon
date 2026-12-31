@@ -91,6 +91,8 @@ pub mod empty;
 #[cfg(feature = "parts")]
 pub mod form;
 #[cfg(feature = "parts")]
+pub mod frame;
+#[cfg(feature = "parts")]
 pub mod grid_layout;
 #[cfg(feature = "parts")]
 pub mod group_box;

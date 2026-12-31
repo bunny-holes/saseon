@@ -65,6 +65,40 @@ pub fn set_window_border(
     }
 }
 
+/// The edge `window` is drawn with, for what stands in its corners: the draft's where nobody changed it.
+pub(crate) fn frame_of(window: &Window, cx: &App) -> WindowBorder {
+    let id = window.window_handle().window_id();
+    let frame = cx.try_global::<Frames>().and_then(|it| it.0.get(&id));
+    match frame {
+        Some(style) => style(WindowBorder::new()),
+        None => WindowBorder::new(),
+    }
+}
+
+/// How far the cut at the bottom left of `window` comes in from the corner, which has none while it fills the screen.
+#[cfg(feature = "parts")]
+pub(crate) fn foot_corner(window: &Window, cx: &App) -> f32 {
+    if saseon_core::window::fills_screen(window) {
+        0.
+    } else {
+        frame_of(window, cx).cut.bottom_left.max(0.)
+    }
+}
+
+/// The line of the edge, which the window's content stands inside.
+const LINE: gpui::Pixels = px(1.);
+
+/// The size a window's content has: the window without the line of the edge [`open_window`](crate::open_window) draws
+/// round it. Lay a view out by this, not by `viewport_size`, or its columns come to more than the room they stand in.
+pub fn content_size(window: &Window) -> gpui::Size<gpui::Pixels> {
+    let whole = window.viewport_size();
+    if saseon_core::window::SYSTEM_FRAME {
+        gpui::size(whole.width - LINE * 2., whole.height - LINE * 2.)
+    } else {
+        whole
+    }
+}
+
 /// `surface`, the window's content under the behaviour layer's root, inside the window's edge when it has one.
 pub(crate) fn decorate(surface: AnyElement, window: &Window, cx: &App) -> AnyElement {
     let Some(style) = cx
@@ -120,6 +154,15 @@ impl WindowBorder {
         self
     }
 
+    pub(crate) fn has_marks(&self) -> bool {
+        self.marks
+    }
+
+    /// How far its cut at the top right comes in from the corner.
+    pub(crate) fn corner(&self) -> f32 {
+        self.cut.top_right.max(0.)
+    }
+
     /// Draws the frame as a window that fills its screen has it, with no cut, or as any other window has it, whatever
     /// the window it stands in does: for a picture of a window. Without it, the frame reads the window, and a frame
     /// that is the window's whole edge gives the window its shape.
@@ -162,7 +205,7 @@ impl RenderOnce for WindowBorder {
             .debug_selector(|| "window-frame".to_owned())
             .relative()
             .size_full()
-            .p(px(1.))
+            .p(LINE)
             .child(plate(drawn, Some(theme.panel()), Some(theme.ink())))
             // Only where the system cuts a window by a region, and never in a picture of a window. The window is told
             // the cut it has when it does not fill its screen, so it takes it back at once when it stops filling it.

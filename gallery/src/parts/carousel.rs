@@ -94,7 +94,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
     };
     div()
         .w_full()
-        .px(px(64.))
+        .px(saseon::theme::unit(64.))
         .py(px(if example == "vertical" { 48. } else { 8. }))
         .child(carousel)
         .into_any_element()

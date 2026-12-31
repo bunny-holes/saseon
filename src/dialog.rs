@@ -18,6 +18,7 @@ use crate::icon::IconName;
 use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::window_ext::WindowExt as _;
 use crate::{Sizable as _, component::Size};
@@ -561,23 +562,23 @@ impl RenderOnce for Dialog {
                 .flex()
                 .items_start()
                 .justify_between()
-                .gap(px(12.))
-                .pl(px(20.))
-                .pr(px(if close_button { 12. } else { 20. }))
-                .py(px(14.))
+                .gap(unit(12.))
+                .pl(unit(20.))
+                .pr(unit(if close_button { 12. } else { 20. }))
+                .py(unit(14.))
                 .rule(Side::Bottom, Tone::Hair, &theme)
                 .child(
                     div()
                         .flex()
                         .flex_col()
-                        .gap(px(2.))
+                        .gap(unit(2.))
                         .flex_1()
                         .min_w_0()
                         .child(
                             div()
                                 .flex()
                                 .items_baseline()
-                                .gap(px(8.))
+                                .gap(unit(8.))
                                 .when_some(self.title, |row, title| {
                                     row.child(
                                         div()
@@ -643,8 +644,8 @@ impl RenderOnce for Dialog {
             .when_some(self.scroll, |body, scroll| body.track_scroll(&scroll))
             .flex()
             .flex_col()
-            .gap(px(12.))
-            .p(px(20.))
+            .gap(unit(12.))
+            .p(unit(20.))
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .children(self.body)
@@ -655,14 +656,14 @@ impl RenderOnce for Dialog {
                     .flex()
                     .justify_end()
                     .flex_wrap()
-                    .gap(px(8.))
+                    .gap(unit(8.))
                     .children(self.actions)
                     .into_any_element()
             })
         });
         let footer = footer.map(|footer| {
             div()
-                .p(px(12.))
+                .p(unit(12.))
                 .rule(Side::Top, Tone::Hair, &theme)
                 .child(footer)
         });
@@ -677,7 +678,7 @@ impl RenderOnce for Dialog {
             .max_w_full()
             .when_some(props.max_width, gpui::Styled::max_w)
             .max_h_full()
-            .p(px(BORDER))
+            .p(unit(BORDER))
             .child(shadow(self.cut, Lift::Dialog, cast(props.overlay, &theme)))
             .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
             // A press inside the frame is not a press on the scrim.
@@ -715,7 +716,7 @@ impl RenderOnce for Dialog {
             })
             .backdrop(veil(scrim, props.overlay, cx))
             .popup(frame)
-            .p(px(MARGIN))
+            .p(unit(MARGIN))
             .when_some(props.margin_top, gpui::Styled::pt)
             .into_any_element()
     }

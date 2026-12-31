@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::styled::ThemeStyled as _;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, MONO};
 use crate::{Sizable, component::Size};
 
@@ -163,23 +164,23 @@ impl RenderOnce for Badge {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .h(px(side))
-                    .min_w(px(side))
-                    .px(px(2.))
-                    .top(px(-side / 2.))
-                    .right(px(-side / 2.))
+                    .h(unit(side))
+                    .min_w(unit(side))
+                    .px(unit(2.))
+                    .top(unit(-side / 2.))
+                    .right(unit(-side / 2.))
                     .bg(back)
                     .text_color(ink)
                     .font_family(MONO)
-                    .text_size(px(figure))
-                    .line_height(px(side))
+                    .text_size(unit(figure))
+                    .line_height(unit(side))
                     .tabular()
                     .child(figures);
                 (said, mark)
             }),
             Mark::Dot => Some((
                 self.name.clone().unwrap_or_default(),
-                div().size(px(6.)).top(px(0.)).right(px(0.)).bg(back),
+                div().size(unit(6.)).top(px(0.)).right(px(0.)).bg(back),
             )),
             Mark::Icon(path) => Some((
                 self.name.clone().unwrap_or_default(),
@@ -187,13 +188,18 @@ impl RenderOnce for Badge {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .size(px(side))
+                    .size(unit(side))
                     .bottom(px(0.))
                     .right(px(0.))
                     .bg(back)
                     .border_1()
                     .border_color(theme.ground())
-                    .child(svg().path(path.clone()).size(px(side - 6.)).text_color(ink)),
+                    .child(
+                        svg()
+                            .path(path.clone())
+                            .size(unit(side - 6.))
+                            .text_color(ink),
+                    ),
             )),
         };
         div()

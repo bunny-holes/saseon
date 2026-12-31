@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
     SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    prelude::FluentBuilder as _, svg,
 };
 use gpui_base as base;
 use gpui_base::StyledExt as _;
@@ -15,6 +15,7 @@ use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -258,7 +259,7 @@ impl RenderOnce for Accordion {
                 .flex()
                 .items_center()
                 .gap_by(Space::Near)
-                .h(px(height))
+                .h(unit(height))
                 .pad_x(Space::Inset)
                 .step(Step::Strong)
                 .tone(if disabled { Tone::Muted } else { Tone::Ink }, &theme)
@@ -266,7 +267,7 @@ impl RenderOnce for Accordion {
                     trigger.child(
                         svg()
                             .path(icon)
-                            .size(px(16.))
+                            .size(unit(16.))
                             .flex_none()
                             .text_color(theme.muted()),
                     )
@@ -279,7 +280,7 @@ impl RenderOnce for Accordion {
                         } else {
                             IconName::ChevronDown.path()
                         })
-                        .size(px(16.))
+                        .size(unit(16.))
                         .flex_none()
                         .text_color(theme.muted()),
                 )
@@ -290,7 +291,7 @@ impl RenderOnce for Accordion {
             let mut panel = base::AccordionPanel::new()
                 .open(item.open)
                 .pad(Space::Inset)
-                .pt(px(4.))
+                .pt(unit(4.))
                 .step(Step::Body)
                 .tone(Tone::Muted, &theme)
                 .refine_style(&item.content_style);
@@ -319,6 +320,7 @@ mod tests {
 
     use super::*;
     use crate::test::TestWindowExt as _;
+    use gpui::px;
 
     struct Probe {
         open: Vec<usize>,
@@ -406,6 +408,7 @@ mod kit_shape {
     use gpui::{Context, Render, StyleRefinement};
 
     use super::*;
+    use gpui::px;
 
     struct Probe;
 

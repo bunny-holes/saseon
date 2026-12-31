@@ -4,13 +4,15 @@
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, ParentElement,
     RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    prelude::FluentBuilder as _, svg,
 };
 use gpui_base as base;
 
 use crate::button::height;
 use crate::callback::Callback;
 use crate::draw::{Chamfer, Cut, Face, Faces, Fade, cut, focus_ring, focus_visible};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
@@ -301,7 +303,7 @@ impl Chip {
             .flex_none()
             .flex()
             .items_center()
-            .h(px(height))
+            .h(sized(self.size, height))
             .border_1()
             .border_color(if is_cut {
                 gpui::transparent_black()
@@ -313,32 +315,32 @@ impl Chip {
             .children(plates)
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(14.))
+            .text_size(unit(if small { 12. } else { 14. }))
+            .line_height(unit(14.))
             .whitespace_nowrap()
             .child(
                 div()
                     .flex()
                     .items_center()
                     .justify_center()
-                    .gap(px(6.))
+                    .gap(unit(6.))
                     .h_full()
                     .map(|part| {
                         if self.icon_only {
-                            part.w(px(height - 2.))
+                            part.w(sized(self.size, height - 2.))
                         } else {
-                            part.px(px(if small { 9. } else { 13. }))
+                            part.px(unit(if small { 9. } else { 13. }))
                         }
                     })
                     .when_some(self.dot, |part, dot| {
-                        part.child(div().flex_none().size(px(DOT)).bg(if chosen {
+                        part.child(div().flex_none().size(unit(DOT)).bg(if chosen {
                             theme.onplate()
                         } else {
                             theme.tone(dot)
                         }))
                     })
                     .when_some(self.icon, |part, icon| {
-                        part.child(svg().path(icon).size(px(16.)).text_color(fore))
+                        part.child(svg().path(icon).size(unit(16.)).text_color(fore))
                     })
                     .when(!self.icon_only, |part| part.child(self.label.clone())),
             )
@@ -348,7 +350,7 @@ impl Chip {
                         .flex()
                         .items_center()
                         .h_full()
-                        .px(px(if small { 7. } else { 10. }))
+                        .px(unit(if small { 7. } else { 10. }))
                         .border_l_1()
                         .border_color(line)
                         .font_family(MONO)
@@ -405,6 +407,7 @@ mod tests {
     use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     #[derive(Default)]
     struct Probe {

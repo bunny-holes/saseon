@@ -10,6 +10,7 @@ use crate::draw::Corner;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill};
 
 /// A short label laid over a corner of a picture: words, an icon, or both, on the veil (the see-through dark made for
@@ -102,14 +103,14 @@ impl RenderOnce for CornerLabel {
         let label = div()
             .flex()
             .items_center()
-            .h(px(HEIGHT))
+            .h(unit(HEIGHT))
             .gap_by(Space::Tight)
             .pad_x(Space::Tight)
             .fill(self.fill, &theme)
             .step(Step::Label)
             .tabular()
             .when_some(self.icon, |label, icon| {
-                label.child(svg().path(icon).size(px(ICON)).text_color(ink))
+                label.child(svg().path(icon).size(unit(ICON)).text_color(ink))
             })
             .when_some(self.words, ParentElement::child);
         let placed =

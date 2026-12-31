@@ -15,6 +15,8 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
 use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -202,8 +204,8 @@ impl InputGroupControl {
                     .readonly(readonly)
                     .flex_1()
                     .min_w_0()
-                    .when(group.inline_start, |input| input.pl(px(4.)))
-                    .when(group.inline_end, |input| input.pr(px(4.)))
+                    .when(group.inline_start, |input| input.pl(unit(4.)))
+                    .when(group.inline_end, |input| input.pr(unit(4.)))
                     .into_any_element()
             }
             Self::Textarea(textarea) => {
@@ -216,7 +218,7 @@ impl InputGroupControl {
                     .readonly(readonly)
                     .flex_1()
                     .min_w_0()
-                    .min_h(px(64.))
+                    .min_h(unit(64.))
                     .into_any_element()
             }
         }
@@ -297,7 +299,7 @@ impl RenderOnce for InputGroup {
             .w_full()
             .min_w_0()
             .when(!multiline && !blocks, |group| {
-                group.h(px(height(self.size)))
+                group.h(sized(self.size, height(self.size)))
             })
             .bg(theme.panel())
             .border_1()
@@ -377,16 +379,18 @@ impl InputGroupAddon {
             .id(self.id)
             .debug_selector(|| selector.to_string())
             .flex_none()
-            .gap(px(8.))
+            .gap(unit(8.))
             .items_center()
-            .text_size(px(if small { 12. } else { 14. }))
+            .text_size(unit(if small { 12. } else { 14. }))
             .text_color(cx.theme().muted())
             .cursor_text()
             .map(|addon| match self.alignment {
-                InputGroupAddonAlignment::InlineStart => addon.pl(px(if small { 6. } else { 8. })),
-                InputGroupAddonAlignment::InlineEnd => addon.pr(px(if small { 3. } else { 4. })),
-                InputGroupAddonAlignment::BlockStart => addon.w_full().px(side).pt(px(8.)),
-                InputGroupAddonAlignment::BlockEnd => addon.w_full().px(side).pb(px(8.)),
+                InputGroupAddonAlignment::InlineStart => {
+                    addon.pl(unit(if small { 6. } else { 8. }))
+                }
+                InputGroupAddonAlignment::InlineEnd => addon.pr(unit(if small { 3. } else { 4. })),
+                InputGroupAddonAlignment::BlockStart => addon.w_full().px(side).pt(unit(8.)),
+                InputGroupAddonAlignment::BlockEnd => addon.w_full().px(side).pb(unit(8.)),
             })
             .refine_style(&self.style)
             .children(self.children)
@@ -621,7 +625,7 @@ impl Styled for InputGroupText {
 impl RenderOnce for InputGroupText {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         h_flex()
-            .gap(px(8.))
+            .gap(unit(8.))
             .items_center()
             .text_color(cx.theme().muted())
             .refine_style(&self.style)

@@ -9,12 +9,12 @@ path  #131110    8,8 162x94      edges 21
 path  #00000026  18,18 162x94    edges 10
 path  #ffffff    170,36 162x66   corners 170,36 318,36 332,50 332,102 170,102
 path  #131110    170,36 162x66   edges 21
+path  #f4f0ea    13,41 152x28    corners 13,41 157,41 165,49 165,69 13,69
 path  #00000026  180,46 162x66   edges 10
 icon  #131110    141,19 16x16
 text  #131110    21,26 84x10     glyphs 10
+icon  #6b655e    141,47 16x16
+text  #131110    21,54 42x10     glyphs 5
 text  #131110    183,54 75.5x10  glyphs 9
 text  #131110    21,82 42x10     glyphs 5
 text  #131110    183,82 84x10    glyphs 10
-quad  #f4f0ea    13,41 152x28
-icon  #6b655e    141,47 16x16
-text  #131110    21,54 42x10     glyphs 5

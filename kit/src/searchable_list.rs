@@ -6,7 +6,7 @@
 // and the match ranges of crates/component/src/label.rs.
 // Changed by saseon: one file; a match is highlighted in the style of the `MatchHighlight` global, which saseon sets
 // from its theme, where Kit read its own theme; an `as_slice` Clippy finds needless is gone; documented for
-// `missing_docs`.
+// `missing_docs`. Flat delegates identify themselves for GPUI's uniform list.
 
 //! What a select or a combobox lists, as GPUI Kit has it: [`SearchableListItem`], [`SearchableListDelegate`],
 //! [`SearchableVec`], [`SearchableGroup`] and [`SearchableListChange`].
@@ -169,6 +169,12 @@ pub trait SearchableListItem: Clone {
 pub trait SearchableListDelegate: Sized + 'static {
     /// An item of the list.
     type Item: SearchableListItem;
+
+    /// Whether single-line items can use GPUI's uniform list. Delegates with headers or
+    /// custom row heights keep the measured list by default.
+    fn uniform_rows(&self) -> bool {
+        false
+    }
 
     /// Number of sections (groups) in the list.  Defaults to 1.
     fn sections_count(&self, _: &App) -> usize {
@@ -366,6 +372,10 @@ impl SearchableListItem for &'static str {
 impl<T: SearchableListItem + 'static> SearchableListDelegate for Vec<T> {
     type Item = T;
 
+    fn uniform_rows(&self) -> bool {
+        true
+    }
+
     fn items_count(&self, _: usize) -> usize {
         self.len()
     }
@@ -464,6 +474,10 @@ impl<T: SearchableListItem> From<Vec<T>> for SearchableVec<T> {
 
 impl<I: SearchableListItem + 'static> SearchableListDelegate for SearchableVec<I> {
     type Item = I;
+
+    fn uniform_rows(&self) -> bool {
+        true
+    }
 
     fn items_count(&self, _: usize) -> usize {
         self.matched.len()

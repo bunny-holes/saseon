@@ -26,6 +26,7 @@ use crate::icon::IconName;
 use crate::menu::ContextMenuExt as _;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
 
 /// The width of the row header, the narrow column before the cells that picks a whole row in cell selection.
@@ -107,8 +108,8 @@ impl Render for DragColumn {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
         div()
-            .px(px(12.))
-            .py(px(4.))
+            .px(unit(12.))
+            .py(unit(4.))
             .w(self.width.max(px(80.)))
             .fill(Fill::Panel2, theme)
             .tone(Tone::Muted, theme)
@@ -1055,9 +1056,9 @@ impl<D: TableDelegate> TableState<D> {
             div()
                 .id(("table-sort", col_ix))
                 .flex_shrink_0()
-                .p(px(2.))
+                .p(unit(2.))
                 .cursor_pointer()
-                .child(svg().path(glyph.path()).size(px(12.)).text_color(tone))
+                .child(svg().path(glyph.path()).size(unit(12.)).text_color(tone))
                 .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                     cx.stop_propagation();
                     this.perform_sort(col_ix, event.modifiers().shift, window, cx);
@@ -1098,7 +1099,7 @@ impl<D: TableDelegate> TableState<D> {
             .flex()
             .flex_row()
             .items_center()
-            .gap(px(4.))
+            .gap(unit(4.))
             .w(column.width)
             .h_full()
             .flex_shrink_0()

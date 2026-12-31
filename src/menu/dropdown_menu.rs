@@ -178,7 +178,9 @@ impl<T: Selectable + IntoElement + 'static> RenderOnce for DropdownMenuPopover<T
                 }
                 let builder = builder.clone();
                 let menu = PopupMenu::build(window, cx, move |menu, window, cx| {
-                    builder(menu, window, cx)
+                    let mut menu = builder(menu, window, cx);
+                    menu.reveal_checked();
+                    menu
                 });
                 open.update(cx, |open, _| open.menu = Some(menu.clone()));
                 menu.focus_handle(cx).focus(window, cx);

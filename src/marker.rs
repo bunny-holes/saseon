@@ -14,6 +14,7 @@ use crate::shimmer::{ShimmerStyle, ShimmerText};
 use crate::spinner::Spinner;
 use crate::styled::{RoleOverride, Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable as _, h_flex};
 
@@ -224,8 +225,8 @@ impl RenderOnce for Marker {
         let theme = cx.theme();
         let row = h_flex()
             .w_full()
-            .min_h(px(16.))
-            .gap(px(8.))
+            .min_h(unit(16.))
+            .gap(unit(8.))
             .step(Step::Label)
             .tone(Tone::Muted, theme)
             .map(|this| match alignment {
@@ -234,7 +235,7 @@ impl RenderOnce for Marker {
                 MarkerAlignment::End => this.justify_end(),
             })
             .when(variant == MarkerVariant::Border, |this| {
-                this.rule(Side::Bottom, Tone::Hair, theme).pb(px(8.))
+                this.rule(Side::Bottom, Tone::Hair, theme).pb(unit(8.))
             })
             .when(separator && alignment != MarkerAlignment::Start, |this| {
                 this.child(separator_line(&self.separator_style, cx))
@@ -294,7 +295,7 @@ impl Styled for MarkerIcon {
 impl RenderOnce for MarkerIcon {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         h_flex()
-            .size(px(16.))
+            .size(unit(16.))
             .flex_none()
             .items_center()
             .justify_center()

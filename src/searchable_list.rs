@@ -8,18 +8,21 @@ use gpui::{
     StyleRefinement, Styled as _, Subscription, Task, Window, canvas, deferred, div,
     prelude::FluentBuilder as _, px, svg,
 };
-use gpui_base::{IndexPath, StyledExt as _};
+use gpui_base::{A11yDisabledExt as _, IndexPath, StyledExt as _, TestSupportExt as _};
 use saseon_kit::list_rows::SectionIndex;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
-use crate::popover::{GAP, floating};
+use crate::popover::{BORDER, FloatingClip, GAP, WINDOW_MARGIN, room};
+use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::sized;
 use crate::theme::{ActiveTheme as _, SANS, Theme, Tone, floats, making_floating};
+use crate::theme::{unit, unit_in};
 use crate::{Sizable as _, component::Size};
 
 /// The height of an item's row.
@@ -49,8 +52,15 @@ pub(crate) struct Picker<D: SearchableListDelegate> {
     pub(crate) query_text: SharedString,
     searching: Option<Subscription>,
     index: SectionIndex,
-    scroll: Option<gpui::ListState>,
+    scroll: Option<Viewport>,
     reveal: bool,
+}
+
+#[derive(Clone)]
+enum Viewport {
+    Rows(gpui::ScrollHandle),
+    Uniform(gpui::UniformListScrollHandle),
+    Virtual(gpui::ListState),
 }
 
 impl<D: SearchableListDelegate> Picker<D> {
@@ -154,19 +164,48 @@ impl<D: SearchableListDelegate> Picker<D> {
         self.reveal = true;
     }
 
+    /// Reveal a new committed selection, or the first enabled choice if none is available.
+    pub(crate) fn reveal_selection(&mut self, row: Option<usize>, cx: &App) {
+        self.reveal = true;
+        self.highlighted = row.filter(|&row| self.reachable(row, cx));
+        if self.highlighted.is_none() {
+            self.step(1, cx);
+        }
+    }
+
     /// Use normal flex layout for short menus. Keep just the viewport and a
     /// few neighbouring rows alive when scrolling through a long delegate.
-    fn viewport(&mut self, cx: &App) -> Option<gpui::ListState> {
+    fn viewport(&mut self, variable: bool, window: &Window, cx: &App) -> Viewport {
         let index = self.sections(cx);
         let count = index.items_count();
-        if count <= 12 {
-            self.scroll = None;
+        let reveal = self.highlighted.filter(|&row| self.reveal && row < count);
+        let viewport = if count <= 12 {
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Rows(scroll)) => scroll,
+                _ => gpui::ScrollHandle::new(),
+            };
+            if let Some(row) = reveal {
+                scroll.scroll_to_item(row);
+            }
+            Viewport::Rows(scroll)
+        } else if !variable && self.delegate.uniform_rows() {
+            // The extent of a flat list is known before any off-screen rows are drawn.
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Uniform(scroll)) => scroll,
+                _ => gpui::UniformListScrollHandle::new(),
+            };
+            if let Some(row) = reveal {
+                scroll.scroll_to_item(row, gpui::ScrollStrategy::Nearest);
+            }
+            Viewport::Uniform(scroll)
         } else {
-            let scroll = self.scroll.get_or_insert_with(|| {
-                gpui::ListState::new(0, gpui::ListAlignment::Top, px(ROW * 2.))
-            });
+            let row = unit_in(window, ROW);
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Virtual(scroll)) => scroll,
+                _ => gpui::ListState::new(0, gpui::ListAlignment::Top, row * 2.),
+            };
             if scroll.item_count() == 0 {
-                scroll.reset_with_uniform_height(count, px(ROW));
+                scroll.reset_with_uniform_height(count, row);
             } else if count != scroll.item_count() {
                 let old = scroll.item_count();
                 let common = count.min(old);
@@ -174,9 +213,7 @@ impl<D: SearchableListDelegate> Picker<D> {
             } else if !self.index.same_layout(&index) {
                 scroll.remeasure();
             }
-            if self.reveal
-                && let Some(row) = self.highlighted.filter(|&row| row < count)
-            {
+            if let Some(row) = reveal {
                 if scroll.viewport_bounds().size.height == px(0.) {
                     scroll.scroll_to(gpui::ListOffset {
                         item_ix: row,
@@ -186,10 +223,12 @@ impl<D: SearchableListDelegate> Picker<D> {
                     scroll.scroll_to_reveal_item(row);
                 }
             }
-        }
+            Viewport::Virtual(scroll)
+        };
         self.reveal = false;
         self.index = index;
-        self.scroll.clone()
+        self.scroll = Some(viewport.clone());
+        viewport
     }
 
     /// The list as it opens: every item, the arrows on `row` or the first that can be chosen. The delegate's search
@@ -201,17 +240,13 @@ impl<D: SearchableListDelegate> Picker<D> {
         cx: &mut App,
     ) -> Task<()> {
         self.open = true;
-        self.reveal = true;
         self.scroll = None;
         if let Some(query) = &self.query {
             query.update(cx, |query, cx| query.set_value("", window, cx));
         }
         self.query_text = SharedString::default();
         let search = self.delegate.perform_search("", window, cx);
-        self.highlighted = row.filter(|&row| self.reachable(row, cx));
-        if self.highlighted.is_none() {
-            self.step(1, cx);
-        }
+        self.reveal_selection(row, cx);
         search
     }
 
@@ -299,16 +334,28 @@ pub(crate) fn list<S: Chooser>(
 ) -> AnyElement {
     let theme = rows.theme;
     let selection = state.read(cx).selection(cx);
-    let scroll = state.update(cx, |state, cx| state.picker_mut().viewport(cx));
+    let scroll = state.update(cx, |state, cx| {
+        state
+            .picker_mut()
+            .viewport(rows.variable_item_height, window, cx)
+    });
     let picker = state.read(cx).picker();
     let index = picker.index.clone();
     let count = index.items_count();
     let highlighted = picker.highlighted;
     let query = picker.query.clone();
+    let use_edges = query.is_none();
     let query_text = picker.query_text.clone();
     let list_focus = picker.list_focus.clone();
     let target = state.clone();
     let palette = *theme;
+    let clip = FloatingClip::new();
+    let row_clip = clip.clone();
+    // Virtual rows are layout roots and do not inherit the flex column's stretch.
+    let virtualized = !matches!(scroll, Viewport::Rows(_));
+    // Opening the list or revealing a row can put it under a stationary pointer.
+    // Keep the keyboard's highlight until the pointer actually moves.
+    let pointer = window.mouse_position();
     let draw = move |row: usize, window: &mut Window, cx: &mut App| {
         let theme = &palette;
         let Some(ix) = index.item(row) else {
@@ -323,8 +370,8 @@ pub(crate) fn list<S: Chooser>(
                     delegate.section(ix.section).map(|header| div()
                         .flex_none()
                         .pad_x(Space::Near)
-                        .pt(px(Space::Tight.px()))
-                        .pb(px(2.))
+                        .pt(unit(Space::Tight.px()))
+                        .pb(unit(2.))
                         .step(Step::Small)
                         .tone(Tone::Muted, theme)
                         .child(header)
@@ -342,14 +389,14 @@ pub(crate) fn list<S: Chooser>(
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(Space::Near.px()))
+                    .gap(unit(Space::Near.px()))
                     .min_w_0()
                     .flex_1()
                     .when(rows.with_check, |content| {
-                        content.child(div().size(px(MARK)).flex_none().when(checked, |slot| {
+                        content.child(div().size(unit(MARK)).flex_none().when(checked, |slot| {
                             slot.child(
                                 svg().path(rows.check_icon.clone().unwrap_or_else(|| IconName::Check.path().into()))
-                                    .size(px(MARK))
+                                    .size(unit(MARK))
                                     .text_color(theme.ink()),
                             )
                         }))
@@ -364,53 +411,83 @@ pub(crate) fn list<S: Chooser>(
             let lit = highlighted == Some(row);
             let option = div()
                 .id(("option", row))
+                .relative()
                 .role(gpui::Role::ListBoxOption)
                 .aria_label(item.title())
                 .aria_selected(checked)
                 .when(lit, gpui::StatefulInteractiveElement::aria_active_descendant)
-                .min_h(px(ROW))
+                .min_h(unit(ROW))
+                .when(virtualized, gpui::Styled::w_full)
                 .flex_none()
                 .flex()
                 .items_center()
                 .pad_x(Space::Near)
                 .step(Step::Body)
                 .tone(Tone::Ink, theme)
-                .when(lit && !disabled, |option| option.bg(theme.panel2()))
+                .when(lit && !disabled, |option| option.child(row_clip.highlight(theme.panel2())))
                 .when(disabled, |option| option.fade(Fade::Disabled))
                 .child(content)
                 .when(!disabled, |option| {
-                    option.on_hover(cx.listener(move |state, hovered: &bool, _, cx| {
-                        if *hovered && state.picker().highlighted != Some(row) {
+                    let over = row_clip.clone();
+                    let press = row_clip.clone();
+                    option.on_mouse_move(cx.listener(move |state, event: &gpui::MouseMoveEvent, _, cx| {
+                        if event.position != pointer && state.picker().highlighted != Some(row) && over.contains(event.position) {
                             state.picker_mut().highlighted = Some(row);
                             cx.notify();
                         }
-                    })).on_click(cx.listener(move |state, _, window, cx| state.choose(row, window, cx)))
-                });
+                    })).on_click(cx.listener(move |state, event, window, cx| {
+                        if press.accepts(event) {
+                            state.choose(row, window, cx);
+                        }
+                    }))
+                })
+                .test_support()
+                .a11y_disabled(disabled);
             if let Some(header) = header {
-                div().flex().flex_col().flex_none().child(header).child(option).into_any_element()
+                div().flex().flex_col().flex_none()
+                    .when(virtualized, gpui::Styled::w_full)
+                    .child(header).child(option).into_any_element()
             } else {
                 option.into_any_element()
             }
         })
     };
-    let max_height = rows.max_height.unwrap_or_else(|| px(MAX_HEIGHT).into());
-    let options = if let Some(scroll) = scroll {
-        gpui::list(scroll, draw)
+    let max_height = rows.max_height.unwrap_or_else(|| unit(MAX_HEIGHT).into());
+    let bar = match &scroll {
+        Viewport::Rows(handle) => Scrollbar::vertical(handle),
+        Viewport::Uniform(handle) => Scrollbar::vertical(handle),
+        Viewport::Virtual(handle) => Scrollbar::vertical(handle),
+    }
+    .id("options-scrollbar");
+    let options = match scroll {
+        Viewport::Uniform(scroll) => {
+            gpui::uniform_list("options", count, move |range, window, cx| {
+                range.map(|row| draw(row, window, cx)).collect()
+            })
+            .track_scroll(&scroll)
             .h(max_height)
+            .min_h_0()
             .w_full()
             .into_any_element()
-    } else {
-        div()
+        }
+        Viewport::Virtual(scroll) => gpui::list(scroll, draw)
+            .h(max_height)
+            .min_h_0()
+            .w_full()
+            .into_any_element(),
+        Viewport::Rows(scroll) => div()
             .id("options")
             .flex()
             .flex_col()
             .max_h(max_height)
+            .min_h_0()
             .overflow_y_scroll()
+            .track_scroll(&scroll)
             .children((0..count).map(|row| draw(row, window, cx)))
             .when(count == 0, |list| {
                 list.child(
                     div()
-                        .h(px(ROW))
+                        .h(unit(ROW))
                         .flex()
                         .items_center()
                         .pad_x(Space::Near)
@@ -422,10 +499,22 @@ pub(crate) fn list<S: Chooser>(
                         ),
                 )
             })
-            .into_any_element()
+            .into_any_element(),
     };
-    let surface = floating(theme)
+    let room = room(window);
+    let edges = state.downgrade();
+    let surface = clip
+        .surface(theme, cx)
+        .max_w(room.width)
+        .max_h((room.height - unit_in(window, GAP)).max(px(0.)))
         .when_some(rows.width, |surface, width| {
+            let width = match width {
+                Length::Definite(width) => width
+                    .to_pixels(room.width.into(), window.rem_size())
+                    .min(room.width)
+                    .into(),
+                Length::Auto => Length::Auto,
+            };
             if rows.variable_item_height || count > 12 {
                 surface.w(width)
             } else {
@@ -435,31 +524,67 @@ pub(crate) fn list<S: Chooser>(
         .child(
             div()
                 .id("listbox")
+                .test_support()
                 .debug_selector(|| "listbox".to_owned())
                 .relative()
                 .role(gpui::Role::ListBox)
                 .when_some(rows.label, gpui::StatefulInteractiveElement::aria_label)
                 .track_focus(&list_focus)
                 .occlude()
+                .when(use_edges, |list| {
+                    list.on_key_down(move |event, window, cx| {
+                        if event.keystroke.modifiers.modified() {
+                            return;
+                        }
+                        let step = match event.keystroke.key.as_str() {
+                            "home" => 1,
+                            "end" => -1,
+                            _ => return,
+                        };
+                        _ = edges.update(cx, |state, cx| {
+                            state.picker_mut().highlighted = None;
+                            state.picker_mut().step(step, cx);
+                            cx.notify();
+                        });
+                        window.prevent_default();
+                        cx.stop_propagation();
+                    })
+                })
                 .on_mouse_down_out(move |_, window, cx| on_mouse_down_out(window, cx))
                 .flex()
                 .flex_col()
-                .p(px(Space::Tight.px()))
+                .min_h_0()
+                .min_w_0()
+                .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
+                    // The field is rectangular. Keep its top edge inside the same
+                    // outline as the rows, even when the list opens at a small scale.
+                    let top = unit_in(window, BORDER + Space::Tight.px());
+                    let extra = (FloatingClip::right_inset(cx, top) - top).max(px(0.));
+                    let rounded = matches!(
+                        draw::Outline::current(cx, draw::Chamfer::Row, true),
+                        draw::Outline::Rounded(_)
+                    );
                     list.child(
-                        div().pb(px(Space::Tight.px())).child(
-                            Input::new(&query)
-                                .prefix(IconName::Search)
-                                .with_size(Size::Small),
-                        ),
+                        div()
+                            .flex_none()
+                            .pb(unit(Space::Tight.px()))
+                            .pr(extra)
+                            .when(rounded, |field| field.pl(extra))
+                            .child(
+                                Input::new(&query)
+                                    .prefix(IconName::Search)
+                                    .with_size(Size::Small),
+                            ),
                     )
                 })
                 .child(options)
+                .child(bar)
                 .when_some(rows.footer, |list, footer| {
                     list.child(
                         div()
-                            .mt(px(Space::Tight.px()))
-                            .pt(px(Space::Tight.px()))
+                            .mt(unit(Space::Tight.px()))
+                            .pt(unit(Space::Tight.px()))
                             .border_t_1()
                             .border_color(theme.hair())
                             .child(footer),
@@ -478,8 +603,8 @@ pub(crate) fn list<S: Chooser>(
                     gpui::Anchor::TopLeft,
                     state.read(cx).picker().bounds.bottom_left(),
                 )
-                .margin(px(8.))
-                .child(div().mt(px(GAP)).child(surface)),
+                .margin(WINDOW_MARGIN)
+                .child(div().mt(unit(GAP)).child(surface)),
             )
             .with_priority(1),
         )
@@ -634,11 +759,11 @@ pub(crate) fn field<S: Chooser>(
         .relative()
         .flex()
         .items_center()
-        .gap(px(8.))
+        .gap(unit(8.))
         .w_full()
-        .h(px(height))
-        .pl(px(if small { 8. } else { 12. }))
-        .pr(px(if small { 4. } else { 8. }))
+        .h(sized(this.size, height))
+        .pl(unit(if small { 8. } else { 12. }))
+        .pr(unit(if small { 4. } else { 8. }))
         .when(this.appearance, |field| {
             field.bg(theme.panel()).border_1().border_color(if focused {
                 theme.ink()
@@ -648,8 +773,8 @@ pub(crate) fn field<S: Chooser>(
         })
         .font_family(SANS)
         .font_weight(FontWeight::NORMAL)
-        .text_size(px(if small { 12. } else { 14. }))
-        .line_height(px(if small { 16. } else { 20. }))
+        .text_size(unit(if small { 12. } else { 14. }))
+        .line_height(unit(if small { 16. } else { 20. }))
         .when(keyboard && this.focus_ring, |field| {
             field.child(focus_ring(draw::Cut::default(), theme.ring()))
         })
@@ -678,7 +803,7 @@ pub(crate) fn field<S: Chooser>(
                 svg()
                     .flex_none()
                     .path(icon)
-                    .size(px(16.))
+                    .size(unit(16.))
                     .text_color(theme.muted()),
             )
         })
@@ -712,7 +837,7 @@ pub(crate) fn field<S: Chooser>(
                     }
                     .path(),
                 )
-                .size(px(16.))
+                .size(unit(16.))
                 .text_color(theme.muted()),
         );
     let empty = open

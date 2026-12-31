@@ -3,9 +3,13 @@
 
 use gpui::{App, KeyBinding};
 
+use crate::popover::WINDOW_MARGIN;
+
 pub(crate) mod context_menu;
 mod dropdown_menu;
 mod popup_menu;
+#[cfg(test)]
+mod tests;
 
 pub use context_menu::{ContextMenu, ContextMenuExt, ShowContextMenu};
 pub use dropdown_menu::{DropdownMenu, DropdownMenuPopover};

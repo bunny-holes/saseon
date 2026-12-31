@@ -9,6 +9,7 @@ use gpui::{
 use crate::a11y::static_text;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Sizable, component::Size};
 
@@ -311,9 +312,9 @@ impl DescriptionList {
             let DescriptionItem::Item { label, value, .. } = item else {
                 // Between ruled rows a line would be one more of theirs: a band parts them.
                 return if bordered {
-                    div().flex_1().h(px(gap)).fill(Fill::Panel2, theme)
+                    div().flex_1().h(unit(gap)).fill(Fill::Panel2, theme)
                 } else {
-                    div().flex_1().my(px(gap)).h(px(1.)).bg(theme.hair())
+                    div().flex_1().my(unit(gap)).h(px(1.)).bg(theme.hair())
                 };
             };
             let [name, value] = pair(index, label, value, (Step::Label, Step::Body), theme);
@@ -327,8 +328,8 @@ impl DescriptionList {
                     cell.border_l_1().border_color(theme.hair())
                 })
                 .child(
-                    name.px(px(pad_x))
-                        .py(px(pad_y))
+                    name.px(unit(pad_x))
+                        .py(unit(pad_y))
                         .when(horizontal, |name| name.w(label_width))
                         .when(bordered && horizontal, |name| {
                             name.fill(Fill::Panel2, theme)
@@ -337,7 +338,7 @@ impl DescriptionList {
                                 .border_color(theme.hair())
                         }),
                 )
-                .child(value.flex_1().px(px(pad_x)).py(px(pad_y)))
+                .child(value.flex_1().px(unit(pad_x)).py(unit(pad_y)))
         };
         rows.into_iter()
             .enumerate()
@@ -374,7 +375,9 @@ impl DescriptionList {
                     .flex_col()
                     .flex_none()
                     .max_w_full()
-                    .when(bordered, |cell| cell.px(px(pad_x * 2.)).py(px(pad_y * 2.)))
+                    .when(bordered, |cell| {
+                        cell.px(unit(pad_x * 2.)).py(unit(pad_y * 2.))
+                    })
                     .when(bordered && index > 0, |cell| {
                         cell.border_l_1().border_color(theme.hair())
                     })
@@ -410,12 +413,12 @@ impl RenderOnce for DescriptionList {
         match self.layout {
             Layout::Rows(axis) => list
                 .flex_col()
-                .when(!bordered, |list| list.gap(px(gap * 2.)))
+                .when(!bordered, |list| list.gap(unit(gap * 2.)))
                 .children(self.rows(axis, &theme)),
             Layout::Strip => list
                 .flex_wrap()
                 .when(!bordered, |list| {
-                    list.gap_x(px(pad_x * 3.)).gap_y(px(gap * 2.))
+                    list.gap_x(unit(pad_x * 3.)).gap_y(unit(gap * 2.))
                 })
                 .children(self.pairs_in_a_strip(&theme)),
         }

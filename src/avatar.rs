@@ -3,7 +3,7 @@
 use gpui::{
     AnyElement, App, ElementId, ImageSource, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, StyledImage as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    Styled as _, StyledImage as _, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base as base;
 
@@ -11,6 +11,7 @@ use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::sized;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable, component::Size};
 
@@ -144,13 +145,13 @@ impl RenderOnce for Avatar {
                         .into_any_element(),
                     None => svg()
                         .path(self.placeholder)
-                        .size(px(side * 0.6))
+                        .size(sized(self.size, side * 0.6))
                         .text_color(theme.muted())
                         .into_any_element(),
                 },
             );
         let avatar = base::Avatar::new()
-            .size(px(side))
+            .size(sized(self.size, side))
             .flex_none()
             .overflow_hidden()
             .border_1()
@@ -254,7 +255,7 @@ impl RenderOnce for AvatarGroup {
             .map(|(ix, avatar)| {
                 div()
                     .id(("avatar-group", ix))
-                    .when(ix > 0, |item| item.ml(px(-side / 4.)))
+                    .when(ix > 0, |item| item.ml(sized(self.size, -side / 4.)))
                     .border_2()
                     .border_color(theme.panel())
                     .child(avatar.with_size(each))
@@ -271,14 +272,14 @@ impl RenderOnce for AvatarGroup {
             items.push(
                 div()
                     .id(("avatar-group", shown))
-                    .ml(px(-side / 4.))
+                    .ml(sized(self.size, -side / 4.))
                     .border_2()
                     .border_color(theme.panel())
                     .child(crate::a11y::static_text(
                         "avatar-group-more",
                         format!("{more} more"),
                         div()
-                            .size(px(side))
+                            .size(sized(self.size, side))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -305,6 +306,7 @@ mod tests {
     use gpui::{Context, Render};
 
     use super::*;
+    use gpui::px;
 
     #[test]
     fn initials_are_the_first_letters_of_two_words() {

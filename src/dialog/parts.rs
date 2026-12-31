@@ -3,7 +3,7 @@
 
 use gpui::{
     AnyElement, App, Div, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, px,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
 };
 use gpui_base::StyledExt as _;
 
@@ -11,6 +11,7 @@ use crate::button::Button;
 use crate::keys::{Cancel, Confirm};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 
 /// Implements `ParentElement` and `Styled` for a part that holds children and a style.
@@ -60,7 +61,7 @@ impl RenderOnce for DialogContent {
         div()
             .flex()
             .flex_col()
-            .gap(px(12.))
+            .gap(unit(12.))
             .w_full()
             .flex_1()
             .refine_style(&self.style)
@@ -92,7 +93,7 @@ impl RenderOnce for DialogHeader {
         div()
             .flex()
             .flex_col()
-            .gap(px(4.))
+            .gap(unit(4.))
             .refine_style(&self.style)
             .children(self.children)
     }
@@ -183,7 +184,7 @@ impl RenderOnce for DialogFooter {
             .flex()
             .justify_end()
             .flex_wrap()
-            .gap(px(8.))
+            .gap(unit(8.))
             .refine_style(&self.style)
             .children(self.children)
     }
@@ -323,6 +324,7 @@ mod tests {
     use crate::test::{self as snap};
     use crate::theme::{Scheme, Theme, ThemeMode};
     use crate::window_ext::WindowExt;
+    use gpui::px;
 
     type Ran = Rc<RefCell<Vec<&'static str>>>;
 

@@ -12,6 +12,8 @@ use gpui::{
 use super::{Enter, Escape, InputEvent, InputState, MoveDown, MoveUp};
 use crate::list::{List, ListDelegate, ListEvent, ListState};
 use crate::popover::{GAP, floating};
+use crate::theme::unit;
+use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, floats};
 
 /// The tallest the list stands before it scrolls.
@@ -178,7 +180,8 @@ impl ListPopup {
         let focused = input.focus_handle(cx).is_focused(window);
         let open = menu.read(cx).open;
         let (height, loading) = if open && focused {
-            list.height(window, cx)
+            let (height, loading) = list.height(window, cx);
+            (height.min(unit_in(window, MAX_HEIGHT)), loading)
         } else {
             (px(0.), false)
         };
@@ -251,7 +254,6 @@ impl ListPopup {
             return frame;
         }
         let theme = cx.theme().floating();
-        let height = height.min(px(MAX_HEIGHT));
         // Deferred, so it is drawn over what comes after the input; as wide as the input, under it.
         frame.child(
             deferred(
@@ -261,7 +263,7 @@ impl ListPopup {
                     .top_full()
                     .left_0()
                     .right_0()
-                    .pt(px(GAP))
+                    .pt(unit(GAP))
                     .occlude()
                     .child(floats(
                         floating(&theme).child(div().h(height).child(list.element())),

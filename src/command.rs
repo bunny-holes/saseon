@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
-use crate::draw::Fade;
+use crate::draw::{Chamfer, Fade, chosen_plate};
 use crate::icon::{IconName, IconNamed};
 use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
@@ -22,6 +22,7 @@ use crate::spinner::Spinner;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::{Disableable, Sizable as _, component::Size};
 
@@ -724,7 +725,7 @@ impl RenderOnce for Command {
             .enumerate()
             .map(|(at, row)| match row {
                 Row::Heading(heading) => div()
-                    .h(px(ROW))
+                    .h(unit(ROW))
                     .flex()
                     .items_center()
                     .pad_x(Space::Near)
@@ -733,7 +734,7 @@ impl RenderOnce for Command {
                     .child(heading.clone())
                     .into_any_element(),
                 Row::Separator => div()
-                    .my(px(Space::Tight.px()))
+                    .my(unit(Space::Tight.px()))
                     .h(px(1.))
                     .bg(theme.hair())
                     .into_any_element(),
@@ -839,8 +840,8 @@ impl RenderOnce for Command {
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(Space::Near.px()))
-                        .p(px(Space::Tight.px()))
+                        .gap(unit(Space::Near.px()))
+                        .p(unit(Space::Tight.px()))
                         .border_b_1()
                         .border_color(theme.hair())
                         .child(
@@ -867,13 +868,13 @@ impl RenderOnce for Command {
                     .aria_label(label)
                     .flex()
                     .flex_col()
-                    .p(px(Space::Tight.px()))
+                    .p(unit(Space::Tight.px()))
                     .max_h(max_h)
                     .overflow_y_scroll()
                     .children(options)
                     .children(empty.map(|empty| {
                         div()
-                            .h(px(ROW))
+                            .h(unit(ROW))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -910,12 +911,13 @@ fn option(
     let mark = |icon: SharedString, color| {
         svg()
             .path(icon)
-            .size(px(MARK))
+            .size(unit(MARK))
             .flex_none()
             .text_color(color)
     };
     div()
         .id(("command-item", at))
+        .relative()
         .debug_selector(move || format!("command-{}-{}", path.section, path.row))
         .role(gpui::Role::ListBoxOption)
         .aria_label(item.label.clone())
@@ -924,15 +926,17 @@ fn option(
             selected,
             gpui::StatefulInteractiveElement::aria_active_descendant,
         )
-        .min_h(px(ROW))
+        .min_h(unit(ROW))
         .flex_none()
         .flex()
         .items_center()
-        .gap(px(Space::Near.px()))
+        .gap(unit(Space::Near.px()))
         .pad_x(Space::Near)
         .step(Step::Body)
         .tone(Tone::Ink, theme)
-        .when(selected && !disabled, |row| row.bg(theme.panel2()))
+        .when(selected && !disabled, |row| {
+            row.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+        })
         .when(disabled, |row| row.fade(Fade::Disabled))
         .map(|row| match drawn {
             Some(drawn) => row.child(div().flex_1().min_w_0().child(drawn)),

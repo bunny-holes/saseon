@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, Bounds, Context, DismissEvent, ElementId, Entity, FocusHandle, Focusable as _,
     InteractiveElement, IntoElement, MouseButton, ParentElement, Pixels, Point, RenderOnce,
-    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, div, px,
+    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, div,
 };
 
 use super::PopupMenu;
@@ -101,7 +101,7 @@ impl State {
             deferred(
                 anchored()
                     .position(at)
-                    .snap_to_window_with_margin(px(8.))
+                    .snap_to_window_with_margin(super::WINDOW_MARGIN)
                     .child(div().child(floats(menu))),
             )
             .with_priority(1)
@@ -122,11 +122,19 @@ pub(crate) fn open(
     let previous = window.focused(cx);
     menu.focus_handle(cx).focus(window, cx);
     let weak = state.downgrade();
-    let dismissed = window.subscribe(&menu, cx, move |_, _: &DismissEvent, window, cx| {
+    let dismissed = window.subscribe(&menu, cx, move |menu, _: &DismissEvent, window, cx| {
         _ = weak.update(cx, |state, cx| {
+            if state.menu.as_ref().is_none_or(|(open, _)| open != &menu) {
+                return;
+            }
+            let focus = menu.focus_handle(cx);
             state.menu = None;
             state.dismissal = None;
-            if let Some(previous) = state.previous.take() {
+            // A command may already have moved focus into a new dialog.
+            // Only restore the prior focus if this menu still owns it.
+            if let Some(previous) = state.previous.take()
+                && (focus.is_focused(window) || focus.contains_focused(window, cx))
+            {
                 previous.focus(window, cx);
             }
             cx.notify();
@@ -177,7 +185,7 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Ren
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Modifiers, Render, TestAppContext, actions};
+    use gpui::{AppContext as _, Modifiers, Render, TestAppContext, actions, px};
 
     use super::*;
     use crate::test::TestWindowExt as _;
@@ -213,6 +221,35 @@ mod tests {
                         .context_menu(|menu, _, _| menu.menu("Copy", Box::new(Copy))),
                 )
         }
+    }
+
+    #[gpui::test]
+    fn dismissing_a_menu_preserves_focus_taken_by_its_command(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        let (_, mut window) = crate::test::open(cx, |_, _| Probe::default());
+        let (state, next) = window.update(|window, cx| {
+            let state = cx.new(|_| State::default());
+            let previous = cx.focus_handle();
+            let next = cx.focus_handle();
+            previous.focus(window, cx);
+            let builder: Builder = Rc::new(|menu, _, _| menu.menu("Copy", Box::new(Copy)));
+            open(&state, &builder, None, window, cx);
+            let menu = state.read(cx).menu.as_ref().expect("menu").0.clone();
+            let target = next.clone();
+            window.defer(cx, move |window, cx| target.focus(window, cx));
+            menu.update(cx, |_, cx| cx.emit(DismissEvent));
+            (state, next)
+        });
+        window.run_until_parked();
+        window.update(|window, cx| {
+            assert!(state.read(cx).menu.is_none());
+            assert!(next.is_focused(window));
+        });
     }
 
     #[gpui::test]

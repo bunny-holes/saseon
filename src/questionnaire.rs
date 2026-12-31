@@ -36,6 +36,7 @@ use crate::input::Input;
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger, Tone};
 use crate::{Disableable as _, component::Size};
 
@@ -123,7 +124,7 @@ impl RenderOnce for Questionnaire {
             .flex_col()
             .min_w_0()
             .w_full()
-            .gap(px(Space::Inset.px()))
+            .gap(unit(Space::Inset.px()))
             .refine_style(&self.style)
             .children(self.children)
     }
@@ -289,7 +290,7 @@ impl RenderOnce for QuestionnaireItem {
             .flex()
             .flex_col()
             .w_full()
-            .gap(px(Space::Gap.px()))
+            .gap(unit(Space::Gap.px()))
             .refine_style(&self.style)
             .children(self.children)
             .into_any_element()
@@ -452,7 +453,7 @@ impl RenderOnce for QuestionnaireChoice {
             .flex_1()
             .min_w_0()
             .flex_col()
-            .gap(px(Space::Hair.px()))
+            .gap(unit(Space::Hair.px()))
             .when(empty, |content| {
                 content
                     .child(div().step(Step::Body).tone(Tone::Ink, &theme).child(label))
@@ -471,7 +472,7 @@ impl RenderOnce for QuestionnaireChoice {
                 .flex()
                 .items_center()
                 .justify_center()
-                .size(px(KEY))
+                .size(unit(KEY))
                 .border_1()
                 .border_color(theme.hair())
                 .step(Step::Small)
@@ -511,11 +512,11 @@ impl RenderOnce for QuestionnaireChoice {
                     .relative()
                     .flex()
                     .items_center()
-                    .gap(px(Space::Near.px()))
+                    .gap(unit(Space::Near.px()))
                     .w_full()
-                    .min_h(px(44.))
-                    .px(px(Space::Gap.px()))
-                    .py(px(Space::Near.px()))
+                    .min_h(unit(44.))
+                    .px(unit(Space::Gap.px()))
+                    .py(unit(Space::Near.px()))
                     .border_1()
                     .border_color(line)
                     .bg(if selected {
@@ -631,7 +632,7 @@ impl RenderOnce for QuestionnaireActions {
             .h_flex()
             .min_w_0()
             .w_full()
-            .gap(px(Space::Near.px()))
+            .gap(unit(Space::Near.px()))
             .refine_style(&self.style)
             .children(self.children)
     }

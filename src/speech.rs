@@ -12,7 +12,7 @@
 
 use gpui::{
     App, ElementId, Entity, Hsla, IntoElement, ParentElement as _, RenderOnce, StyleRefinement,
-    Styled, Window, div, prelude::FluentBuilder as _, px, svg,
+    Styled, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base::StyledExt as _;
 
@@ -20,6 +20,7 @@ use crate::button::{Button, ButtonVariants as _};
 use crate::component::Size;
 use crate::icon::IconName;
 use crate::theme::ActiveTheme as _;
+use crate::theme::sized;
 use crate::{Disableable, Sizable};
 
 pub use saseon_kit::speech::{
@@ -42,7 +43,7 @@ fn glyph_side(size: Size) -> f32 {
 fn stop_glyph(size: Size, color: Hsla) -> gpui::Svg {
     svg()
         .path(IconName::Square.path())
-        .size(px(glyph_side(size)))
+        .size(sized(size, glyph_side(size)))
         .text_color(color)
 }
 
@@ -237,7 +238,7 @@ impl RenderOnce for SpeechButton {
         let button = if capturing && !keyboard {
             let side = glyph_side(self.size) + 4.;
             Button::new(self.id).label(label).child(
-                div().size(px(side)).child(
+                div().size(sized(self.size, side)).child(
                     SpeechIndicator::new(&self.state)
                         .with_size(self.size)
                         .in_button(),

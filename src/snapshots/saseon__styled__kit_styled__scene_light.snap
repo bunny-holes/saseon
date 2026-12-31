@@ -9,7 +9,7 @@ quad  #8f8880  8,41 1x46
 quad  #f4f0ea  9,41 46x46
 quad  #8f8880  55,41 1x46
 quad  #8f8880  8,87 48x1
-quad  #8f8880  24,144 200x1
+quad  #8f8880  24,144 168x1
 path  #ffffff  8,8 106.5x24               corners 8,8 114.5,8 114.5,32 8,32
 path  #dcd6cd  8,8 1.98x1.98              corners 8,8 9.98,8 8,9.98
 path  #dcd6cd  8,8 10.47x10.47            corners 16.48,8 18.47,8 8,18.47 8,16.48

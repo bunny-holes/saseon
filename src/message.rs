@@ -6,13 +6,13 @@
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
     StatefulInteractiveElement as _, StyleRefinement, Styled, Window, prelude::FluentBuilder as _,
-    px,
 };
 use gpui_base::StyledExt as _;
 
 use crate::bubble::Bubble;
 use crate::styled::{RoleOverride, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{h_flex, v_flex};
 
@@ -86,7 +86,7 @@ impl RenderOnce for MessageGroup {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         v_flex()
             .min_w_0()
-            .gap(px(8.))
+            .gap(unit(8.))
             .refine_style(&self.style)
             .children(self.children)
     }
@@ -212,7 +212,7 @@ impl RenderOnce for Message {
             .relative()
             .w_full()
             .min_w_0()
-            .gap(px(GAP))
+            .gap(unit(GAP))
             .map(|this| {
                 if is_right {
                     this.items_end()
@@ -226,14 +226,14 @@ impl RenderOnce for Message {
                     .w_full()
                     .min_w_0()
                     .items_end()
-                    .gap(px(8.))
+                    .gap(unit(8.))
                     .when(is_right, gpui::Styled::flex_row_reverse)
                     .when_some(self.avatar, ParentElement::child)
                     .child(
                         v_flex()
                             .w_full()
                             .min_w_0()
-                            .gap(px(GAP))
+                            .gap(unit(GAP))
                             .map(|this| {
                                 if is_right {
                                     this.items_end()
@@ -254,8 +254,8 @@ impl RenderOnce for Message {
                 this.child(
                     footer
                         .with_inherited_content_inset(!ghost)
-                        .when(has_avatar && !is_right, |this| this.ml(px(AVATAR_COLUMN)))
-                        .when(has_avatar && is_right, |this| this.mr(px(AVATAR_COLUMN))),
+                        .when(has_avatar && !is_right, |this| this.ml(unit(AVATAR_COLUMN)))
+                        .when(has_avatar && is_right, |this| this.mr(unit(AVATAR_COLUMN))),
                 )
             });
         match (self.id, self.role) {
@@ -290,7 +290,7 @@ impl RenderOnce for MessageAvatar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         h_flex()
             .relative()
-            .min_w(px(32.))
+            .min_w(unit(32.))
             .flex_none()
             .items_center()
             .justify_center()
@@ -345,10 +345,12 @@ macro_rules! edge_line {
                 h_flex()
                     .max_w_full()
                     .min_w_0()
-                    .gap(px(4.))
+                    .gap(unit(4.))
                     .step(Step::Label)
                     .tone(Tone::Muted, cx.theme())
-                    .when(self.content_inset.unwrap_or(true), |this| this.px(px(12.)))
+                    .when(self.content_inset.unwrap_or(true), |this| {
+                        this.px(unit(12.))
+                    })
                     .refine_style(&self.style)
                     .children(self.children)
             }
@@ -403,7 +405,7 @@ impl RenderOnce for MessageContent {
             .w_full()
             .max_w_full()
             .min_w_0()
-            .gap(px(GAP))
+            .gap(unit(GAP))
             .map(|this| {
                 if is_right {
                     this.items_end()

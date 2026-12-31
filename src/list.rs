@@ -43,10 +43,11 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use crate::card::{NEW, Parts, dimmed};
-use crate::draw::{Chamfer, Outline, Stroke, chosen_plate};
+use crate::draw::{Chamfer, Outline, ROW_HOVER, Stroke, chosen_plate, hover_plate};
 use crate::icon::Icon;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 
@@ -79,6 +80,7 @@ pub struct ListItem {
     separator: bool,
     secondary_selected: bool,
     confirmed: bool,
+    title_lines: usize,
     check_icon: Option<Icon>,
     accessibility_label: Option<SharedString>,
     suffix: Option<Suffix>,
@@ -99,6 +101,7 @@ impl ListItem {
             separator: false,
             secondary_selected: false,
             confirmed: false,
+            title_lines: 1,
             check_icon: None,
             accessibility_label: None,
             suffix: None,
@@ -111,6 +114,14 @@ impl ListItem {
     #[must_use]
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.parts.title = title.into();
+        self
+    }
+
+    /// Give the title so many lines in place of one: a longer one goes on in the next, and ends in an ellipsis at the
+    /// end of the last.
+    #[must_use]
+    pub fn title_lines(mut self, lines: usize) -> Self {
+        self.title_lines = lines;
         self
     }
 
@@ -291,7 +302,7 @@ impl RenderOnce for ListItem {
         if self.separator {
             return self
                 .base
-                .py(px(4.))
+                .py(unit(4.))
                 .w_full()
                 .child(div().h(px(1.)).w_full().bg(outer.hair()))
                 .refine_style(&self.style)
@@ -317,7 +328,7 @@ impl RenderOnce for ListItem {
         } else {
             (Step::Strong, Step::Small)
         };
-        let words = titled.then(|| self.parts.words(1, steps, &theme));
+        let words = titled.then(|| self.parts.words(self.title_lines, steps, &theme));
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
         let off = self.parts.disabled;
@@ -336,7 +347,7 @@ impl RenderOnce for ListItem {
             };
             div()
                 .flex_none()
-                .size(px(16.))
+                .size(unit(16.))
                 .when(self.confirmed, |slot| slot.child(icon.small()))
         });
         let row = host
@@ -349,12 +360,15 @@ impl RenderOnce for ListItem {
             .w_full()
             .map(|row| {
                 if large {
-                    row.gap(px(16.)).min_h(px(76.)).px(px(16.)).py(px(12.))
+                    row.gap(unit(16.))
+                        .min_h(unit(76.))
+                        .px(unit(16.))
+                        .py(unit(12.))
                 } else {
-                    row.gap(px(12.))
-                        .when(titled, |row| row.min_h(px(52.)))
-                        .px(px(12.))
-                        .py(px(8.))
+                    row.gap(unit(12.))
+                        .when(titled, |row| row.min_h(unit(52.)))
+                        .px(unit(12.))
+                        .py(unit(8.))
                 }
             })
             .step(Step::Body)
@@ -380,6 +394,16 @@ impl RenderOnce for ListItem {
                     row.fill(Fill::Panel, &theme)
                         .rule(Side::Bottom, Tone::Hair, &theme)
                 }
+            })
+            .when(interactive && !state.chosen, |row| {
+                // Keep the caller's group and hover handlers on the row itself.
+                row.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .group(ROW_HOVER)
+                        .child(hover_plate(chamfer, theme.panel2())),
+                )
             })
             .when(!off, |row| {
                 let row = self
@@ -407,7 +431,7 @@ impl RenderOnce for ListItem {
                 )
             })
             .when(state.new, |row| {
-                row.child(div().flex_none().size(px(NEW)).bg(theme.ring()))
+                row.child(div().flex_none().size(unit(NEW)).bg(theme.ring()))
             })
             .children(self.leading.map(|leading| div().flex_none().child(leading)))
             .child(div().flex_1().min_w_0().children(words).children(children))
@@ -419,15 +443,12 @@ impl RenderOnce for ListItem {
                         .flex_none()
                         .flex()
                         .items_center()
-                        .gap(px(4.))
+                        .gap(unit(4.))
                         .children(actions),
                 )
             })
-            .when(interactive && !state.chosen, |row| {
-                row.hover(move |style| style.bg(theme.panel2()))
-            })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, chamfer, state.chosen);
+                let shape = Outline::current(cx, chamfer, true);
                 // The ring stands round the row, on what the row stands on.
                 row.child(shape.focus(outer.ring()))
             })

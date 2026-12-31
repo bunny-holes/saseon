@@ -21,15 +21,17 @@ use gpui_base::{
 
 use super::{SidebarMenu, SidebarMenuItem, Suffix, reorder};
 use crate::Sizable as _;
-use crate::draw::{Chamfer, Fade, Outline, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
+use crate::hover::Hover;
 use crate::icon::{Icon, IconName};
 use crate::menu::{ShowContextMenu, context_menu};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
-use crate::tooltip::{Placement, with_tooltip};
+use crate::tooltip::{Placement, tooltip_on};
 
 /// A change to a menu's selection. Explicit item ids survive filtering and reordering.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -411,7 +413,6 @@ impl SidebarMenu {
             .id(id)
             .role(Role::Tree)
             .when_some(self.name, gpui::StatefulInteractiveElement::aria_label)
-            .track_focus(&menu.focus)
             .on_key_down(move |key, window, cx| keys.key(key, window, cx))
             .on_action(move |_: &ShowContextMenu, window, cx| {
                 commands.show_menu(window, cx);
@@ -450,6 +451,23 @@ impl SidebarMenu {
                 .flex_1()
                 .overflow_hidden()
                 .child(body)
+                .when_some(current.filter(|_| state.reveal.get()), |frame, ix| {
+                    let tree = menu.clone();
+                    let scroll = scroll.clone();
+                    frame.on_prepaint(move |_, window, cx| {
+                        // Normally the row requests autoscroll itself. A
+                        // toolbar can shrink the viewport in the same frame
+                        // and leave that row outside the virtualized list.
+                        if tree.state.read(cx).reveal.replace(false) {
+                            window.defer(cx, move |_, cx| {
+                                if tree.current(cx) == Some(ix) {
+                                    scroll.scroll_to_reveal_item(ix);
+                                    cx.notify(tree.state.entity_id());
+                                }
+                            });
+                        }
+                    })
+                })
                 .vertical_scrollbar(scroll);
         } else {
             frame = frame
@@ -459,7 +477,11 @@ impl SidebarMenu {
         // Keep an open menu and its focus alive if its row scrolls out of view.
         frame = frame.children(menu.context.read(cx).overlay());
         let multi = menu.select.is_some();
-        crate::a11y::multiselectable(multi, frame.refine_style(&self.style)).into_any_element()
+        let frame = frame
+            .refine_style(&self.style)
+            .test_support()
+            .track_focus(&menu.focus);
+        crate::a11y::multiselectable(multi, frame).into_any_element()
     }
 }
 
@@ -806,16 +828,19 @@ impl Tree {
             .items_center()
             .w_full()
             .min_w_0()
-            .min_h(px(super::ROW))
+            .min_h(unit(super::ROW))
             .gap_by(Space::Near)
-            .px(px(8.))
+            .px(unit(8.))
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
-            .when(selected, |line| line.bg(theme.panel2()))
+            .when(selected, |line| {
+                line.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+            })
             .when(!row.disabled, |line| {
                 let color = theme.hover(theme.panel());
                 line.cursor_pointer()
-                    .hover(move |style| style.bg(color))
+                    .group(ROW_HOVER)
+                    .child(hover_plate(Chamfer::Key, color))
                     .on_click(move |event, window, cx| listen.activate(ix, event, window, cx))
             })
             .when(row.disabled, |line| line.fade(Fade::Disabled))
@@ -830,14 +855,14 @@ impl Tree {
         if let Some(icon) = &item.icon {
             line = line.child(icon.clone());
         }
+        let action = details
+            .and_then(|d| d.actions.as_ref())
+            .filter(|_| !self.collapsed);
         if self.collapsed {
             line = line.justify_center().px_0();
         } else {
             line = line.child(Self::words(&item, window, cx));
-            let action = details.and_then(|details| details.actions.as_ref());
             if let Some(action) = action {
-                let hover = self.clone();
-                line = line.on_hover(move |inside, _, cx| hover.hover(ix, *inside, cx));
                 let group = {
                     let mut groups = self.state.read(cx).actions.borrow_mut();
                     if hovered || keyboard {
@@ -876,16 +901,22 @@ impl Tree {
             .tooltip
             .clone()
             .or_else(|| self.collapsed.then(|| item.label.clone()));
+        // A row has only one GPUI hover slot. Keep actions visible during a
+        // press while the tip hides until the pointer leaves and comes back.
+        let action_hover = action.map(|_| {
+            let tree = self.clone();
+            move |inside: &bool, _: &mut Window, cx: &mut App| tree.hover(ix, *inside, cx)
+        });
         if let Some(tip) = tip {
-            line = with_tooltip(
-                line,
-                (row.id.clone(), "hint"),
-                tip,
-                Placement::Right,
-                keyboard,
-                window,
-                cx,
-            );
+            let hover = Hover::of((row.id.clone(), "hint"), window, cx);
+            let shown = keyboard || hover.resting();
+            line = match action_hover {
+                Some(listener) => hover.listen_with(line, listener),
+                None => hover.listen(line),
+            };
+            line = tooltip_on(line, tip, Placement::Right, shown);
+        } else if let Some(listener) = action_hover {
+            line = line.on_hover(listener);
         }
         if !row.disabled
             && let Some(callback) = details.and_then(|d| d.reorder.as_ref())
@@ -1051,6 +1082,84 @@ mod tests {
                 .flex()
                 .child(tree.render("outline", window, cx))
         }
+    }
+
+    struct ActionRow;
+
+    impl Render for ActionRow {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let rows = [SidebarRow::new("entry", 0)].into_iter().collect();
+            let tree = SidebarMenu::from_rows(rows, |_, _, _| {
+                SidebarMenuItem::new("Entry")
+                    .tooltip("Details")
+                    .actions(|_, _| div().debug_selector(|| "row-action".into()).child("Edit"))
+            });
+            div().size_full().child(tree.render("outline", window, cx))
+        }
+    }
+
+    #[gpui::test]
+    fn actions_and_tooltip_share_the_row_hover(cx: &mut TestAppContext) {
+        let (_, mut window) = crate::test::open(cx, |_, _| ActionRow);
+        window.simulate_resize(gpui::size(px(280.), px(180.)));
+        window.run_until_parked();
+        let row = window.debug_bounds("entry").expect("row");
+        window.simulate_mouse_move(row.center(), None, Modifiers::none());
+        window.run_until_parked();
+        assert!(window.debug_bounds("row-action").is_some());
+        assert!(window.debug_bounds("tip").is_some());
+        window.simulate_mouse_move(gpui::point(px(20.), px(160.)), None, Modifiers::none());
+        window.run_until_parked();
+        assert!(window.debug_bounds("row-action").is_none());
+        assert!(window.debug_bounds("tip").is_none());
+    }
+
+    #[gpui::test]
+    fn an_activated_row_survives_a_smaller_viewport(cx: &mut TestAppContext) {
+        struct Resizing {
+            scroll: ListState,
+            small: bool,
+        }
+        impl Render for Resizing {
+            fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let rows = (0..10)
+                    .map(|i| SidebarRow::new(("row", i as usize), 0))
+                    .collect();
+                let owner = cx.weak_entity();
+                let menu = SidebarMenu::from_rows(rows, move |i, _, _| {
+                    let owner = owner.clone();
+                    SidebarMenuItem::new(format!("Row {i}")).on_click(move |_, _, cx| {
+                        _ = owner.update(cx, |view, cx| {
+                            view.small = true;
+                            cx.notify();
+                        });
+                    })
+                })
+                .track_scroll(&self.scroll)
+                .size_full();
+                div()
+                    .flex()
+                    .w(px(280.))
+                    .h(px(if self.small { 80. } else { 200. }))
+                    .child(menu.render("resizing", window, cx))
+            }
+        }
+        let (view, mut window) = crate::test::open(cx, |_, _| Resizing {
+            scroll: ListState::new(0, ListAlignment::Top, px(24.)),
+            small: false,
+        });
+        window.simulate_resize(gpui::size(px(300.), px(260.)));
+        window.run_until_parked();
+        let row = window.debug_bounds("row-4").expect("row before activation");
+        assert!(row.top() > px(80.));
+        window.simulate_click(row.center(), Modifiers::none());
+        window.run_until_parked();
+        assert!(view.read_with(&window, |view, _| view.small));
+        window.update(|window, _| {
+            assert_eq!(window.find("resizing").focused(), Some(true));
+        });
+        let row = window.debug_bounds("row-4").expect("activated row");
+        assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
     }
 
     #[gpui::test]

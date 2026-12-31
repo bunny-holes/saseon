@@ -3,7 +3,7 @@
 use gpui::{
     App, Axis, ElementId, Entity, InteractiveElement as _, IntoElement, MouseButton,
     ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, relative,
+    prelude::FluentBuilder as _, relative,
 };
 use gpui_base as base;
 pub use gpui_base::ValueMapping;
@@ -13,6 +13,7 @@ use crate::Disableable;
 use crate::a11y::value_text;
 use crate::draw::{Cut, Fade, focus_ring, focus_visible, hatch};
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 
 /// The thickness of a slider across its line: what the pointer can take hold of.
 const HEIGHT: f32 = 20.;
@@ -168,14 +169,14 @@ impl RenderOnce for Slider {
         };
         let keyboard = !disabled && focus_visible(&focus, window);
         // The line along the axis, as the behaviour layer's indicator: the pointer's place on it is the value.
-        let across = px((HEIGHT - TRACK) / 2.);
+        let across = unit((HEIGHT - TRACK) / 2.);
         let line = base::SliderIndicator::new(&state)
             .absolute()
             .map(|line| {
                 if vertical {
-                    line.top_0().bottom_0().left(across).w(px(TRACK))
+                    line.top_0().bottom_0().left(across).w(unit(TRACK))
                 } else {
-                    line.left_0().right_0().top(across).h(px(TRACK))
+                    line.left_0().right_0().top(across).h(unit(TRACK))
                 }
             })
             .bg(theme.hair())
@@ -213,20 +214,20 @@ impl RenderOnce for Slider {
                 .absolute()
                 .bg(theme.ring())
                 .map(|mark| {
-                    let along = px(-MARK.0 / 2.);
-                    let across = px((HEIGHT - MARK.1) / 2.);
+                    let along = unit(-MARK.0 / 2.);
+                    let across = unit((HEIGHT - MARK.1) / 2.);
                     if vertical {
                         mark.left(across)
                             .bottom(relative(at))
                             .mb(along)
-                            .w(px(MARK.1))
-                            .h(px(MARK.0))
+                            .w(unit(MARK.1))
+                            .h(unit(MARK.0))
                     } else {
                         mark.top(across)
                             .left(relative(at))
                             .ml(along)
-                            .w(px(MARK.0))
-                            .h(px(MARK.1))
+                            .w(unit(MARK.0))
+                            .h(unit(MARK.1))
                     }
                 })
         };
@@ -255,9 +256,9 @@ impl RenderOnce for Slider {
             .flex_none()
             .map(|slider| {
                 if vertical {
-                    slider.h_full().w(px(HEIGHT))
+                    slider.h_full().w(unit(HEIGHT))
                 } else {
-                    slider.w_full().h(px(HEIGHT))
+                    slider.w_full().h(unit(HEIGHT))
                 }
             })
             .when(disabled, |slider| slider.opacity(Fade::Disabled.share()))
@@ -302,6 +303,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     /// A seek bar with a reach, a volume in tenths, a disabled one, a range and a vertical level.
     struct Probe {

@@ -66,7 +66,8 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
     };
     let select = Select::new(&state).id("country").placeholder("A country");
     div()
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .child(if example == "searchable" {
             select.search_placeholder("Find a country").cleanable(true)
         } else {

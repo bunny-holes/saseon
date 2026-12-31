@@ -5,7 +5,7 @@ expression: "scene.draw(size(px(256.), px(200.)), |_, cx| cx.new(|_| Sizes))"
 window 256x200
 path  #ffffff    8,8 224x24        corners 8,8 224,8 232,16 232,32 16,32 8,24
 path  #8f8880    8,8 224x24        edges 25
-path  #13111073  9,9 42x22         corners 9,9 51,9 51,31 16.41,31 9,23.59
+path  #13111073  9,9 38x22         corners 9,9 47,9 47,31 16.41,31 9,23.59
 path  #ffffff    8,40 224x28       corners 8,40 224,40 232,48 232,68 16,68 8,60
 path  #8f8880    8,40 224x28       edges 25
 path  #13111073  9,41 42x26        corners 9,41 51,41 51,67 16.41,67 9,59.59
@@ -15,15 +15,15 @@ path  #13111073  9,77 54x34        corners 9,77 63,77 63,111 16.41,111 9,103.59
 path  #ffffff    8,120 224x36      corners 8,120 224,120 232,128 232,156 16,156 8,148
 path  #8f8880    8,120 224x36      edges 25
 path  #13111073  9,121 54x34       corners 9,121 63,121 63,155 16.41,155 9,147.59
-text  #ffffff73  19,19.5 21x8.5    glyphs 3
-text  #13111073  62,19.5 28.5x8.5  glyphs 4
+text  #ffffff73  17,19.5 21x8.5    glyphs 3
+text  #13111073  56,19.5 28.5x8.5  glyphs 4
 text  #ffffff73  19,53.5 21x8.5    glyphs 3
 text  #13111073  62,53.5 28.5x8.5  glyphs 4
 text  #ffffff73  23,93 25x10       glyphs 3
 text  #13111073  78,93 33.5x10     glyphs 4
 text  #ffffff73  23,137 25x10      glyphs 3
 text  #13111073  78,137 33.5x10    glyphs 4
-quad  #8f888073  51,9 1x22
+quad  #8f888073  47,9 1x22
 quad  #8f888073  51,41 1x26
 quad  #8f888073  63,77 1x34
 quad  #8f888073  63,121 1x34

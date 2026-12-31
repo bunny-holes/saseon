@@ -60,7 +60,8 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
     let picker = DatePicker::new(&state).placeholder("Due").cleanable(true);
     let today = civil::date(2026, 3, 14);
     div()
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .child(match example {
             "range" => picker.number_of_months(2),
             "presets" => picker.presets(vec![

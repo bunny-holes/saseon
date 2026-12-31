@@ -16,6 +16,7 @@ use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Placement, Sizable as _, component::Size};
 
@@ -151,10 +152,10 @@ impl RenderOnce for HostedSheet {
         let header = div()
             .flex()
             .items_center()
-            .gap(px(Space::Near.px()))
-            .pl(px(Space::Margin.px()))
-            .pr(px(Space::Gap.px()))
-            .py(px(Space::Gap.px()))
+            .gap(unit(Space::Near.px()))
+            .pl(unit(Space::Margin.px()))
+            .pr(unit(Space::Gap.px()))
+            .py(unit(Space::Gap.px()))
             .rule(Side::Bottom, Tone::Hair, &theme)
             .child(
                 div()
@@ -182,8 +183,8 @@ impl RenderOnce for HostedSheet {
             .overflow_y_scroll()
             .flex()
             .flex_col()
-            .gap(px(Space::Gap.px()))
-            .p(px(Space::Margin.px()))
+            .gap(unit(Space::Gap.px()))
+            .p(unit(Space::Margin.px()))
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .children(sheet.children);
@@ -192,8 +193,8 @@ impl RenderOnce for HostedSheet {
                 .flex()
                 .justify_end()
                 .flex_wrap()
-                .gap(px(Space::Near.px()))
-                .p(px(Space::Gap.px()))
+                .gap(unit(Space::Near.px()))
+                .p(unit(Space::Gap.px()))
                 .rule(Side::Top, Tone::Hair, &theme)
                 .child(footer)
         });

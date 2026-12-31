@@ -14,6 +14,7 @@ use crate::draw::{Chamfer, Cut, Fade, SMALLEST_PLATE, cut, focus_ring, focus_vis
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -292,7 +293,7 @@ impl RenderOnce for StepperItem {
         };
         let square = div()
             .relative()
-            .size(px(side))
+            .size(unit(side))
             .flex_none()
             .flex()
             .items_center()
@@ -307,7 +308,7 @@ impl RenderOnce for StepperItem {
                 square.child(match self.icon {
                     Some(icon) => svg()
                         .path(icon)
-                        .size(px(side * 0.6))
+                        .size(unit(side * 0.6))
                         .text_color(sign)
                         .into_any_element(),
                     None => (step + 1).to_string().into_any_element(),
@@ -364,17 +365,17 @@ impl RenderOnce for StepperItem {
                 div()
                     .flex_1()
                     .h(px(1.))
-                    .mt(px(side / 2.))
-                    .mx(px(8.))
+                    .mt(unit(side / 2.))
+                    .mx(unit(8.))
                     .bg(color)
             } else {
                 // The room at its ends is inside its box, so the step is as high as it says and the next stands clear.
                 div()
-                    .min_h(px(24.))
+                    .min_h(unit(24.))
                     .flex_1()
-                    .ml(px(side / 2.))
-                    .py(px(4.))
-                    .child(div().w(px(1.)).h_full().min_h(px(16.)).bg(color))
+                    .ml(unit(side / 2.))
+                    .py(unit(4.))
+                    .child(div().w(px(1.)).h_full().min_h(unit(16.)).bg(color))
             }
         });
         div()

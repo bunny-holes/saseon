@@ -43,6 +43,8 @@ use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date, Matcher};
 use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS, floats};
 use crate::time_field::{HourCycle, TimeField, TimeFieldEvent, TimeFieldState, TimePrecision};
 use crate::{Disableable, Sizable, component::Size};
@@ -662,11 +664,11 @@ impl RenderOnce for DatePicker {
             .relative()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(unit(8.))
             .w_full()
-            .h(px(height))
-            .pl(px(if small { 8. } else { 12. }))
-            .pr(px(if small { 4. } else { 8. }))
+            .h(sized(self.size, height))
+            .pl(unit(if small { 8. } else { 12. }))
+            .pr(unit(if small { 4. } else { 8. }))
             .when(self.appearance, |field| {
                 field.bg(theme.panel()).border_1().border_color(if focused {
                     theme.ink()
@@ -676,8 +678,8 @@ impl RenderOnce for DatePicker {
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(if small { 16. } else { 20. }))
+            .text_size(unit(if small { 12. } else { 14. }))
+            .line_height(unit(if small { 16. } else { 20. }))
             .when(keyboard, |field| {
                 field.child(focus_ring(Cut::default(), theme.ring()))
             })
@@ -699,7 +701,7 @@ impl RenderOnce for DatePicker {
                 svg()
                     .flex_none()
                     .path(IconName::Calendar.path())
-                    .size(px(16.))
+                    .size(unit(16.))
                     .text_color(theme.muted()),
             )
             .child(
@@ -722,7 +724,7 @@ impl RenderOnce for DatePicker {
             div().absolute().top_full().left_0().child(
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
-                        div().mt(px(GAP)).child(floats(
+                        div().mt(unit(GAP)).child(floats(
                             floating(&theme).child(
                                 div()
                                     .occlude()
@@ -756,7 +758,7 @@ impl RenderOnce for DatePicker {
                                                         .debug_selector(|| "time".into())
                                                         .flex()
                                                         .justify_center()
-                                                        .p(px(8.))
+                                                        .p(unit(8.))
                                                         .border_t_1()
                                                         .border_color(theme.hair())
                                                         .child(
@@ -816,8 +818,8 @@ fn presets(
         .debug_selector(|| "presets".into())
         .flex()
         .flex_col()
-        .gap(px(4.))
-        .p(px(8.))
+        .gap(unit(4.))
+        .p(unit(8.))
         .border_r_1()
         .border_color(theme.hair())
         .children(presets.into_iter().enumerate().map(|(at, preset)| {

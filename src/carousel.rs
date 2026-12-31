@@ -10,7 +10,7 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, Axis, ElementId, Entity, Focusable as _, InteractiveElement as _, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px,
+    StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base::{AxisExt as _, StyledExt as _};
 use saseon_kit::carousel as kit;
@@ -22,6 +22,7 @@ use crate::draw::{Cut, focus_ring};
 use crate::icon::IconName;
 use crate::styled::FocusableExt;
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 use crate::{Disableable as _, Selectable as _, Sizable, component::Size};
 
 pub(crate) fn init(cx: &mut App) {
@@ -271,16 +272,16 @@ impl Control {
                     .when(axis.is_horizontal(), |this| this.top_0().bottom_0())
                     .when(axis.is_vertical(), |this| this.left_0().right_0())
                     .when(axis.is_horizontal() && !next, |this| {
-                        this.right_full().mr(px(16.))
+                        this.right_full().mr(unit(16.))
                     })
                     .when(axis.is_horizontal() && next, |this| {
-                        this.left_full().ml(px(16.))
+                        this.left_full().ml(unit(16.))
                     })
                     .when(axis.is_vertical() && !next, |this| {
-                        this.bottom_full().mb(px(16.))
+                        this.bottom_full().mb(unit(16.))
                     })
                     .when(axis.is_vertical() && next, |this| {
-                        this.top_full().mt(px(16.))
+                        this.top_full().mt(unit(16.))
                     })
                     .child(button)
                     .refine_style(&style),
@@ -346,7 +347,7 @@ impl RenderOnce for CarouselPagination {
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(8.))
+            .gap(unit(8.))
             .children(self.children)
             .refine_style(&self.style)
     }
@@ -449,6 +450,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::px;
 
     /// A row of three on its second slide with its controls and numbers, a column of three, and controls of words.
     struct Probe {

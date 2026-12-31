@@ -7,7 +7,7 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, Hsla, InteractiveElement as _, IntoElement,
     ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    Window, div, prelude::FluentBuilder as _,
 };
 
 use crate::a11y::static_text;
@@ -18,6 +18,7 @@ use crate::draw::{
 };
 use crate::styled::ThemeStyled;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Disableable, Selectable};
 
@@ -74,7 +75,7 @@ impl Parts {
         div()
             .flex()
             .flex_col()
-            .gap(px(2.))
+            .gap(unit(2.))
             .min_w_0()
             .child(static_text(
                 ElementId::Name(format!("{id}-title").into()),
@@ -320,13 +321,13 @@ impl RenderOnce for Card {
                     .flex()
                     .flex_col()
                     .justify_between()
-                    .gap(px(8.))
-                    .p(px(12.))
+                    .gap(unit(8.))
+                    .p(unit(12.))
                     .child(
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(8.))
+                            .gap(unit(8.))
                             .child(words)
                             .children(children),
                     )
@@ -336,7 +337,7 @@ impl RenderOnce for Card {
                                 .flex()
                                 .flex_wrap()
                                 .items_center()
-                                .gap(px(4.))
+                                .gap(unit(4.))
                                 .children(actions),
                         )
                     }),
@@ -363,9 +364,9 @@ impl RenderOnce for Card {
                 card.child(
                     div()
                         .absolute()
-                        .top(px(6.))
-                        .left(px(6.))
-                        .size(px(NEW))
+                        .top(unit(6.))
+                        .left(unit(6.))
+                        .size(unit(NEW))
                         .bg(theme.ring()),
                 )
             })
@@ -387,6 +388,29 @@ mod tests {
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, ThemeMode};
     use crate::{assets::Assets, icon::IconName};
+    use gpui::px;
+
+    /// A row whose name is longer than it is wide, in so many lines.
+    struct Long(usize);
+
+    impl Render for Long {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let row = ListItem::new("long").title_lines(self.0);
+            let name = "A name that is far longer than the row it stands in is wide";
+            div().w(px(200.)).child(row.title(name).meta("Now"))
+        }
+    }
+
+    #[gpui::test]
+    fn a_long_name_goes_on_in_as_many_lines_as_its_row_has_for_it(cx: &mut TestAppContext) {
+        let [one, two] = [1, 2].map(|lines| {
+            let (_, mut window) = test::open(cx, |_, _| Long(lines));
+            let row = window.debug_bounds("long").expect("it is drawn");
+            assert_eq!(row.size.width, px(200.));
+            row.size.height
+        });
+        assert!(one < two, "{one} and {two}");
+    }
 
     #[derive(Default)]
     struct Probe {

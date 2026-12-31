@@ -8,6 +8,8 @@ use gpui::{
 use gpui_base::{self as base, StyledExt as _};
 
 use crate::draw::{Cut, hatch};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -140,7 +142,7 @@ impl RenderOnce for Progress {
             )
             .relative()
             .w_full()
-            .h(px(height(self.size)))
+            .h(sized(self.size, height(self.size)))
             .flex_none()
             .refine_style(&self.style)
             .child(hatch(Cut::default(), theme.hair(), theme.panel()))
@@ -165,7 +167,7 @@ impl RenderOnce for Progress {
                     .top_0()
                     .bottom_0()
                     .left(relative(at))
-                    .w(px(2.))
+                    .w(unit(2.))
                     .ml(px(-1.))
                     .bg(theme.panel())
             }))

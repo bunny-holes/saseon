@@ -24,7 +24,7 @@
 
 use gpui::{
     App, ElementId, Entity, Focusable as _, FontWeight, IntoElement, ParentElement as _,
-    RenderOnce, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px,
+    RenderOnce, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base::{StyledExt as _, TimeField as BaseTimeField};
 
@@ -33,6 +33,8 @@ pub use gpui_base::{HourCycle, TimeFieldEvent, TimeFieldState, TimePrecision, Ti
 use crate::button::height;
 use crate::draw::{Cut, Fade, focus_ring, focus_visible};
 use crate::styled::ThemeStyled as _;
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -103,7 +105,7 @@ impl RenderOnce for TimeField {
             .disabled(disabled)
             .render_segment(move |segment, state, _, _| {
                 segment
-                    .px(px(2.))
+                    .px(unit(2.))
                     .when(state.is_selected(), |segment| {
                         segment.fill(Fill::Selection, &theme)
                     })
@@ -111,8 +113,8 @@ impl RenderOnce for TimeField {
             })
             .flex()
             .items_center()
-            .h(px(height))
-            .px(px(if small { 6. } else { 10. }))
+            .h(sized(self.size, height))
+            .px(unit(if small { 6. } else { 10. }))
             .bg(theme.panel())
             .border_1()
             .border_color(if self.invalid {
@@ -125,8 +127,8 @@ impl RenderOnce for TimeField {
             .text_color(theme.ink())
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(if small { 16. } else { 20. }))
+            .text_size(unit(if small { 12. } else { 14. }))
+            .line_height(unit(if small { 16. } else { 20. }))
             .tabular()
             .when(disabled, |field| field.fade(Fade::Disabled));
         // The behaviour layer's field takes no children: the ring goes round it from a box of its size.
@@ -148,6 +150,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::px;
 
     /// A time to the minute, one to the second on a twelve-hour clock, small, and one that cannot be edited.
     struct Probe {

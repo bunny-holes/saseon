@@ -34,12 +34,13 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Fade, Outline, chosen_plate, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone, making, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Collapsible, Selectable, Side, Sizable as _};
@@ -308,7 +309,7 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
                         .items_center()
                         .gap_by(Space::Near)
                         .pad_x(pad)
-                        .pt(px(pad.px()))
+                        .pt(unit(pad.px()))
                         .child(header),
                 )
             })
@@ -321,7 +322,7 @@ impl<E: SidebarItem> RenderOnce for Sidebar<E> {
                         .items_center()
                         .gap_by(Space::Near)
                         .pad_x(pad)
-                        .pb(px(pad.px()))
+                        .pb(unit(pad.px()))
                         .child(footer),
                 )
             })
@@ -366,8 +367,8 @@ fn groups<E: SidebarItem + 'static>(
         div()
             .w_full()
             .pad_x(pad)
-            .pb(px(pad.px()))
-            .when(ix == 0, |row| row.pt(px(pad.px())))
+            .pb(unit(pad.px()))
+            .when(ix == 0, |row| row.pt(unit(pad.px())))
             .child(item)
             .into_any_element()
     })
@@ -550,8 +551,8 @@ impl<E: SidebarItem> SidebarItem for SidebarGroup<E> {
                         .items_center()
                         .justify_between()
                         .gap_by(Space::Near)
-                        .h(px(ROW))
-                        .px(px(8.))
+                        .h(unit(ROW))
+                        .px(unit(8.))
                         .step(Step::Small)
                         .tone(Tone::Muted, &theme)
                         .child(
@@ -944,8 +945,8 @@ impl SidebarMenuItem {
             .flex_row_dir(cx)
             .items_center()
             .gap_by(Space::Near)
-            .h(px(ROW))
-            .px(px(8.))
+            .h(unit(ROW))
+            .px(unit(8.))
             .when(self.collapsed, |row| row.justify_center().px_0())
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
@@ -960,7 +961,8 @@ impl SidebarMenuItem {
                 }
             })
             .when(!self.active && !self.disabled, |row| {
-                row.hover(move |style| style.bg(theme.panel2()))
+                row.group(ROW_HOVER)
+                    .child(hover_plate(Chamfer::Key, theme.panel2()))
             })
             .when_some(self.icon.clone(), |row, icon| {
                 let color = if self.active {
@@ -972,7 +974,7 @@ impl SidebarMenuItem {
                     Ok(bytes) => svg().data(bytes),
                     Err(path) => svg().path(path.clone()),
                 };
-                row.child(image.flex_none().size(px(ICON)).text_color(color))
+                row.child(image.flex_none().size(unit(ICON)).text_color(color))
             })
             .when(!self.collapsed, |row| {
                 row.child(
@@ -991,7 +993,7 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, Chamfer::Key, self.active);
+                let shape = Outline::current(cx, Chamfer::Key, true);
                 row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
@@ -1126,7 +1128,7 @@ fn chevron(
                 } else {
                     IconName::ChevronRight.path()
                 })
-                .size(px(14.))
+                .size(unit(14.))
                 .text_color(theme.muted()),
         )
         .when(!disabled, |chevron| {
@@ -1237,11 +1239,18 @@ fn edge_row(
         .min_w_0()
         .items_center()
         .gap_by(Space::Near)
-        .p(px(8.))
+        .p(unit(8.))
         .step(Step::Body)
         .tone(Tone::Ink, &theme)
-        .when(selected, |row| row.fill(Fill::Panel2, &theme))
-        .hover(move |style| style.bg(theme.panel2()))
+        .relative()
+        .when_else(
+            selected,
+            |row| row.child(chosen_plate(Chamfer::Key, 0., theme.panel2())),
+            |row| {
+                row.group(ROW_HOVER)
+                    .child(hover_plate(Chamfer::Key, theme.panel2()))
+            },
+        )
         // The style is the content's, inside the row's room, as GPUI Kit's header and footer take it: a height given
         // is the content's, and the row keeps its padding round it.
         .child(

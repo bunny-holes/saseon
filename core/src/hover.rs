@@ -63,9 +63,19 @@ impl Hover {
 
     /// Listens on `host`, the element itself, for the pointer coming, going and pressing.
     pub fn listen<E: StatefulInteractiveElement>(self, host: E) -> E {
+        self.listen_with(host, |_, _, _| {})
+    }
+
+    /// Also notify the host when the pointer enters or leaves. GPUI allows one
+    /// hover listener per element, so the host and its tip must share this one.
+    pub fn listen_with<E: StatefulInteractiveElement>(
+        self,
+        host: E,
+        on_hover: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    ) -> E {
         let pointer = self.pointer;
         let pressed = pointer.clone();
-        host.on_hover(move |inside, _, cx| {
+        host.on_hover(move |inside, window, cx| {
             pointer.update(cx, |pointer, cx| {
                 // Leaving forgets the press, so the next coming shows the tip again.
                 let pressed = pointer.pressed && *inside;
@@ -75,6 +85,7 @@ impl Hover {
                     cx.notify();
                 }
             });
+            on_hover(inside, window, cx);
         })
         // Before the element's own press, which may stop the press from going further.
         .capture_any_mouse_down(move |_, _, cx| {

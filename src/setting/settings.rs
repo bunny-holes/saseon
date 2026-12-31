@@ -22,6 +22,7 @@ use crate::live_region::LiveRegion;
 use crate::resizable::{h_resizable, resizable_panel};
 use crate::sidebar::{Sidebar, SidebarGroup, SidebarItem, SidebarMenu, SidebarMenuItem};
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 use crate::{Collapsible, Sizable, component::Size};
 
 /// A page narrower than this sets each setting's title over its field.
@@ -282,7 +283,7 @@ impl Settings {
                                 .prefix(
                                     svg()
                                         .path(IconName::Search.path())
-                                        .size(px(16.))
+                                        .size(unit(16.))
                                         .text_color(theme.muted()),
                                 ),
                         ),
@@ -959,7 +960,7 @@ fn no_results(cx: &App) -> AnyElement {
                             .child(
                                 svg()
                                     .path(IconName::Search.path())
-                                    .size(px(20.))
+                                    .size(unit(20.))
                                     .text_color(theme.muted()),
                             ),
                     )

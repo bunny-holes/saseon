@@ -13,6 +13,7 @@ use crate::a11y::static_text;
 use crate::hover::Hover;
 use crate::motion::{self, Pace};
 use crate::text::spaced_line;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, MONO, floats};
 
 pub use gpui_base::Placement;
@@ -189,8 +190,8 @@ impl gpui::Render for ElementTooltip {
         let content = (self.content)(window, cx);
         gpui_base::Tooltip::new("tip")
             .flex_none()
-            .px(px(8.))
-            .py(px(4.))
+            .px(unit(8.))
+            .py(unit(4.))
             .max_w(window.viewport_size().width)
             .bg(theme.plate())
             .text_color(theme.onplate())
@@ -361,15 +362,15 @@ impl RenderOnce for TooltipLabel {
         let label = div()
             .debug_selector(|| "tip".to_owned())
             .flex_none()
-            .px(px(8.))
-            .py(px(4.))
+            .px(unit(8.))
+            .py(unit(4.))
             .border_1()
             .border_color(theme.plate())
             .bg(theme.plate())
             .font_family(MONO)
-            .text_size(px(TEXT_SIZE))
+            .text_size(unit(TEXT_SIZE))
             .font_weight(FontWeight::MEDIUM)
-            .line_height(px(TEXT_SIZE))
+            .line_height(unit(TEXT_SIZE))
             .text_color(theme.onplate());
         let label = if let Some(limit) = self.limit {
             let lines = (f32::from(limit.height - px(10.)) / TEXT_SIZE)
@@ -385,7 +386,7 @@ impl RenderOnce for TooltipLabel {
             label
                 .whitespace_nowrap()
                 .flex()
-                .gap(px(6.))
+                .gap(unit(6.))
                 .child(spaced_line(self.text, SPACING_EM))
                 .children(
                     self.key

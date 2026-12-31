@@ -115,8 +115,8 @@ impl RenderOnce for Separator {
                 let row = div()
                     .debug_selector(|| "separator".to_owned())
                     .flex()
+                    .flex_shrink_0()
                     .items_center()
-                    .w_full()
                     .gap_by(Space::Near)
                     .refine_style(&self.style)
                     .child(line().border_t_1());
@@ -171,6 +171,38 @@ mod tests {
                         .child(Separator::vertical_dashed().color(Tone::Muted))
                         .child("Three"),
                 )
+        }
+    }
+
+    /// The line fills what its margins leave of a column, and what its edges leave when it is placed by them.
+    #[gpui::test]
+    fn a_horizontal_line_keeps_inside_its_margins(cx: &mut gpui::TestAppContext) {
+        struct Inset(bool);
+
+        impl Render for Inset {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let line = Separator::horizontal();
+                let line = if self.0 {
+                    line.absolute().left(px(8.)).right(px(8.))
+                } else {
+                    line.mx(px(8.))
+                };
+                div().relative().flex().flex_col().size_full().child(line)
+            }
+        }
+
+        cx.update(|cx| {
+            cx.set_global(crate::theme::Theme::new(
+                &crate::theme::Scheme::SASEON,
+                crate::theme::ThemeMode::Light,
+            ));
+        });
+        for placed in [false, true] {
+            let (_, window) = cx.add_window_view(move |_, _| Inset(placed));
+            window.simulate_resize(gpui::size(px(240.), px(120.)));
+            window.run_until_parked();
+            let line = window.debug_bounds("separator").expect("the line is drawn");
+            assert_eq!((line.left(), line.right()), (px(8.), px(232.)), "{placed}");
         }
     }
 

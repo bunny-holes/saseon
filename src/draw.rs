@@ -35,6 +35,15 @@ pub fn cut(chamfer: Chamfer) -> Cut {
     Cut::top_right(chamfer.px())
 }
 
+/// The distance along each side from a new corner to its diagonal.
+pub(crate) fn inset_cut(size: f32, inset: f32) -> f32 {
+    if size > 0. {
+        (size - inset * (std::f32::consts::SQRT_2 - 1.)).max(0.)
+    } else {
+        0.
+    }
+}
+
 /// The corners of a box shrunk by `inset`, with the cuts.
 fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
     let (left, top) = (
@@ -45,18 +54,10 @@ fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
         f32::from(bounds.origin.x + bounds.size.width) - inset,
         f32::from(bounds.origin.y + bounds.size.height) - inset,
     );
-    // An inset outline keeps the 45-degree edge parallel: the cut shrinks by inset * (sqrt 2 - 1).
-    let shrunk = |size: f32| {
-        if size > 0. {
-            (size - inset * (std::f32::consts::SQRT_2 - 1.)).max(0.)
-        } else {
-            0.
-        }
-    };
-    let top_left = shrunk(cut.top_left);
-    let top_right = shrunk(cut.top_right);
-    let bottom_right = shrunk(cut.bottom_right);
-    let bottom_left = shrunk(cut.bottom_left);
+    let top_left = inset_cut(cut.top_left, inset);
+    let top_right = inset_cut(cut.top_right, inset);
+    let bottom_right = inset_cut(cut.bottom_right, inset);
+    let bottom_left = inset_cut(cut.bottom_left, inset);
     let mut corners = Vec::with_capacity(8);
     corners.push(point(px(left + top_left), px(top)));
     corners.push(point(px(right - top_right), px(top)));
@@ -249,7 +250,7 @@ pub(crate) struct Faces {
 /// The plate under a row that is chosen, cut as deep as `chamfer` says: the row's first child, which is `relative`. It
 /// goes `foot` below the inside of the row, over the line there. The row's words are drawn as they stand on it
 /// ([`crate::theme::on_plate`]).
-pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl IntoElement {
+pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> gpui::Div {
     div()
         .absolute()
         .top_0()
@@ -257,6 +258,15 @@ pub(crate) fn chosen_plate(chamfer: Chamfer, foot: f32, fill: Hsla) -> impl Into
         .right_0()
         .bottom(px(-foot))
         .child(outline::Choice { chamfer, fill })
+}
+
+/// The hover of a row follows its plate, including the style of its scope.
+pub(crate) const ROW_HOVER: &str = "saseon-row-hover";
+
+pub(crate) fn hover_plate(chamfer: Chamfer, fill: Hsla) -> impl IntoElement {
+    chosen_plate(chamfer, 0., fill)
+        .invisible()
+        .group_hover(ROW_HOVER, gpui::StyleRefinement::visible)
 }
 
 impl Faces {
@@ -451,15 +461,31 @@ fn clip_to_side(polygon: &[Xy], side: impl Fn(Xy) -> f32) -> Vec<Xy> {
             kept.push(from);
         }
         if (d_from >= 0.) != (d_to >= 0.) {
-            let t = d_from / (d_from - d_to);
-            kept.push((from.0 + t * (to.0 - from.0), from.1 + t * (to.1 - from.1)));
+            // Rounding the ratio to f32 first can put an intersection just
+            // outside the edge, even when the edge is horizontal.
+            let t = f64::from(d_from) / (f64::from(d_from) - f64::from(d_to));
+            let lerp = |a: f32, b: f32| (f64::from(a) + t * (f64::from(b) - f64::from(a))) as f32;
+            kept.push((lerp(from.0, to.0), lerp(from.1, to.1)));
         }
     }
     kept
 }
 
+/// Clockwise edges in window coordinates have their interior on the right.
+pub(crate) fn inside_polygon(point: Point<Pixels>, corners: &[Point<Pixels>]) -> bool {
+    corners.len() >= 3
+        && corners.iter().enumerate().all(|(i, &from)| {
+            let edge = corners[(i + 1) % corners.len()] - from;
+            let at = point - from;
+            f32::from(edge.x) * f32::from(at.y) >= f32::from(edge.y) * f32::from(at.x)
+        })
+}
+
 /// The part of the convex polygon `inner` that is inside of the convex polygon `outer`, both clockwise.
-fn clip_to_polygon(inner: &[Point<Pixels>], outer: &[Point<Pixels>]) -> Vec<Point<Pixels>> {
+pub(crate) fn clip_to_polygon(
+    inner: &[Point<Pixels>],
+    outer: &[Point<Pixels>],
+) -> Vec<Point<Pixels>> {
     let xy = |corner: &Point<Pixels>| (f32::from(corner.x), f32::from(corner.y));
     let mut kept: Vec<Xy> = inner.iter().map(xy).collect();
     for (index, from) in outer.iter().enumerate() {
