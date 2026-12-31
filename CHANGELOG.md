@@ -9,6 +9,9 @@ says so here with how to move.
 
 ### Added
 
+- `AlertDialog::cancel_first` focuses Cancel on opening. Return and Space activate the focused button, so Tab
+  followed by Return confirms. Escape still cancels. Other dialogs keep their existing defaults.
+
 - `Avatar::initials` accepts custom fallback text, including two syllables from a Korean name. Long initials shrink
   to fit the avatar. Screen readers still announce the full name.
 

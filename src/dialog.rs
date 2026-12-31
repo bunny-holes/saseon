@@ -4,9 +4,9 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
-    prelude::FluentBuilder as _, px,
+    IntoElement, KeyBinding, MouseButton, NoAction, ParentElement, Pixels, RenderOnce, Role,
+    ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 use gpui_base::StyledExt as _;
 
@@ -53,6 +53,14 @@ type ContentBuilder = Rc<dyn Fn(DialogContent, &mut Window, &mut App) -> DialogC
 const BORDER: f32 = 1.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
+
+/// Let the focused control handle Return only in an alert that opts into
+/// cancel-first behaviour. Other dialogs keep their normal Return binding.
+const CANCEL_FIRST: &str = "SaseonCancelFirst";
+
+pub(crate) fn init(cx: &mut App) {
+    cx.bind_keys([KeyBinding::new("enter", NoAction, Some(CANCEL_FIRST))]);
+}
 
 /// GPUI Kit's `DialogEntrance`: how a dialog comes onto the window. saseon's dialog is there at once, as with reduced
 /// motion: the entrance is kept for GPUI Kit's call.

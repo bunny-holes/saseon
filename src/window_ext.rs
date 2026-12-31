@@ -62,8 +62,10 @@ enum Layer {
     Sheet(Build<Sheet>, Placement),
 }
 
-/// Registers the layers with the behaviour layer's root, for the windows opened after it.
+/// Registers the layers with the behaviour layer's root, for the windows opened after it, and binds the dialogs' own
+/// key.
 pub(crate) fn init(cx: &mut App) {
+    crate::dialog::init(cx);
     gpui_base::Root::register_plugin::<LayersHost>(cx, LayersHost::new);
 }
 
