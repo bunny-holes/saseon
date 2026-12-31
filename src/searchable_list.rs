@@ -59,6 +59,7 @@ pub(crate) struct Picker<D: SearchableListDelegate> {
 #[derive(Clone)]
 enum Viewport {
     Rows(gpui::ScrollHandle),
+    Uniform(gpui::UniformListScrollHandle),
     Virtual(gpui::ListState),
 }
 
@@ -174,7 +175,7 @@ impl<D: SearchableListDelegate> Picker<D> {
 
     /// Use normal flex layout for short menus. Keep just the viewport and a
     /// few neighbouring rows alive when scrolling through a long delegate.
-    fn viewport(&mut self, window: &Window, cx: &App) -> Viewport {
+    fn viewport(&mut self, variable: bool, window: &Window, cx: &App) -> Viewport {
         let index = self.sections(cx);
         let count = index.items_count();
         let reveal = self.highlighted.filter(|&row| self.reveal && row < count);
@@ -187,6 +188,16 @@ impl<D: SearchableListDelegate> Picker<D> {
                 scroll.scroll_to_item(row);
             }
             Viewport::Rows(scroll)
+        } else if !variable && self.delegate.uniform_rows() {
+            // The extent of a flat list is known before any off-screen rows are drawn.
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Uniform(scroll)) => scroll,
+                _ => gpui::UniformListScrollHandle::new(),
+            };
+            if let Some(row) = reveal {
+                scroll.scroll_to_item(row, gpui::ScrollStrategy::Nearest);
+            }
+            Viewport::Uniform(scroll)
         } else {
             let row = unit_in(window, ROW);
             let scroll = match self.scroll.take() {
@@ -323,7 +334,11 @@ pub(crate) fn list<S: Chooser>(
 ) -> AnyElement {
     let theme = rows.theme;
     let selection = state.read(cx).selection(cx);
-    let scroll = state.update(cx, |state, cx| state.picker_mut().viewport(window, cx));
+    let scroll = state.update(cx, |state, cx| {
+        state
+            .picker_mut()
+            .viewport(rows.variable_item_height, window, cx)
+    });
     let picker = state.read(cx).picker();
     let index = picker.index.clone();
     let count = index.items_count();
@@ -426,10 +441,21 @@ pub(crate) fn list<S: Chooser>(
     let max_height = rows.max_height.unwrap_or_else(|| unit(MAX_HEIGHT).into());
     let bar = match &scroll {
         Viewport::Rows(handle) => Scrollbar::vertical(handle),
+        Viewport::Uniform(handle) => Scrollbar::vertical(handle),
         Viewport::Virtual(handle) => Scrollbar::vertical(handle),
     }
     .id("options-scrollbar");
     let options = match scroll {
+        Viewport::Uniform(scroll) => {
+            gpui::uniform_list("options", count, move |range, window, cx| {
+                range.map(|row| draw(row, window, cx)).collect()
+            })
+            .track_scroll(&scroll)
+            .h(max_height)
+            .min_h_0()
+            .w_full()
+            .into_any_element()
+        }
         Viewport::Virtual(scroll) => gpui::list(scroll, draw)
             .h(max_height)
             .min_h_0()

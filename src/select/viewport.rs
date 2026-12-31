@@ -22,9 +22,17 @@ impl Render for Form {
 }
 
 fn open(cx: &mut TestAppContext, count: usize) -> (Entity<Form>, VisualTestContext) {
+    open_at(cx, count, count - 2)
+}
+
+fn open_at(
+    cx: &mut TestAppContext,
+    count: usize,
+    selected: usize,
+) -> (Entity<Form>, VisualTestContext) {
     let (form, mut w) = crate::test::open(cx, |w, cx| {
         let items = (0..count).map(|i| format!("Color {i}")).collect();
-        Form(cx.new(|cx| SelectState::new(items, Some(IndexPath::new(count - 2)), w, cx)))
+        Form(cx.new(|cx| SelectState::new(items, Some(IndexPath::new(selected)), w, cx)))
     });
     w.update(|w, _| w.set_rem_size(px(22.)));
     w.simulate_resize(size(px(280.), px(230.)));
@@ -32,8 +40,25 @@ fn open(cx: &mut TestAppContext, count: usize) -> (Entity<Form>, VisualTestConte
     w.update(|w, cx| w.click("scheme", cx));
     w.run_until_parked();
     let active = form.read_with(&w, |form, cx| form.0.read(cx).picker.highlighted);
-    assert_eq!(active, Some(count - 2), "start on the committed value");
+    assert_eq!(active, Some(selected), "start on the committed value");
     (form, w)
+}
+
+#[gpui::test]
+fn a_wheel_can_reach_an_unseen_end_on_the_first_scroll(cx: &mut TestAppContext) {
+    let (_, mut w) = open_at(cx, 37, 12);
+    visible(&mut w, "Color 12");
+    for (dy, label) in [(-4000., "Color 36"), (4000., "Color 0")] {
+        let position = w.debug_bounds("listbox").expect("open list").center();
+        w.simulate_event(ScrollEvent {
+            position,
+            delta: ScrollDelta::Pixels(point(px(0.), px(dy))),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        w.run_until_parked();
+        visible(&mut w, label);
+    }
 }
 
 fn visible(w: &mut VisualTestContext, label: &str) {
