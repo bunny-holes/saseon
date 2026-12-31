@@ -6,6 +6,7 @@ use gpui::{
     Styled as _, StyledImage as _, TextStyle, Window, div, prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::{self as base, TestTextExt as _};
+use unicode_segmentation::UnicodeSegmentation as _;
 
 use crate::icon::IconName;
 use crate::styled::StyledExt as _;
@@ -30,8 +31,9 @@ fn side(size: Size) -> f32 {
 /// The initials of `name`: the first letter of its first two words, in capitals.
 fn initials(name: &str) -> String {
     name.split_whitespace()
-        .filter_map(|word| word.chars().next())
+        .filter_map(|word| word.graphemes(true).next())
         .take(2)
+        .flat_map(str::chars)
         .flat_map(char::to_uppercase)
         .collect()
 }
@@ -356,6 +358,12 @@ mod tests {
     fn initials_are_the_first_letters_of_two_words() {
         assert_eq!(initials("Ada Lovelace"), "AL");
         assert_eq!(initials("grace brewster hopper"), "GB");
+        assert_eq!(
+            initials("\u{1100}\u{1175}\u{11b7}하늘"),
+            "\u{1100}\u{1175}\u{11b7}"
+        );
+        assert_eq!(initials("e\u{301}mile zola"), "E\u{301}Z");
+        assert_eq!(initials("👩‍💻 🏳️‍🌈"), "👩‍💻🏳️‍🌈");
         assert_eq!(initials("  "), "");
     }
 
@@ -424,6 +432,11 @@ mod tests {
                 .child(Avatar::new().name("Ada Lovelace").initials(" "))
                 .child(
                     Avatar::new()
+                        .name("\u{1100}\u{1175}\u{11b7}하늘")
+                        .initials(" "),
+                )
+                .child(
+                    Avatar::new()
                         .name("Grace Hopper")
                         .initials("WXYZ")
                         .with_size(Size::XSmall)
@@ -439,7 +452,17 @@ mod tests {
             .into_iter()
             .map(|(text, _)| text)
             .collect();
-        assert_eq!(shown, ["이", "하늘", "새벽", "AL", "WXYZ"]);
+        assert_eq!(
+            shown,
+            [
+                "이",
+                "하늘",
+                "새벽",
+                "AL",
+                "\u{1100}\u{1175}\u{11b7}",
+                "WXYZ"
+            ]
+        );
         assert_eq!(
             crate::test::a11y_tree(&mut window),
             "Window\n  \
@@ -447,6 +470,7 @@ mod tests {
              Image \"김하늘\"\n  \
              Image \"박새벽 (서울)\"\n  \
              Image \"Ada Lovelace\"\n  \
+             Image \"\u{1100}\u{1175}\u{11b7}하늘\"\n  \
              Image \"Grace Hopper\"\n"
         );
     }

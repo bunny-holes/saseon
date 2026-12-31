@@ -24,6 +24,8 @@ says so here with how to move.
 
 ### Fixed
 
+- Avatar initials keep combining marks, decomposed Hangul syllables and joined emoji together.
+
 - A cancel-first alert distinguishes Return from an explicit Confirm action, including keyboard shortcuts.
 
 - Disabling Escape on a dialog also suppresses the app-wide Escape shortcut while that dialog has focus.
