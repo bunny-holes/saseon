@@ -31,7 +31,7 @@ use gpui::{
     StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder as _, px, svg,
 };
-use gpui_base::{ElementExt as _, LayoutDirection, LogicalStyledExt as _, StyledExt as _};
+use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
@@ -98,6 +98,19 @@ pub trait SidebarItem: Collapsible + Clone {
 /// The keyboard focus handles of a sidebar's rows, in their order, so Up and Down go from one row to the next.
 #[derive(Default)]
 struct Rows(RefCell<Vec<FocusHandle>>);
+
+/// The first child is the row, including its border and excluding any submenu.
+/// A canvas inside the button would measure only its padding box.
+fn measure_row(
+    container: gpui::Div,
+    measure: impl Fn(gpui::Bounds<Pixels>, &mut Window, &mut App) + 'static,
+) -> gpui::Div {
+    container.on_children_prepainted(move |children, window, cx| {
+        if let Some(&bounds) = children.first() {
+            measure(bounds, window, cx);
+        }
+    })
+}
 
 thread_local! {
     /// The rows of the sidebar being drawn, which the menus drawn in it join.
@@ -947,15 +960,6 @@ impl SidebarMenuItem {
             .id("sidebar-item")
             .debug_selector(|| id.to_string())
             .relative()
-            .when_some(self.reveal, |row, pending| {
-                row.on_prepaint(move |bounds, window, _| {
-                    // A group can be measured and drawn more than once.
-                    // Consume the request on the button, excluding its submenu.
-                    if pending.replace(false) {
-                        window.request_autoscroll(bounds);
-                    }
-                })
-            })
             .role(Role::Button)
             .aria_label(name)
             .aria_selected(self.active)
@@ -1097,6 +1101,13 @@ impl SidebarMenuItem {
                 .children(children)
         });
         div()
+            .when_some(self.reveal, |container, pending| {
+                measure_row(container, move |bounds, window, _| {
+                    if pending.replace(false) {
+                        window.request_autoscroll(bounds);
+                    }
+                })
+            })
             .id(id)
             .role(Role::ListItem)
             .w_full()
@@ -1479,7 +1490,10 @@ mod tests {
         cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
         let (view, mut window) = crate::test::open(cx, |_, _| Tall {
             scroll: gpui::ListState::new(1, gpui::ListAlignment::Top, px(120.)),
-            row: SidebarMenuItem::new("Last").id("last").active(true),
+            row: SidebarMenuItem::new("Last")
+                .id("last")
+                .active(true)
+                .border_1(),
         });
         window.simulate_resize(gpui::size(px(340.), px(130.)));
         window.run_until_parked();

@@ -18,6 +18,9 @@ says so here with how to move.
 
 ### Fixed
 
+- Sidebar menus scroll the entire selected row into view, including its border, when a selection toolbar reduces
+  the available height (#251).
+
 - Menu and select highlights follow the cut corner of each row and stay inside the floating panel
   as it scrolls. The exposed corner cannot select an item. Search fields clear the corner and long
   lists highlight the full row. List, sidebar and command highlights use the same shape rules (#246).

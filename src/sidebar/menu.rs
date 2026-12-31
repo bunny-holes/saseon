@@ -816,14 +816,6 @@ impl Tree {
                 row.expansion,
                 gpui::StatefulInteractiveElement::aria_expanded,
             )
-            .when(current == Some(ix), |line| {
-                line.on_prepaint(move |bounds, window, cx| {
-                    measure.current_bounds.set(bounds);
-                    if measure.state.read(cx).reveal.replace(false) {
-                        window.request_autoscroll(bounds);
-                    }
-                })
-            })
             .flex_row_dir(cx)
             .items_center()
             .w_full()
@@ -947,6 +939,14 @@ impl Tree {
         };
         let inset = u16::try_from(row.depth.min(8)).unwrap_or(8);
         div()
+            .when(current == Some(ix), |container| {
+                super::measure_row(container, move |bounds, window, cx| {
+                    measure.current_bounds.set(bounds);
+                    if measure.state.read(cx).reveal.replace(false) {
+                        window.request_autoscroll(bounds);
+                    }
+                })
+            })
             .id(row.id.clone())
             .flex_none()
             .w_full()
@@ -1119,21 +1119,25 @@ mod tests {
         struct Resizing {
             scroll: ListState,
             small: bool,
+            border: Pixels,
         }
         impl Render for Resizing {
             fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 let rows = (0..10)
                     .map(|i| SidebarRow::new(("row", i as usize), 0))
                     .collect();
+                let border = self.border;
                 let owner = cx.weak_entity();
                 let menu = SidebarMenu::from_rows(rows, move |i, _, _| {
                     let owner = owner.clone();
-                    SidebarMenuItem::new(format!("Row {i}")).on_click(move |_, _, cx| {
-                        _ = owner.update(cx, |view, cx| {
-                            view.small = true;
-                            cx.notify();
-                        });
-                    })
+                    SidebarMenuItem::new(format!("Row {i}"))
+                        .border(border)
+                        .on_click(move |_, _, cx| {
+                            _ = owner.update(cx, |view, cx| {
+                                view.small = true;
+                                cx.notify();
+                            });
+                        })
                 })
                 .track_scroll(&self.scroll)
                 .size_full();
@@ -1144,22 +1148,31 @@ mod tests {
                     .child(menu.render("resizing", window, cx))
             }
         }
-        let (view, mut window) = crate::test::open(cx, |_, _| Resizing {
-            scroll: ListState::new(0, ListAlignment::Top, px(24.)),
-            small: false,
-        });
-        window.simulate_resize(gpui::size(px(300.), px(260.)));
-        window.run_until_parked();
-        let row = window.debug_bounds("row-4").expect("row before activation");
-        assert!(row.top() > px(80.));
-        window.simulate_click(row.center(), Modifiers::none());
-        window.run_until_parked();
-        assert!(view.read_with(&window, |view, _| view.small));
-        window.update(|window, _| {
-            assert_eq!(window.find("resizing").focused(), Some(true));
-        });
-        let row = window.debug_bounds("row-4").expect("activated row");
-        assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
+        // Cover both the unmounted target and a partially visible row whose
+        // border lies outside the padding box.
+        for (id, border) in [("row-4", px(0.)), ("row-2", px(1.)), ("row-2", px(2.))] {
+            let (view, mut window) = crate::test::open(cx, move |_, _| Resizing {
+                border,
+                scroll: ListState::new(0, ListAlignment::Top, px(24.)),
+                small: false,
+            });
+            window.simulate_resize(gpui::size(px(300.), px(260.)));
+            window.run_until_parked();
+            let row = window.debug_bounds(id).expect("row before activation");
+            if id == "row-4" {
+                assert!(row.top() > px(80.));
+            } else {
+                assert!(row.top() < px(80.) && row.bottom() > px(80.));
+            }
+            window.simulate_click(row.center(), Modifiers::none());
+            window.run_until_parked();
+            assert!(view.read_with(&window, |view, _| view.small));
+            window.update(|window, _| {
+                assert_eq!(window.find("resizing").focused(), Some(true));
+            });
+            let row = window.debug_bounds(id).expect("activated row");
+            assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
+        }
     }
 
     #[gpui::test]
