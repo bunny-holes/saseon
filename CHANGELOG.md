@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Fixed
 
+- Select fields keep short and virtualized lists inside the window at large text sizes. Home and
+  End reach the first and last enabled options in a list without a search field. The active choice
+  follows keyboard and external value changes until the pointer moves (#245).
+
 - Long dropdowns, context menus and submenus fit the current window. The wheel and scrollbar
   reach every row. Arrow keys, Home and End keep the active row in view. A dropdown with one
   checked option opens on that value. Disabled commands report their state to assistive technology (#244).

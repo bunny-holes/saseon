@@ -104,7 +104,7 @@ impl<D: SearchableListDelegate> SelectState<D> {
         cx: &mut Context<Self>,
     ) {
         self.selected = ix.and_then(|ix| self.picker.delegate.item(ix).cloned());
-        cx.notify();
+        self.selection_changed(cx);
     }
 
     /// Choose the item that stands for `value`, without telling the app.
@@ -114,7 +114,7 @@ impl<D: SearchableListDelegate> SelectState<D> {
             .delegate
             .position(value)
             .and_then(|ix| self.picker.delegate.item(ix).cloned());
-        cx.notify();
+        self.selection_changed(cx);
     }
 
     /// Take new items. The chosen one stays chosen if they have it.
@@ -128,6 +128,16 @@ impl<D: SearchableListDelegate> SelectState<D> {
                 .and_then(|ix| self.picker.delegate.item(ix).cloned());
         }
         self.picker.highlighted = None;
+        self.selection_changed(cx);
+    }
+
+    fn selection_changed(&mut self, cx: &mut Context<Self>) {
+        if self.picker.open {
+            let row = self
+                .selected_index(cx)
+                .and_then(|ix| self.picker.row_at(ix, cx));
+            self.picker.reveal_selection(row, cx);
+        }
         cx.notify();
     }
 
@@ -426,6 +436,9 @@ impl<D: SearchableListDelegate> Chooser for SelectState<D> {
             .collect()
     }
 }
+
+#[cfg(test)]
+mod viewport;
 
 #[cfg(test)]
 mod tests {

@@ -8,14 +8,15 @@ use gpui::{
     StyleRefinement, Styled as _, Subscription, Task, Window, canvas, deferred, div,
     prelude::FluentBuilder as _, px, svg,
 };
-use gpui_base::{IndexPath, StyledExt as _};
+use gpui_base::{A11yDisabledExt as _, IndexPath, StyledExt as _, TestSupportExt as _};
 use saseon_kit::list_rows::SectionIndex;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
-use crate::popover::{GAP, floating};
+use crate::popover::{GAP, WINDOW_MARGIN, floating, room};
+use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -51,8 +52,14 @@ pub(crate) struct Picker<D: SearchableListDelegate> {
     pub(crate) query_text: SharedString,
     searching: Option<Subscription>,
     index: SectionIndex,
-    scroll: Option<gpui::ListState>,
+    scroll: Option<Viewport>,
     reveal: bool,
+}
+
+#[derive(Clone)]
+enum Viewport {
+    Rows(gpui::ScrollHandle),
+    Virtual(gpui::ListState),
 }
 
 impl<D: SearchableListDelegate> Picker<D> {
@@ -156,18 +163,36 @@ impl<D: SearchableListDelegate> Picker<D> {
         self.reveal = true;
     }
 
+    /// Reveal a new committed selection, or the first enabled choice if none is available.
+    pub(crate) fn reveal_selection(&mut self, row: Option<usize>, cx: &App) {
+        self.reveal = true;
+        self.highlighted = row.filter(|&row| self.reachable(row, cx));
+        if self.highlighted.is_none() {
+            self.step(1, cx);
+        }
+    }
+
     /// Use normal flex layout for short menus. Keep just the viewport and a
     /// few neighbouring rows alive when scrolling through a long delegate.
-    fn viewport(&mut self, window: &Window, cx: &App) -> Option<gpui::ListState> {
+    fn viewport(&mut self, window: &Window, cx: &App) -> Viewport {
         let index = self.sections(cx);
         let count = index.items_count();
-        if count <= 12 {
-            self.scroll = None;
+        let reveal = self.highlighted.filter(|&row| self.reveal && row < count);
+        let viewport = if count <= 12 {
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Rows(scroll)) => scroll,
+                _ => gpui::ScrollHandle::new(),
+            };
+            if let Some(row) = reveal {
+                scroll.scroll_to_item(row);
+            }
+            Viewport::Rows(scroll)
         } else {
             let row = unit_in(window, ROW);
-            let scroll = self
-                .scroll
-                .get_or_insert_with(|| gpui::ListState::new(0, gpui::ListAlignment::Top, row * 2.));
+            let scroll = match self.scroll.take() {
+                Some(Viewport::Virtual(scroll)) => scroll,
+                _ => gpui::ListState::new(0, gpui::ListAlignment::Top, row * 2.),
+            };
             if scroll.item_count() == 0 {
                 scroll.reset_with_uniform_height(count, row);
             } else if count != scroll.item_count() {
@@ -177,9 +202,7 @@ impl<D: SearchableListDelegate> Picker<D> {
             } else if !self.index.same_layout(&index) {
                 scroll.remeasure();
             }
-            if self.reveal
-                && let Some(row) = self.highlighted.filter(|&row| row < count)
-            {
+            if let Some(row) = reveal {
                 if scroll.viewport_bounds().size.height == px(0.) {
                     scroll.scroll_to(gpui::ListOffset {
                         item_ix: row,
@@ -189,10 +212,12 @@ impl<D: SearchableListDelegate> Picker<D> {
                     scroll.scroll_to_reveal_item(row);
                 }
             }
-        }
+            Viewport::Virtual(scroll)
+        };
         self.reveal = false;
         self.index = index;
-        self.scroll.clone()
+        self.scroll = Some(viewport.clone());
+        viewport
     }
 
     /// The list as it opens: every item, the arrows on `row` or the first that can be chosen. The delegate's search
@@ -204,17 +229,13 @@ impl<D: SearchableListDelegate> Picker<D> {
         cx: &mut App,
     ) -> Task<()> {
         self.open = true;
-        self.reveal = true;
         self.scroll = None;
         if let Some(query) = &self.query {
             query.update(cx, |query, cx| query.set_value("", window, cx));
         }
         self.query_text = SharedString::default();
         let search = self.delegate.perform_search("", window, cx);
-        self.highlighted = row.filter(|&row| self.reachable(row, cx));
-        if self.highlighted.is_none() {
-            self.step(1, cx);
-        }
+        self.reveal_selection(row, cx);
         search
     }
 
@@ -308,10 +329,14 @@ pub(crate) fn list<S: Chooser>(
     let count = index.items_count();
     let highlighted = picker.highlighted;
     let query = picker.query.clone();
+    let use_edges = query.is_none();
     let query_text = picker.query_text.clone();
     let list_focus = picker.list_focus.clone();
     let target = state.clone();
     let palette = *theme;
+    // Opening the list or revealing a row can put it under a stationary pointer.
+    // Keep the keyboard's highlight until the pointer actually moves.
+    let pointer = window.mouse_position();
     let draw = move |row: usize, window: &mut Window, cx: &mut App| {
         let theme = &palette;
         let Some(ix) = index.item(row) else {
@@ -382,13 +407,15 @@ pub(crate) fn list<S: Chooser>(
                 .when(disabled, |option| option.fade(Fade::Disabled))
                 .child(content)
                 .when(!disabled, |option| {
-                    option.on_hover(cx.listener(move |state, hovered: &bool, _, cx| {
-                        if *hovered && state.picker().highlighted != Some(row) {
+                    option.on_mouse_move(cx.listener(move |state, event: &gpui::MouseMoveEvent, _, cx| {
+                        if event.position != pointer && state.picker().highlighted != Some(row) {
                             state.picker_mut().highlighted = Some(row);
                             cx.notify();
                         }
                     })).on_click(cx.listener(move |state, _, window, cx| state.choose(row, window, cx)))
-                });
+                })
+                .test_support()
+                .a11y_disabled(disabled);
             if let Some(header) = header {
                 div().flex().flex_col().flex_none().child(header).child(option).into_any_element()
             } else {
@@ -397,18 +424,25 @@ pub(crate) fn list<S: Chooser>(
         })
     };
     let max_height = rows.max_height.unwrap_or_else(|| unit(MAX_HEIGHT).into());
-    let options = if let Some(scroll) = scroll {
-        gpui::list(scroll, draw)
+    let bar = match &scroll {
+        Viewport::Rows(handle) => Scrollbar::vertical(handle),
+        Viewport::Virtual(handle) => Scrollbar::vertical(handle),
+    }
+    .id("options-scrollbar");
+    let options = match scroll {
+        Viewport::Virtual(scroll) => gpui::list(scroll, draw)
             .h(max_height)
+            .min_h_0()
             .w_full()
-            .into_any_element()
-    } else {
-        div()
+            .into_any_element(),
+        Viewport::Rows(scroll) => div()
             .id("options")
             .flex()
             .flex_col()
             .max_h(max_height)
+            .min_h_0()
             .overflow_y_scroll()
+            .track_scroll(&scroll)
             .children((0..count).map(|row| draw(row, window, cx)))
             .when(count == 0, |list| {
                 list.child(
@@ -425,10 +459,21 @@ pub(crate) fn list<S: Chooser>(
                         ),
                 )
             })
-            .into_any_element()
+            .into_any_element(),
     };
+    let room = room(window);
+    let edges = state.downgrade();
     let surface = floating(theme)
+        .max_w(room.width)
+        .max_h((room.height - unit_in(window, GAP)).max(px(0.)))
         .when_some(rows.width, |surface, width| {
+            let width = match width {
+                Length::Definite(width) => width
+                    .to_pixels(room.width.into(), window.rem_size())
+                    .min(room.width)
+                    .into(),
+                Length::Auto => Length::Auto,
+            };
             if rows.variable_item_height || count > 12 {
                 surface.w(width)
             } else {
@@ -438,19 +483,41 @@ pub(crate) fn list<S: Chooser>(
         .child(
             div()
                 .id("listbox")
+                .test_support()
                 .debug_selector(|| "listbox".to_owned())
                 .relative()
                 .role(gpui::Role::ListBox)
                 .when_some(rows.label, gpui::StatefulInteractiveElement::aria_label)
                 .track_focus(&list_focus)
                 .occlude()
+                .when(use_edges, |list| {
+                    list.on_key_down(move |event, window, cx| {
+                        if event.keystroke.modifiers.modified() {
+                            return;
+                        }
+                        let step = match event.keystroke.key.as_str() {
+                            "home" => 1,
+                            "end" => -1,
+                            _ => return,
+                        };
+                        _ = edges.update(cx, |state, cx| {
+                            state.picker_mut().highlighted = None;
+                            state.picker_mut().step(step, cx);
+                            cx.notify();
+                        });
+                        window.prevent_default();
+                        cx.stop_propagation();
+                    })
+                })
                 .on_mouse_down_out(move |_, window, cx| on_mouse_down_out(window, cx))
                 .flex()
                 .flex_col()
+                .min_h_0()
+                .min_w_0()
                 .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
                     list.child(
-                        div().pb(unit(Space::Tight.px())).child(
+                        div().flex_none().pb(unit(Space::Tight.px())).child(
                             Input::new(&query)
                                 .prefix(IconName::Search)
                                 .with_size(Size::Small),
@@ -458,6 +525,7 @@ pub(crate) fn list<S: Chooser>(
                     )
                 })
                 .child(options)
+                .child(bar)
                 .when_some(rows.footer, |list, footer| {
                     list.child(
                         div()
@@ -481,7 +549,7 @@ pub(crate) fn list<S: Chooser>(
                     gpui::Anchor::TopLeft,
                     state.read(cx).picker().bounds.bottom_left(),
                 )
-                .margin(px(8.))
+                .margin(WINDOW_MARGIN)
                 .child(div().mt(unit(GAP)).child(surface)),
             )
             .with_priority(1),

@@ -977,17 +977,18 @@ impl Render for PopupMenu {
         let entity = cx.entity();
         // Placement moves the box but cannot shrink it. Keep the frame and the menu's
         // own padding inside the available room, including when the window is resized.
-        let viewport = window.viewport_size();
-        let margin = super::WINDOW_MARGIN + window.client_inset().unwrap_or_default();
+        let available = crate::popover::room(window);
         let frame = unit_in(window, BORDER) * 2.;
-        let room = (viewport.height - margin * 2.).max(px(0.));
+        let room = available.height;
         let padding = unit_in(window, Space::Tight.px()) * 2.;
         let max_height = match self.max_height {
             Some(height) => height.min(room),
-            None if self.scrollable || self.items.len() > LONG_MENU => (viewport.height * 0.5)
-                .min(unit_in(window, MAX_HEIGHT))
-                .max(unit_in(window, ROW) + padding + frame)
-                .min(room),
+            None if self.scrollable || self.items.len() > LONG_MENU => {
+                (window.viewport_size().height * 0.5)
+                    .min(unit_in(window, MAX_HEIGHT))
+                    .max(unit_in(window, ROW) + padding + frame)
+                    .min(room)
+            }
             None => room,
         };
         let rows_height = (max_height - frame - padding).max(px(0.));
@@ -996,7 +997,7 @@ impl Render for PopupMenu {
         {
             self.scroll.scroll_to_item(ix);
         }
-        let width = (viewport.width - margin * 2. - frame).max(px(0.));
+        let width = (available.width - frame).max(px(0.));
         let max_width = self.max_width.unwrap_or(width).min(width);
         let min_width = self
             .min_width

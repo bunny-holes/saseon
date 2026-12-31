@@ -27,6 +27,19 @@ pub(crate) const BORDER: f32 = 1.;
 /// How far a floating box stands from its control.
 pub(crate) const GAP: f32 = 4.;
 
+/// Edge clearance used by GPUI Base when it positions a popup inside the window.
+pub(crate) const WINDOW_MARGIN: Pixels = px(8.);
+
+/// Space for a floating panel, including its border. The positioner can move it but cannot shrink it.
+pub(crate) fn room(window: &Window) -> gpui::Size<Pixels> {
+    let viewport = window.viewport_size();
+    let edges = (WINDOW_MARGIN + window.client_inset().unwrap_or_default()) * 2.;
+    gpui::size(
+        (viewport.width - edges).max(px(0.)),
+        (viewport.height - edges).max(px(0.)),
+    )
+}
+
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
 /// 1px ink line cut at its top right corner, and its shadow, in which the cut goes on. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {

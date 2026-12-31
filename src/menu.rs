@@ -3,8 +3,7 @@
 
 use gpui::{App, KeyBinding};
 
-// The same edge clearance as gpui_base::Popup uses for dropdowns.
-const WINDOW_MARGIN: gpui::Pixels = gpui::px(8.);
+use crate::popover::WINDOW_MARGIN;
 
 pub(crate) mod context_menu;
 mod dropdown_menu;
