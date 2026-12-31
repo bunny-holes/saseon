@@ -1,86 +1,202 @@
-//! Drop targets are local to a menu and a parent. Edge scrolling lives as long
-//! as the drag, including when the source row has scrolled out of the list.
+//! While a row is dragged, one target lies over its whole menu. From the row under the pointer it goes up to
+//! the sibling of the dragged row, and takes that sibling and the rows it shows as one group. One [`Landing`]
+//! places the insertion line and dispatches the drop, so nothing lands where no line stands. Edge scrolling
+//! lives as long as the drag, including when the source row has scrolled out of the list.
 
-use std::{cell::OnceCell, rc::Rc};
+use std::cell::{Cell, OnceCell, RefCell};
+use std::rc::Rc;
 
 use gpui::{
-    App, AppContext as _, Context, Div, ElementId, Entity, EntityId, InteractiveElement as _,
-    IntoElement, ListState, ParentElement as _, Render, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px, relative,
+    Anchor, App, AppContext as _, Bounds, Context, Div, ElementId, Entity, EntityId,
+    InteractiveElement as _, IntoElement, ListState, ParentElement as _, Pixels, Render,
+    SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window, anchored, canvas,
+    div, point, px,
 };
-use gpui_base::AutoScroll;
+use gpui_base::{AutoScroll, TestSupportExt as _};
 
 use crate::draw::Stroke;
-use crate::theme::ActiveTheme as _;
+use crate::space::Space;
+use crate::styled::ThemeStyled as _;
+use crate::text::Step;
+use crate::theme::{ActiveTheme as _, unit};
 
 pub(super) type Move = Rc<dyn Fn(&ElementId, bool, &mut Window, &mut App)>;
 
-struct Drag {
-    scope: (EntityId, Option<ElementId>),
-    source: ElementId,
+/// Where a menu stands in its window, for the preview of a row that is carried over it.
+pub(super) type Area = Rc<Cell<Bounds<Pixels>>>;
+
+/// The row that is carried. It stays in its menu and under its parent.
+pub(super) struct Drag {
+    pub(super) menu: EntityId,
+    pub(super) parent: Option<ElementId>,
+    pub(super) source: ElementId,
     edge: OnceCell<Entity<Edge>>,
 }
 
-struct Preview(SharedString);
+/// What a release at the pointer does.
+pub(super) struct Landing {
+    /// What the sibling the row lands beside does with it.
+    pub(super) moved: Move,
+    /// Past the last row the sibling shows, or else before the sibling.
+    pub(super) after: bool,
+    /// The insertion line, at that end of the sibling's group.
+    pub(super) line: Bounds<Pixels>,
+}
 
-impl Render for Preview {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .px(px(8.))
-            .py(px(4.))
-            .bg(cx.theme().panel())
-            .text_color(cx.theme().ink())
-            .border_1()
-            .border_color(cx.theme().ring())
-            .child(self.0.clone())
+/// How thick the insertion line is.
+pub(super) const LINE: Pixels = px(Stroke::Mark.px());
+
+/// Where the rows of a menu stand in the frame it last drew, from the top. A row out of view is not among them.
+#[derive(Default)]
+pub(super) struct Drawn(RefCell<Vec<(usize, Bounds<Pixels>)>>);
+
+impl Drawn {
+    /// Notes a row as it is laid out, each after the ones above it. A list that lays its rows out once more in
+    /// the same frame starts over.
+    pub(super) fn note(&self, row: usize, bounds: Bounds<Pixels>, window: &Window) {
+        let mut rows = self.0.borrow_mut();
+        if rows.last().is_some_and(|&(last, _)| last >= row) {
+            rows.clear();
+        }
+        if bounds.intersects(&window.content_mask().bounds) {
+            rows.push((row, bounds));
+        }
+    }
+
+    /// The row at the height `y`, to which the space above it belongs. Under them all it is the last one.
+    pub(super) fn at(&self, y: Pixels) -> Option<(usize, Bounds<Pixels>)> {
+        let rows = self.0.borrow();
+        rows.iter()
+            .find(|(_, bounds)| y < bounds.bottom())
+            .or(rows.last())
+            .copied()
+    }
+
+    /// Where `row` stands, if it is in view.
+    pub(super) fn get(&self, row: usize) -> Option<Bounds<Pixels>> {
+        let rows = self.0.borrow();
+        rows.iter()
+            .find(|(ix, _)| *ix == row)
+            .map(|&(_, bounds)| bounds)
+    }
+
+    /// The top of a line between `row` and the one above it: halfway from one to the other, or inside the only
+    /// one of the two in view.
+    pub(super) fn seam(&self, row: usize) -> Option<Pixels> {
+        let above = row.checked_sub(1).and_then(|above| self.get(above));
+        match (above, self.get(row)) {
+            (Some(above), Some(below)) => Some((above.bottom() + below.top() - LINE) / 2.),
+            (Some(above), None) => Some(above.bottom() - LINE),
+            (None, below) => below.map(|below| below.top()),
+        }
     }
 }
 
+/// The name of the carried row. It stands beside the menu, so the rows and the line between them can be read.
+struct Preview {
+    label: SharedString,
+    menu: Area,
+}
+
+impl Render for Preview {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = *cx.theme();
+        let pointer = window.mouse_position();
+        let mut host = self.menu.get();
+        // Away from the menu there is nothing to keep clear, and it goes with the pointer.
+        if pointer.x < host.left() || pointer.x > host.right() {
+            host.origin.x = pointer.x;
+            host.size.width = px(0.);
+        }
+        host.origin.y = pointer.y;
+        host.size.height = px(0.);
+        anchored()
+            .anchor(Anchor::LeftCenter)
+            .attach(host, Anchor::RightCenter)
+            .offset(point(px(Space::Near.px()), px(0.)))
+            .child(
+                div()
+                    .id("sidebar-drag-preview")
+                    .debug_selector(|| "sidebar-drag-preview".to_owned())
+                    .flex()
+                    .max_w(super::DEFAULT_WIDTH)
+                    .px(unit(8.))
+                    .py(unit(4.))
+                    .step(Step::Body)
+                    .bg(theme.panel())
+                    .text_color(theme.ink())
+                    .border_1()
+                    .border_color(theme.ring())
+                    .child(div().min_w_0().truncate().child(self.label.clone()))
+                    .test_support(),
+            )
+    }
+}
+
+/// Lets `line` be carried. What takes it is the [`target`] of its menu.
 pub(super) fn attach(
     line: Stateful<Div>,
     menu: EntityId,
+    area: Area,
     parent: Option<ElementId>,
-    id: &ElementId,
+    source: ElementId,
     label: SharedString,
-    moved: &Move,
-    cx: &App,
 ) -> Stateful<Div> {
-    let scope = (menu, parent);
     let drag = Drag {
-        scope: scope.clone(),
-        source: id.clone(),
+        menu,
+        parent,
+        source,
         edge: OnceCell::new(),
     };
-    let line = line.on_drag(drag, move |_, _, _, cx| cx.new(|_| Preview(label.clone())));
-    if !cx.has_active_drag() {
-        return line;
-    }
-    line.children([false, true].map(|after| {
-        let scope = scope.clone();
-        let id = id.clone();
-        let moved = moved.clone();
-        let target = div().absolute().left_0().right_0();
-        let target = if after {
-            target.top(relative(0.5)).bottom_0()
-        } else {
-            target.top_0().bottom(relative(0.5))
-        };
-        target
-            .can_drop(move |data, _, _| {
-                data.downcast_ref::<Drag>()
-                    .is_some_and(|drag| drag.scope == scope && drag.source != id)
-            })
-            .drag_over::<Drag>(move |style, _, _, cx| {
-                let width = px(Stroke::Mark.px());
-                let style = style.border_color(cx.theme().ring());
-                if after {
-                    style.border_b(width)
-                } else {
-                    style.border_t(width)
-                }
-            })
-            .on_drop(move |drag: &Drag, window, cx| moved(&drag.source, after, window, cx))
-    }))
+    line.on_drag(drag, move |_, _, _, cx| {
+        let (label, menu) = (label.clone(), area.clone());
+        cx.new(|_| Preview { label, menu })
+    })
+}
+
+/// The one target of a menu, over all its rows. A target of a row's own would keep the drag from the group
+/// around it, since GPUI ends a drag at the first target under the pointer, even at one that turns it down.
+pub(super) fn target(
+    area: Area,
+    landing: impl Fn(&Drag, &Window, &App) -> Option<Landing> + 'static,
+) -> impl IntoElement {
+    let landing = Rc::new(landing);
+    let (allowed, shown) = (landing.clone(), landing.clone());
+    let line: Rc<Cell<Option<Bounds<Pixels>>>> = Rc::default();
+    let painted = line.clone();
+    div()
+        .absolute()
+        .inset_0()
+        .can_drop(move |data, window, cx| {
+            data.downcast_ref::<Drag>()
+                .is_some_and(|drag| allowed(drag, window, cx).is_some())
+        })
+        // GPUI asks for this style as it paints the target, under a pointer nothing else covers. The rows are
+        // laid out by then, so the line is at the place they have in this frame, also after a scroll.
+        .drag_over::<Drag>(move |style, drag, window, cx| {
+            line.set(shown(drag, window, cx).map(|landing| landing.line));
+            style
+        })
+        .on_drop(move |drag: &Drag, window, cx| {
+            if let Some(Landing { moved, after, .. }) = landing(drag, window, cx) {
+                moved(&drag.source, after, window, cx);
+            }
+        })
+        .child(
+            canvas(
+                move |bounds, _, _| area.set(bounds),
+                move |_, (), window, cx| {
+                    if let Some(mut line) = painted.take() {
+                        // A row that is cut off at the edge of the view still shows its line there.
+                        let view = window.content_mask().bounds;
+                        line.origin.y = line.origin.y.min(view.bottom() - LINE).max(view.top());
+                        window.paint_quad(gpui::fill(line, cx.theme().ring()));
+                    }
+                },
+            )
+            .absolute()
+            .inset_0(),
+        )
 }
 
 struct Edge {
@@ -99,7 +215,7 @@ pub(super) fn scroll(
         let Some(drag) = event
             .dragged_item()
             .downcast_ref::<Drag>()
-            .filter(|d| d.scope.0 == menu)
+            .filter(|drag| drag.menu == menu)
         else {
             return;
         };
@@ -134,3 +250,6 @@ pub(super) fn scroll(
         });
     })
 }
+
+#[cfg(test)]
+mod tests;

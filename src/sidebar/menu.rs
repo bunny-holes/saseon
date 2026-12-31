@@ -4,6 +4,7 @@
 use std::{
     borrow::Cow,
     cell::{Cell, RefCell},
+    cmp::Ordering,
     collections::HashMap,
     rc::Rc,
 };
@@ -12,8 +13,8 @@ use gpui::{
     AnyElement, App, Bounds, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
     IntoElement, KeyDownEvent, KeyboardButton, KeyboardClickEvent, ListOffset, ListState,
     Modifiers, MouseButton, ParentElement as _, Pixels, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, list, prelude::FluentBuilder as _,
-    px,
+    StatefulInteractiveElement as _, Styled as _, Window, div, list, point,
+    prelude::FluentBuilder as _, px, size,
 };
 use gpui_base::{
     ElementExt as _, LayoutDirection, LogicalStyledExt as _, StyledExt as _, TestSupportExt as _,
@@ -113,7 +114,9 @@ impl SidebarMenuItem {
         self
     }
 
-    /// Actions shown in the suffix slot under the pointer and on keyboard focus.
+    /// Actions shown in the suffix slot under the pointer and on keyboard focus. A button that the
+    /// [`suffix`](Self::suffix) has too, under the same id, is one button: it takes a press that began before
+    /// the actions came.
     #[must_use]
     pub fn actions<E: IntoElement>(
         mut self,
@@ -170,7 +173,13 @@ impl SidebarMenuItem {
         self
     }
 
-    /// Accept a sibling's drop. The callback receives its id and whether it landed after this row.
+    /// Let the row be dragged among its siblings, and accept a drop of one of them. The callback receives
+    /// the dragged sibling's id and whether it landed after this row.
+    ///
+    /// The row and the rows it shows take a drop as one group: before the row or after the last of them,
+    /// whichever is nearer. The insertion line stands at that end, and the drop does nothing while the end is
+    /// out of view. A group never lands inside another one, and a row never leaves its parent or its menu. A
+    /// disabled row and one without this callback stay where they are and accept no drop.
     #[must_use]
     pub fn on_reorder(
         mut self,
@@ -184,6 +193,7 @@ impl SidebarMenuItem {
 /// State retained when an item scrolls out of view.
 struct State {
     focus: FocusHandle,
+    area: reorder::Area,
     current: Option<(usize, ElementId)>,
     reveal: Cell<bool>,
     hovered: Option<ElementId>,
@@ -296,6 +306,7 @@ pub(super) struct Source {
 
 struct Tree {
     state: Entity<State>,
+    drawn: reorder::Drawn,
     rows: Rc<[SidebarRow]>,
     initial: Option<usize>,
     source: Option<Source>,
@@ -360,6 +371,7 @@ impl SidebarMenu {
     ) -> AnyElement {
         let state = window.use_keyed_state((id.clone(), "tree"), cx, |_, cx| State {
             focus: cx.focus_handle().tab_stop(true),
+            area: Rc::default(),
             current: None,
             reveal: Cell::default(),
             hovered: None,
@@ -392,6 +404,7 @@ impl SidebarMenu {
             });
         let menu = Rc::new(Tree {
             state,
+            drawn: reorder::Drawn::default(),
             rows: index.rows,
             initial: index.initial,
             source: self.source,
@@ -473,6 +486,14 @@ impl SidebarMenu {
             frame = frame
                 .gap_by(Space::Hair)
                 .children((0..menu.rows.len()).map(|ix| menu.row(ix, current, window, cx)));
+        }
+        // After the rows, whose places it reads.
+        if cx.has_active_drag() {
+            let tree = menu.clone();
+            frame = frame.child(reorder::target(
+                menu.state.read(cx).area.clone(),
+                move |drag, window, cx| tree.landing(drag, window, cx),
+            ));
         }
         // Keep an open menu and its focus alive if its row scrolls out of view.
         frame = frame.children(menu.context.read(cx).overlay());
@@ -871,16 +892,18 @@ impl Tree {
                             .cloned()
                     }
                 };
+                // One slot for both, so an element that is in each of them, such as a button that is
+                // always there, stays the same one. A press that comes before the first frame under the
+                // pointer would otherwise lose its button before the release.
+                let slot = div().id("actions");
                 if let Some(group) = group {
                     line = line.child(
-                        div()
-                            .id("actions")
-                            .track_focus(&group)
+                        slot.track_focus(&group)
                             .flex_none()
                             .child(action(window, cx)),
                     );
                 } else if let Some(suffix) = &item.suffix {
-                    line = line.child(suffix(window, cx));
+                    line = line.child(slot.child(suffix(window, cx)));
                 }
             } else if let Some(suffix) = &item.suffix {
                 line = line.child(suffix(window, cx));
@@ -910,17 +933,14 @@ impl Tree {
         } else if let Some(listener) = action_hover {
             line = line.on_hover(listener);
         }
-        if !row.disabled
-            && let Some(callback) = details.and_then(|d| d.reorder.as_ref())
-        {
+        if !row.disabled && details.is_some_and(|d| d.reorder.is_some()) {
             line = reorder::attach(
                 line,
                 self.state.entity_id(),
-                row.parent.map(|p| self.rows[p].id.clone()),
-                &row.id,
+                self.state.read(cx).area.clone(),
+                self.parent(ix).cloned(),
+                row.id.clone(),
                 item.label.clone(),
-                callback,
-                cx,
             );
         }
         let line = line.test_support();
@@ -937,13 +957,18 @@ impl Tree {
         } else {
             line.into_any_element()
         };
-        let inset = u16::try_from(row.depth.min(8)).unwrap_or(8);
+        let (current, dragging) = (current == Some(ix), cx.has_active_drag());
         div()
-            .when(current == Some(ix), |container| {
+            .when(current || dragging, |container| {
                 super::measure_row(container, move |bounds, window, cx| {
-                    measure.current_bounds.set(bounds);
-                    if measure.state.read(cx).reveal.replace(false) {
-                        window.request_autoscroll(bounds);
+                    if dragging {
+                        measure.drawn.note(ix, bounds, window);
+                    }
+                    if current {
+                        measure.current_bounds.set(bounds);
+                        if measure.state.read(cx).reveal.replace(false) {
+                            window.request_autoscroll(bounds);
+                        }
                     }
                 })
             })
@@ -951,9 +976,67 @@ impl Tree {
             .flex_none()
             .w_full()
             .min_w_0()
-            .ps(px(12. * f32::from(inset)), cx)
+            .ps(self.inset(ix), cx)
             .child(row_content)
             .into_any_element()
+    }
+
+    /// The id of the row that `ix` is under.
+    fn parent(&self, ix: usize) -> Option<&ElementId> {
+        self.rows[ix].parent.map(|parent| &self.rows[parent].id)
+    }
+
+    /// How far the level of a row sets it in.
+    fn inset(&self, ix: usize) -> Pixels {
+        let steps = u16::try_from(self.rows[ix].depth.min(8)).unwrap_or(8);
+        px(12. * f32::from(steps))
+    }
+
+    /// Where a release at the pointer puts the dragged row. The sibling under the pointer and the rows it shows
+    /// are one group, which takes the row at the end that is nearer in rows. That end has to be in view: the
+    /// insertion line stands there.
+    fn landing(&self, drag: &reorder::Drag, window: &Window, cx: &App) -> Option<reorder::Landing> {
+        if drag.menu != self.state.entity_id() {
+            return None;
+        }
+        let pointer = window.mouse_position().y;
+        let (under, place) = self.drawn.at(pointer)?;
+        let mut first = under;
+        while self.parent(first) != drag.parent.as_ref() {
+            first = self.rows[first].parent?;
+        }
+        let row = &self.rows[first];
+        if row.disabled || row.id == drag.source {
+            return None;
+        }
+        let item = self.item(first, window, cx);
+        let moved = item.details.as_deref()?.reorder.clone()?;
+        let next = (first + 1..self.rows.len())
+            .find(|&ix| self.rows[ix].depth <= row.depth)
+            .unwrap_or(self.rows.len());
+        // Counted in rows, since the height of those out of view is not known. The row in the middle of an odd
+        // number of them is parted at its own middle.
+        let after = match (2 * (under - first) + 1).cmp(&(next - first)) {
+            Ordering::Less => false,
+            Ordering::Equal => pointer >= place.center().y,
+            Ordering::Greater => true,
+        };
+        let (end, seam) = if after {
+            (next - 1, next)
+        } else {
+            (first, first)
+        };
+        let place = self.drawn.get(end)?;
+        // The line starts where the sibling does, not its last child.
+        let out = self.inset(end) - self.inset(first);
+        let mut line = Bounds::new(
+            point(place.left(), self.drawn.seam(seam)?),
+            size(place.size.width + out, reorder::LINE),
+        );
+        if !LayoutDirection::global(cx).is_rtl() {
+            line.origin.x -= out;
+        }
+        Some(reorder::Landing { moved, after, line })
     }
 
     fn hover(&self, ix: usize, inside: bool, cx: &mut App) {
@@ -1046,7 +1129,7 @@ impl Tree {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{sidebar::SidebarItem as _, test::TestWindowExt as _};
+    use crate::{button::Button, sidebar::SidebarItem as _, test::TestWindowExt as _};
     use gpui::{Context, ListAlignment, Render, TestAppContext};
 
     struct Outline {
@@ -1112,6 +1195,79 @@ mod tests {
         window.run_until_parked();
         assert!(window.debug_bounds("row-action").is_none());
         assert!(window.debug_bounds("tip").is_none());
+    }
+
+    /// A row with a button that is always there, beside one that comes with the pointer. Both keep their
+    /// presses from the row, so a press let go elsewhere never opens it.
+    #[derive(Default)]
+    struct AddRow {
+        added: Rc<Cell<usize>>,
+        opened: Rc<Cell<usize>>,
+    }
+
+    impl Render for AddRow {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let (added, opened) = (self.added.clone(), self.opened.clone());
+            let rows = [SidebarRow::new("entry", 0)].into_iter().collect();
+            let tree = SidebarMenu::from_rows(rows, move |_, _, _| {
+                let buttons = |more: bool| {
+                    let added = added.clone();
+                    move |_: &mut Window, _: &mut App| {
+                        let added = added.clone();
+                        div()
+                            .flex()
+                            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                            .when(more, |buttons| {
+                                buttons
+                                    .child(Button::new("more").label("More").on_click(|_, _, _| {}))
+                            })
+                            .child(Button::new("add").label("Add").on_click(move |_, _, cx| {
+                                cx.stop_propagation();
+                                added.set(added.get() + 1);
+                            }))
+                    }
+                };
+                let opened = opened.clone();
+                SidebarMenuItem::new("Entry")
+                    .suffix(buttons(false))
+                    .actions(buttons(true))
+                    .on_click(move |_, _, _| opened.set(opened.get() + 1))
+            });
+            div().size_full().child(tree.render("outline", window, cx))
+        }
+    }
+
+    #[gpui::test]
+    fn a_press_before_the_first_hover_stays_with_its_button(cx: &mut TestAppContext) {
+        let left = MouseButton::Left;
+        for (let_go_on_it, expected) in [(true, (1, 0)), (false, (0, 0))] {
+            let row = AddRow::default();
+            let (added, opened) = (row.added.clone(), row.opened.clone());
+            let (_, mut window) = crate::test::open(cx, move |_, _| row);
+            window.simulate_resize(size(px(280.), px(180.)));
+            window.simulate_mouse_move(point(px(20.), px(160.)), None, Modifiers::none());
+            window.run_until_parked();
+            assert!(window.debug_bounds("more").is_none());
+            let add = window.debug_bounds("add").expect("the button at rest");
+            let entry = window.debug_bounds("entry").expect("row");
+            let words = point(entry.left() + px(30.), entry.center().y);
+
+            // The pointer comes with the press, so the actions come between it and the release.
+            window.simulate_mouse_down(add.center(), left, Modifiers::none());
+            window.run_until_parked();
+            assert!(window.debug_bounds("more").is_some());
+            assert_eq!(window.debug_bounds("add"), Some(add));
+            let end = if let_go_on_it { add.center() } else { words };
+            window.simulate_mouse_move(end, left, Modifiers::none());
+            window.simulate_mouse_up(end, left, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!((added.get(), opened.get()), expected);
+
+            // The rest of the row still opens it.
+            window.simulate_click(words, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!((added.get(), opened.get()), (expected.0, 1));
+        }
     }
 
     #[gpui::test]
