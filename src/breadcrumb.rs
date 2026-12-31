@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui::{
     App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, svg,
+    prelude::FluentBuilder as _, svg,
 };
 
 use crate::a11y::static_text;
@@ -14,6 +14,7 @@ use crate::link::Link;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -172,7 +173,7 @@ impl RenderOnce for Breadcrumb {
                         row.child(
                             svg()
                                 .path(IconName::ChevronRight.path())
-                                .size(px(12.))
+                                .size(unit(12.))
                                 .flex_none()
                                 .text_color(theme.muted()),
                         )
@@ -187,6 +188,7 @@ mod tests {
     use gpui::{Context, Render};
 
     use super::*;
+    use gpui::px;
 
     struct Probe;
 

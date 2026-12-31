@@ -3,7 +3,7 @@
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    StyleRefinement, Styled as _, Window, div, prelude::FluentBuilder as _, svg,
 };
 
 use crate::button::{Button, ButtonVariants as _};
@@ -12,6 +12,7 @@ use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::{Step, Text};
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -269,16 +270,16 @@ impl RenderOnce for Alert {
                     strip.items_center()
                 }
             })
-            .gap(px(measures.gap))
+            .gap(unit(measures.gap))
             .w_full()
-            .min_h(px(measures.height))
-            .pl(px(measures.inset))
-            .pr(px(if self.close.is_some() {
+            .min_h(unit(measures.height))
+            .pl(unit(measures.inset))
+            .pr(unit(if self.close.is_some() {
                 6.
             } else {
                 measures.inset
             }))
-            .py(px(measures.inset / 2.))
+            .py(unit(measures.inset / 2.))
             .bg(theme.panel())
             .map(|strip| {
                 if self.banner {
@@ -297,8 +298,8 @@ impl RenderOnce for Alert {
                         self.icon
                             .unwrap_or_else(|| self.variant.icon().path().into()),
                     )
-                    .size(px(measures.icon))
-                    .when(tall, |icon| icon.mt(px(lead)))
+                    .size(unit(measures.icon))
+                    .when(tall, |icon| icon.mt(unit(lead)))
                     .text_color(tone),
             )
             .child(
@@ -307,7 +308,7 @@ impl RenderOnce for Alert {
                     .min_w_0()
                     .flex()
                     .flex_col()
-                    .gap(px(2.))
+                    .gap(unit(2.))
                     .when_some(title, |words, title| {
                         words.child(
                             div()
@@ -346,6 +347,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     struct Probe {
         shown: bool,

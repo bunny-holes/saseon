@@ -35,7 +35,8 @@ fn scroll(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     div()
         .id("releases")
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .h(px(168.))
         .bg(theme.panel())
         .overflow_y_scrollbar()
@@ -58,7 +59,8 @@ fn both(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     div()
         .id("grid")
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .h(px(168.))
         .bg(theme.panel())
         .overflow_scrollbar()
@@ -85,7 +87,8 @@ fn strip(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     let handle = &demo.strip;
     div()
         .id("column")
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .h(px(168.))
         .bg(theme.panel())
         .overflow_y_scrollbar()
@@ -133,7 +136,8 @@ fn glide(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     let scroll = &demo.releases;
     div()
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .flex()
         .flex_col()
         .gap(px(8.))

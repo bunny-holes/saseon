@@ -30,7 +30,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, px, svg,
+    RenderOnce, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base::{StyledExt as _, TreeEntryState};
 pub use gpui_base::{TreeEntry, TreeEvent, TreeItem, TreeState};
@@ -42,6 +42,7 @@ use crate::menu::{ContextMenuExt as _, PopupMenu};
 use crate::scroll::ScrollableElement as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone, making, turned};
 
 /// A row's height.
@@ -180,13 +181,13 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
     let row = div()
         .id("row")
         .relative()
-        .h(px(ROW))
+        .h(unit(ROW))
         .w_full()
         .flex()
         .items_center()
-        .gap(px(6.))
-        .pl(px(8. + INDENT * entry.depth() as f32))
-        .pr(px(8.))
+        .gap(unit(6.))
+        .pl(unit(8. + INDENT * entry.depth() as f32))
+        .pr(unit(8.))
         .step(Step::Body)
         .tone(Tone::Ink, &theme)
         .map(|row| {
@@ -202,13 +203,13 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
         .when(disabled, |row| row.fade(Fade::Disabled))
         .child(
             div()
-                .size(px(CHEVRON))
+                .size(unit(CHEVRON))
                 .flex_none()
                 .when_some(chevron, |slot, chevron| {
                     slot.child(
                         svg()
                             .path(chevron.path())
-                            .size(px(CHEVRON))
+                            .size(unit(CHEVRON))
                             .text_color(theme.muted()),
                     )
                 }),
@@ -282,6 +283,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, ThemeMode};
+    use gpui::px;
 
     struct Probe {
         files: Entity<TreeState>,

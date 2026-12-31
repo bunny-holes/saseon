@@ -44,6 +44,8 @@ use crate::text::Step;
 use crate::theme::palettes::{
     AMBER, BLUE, COOL_GREY, EMERALD, GREEN, ICE, LEAF, MINT, ORANGE, RED, ROSE, YELLOW,
 };
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Palette, Shade, Theme, Tone, floats};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -252,14 +254,14 @@ fn row(
     let theme = *theme;
     div()
         .flex()
-        .gap(px(4.))
+        .gap(unit(4.))
         .children(colors.into_iter().enumerate().map(|(at, color)| {
             let hovered = state.clone();
             let clicked = state.clone();
             let selected = chosen == Some(color);
             ColorSwatch::new((name, at), color)
                 .selected(selected)
-                .size(px(SWATCH))
+                .size(unit(SWATCH))
                 .bg(color)
                 .border_1()
                 .border_color(theme.hair())
@@ -268,7 +270,7 @@ fn row(
                     swatch.child(
                         div()
                             .absolute()
-                            .inset(px(-3.))
+                            .inset(unit(-3.))
                             .border_2()
                             .border_color(theme.ink()),
                     )
@@ -316,21 +318,21 @@ impl RenderOnce for ColorPicker {
                 .relative()
                 .flex()
                 .items_center()
-                .gap(px(8.))
+                .gap(unit(8.))
                 .w_full()
-                .h(px(side))
-                .pl(px(if small { 8. } else { 12. }))
-                .pr(px(if small { 4. } else { 8. }))
+                .h(sized(self.size, side))
+                .pl(unit(if small { 8. } else { 12. }))
+                .pr(unit(if small { 4. } else { 8. }))
                 .bg(theme.panel())
                 .border_1()
                 .border_color(if focused { theme.ink() } else { theme.hair() })
                 .font_family(crate::theme::SANS)
-                .text_size(px(if small { 12. } else { 14. }))
-                .line_height(px(if small { 16. } else { 20. }))
+                .text_size(unit(if small { 12. } else { 14. }))
+                .line_height(unit(if small { 16. } else { 20. }))
                 .child(
                     div()
                         .flex_none()
-                        .size(px(if small { 12. } else { 16. }))
+                        .size(unit(if small { 12. } else { 16. }))
                         .border_1()
                         .border_color(theme.hair())
                         .when_some(shown, gpui::Styled::bg),
@@ -359,7 +361,7 @@ impl RenderOnce for ColorPicker {
                             }
                             .path(),
                         )
-                        .size(px(16.))
+                        .size(unit(16.))
                         .text_color(theme.muted()),
                 )
                 .when(keyboard, |field| {
@@ -370,8 +372,8 @@ impl RenderOnce for ColorPicker {
             div()
                 .relative()
                 .flex_none()
-                .size(px(side))
-                .p(px(4.))
+                .size(sized(self.size, side))
+                .p(unit(4.))
                 .bg(theme.panel())
                 .border_1()
                 .border_color(if focused { theme.ink() } else { theme.hair() })
@@ -414,7 +416,7 @@ impl RenderOnce for ColorPicker {
             div().absolute().top_full().left_0().child(
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
-                        div().mt(px(GAP)).child(floats(
+                        div().mt(unit(GAP)).child(floats(
                             floating(&theme).child(
                                 div()
                                     .id("palette")
@@ -424,8 +426,8 @@ impl RenderOnce for ColorPicker {
                                     })
                                     .flex()
                                     .flex_col()
-                                    .gap(px(8.))
-                                    .p(px(12.))
+                                    .gap(unit(8.))
+                                    .p(unit(12.))
                                     .children(rows)
                                     .child(Input::new(&hex).with_size(Size::Small)),
                             ),
@@ -473,7 +475,7 @@ impl RenderOnce for ColorPicker {
             .relative()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(unit(8.))
             .when(field, Styled::w_full)
             .refine_style(&self.style)
             .child(square)

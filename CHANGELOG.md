@@ -15,9 +15,40 @@ says so here with how to move.
 
 - Dismissing a context menu leaves focus in a dialog opened by the chosen command.
 
+- Parts grow with the window's text. Their heights, paddings, gaps, icons and text were fixed in pixels, so in
+  a zoomed window the words outgrew the control round them. At the default text size nothing moves. Use
+  `theme::unit` for an app's own measures. The window's own bar keeps its height.
+- A `TabBar` and a `ToggleGroup` in a row give way to a narrow room: their words end in an ellipsis, and the
+  counts beside them stay. An extra small one has 8px beside its words in place of 10. A `ButtonGroup`, a
+  `Checkbox`, a `Radio` and a `Switch` give way too, and the buttons of a `Pagination` and an `AlertDialog`
+  take another line.
+- A press on a button, a toolbar or another control in `TitleBar` no longer starts moving the window, and
+  two quick clicks on one no longer zoom it.
+- A left or right padding set on `TitleBar` takes the place of the strip's own, as in GPUI Kit. It was
+  added to the strip's 20px and 56px before.
+- `TitleBar` keeps clear of the window's own corners by itself. Its content ends just short of the cut, 28px from the
+  edge in place of 56, and at 8px in a window without one. Without the crosshair its keys start at 8px in place of 20.
+- A disabled `Button`, tab or cell of a `ToggleGroup` shows its tooltip, as in GPUI Kit. One with only an icon
+  told nobody what it was.
+- A tab with an icon and a `prefix` or `suffix` is as wide as both. It was as wide as the icon's square, and a
+  count ran over its edge.
+- `Separator::horizontal` stays inside its margins, or the left and right edges it is placed by, as in
+  GPUI Kit. It was as wide as its parent and ran past them.
+
 - A sidebar tree row can display actions and a tooltip together without registering two hover listeners. (#239)
 
 ### Added
+
+- `ListItem::title_lines` gives a long title more lines than one.
+- `ButtonGroup::divider` parts buttons inside a group, in a row or a column, and `ButtonGroup::ghost` is a group
+  without lines round its buttons.
+- `Frame` is a whole window by what its parts are for: a sidebar, a sub-sidebar, a heading and the content. It sets
+  their widths and the lines between them, leaves the sub-sidebar out of a narrow window and keeps clear of the
+  window's cut corners. `Heading` is its title with what can be done.
+- `TitleBar::side` stands content over a column at the window's left, and the column's line goes on through the strip.
+- `Tab::badge` lays a `Badge`, a count or a dot, on the corner of a tab's icon.
+- `window_border::content_size` is the room a window's view has inside the line of its edge. (`viewport_size` counts
+  the line, 2px more.)
 
 - `cargo xtask components [page] [light|dark|system]` opens GPUI Kit 1.2 and this checkout side by side.
   Use `components --list` for the page names or `check-components` to check the pair without opening windows.

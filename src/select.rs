@@ -3,7 +3,7 @@
 use gpui::{
     AnyElement, App, Context, DismissEvent, ElementId, Entity, EventEmitter, FocusHandle,
     Focusable, Hsla, IntoElement, Length, RenderOnce, SharedString, StyleRefinement, Styled,
-    Window, px, svg,
+    Window, svg,
 };
 use gpui_base::IndexPath;
 
@@ -12,6 +12,7 @@ use crate::searchable_list::{
     Chooser, Field, Picker, SearchableListChange, SearchableListDelegate, SearchableListItem, field,
 };
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 use crate::{Disableable, Sizable, component::Size};
 
 pub use crate::searchable_list::SearchableGroup as SelectGroup;
@@ -50,7 +51,7 @@ impl RenderOnce for Caret {
         svg()
             .flex_none()
             .path(IconName::ChevronDown.path())
-            .size(px(side))
+            .size(unit(side))
             .text_color(self.color.unwrap_or_else(|| cx.theme().muted()))
     }
 }

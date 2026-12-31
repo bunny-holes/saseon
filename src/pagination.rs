@@ -154,6 +154,7 @@ impl RenderOnce for Pagination {
                 move || id.to_string()
             })
             .flex()
+            .flex_wrap()
             .items_center()
             .gap_by(Space::Tight)
             .child(nav(

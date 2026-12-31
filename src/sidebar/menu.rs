@@ -29,6 +29,7 @@ use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::tooltip::{Placement, tooltip_on};
 
@@ -827,9 +828,9 @@ impl Tree {
             .items_center()
             .w_full()
             .min_w_0()
-            .min_h(px(super::ROW))
+            .min_h(unit(super::ROW))
             .gap_by(Space::Near)
-            .px(px(8.))
+            .px(unit(8.))
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(selected, |line| line.bg(theme.panel2()))

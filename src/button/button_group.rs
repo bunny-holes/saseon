@@ -10,11 +10,17 @@ use gpui_base::StyledExt as _;
 
 use super::{Action, Button, ButtonVariant};
 use crate::draw::Stroke;
+use crate::theme::{ActiveTheme as _, unit};
 use crate::{Disableable, component::Size};
 
 /// What parts two filled buttons joined edge to edge, whose lines would not show: the ground through a slot, as the
 /// lettering's strokes are parted.
 pub(super) const SEAM: f32 = Stroke::Mark.px();
+
+/// How far a divider holds the buttons on both sides of it apart.
+const DIVIDER: f32 = 6.;
+/// How long the line of a divider is among buttons with no line of their own.
+const LINE: f32 = 16.;
 
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
@@ -45,6 +51,8 @@ pub struct ButtonGroup {
     id: ElementId,
     style: gpui::StyleRefinement,
     children: Vec<Button>,
+    /// Before which of the children a divider stands.
+    dividers: Vec<usize>,
     multiple: bool,
     disabled: bool,
     layout: Axis,
@@ -80,6 +88,7 @@ impl ButtonGroup {
             id: id.into(),
             style: gpui::StyleRefinement::default(),
             children: Vec::new(),
+            dividers: Vec::new(),
             multiple: false,
             disabled: false,
             layout: Axis::Horizontal,
@@ -102,6 +111,14 @@ impl ButtonGroup {
     #[must_use]
     pub fn children(mut self, children: impl IntoIterator<Item = Button>) -> Self {
         self.children.extend(children);
+        self
+    }
+
+    /// Parts the buttons after it from those before it, inside the one group: the group's lines go on past a gap between
+    /// the two. It is none of the buttons [`Self::on_click`] counts. At an end of the group it shows nothing.
+    #[must_use]
+    pub fn divider(mut self) -> Self {
+        self.dividers.push(self.children.len());
         self
     }
 
@@ -131,6 +148,12 @@ impl ButtonGroup {
     pub fn outline(mut self) -> Self {
         self.outline = true;
         self
+    }
+
+    /// Draws every button with no line round it until the pointer is on it. Only a [`Self::divider`] parts them.
+    #[must_use]
+    pub fn ghost(self) -> Self {
+        self.with_variant(ButtonVariant::Ghost)
     }
 
     /// Draws every button as `variant`.
@@ -197,6 +220,7 @@ impl RenderOnce for ButtonGroup {
             .into_iter()
             .map(|mut button| {
                 button.outline |= self.outline;
+                button.gives = horizontal;
                 if let Some(variant) = self.variant {
                     button.variant = variant;
                 }
@@ -214,58 +238,101 @@ impl RenderOnce for ButtonGroup {
         let last = buttons.len().saturating_sub(1);
         let (bottom_left, top_right) = if horizontal { (0, last) } else { (last, 0) };
         let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
+        // Where the buttons have a line round them it goes on past the divider, which is a gap between two of theirs.
+        // Among ghosts, which have none, it is a hair line, and among filled ones the ground alone.
+        let lined =
+            |button: &Button| button.outline || matches!(button.kind().0, super::Kind::Line);
+        let lined = buttons.iter().all(lined);
+        let (ink, hair) = (cx.theme().ink(), cx.theme().hair());
+        let dividers = self.dividers;
+        let parted = move |ix: usize| ix > 0 && dividers.contains(&ix);
+        let divider = move || {
+            let gap = unit(if lined || plate {
+                DIVIDER
+            } else {
+                DIVIDER + 3.
+            });
+            let divider = div()
+                .debug_selector(|| "divider".to_owned())
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center();
+            let (divider, line) = if horizontal {
+                (divider.w(gap), div().w(px(Stroke::Hair.px())).h(unit(LINE)))
+            } else {
+                (divider.h(gap), div().h(px(Stroke::Hair.px())).w(unit(LINE)))
+            };
+            match (lined, horizontal) {
+                (true, true) => divider.border_t_1().border_b_1().border_color(ink),
+                (true, false) => divider.border_l_1().border_r_1().border_color(ink),
+                _ if plate => divider,
+                _ => divider.child(line.bg(hair)),
+            }
+        };
         div()
             .id(self.id)
             .debug_selector(|| selector.to_string())
             .flex()
+            .min_w_0()
+            .max_w_full()
             .refine_style(&self.style)
             .when(!horizontal, gpui::Styled::flex_col)
-            .children(buttons.into_iter().enumerate().map(|(ix, mut button)| {
-                button.cut.get_or_insert_with(|| {
-                    super::end_cut(case, ix == bottom_left, ix == top_right)
-                });
-                if let Some(clicks) = self.on_click.clone() {
-                    let own = button.action.take();
-                    let (multiple, selected) = (self.multiple, selected.clone());
-                    let report = move |window: &mut Window, cx: &mut App| {
-                        let pressed = if multiple {
-                            let mut now = selected.clone();
-                            if let Some(at) = now.iter().position(|&it| it == ix) {
-                                now.remove(at);
-                            } else {
-                                now.push(ix);
-                                now.sort_unstable();
-                            }
-                            now
-                        } else {
-                            vec![ix]
-                        };
-                        clicks(&pressed, window, cx);
-                    };
-                    button.action = Some(match own {
-                        // One that is held is pressed once it was held for its time.
-                        Some(Action::Hold(time, run)) => Action::Hold(
-                            time,
-                            Rc::new(move |held, window, cx| {
-                                run(held, window, cx);
-                                report(window, cx);
-                            }),
-                        ),
-                        own => Action::Click(Box::new(move |event, window, cx| {
-                            if let Some(Action::Click(own)) = &own {
-                                own(event, window, cx);
-                            }
-                            report(window, cx);
-                        })),
-                    });
-                }
-                // Each button after the first lies over the line of the one before, so the lines are shared;
-                // one filled as its neighbour has no line to share, and stands a seam apart.
-                div()
-                    .when(ix > 0 && horizontal, |joined| joined.ml(seam))
-                    .when(ix > 0 && !horizontal, |joined| joined.mt(seam))
-                    .child(button)
-            }))
+            .children(
+                buttons
+                    .into_iter()
+                    .enumerate()
+                    .flat_map(move |(ix, mut button)| {
+                        button.cut.get_or_insert_with(|| {
+                            super::end_cut(case, ix == bottom_left, ix == top_right)
+                        });
+                        if let Some(clicks) = self.on_click.clone() {
+                            let own = button.action.take();
+                            let (multiple, selected) = (self.multiple, selected.clone());
+                            let report = move |window: &mut Window, cx: &mut App| {
+                                let pressed = if multiple {
+                                    let mut now = selected.clone();
+                                    if let Some(at) = now.iter().position(|&it| it == ix) {
+                                        now.remove(at);
+                                    } else {
+                                        now.push(ix);
+                                        now.sort_unstable();
+                                    }
+                                    now
+                                } else {
+                                    vec![ix]
+                                };
+                                clicks(&pressed, window, cx);
+                            };
+                            button.action = Some(match own {
+                                // One that is held is pressed once it was held for its time.
+                                Some(Action::Hold(time, run)) => Action::Hold(
+                                    time,
+                                    Rc::new(move |held, window, cx| {
+                                        run(held, window, cx);
+                                        report(window, cx);
+                                    }),
+                                ),
+                                own => Action::Click(Box::new(move |event, window, cx| {
+                                    if let Some(Action::Click(own)) = &own {
+                                        own(event, window, cx);
+                                    }
+                                    report(window, cx);
+                                })),
+                            });
+                        }
+                        // Each button after the first lies over the line of the one before, so the lines are shared;
+                        // one filled as its neighbour has no line to share, and stands a seam apart.
+                        let parted = parted(ix);
+                        let joined = ix > 0 && !parted;
+                        let button = div()
+                            .when(horizontal, |button| button.flex().min_w_0())
+                            .when(joined && horizontal, |button| button.ml(seam))
+                            .when(joined && !horizontal, |button| button.mt(seam))
+                            .child(button);
+                        parted.then(divider).into_iter().chain([button])
+                    }),
+            )
     }
 }
 
@@ -276,8 +343,57 @@ mod tests {
     use gpui::{Context, Modifiers, Render, TestAppContext};
 
     use super::*;
-    use crate::Selectable as _;
-    use crate::theme::ActiveTheme as _;
+    use crate::icon::IconName;
+    use crate::theme::{Scheme, Theme, ThemeMode};
+    use crate::{Selectable as _, Sizable as _};
+
+    /// Three buttons with a divider before the last, and one before the first, which parts nothing.
+    struct Parted(Axis, bool, Rc<RefCell<Vec<Vec<usize>>>>);
+
+    impl Render for Parted {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let key = |name: &'static str| {
+                Button::icon_only(name, IconName::Plus, name).with_size(Size::Small)
+            };
+            let log = Rc::clone(&self.2);
+            let group = ButtonGroup::new("group").layout(self.0).divider();
+            let group = group
+                .child(key("one"))
+                .child(key("two"))
+                .divider()
+                .child(key("three"));
+            let group = if self.1 { group.ghost() } else { group };
+            let group = group.on_click(move |pressed, _, _| log.borrow_mut().push(pressed.clone()));
+            div().flex().items_start().child(group)
+        }
+    }
+
+    #[gpui::test]
+    fn a_divider_parts_buttons_and_is_none_of_them(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        for axis in [Axis::Horizontal, Axis::Vertical] {
+            for (ghost, gap) in [(false, 6.), (true, 9.)] {
+                let log = Rc::default();
+                let heard = Rc::clone(&log);
+                let (_, window) = cx.add_window_view(move |_, _| Parted(axis, ghost, heard));
+                window.run_until_parked();
+                let mut at = |name| window.debug_bounds(name).expect("it is drawn");
+                let (one, two, three) = (at("one"), at("two"), at("three"));
+                assert_eq!(
+                    one.origin,
+                    at("group").origin,
+                    "nothing stands before the first"
+                );
+                let (near, far) = match axis {
+                    Axis::Horizontal => (two.left() - one.right(), three.left() - two.right()),
+                    Axis::Vertical => (two.top() - one.bottom(), three.top() - two.bottom()),
+                };
+                assert_eq!((near, far), (px(-1.), px(gap)), "{axis:?}, ghost: {ghost}");
+                window.simulate_click(three.center(), Modifiers::none());
+                assert_eq!(*log.borrow(), [vec![2]], "a divider is not counted");
+            }
+        }
+    }
 
     struct Probe {
         align: usize,

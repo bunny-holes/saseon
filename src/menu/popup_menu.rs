@@ -17,6 +17,8 @@ use crate::popover::floating;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
+use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, Danger, Theme, Tone};
 use gpui_base::{CheckboxState, TestSupportExt as _};
 
@@ -751,13 +753,13 @@ impl PopupMenu {
         let item = &self.items[ix];
         match item.kind {
             Kind::Separator => div()
-                .my(px(Space::Tight.px()))
+                .my(unit(Space::Tight.px()))
                 .h(px(1.))
                 .bg(theme.hair())
                 .into_any_element(),
             Kind::Label => div()
                 .id(ElementId::NamedInteger("menu-label".into(), ix as u64))
-                .h(px(ROW))
+                .h(unit(ROW))
                 .flex()
                 .items_center()
                 .pad_x(Space::Near)
@@ -788,13 +790,13 @@ impl PopupMenu {
                 let mark = |icon: SharedString, color| {
                     svg()
                         .path(icon)
-                        .size(px(MARK))
+                        .size(unit(MARK))
                         .flex_none()
                         .text_color(color)
                 };
                 let check = || {
                     div()
-                        .size(px(MARK))
+                        .size(unit(MARK))
                         .flex_none()
                         .when(checked == Some(CheckboxState::Checked), |slot| {
                             slot.child(mark(IconNamed::path(IconName::Check), ink))
@@ -829,12 +831,14 @@ impl PopupMenu {
                     .flex()
                     .map(|row| {
                         if self.first_line {
-                            row.min_h(px(ROW)).items_start().py(px((ROW - MARK) * 0.5))
+                            row.min_h(unit(ROW))
+                                .items_start()
+                                .py(unit((ROW - MARK) * 0.5))
                         } else {
-                            row.h(px(ROW)).items_center()
+                            row.h(unit(ROW)).items_center()
                         }
                     })
-                    .gap(px(Space::Near.px()))
+                    .gap(unit(Space::Near.px()))
                     .pad_x(Space::Near)
                     .step(Step::Body)
                     .text_color(ink)
@@ -896,9 +900,9 @@ impl PopupMenu {
 fn beside(menu: Entity<PopupMenu>) -> impl IntoElement {
     div()
         .absolute()
-        .top(px(-Space::Tight.px() - 1.))
+        .top(unit(-Space::Tight.px() - 1.))
         .left_full()
-        .ml(px(Space::Tight.px() + 1.))
+        .ml(unit(Space::Tight.px() + 1.))
         .child(
             deferred(
                 anchored().snap_to_window_with_margin(px(8.)).child(
@@ -936,9 +940,9 @@ impl Render for PopupMenu {
             .collect();
         let entity = cx.entity();
         let scrollable = self.scrollable;
-        let max_height = self
-            .max_height
-            .unwrap_or_else(|| (window.viewport_size().height * 0.5).min(px(MAX_HEIGHT)));
+        let max_height = self.max_height.unwrap_or_else(|| {
+            (window.viewport_size().height * 0.5).min(unit_in(window, MAX_HEIGHT))
+        });
         floating(&theme).child(
             div()
                 .id("menu")
@@ -956,8 +960,8 @@ impl Render for PopupMenu {
                 .occlude()
                 .flex()
                 .flex_col()
-                .p(px(Space::Tight.px()))
-                .min_w(self.min_width.unwrap_or(px(MIN_WIDTH)))
+                .p(unit(Space::Tight.px()))
+                .min_w(self.min_width.unwrap_or(unit_in(window, MIN_WIDTH)))
                 .when_some(self.max_width, gpui::Styled::max_w)
                 .child(
                     canvas(

@@ -2,13 +2,14 @@
 
 use gpui::{
     AnyElement, App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement,
-    RenderOnce, SharedString, Styled as _, Window, prelude::FluentBuilder as _, px,
+    RenderOnce, SharedString, Styled as _, Window, prelude::FluentBuilder as _,
 };
 use gpui_base as base;
 
 use crate::space::Space;
 use crate::styled::StyledExt as _;
 use crate::styled::{Side, ThemeStyled as _};
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -74,9 +75,9 @@ impl ToolbarGroup {
             .gap_by(Space::Tight)
             .when(!last, |group| {
                 if horizontal {
-                    group.pr(px(4.)).rule(Side::Right, Tone::Hair, theme)
+                    group.pr(unit(4.)).rule(Side::Right, Tone::Hair, theme)
                 } else {
-                    group.pb(px(4.)).rule(Side::Bottom, Tone::Hair, theme)
+                    group.pb(unit(4.)).rule(Side::Bottom, Tone::Hair, theme)
                 }
             })
             .refine_style(&self.style)
@@ -309,7 +310,7 @@ impl RenderOnce for Toolbar {
             .flex_none()
             .gap_by(Space::Tight)
             .pad(Space::Tight)
-            .min_h(px(40.))
+            .min_h(unit(40.))
             .bg(theme.panel())
             .rule(
                 if horizontal {

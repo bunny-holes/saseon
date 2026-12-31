@@ -4,6 +4,7 @@ use gpui::{
 };
 
 use super::*;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Scheme, Theme, ThemeMode};
 
 const PATCH: &str = "\
@@ -41,19 +42,19 @@ impl Render for Probe {
             .size_full()
             .flex()
             .flex_col()
-            .gap(px(16.))
-            .p(px(16.))
+            .gap(unit(16.))
+            .p(unit(16.))
             .bg(theme.ground())
             .child(
                 div()
                     .debug_selector(|| "split".into())
-                    .h(px(140.))
+                    .h(unit(140.))
                     .child(Diff::new(&self.split)),
             )
             .child(
                 div()
                     .debug_selector(|| "unified".into())
-                    .h(px(180.))
+                    .h(unit(180.))
                     .child(Diff::new(&self.unified)),
             )
     }

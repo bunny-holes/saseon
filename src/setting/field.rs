@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, AppContext as _, Entity, IntoElement, ParentElement as _, SharedString,
-    StyleRefinement, Styled, Subscription, Window, div, prelude::FluentBuilder as _, px, svg,
+    StyleRefinement, Styled, Subscription, Window, div, prelude::FluentBuilder as _, svg,
 };
 use gpui_base::{AxisExt as _, StyledExt as _};
 
@@ -17,6 +17,7 @@ use crate::input::{Input, InputEvent, InputState, NumberInput};
 use crate::menu::{DropdownMenu as _, PopupMenuItem};
 use crate::switch::Switch;
 use crate::theme::ActiveTheme as _;
+use crate::theme::unit;
 use crate::{Disableable as _, Sizable as _, h_flex};
 
 /// What reports that a setting differs from its default, and what puts it back.
@@ -495,7 +496,7 @@ fn number_field(
     div()
         .map(|this| {
             if options.layout().is_horizontal() {
-                this.w(px(128.))
+                this.w(unit(128.))
             } else {
                 this.w_full()
             }
@@ -567,7 +568,7 @@ where
         .with_size(options.size())
         .map(|this| {
             if options.layout().is_horizontal() {
-                this.w(px(256.))
+                this.w(unit(256.))
             } else {
                 this.w_full()
             }
@@ -603,7 +604,7 @@ where
             h_flex().gap_2().child(label).child(
                 svg()
                     .path(IconName::ChevronDown.path())
-                    .size(px(14.))
+                    .size(unit(14.))
                     .text_color(theme.muted()),
             ),
         )

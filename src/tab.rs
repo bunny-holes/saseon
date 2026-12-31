@@ -21,6 +21,7 @@ use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
 use crate::draw::{Chamfer, Fade, Outline, focus_visible};
 use crate::styled::StyledExt as _;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Selectable, Sizable, component::Size};
@@ -245,6 +246,14 @@ impl Tab {
     #[must_use]
     pub fn dot(mut self, dot: bool) -> Self {
         self.dot = dot;
+        self
+    }
+
+    /// Lay `badge`, a count or a dot, on the corner of its [`Self::icon`]. It takes no room: the tab is as wide as
+    /// without it. Say what it counts in the tab's name.
+    #[must_use]
+    pub fn badge(mut self, badge: crate::badge::Badge) -> Self {
+        self.extra.badge = Some(Box::new(|icon| badge.child(icon).into_any_element()));
         self
     }
 
@@ -528,7 +537,7 @@ impl RenderOnce for TabBar {
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
         let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
-        let look = Look::new(height(size), false, count, cx)
+        let look = Look::new(size, false, count, cx)
             .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl())
             .with_extras(self.prefix.is_some(), self.suffix.is_some());
         let bar = self.id.clone();
@@ -662,8 +671,8 @@ impl RenderOnce for TabBar {
                     .absolute()
                     .left_0()
                     .top(y)
-                    .w(px(3.))
-                    .h(px(SIDE_TAB))
+                    .w(unit(3.))
+                    .h(unit(SIDE_TAB))
                     .bg(theme.signal())
             });
         list.refine_style(&self.style)
@@ -694,11 +703,11 @@ fn side(list: base::Tabs, theme: &Theme, id: ElementId) -> base::Tabs {
         .flex_col()
         .flex_none()
         .items_start()
-        .gap(px(SIDE_GAP))
-        .w(px(SIDE_TAB + 2. * SIDE_INSET))
-        .py(px(SIDE_END))
-        .pl(px(SIDE_INSET))
-        .pr(px(SIDE_INSET - SIDE_LINE))
+        .gap(unit(SIDE_GAP))
+        .w(unit(SIDE_TAB + 2. * SIDE_INSET))
+        .py(unit(SIDE_END))
+        .pl(unit(SIDE_INSET))
+        .pr(unit(SIDE_INSET - SIDE_LINE))
         .border_r(px(SIDE_LINE))
         .border_color(theme.hair())
         .bg(theme.panel())
@@ -754,40 +763,46 @@ fn side_tab(
     });
     let dot = (dot && !chosen).then(|| {
         part("dot")
-            .top(px(DOT_INSET))
-            .right(px(DOT_INSET))
-            .size(px(DOT))
+            .top(unit(DOT_INSET))
+            .right(unit(DOT_INSET))
+            .size(unit(DOT))
             .bg(theme.ring())
     });
     let enabled = select.is_some() || face.extra.overlay.is_some();
-    let icon =
-        face.icon.map(|icon| {
-            let icon = svg().path(icon).flex_none().size(px(SIDE_ICON)).text_color(
-                if chosen && outlined {
-                    theme.signal()
-                } else if inverted {
-                    theme.onplate()
-                } else if chosen {
-                    theme.ink()
-                } else {
-                    theme.muted()
-                },
-            );
-            // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
-            if chosen || !enabled {
-                icon
+    let icon = face.icon.map(|icon| {
+        let icon = svg()
+            .path(icon)
+            .flex_none()
+            .size(unit(SIDE_ICON))
+            .text_color(if chosen && outlined {
+                theme.signal()
+            } else if inverted {
+                theme.onplate()
+            } else if chosen {
+                theme.ink()
             } else {
-                let ink = theme.ink();
-                icon.group_hover(name.clone(), move |style| style.text_color(ink))
-            }
-        });
+                theme.muted()
+            });
+        // The icon is what turns to the ink under the pointer, so the hover is the tab's but the style is the icon's.
+        if chosen || !enabled {
+            icon
+        } else {
+            let ink = theme.ink();
+            icon.group_hover(name.clone(), move |style| style.text_color(ink))
+        }
+    });
     let Extra {
         prefix,
         suffix,
         style,
         overlay,
+        badge,
         ..
     } = face.extra;
+    let icon = icon.map(|icon| match badge {
+        Some(badge) => turned(inverted, badge(icon.into_any_element())),
+        None => icon.into_any_element(),
+    });
     let tab = host
         .debug_selector(|| name.to_string())
         .group(name)
@@ -796,7 +811,7 @@ fn side_tab(
         .items_center()
         .justify_center()
         .flex_none()
-        .size(px(SIDE_TAB))
+        .size(unit(SIDE_TAB))
         .refine_style(&style)
         .children(mark)
         .children(prefix.map(|prefix| turned(inverted, prefix)))
@@ -804,8 +819,11 @@ fn side_tab(
         .children(suffix.map(|suffix| turned(inverted, suffix)))
         .children(dot)
         .children(overlay);
+    let tip = face.tip.unwrap_or(face.spoken);
     if !enabled {
-        return tab.opacity(Fade::Disabled.share()).off();
+        // One that does nothing still tells what it is, or nobody would know an icon.
+        let tab = tab.opacity(Fade::Disabled.share());
+        return with_tooltip(tab, face.id, tip, Placement::Right, false, window, cx).off();
     }
     let keyboard = focus_visible(&handle, window);
     let tab = tab.cursor_pointer();
@@ -824,7 +842,6 @@ fn side_tab(
         Some(select) => tab.acting(select, at, chosen),
         None => tab,
     };
-    let tip = face.tip.unwrap_or(face.spoken);
     with_tooltip(tab, face.id, tip, Placement::Right, keyboard, window, cx).into_any_element()
 }
 
@@ -863,9 +880,157 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
+    use crate::badge::Badge;
     use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
+
+    /// Four filters, two with a count, in a room of a width.
+    struct Narrow(f32);
+
+    impl Render for Narrow {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let count = |number: &'static str| div().ml(px(4.)).child(number);
+            div().w(px(self.0)).flex().child(
+                TabBar::new("filters")
+                    .accessibility_label("Filter")
+                    .segmented()
+                    .with_size(Size::XSmall)
+                    .selected_index(0)
+                    .on_click(|_, _, _| {})
+                    .child(Tab::new().label("All"))
+                    .child(Tab::new().label("News").suffix(count("3")))
+                    .child(Tab::new().label("Failed").suffix(count("99+")))
+                    .child(Tab::new().label("Finished")),
+            )
+        }
+    }
+
+    /// Icons that cannot be chosen.
+    struct Off;
+
+    impl Render for Off {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let bar = TabBar::new("off").accessibility_label("Filter");
+            div().child(bar.child(Tab::new().icon(IconName::Inbox).tooltip("All")))
+        }
+    }
+
+    #[gpui::test]
+    fn a_disabled_tab_still_tells_its_name(cx: &mut TestAppContext) {
+        let (_, mut window) = test::open(cx, |_, _| Off);
+        let at = window.debug_bounds("off-tab-0").expect("it is drawn");
+        window.simulate_mouse_move(at.center(), None, Modifiers::none());
+        window.run_until_parked();
+        assert!(
+            window.debug_bounds("tip").is_some(),
+            "nobody knows the icon"
+        );
+    }
+
+    /// Icons with and without a badge, along a row and down the side.
+    struct Badged;
+
+    impl Render for Badged {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let bar = |id: &'static str, axis| {
+                let badge = Badge::new().small().max(9).count(37);
+                let tab = || Tab::new().icon(IconName::Bell).tooltip("News");
+                let bar = TabBar::new(id).accessibility_label("Filter").axis(axis);
+                let bar = bar.child(tab()).child(tab().badge(badge));
+                bar.on_click(|_, _, _| {})
+            };
+            div()
+                .child(div().flex().child(bar("row", Axis::Horizontal)))
+                .child(bar("side", Axis::Vertical))
+        }
+    }
+
+    #[gpui::test]
+    fn a_badge_on_an_icon_takes_no_room(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        let (_, window) = cx.add_window_view(|_, _| Badged);
+        window.run_until_parked();
+        for [plain, badged] in [["row-tab-0", "row-tab-1"], ["side-tab-0", "side-tab-1"]] {
+            let mut at = |name| window.debug_bounds(name).expect("it is drawn");
+            assert_eq!(at(plain).size.height, at(badged).size.height);
+            assert!((at(plain).size.width - at(badged).size.width).abs() <= px(1.));
+        }
+        // The last one drawn, on the tab down the side.
+        let badge = window.debug_bounds("badge").expect("it is drawn");
+        let tab = window.debug_bounds("side-tab-1").expect("it is drawn");
+        assert!(tab.contains(&badge.center()), "{badge:?} on {tab:?}");
+    }
+
+    /// An icon alone, and one with a count beside it.
+    struct Counted;
+
+    impl Render for Counted {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let count = div().debug_selector(|| "count".into()).child("99+");
+            div().flex().child(
+                TabBar::new("filters")
+                    .accessibility_label("Filter")
+                    .segmented()
+                    .with_size(Size::XSmall)
+                    .on_click(|_, _, _| {})
+                    .child(Tab::new().icon(IconName::Inbox).tooltip("All"))
+                    .child(
+                        Tab::new()
+                            .icon(IconName::Bell)
+                            .tooltip("News")
+                            .suffix(count),
+                    ),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn an_icon_makes_room_for_the_count_beside_it(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        let (_, window) = cx.add_window_view(|_, _| Counted);
+        window.run_until_parked();
+        let mut at = |name| window.debug_bounds(name).expect("it is drawn");
+        let (alone, both, count) = (at("filters-tab-0"), at("filters-tab-1"), at("count"));
+        assert_eq!(alone.size.width, px(26.));
+        assert_eq!(
+            both.right() - count.right(),
+            px(5.),
+            "{count:?} in {both:?}"
+        );
+        let before = both.size.width - count.size.width;
+        assert_eq!(before, px(1. + 5. + 16. + 6. + 5.), "{count:?} in {both:?}");
+    }
+
+    /// The tabs share a room too narrow for their words, and with larger text they are taller: the bar never reaches
+    /// past its parent and no tab is lost.
+    #[gpui::test]
+    fn a_bar_gives_way_to_a_narrow_room_and_grows_with_the_text(cx: &mut TestAppContext) {
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let mut heights = Vec::new();
+        for (room, text) in [(400., 16.), (200., 16.), (200., 24.)] {
+            let (_, window) = cx.add_window_view(move |window, _| {
+                window.set_rem_size(px(text));
+                Narrow(room)
+            });
+            window.simulate_resize(size(px(500.), px(200.)));
+            window.run_until_parked();
+            let bar = window.debug_bounds("filters").expect("the bar is drawn");
+            assert!(bar.right() <= px(room), "{bar:?} in {room} at {text}");
+            for at in [
+                "filters-tab-0",
+                "filters-tab-1",
+                "filters-tab-2",
+                "filters-tab-3",
+            ] {
+                let tab = window.debug_bounds(at).expect("each tab is drawn");
+                assert!(tab.size.width >= px(16.), "{at}: {tab:?}");
+                assert!(tab.right() <= bar.right(), "{at}: {tab:?} past {bar:?}");
+            }
+            heights.push(bar.size.height);
+        }
+        assert_eq!(heights, [px(24.), px(24.), px(36.)]);
+    }
 
     /// A tab bar the keyboard and the pointer work, and one with icons, small.
     struct Pages {

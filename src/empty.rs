@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
-    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 
 use crate::a11y::static_text;
@@ -13,6 +13,7 @@ use crate::space::Space;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 
 /// Half a step of the field, in pixels.
@@ -167,7 +168,7 @@ impl RenderOnce for EmptyHeader {
             .flex()
             .flex_col()
             .items_center()
-            .max_w(px(360.))
+            .max_w(unit(360.))
             .gap_by(Space::Tight)
             .refine_style(&self.style)
             .children(self.media)
@@ -222,10 +223,10 @@ impl RenderOnce for EmptyMedia {
             .flex_none()
             .items_center()
             .justify_center()
-            .mb(px(8.))
+            .mb(unit(8.))
             .when(self.variant == EmptyMediaVariant::Icon, |media| {
                 media
-                    .size(px(40.))
+                    .size(unit(40.))
                     .fill(Fill::Panel2, &theme)
                     .border_1()
                     .border_color(theme.hair())
@@ -345,6 +346,7 @@ mod tests {
     use super::*;
     use crate::button::Button;
     use crate::icon::{Icon, IconName};
+    use gpui::px;
 
     struct Probe;
 

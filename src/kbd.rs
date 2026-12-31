@@ -3,7 +3,7 @@
 use gpui::{
     Action, App, ElementId, FocusHandle, InteractiveElement as _, IntoElement, Keystroke,
     OperatingSystem, ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    prelude::FluentBuilder as _,
 };
 
 use gpui_base::StyledExt as _;
@@ -12,6 +12,7 @@ use crate::a11y::static_text;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 
 /// How tall the key's box is, and how narrow it may be.
@@ -138,8 +139,8 @@ impl RenderOnce for Kbd {
             .whitespace_nowrap()
             .tone(Tone::Muted, &theme)
             .when(self.appearance, |key| {
-                key.h(px(SIDE))
-                    .min_w(px(SIDE))
+                key.h(unit(SIDE))
+                    .min_w(unit(SIDE))
                     .pad_x(Space::Tight)
                     .border_1()
                     .border_color(theme.hair())
@@ -158,6 +159,7 @@ mod tests {
     use gpui::{Context, Render};
 
     use super::*;
+    use gpui::px;
 
     struct Probe;
 

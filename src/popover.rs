@@ -14,6 +14,7 @@ use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
 
 /// The shape of a floating box, unless the app gives it another.
@@ -38,7 +39,7 @@ pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
         .relative()
         .flex()
         .flex_col()
-        .p(px(BORDER))
+        .p(unit(BORDER))
         .child(shadow(cut, Lift::Float, theme.shadow()))
         .child(plate(cut, Some(theme.panel()), Some(theme.ink())))
 }

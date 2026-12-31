@@ -5,11 +5,12 @@
 use gpui::{
     App, Div, ElementId, FontWeight, HighlightStyle, InteractiveElement, Interactivity,
     IntoElement, ParentElement as _, RenderOnce, SharedString, StyleRefinement, Styled, StyledText,
-    Window, div, px,
+    Window, div,
 };
 
 use crate::styled::ThemeStyled as _;
 use crate::text::{Step, spaced_line};
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, MONO};
 use gpui::{StatefulInteractiveElement as _, prelude::FluentBuilder as _};
 use gpui_base::{TestSupportExt as _, TestTextExt as _};
@@ -132,9 +133,9 @@ impl Label {
         label.base = label
             .base
             .font_family(MONO)
-            .text_size(px(MICRO_SIZE))
+            .text_size(unit(MICRO_SIZE))
             .font_weight(FontWeight::MEDIUM)
-            .line_height(px(MICRO_SIZE * MICRO_LINE_HEIGHT));
+            .line_height(unit(MICRO_SIZE * MICRO_LINE_HEIGHT));
         label
     }
 
@@ -237,6 +238,7 @@ mod tests {
     use gpui::{Context, Render};
 
     use super::*;
+    use gpui::px;
 
     /// A label of each of GPUI Kit's kinds: with a second part, with a search's matches, with a prefix, and masked.
     struct Probe;

@@ -844,6 +844,89 @@ mod tests {
         }
     }
 
+    /// The rooms an example is held to: how wide, and the size of the window's text. An app's sidebar is as narrow as the
+    /// first, a pane beside another as the second; the last two are a window zoomed to 150 and 200 per cent.
+    const ROOMS: [(f32, f32); 4] = [(240., 16.), (320., 16.), (480., 24.), (720., 32.)];
+
+    /// A part takes the room it is given. In a narrow one its words give way, it wraps or it scrolls; with larger text
+    /// it grows. Each control that reaches past the room is told once, with the first room it leaves.
+    #[saseon::test]
+    fn each_example_keeps_within_a_narrow_room_and_grows_with_the_text(cx: &mut TestAppContext) {
+        use saseon::test::TestQueryExt as _;
+
+        // A long line of code scrolls in its own room, as a data table's columns do. A plain table cuts its last columns
+        // off, as GPUI Kit's does.
+        let scrolls = [Part::Table, Part::Diff];
+        let mut past = Vec::new();
+        for part in Part::all().filter(|part| !scrolls.contains(part)) {
+            for example in part.examples() {
+                let (_, mut window) = open(cx, part, example);
+                let mut told = Vec::new();
+                for (width, text) in ROOMS {
+                    window.update(|window, _| window.set_rem_size(px(text)));
+                    window.simulate_resize(size(px(width), px(FRAME.1 * 4.)));
+                    window.run_until_parked();
+                    for element in window.update(|window, _| window.elements()) {
+                        let name = element.label().unwrap_or_default().to_owned();
+                        let Some(role) = element.role().filter(|_| element.visible()) else {
+                            continue;
+                        };
+                        let bounds = element.bounds();
+                        let named = format!("{role:?} {name:?}");
+                        let within = bounds.left() >= px(-0.5) && bounds.right() <= px(width + 0.5);
+                        if within || told.contains(&named) {
+                            continue;
+                        }
+                        past.push(format!(
+                            "{}/{example}: {named} at {text} in {width}: {} to {}",
+                            part.name(),
+                            bounds.left(),
+                            bounds.right()
+                        ));
+                        told.push(named);
+                    }
+                }
+                window.update(|window, _| window.remove_window());
+            }
+        }
+        assert!(past.is_empty(), "{}", past.join("\n"));
+    }
+
+    /// Controls whose names are longer than their room.
+    struct LongNames;
+
+    impl Render for LongNames {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let name = "Keep this computer awake while an agent is still working in the background";
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .items_start()
+                .child(saseon::switch::Switch::new("switch").label(name))
+                .child(saseon::checkbox::Checkbox::new("checkbox").label(name))
+        }
+    }
+
+    /// A long name ends in an ellipsis, and what is pressed stays in the room.
+    #[saseon::test]
+    fn a_control_with_a_long_name_keeps_within_its_room(cx: &mut TestAppContext) {
+        use saseon::test::TestQueryExt as _;
+
+        let (_, mut window) = test::open(cx, |_, _| LongNames);
+        for (width, text) in ROOMS {
+            window.update(|window, _| window.set_rem_size(px(text)));
+            window.simulate_resize(size(px(width.min(320.)), px(900.)));
+            window.run_until_parked();
+            let elements = window.update(|window, _| window.elements());
+            assert!(elements.len() >= 2);
+            for element in elements {
+                let right = element.bounds().right();
+                assert!(right <= px(width.min(320.) + 0.5), "{element:?} at {text}");
+            }
+        }
+    }
+
     /// An example under the fold of a page that scrolls.
     struct Page {
         demo: Entity<Demo>,

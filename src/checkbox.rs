@@ -12,6 +12,7 @@ pub use gpui_base::CheckboxState;
 use crate::callback::Callback;
 use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
+use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 
@@ -54,6 +55,17 @@ impl Measures {
                 label: 15.,
                 gap: 8.,
             },
+        }
+    }
+
+    /// These in `window`: they grow with its text, the drawing in them too.
+    pub(crate) fn at(self, window: &Window) -> Self {
+        let grown = |measure: f32| f32::from(unit_in(window, measure));
+        Self {
+            side: grown(self.side),
+            row: grown(self.row),
+            label: grown(self.label),
+            gap: grown(self.gap),
         }
     }
 }
@@ -219,7 +231,7 @@ impl RenderOnce for Checkbox {
         // Tab order, but it is drawn dimmed only when it is disabled.
         let change = self.change.filter(|_| !self.disabled);
         let group = SharedString::from(format!("checkbox-{}", self.id));
-        let measures = Measures::of(self.size);
+        let measures = Measures::of(self.size).at(window);
         let indicator = indicator(
             &self.id,
             group.clone(),
@@ -333,13 +345,18 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
         control: control
             .debug_selector(|| selector.to_string())
             .flex()
-            .flex_none()
+            .flex_initial()
+            .min_w_0()
+            .max_w_full()
             .items_center()
             .gap(px(measures.gap))
             .h(px(measures.row)),
         label: label.map(|label| {
             div()
                 .debug_selector(|| format!("{selector}-label"))
+                .min_w_0()
+                .whitespace_nowrap()
+                .text_ellipsis()
                 .font_family(SANS)
                 .text_size(px(measures.label))
                 .font_weight(FontWeight::MEDIUM)

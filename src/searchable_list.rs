@@ -19,7 +19,9 @@ use crate::popover::{GAP, floating};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::sized;
 use crate::theme::{ActiveTheme as _, SANS, Theme, Tone, floats, making_floating};
+use crate::theme::{unit, unit_in};
 use crate::{Sizable as _, component::Size};
 
 /// The height of an item's row.
@@ -156,17 +158,18 @@ impl<D: SearchableListDelegate> Picker<D> {
 
     /// Use normal flex layout for short menus. Keep just the viewport and a
     /// few neighbouring rows alive when scrolling through a long delegate.
-    fn viewport(&mut self, cx: &App) -> Option<gpui::ListState> {
+    fn viewport(&mut self, window: &Window, cx: &App) -> Option<gpui::ListState> {
         let index = self.sections(cx);
         let count = index.items_count();
         if count <= 12 {
             self.scroll = None;
         } else {
-            let scroll = self.scroll.get_or_insert_with(|| {
-                gpui::ListState::new(0, gpui::ListAlignment::Top, px(ROW * 2.))
-            });
+            let row = unit_in(window, ROW);
+            let scroll = self
+                .scroll
+                .get_or_insert_with(|| gpui::ListState::new(0, gpui::ListAlignment::Top, row * 2.));
             if scroll.item_count() == 0 {
-                scroll.reset_with_uniform_height(count, px(ROW));
+                scroll.reset_with_uniform_height(count, row);
             } else if count != scroll.item_count() {
                 let old = scroll.item_count();
                 let common = count.min(old);
@@ -299,7 +302,7 @@ pub(crate) fn list<S: Chooser>(
 ) -> AnyElement {
     let theme = rows.theme;
     let selection = state.read(cx).selection(cx);
-    let scroll = state.update(cx, |state, cx| state.picker_mut().viewport(cx));
+    let scroll = state.update(cx, |state, cx| state.picker_mut().viewport(window, cx));
     let picker = state.read(cx).picker();
     let index = picker.index.clone();
     let count = index.items_count();
@@ -323,8 +326,8 @@ pub(crate) fn list<S: Chooser>(
                     delegate.section(ix.section).map(|header| div()
                         .flex_none()
                         .pad_x(Space::Near)
-                        .pt(px(Space::Tight.px()))
-                        .pb(px(2.))
+                        .pt(unit(Space::Tight.px()))
+                        .pb(unit(2.))
                         .step(Step::Small)
                         .tone(Tone::Muted, theme)
                         .child(header)
@@ -342,14 +345,14 @@ pub(crate) fn list<S: Chooser>(
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(Space::Near.px()))
+                    .gap(unit(Space::Near.px()))
                     .min_w_0()
                     .flex_1()
                     .when(rows.with_check, |content| {
-                        content.child(div().size(px(MARK)).flex_none().when(checked, |slot| {
+                        content.child(div().size(unit(MARK)).flex_none().when(checked, |slot| {
                             slot.child(
                                 svg().path(rows.check_icon.clone().unwrap_or_else(|| IconName::Check.path().into()))
-                                    .size(px(MARK))
+                                    .size(unit(MARK))
                                     .text_color(theme.ink()),
                             )
                         }))
@@ -368,7 +371,7 @@ pub(crate) fn list<S: Chooser>(
                 .aria_label(item.title())
                 .aria_selected(checked)
                 .when(lit, gpui::StatefulInteractiveElement::aria_active_descendant)
-                .min_h(px(ROW))
+                .min_h(unit(ROW))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -393,7 +396,7 @@ pub(crate) fn list<S: Chooser>(
             }
         })
     };
-    let max_height = rows.max_height.unwrap_or_else(|| px(MAX_HEIGHT).into());
+    let max_height = rows.max_height.unwrap_or_else(|| unit(MAX_HEIGHT).into());
     let options = if let Some(scroll) = scroll {
         gpui::list(scroll, draw)
             .h(max_height)
@@ -410,7 +413,7 @@ pub(crate) fn list<S: Chooser>(
             .when(count == 0, |list| {
                 list.child(
                     div()
-                        .h(px(ROW))
+                        .h(unit(ROW))
                         .flex()
                         .items_center()
                         .pad_x(Space::Near)
@@ -444,10 +447,10 @@ pub(crate) fn list<S: Chooser>(
                 .on_mouse_down_out(move |_, window, cx| on_mouse_down_out(window, cx))
                 .flex()
                 .flex_col()
-                .p(px(Space::Tight.px()))
+                .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
                     list.child(
-                        div().pb(px(Space::Tight.px())).child(
+                        div().pb(unit(Space::Tight.px())).child(
                             Input::new(&query)
                                 .prefix(IconName::Search)
                                 .with_size(Size::Small),
@@ -458,8 +461,8 @@ pub(crate) fn list<S: Chooser>(
                 .when_some(rows.footer, |list, footer| {
                     list.child(
                         div()
-                            .mt(px(Space::Tight.px()))
-                            .pt(px(Space::Tight.px()))
+                            .mt(unit(Space::Tight.px()))
+                            .pt(unit(Space::Tight.px()))
                             .border_t_1()
                             .border_color(theme.hair())
                             .child(footer),
@@ -479,7 +482,7 @@ pub(crate) fn list<S: Chooser>(
                     state.read(cx).picker().bounds.bottom_left(),
                 )
                 .margin(px(8.))
-                .child(div().mt(px(GAP)).child(surface)),
+                .child(div().mt(unit(GAP)).child(surface)),
             )
             .with_priority(1),
         )
@@ -634,11 +637,11 @@ pub(crate) fn field<S: Chooser>(
         .relative()
         .flex()
         .items_center()
-        .gap(px(8.))
+        .gap(unit(8.))
         .w_full()
-        .h(px(height))
-        .pl(px(if small { 8. } else { 12. }))
-        .pr(px(if small { 4. } else { 8. }))
+        .h(sized(this.size, height))
+        .pl(unit(if small { 8. } else { 12. }))
+        .pr(unit(if small { 4. } else { 8. }))
         .when(this.appearance, |field| {
             field.bg(theme.panel()).border_1().border_color(if focused {
                 theme.ink()
@@ -648,8 +651,8 @@ pub(crate) fn field<S: Chooser>(
         })
         .font_family(SANS)
         .font_weight(FontWeight::NORMAL)
-        .text_size(px(if small { 12. } else { 14. }))
-        .line_height(px(if small { 16. } else { 20. }))
+        .text_size(unit(if small { 12. } else { 14. }))
+        .line_height(unit(if small { 16. } else { 20. }))
         .when(keyboard && this.focus_ring, |field| {
             field.child(focus_ring(draw::Cut::default(), theme.ring()))
         })
@@ -678,7 +681,7 @@ pub(crate) fn field<S: Chooser>(
                 svg()
                     .flex_none()
                     .path(icon)
-                    .size(px(16.))
+                    .size(unit(16.))
                     .text_color(theme.muted()),
             )
         })
@@ -712,7 +715,7 @@ pub(crate) fn field<S: Chooser>(
                     }
                     .path(),
                 )
-                .size(px(16.))
+                .size(unit(16.))
                 .text_color(theme.muted()),
         );
     let empty = open

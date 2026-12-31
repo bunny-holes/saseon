@@ -17,6 +17,7 @@ use saseon_kit::window_layers::NotificationId;
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Chamfer, Cut, Lift, cut, focus_ring, focus_visible, plate, shadow};
 use crate::icon::IconName;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
 use crate::{Sizable as _, component::Size};
 
@@ -459,10 +460,10 @@ impl Notification {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .gap(px(2.))
+                    .gap(unit(2.))
                     .font_family(SANS)
-                    .text_size(px(TEXT_SIZE))
-                    .line_height(px(TEXT_LINE_HEIGHT))
+                    .text_size(unit(TEXT_SIZE))
+                    .line_height(unit(TEXT_LINE_HEIGHT))
                     .when_some(self.title.clone(), |words, title| {
                         words.child(
                             div()
@@ -488,12 +489,14 @@ impl Notification {
             .debug_selector(|| "toast".to_owned())
             .group("toast")
             .relative()
+            .min_w_0()
+            .max_w_full()
             .flex()
             .items_center()
-            .gap(px(GAP))
-            .py(px(BORDER + PADDING_Y))
-            .pl(px(BORDER + PADDING_LEFT))
-            .pr(px(BORDER + PADDING_RIGHT))
+            .gap(unit(GAP))
+            .py(unit(BORDER + PADDING_Y))
+            .pl(unit(BORDER + PADDING_LEFT))
+            .pr(unit(BORDER + PADDING_RIGHT))
             .text_color(theme.onplate())
             .child(shadow(self.cut, Lift::Float, theme.shadow()))
             .child(plate(self.cut, Some(theme.plate()), None))
@@ -515,8 +518,8 @@ impl Notification {
     fn close_button(shown: bool, cx: &mut Context<Self>) -> AnyElement {
         div()
             .absolute()
-            .top(px(2.))
-            .right(px(2.))
+            .top(unit(2.))
+            .right(unit(2.))
             .when(!shown, |corner| {
                 corner
                     .invisible()
@@ -617,24 +620,31 @@ fn icon_box(icon: SharedString, fill: Fill, theme: &Theme) -> impl IntoElement {
     let (back, fore) = theme.fill(fill);
     div()
         .debug_selector(|| "toast-icon".to_owned())
-        .size(px(ICON_BOX))
+        .size(unit(ICON_BOX))
         .flex_none()
         .flex()
         .items_center()
         .justify_center()
         .bg(back)
-        .child(svg().path(icon).size(px(ICON)).flex_none().text_color(fore))
+        .child(
+            svg()
+                .path(icon)
+                .size(unit(ICON))
+                .flex_none()
+                .text_color(fore),
+        )
 }
 
 fn text(index: usize, part: SharedString) -> impl IntoElement {
     div()
         .debug_selector(move || format!("toast-part-{index}"))
-        .flex_none()
+        .min_w_0()
         .whitespace_nowrap()
+        .text_ellipsis()
         .font_family(MONO)
         .font_weight(FontWeight::NORMAL)
-        .text_size(px(TEXT_SIZE))
-        .line_height(px(TEXT_LINE_HEIGHT))
+        .text_size(unit(TEXT_SIZE))
+        .line_height(unit(TEXT_LINE_HEIGHT))
         .child(part)
 }
 
@@ -643,7 +653,7 @@ fn rule(theme: &Theme) -> impl IntoElement {
     div()
         .debug_selector(|| "toast-rule".to_owned())
         .w(px(1.))
-        .h(px(RULE_HEIGHT))
+        .h(unit(RULE_HEIGHT))
         .flex_none()
         .bg(theme.onplate().opacity(RULE_OPACITY))
 }

@@ -1,6 +1,6 @@
 ---
 source: gallery/src/screens.rs
-expression: "scene.draw(size(px(width), px(780.)), |_, cx| cx.new(|_| Alone(screen, None)))"
+expression: frame
 ---
 window 1200x780
 quad  #ffffff    0,0 1200x780
@@ -17,6 +17,7 @@ quad  #131110    1078,57 98x1
 quad  #8f8880    0,80 1200x1
 quad  #ece8e2    0,81 1200x699
 quad  #ffffff    0,81 212x699
+quad  #8f8880    211,81 1x699
 quad  #ffffff    228,133 470x504
 quad  #8f8880    228,133 470x1
 quad  #ffffff    714,133 470x504
@@ -122,10 +123,10 @@ path  #131110    143,713 52x26               corners 143,713 195,713 195,739 143
 path  #8f8880    146,716 23x20               corners 146,716 163,716 169,722 169,736 146,736
 path  #ffffff    152.23,720.73 10.54x10.53   edges 16 curved
 path  #aca59d    179.4,720.78 2.2x10.44      corners 179.4,720.78 181.6,720.78 181.6,731.22 179.4,731.22
-path  #131110    163,755 52x25               corners 163,755 215,755 215,781 163,781
-path  #8f8880    166,758 23x20               corners 166,758 183,758 189,764 189,778 166,778
-path  #ffffff    172.23,762.73 10.54x10.53   edges 16 curved
-path  #aca59d    199.4,762.78 2.2x10.44      corners 199.4,762.78 201.6,762.78 201.6,773.22 199.4,773.22
+path  #131110    143,755 52x25               corners 143,755 195,755 195,781 143,781
+path  #8f8880    146,758 23x20               corners 146,758 163,758 169,764 169,778 146,778
+path  #ffffff    152.23,762.73 10.54x10.53   edges 16 curved
+path  #aca59d    179.4,762.78 2.2x10.44      corners 179.4,762.78 181.6,762.78 181.6,773.22 179.4,773.22
 icon  #131110    1095,32 16x16
 text  #131110    24,37.5 180x35              glyphs 6
 text  #131110    825,39 84x10                glyphs 10
@@ -181,8 +182,7 @@ text  #131110    28,617.5 75.5x10            glyphs 9
 text  #6b655e    237,623.5 100.5x8.5         glyphs 14
 text  #131110    28,669.5 50.5x10            glyphs 6
 text  #131110    16,725 108x10.5             glyphs 12
-text  #131110    16,767 135x10.5             glyphs 15
-quad  #8f8880    211,81 1x699
+text  #131110    16,767 108x10.5             glyphs 12
 quad  #ffffff    16,181 179x52
 quad  #8f8880    16,232 179x1
 quad  #8f8880    245,400 436x1

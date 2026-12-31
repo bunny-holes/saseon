@@ -30,10 +30,12 @@ const HEIGHT: f32 = 40.;
 
 /// How tall the strip is, under GPUI Kit's name: the draft's 40px, where Kit's is 34px.
 pub const TITLE_BAR_HEIGHT: gpui::Pixels = px(HEIGHT);
-/// The first control stands 20px from the window's left, the draft's `pl-5`.
+/// The first control stands 20px from the window's left, the draft's `pl-5`, clear of the crosshair in the corner. In a
+/// window without one it stands as far from the left as from the top.
 const START: f32 = 20.;
-/// The content ends 56px from the window's right, the draft's `pr-14`, short of the cut corner.
-const END: f32 = 56.;
+/// A small key in the strip stands 5.5px from its top, where the slant of the window's cut corner has come 5.5px nearer
+/// to the edge. Ending this much short of the cut it keeps 3.5px from the slant.
+const CLEAR: f32 = 2.;
 /// The cut of the strip's fill under the pointer. The strip stands inside the frame's 1px line, so a cut this much
 /// smaller than the frame's puts the fill's slant against the inside of the line's slant: the line is 1px across, the
 /// slant moves `√2` along the edge for each pixel across, and the strip starts 1px in on both edges.
@@ -66,6 +68,7 @@ pub struct TitleBar {
     keys: [bool; 3],
     maximized: bool,
     preview: Option<Preview>,
+    side: Option<(gpui::Length, AnyElement)>,
     title: Vec<AnyElement>,
     style: gpui::StyleRefinement,
 }
@@ -99,9 +102,19 @@ impl TitleBar {
             keys: [true; 3],
             maximized: false,
             preview: None,
+            side: None,
             title: Vec::new(),
             style: gpui::StyleRefinement::default(),
         }
+    }
+
+    /// Stands `content` over a column at the window's left that is `width` wide, after the window's keys where the system
+    /// has them there. The line at the column's end goes on up through the strip, and the children begin after it. Two
+    /// strips side by side are not one: each lights up by itself, and follows a corner that only one of them stands in.
+    #[must_use]
+    pub fn side(mut self, width: impl Into<gpui::Length>, content: impl IntoElement) -> Self {
+        self.side = Some((width.into(), content.into_any_element()));
+        self
     }
 
     /// Run `close` on the Close control in place of the app's Close, as GPUI Kit's `on_close_window` does: closing a
@@ -186,7 +199,9 @@ impl Default for TitleBar {
     }
 }
 
-/// Its style over saseon's, as GPUI Kit's `TitleBar` takes one: a fill of the app's, a height.
+/// Its style over saseon's, as GPUI Kit's `TitleBar` takes one: a fill of the app's, a height. A padding at its left or
+/// right takes the place of the strip's own there, so a strip that starts beside a column, or whose content may come
+/// nearer the cut corner, says how far in its content stands.
 impl gpui::Styled for TitleBar {
     fn style(&mut self) -> &mut gpui::StyleRefinement {
         &mut self.style
@@ -202,6 +217,12 @@ impl ParentElement for TitleBar {
 impl RenderOnce for TitleBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
+        let mut style = self.style;
+        // What stands in the strip keeps clear of what the frame has in its corners, and takes the room where it has
+        // nothing there.
+        let frame = crate::window_border::frame_of(window, cx);
+        let start = if frame.has_marks() { START } else { BANK_TOP };
+        let start = style.padding.left.take().unwrap_or(px(start).into());
         // Where the controls stand and what the third is called are the system's: the one the app runs on.
         let os = system(cx);
         let side = Side::of(os);
@@ -230,6 +251,9 @@ impl RenderOnce for TitleBar {
         let filled = !previewing && saseon_core::title_bar::is_zoomed(window);
         // A window that fills its screen has no cut, so neither has the fill under the pointer.
         let square = self.maximized || (!previewing && saseon_core::window::fills_screen(window));
+        let corner = if square { 0. } else { frame.corner() };
+        let end = px((corner - CLEAR).max(BANK_TOP)).into();
+        let end = style.padding.right.take().unwrap_or(end);
         let (zoom_sign, zoom_label) = if self.maximized || filled {
             (IconName::Restore, restore_label)
         } else {
@@ -371,14 +395,33 @@ impl RenderOnce for TitleBar {
             .size_full()
             .flex()
             .items_center()
-            .pl(px(START))
-            .pr(px(END))
+            .pr(end)
             .gap(px(16.))
             .text_color(theme.ink());
-        let strip = match side {
-            Side::Start => strip.children(controls).child(handle),
-            Side::End => strip.child(handle).children(controls),
+        let (before, after) = match side {
+            Side::Start => (controls, None),
+            Side::End => (None, controls),
         };
+        let strip = match self.side {
+            None => strip.pl(start).children(before),
+            Some((width, content)) => strip.child(
+                div()
+                    .debug_selector(|| "window-bar-side".to_owned())
+                    .flex_none()
+                    .w(width)
+                    .h_full()
+                    .flex()
+                    .items_center()
+                    .pl(start)
+                    .pr(px(BANK_TOP))
+                    .gap(px(16.))
+                    .border_r_1()
+                    .border_color(theme.hair())
+                    .children(before)
+                    .child(div().flex_1().min_w(px(0.)).child(content)),
+            ),
+        };
+        let strip = strip.child(handle).children(after);
         // The whole strip changes fill as one under the pointer, edge to edge inside the frame's line and along its cut
         // corner; the frame draws its crosshair over it. It goes when the window stops being the active one.
         let hover = Hover::of("window-bar-hover", window, cx);
@@ -393,7 +436,7 @@ impl RenderOnce for TitleBar {
             .h(px(HEIGHT))
             .border_b_1()
             .border_color(theme.hair())
-            .refine_style(&self.style);
+            .refine_style(&style);
         hover
             .listen(bar)
             .when(lit, |bar| {
@@ -416,7 +459,11 @@ impl RenderOnce for TitleBar {
             // elsewhere, Maximize.
             .when(saseon_core::title_bar::STRIP_MOVES && !previewing, |bar| {
                 bar.on_mouse_down(gpui::MouseButton::Left, |event, window, _| {
-                    saseon_core::title_bar::press_strip(event.click_count, window);
+                    // A control in the strip that took the press, such as a button or a toolbar, prevents the default:
+                    // its click neither moves the window nor counts as a double click on the strip.
+                    if !window.default_prevented() {
+                        saseon_core::title_bar::press_strip(event.click_count, window);
+                    }
                 })
             })
             .child(strip)
@@ -741,6 +788,54 @@ mod tests {
         press_past_the_title(cx, 1);
     }
 
+    /// A button in the title takes its press: the window stays where it is, or the test window would say it cannot move,
+    /// and the button is clicked, once or twice.
+    #[cfg(not(windows))]
+    #[gpui::test]
+    fn a_press_on_a_button_in_the_strip_is_the_buttons(cx: &mut TestAppContext) {
+        struct Tools(Rc<Cell<usize>>);
+
+        impl Render for Tools {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let pressed = self.0.clone();
+                TitleBar::new().child(
+                    div().debug_selector(|| "tool".to_owned()).child(
+                        crate::button::Button::new("tool")
+                            .label("Tool")
+                            .on_click(move |_, _, _| pressed.set(pressed.get() + 1)),
+                    ),
+                )
+            }
+        }
+
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| test::system(cx, OperatingSystem::Mac));
+        let pressed = Rc::new(Cell::new(0));
+        let counted = pressed.clone();
+        let (_, window) = cx.add_window_view(move |_, _| Tools(counted));
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.run_until_parked();
+        let at = window
+            .debug_bounds("tool")
+            .expect("the button is drawn")
+            .center();
+        for click_count in [1, 2] {
+            window.simulate_event(MouseDownEvent {
+                button: MouseButton::Left,
+                position: at,
+                click_count,
+                ..Default::default()
+            });
+            window.simulate_event(gpui::MouseUpEvent {
+                button: MouseButton::Left,
+                position: at,
+                click_count,
+                ..Default::default()
+            });
+        }
+        assert_eq!(pressed.get(), 2);
+    }
+
     /// The second press of a double click asks the system what its title bars do then, and does not move the window.
     #[cfg(target_os = "macos")]
     #[gpui::test]
@@ -1054,6 +1149,75 @@ mod tests {
         let hidden = draw(|bar| bar.window_controls(false));
         assert_eq!(hidden, draw(|bar| bar.keys([])));
         assert_ne!(hidden, shown);
+    }
+
+    /// The strip keeps its content clear of the cut corner and its keys clear of the crosshair, and takes that room where
+    /// the window has neither. What stands over a column ends where the column does.
+    #[gpui::test]
+    fn the_strip_makes_room_for_what_the_window_has_in_its_corners(cx: &mut TestAppContext) {
+        struct Over;
+
+        impl Render for Over {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                TitleBar::new().side(px(260.), div())
+            }
+        }
+
+        cx.update(|cx| {
+            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
+            crate::test::system(cx, OperatingSystem::Mac);
+        });
+        for (plain, start, end) in [(false, START, 28.), (true, BANK_TOP, BANK_TOP)] {
+            let (_, window) = cx.add_window_view(move |window, cx| {
+                crate::window_border::frame(window, cx);
+                crate::window_border::set_window_border(window, cx, move |border| {
+                    if plain {
+                        border.cut(Cut::default()).marks(false)
+                    } else {
+                        border
+                    }
+                });
+                Over
+            });
+            window.simulate_resize(size(px(700.), px(200.)));
+            window.run_until_parked();
+            let mut at = |name| window.debug_bounds(name).expect("it is drawn");
+            let (strip, side) = (at("window-bar-strip"), at("window-bar-side"));
+            assert_eq!(at("window-bar-keys").left() - strip.left(), px(start));
+            assert_eq!(side.right() - strip.left(), px(260.));
+            let handle = at("window-bar-handle");
+            assert_eq!(strip.right() - handle.right(), px(end));
+            assert_eq!(handle.left() - side.right(), px(16.));
+        }
+    }
+
+    /// A padding the app gives stands in place of the strip's own, not beside it.
+    #[gpui::test]
+    fn a_padding_takes_the_place_of_the_strips_own(cx: &mut TestAppContext) {
+        struct Padded(bool);
+
+        impl Render for Padded {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let bar = TitleBar::new().window_controls(false);
+                if self.0 {
+                    bar.pl(px(0.)).pr(px(12.))
+                } else {
+                    bar
+                }
+            }
+        }
+
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        for (padded, left, right) in [(false, START, WINDOW_CUT - CLEAR), (true, 0., 12.)] {
+            let (_, window) = cx.add_window_view(move |_, _| Padded(padded));
+            window.simulate_resize(size(px(480.), px(200.)));
+            window.run_until_parked();
+            let handle = window
+                .debug_bounds("window-bar-handle")
+                .expect("the handle is drawn");
+            assert_eq!(handle.left(), px(left));
+            assert_eq!(handle.right(), px(480. - right));
+        }
     }
 
     /// A window that fills its screen has no cut, and neither has the strip's fill under the pointer: in a picture of

@@ -10,6 +10,7 @@ use gpui_base as base;
 use crate::callback::Callback;
 use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
+use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, SANS, Theme};
 use crate::{Sizable, component::Size};
 
@@ -55,6 +56,18 @@ impl Measures {
                 icon: 20.,
                 title: 15.,
             },
+        }
+    }
+
+    /// These in `window`: they grow with its text, the drawing in them too.
+    fn at(self, window: &Window) -> Self {
+        let grown = |measure: f32| f32::from(unit_in(window, measure));
+        Self {
+            width: grown(self.width),
+            height: grown(self.height),
+            row: grown(self.row),
+            icon: grown(self.icon),
+            title: grown(self.title),
         }
     }
 }
@@ -200,7 +213,7 @@ impl RenderOnce for Switch {
             .clone();
         let keyboard = focus_visible(&focus, window);
         let checked = self.checked;
-        let measures = Measures::of(self.size);
+        let measures = Measures::of(self.size).at(window);
         let name = self.name();
         #[cfg(feature = "test-support")]
         let trace = name.clone();
@@ -246,7 +259,8 @@ impl RenderOnce for Switch {
             .debug_selector(|| "option-row".to_owned())
             .flex()
             .items_center()
-            .gap(px(12.))
+            .gap(crate::theme::unit(12.))
+            .max_w_full()
             .h(px(measures.row))
             .refine_style(&style)
             .when_some(icon, |row, icon| {
@@ -263,6 +277,9 @@ impl RenderOnce for Switch {
             .child(
                 div()
                     .debug_selector(|| "option-title".to_owned())
+                    .min_w_0()
+                    .whitespace_nowrap()
+                    .text_ellipsis()
                     .when(self.disabled, |title| title.opacity(Fade::Disabled.share()))
                     .flex_1()
                     .font_family(SANS)

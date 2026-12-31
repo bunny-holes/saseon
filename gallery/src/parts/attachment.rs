@@ -55,7 +55,8 @@ pub(super) fn draw(example: &str, _: &Demo, cx: &Context<Demo>) -> AnyElement {
             .into_any_element();
     }
     div()
-        .w(px(260.))
+        .w_full()
+        .max_w(px(260.))
         .flex()
         .flex_col()
         .gap(px(8.))

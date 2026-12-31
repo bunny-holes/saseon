@@ -27,6 +27,7 @@ use crate::shimmer::{ShimmerStyle, ShimmerText};
 use crate::spinner::Spinner;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable, h_flex, v_flex};
 
@@ -428,7 +429,7 @@ impl RenderOnce for Attachment {
                         .absolute()
                         .left_0()
                         .bottom_0()
-                        .h(px(2.))
+                        .h(unit(2.))
                         .w(relative(percent / 100.))
                         .bg(theme.ring()),
                 )
@@ -466,8 +467,8 @@ impl RenderOnce for Attachment {
             .max_w_full()
             .min_w_0()
             .group(REMOVE_GROUP)
-            .pt(px(REMOVE_OVERHANG))
-            .pr(px(REMOVE_OVERHANG))
+            .pt(unit(REMOVE_OVERHANG))
+            .pr(unit(REMOVE_OVERHANG))
             .child(card)
             .child(
                 div()
@@ -794,8 +795,8 @@ impl RenderOnce for AttachmentContent {
             .max_w_full()
             .min_w_0()
             .flex_1()
-            .gap(px(2.))
-            .when(self.vertical_layout, |this| this.w_full().px(px(4.)))
+            .gap(unit(2.))
+            .when(self.vertical_layout, |this| this.w_full().px(unit(4.)))
             .children(self.children.into_iter().map(|child| match child {
                 AttachmentContentChild::Title(title) => title.into_any_element(),
                 AttachmentContentChild::Description(mut description) => {
@@ -803,7 +804,7 @@ impl RenderOnce for AttachmentContent {
                         h_flex()
                             .max_w_full()
                             .min_w_0()
-                            .gap(px(4.))
+                            .gap(unit(4.))
                             .child(description)
                             .child(div().step(Step::Label).tone(Tone::Muted, &theme).child("·"))
                             .child(
@@ -991,9 +992,9 @@ impl RenderOnce for AttachmentActions {
             .flex_row()
             .flex_shrink_0()
             .items_center()
-            .gap(px(4.))
+            .gap(unit(4.))
             .when(self.vertical_layout, |this| {
-                this.absolute().top(px(12.)).right(px(12.))
+                this.absolute().top(unit(12.)).right(unit(12.))
             })
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .children(self.children)
@@ -1072,8 +1073,8 @@ impl RenderOnce for AttachmentGroup {
             .id(id)
             .w_full()
             .min_w_0()
-            .gap(px(12.))
-            .py(px(4.))
+            .gap(unit(12.))
+            .py(unit(4.))
             .overflow_x_scroll()
             .lock_scroll_axis()
             .track_scroll(&handle)
@@ -1094,7 +1095,7 @@ impl RenderOnce for AttachmentGroup {
                 .bottom_0()
                 .when(leading, gpui::Styled::left_0)
                 .when(!leading, gpui::Styled::right_0)
-                .w(px(24.))
+                .w(unit(24.))
                 .bg(linear_gradient(
                     90.,
                     linear_color_stop(from, 0.),

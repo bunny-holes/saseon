@@ -7,12 +7,13 @@
 //! Beside it stand the behaviour layer's layout helpers, as Kit's `styled` gives them: [`StyledExt`] (`h_flex`, `v_flex`,
 //! `paddings`, `margins`, `corner_radii`) and the free [`h_flex`] and [`v_flex`], which start a row or a column.
 
-use gpui::{Styled, px};
+use gpui::Styled;
 pub use gpui_base::{StyledExt, h_flex, v_flex};
 
 use crate::draw::{Fade, Lift, square_shadow};
 use crate::space::Space;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{Fill, Theme, Tone};
 
 /// Which side of a box a rule is drawn on.
@@ -90,25 +91,25 @@ pub trait ThemeStyled: Styled + Sized {
     /// The gap between the box's children.
     #[must_use]
     fn gap_by(self, space: Space) -> Self {
-        self.gap(px(space.px()))
+        self.gap(unit(space.px()))
     }
 
     /// Padding on every side.
     #[must_use]
     fn pad(self, space: Space) -> Self {
-        self.p(px(space.px()))
+        self.p(unit(space.px()))
     }
 
     /// Padding on the left and the right.
     #[must_use]
     fn pad_x(self, space: Space) -> Self {
-        self.px(px(space.px()))
+        self.px(unit(space.px()))
     }
 
     /// Padding at the top and the bottom.
     #[must_use]
     fn pad_y(self, space: Space) -> Self {
-        self.py(px(space.px()))
+        self.py(unit(space.px()))
     }
 
     /// Draws a picture faint, as a [`Card`](crate::card::Card) draws its own while its thing is out of reach: what it
@@ -155,6 +156,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest};
     use crate::theme::{ActiveTheme as _, Scheme, ThemeMode};
+    use gpui::px;
 
     const FILLS: [(Fill, &str); 10] = [
         (Fill::Ground, "ground"),
@@ -546,6 +548,7 @@ mod kit_views {
     use crate::menu::DropdownMenu as _;
     use crate::sidebar::SidebarHeader;
     use crate::theme::ActiveTheme as _;
+    use gpui::px;
 
     struct Probe {
         arrow: Entity<Icon>,

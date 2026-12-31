@@ -70,7 +70,7 @@ fn styles(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
                     cx.notify();
                 })
             };
-            let line = || div().flex().items_center().gap_by(Space::Inset);
+            let line = || div().flex().flex_wrap().items_center().gap_by(Space::Inset);
             StyleSheet::default().controls(way).scope(
                 div()
                     .flex()

@@ -600,6 +600,20 @@ mod tests {
         }
     }
 
+    /// The size told to an app is the one its rows are given inside the edge.
+    #[gpui::test]
+    fn the_content_size_is_the_room_inside_the_edge(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (window, _) = opened(cx);
+        let mut shown = VisualTestContext::from_window(window, cx);
+        let told = shown.update(|window, _| crate::window_border::content_size(window));
+        let rows = shown
+            .debug_bounds("window-frame-rows")
+            .expect("the window has its edge");
+        assert_eq!(told, rows.size);
+    }
+
     #[gpui::test]
     fn the_strip_s_close_does_what_the_app_s_close_does(cx: &mut TestAppContext) {
         cx.update(crate::init);

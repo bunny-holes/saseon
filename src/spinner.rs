@@ -3,12 +3,13 @@
 use gpui::{
     Animation, AnimationExt as _, App, ElementId, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, SharedString, Styled as _, TimedTransformation, Transformation,
-    Window, percentage, px, svg,
+    Window, percentage, svg,
 };
 
 use crate::a11y::static_text;
 use crate::icon::IconName;
 use crate::motion::Pace;
+use crate::theme::sized;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Sizable, component::Size};
 
@@ -103,7 +104,7 @@ impl RenderOnce for Spinner {
         let glyph = svg()
             .debug_selector(|| "spinner".to_owned())
             .path(self.icon)
-            .size(px(side))
+            .size(sized(self.size, side))
             .flex_none()
             .text_color(self.color.resolve(cx.theme()));
         let drawn = turning(glyph, self.ease, cx);
@@ -146,6 +147,7 @@ mod tests {
     use gpui::{Context, Render, div};
 
     use super::*;
+    use gpui::px;
 
     struct Probe;
 

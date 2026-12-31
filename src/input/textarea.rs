@@ -2,7 +2,7 @@
 
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce,
-    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    Role, SharedString, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui::{DefiniteLength, ElementId, FontWeight, StyleRefinement};
 pub use gpui_base::input::TextareaState;
@@ -11,6 +11,7 @@ use gpui_base::{InputBase, StyledExt as _};
 use super::dress;
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::native_menu::NativeMenu;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -245,8 +246,8 @@ impl RenderOnce for Textarea {
             .flex()
             .w_full()
             .when_some(self.height, gpui::Styled::h)
-            .px(px(if small { 8. } else { 12. }))
-            .py(px(if small { 4. } else { 8. }))
+            .px(unit(if small { 8. } else { 12. }))
+            .py(unit(if small { 4. } else { 8. }))
             .when(self.appearance, |frame| {
                 frame.bg(theme.panel()).when(self.bordered, |frame| {
                     frame
@@ -256,8 +257,8 @@ impl RenderOnce for Textarea {
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(if small { 16. } else { 20. }))
+            .text_size(unit(if small { 12. } else { 14. }))
+            .line_height(unit(if small { 16. } else { 20. }))
             .text_color(theme.ink())
             .cursor_text()
             .when(disabled, |frame| frame.opacity(Fade::Disabled.share()))
@@ -292,6 +293,7 @@ mod tests {
 
     use super::*;
     use crate::test::TestWindowExt as _;
+    use gpui::px;
 
     /// The keys of the system the tests are built for, which the behaviour layer binds.
     const TEXT_END: &str = if cfg!(target_os = "macos") {

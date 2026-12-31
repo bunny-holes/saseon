@@ -30,31 +30,36 @@ fn rows(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     let (ink, muted) = (theme.ink(), theme.muted());
     let sizes = Rc::new(vec![size(px(280.), px(28.)); 10_000]);
-    div().w(px(280.)).h(px(168.)).bg(theme.panel()).child(
-        v_virtual_list(cx.entity(), "rows", sizes, move |_, range, _, _| {
-            range
-                .map(|row| {
-                    div()
-                        .w_full()
-                        .h(px(28.))
-                        .px(px(12.))
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .step(Step::Body)
-                        .text_color(ink)
-                        .child(format!("Row {}", row + 1))
-                        .child(
-                            div()
-                                .step(Step::Mono)
-                                .text_color(muted)
-                                .child(format!("{row:04x}")),
-                        )
-                })
-                .collect()
-        })
-        .size_full(),
-    )
+    div()
+        .w_full()
+        .max_w(px(280.))
+        .h(px(168.))
+        .bg(theme.panel())
+        .child(
+            v_virtual_list(cx.entity(), "rows", sizes, move |_, range, _, _| {
+                range
+                    .map(|row| {
+                        div()
+                            .w_full()
+                            .h(px(28.))
+                            .px(px(12.))
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .step(Step::Body)
+                            .text_color(ink)
+                            .child(format!("Row {}", row + 1))
+                            .child(
+                                div()
+                                    .step(Step::Mono)
+                                    .text_color(muted)
+                                    .child(format!("{row:04x}")),
+                            )
+                    })
+                    .collect()
+            })
+            .size_full(),
+        )
 }
 
 /// A thousand columns side by side, scrolled across.
@@ -62,24 +67,29 @@ fn columns(cx: &Context<Demo>) -> impl IntoElement {
     let theme = cx.theme();
     let (ink, hair) = (theme.ink(), theme.hair());
     let sizes = Rc::new(vec![size(px(64.), px(96.)); 1000]);
-    div().w(px(280.)).h(px(96.)).bg(theme.panel()).child(
-        h_virtual_list(cx.entity(), "columns", sizes, move |_, range, _, _| {
-            range
-                .map(|column| {
-                    div()
-                        .w(px(64.))
-                        .h_full()
-                        .border_r_1()
-                        .border_color(hair)
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .step(Step::Mono)
-                        .text_color(ink)
-                        .child(format!("{}", column + 1))
-                })
-                .collect()
-        })
-        .size_full(),
-    )
+    div()
+        .w_full()
+        .max_w(px(280.))
+        .h(px(96.))
+        .bg(theme.panel())
+        .child(
+            h_virtual_list(cx.entity(), "columns", sizes, move |_, range, _, _| {
+                range
+                    .map(|column| {
+                        div()
+                            .w(px(64.))
+                            .h_full()
+                            .border_r_1()
+                            .border_color(hair)
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .step(Step::Mono)
+                            .text_color(ink)
+                            .child(format!("{}", column + 1))
+                    })
+                    .collect()
+            })
+            .size_full(),
+        )
 }

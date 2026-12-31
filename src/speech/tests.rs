@@ -1,3 +1,4 @@
+use gpui::px;
 use std::time::Duration;
 
 use gpui::{
@@ -5,6 +6,7 @@ use gpui::{
 };
 
 use super::*;
+use crate::theme::unit;
 use crate::theme::{Scheme, Theme, ThemeMode};
 
 /// A recognizer that hears nothing on its own: the test speaks through its sink.
@@ -79,15 +81,15 @@ impl Render for Probe {
             .size_full()
             .flex()
             .flex_col()
-            .gap(px(16.))
-            .p(px(24.))
+            .gap(unit(16.))
+            .p(unit(24.))
             .bg(theme.ground())
             .text_color(theme.ink())
             .child(
                 div()
                     .debug_selector(|| "rest".into())
                     .flex()
-                    .gap(px(8.))
+                    .gap(unit(8.))
                     .child(SpeechButton::new(&self.rest))
                     .child(SpeechWaveform::new(&self.rest)),
             )
@@ -95,13 +97,13 @@ impl Render for Probe {
                 div()
                     .debug_selector(|| "listening".into())
                     .flex()
-                    .gap(px(8.))
+                    .gap(unit(8.))
                     .child(SpeechButton::new(&self.listening).small())
-                    .child(SpeechWaveform::new(&self.listening).w(px(48.)).xsmall())
+                    .child(SpeechWaveform::new(&self.listening).w(unit(48.)).xsmall())
                     .child(
                         SpeechWaveform::new(&self.listening)
                             .liquid()
-                            .w(px(200.))
+                            .w(unit(200.))
                             .large(),
                     ),
             )
@@ -109,7 +111,7 @@ impl Render for Probe {
                 div()
                     .debug_selector(|| "unsupported".into())
                     .flex()
-                    .gap(px(8.))
+                    .gap(unit(8.))
                     .child(SpeechButton::new(&self.none))
                     .child(SpeechButton::new(&self.none).show_when_unsupported(true)),
             )

@@ -52,7 +52,8 @@ impl Theme {
     }
 }
 pub use scheme::{Palette, Role, Scheme, Shade};
-pub use space::Space;
+pub use space::{Space, unit};
+pub(crate) use space::{sized, unit_in};
 pub use step::{DISPLAY, MONO, SANS, STENCIL, Step};
 pub use token::{Pairing, ThemeMode, Token};
 pub use tone::{Color, Fill, Tone};

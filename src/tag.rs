@@ -2,7 +2,7 @@
 
 use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    Window, div, prelude::FluentBuilder as _,
 };
 use gpui_base::StyledExt as _;
 
@@ -10,6 +10,7 @@ use crate::a11y::static_text;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, Tone};
 use crate::{Sizable, component::Size};
 
@@ -200,7 +201,7 @@ impl RenderOnce for Tag {
             .flex_none()
             .items_center()
             .gap_by(Space::Tight)
-            .h(px(height))
+            .h(unit(height))
             .pad_x(Space::Near)
             .border_1()
             .step(Step::Label)
@@ -239,6 +240,7 @@ mod tests {
     use crate::assets::Assets;
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     const VARIANTS: [(TagVariant, &str); 6] = [
         (TagVariant::Primary, "Primary"),

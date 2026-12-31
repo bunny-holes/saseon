@@ -3,7 +3,7 @@
 use gpui::FontWeight;
 use gpui::{
     App, Entity, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
-    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, px, svg,
+    SharedString, Styled as _, Window, div, prelude::FluentBuilder as _, svg,
 };
 pub use gpui_base::input::{NumberInputEvent, NumberStep};
 
@@ -12,6 +12,8 @@ use crate::button::height;
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
+use crate::theme::sized;
+use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -120,14 +122,14 @@ impl RenderOnce for NumberInput {
                 .flex()
                 .items_center()
                 .justify_center()
-                .size(px(side))
+                .size(sized(self.size, side))
                 .cursor_pointer()
                 .hover(move |style| style.bg(theme.panel2()))
                 .styles(|styles| styles.disabled(|style| style.opacity(Fade::Disabled.share())))
                 .child(
                     svg()
                         .path(icon.path())
-                        .size(px(16.))
+                        .size(unit(16.))
                         .text_color(theme.ink()),
                 )
         };
@@ -144,14 +146,14 @@ impl RenderOnce for NumberInput {
                     .h_full()
                     .flex()
                     .items_center()
-                    .gap(px(4.))
-                    .px(px(if small { 4. } else { 8. }))
+                    .gap(unit(4.))
+                    .px(unit(if small { 4. } else { 8. }))
                     .child(div().flex_1().min_w_0().child(state.clone()))
                     .children(self.suffix),
             )
             .relative()
             .w_full()
-            .h(px(height))
+            .h(sized(self.size, height))
             .when(self.appearance, |frame| {
                 frame.bg(theme.panel()).border_1().border_color(if focused {
                     theme.ink()
@@ -161,8 +163,8 @@ impl RenderOnce for NumberInput {
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
-            .text_size(px(if small { 12. } else { 14. }))
-            .line_height(px(if small { 16. } else { 20. }))
+            .text_size(unit(if small { 12. } else { 14. }))
+            .line_height(unit(if small { 16. } else { 20. }))
             .tabular()
             .text_color(theme.ink())
             .refine_style(&self.style)
@@ -179,6 +181,7 @@ mod tests {
 
     use super::*;
     use crate::test::TestWindowExt as _;
+    use gpui::px;
 
     struct Probe {
         copies: Entity<InputState>,

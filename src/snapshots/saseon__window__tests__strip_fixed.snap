@@ -12,7 +12,7 @@ Window "Notes"
   Link "Guide"  on_action=Click,Focus
 
 window-bar           1,1 478x40
-window-bar-handle    100,1 323x39
+window-bar-handle    100,1 351x39
 window-bar-keys      21,9 63x24
 window-bar-close     22,10 30x22
 window-bar-minimize  53,10 30x22

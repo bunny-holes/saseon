@@ -9,11 +9,12 @@ use std::sync::Arc;
 use gpui::{
     App, ElementId, Image, ImageFormat, InteractiveElement as _, IntoElement, ParentElement as _,
     RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled as _,
-    Window, div, img, prelude::FluentBuilder as _, px, svg,
+    Window, div, img, prelude::FluentBuilder as _, svg,
 };
 
 use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
+use crate::theme::sized;
 use crate::tooltip;
 use crate::{Sizable, component::Size};
 
@@ -228,7 +229,7 @@ impl RenderOnce for Icon {
             .when(named, |host| {
                 host.role(Role::Image).aria_label(self.name.clone())
             })
-            .size(px(side(self.size)))
+            .size(sized(self.size, side(self.size)))
             .flex_none()
             .text_color(cx.theme().muted())
             .refine_style(&self.style)
@@ -283,6 +284,7 @@ mod tests {
 
     use super::*;
     use crate::theme::{Scheme, Theme, ThemeMode};
+    use gpui::px;
 
     /// GPUI Kit's shape: an icon with no name beside its words, which assistive technology passes by, and one sized
     /// and coloured by the app's style.

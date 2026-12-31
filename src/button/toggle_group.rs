@@ -13,6 +13,8 @@ use gpui_base::StyledExt as _;
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
 use crate::draw::{Chamfer, Cut, Fade, Outline, Stroke, focus_visible, plate};
+use crate::theme::sized;
+use crate::theme::unit;
 
 use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
 use crate::tooltip::{Placement, with_tooltip};
@@ -226,8 +228,7 @@ impl RenderOnce for ToggleGroup {
             return self.draw_multiple(&focus, select.as_ref(), window, cx);
         }
         let selected = self.items.iter().position(|item| item.checked);
-        let height = height(self.size);
-        let look = Look::new(height, self.apart, count, cx);
+        let look = Look::new(self.size, self.apart, count, cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -290,7 +291,7 @@ impl ToggleGroup {
         cx: &mut App,
     ) -> AnyElement {
         let theme = *cx.theme();
-        let look = Look::new(height(self.size), self.apart, self.items.len(), cx);
+        let look = Look::new(self.size, self.apart, self.items.len(), cx);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -331,7 +332,7 @@ impl ToggleGroup {
 
 /// Joined cells share a case. Only the cells at its ends follow its cuts.
 pub(crate) struct Look {
-    height: f32,
+    size: Size,
     wrap: bool,
     count: usize,
     case: Cut,
@@ -340,14 +341,14 @@ pub(crate) struct Look {
 }
 
 impl Look {
-    pub(crate) fn new(height: f32, wrap: bool, count: usize, cx: &App) -> Self {
+    pub(crate) fn new(size: Size, wrap: bool, count: usize, cx: &App) -> Self {
         let case = if !wrap && count > 0 {
             super::group_cut(cx)
         } else {
             Cut::default()
         };
         Self {
-            height,
+            size,
             wrap,
             count,
             case,
@@ -410,11 +411,20 @@ impl Look {
             group
         };
         let group = if self.wrap {
-            group.flex_wrap().gap(px(4.))
+            group.flex_wrap().gap(unit(4.))
         } else if !self.framed {
-            group.flex_none().h(px(self.height))
+            group
+                .flex_initial()
+                .min_w_0()
+                .max_w_full()
+                .h(sized(self.size, height(self.size)))
         } else {
-            let group = group.flex_none().h(px(self.height)).border_1();
+            let group = group
+                .flex_initial()
+                .min_w_0()
+                .max_w_full()
+                .h(sized(self.size, height(self.size)))
+                .border_1();
             if self.case == Cut::default() {
                 group.border_color(theme.hair()).bg(theme.panel())
             } else {
@@ -431,9 +441,21 @@ impl Look {
         group
             .font_family(SANS)
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(if self.height < 36. { 12. } else { 14. }))
-            .line_height(px(14.))
+            .text_size(unit(if height(self.size) < 36. { 12. } else { 14. }))
+            .line_height(unit(14.))
             .text_color(theme.ink())
+    }
+}
+
+/// The side of a cell's icon.
+const ICON: f32 = 16.;
+
+/// The room on each side of a cell's words at `size`: a button's, and 2px less at the default.
+fn padding(size: Size) -> f32 {
+    match size {
+        Size::XSmall => 8.,
+        size if height(size) < 36. => 10.,
+        _ => 14.,
     }
 }
 
@@ -509,7 +531,11 @@ pub(crate) struct Extra {
     pub(crate) style: gpui::StyleRefinement,
     pub(crate) mark: Option<CellMark>,
     pub(crate) overlay: Option<AnyElement>,
+    pub(crate) badge: Option<Badged>,
 }
+
+/// Lays a tab's badge on its icon.
+pub(crate) type Badged = Box<dyn FnOnce(AnyElement) -> AnyElement>;
 
 /// A tab's own selection mark and the ink and focus outline that go with it.
 pub(crate) struct CellMark {
@@ -561,7 +587,7 @@ impl Cell {
             select,
             go,
         } = self;
-        let height = look.height;
+        let height = height(look.size);
         let id = face.id.clone();
         let inverted = chosen && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
         let fore = if inverted {
@@ -569,16 +595,18 @@ impl Cell {
         } else {
             theme.ink()
         };
-        let cell = cell
-            .debug_selector(|| id.to_string())
-            .relative()
-            .flex_none()
-            .flex()
-            .items_center()
-            .justify_center()
-            .gap(px(6.));
+        // In a room too narrow for them all the words give way, ending in an ellipsis: never the count beside them, an
+        // icon or the room round them. A group that wraps has another line for them.
+        let gives = !look.wrap && face.icon.is_none();
+        let cell = cell.debug_selector(|| id.to_string()).relative();
+        let cell = if gives {
+            cell.flex_initial().min_w_0()
+        } else {
+            cell.flex_none()
+        };
+        let cell = cell.flex().items_center().justify_center().gap(unit(6.));
         let cell = if look.wrap {
-            let cell = cell.h(px(height)).border_1();
+            let cell = cell.h(sized(look.size, height)).border_1();
             if chosen {
                 cell.border_color(gpui::transparent_black())
             } else {
@@ -587,10 +615,14 @@ impl Cell {
         } else {
             cell.h_full()
         };
-        let cell = if face.icon.is_some() {
-            cell.w(px(height + 2.))
+        let square = height + 2.;
+        let cell = if face.icon.is_none() {
+            cell.px(unit(padding(look.size)))
+        } else if face.extra.prefix.is_none() && face.extra.suffix.is_none() {
+            cell.w(sized(look.size, square))
         } else {
-            cell.px(px(if height < 36. { 10. } else { 14. }))
+            // As much room as the square has beside the icon, round the icon and what stands beside it.
+            cell.px(sized(look.size, (square - ICON) / 2.))
         };
         let cell = if at > 0 && !look.wrap && look.framed {
             let cell = if look.rtl {
@@ -617,7 +649,7 @@ impl Cell {
             cell.child(
                 div()
                     .absolute()
-                    .inset(px(over))
+                    .inset(unit(over))
                     .child(shape.plate(Some(theme.plate()), None)),
             )
         } else {
@@ -644,20 +676,41 @@ impl Cell {
             suffix,
             style,
             overlay,
+            badge,
             ..
         } = face.extra;
         let cell = cell
             .refine_style(&style)
             .children(prefix.map(|prefix| turned(inverted, prefix)));
         let cell = match face.icon {
-            Some(icon) => cell.child(svg().path(icon).size(px(16.)).text_color(fore)),
-            None => cell.child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
+            Some(icon) => {
+                let icon = svg().path(icon).size(unit(ICON)).text_color(fore);
+                match badge {
+                    Some(badge) => cell.child(turned(inverted, badge(icon.into_any_element()))),
+                    None => cell.child(icon),
+                }
+            }
+            None => cell.child(
+                div()
+                    .min_w_0()
+                    // Not clipped: a line as low as its letters would lose what hangs under them.
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .child(face.label.clone().unwrap_or_else(|| face.spoken.clone())),
+            ),
         };
         let cell = cell
             .children(suffix.map(|suffix| turned(inverted, suffix)))
             .children(overlay);
         if !enabled {
-            return cell.opacity(Fade::Disabled.share()).off();
+            let cell = cell.opacity(Fade::Disabled.share());
+            // One that does nothing still tells what it is, or nobody would know an icon.
+            return match face.tip {
+                Some(tip) => {
+                    with_tooltip(cell, id, tip, Placement::Bottom, false, window, cx).off()
+                }
+                None => cell.off(),
+            };
         }
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
@@ -708,14 +761,14 @@ mod tests {
     #[gpui::test]
     fn joined_cells_follow_only_their_outer_corners(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            let row = Look::new(36., false, 3, cx);
+            let row = Look::new(Size::Medium, false, 3, cx);
             let depth = Chamfer::Key.px();
             let inset = -Stroke::Hair.px();
             assert_eq!(row.case, Cut::top_right_and_bottom_left(depth));
             assert_eq!(row.cell_cut(0), Cut::bottom_left(depth).grown(inset));
             assert_eq!(row.cell_cut(1), Cut::default());
             assert_eq!(row.cell_cut(2), Cut::top_right(depth).grown(inset));
-            let single = Look::new(36., false, 1, cx);
+            let single = Look::new(Size::Medium, false, 1, cx);
             assert_eq!(single.cell_cut(0), row.case.grown(inset));
             let with_suffix = row.with_extras(false, true);
             assert_eq!(with_suffix.cell_cut(2), Cut::default());

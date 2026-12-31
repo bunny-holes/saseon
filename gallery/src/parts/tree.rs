@@ -67,7 +67,8 @@ pub(super) fn draw(example: &str, demo: &Demo, _: &Context<Demo>) -> AnyElement 
         Tree::labels(&files).into_any_element()
     };
     div()
-        .w(px(280.))
+        .w_full()
+        .max_w(px(280.))
         .h(px(280.))
         .child(shown)
         .into_any_element()
