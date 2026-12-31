@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, Bounds, Context, DismissEvent, ElementId, Entity, FocusHandle, Focusable as _,
     InteractiveElement, IntoElement, MouseButton, ParentElement, Pixels, Point, RenderOnce,
-    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, div, px,
+    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, div,
 };
 
 use super::PopupMenu;
@@ -101,7 +101,7 @@ impl State {
             deferred(
                 anchored()
                     .position(at)
-                    .snap_to_window_with_margin(px(8.))
+                    .snap_to_window_with_margin(super::WINDOW_MARGIN)
                     .child(div().child(floats(menu))),
             )
             .with_priority(1)
@@ -185,7 +185,7 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Ren
 
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, Modifiers, Render, TestAppContext, actions};
+    use gpui::{AppContext as _, Modifiers, Render, TestAppContext, actions, px};
 
     use super::*;
     use crate::test::TestWindowExt as _;

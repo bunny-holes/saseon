@@ -23,7 +23,7 @@ pub(crate) fn floating_cut() -> Cut {
 }
 
 /// The floating box's 1px line, which the plate draws without taking room.
-const BORDER: f32 = 1.;
+pub(crate) const BORDER: f32 = 1.;
 /// How far a floating box stands from its control.
 pub(crate) const GAP: f32 = 4.;
 
