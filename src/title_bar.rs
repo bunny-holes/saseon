@@ -66,6 +66,7 @@ pub struct TitleBar {
     /// The names [`Self::labels`] gave; until then, the system's.
     labels: Option<[SharedString; 4]>,
     keys: [bool; 3],
+    highlight_on_hover: bool,
     maximized: bool,
     preview: Option<Preview>,
     side: Option<(gpui::Length, AnyElement)>,
@@ -100,6 +101,7 @@ impl TitleBar {
             on_close: None,
             labels: None,
             keys: [true; 3],
+            highlight_on_hover: true,
             maximized: false,
             preview: None,
             side: None,
@@ -154,6 +156,15 @@ impl TitleBar {
         } else {
             self.keys([])
         }
+    }
+
+    /// Highlight the whole strip under the pointer (the default). Turn this
+    /// off for bars with their own surfaces. The keys still light up and
+    /// the handle still moves the window.
+    #[must_use]
+    pub fn highlight_on_hover(mut self, enabled: bool) -> Self {
+        self.highlight_on_hover = enabled;
+        self
     }
 
     /// Shows only `keys`, in the system's order whatever order they are given in: a window that never minimises or fills
@@ -424,8 +435,10 @@ impl RenderOnce for TitleBar {
         let strip = strip.child(handle).children(after);
         // The whole strip changes fill as one under the pointer, edge to edge inside the frame's line and along its cut
         // corner; the frame draws its crosshair over it. It goes when the window stops being the active one.
-        let hover = Hover::of("window-bar-hover", window, cx);
-        let lit = hover.on();
+        let hover = self
+            .highlight_on_hover
+            .then(|| Hover::of("window-bar-hover", window, cx));
+        let lit = hover.as_ref().is_some_and(Hover::on);
         let bar = div()
             .id("window-bar")
             .debug_selector(|| "window-bar".to_owned())
@@ -437,8 +450,7 @@ impl RenderOnce for TitleBar {
             .border_b_1()
             .border_color(theme.hair())
             .refine_style(&style);
-        hover
-            .listen(bar)
+        bar.when_some(hover, |bar, hover| hover.listen(bar))
             .when(lit, |bar| {
                 let cut = if square {
                     Cut::default()
@@ -956,6 +968,33 @@ mod tests {
                 ..Default::default()
             });
         }
+    }
+
+    #[gpui::test]
+    fn a_key_lights_up_on_an_unlit_strip(cx: &mut TestAppContext) {
+        struct Keys;
+        impl Render for Keys {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                TitleBar::new().highlight_on_hover(false)
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        cx.update(|cx| test::system(cx, OperatingSystem::Mac));
+        let (_, window) = cx.add_window_view(|_, _| Keys);
+        let mut window: VisualTestContext = window.clone();
+        window.simulate_resize(size(px(480.), px(200.)));
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        let key = window
+            .debug_bounds("window-bar-minimize")
+            .expect("Minimize is visible");
+        window.simulate_mouse_move(key.center(), None, Modifiers::none());
+        window.run_until_parked();
+        assert!(window.debug_bounds("window-bar-minimize-lit").is_some());
+        assert!(window.debug_bounds("window-bar-lit").is_none());
+        window.deactivate_window();
+        window.run_until_parked();
+        assert!(window.debug_bounds("window-bar-minimize-lit").is_none());
     }
 
     /// A press on Minimize puts its name away at once, and when the window is minimised, which makes it no longer the

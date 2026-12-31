@@ -45,7 +45,7 @@ pub(crate) fn inset_cut(size: f32, inset: f32) -> f32 {
 }
 
 /// The corners of a box shrunk by `inset`, with the cuts.
-fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
+pub(crate) fn outline(bounds: Bounds<Pixels>, inset: f32, cut: Cut) -> Vec<Point<Pixels>> {
     let (left, top) = (
         f32::from(bounds.origin.x) + inset,
         f32::from(bounds.origin.y) + inset,

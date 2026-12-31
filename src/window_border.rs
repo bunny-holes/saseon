@@ -20,6 +20,9 @@ use saseon_kit::window_border::{resize_hit_zones, resize_on_press};
 use crate::draw::{Chamfer, Corner, Cut, mark, plate};
 use crate::theme::ActiveTheme as _;
 
+mod ground;
+pub use ground::{background, content_cut, paint_inside};
+
 /// How much the window's top right and bottom left corners are cut, as in the draft's window.
 pub const WINDOW_CUT: f32 = Chamfer::Window.px();
 
@@ -127,6 +130,17 @@ pub struct WindowBorder {
 }
 
 impl WindowBorder {
+    fn drawn_cut(&self, window: &Window) -> Cut {
+        if self
+            .maximized
+            .unwrap_or_else(|| saseon_core::window::fills_screen(window))
+        {
+            Cut::default()
+        } else {
+            self.cut
+        }
+    }
+
     /// The draft's window, with its crosshairs.
     pub fn new() -> Self {
         Self {
@@ -196,10 +210,7 @@ impl RenderOnce for WindowBorder {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let cut = self.cut;
-        let filled = self
-            .maximized
-            .unwrap_or_else(|| saseon_core::window::fills_screen(window));
-        let drawn = if filled { Cut::default() } else { cut };
+        let drawn = self.drawn_cut(window);
         // The 1px padding keeps the rows inside the plate's line, as the draft's border does.
         div()
             .debug_selector(|| "window-frame".to_owned())

@@ -7,6 +7,12 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Added
+
+- `TitleBar::highlight_on_hover(false)` leaves hover feedback on individual controls. Split bars can keep their own
+  background without drawing a diagonal at the join. The `window_border` helpers `background`, `paint_inside` and
+  `content_cut` let colors, images and controls follow the inside of the frame (#249).
+
 ### Fixed
 
 - Menu and select highlights follow the cut corner of each row and stay inside the floating panel
