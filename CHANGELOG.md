@@ -25,10 +25,11 @@ says so here with how to move.
 ### Fixed
 
 - Dropping on the children of an expanded sidebar row now moves a sibling to the nearest visible edge of the
-  whole group. The insertion line follows that edge, and the drag preview shows the row name.
+  whole group. The insertion line follows that edge, and the drag preview shows the row name. Removing, disabling
+  or moving the source to another parent during the drag cancels the drop.
 
 - Sidebar buttons keep the first click when the pointer enters the row between pressing and releasing. Give the
-  button the same ID in `suffix` and `actions`.
+  button the same ID in `suffix` and `actions`. Pressing it also leaves the row's selection and expansion alone.
 
 - Sidebar menus scroll the entire selected row into view, including its border, when a selection toolbar reduces
   the available height (#251).

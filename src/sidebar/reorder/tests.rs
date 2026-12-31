@@ -364,6 +364,57 @@ fn what_may_not_move_there_has_no_line_and_no_drop(cx: &mut TestAppContext) {
     }
 }
 
+/// Change the source while the pointer stays on the last child of an expanded sibling.
+/// Another movable row can occupy the old index, or the same id can now be under a different parent.
+#[gpui::test]
+fn a_drop_checks_the_source_again_after_the_outline_changes(cx: &mut TestAppContext) {
+    let start = [
+        row("parent", 0, Some(true)),
+        row("target", 1, Some(true)),
+        row("last-child", 2, None),
+        row("between", 1, None),
+    ];
+    let source = row("source", 1, None);
+    let peer = row("peer", 1, None);
+    let other = row("other", 0, Some(true));
+    let fixed = Row {
+        fixed: true,
+        ..source
+    };
+    for listed in [false, true] {
+        for (change, rest, allowed) in [
+            ("disabled", vec![locked("source", 1), peer, other], false),
+            ("no callback", vec![fixed, peer, other], false),
+            ("removed", vec![peer, other], false),
+            ("new parent", vec![peer, other, source], false),
+            ("same parent", vec![peer, source, other], true),
+        ] {
+            let rows = start.into_iter().chain([source, peer, other]).collect();
+            let shelf = Shelf::new(rows, listed);
+            let told = shelf.told.clone();
+            let (view, mut window) = crate::test::open(cx, move |_, _| shelf);
+            window.simulate_resize(size(WINDOW, px(640.)));
+            window.run_until_parked();
+            let to = Lower.of(place(&mut window, "last-child"));
+            carry(&mut window, "source", to);
+            stands_between(&mut window, ["last-child", "between"], "target");
+            view.update(&mut window, |shelf, cx| {
+                shelf.rows = start.into_iter().chain(rest).collect();
+                cx.notify();
+            });
+            window.run_until_parked();
+            assert!(is_carried(&mut window), "{change}");
+            assert_eq!(line(&mut window).is_some(), allowed, "{change}");
+            release(&mut window, to);
+            if allowed {
+                assert_eq!(told.take(), [("source".to_owned(), "target", true)]);
+            } else {
+                assert!(told.borrow().is_empty(), "{change}");
+            }
+        }
+    }
+}
+
 #[gpui::test]
 fn the_space_above_a_group_is_part_of_it_and_holds_the_line(cx: &mut TestAppContext) {
     for listed in [false, true] {

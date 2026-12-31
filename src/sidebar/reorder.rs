@@ -30,6 +30,8 @@ pub(super) struct Drag {
     pub(super) menu: EntityId,
     pub(super) parent: Option<ElementId>,
     pub(super) source: ElementId,
+    /// A hint only. Rows may have moved since the press or the last frame.
+    pub(super) index: Cell<usize>,
     edge: OnceCell<Entity<Edge>>,
 }
 
@@ -46,20 +48,36 @@ pub(super) struct Landing {
 /// How thick the insertion line is.
 pub(super) const LINE: Pixels = px(Stroke::Mark.px());
 
+struct Visible {
+    index: usize,
+    bounds: Bounds<Pixels>,
+    moved: Option<Move>,
+}
+
 /// Where the rows of a menu stand in the frame it last drew, from the top. A row out of view is not among them.
 #[derive(Default)]
-pub(super) struct Drawn(RefCell<Vec<(usize, Bounds<Pixels>)>>);
+pub(super) struct Drawn(RefCell<Vec<Visible>>);
 
 impl Drawn {
     /// Notes a row as it is laid out, each after the ones above it. A list that lays its rows out once more in
     /// the same frame starts over.
-    pub(super) fn note(&self, row: usize, bounds: Bounds<Pixels>, window: &Window) {
+    pub(super) fn note(
+        &self,
+        index: usize,
+        bounds: Bounds<Pixels>,
+        moved: Option<Move>,
+        window: &Window,
+    ) {
         let mut rows = self.0.borrow_mut();
-        if rows.last().is_some_and(|&(last, _)| last >= row) {
+        if rows.last().is_some_and(|last| last.index >= index) {
             rows.clear();
         }
         if bounds.intersects(&window.content_mask().bounds) {
-            rows.push((row, bounds));
+            rows.push(Visible {
+                index,
+                bounds,
+                moved,
+            });
         }
     }
 
@@ -67,17 +85,29 @@ impl Drawn {
     pub(super) fn at(&self, y: Pixels) -> Option<(usize, Bounds<Pixels>)> {
         let rows = self.0.borrow();
         rows.iter()
-            .find(|(_, bounds)| y < bounds.bottom())
+            .find(|row| y < row.bounds.bottom())
             .or(rows.last())
-            .copied()
+            .map(|row| (row.index, row.bounds))
+    }
+
+    fn find<T>(&self, index: usize, read: impl FnOnce(&Visible) -> T) -> Option<T> {
+        let rows = self.0.borrow();
+        let at = rows.binary_search_by_key(&index, |row| row.index).ok()?;
+        Some(read(&rows[at]))
     }
 
     /// Where `row` stands, if it is in view.
     pub(super) fn get(&self, row: usize) -> Option<Bounds<Pixels>> {
-        let rows = self.0.borrow();
-        rows.iter()
-            .find(|(ix, _)| *ix == row)
-            .map(|&(_, bounds)| bounds)
+        self.find(row, |row| row.bounds)
+    }
+
+    /// Reuse the callback drawn this frame, including its absence. Only an offscreen row needs building.
+    pub(super) fn callback(
+        &self,
+        row: usize,
+        build: impl FnOnce() -> Option<Move>,
+    ) -> Option<Move> {
+        self.find(row, |row| row.moved.clone()).unwrap_or_else(build)
     }
 
     /// The top of a line between `row` and the one above it: halfway from one to the other, or inside the only
@@ -140,12 +170,14 @@ pub(super) fn attach(
     area: Area,
     parent: Option<ElementId>,
     source: ElementId,
+    index: usize,
     label: SharedString,
 ) -> Stateful<Div> {
     let drag = Drag {
         menu,
         parent,
         source,
+        index: Cell::new(index),
         edge: OnceCell::new(),
     };
     line.on_drag(drag, move |_, _, _, cx| {
