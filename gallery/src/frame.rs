@@ -143,21 +143,35 @@ mod tests {
 
     #[saseon::test]
     fn shortcut_toggles_the_footer(cx: &mut saseon::TestAppContext) {
-        use saseon::AppContext as _;
         use saseon::theme::{Scheme, Theme, ThemeMode};
-        cx.update(|cx| {
-            cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
-            saseon::test::system(cx, saseon::OperatingSystem::Mac);
-        });
-        let (frame, window) = cx.add_window_view(|window, cx| {
-            let gallery = cx.new(|_| crate::Gallery::new());
-            Framed::new(gallery.into(), window, cx)
-        });
-        let initial = frame.read_with(window, |f, _| f.meter.is_some());
-        window.simulate_keystrokes("cmd-shift-f");
-        assert_eq!(frame.read_with(window, |f, _| f.meter.is_some()), !initial);
-        window.simulate_keystrokes("cmd-shift-f");
-        assert_eq!(frame.read_with(window, |f, _| f.meter.is_some()), initial);
+        use saseon::{AppContext as _, OperatingSystem, PlatformInfo, PlatformTarget};
+
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        // The secondary modifier follows the runtime OS even when the title bar uses a different layout.
+        for (os, shortcut, other) in [
+            (OperatingSystem::Mac, "cmd-shift-f", "ctrl-shift-f"),
+            (OperatingSystem::Windows, "ctrl-shift-f", "cmd-shift-f"),
+            (OperatingSystem::Linux, "ctrl-shift-f", "cmd-shift-f"),
+        ] {
+            cx.set_platform_info(PlatformInfo {
+                os,
+                target: PlatformTarget::Native,
+            });
+            let (frame, window) = cx.add_window_view(|window, cx| {
+                let gallery = cx.new(|_| crate::Gallery::new());
+                Framed::new(gallery.into(), window, cx)
+            });
+            let visible = |window: &saseon::VisualTestContext| {
+                frame.read_with(window, |frame, _| frame.meter.is_some())
+            };
+            let initial = visible(window);
+            window.simulate_keystrokes(other);
+            assert_eq!(visible(window), initial, "{os:?} ignores {other}");
+            window.simulate_keystrokes(shortcut);
+            assert_eq!(visible(window), !initial, "{os:?} toggles");
+            window.simulate_keystrokes(shortcut);
+            assert_eq!(visible(window), initial, "{os:?} restores");
+        }
     }
 
     #[test]
