@@ -15,7 +15,7 @@ use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{self, Fade, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
-use crate::popover::{GAP, WINDOW_MARGIN, floating, room};
+use crate::popover::{BORDER, FloatingClip, GAP, WINDOW_MARGIN, room};
 use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -349,6 +349,10 @@ pub(crate) fn list<S: Chooser>(
     let list_focus = picker.list_focus.clone();
     let target = state.clone();
     let palette = *theme;
+    let clip = FloatingClip::new();
+    let row_clip = clip.clone();
+    // Virtual rows are layout roots and do not inherit the flex column's stretch.
+    let virtualized = !matches!(scroll, Viewport::Rows(_));
     // Opening the list or revealing a row can put it under a stationary pointer.
     // Keep the keyboard's highlight until the pointer actually moves.
     let pointer = window.mouse_position();
@@ -407,32 +411,42 @@ pub(crate) fn list<S: Chooser>(
             let lit = highlighted == Some(row);
             let option = div()
                 .id(("option", row))
+                .relative()
                 .role(gpui::Role::ListBoxOption)
                 .aria_label(item.title())
                 .aria_selected(checked)
                 .when(lit, gpui::StatefulInteractiveElement::aria_active_descendant)
                 .min_h(unit(ROW))
+                .when(virtualized, gpui::Styled::w_full)
                 .flex_none()
                 .flex()
                 .items_center()
                 .pad_x(Space::Near)
                 .step(Step::Body)
                 .tone(Tone::Ink, theme)
-                .when(lit && !disabled, |option| option.bg(theme.panel2()))
+                .when(lit && !disabled, |option| option.child(row_clip.highlight(theme.panel2())))
                 .when(disabled, |option| option.fade(Fade::Disabled))
                 .child(content)
                 .when(!disabled, |option| {
+                    let over = row_clip.clone();
+                    let press = row_clip.clone();
                     option.on_mouse_move(cx.listener(move |state, event: &gpui::MouseMoveEvent, _, cx| {
-                        if event.position != pointer && state.picker().highlighted != Some(row) {
+                        if event.position != pointer && state.picker().highlighted != Some(row) && over.contains(event.position) {
                             state.picker_mut().highlighted = Some(row);
                             cx.notify();
                         }
-                    })).on_click(cx.listener(move |state, _, window, cx| state.choose(row, window, cx)))
+                    })).on_click(cx.listener(move |state, event, window, cx| {
+                        if press.accepts(event) {
+                            state.choose(row, window, cx);
+                        }
+                    }))
                 })
                 .test_support()
                 .a11y_disabled(disabled);
             if let Some(header) = header {
-                div().flex().flex_col().flex_none().child(header).child(option).into_any_element()
+                div().flex().flex_col().flex_none()
+                    .when(virtualized, gpui::Styled::w_full)
+                    .child(header).child(option).into_any_element()
             } else {
                 option.into_any_element()
             }
@@ -489,7 +503,8 @@ pub(crate) fn list<S: Chooser>(
     };
     let room = room(window);
     let edges = state.downgrade();
-    let surface = floating(theme)
+    let surface = clip
+        .surface(theme, cx)
         .max_w(room.width)
         .max_h((room.height - unit_in(window, GAP)).max(px(0.)))
         .when_some(rows.width, |surface, width| {
@@ -542,12 +557,25 @@ pub(crate) fn list<S: Chooser>(
                 .min_w_0()
                 .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
+                    // The field is rectangular. Keep its top edge inside the same
+                    // outline as the rows, even when the list opens at a small scale.
+                    let top = unit_in(window, BORDER + Space::Tight.px());
+                    let extra = (FloatingClip::right_inset(cx, top) - top).max(px(0.));
+                    let rounded = matches!(
+                        draw::Outline::current(cx, draw::Chamfer::Row, true),
+                        draw::Outline::Rounded(_)
+                    );
                     list.child(
-                        div().flex_none().pb(unit(Space::Tight.px())).child(
-                            Input::new(&query)
-                                .prefix(IconName::Search)
-                                .with_size(Size::Small),
-                        ),
+                        div()
+                            .flex_none()
+                            .pb(unit(Space::Tight.px()))
+                            .pr(extra)
+                            .when(rounded, |field| field.pl(extra))
+                            .child(
+                                Input::new(&query)
+                                    .prefix(IconName::Search)
+                                    .with_size(Size::Small),
+                            ),
                     )
                 })
                 .child(options)

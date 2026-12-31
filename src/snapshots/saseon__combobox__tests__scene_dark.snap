@@ -11,12 +11,12 @@ quad  #ffffff    251,9 1x34
 quad  #ffffff    8,43 244x1
 path  #1f1c1a    8,48 242x94     corners 8,48 236,48 250,62 250,142 8,142
 path  #ffffff    8,48 242x94     edges 21
+path  #2f2a27    13,53 232x28    corners 13,53 237,53 245,61 245,81 13,81
 path  #00000099  18,58 242x94    edges 10
 icon  #aca59d    227,18 16x16
 text  #ffffff    21,25 100.5x10  glyphs 12
+icon  #ffffff    21,59 16x16
+text  #ffffff    45,66 33.5x10   glyphs 4
 text  #ffffff    45,94 33.5x10   glyphs 4
 icon  #ffffff    21,115 16x16
 text  #ffffff    45,122 50.5x10  glyphs 6
-quad  #2f2a27    13,53 232x28
-icon  #ffffff    21,59 16x16
-text  #ffffff    45,66 33.5x10   glyphs 4

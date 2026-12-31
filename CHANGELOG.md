@@ -9,6 +9,10 @@ says so here with how to move.
 
 ### Fixed
 
+- Menu and select highlights follow the cut corner of each row and stay inside the floating panel
+  as it scrolls. The exposed corner cannot select an item. Search fields clear the corner and long
+  lists highlight the full row. List, sidebar and command highlights use the same shape rules (#246).
+
 - Select fields keep short and virtualized lists inside the window at large text sizes. Home and
   End reach the first and last enabled options in a list without a search field. The active choice
   follows keyboard and external value changes until the pointer moves. Flat single-line lists use

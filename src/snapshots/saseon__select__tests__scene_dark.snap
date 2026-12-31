@@ -22,16 +22,16 @@ text  #aca59d    17,65.5 50x8.5  glyphs 7
 path  #1f1c1a    8,48 222x154    corners 8,48 216,48 230,62 230,202 8,202
 path  #ffffff    8,48 222x154    edges 21
 path  #00000099  18,58 222x154   edges 10
+path  #2f2a27    13,113 212x28   corners 13,113 217,113 225,121 225,141 13,141
 text  #ffffff    45,98 42x10     glyphs 5
-text  #ffffff    45,154 50.5x10  glyphs 6
-text  #ffffff    45,182 42x10    glyphs 5
-quad  #1f1c1a    13,53 212x28
-quad  #8f8880    13,53 212x1
-quad  #8f8880    13,54 1x26
-quad  #8f8880    224,54 1x26
-quad  #8f8880    13,80 212x1
-quad  #2f2a27    13,113 212x28
-icon  #aca59d    22,59 16x16
-text  #aca59d    46,66.5 43x8.5  glyphs 6
 icon  #ffffff    21,119 16x16
 text  #ffffff    45,126 50.5x10  glyphs 6
+text  #ffffff    45,154 50.5x10  glyphs 6
+text  #ffffff    45,182 42x10    glyphs 5
+quad  #1f1c1a    13,53 206x28
+quad  #8f8880    13,53 206x1
+quad  #8f8880    13,54 1x26
+quad  #8f8880    218,54 1x26
+quad  #8f8880    13,80 206x1
+icon  #aca59d    22,59 16x16
+text  #aca59d    46,66.5 43x8.5  glyphs 6

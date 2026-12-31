@@ -45,6 +45,33 @@ fn open_at(
 }
 
 #[gpui::test]
+fn the_cut_corner_cannot_highlight_or_choose_an_option(cx: &mut TestAppContext) {
+    let (form, mut w) = open_at(cx, 40, 1);
+    w.update(|w, cx| {
+        w.set_rem_size(px(16.));
+        w.render_frame(cx);
+    });
+    w.run_until_parked();
+    let list = w.debug_bounds("listbox").expect("open list");
+    let first = w.update(|w, _| w.find_by_label("Color 0").bounds());
+    assert!(
+        (list.right() - first.right()).abs() <= px(5.),
+        "{list:?} {first:?}"
+    );
+    let corner = first.top_right() + point(px(-1.), px(1.));
+    w.simulate_mouse_move(corner, None, Modifiers::none());
+    w.run_until_parked();
+    let highlighted = form.read_with(&w, |form, cx| form.0.read(cx).picker.highlighted);
+    assert_eq!(highlighted, Some(1), "{list:?} {first:?} {corner:?}");
+    w.simulate_click(corner, Modifiers::none());
+    w.run_until_parked();
+    w.update(|w, _| assert_eq!(w.find("scheme").value(), Some("Color 1")));
+    w.simulate_click(first.center(), Modifiers::none());
+    w.run_until_parked();
+    w.update(|w, _| assert_eq!(w.find("scheme").value(), Some("Color 0")));
+}
+
+#[gpui::test]
 fn a_wheel_can_reach_an_unseen_end_on_the_first_scroll(cx: &mut TestAppContext) {
     let (_, mut w) = open_at(cx, 37, 12);
     visible(&mut w, "Color 12");

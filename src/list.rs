@@ -43,7 +43,7 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use crate::card::{NEW, Parts, dimmed};
-use crate::draw::{Chamfer, Outline, Stroke, chosen_plate};
+use crate::draw::{Chamfer, Outline, ROW_HOVER, Stroke, chosen_plate, hover_plate};
 use crate::icon::Icon;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
@@ -395,6 +395,16 @@ impl RenderOnce for ListItem {
                         .rule(Side::Bottom, Tone::Hair, &theme)
                 }
             })
+            .when(interactive && !state.chosen, |row| {
+                // Keep the caller's group and hover handlers on the row itself.
+                row.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .group(ROW_HOVER)
+                        .child(hover_plate(chamfer, theme.panel2())),
+                )
+            })
             .when(!off, |row| {
                 let row = self
                     .on_mouse_down
@@ -437,11 +447,8 @@ impl RenderOnce for ListItem {
                         .children(actions),
                 )
             })
-            .when(interactive && !state.chosen, |row| {
-                row.hover(move |style| style.bg(theme.panel2()))
-            })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, chamfer, state.chosen);
+                let shape = Outline::current(cx, chamfer, true);
                 // The ring stands round the row, on what the row stands on.
                 row.child(shape.focus(outer.ring()))
             })

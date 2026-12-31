@@ -21,7 +21,7 @@ use gpui_base::{
 
 use super::{SidebarMenu, SidebarMenuItem, Suffix, reorder};
 use crate::Sizable as _;
-use crate::draw::{Chamfer, Fade, Outline, focus_visible};
+use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
 use crate::hover::Hover;
 use crate::icon::{Icon, IconName};
 use crate::menu::{ShowContextMenu, context_menu};
@@ -833,11 +833,14 @@ impl Tree {
             .px(unit(8.))
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
-            .when(selected, |line| line.bg(theme.panel2()))
+            .when(selected, |line| {
+                line.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+            })
             .when(!row.disabled, |line| {
                 let color = theme.hover(theme.panel());
                 line.cursor_pointer()
-                    .hover(move |style| style.bg(color))
+                    .group(ROW_HOVER)
+                    .child(hover_plate(Chamfer::Key, color))
                     .on_click(move |event, window, cx| listen.activate(ix, event, window, cx))
             })
             .when(row.disabled, |line| line.fade(Fade::Disabled))
