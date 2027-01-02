@@ -1074,7 +1074,6 @@ mod tests {
 
     #[cfg(not(target_os = "macos"))]
     mod by_system {
-        use gpui::px;
         pub(super) const LINE_START: &str = "home";
         pub(super) const LINE_END: &str = "end";
         pub(super) const CHOOSE_TO_LINE_END: &str = "shift-end";
