@@ -1,6 +1,5 @@
 //! The examples of [`Skeleton`].
 
-use saseon::draw::{Radius, cut};
 use saseon::skeleton::Skeleton;
 use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
@@ -34,12 +33,10 @@ fn skeleton() -> impl IntoElement {
 }
 
 fn card() -> impl IntoElement {
-    div().w(px(180.)).h(px(64.)).child(
-        Skeleton::new()
-            .id("card")
-            .accessibility_label("Loading")
-            .cut(Radius::Row),
-    )
+    div()
+        .w(px(180.))
+        .h(px(64.))
+        .child(Skeleton::new().id("card").accessibility_label("Loading"))
 }
 
 fn still() -> impl IntoElement {

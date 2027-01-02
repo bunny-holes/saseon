@@ -11,10 +11,10 @@ use gpui::{
 };
 use gpui_base::motion::{Presence, Transition};
 
-use crate::draw::shadows;
 use crate::button::{Button, ButtonVariants as _};
 use crate::dialog::{Close, cast, veil};
 use crate::draw::Lift;
+use crate::draw::shadows;
 use crate::icon::IconName;
 use crate::motion::{Pace, standard};
 use crate::space::Space;

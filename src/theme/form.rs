@@ -101,7 +101,7 @@ impl Lift {
 /// | --- | --- | --- |
 /// | `Hair` | 1 | a box's edge, a rule between two things |
 /// | `Line` | 1.5 | a ring: the focus, a round key |
-/// | `Mark` | 2 | a line that is read by itself: what joins two things, the brackets round one |
+/// | `Mark` | 2 | a line that is read by itself: what joins two things, the line round one chosen |
 /// | `Bar` | 4 | a line that fills: how far a hold has come |
 /// | `Wall` | 6 | where nothing goes on |
 #[non_exhaustive]
@@ -111,7 +111,7 @@ pub enum Stroke {
     Hair,
     /// 1.5px: a ring, such as the focus or a round key's.
     Line,
-    /// 2px: a line that is read by itself, such as what joins two things or the brackets round one.
+    /// 2px: a line that is read by itself, such as what joins two things or the line round one chosen.
     Mark,
     /// 4px: a line that fills, such as how far a hold has come.
     Bar,

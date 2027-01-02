@@ -26,8 +26,6 @@ const LARGEST: f32 = 10.;
 /// The dots of a screen in its cell, from the first to the last each way.
 const COLUMNS: RangeInclusive<i16> = 4..=28;
 const ROWS: RangeInclusive<i16> = 5..=21;
-/// A dot further right than it is down by more than this is cut away: the corner at the top right.
-const CORNER: i16 = 18;
 /// A screen's box goes this far round its outermost dots.
 const ROUND: f32 = 0.5;
 /// The box, in half steps.
@@ -210,13 +208,9 @@ pub(super) enum Lit {
 
 impl Lit {
     fn has(self, a: i16, b: i16) -> bool {
-        let there =
-            (a + b) % 2 == 0 && COLUMNS.contains(&a) && ROWS.contains(&b) && a - b <= CORNER;
-        let edge = a == *COLUMNS.start()
-            || a == *COLUMNS.end()
-            || b == *ROWS.start()
-            || b == *ROWS.end()
-            || a - b == CORNER;
+        let there = (a + b) % 2 == 0 && COLUMNS.contains(&a) && ROWS.contains(&b);
+        let edge =
+            a == *COLUMNS.start() || a == *COLUMNS.end() || b == *ROWS.start() || b == *ROWS.end();
         // Two dots thick, so that its middle is the screen's, which no dot stands on.
         let cross = (a - 16).abs() <= 5 && ((a - b - 3).abs() <= 1 || (a + b - 29).abs() <= 1);
         there

@@ -744,7 +744,7 @@ fn commands(
     })
 }
 
-/// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled and cut at its corner. Without,
+/// A button of the draft's `.cmd`. With a `fill` it is the primary one: filled. Without,
 /// it is the ghost one: only its text and icon. It does nothing yet: no press, no focus, no hover, and a screen
 /// reader is told it is disabled.
 fn command(

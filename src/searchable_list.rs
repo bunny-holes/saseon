@@ -11,12 +11,12 @@ use gpui::{
 use gpui_base::{A11yDisabledExt as _, IndexPath, StyledExt as _, TestSupportExt as _};
 use saseon_kit::list_rows::SectionIndex;
 
-use crate::draw::Outline;
 use crate::button::{Button, ButtonVariants as _, height};
+use crate::draw::Outline;
 use crate::draw::{Fade, Radius, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
-use crate::popover::{GAP, floating, WINDOW_MARGIN, room};
+use crate::popover::{GAP, WINDOW_MARGIN, floating, room};
 use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -552,14 +552,11 @@ pub(crate) fn list<S: Chooser>(
                 .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
                     list.child(
-                        div()
-                            .flex_none()
-                            .pb(unit(Space::Tight.px()))
-                            .child(
-                                Input::new(&query)
-                                    .prefix(IconName::Search)
-                                    .with_size(Size::Small),
-                            ),
+                        div().flex_none().pb(unit(Space::Tight.px())).child(
+                            Input::new(&query)
+                                .prefix(IconName::Search)
+                                .with_size(Size::Small),
+                        ),
                     )
                 })
                 .child(options)

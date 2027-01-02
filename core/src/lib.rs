@@ -1,5 +1,5 @@
 //! The behaviour under saseon's parts: what a part does that knows no colour, no size and no shape. saseon
-//! (<https://saseon.xiyo.dev>) draws its parts in its line language on top of it; an app reaches it through saseon,
+//! (<https://saseon.xiyo.dev>) draws its parts on top of it; an app reaches it through saseon,
 //! which re-exports what an app uses.
 //!
 //! - [`window`]: a window with no system frame, for a design that draws its own, and the table of views

@@ -5,7 +5,7 @@
 //! reset, and a page shows a button that resets what it shows while a setting differs. [`SettingsState`] opens the
 //! settings at a page, reveals a setting by its id, or searches them, from outside.
 //!
-//! Drawn in the line language: the sidebar on the panel with its search field, each page's header over a hair line
+//! The sidebar on the panel with its search field, each page's header over a hair line
 //! with its title in the title step, each group a [`GroupBox`](crate::group_box::GroupBox) in the settings' variant,
 //! each setting's title in the label step over what it says in the small muted step, its field at the end of its row
 //! (under it on a page narrower than 480px). A revealed setting is tinted in the selection's fill.

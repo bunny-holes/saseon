@@ -116,7 +116,9 @@ impl RenderOnce for ControlFace {
             .absolute()
             .inset_0()
             .child(face)
-            .when(self.keyboard, |whole| whole.child(shape.focus(theme.ring())))
+            .when(self.keyboard, |whole| {
+                whole.child(shape.focus(theme.ring()))
+            })
     }
 }
 

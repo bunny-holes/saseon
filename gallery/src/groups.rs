@@ -145,7 +145,6 @@ impl Group {
                 Part::Dock,
                 Part::TitleBar,
                 Part::StatusBar,
-                Part::WindowBorder,
             ],
         }
     }

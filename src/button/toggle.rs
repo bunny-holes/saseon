@@ -14,8 +14,8 @@ use crate::theme::Tone;
 use crate::tooltip::Placement;
 use crate::{Disableable, Sizable, component::Size};
 
-/// How a toggle is drawn, as GPUI Kit names it. The line language draws a toggle in its hair line either way, as it
-/// draws an outlined button: the variant is kept for an app written for Kit.
+/// How a toggle is drawn, as GPUI Kit names it. A toggle has its hairline either way, as an
+/// outlined button has: the variant is kept for an app written for Kit.
 #[derive(Default, Copy, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ToggleVariant {
     /// No line of its own, in Kit.

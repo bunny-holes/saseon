@@ -8,28 +8,13 @@ use saseon::{
     a11y::static_text,
     button::{Button, ButtonVariants as _, Toggle},
     checkbox::Checkbox,
-    draw::{Cut, hatch},
-    icon::{Icon, IconName},
+    icon::IconName,
     label::Label,
     radio::{Radio, RadioGroup},
     theme::{Theme, ThemeMode},
-    title_bar::TitleBar,
-    window_border::WindowBorder,
 };
 
 use super::{GAP, Gallery, card};
-
-/// The desk the window preview stands on, hatched. The window stands this far inside it, and fills it maximized.
-const DESK: f32 = 150.;
-const DESK_MARGIN: f32 = 16.;
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Preview {
-    Normal,
-    Large,
-    Minimized,
-    Closed,
-}
 
 struct Choices {
     columns: usize,
@@ -38,7 +23,6 @@ struct Choices {
 }
 
 pub(super) struct Examples {
-    preview: Preview,
     tool: &'static str,
     choices: Choices,
     details: Option<(FocusHandle, Option<FocusHandle>)>,
@@ -89,7 +73,6 @@ fn change_to<T: Copy + 'static>(
 impl Examples {
     pub(super) const fn new() -> Self {
         Self {
-            preview: Preview::Normal,
             tool: "Select",
             choices: Choices {
                 columns: 2,
@@ -107,7 +90,6 @@ impl Examples {
             .flex()
             .flex_wrap()
             .gap(px(GAP))
-            .child(card("WINDOW PREVIEW", self.window(theme, cx), theme))
             .child(card("ICON BUTTONS", self.tools(theme, cx), theme))
             .child(card("SELECTION", self.choices(theme, cx), theme))
             .child(card(
@@ -117,71 +99,6 @@ impl Examples {
             ))
             .child(card("GUARDED ACTION", self.guard(theme, cx), theme))
             .child(card("APPEARANCE", appearance(theme), theme))
-    }
-
-    fn window(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
-        let show = |mode| change(cx, move |s| s.preview = mode);
-        let large = self.preview == Preview::Large;
-        let next = if large {
-            Preview::Normal
-        } else {
-            Preview::Large
-        };
-        let preview = if matches!(self.preview, Preview::Closed | Preview::Minimized) {
-            let label = if self.preview == Preview::Closed {
-                "Reopen preview"
-            } else {
-                "Restore preview"
-            };
-            row().h(px(DESK)).justify_center().child(
-                Button::new("reopen")
-                    .label(label)
-                    .icon(IconName::Restore)
-                    .on_click(show(Preview::Normal)),
-            )
-        } else {
-            // saseon's frame and title strip, as the gallery's own window draws them, standing for a window: its keys
-            // act on the preview, not on the gallery, and maximized it has no cut, as a window that fills its screen.
-            let bar = TitleBar::new()
-                .on_close_window(show(Preview::Closed))
-                .preview(show(Preview::Minimized), show(next))
-                .maximized(large)
-                .labels("Close", "Minimize", "Maximize", "Restore")
-                .child(
-                    Icon::new(IconName::Pulse)
-                        .id("preview-status")
-                        .accessibility_label("Preview active"),
-                )
-                .child(static_text(
-                    "preview-name",
-                    "Sample",
-                    Label::title("Sample"),
-                ));
-            let inset = px(if large { 0. } else { DESK_MARGIN });
-            div()
-                .relative()
-                .h(px(DESK))
-                .child(hatch(Cut::bottom_right(0.), theme.hair(), theme.ground()))
-                .child(
-                    div()
-                        .absolute()
-                        .top(inset)
-                        .left(inset)
-                        .right(inset)
-                        .bottom(inset)
-                        .child(
-                            WindowBorder::new()
-                                .maximized(large)
-                                .child(bar)
-                                .child(div().flex_1()),
-                        ),
-                )
-        };
-        column().child(preview).child(note(
-            "preview-help",
-            "Window controls affect this preview only.",
-            theme,
-        ))
     }
 
     fn tools(&self, theme: &Theme, cx: &Context<Gallery>) -> Div {
@@ -435,23 +352,11 @@ mod tests {
         window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
         window.run_until_parked();
         insta::assert_snapshot!("examples", structure(window));
-        for id in ["window-bar-minimize", "window-bar-close"] {
-            click(window, id);
-            click(window, "reopen");
-        }
-        for id in [
-            "window-bar-zoom",
-            "target",
-            "three",
-            "pin",
-            "check",
-            "details",
-        ] {
+        for id in ["target", "three", "pin", "check", "details"] {
             click(window, id);
         }
         let focus = view.read_with(window, |g, _| {
             let s = &g.examples;
-            assert!(s.preview == Preview::Large);
             assert_eq!(s.tool, "Target");
             assert_eq!(s.choices.columns, 3);
             assert!(s.choices.pinned && !s.choices.checked);
@@ -568,7 +473,6 @@ mod tests {
                         cx.new(|_| {
                             let mut g = gallery();
                             if changed {
-                                g.examples.preview = Preview::Large;
                                 g.examples.removed = true;
                                 g.examples.choices.columns = 3;
                                 g.examples.choices.pinned = true;

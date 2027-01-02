@@ -361,7 +361,7 @@ impl RenderOnce for TooltipLabel {
             Some(key) => SharedString::from(format!("{} {key}", self.text)),
             None => self.text.clone(),
         };
-                let line = LINE;
+        let line = LINE;
         let label = div()
             .debug_selector(|| "tip".to_owned())
             .flex_none()
@@ -386,12 +386,12 @@ impl RenderOnce for TooltipLabel {
                 .child(words.clone())
         } else {
             label.whitespace_nowrap().flex().gap(unit(6.)).map(|label| {
-                    let lines = self.text.lines().map(str::to_owned).enumerate();
-                    let lines = lines
-                        .map(|(at, line)| div().when(at > 0, |line| line.opacity(0.7)).child(line));
-                    label
-                        .child(div().flex().flex_col().children(lines))
-                        .children(self.key.map(|key| div().opacity(0.7).child(key)))
+                let lines = self.text.lines().map(str::to_owned).enumerate();
+                let lines = lines
+                    .map(|(at, line)| div().when(at > 0, |line| line.opacity(0.7)).child(line));
+                label
+                    .child(div().flex().flex_col().children(lines))
+                    .children(self.key.map(|key| div().opacity(0.7).child(key)))
             })
         };
         gpui_base::Tooltip::new("tip")

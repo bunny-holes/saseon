@@ -24,7 +24,7 @@ const MARK: (f32, f32) = (4., 16.);
 
 /// GPUI Kit's `Slider` in saseon's lines: a value between the ends of a [`SliderState`] along a line, the part up to it
 /// in ink (between the two values of a range), the part a player has kept, [`Self::reach`] (a video's buffer), in the
-/// hair colour, the rest hatched, and each value marked by an accent bar.
+/// hair colour, the rest a step off the panel, and each value marked by an accent bar.
 ///
 /// The app holds the state, as GPUI Kit's does: `SliderState::new().min(0.).max(100.).step(1.).default_value(25.)`,
 /// or a range with `default_value((20., 80.))`, and hears it with `cx.subscribe`: [`SliderEvent::Change`] while it is
@@ -96,7 +96,7 @@ impl Slider {
         self
     }
 
-    /// How far is kept, in the slider's own values: drawn in the hair colour past the value, and hatched beyond.
+    /// How far is kept, in the slider's own values: drawn in the hair colour past the value, and a step off the panel beyond.
     /// Without it all past the value is the hair colour. It is laid along the line as the values are with no mapping.
     #[must_use]
     pub fn reach(mut self, reach: f32) -> Self {

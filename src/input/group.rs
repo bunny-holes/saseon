@@ -14,7 +14,7 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
-use crate::draw::{Fade, focus_visible, self};
+use crate::draw::{self, Fade, focus_visible};
 use crate::theme::sized;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger};

@@ -24,9 +24,9 @@ fn height(size: Size) -> f32 {
     }
 }
 
-/// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet hatched, as the line language
-/// draws what is not yet one's own. Cut into equal cells when it counts steps, such as files. [`Self::loading`], it is
-/// under way with no knowing how far: hatched whole. It is the behaviour layer's `Progress`, a progress indicator to
+/// A bar as wide as its parent: what is done filled in ink (or a tone), what is not yet in
+/// the hair colour. Cut into equal cells when it counts steps, such as files. [`Self::loading`], it is
+/// under way with no knowing how far: empty. It is the behaviour layer's `Progress`, a progress indicator to
 /// assistive technology, with its value as a percentage from 0 to 100 or the words the app gives.
 ///
 /// It is [`Sizable`], as GPUI Kit's bar is: 2, 4, 6 (the default, the draft's) and 8px high.
@@ -73,7 +73,7 @@ impl Progress {
         self
     }
 
-    /// Under way with no knowing how far, hatched whole, as GPUI Kit's `loading`.
+    /// Under way with no knowing how far, as GPUI Kit's `loading`.
     #[must_use]
     pub fn loading(mut self, loading: bool) -> Self {
         self.loading = loading;

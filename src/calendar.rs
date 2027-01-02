@@ -73,7 +73,7 @@ const fn cell(size: Size) -> f32 {
 
 /// GPUI Kit's `Calendar`: the behaviour layer's calendar, which pages the months and years and chooses with the
 /// pointer and the keys, drawn in saseon's lines. A month is a grid of square days in ink on the panel, the days of the
-/// next and last months muted; the day chosen is a plate, cut at its top right, the days between the two ends of a span
+/// next and last months muted; the day chosen is a plate, the days between the two ends of a span
 /// stand on `panel2`, and today is underlined in the accent. A press on the month or the year in its head shows the months or a page of
 /// years to choose from.
 ///

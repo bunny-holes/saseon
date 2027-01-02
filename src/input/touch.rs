@@ -115,7 +115,7 @@ fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme, _cx: &App) -> Opti
         .debug_selector(|| format!("{id}-commands"))
         // A press here leaves the focus in the text.
         .capture_any_mouse_down(|_, window, _| window.prevent_default())
-        // Room round them, as in a menu: held down, a square one keeps off the row's cut corner.
+        // Room round them, as in a menu.
         .child(div().relative().flex().pad(Space::Tight).children(buttons));
     Some(row)
 }

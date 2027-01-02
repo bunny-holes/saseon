@@ -1,5 +1,5 @@
-//! Saseon (사선, "diagonal line"): a line language for GPUI. Ink on a quiet panel, one accent, 45-degree cut corners,
-//! hatching and crosshair marks, small letter-spaced mono lines, and a few controls drawn with them.
+//! Saseon: a design system for GPUI. Ink on a quiet panel, one accent, soft corners, hairlines and wide shadows, in the
+//! window the system frames.
 //!
 //! It was drawn first as a web draft in Svelte (the `design/` folder of
 //! [bunny-holes/burrow](https://github.com/bunny-holes/burrow)); "the draft" in these docs is that, and the sizes here

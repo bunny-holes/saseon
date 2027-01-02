@@ -125,7 +125,6 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::draw::{Radius, cut};
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
@@ -147,12 +146,10 @@ mod tests {
                     ),
                 )
                 .child(
-                    div().w(px(60.)).h(px(54.)).child(
-                        Skeleton::new()
-                            .id("card")
-                            .accessibility_label("Loading")
-                            .cut(Radius::Row),
-                    ),
+                    div()
+                        .w(px(60.))
+                        .h(px(54.))
+                        .child(Skeleton::new().id("card").accessibility_label("Loading")),
                 )
                 .child(
                     div().w(px(96.)).h(px(54.)).child(

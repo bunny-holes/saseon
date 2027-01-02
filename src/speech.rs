@@ -7,7 +7,7 @@
 //! gives the state its [`SpeechState::recognizer`] and its [`SpeechState::input`]. A state without them is not
 //! available, and its button draws nothing unless [`SpeechButton::show_when_unsupported`].
 //!
-//! Drawn in the line language: the button a ghost one with a microphone, filled with the accent while it listens; the
+//! The button is a ghost one with a microphone, filled with the accent while it listens; the
 //! waveform in the accent while the input is captured and in the muted ink at rest.
 
 use gpui::{

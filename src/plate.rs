@@ -204,13 +204,13 @@ mod tests {
 
     crate::test::states!(|_, _| Probe, (640., 760.), ["panel", "accent"]);
 
-    /// A low one is cut as a row is, and a plate with no name has no role of its own.
+    /// A low one is as round as a row is, and a plate with no name has no role of its own.
     struct Low;
 
     impl Render for Low {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             Plate::new("low", Fill::Accent)
-                .cut(crate::draw::Radius::Row)
+                .radius(Radius::Row)
                 .child(Button::new("small").label("Small").with_size(Size::Small))
         }
     }

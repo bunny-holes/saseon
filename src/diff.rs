@@ -2,7 +2,7 @@
 //! view that owns them, and draw a [`Diff`] of it, split or unified, with folds, inline changes, conflicts,
 //! decorations, annotations and selection. The parser, the state and the drawing are Kit's, taken into `saseon-kit`.
 //!
-//! Drawn in the line language: the code in the mono face on the panel, added lines tinted with the success role and
+//! The code in the mono face on the panel, added lines tinted with the success role and
 //! removed ones with the error role, folds and headers on `panel2`, and its buttons saseon's ghost buttons. Syntax is
 //! not highlighted unless the app gives the state its own highlighter
 //! ([`DiffState::with_syntax_highlighter`]), as GPUI Kit without a parser.

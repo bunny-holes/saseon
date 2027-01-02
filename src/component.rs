@@ -19,8 +19,8 @@ pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
     GlobalState, Icon, IconName, IconNameExt, IndexPath, InteractiveElementExt, LengthExt, Measure,
     OngoingScrollExt, Placement, Selectable, Side, Sizable, StyleSized, StyledExt, Theme,
-    ThemeMode, ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle,
-    WindowExt, h_flex, h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
+    ThemeMode, ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle, WindowExt, h_flex,
+    h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
 };
 pub use crate::{
     a11y, assets, button, card, checkbox, chip, dialog, draw, history, icon, image, input, kbd,

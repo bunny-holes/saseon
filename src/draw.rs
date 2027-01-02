@@ -3,8 +3,8 @@
 
 use gpui::{
     Animation, AnimationExt as _, App, Bounds, BoxShadow, FocusHandle, Hsla, InteractiveElement,
-    IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, Styled,
-    Window, canvas, div, point, px,
+    IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, Styled, Window, canvas,
+    div, point, px,
 };
 
 use crate::motion::{Pace, ease_out};
@@ -43,17 +43,6 @@ fn trace(corners: &[Point<Pixels>], builder: &mut PathBuilder) {
         builder.line_to(*corner);
     }
     builder.close();
-}
-
-/// The line round what is chosen where it stands free, on a board or a canvas: 4px outside of its parent, which is
-/// `relative`. Draw it in the accent. In a list or a bar what is chosen is the plate.
-pub fn brackets(color: Hsla) -> impl IntoElement {
-    div()
-        .absolute()
-        .inset(px(-4.))
-        .rounded(px(Radius::Row.px() + 4.))
-        .border_2()
-        .border_color(color)
 }
 
 /// The gap between an element and its focus ring, and the ring's line width, as in the draft's `:focus-visible`.
@@ -104,7 +93,9 @@ pub fn plate(
 /// The plate under a row that is chosen: the row's first child, which is `relative`. It goes `foot` below the inside of
 /// the row, over the line there.
 pub(crate) fn chosen_plate(radius: Radius, foot: f32, fill: Hsla) -> gpui::Div {
-    Outline::of(radius).plate(Some(fill), None).bottom(px(-foot))
+    Outline::of(radius)
+        .plate(Some(fill), None)
+        .bottom(px(-foot))
 }
 
 /// The hover of a row is as round as its plate.

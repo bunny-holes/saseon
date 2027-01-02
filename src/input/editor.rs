@@ -10,7 +10,7 @@ pub use gpui_base::input::EditorState;
 
 use super::{GutterStyle, dress};
 use crate::Disableable;
-use crate::draw::{Fade, focus_visible, self};
+use crate::draw::{self, Fade, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;

@@ -403,8 +403,8 @@ impl TabBar {
     /// runs along a row only.
     ///
     /// Down the side the bar is a column of icons, 64px wide on the panel with a hair down its right edge: each tab is a
-    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a plate, cut
-    /// at its top right. The column has one size, and as many tabs as fit its height, unless it scrolls
+    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a
+    /// plate. The column has one size, and as many tabs as fit its height, unless it scrolls
     /// ([`Self::track_scroll`]).
     #[must_use]
     pub fn axis(mut self, axis: Axis) -> Self {
@@ -537,8 +537,8 @@ impl RenderOnce for TabBar {
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
         let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
-        let look = Look::new(size, false)
-            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl());
+        let look =
+            Look::new(size, false).for_tabs(framed, base::LayoutDirection::global(cx).is_rtl());
         let bar = self.id.clone();
         let axis = self.axis;
         let selected_variant = selected
@@ -736,10 +736,11 @@ fn side_tab(
     );
     let name: SharedString = face.id.to_string().into();
     let part = |part: &str| div().debug_selector(|| format!("{name}-{part}")).absolute();
-    let shape = face.extra.mark.as_ref().map_or_else(
-        || Outline::of(Radius::Key),
-        |mark| mark.outline,
-    );
+    let shape = face
+        .extra
+        .mark
+        .as_ref()
+        .map_or_else(|| Outline::of(Radius::Key), |mark| mark.outline);
     let outlined = face.extra.mark.is_none()
         && crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
     let inverted = chosen && !outlined && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);

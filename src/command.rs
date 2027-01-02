@@ -405,12 +405,6 @@ impl Command {
         }
     }
 
-    /// Taken, as GPUI Kit's: the line language draws cut corners, never round ones.
-    #[must_use]
-    pub fn rounded(self, _radius: impl Into<gpui::Pixels>) -> Self {
-        self
-    }
-
     /// One more command, outside any group.
     #[must_use]
     pub fn item(mut self, item: CommandItem) -> Self {

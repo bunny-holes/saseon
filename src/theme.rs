@@ -1,4 +1,4 @@
-//! The colours and steps of saseon's line language. A [`Scheme`] follows [Skeleton](https://www.skeleton.dev).
+//! The colours and steps of saseon. A [`Scheme`] follows [Skeleton](https://www.skeleton.dev).
 //! It has seven roles, each with eleven OKLCH shades and the text colours that go with them.
 //! An app can use a built-in scheme or inject its own through [`Scheme::new`].
 //! [`Theme`] pairs a scheme's shades into light and dark tokens. The same shades and pairings

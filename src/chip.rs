@@ -17,7 +17,7 @@ use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
-/// The side of the status dot, in pixels: square, as every mark of the line language.
+/// The side of the status dot, in pixels.
 const DOT: f32 = 6.;
 
 /// A small labelled thing among others like it: 28px high, a hair line round it, the label, and as asked an icon before
@@ -39,7 +39,6 @@ pub struct Chip {
     size: Size,
     tip: Option<SharedString>,
     tip_at: Placement,
-    /// None until told: a chosen one is then a plate, cut as any, and one that is only a line square.
     disabled: bool,
     action: Option<Callback<ClickEvent>>,
 }
@@ -261,7 +260,14 @@ impl Chip {
         let (back_over, line_over) = if chosen {
             (theme.hover(plate), theme.hover(plate))
         } else {
-            (theme.panel2(), if toned { line } else { theme.hover(theme.hair()) })
+            (
+                theme.panel2(),
+                if toned {
+                    line
+                } else {
+                    theme.hover(theme.hair())
+                },
+            )
         };
         let group = SharedString::from(format!("chip-{id}"));
         let height = height(self.size);
@@ -336,7 +342,9 @@ impl Chip {
             .focused_by(&focus)
             .cursor_pointer()
             .hover(move |style| style.bg(back_over).border_color(line_over))
-            .when(keyboard, |chip| chip.child(focus_ring(Radius::Key, theme.ring())))
+            .when(keyboard, |chip| {
+                chip.child(focus_ring(Radius::Key, theme.ring()))
+            })
             .acting({
                 #[cfg(feature = "test-support")]
                 let trace = id.clone();

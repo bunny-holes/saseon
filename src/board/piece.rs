@@ -4,9 +4,9 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Div, ElementId, Hsla, InteractiveElement as _,
-    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _,
-    Pixels, Point, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Toggled, Window, canvas, div, point, prelude::FluentBuilder as _, px, relative,
+    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, Pixels, Point,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Toggled, Window,
+    canvas, div, point, prelude::FluentBuilder as _, px, relative,
 };
 
 use super::BoardVariant;
@@ -49,7 +49,7 @@ pub enum PieceVariant {
     Accent,
     /// It has its cell, but something is still asked for: a dashed ink line. In dots: every other one of its edge.
     Pending,
-    /// It is not there now: hatched, its words muted. In dots: hatching, muted.
+    /// It is not there now: a step off the panel, its words muted. In dots: hatching, muted.
     Offline,
     /// It was just found and waits: an accent line. In dots: its edge, in the signal colour.
     New,
@@ -107,11 +107,11 @@ impl PieceVariant {
     }
 }
 
-/// A thing on a [`Board`](super::Board) or a [`Shelf`](super::Shelf): a plate cut at its top right corner, with an icon
+/// A thing on a [`Board`](super::Board) or a [`Shelf`](super::Shelf): a plate with an icon
 /// at its left and marks at its right, its name in the middle and a line under the name. On a board in dots
 /// ([`BoardVariant::Dots`]) it is a screen of dots, which leave its name a clear room, the icon is beside the name and the
-/// marks stand where the corner is cut away; in a small cell the name is as large as in a row. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
-/// stands in brackets.
+/// marks stand at its corner; in a small cell the name is as large as in a row. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
+/// has a line round it.
 ///
 /// It only says until it is given something to do: with [`Self::on_click`] or [`Self::on_nudge`] it is one stop in the
 /// tab order, and with [`Self::on_lift`] the pointer can pick it up.
@@ -226,7 +226,7 @@ impl Piece {
     }
 
     /// Whether the pointer has it: over the board it goes with the pointer and shows what is under it, and what stays on
-    /// a shelf is faint and in brackets.
+    /// a shelf is faint, with a line round it.
     #[must_use]
     pub fn lifted(mut self, lifted: bool) -> Self {
         self.lifted = lifted;
@@ -570,8 +570,8 @@ impl Piece {
             })
     }
 
-    /// It as a screen of dots, with what is on it: the name in a room the dots leave clear, and the marks where the
-    /// corner is cut away.
+    /// It as a screen of dots, with what is on it: the name in a room the dots leave clear, and the marks at its
+    /// corner.
     fn screen(
         &mut self,
         shape: Outline,

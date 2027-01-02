@@ -25,8 +25,7 @@ const LINE: f32 = 16.;
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
 /// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
-/// column ([`Self::layout`]). Only the bottom left and top right of the group are cut by default.
-/// Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
+/// column ([`Self::layout`]). Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
 /// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///

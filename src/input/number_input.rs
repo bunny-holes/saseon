@@ -9,7 +9,7 @@ pub use gpui_base::input::{NumberInputEvent, NumberStep};
 
 use super::{InputState, dress};
 use crate::button::height;
-use crate::draw::{Fade, focus_visible, self};
+use crate::draw::{self, Fade, focus_visible};
 use crate::icon::IconName;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::theme::sized;

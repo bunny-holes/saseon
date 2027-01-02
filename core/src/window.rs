@@ -5,7 +5,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use gpui::{AnyWeakEntity, AnyWindowHandle, App, Entity, Global, Render, Task, Window, WindowId, WindowOptions};
+use gpui::{
+    AnyWeakEntity, AnyWindowHandle, App, Entity, Global, Render, Task, Window, WindowId,
+    WindowOptions,
+};
 
 /// Whether a window here is framed, so that someone draws buttons to close it: not on a phone or in a browser.
 pub const FRAMED: bool = !cfg!(any(

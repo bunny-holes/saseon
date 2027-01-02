@@ -2,10 +2,9 @@
 //! stand over it. Elsewhere it has the window's buttons at its right.
 
 use gpui::{
-    AnyElement, App, ClickEvent, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled, TitlebarOptions, Window, WindowOptions, div, point,
-    prelude::FluentBuilder as _, px, svg,
+    AnyElement, App, ClickEvent, InteractiveElement as _, IntoElement, MouseButton, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
+    TitlebarOptions, Window, WindowOptions, div, point, prelude::FluentBuilder as _, px, svg,
 };
 use gpui_base::StyledExt as _;
 pub use saseon_core::title_bar::WindowKey;
@@ -267,7 +266,12 @@ fn window_buttons(
             .text_color(theme.muted())
             .hover(move |style| style.bg(theme.panel2()).text_color(theme.ink()))
             .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
-            .child(svg().path(icon.path()).size(px(16.)).text_color(theme.ink()))
+            .child(
+                svg()
+                    .path(icon.path())
+                    .size(px(16.))
+                    .text_color(theme.ink()),
+            )
     };
     let (sign, zoom) = if zoomed {
         (IconName::Restore, restore)

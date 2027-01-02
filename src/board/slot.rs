@@ -29,7 +29,7 @@ const LINE: f32 = 1.;
 
 /// A cell of a [`Board`](super::Board) while something is being placed: a free one takes it, a taken one refuses. A free
 /// one is a dashed box with a crosshair, a button once it is given [`Self::on_click`]; what is dragged over it shows its
-/// [`Self::words`] there. A taken one is hatched, and shows a cross under the pointer.
+/// [`Self::words`] there. A taken one is dimmed, and shows a cross under the pointer.
 ///
 /// On a board in dots ([`BoardVariant::Dots`]) a free one is the edge of a screen, its dots small until the pointer is on
 /// it and all of them lit while something is over it, and the piece in a taken one is drawn as hatching.

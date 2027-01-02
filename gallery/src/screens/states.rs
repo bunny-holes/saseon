@@ -6,7 +6,7 @@ use std::time::Duration;
 use saseon::alert::Alert;
 use saseon::board::{Board, BoardVariant, Cell, Piece, Slot};
 use saseon::button::{Button, ButtonVariants as _, Toggle};
-use saseon::draw::{Radius, Cut, cut, focus_ring};
+use saseon::draw::{Radius, focus_ring};
 use saseon::form::{field, v_form};
 use saseon::group_box::{GroupBox, GroupBoxVariants as _};
 use saseon::icon::IconName;
@@ -77,7 +77,7 @@ fn state(name: &'static str, looks: &'static str, parts: Vec<AnyElement>) -> imp
 }
 
 /// A control as the keyboard finds it: the ring stands round it only while it has the focus, so here it is drawn.
-fn ringed(theme: &Theme, cut: Cut, control: impl IntoElement) -> impl IntoElement {
+fn ringed(theme: &Theme, cut: Radius, control: impl IntoElement) -> impl IntoElement {
     div()
         .relative()
         .child(control)
@@ -171,7 +171,7 @@ impl Render for States {
                         .gap_by(Space::Inset)
                         .child(ringed(
                             &theme,
-                            Cut::default(),
+                            Radius::Key,
                             Button::new("focus-line").label("Line"),
                         ))
                         .child(ringed(

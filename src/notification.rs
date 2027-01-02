@@ -491,10 +491,7 @@ impl Notification {
             .pr(unit(BORDER + PADDING_RIGHT))
             .text_color(theme.onplate())
             .child(shape.shadow(Lift::Float, theme.shadow()))
-            .child(shape.plate(
-                Some(theme.plate()),
-                Some(Border::Solid(theme.hair())),
-            ))
+            .child(shape.plate(Some(theme.plate()), Some(Border::Solid(theme.hair()))))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);
         for (index, part) in self.parts.iter().enumerate() {
@@ -599,7 +596,9 @@ impl Render for Notification {
                             this.dismiss(window, cx);
                         }
                     }))
-                    .when(keyboard, |toast| toast.child(Outline::of(Radius::Row).focus(theme.ring())))
+                    .when(keyboard, |toast| {
+                        toast.child(Outline::of(Radius::Row).focus(theme.ring()))
+                    })
             })
             .when_some(click, |toast, click| {
                 toast.on_click(cx.listener(move |this, event, window, cx| {

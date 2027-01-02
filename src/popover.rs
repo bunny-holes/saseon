@@ -3,9 +3,9 @@
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnyElement, App, Context, ElementId, FocusHandle,
-    IntoElement, MouseButton, ParentElement as _, Pixels, RenderOnce,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_base as base;
 use gpui_base::Selectable;
@@ -130,8 +130,7 @@ impl Popover {
         self
     }
 
-    /// GPUI Kit's arrow toward the trigger: the line language draws the box's cut corner and no arrow, so it is taken
-    /// and not drawn.
+    /// GPUI Kit's arrow toward the trigger: a floating box has none here, so it is taken and not drawn.
     #[must_use]
     pub fn arrow(self, _arrow: bool) -> Self {
         self
@@ -303,36 +302,7 @@ mod tests {
 
     use super::*;
     use crate::button::Button;
-        use crate::test::TestWindowExt as _;
-
-    #[test]
-    fn a_scrolling_highlight_keeps_both_diagonals_inside_the_panel() {
-        use gpui::{point, size};
-        let clip = FloatingClip::new();
-        let panel = Bounds::new(point(px(20.), px(30.)), size(px(180.), px(96.)));
-        let frame = Outline::Cut(Radius::Row).points(panel, Stroke::Hair.px());
-        clip.0.replace(frame.clone());
-        let shape = Outline::Cut(Radius::Key);
-        let row = |top| Bounds::new(point(px(25.), px(top)), size(px(170.), px(28.)));
-        let middle = row(63.);
-        let plain = clip.points(shape, middle);
-        assert_eq!(plain, shape.points(middle, 0.));
-        assert!(!inside_polygon(middle.top_right(), &plain));
-        // An item scrolled halfway out would cover the panel's cut even
-        // with its own corner removed. Its centre is still visible.
-        let top = row(21.);
-        let clipped = clip.points(shape, top);
-        assert!(inside_polygon(top.center(), &clipped));
-        let corner = panel.top_right() + point(px(-6.), px(6.));
-        assert!(inside_polygon(corner, &shape.points(top, 0.)));
-        assert!(!inside_polygon(corner, &clipped));
-        assert!(!clip.contains(corner));
-        assert!(
-            clipped
-                .iter()
-                .all(|p| p.y >= frame[0].y && p.x - p.y <= frame[1].x - frame[1].y + px(0.001))
-        );
-    }
+    use crate::test::TestWindowExt as _;
 
     struct Probe {
         open: bool,

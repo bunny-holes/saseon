@@ -66,7 +66,7 @@ type Suffix = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 /// face and the line about it, a fact, in the mono face; put a [`Readout`](crate::readout::Readout) at its end. At any
 /// other size it is as high as what it holds, 52px at least with a title.
 ///
-/// A chosen one turns over: it is the plate, cut at its top right, and all it holds is drawn as it stands on the plate
+/// A chosen one turns over: it is the plate, and all it holds is drawn as it stands on the plate
 /// ([`crate::theme::on_plate`]). A colour the app put on a child itself stays as it is: an app takes that from
 /// [`Theme::inverted`](crate::theme::Theme::inverted) while the row is chosen. In a [`List`], a [`crate::tree::Tree`] or a
 /// [`crate::table::DataTable`] it need not, since `cx.theme()` is that theme there while the app draws a chosen row.

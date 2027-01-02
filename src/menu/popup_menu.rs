@@ -10,10 +10,9 @@ use gpui::{
     prelude::FluentBuilder as _, px, svg,
 };
 
-use gpui_base::ElementExt as _;
-use crate::draw::{Outline, Radius};
 use crate::Side;
 use crate::draw::Fade;
+use crate::draw::{Outline, Radius};
 use crate::icon::{Icon, IconName, IconNamed};
 use crate::popover::{BORDER, floating};
 use crate::scroll::Scrollbar;
@@ -23,6 +22,7 @@ use crate::text::Step;
 use crate::theme::unit;
 use crate::theme::unit_in;
 use crate::theme::{ActiveTheme as _, Danger, Theme, Tone};
+use gpui_base::ElementExt as _;
 use gpui_base::{A11yDisabledExt as _, CheckboxState, TestSupportExt as _};
 
 /// The height of a command's row.
@@ -1010,39 +1010,43 @@ impl Render for PopupMenu {
             .unwrap_or(unit_in(window, MIN_WIDTH))
             .min(max_width);
         let place = Rc::clone(&self.place);
-        floating(&theme).on_prepaint(move |bounds, _, _| place.set(bounds)).child(
-            div()
-                .id("menu")
-                .debug_selector(|| "menu".to_owned())
-                .relative()
-                .role(gpui::Role::Menu)
-                .when_some(
-                    self.name.clone(),
-                    gpui::StatefulInteractiveElement::aria_label,
-                )
-                .track_focus(&self.focus)
-                .key_context("PopupMenu")
-                .on_key_down(cx.listener(Self::key_down))
-                .on_mouse_down_out(cx.listener(|menu, event, _, cx| menu.pressed_out(event, cx)))
-                .occlude()
-                .flex()
-                .flex_col()
-                .p(unit(Space::Tight.px()))
-                .min_w(min_width)
-                .max_w(max_width)
-                .child(
-                    div()
-                        .id("menu-rows")
-                        .debug_selector(|| "menu-rows".to_owned())
-                        .flex()
-                        .flex_col()
-                        .overflow_y_scroll()
-                        .track_scroll(&self.scroll)
-                        .max_h(rows_height)
-                        .children(rows),
-                )
-                .child(Scrollbar::vertical(&self.scroll).id("menu-scrollbar")),
-        )
+        floating(&theme)
+            .on_prepaint(move |bounds, _, _| place.set(bounds))
+            .child(
+                div()
+                    .id("menu")
+                    .debug_selector(|| "menu".to_owned())
+                    .relative()
+                    .role(gpui::Role::Menu)
+                    .when_some(
+                        self.name.clone(),
+                        gpui::StatefulInteractiveElement::aria_label,
+                    )
+                    .track_focus(&self.focus)
+                    .key_context("PopupMenu")
+                    .on_key_down(cx.listener(Self::key_down))
+                    .on_mouse_down_out(
+                        cx.listener(|menu, event, _, cx| menu.pressed_out(event, cx)),
+                    )
+                    .occlude()
+                    .flex()
+                    .flex_col()
+                    .p(unit(Space::Tight.px()))
+                    .min_w(min_width)
+                    .max_w(max_width)
+                    .child(
+                        div()
+                            .id("menu-rows")
+                            .debug_selector(|| "menu-rows".to_owned())
+                            .flex()
+                            .flex_col()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .max_h(rows_height)
+                            .children(rows),
+                    )
+                    .child(Scrollbar::vertical(&self.scroll).id("menu-scrollbar")),
+            )
     }
 }
 
@@ -1117,34 +1121,6 @@ mod tests {
         });
         window.run_until_parked();
         (probe, window)
-    }
-
-    #[gpui::test]
-    fn the_missing_corner_cannot_hover_or_choose_a_menu_item(cx: &mut TestAppContext) {
-        use crate::test::TestQueryExt as _;
-        let (probe, mut window) = opened(cx);
-        let menu = probe.read_with(&window, |probe, _| probe.menu.clone());
-        window.update(|window, cx| {
-            menu.update(cx, |menu, cx| {
-                menu.rebuild(window, cx, |menu, _, _| menu.menu("Copy", Box::new(Copy)));
-            });
-        });
-        window.run_until_parked();
-        let row = window.update(|window, _| window.find_by_label("Copy").bounds());
-        let outside = row.top_right() + gpui::point(px(-0.5), px(0.5));
-        assert!(row.contains(&outside));
-        window.simulate_mouse_move(outside, None, Modifiers::none());
-        window.run_until_parked();
-        assert_eq!(menu.read_with(&window, |menu, _| menu.selected), None);
-        window.simulate_click(outside, Modifiers::none());
-        window.run_until_parked();
-        assert_eq!(probe.read_with(&window, |probe, _| probe.copied), 0);
-        window.simulate_mouse_move(row.center(), None, Modifiers::none());
-        window.run_until_parked();
-        assert_eq!(menu.read_with(&window, |menu, _| menu.selected), Some(0));
-        window.simulate_click(row.center(), Modifiers::none());
-        window.run_until_parked();
-        assert_eq!(probe.read_with(&window, |probe, _| probe.copied), 1);
     }
 
     #[gpui::test]

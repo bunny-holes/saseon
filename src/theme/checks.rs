@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::theme::{
-    ActiveTheme as _, Radius, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Role, SANS, STENCIL,
+    ActiveTheme as _, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Radius, Role, SANS, STENCIL,
     Scheme, Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
 };
 

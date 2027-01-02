@@ -116,7 +116,7 @@ impl ParentElement for AccordionItem {
 ///
 /// # fn view(open: usize) -> impl IntoElement {
 /// Accordion::new("faq")
-///     .item(|item| item.title("What is it?").open(open == 0).child("A line language."))
+///     .item(|item| item.title("What is it?").open(open == 0).child("A design system."))
 ///     .item(|item| item.title("Is it free?").open(open == 1).child("Yes."))
 ///     .on_toggle_click(|open, _, _| { let _ = open; })
 /// # }
@@ -337,7 +337,7 @@ mod tests {
                         item.title("What is it?")
                             .icon(IconName::Info)
                             .open(self.open.contains(&0))
-                            .child("A line language for GPUI.")
+                            .child("A design system for GPUI.")
                     })
                     .item(|item| {
                         item.title("Is it free?")

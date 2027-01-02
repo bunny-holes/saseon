@@ -6,7 +6,7 @@
 //! [`TableCell`]s, and a [`TableCaption`] under them. Each part tells the ones in it their place and the table's size, so a
 //! row knows its number and a cell its column; a screen reader reads it as a table, by row and column. The cells share
 //! the width by their column spans, each at least 100 pixels wide. A cell's words given by `text` are what a screen
-//! reader reads for it. It is drawn on the panel in the line language: the
+//! reader reads for it. It is drawn on the panel: the
 //! column names muted over an ink rule, a hair between rows, the footer a step off the panel.
 //!
 //! ```

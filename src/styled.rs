@@ -31,7 +31,7 @@ pub enum Side {
     Around,
 }
 
-/// saseon's look on an element, by name. Every method is a token or a step of the line language, so the look an
+/// saseon's look on an element, by name. Every method is a token or a step of the theme, so the look an
 /// element takes this way follows the theme and the scheme as saseon's own parts do.
 pub trait ThemeStyled: Styled + Sized {
     /// Fills the box with `fill` and colours its text as the fill wants it.

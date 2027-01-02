@@ -19,7 +19,7 @@ pub enum GroupBoxVariant {
     /// On the panel, without room around it.
     #[default]
     Normal,
-    /// A plate a step off the panel, cut at its top right, with room around it.
+    /// A plate a step off the panel, with room around it.
     Fill,
     /// In a hair frame, with room around it.
     Outline,

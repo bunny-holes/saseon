@@ -1,18 +1,15 @@
-//! The gallery's window on a desktop: a strip at the foot that keeps the gallery out of the bottom left cut. saseon draws
-//! the window's edge round it and the title strip with its keys above it. A phone and a browser draw the gallery with no
-//! frame.
+//! The gallery's window on a desktop, with a strip at the foot that shows how fast it draws while it is asked to.
 
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use saseon::ActiveTheme as _;
-use saseon::window_border::WINDOW_CUT;
 use saseon::{
     AnyView, Context, IntoElement, ParentElement as _, Render, SharedString, Styled as _,
     Subscription, Window, div, px,
 };
 
-/// The gallery, or one part alone, above the foot of saseon's frame.
+/// The gallery, or one part alone, above its meter.
 pub(crate) struct Framed {
     gallery: AnyView,
     meter: Option<Meter>,
@@ -61,11 +58,10 @@ impl Render for Framed {
             .flex()
             .flex_col()
             .child(div().flex_1().min_h_0().child(self.gallery.clone()))
-            // The gallery paints its ground to its edges; this strip, the cut's height, holds the cut corner.
-            .child(
+            .children(reading.map(|reading| {
                 div()
                     .flex_none()
-                    .h(px(WINDOW_CUT))
+                    .h(px(24.))
                     .border_t_1()
                     .border_color(theme.hair())
                     .flex()
@@ -75,8 +71,8 @@ impl Render for Framed {
                     .font_family(saseon::theme::MONO)
                     .text_size(px(12.))
                     .text_color(theme.ink())
-                    .children(reading),
-            )
+                    .child(reading)
+            }))
     }
 }
 

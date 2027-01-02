@@ -3,7 +3,7 @@
 //! [`AttachmentDescription`]) and its [`AttachmentActions`], in a [`AttachmentStatus`] from pending to complete;
 //! [`AttachmentGroup`] lays cards in a row that scrolls across.
 //!
-//! Drawn in the line language: a square card on the panel edged with a hair, dashed while it waits and in the error's
+//! A card on the panel edged with a hair, dashed while it waits and in the error's
 //! line when it failed; an upload's progress is an accent bar along its foot, a busy picture is veiled under a spinner
 //! or a ring, and a card that can be taken away shows its close button at its corner under the pointer.
 

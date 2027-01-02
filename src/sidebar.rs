@@ -705,7 +705,7 @@ impl SidebarItem for SidebarMenu {
 }
 
 /// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
-/// under the pointer; the active row turns over, a plate cut at its top right. A row with children opens a
+/// under the pointer; the active row turns over as a plate. A row with children opens a
 /// submenu under it with an optional [guide](Self::submenu_guide): a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]

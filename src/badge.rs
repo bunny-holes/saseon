@@ -25,7 +25,7 @@ enum Mark {
 
 /// GPUI Kit's `Badge` in saseon's lines: a count, a dot or an icon laid on the top right corner of the elements it
 /// holds, filled with [`Fill::Error`] unless [`Self::color`] gives another fill. A count over [`Self::max`] shows the
-/// max and a plus; a count of zero shows nothing. The mark is a square, as every mark of the line language is, and its
+/// max and a plus; a count of zero shows nothing. Its
 /// figures keep one width as the count changes.
 ///
 /// Assistive technology reads a count as its number, or as [`Self::accessibility_label`] when it has one, which says

@@ -9,7 +9,7 @@ pub use gpui_base::input::TextareaState;
 use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
-use crate::draw::{Fade, focus_visible, self};
+use crate::draw::{self, Fade, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS};

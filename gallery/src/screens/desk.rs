@@ -18,7 +18,7 @@ use saseon::readout::Readout;
 use saseon::space::Space;
 use saseon::status_bar::StatusBar;
 use saseon::styled::{Side, ThemeStyled as _};
-use saseon::styles::{Preset, StyleSheet};
+use saseon::styles::StyleSheet;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
@@ -536,7 +536,7 @@ impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         let narrow = window.viewport_size().width < px(NARROW);
-        let sheet = StyleSheet::current(cx).over(Preset::Industrial.sheet());
+        let sheet = StyleSheet::current(cx);
         let neural = sheet.board_variant() == Some(BoardVariant::Neural);
         let current = self.page;
         let mut body = |index, window: &Window, cx: &mut Context<Self>| {
@@ -839,36 +839,6 @@ mod tests {
         let (_, mut window) = open(cx, 2560.);
         let board = window.debug_bounds("board").expect("it is drawn");
         assert!(board.bottom() < px(800. - 80.), "{board:?}");
-    }
-
-    #[saseon::test]
-    fn a_desk_follows_the_preset_without_losing_the_selection(cx: &mut TestAppContext) {
-        let (desk, mut window) = open(cx, 390.);
-        click(&mut window, "surface");
-        for preset in [
-            Preset::Minimal,
-            Preset::Fluent,
-            Preset::Brutalist,
-            Preset::Industrial,
-            Preset::Neural,
-        ] {
-            window.update(|_, cx| preset.sheet().install(cx));
-            window.run_until_parked();
-            let board = window.debug_bounds("board").expect("board");
-            // A plate cell is 4:3 and a dot cell is 32:28. The desk has three of each axis.
-            let ratio = if matches!(preset, Preset::Industrial | Preset::Neural) {
-                32. / 28.
-            } else {
-                4. / 3.
-            };
-            assert!(
-                (board.size.height * ratio - board.size.width).abs() < px(2.),
-                "{preset:?} {board:?}"
-            );
-            assert_eq!(desk.read_with(&window, |desk, _| desk.chosen), 3);
-            let piece = window.debug_bounds("surface").expect("selected monitor");
-            assert!(piece.bottom() <= board.bottom() && piece.right() <= board.right());
-        }
     }
 
     #[saseon::test]

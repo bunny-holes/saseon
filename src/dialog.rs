@@ -251,8 +251,8 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
     }
 }
 
-/// GPUI Kit's `Dialog` in saseon's lines: the scrim (the veil) over everything behind, and on it a frame cut at its
-/// bottom right corner with a title, an optional line under it, a close button, a body that scrolls, and a footer.
+/// GPUI Kit's `Dialog` in saseon's lines: the scrim (the veil) over everything behind, and on it a frame
+/// with a title, an optional line under it, a close button, a body that scrolls, and a footer.
 ///
 /// It stands on the behaviour layer's dialog host, which holds its behaviour while saseon draws it: it is modal to
 /// assistive technology, and to the keyboard. The host is a focus trap and sets [`keys::DIALOG`], so it takes the keys an

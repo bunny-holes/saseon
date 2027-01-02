@@ -686,28 +686,13 @@ mod tests {
         TestAppContext, div, point, size,
     };
 
+    use gpui::px;
+
     use super::*;
     use crate::assets::Assets;
     use crate::icon::IconName;
     use crate::test::{self, SceneTest, TestWindowExt as _};
     use crate::theme::{Scheme, Theme, ThemeMode};
-
-    #[gpui::test]
-    fn joined_cells_follow_only_their_outer_corners(cx: &mut TestAppContext) {
-        cx.update(|cx| {
-            let row = Look::new(Size::Medium, false, 3, cx);
-            let depth = Radius::Key.px();
-            let inset = -Stroke::Hair.px();
-            assert_eq!(row.case, Cut::top_right_and_bottom_left(depth));
-            assert_eq!(row.cell_cut(0), Cut::bottom_left(depth).grown(inset));
-            assert_eq!(row.cell_cut(1), Cut::default());
-            assert_eq!(row.cell_cut(2), Cut::top_right(depth).grown(inset));
-            let single = Look::new(Size::Medium, false, 1, cx);
-            assert_eq!(single.cell_cut(0), row.case.grown(inset));
-            let with_suffix = row.with_extras(false, true);
-            assert_eq!(with_suffix.cell_cut(2), Cut::default());
-        });
-    }
 
     struct Probe {
         look: usize,

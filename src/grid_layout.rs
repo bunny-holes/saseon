@@ -35,8 +35,8 @@ pub use gpui_base::grid_layout::{
 };
 use gpui_base::{box_shadow, motion::Transition};
 
-use crate::draw::shadows;
 use crate::ActiveTheme as _;
+use crate::draw::shadows;
 use crate::draw::{Lift, Stroke};
 use crate::motion::Pace;
 use crate::space::Space;

@@ -4,7 +4,6 @@ use std::time::Duration;
 
 use saseon::a11y::static_text;
 use saseon::button::{Button, ButtonVariants as _};
-use saseon::draw::{Radius, Cut};
 use saseon::icon::IconName;
 use saseon::{AnyElement, ClickEvent, Context, IntoElement, ParentElement as _, div};
 use saseon::{Disableable as _, Selectable as _, Sizable as _};
@@ -191,19 +190,7 @@ fn cut() -> impl IntoElement {
                 .plate()
                 .on_click(|_, _, _| {}),
         )
-        .child(
-            Button::new("square")
-                .label("Square")
-                .plate()
-                .cut(Cut::default())
-                .on_click(|_, _, _| {}),
-        )
-        .child(
-            Button::new("later")
-                .label("Later")
-                .cut(Cut::top_right_and_bottom_left(Radius::Key.px()))
-                .on_click(|_, _, _| {}),
-        )
+        .child(Button::new("later").label("Later").on_click(|_, _, _| {}))
 }
 
 fn chosen(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
