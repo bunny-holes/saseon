@@ -282,7 +282,7 @@ pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element
 ///
 /// ```
 /// # use saseon::{App, IntoElement, ParentElement as _, Styled as _, div};
-/// use saseon::draw::{cut, plate};
+/// use saseon::draw::{Radius, plate};
 /// use saseon::label::Label;
 /// use saseon::theme::{ActiveTheme as _, on_plate};
 ///
