@@ -81,8 +81,9 @@ impl TitleBar {
 
     /// Where a strip at the window's left edge can begin: past the lights of macOS, which go away while the window fills
     /// the screen.
-    pub fn start(window: &Window) -> gpui::Pixels {
-        if cfg!(target_os = "macos") && !window.is_fullscreen() {
+    pub fn start(window: &Window, cx: &App) -> gpui::Pixels {
+        let lights = Side::of(system(cx)) == Side::Start && saseon_core::window::FRAMED;
+        if lights && !window.is_fullscreen() {
             px(LIGHTS_WIDTH)
         } else {
             px(INSET)
@@ -161,7 +162,7 @@ impl RenderOnce for TitleBar {
         let theme = *cx.theme();
         let mut style = self.style;
         let start = style.padding.left.take();
-        let start = start.unwrap_or_else(|| Self::start(window).into());
+        let start = start.unwrap_or_else(|| Self::start(window, cx).into());
         let end = style.padding.right.take();
         // The system has its own buttons on macOS, and none on a phone or in a browser.
         let own = Side::of(system(cx)) == Side::End && saseon_core::window::FRAMED;
