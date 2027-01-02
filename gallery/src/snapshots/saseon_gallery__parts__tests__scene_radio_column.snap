@@ -3,16 +3,39 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-path  #131110  24,24 22x22              edges 32
-path  #ffd5a8  27,27 16x16              edges 32
-path  #f8b162  27.01,27.76 15.98x15.23  edges 34
-path  #131110  24,54 22x22              edges 32
-path  #4a443e  27,57 16x16              edges 32
-path  #4a443e  27.01,57.01 15.98x15.98  edges 32
-path  #131110  24,84 22x22              edges 32
-path  #4a443e  27,87 16x16              edges 32
-path  #4a443e  27.01,87.01 15.98x15.98  edges 32
-text  #131110  54,34 36x10.5            glyphs 4
-text  #131110  54,64 36x10.5            glyphs 4
-text  #131110  54,94 27x10.5            glyphs 3
+quad  #ece8e2    0,0 720x240
+quad  #f5a34d    24,24 22x3.72            corners 11
+quad  #f5a34d00  24,24 22x4.43            border 1 #f5a34d corners 11
+quad  #f5a34d    24,27.72 3.72x14.56      corners 11
+quad  #f5a34d    27.72,27.72 14.56x14.56
+quad  #f5a34d    42.28,27.72 3.72x14.56   corners 11
+quad  #f5a34d00  24,28.43 4.43x13.14      border 1 #f5a34d corners 11
+quad  #f5a34d00  41.57,28.43 4.43x13.14   border 1 #f5a34d corners 11
+quad  #180f09    30.5,30.5 9x1.82         corners 4.5
+quad  #180f09    30.5,32.32 1.82x5.36     corners 4.5
+quad  #180f09    32.32,32.32 5.36x5.36
+quad  #180f09    37.68,32.32 1.82x5.36    corners 4.5
+quad  #180f09    30.5,37.68 9x1.82        corners 4.5
+quad  #f5a34d00  24,41.57 22x4.43         border 1 #f5a34d corners 11
+quad  #f5a34d    24,42.28 22x3.72         corners 11
+quad  #ffffff    24,54 22x3.72            corners 11
+quad  #a09b9400  24,54 22x4.43            border 1 #a09b94 corners 11
+quad  #ffffff    24,57.72 3.72x14.56      corners 11
+quad  #ffffff    27.72,57.72 14.56x14.56
+quad  #ffffff    42.28,57.72 3.72x14.56   corners 11
+quad  #a09b9400  24,58.43 4.43x13.14      border 1 #a09b94 corners 11
+quad  #a09b9400  41.57,58.43 4.43x13.14   border 1 #a09b94 corners 11
+quad  #a09b9400  24,71.57 22x4.43         border 1 #a09b94 corners 11
+quad  #ffffff    24,72.28 22x3.72         corners 11
+quad  #ffffff    24,84 22x3.72            corners 11
+quad  #a09b9400  24,84 22x4.43            border 1 #a09b94 corners 11
+quad  #ffffff    24,87.72 3.72x14.56      corners 11
+quad  #ffffff    27.72,87.72 14.56x14.56
+quad  #ffffff    42.28,87.72 3.72x14.56   corners 11
+quad  #a09b9400  24,88.43 4.43x13.14      border 1 #a09b94 corners 11
+quad  #a09b9400  41.57,88.43 4.43x13.14   border 1 #a09b94 corners 11
+quad  #a09b9400  24,101.57 22x4.43        border 1 #a09b94 corners 11
+quad  #ffffff    24,102.28 22x3.72        corners 11
+text  #131110    54,34 36x10.5            glyphs 4
+text  #131110    54,64 36x10.5            glyphs 4
+text  #131110    54,94 27x10.5            glyphs 3

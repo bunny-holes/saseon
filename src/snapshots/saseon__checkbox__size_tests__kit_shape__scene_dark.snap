@@ -3,22 +3,37 @@ source: src/checkbox.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(130.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 320x130
-quad  #1f1c1a  0,0 320x130
-path  #131110  8,8 22x22                corners 8,8 30,8 30,30 8,30
-path  #8f8880  8,8 22x22                edges 17
-path  #4a443e  11,11 16x16              corners 11,11 27,11 27,27 11,27
-path  #4a443e  11.01,11.01 15.98x15.98  corners 11.01,11.01 26.99,11.01 26.99,26.99 11.01,26.99
-path  #131110  8,38 22x22               edges 32
-path  #8f8880  8,38 22x22               edges 129
-path  #4a443e  11,41 16x16              edges 32
-path  #4a443e  11.01,41.01 15.98x15.98  edges 32
-path  #131110  8,68 22x22               corners 8,68 30,68 30,90 8,90
-path  #8f8880  8,68 22x22               edges 17
-path  #ffd5a8  11,71 16x16              corners 11,71 27,71 27,87 11,87
-path  #f8b162  11.01,71.76 15.98x15.23  corners 11.01,71.76 26.99,71.76 26.99,86.99 11.01,86.99
-path  #180f09  13.82,77.62 10.36x2.76   corners 13.82,77.62 24.18,77.62 24.18,80.38 13.82,80.38
-text  #ffffff  38,18 45x10.5            glyphs 5
-text  #000000  91,18.5 95.5x11          glyphs 10
-text  #ffffff  38,48 63x10.5            glyphs 7
-text  #000000  109,48.5 153.5x11        glyphs 16
-text  #ffffff  38,78 81x10.5            glyphs 9
+quad  #1f1c1a    0,0 320x130
+quad  #1f1c1a    8,8 22x2.11              corners 5.5
+quad  #807c7800  8,8 22x2.82              border 1 #807c78 corners 5.5
+quad  #1f1c1a    8,10.11 2.11x17.78       corners 5.5
+quad  #1f1c1a    10.11,10.11 17.78x17.78
+quad  #1f1c1a    27.89,10.11 2.11x17.78   corners 5.5
+quad  #807c7800  8,10.82 2.82x16.36       border 1 #807c78 corners 5.5
+quad  #807c7800  27.18,10.82 2.82x16.36   border 1 #807c78 corners 5.5
+quad  #807c7800  8,27.18 22x2.82          border 1 #807c78 corners 5.5
+quad  #1f1c1a    8,27.89 22x2.11          corners 5.5
+quad  #1f1c1a    8,38 22x3.72             corners 11
+quad  #807c7800  8,38 22x4.43             border 1 #807c78 corners 11
+quad  #1f1c1a    8,41.72 3.72x14.56       corners 11
+quad  #1f1c1a    11.72,41.72 14.56x14.56
+quad  #1f1c1a    26.28,41.72 3.72x14.56   corners 11
+quad  #807c7800  8,42.43 4.43x13.14       border 1 #807c78 corners 11
+quad  #807c7800  25.57,42.43 4.43x13.14   border 1 #807c78 corners 11
+quad  #807c7800  8,55.57 22x4.43          border 1 #807c78 corners 11
+quad  #1f1c1a    8,56.28 22x3.72          corners 11
+quad  #f8b162    8,68 22x2.11             corners 5.5
+quad  #f8b16200  8,68 22x2.82             border 1 #f8b162 corners 5.5
+quad  #f8b162    8,70.11 2.11x17.78       corners 5.5
+quad  #f8b162    10.11,70.11 17.78x17.78
+quad  #f8b162    27.89,70.11 2.11x17.78   corners 5.5
+quad  #f8b16200  8,70.82 2.82x16.36       border 1 #f8b162 corners 5.5
+quad  #f8b16200  27.18,70.82 2.82x16.36   border 1 #f8b162 corners 5.5
+quad  #f8b16200  8,87.18 22x2.82          border 1 #f8b162 corners 5.5
+quad  #f8b162    8,87.89 22x2.11          corners 5.5
+path  #180f09    14,77.91 10x2.18         corners 14,77.91 24,77.91 24,80.09 14,80.09
+text  #ffffff    38,18 45x10.5            glyphs 5
+text  #000000    91,18.5 95.5x11          glyphs 10
+text  #ffffff    38,48 63x10.5            glyphs 7
+text  #000000    109,48.5 153.5x11        glyphs 16
+text  #ffffff    38,78 81x10.5            glyphs 9

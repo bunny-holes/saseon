@@ -11,6 +11,7 @@ use gpui_base::StyledExt as _;
 
 use super::button_group::SEAM;
 use super::{Button, ButtonVariant, ButtonVariants};
+use crate::button::Ends;
 use crate::draw::Stroke;
 use crate::icon::IconName;
 use crate::menu::{DropdownMenu as _, PopupMenu};
@@ -175,11 +176,15 @@ impl RenderOnce for DropdownButton {
         );
         let main = self.button.take().map(|button| self.half(button));
         let first = main.is_some();
-        // Filled, the two are one plate: a seam parts them, and the cut is the last one's.
+        // The two are one box, rounded at its ends. Filled, a seam parts them.
         let plate = main.as_ref().is_some_and(Button::fills);
         let split = self.menu.is_some();
         let main = main.map(|mut button| {
-            button.stand_in(plate, !split);
+            button.ends = Some(Ends {
+                horizontal: true,
+                first: true,
+                last: !split,
+            });
             button
         });
         let selector = self.id.clone();
@@ -193,9 +198,11 @@ impl RenderOnce for DropdownButton {
                 IconName::ChevronDown,
                 name,
             ));
-            if first {
-                chevron.stand_in(plate, true);
-            }
+            chevron.ends = Some(Ends {
+                horizontal: true,
+                first: !first,
+                last: true,
+            });
             chevron.dropdown_menu_with_anchor(self.anchor, move |popup, window, cx| {
                 menu(popup, window, cx)
             })

@@ -12,10 +12,11 @@ use gpui_base::{A11yDisabledExt as _, IndexPath, StyledExt as _, TestSupportExt 
 use saseon_kit::list_rows::SectionIndex;
 
 use crate::button::{Button, ButtonVariants as _, height};
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::Outline;
+use crate::draw::{Fade, Radius, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState};
-use crate::popover::{BORDER, FloatingClip, GAP, WINDOW_MARGIN, room};
+use crate::popover::{GAP, WINDOW_MARGIN, floating, room};
 use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -349,8 +350,6 @@ pub(crate) fn list<S: Chooser>(
     let list_focus = picker.list_focus.clone();
     let target = state.clone();
     let palette = *theme;
-    let clip = FloatingClip::new();
-    let row_clip = clip.clone();
     // Virtual rows are layout roots and do not inherit the flex column's stretch.
     let virtualized = !matches!(scroll, Viewport::Rows(_));
     // Opening the list or revealing a row can put it under a stationary pointer.
@@ -424,21 +423,17 @@ pub(crate) fn list<S: Chooser>(
                 .pad_x(Space::Near)
                 .step(Step::Body)
                 .tone(Tone::Ink, theme)
-                .when(lit && !disabled, |option| option.child(row_clip.highlight(theme.panel2())))
+                .when(lit && !disabled, |option| option.child(Outline::of(Radius::Key).plate(Some(theme.panel2()), None)))
                 .when(disabled, |option| option.fade(Fade::Disabled))
                 .child(content)
                 .when(!disabled, |option| {
-                    let over = row_clip.clone();
-                    let press = row_clip.clone();
                     option.on_mouse_move(cx.listener(move |state, event: &gpui::MouseMoveEvent, _, cx| {
-                        if event.position != pointer && state.picker().highlighted != Some(row) && over.contains(event.position) {
+                        if event.position != pointer && state.picker().highlighted != Some(row) {
                             state.picker_mut().highlighted = Some(row);
                             cx.notify();
                         }
-                    })).on_click(cx.listener(move |state, event, window, cx| {
-                        if press.accepts(event) {
-                            state.choose(row, window, cx);
-                        }
+                    })).on_click(cx.listener(move |state, _, window, cx| {
+                        state.choose(row, window, cx);
                     }))
                 })
                 .test_support()
@@ -503,8 +498,7 @@ pub(crate) fn list<S: Chooser>(
     };
     let room = room(window);
     let edges = state.downgrade();
-    let surface = clip
-        .surface(theme, cx)
+    let surface = floating(theme)
         .max_w(room.width)
         .max_h((room.height - unit_in(window, GAP)).max(px(0.)))
         .when_some(rows.width, |surface, width| {
@@ -557,25 +551,12 @@ pub(crate) fn list<S: Chooser>(
                 .min_w_0()
                 .p(unit(Space::Tight.px()))
                 .when_some(query, |list, query| {
-                    // The field is rectangular. Keep its top edge inside the same
-                    // outline as the rows, even when the list opens at a small scale.
-                    let top = unit_in(window, BORDER + Space::Tight.px());
-                    let extra = (FloatingClip::right_inset(cx, top) - top).max(px(0.));
-                    let rounded = matches!(
-                        draw::Outline::current(cx, draw::Chamfer::Row, true),
-                        draw::Outline::Rounded(_)
-                    );
                     list.child(
-                        div()
-                            .flex_none()
-                            .pb(unit(Space::Tight.px()))
-                            .pr(extra)
-                            .when(rounded, |field| field.pl(extra))
-                            .child(
-                                Input::new(&query)
-                                    .prefix(IconName::Search)
-                                    .with_size(Size::Small),
-                            ),
+                        div().flex_none().pb(unit(Space::Tight.px())).child(
+                            Input::new(&query)
+                                .prefix(IconName::Search)
+                                .with_size(Size::Small),
+                        ),
                     )
                 })
                 .child(options)
@@ -737,7 +718,7 @@ pub(crate) fn field<S: Chooser>(
         .unwrap_or_else(|| (S::NAME, state.entity_id()).into());
     let height = height(this.size);
     let small = height < 36.;
-    let keyboard = focus_visible(&focus, window);
+    let _keyboard = focus_visible(&focus, window);
     let focused = focus.is_focused(window) || open;
     let name = this.name.or_else(|| this.placeholder.clone());
     let clear = (this.cleanable && title.is_some() && !this.disabled).then(|| {
@@ -765,19 +746,16 @@ pub(crate) fn field<S: Chooser>(
         .pl(unit(if small { 8. } else { 12. }))
         .pr(unit(if small { 4. } else { 8. }))
         .when(this.appearance, |field| {
-            field.bg(theme.panel()).border_1().border_color(if focused {
-                theme.ink()
-            } else {
-                theme.hair()
-            })
+            field
+                .bg(theme.panel())
+                .rounded(Radius::Key)
+                .border_1()
+                .border_color(theme.field_edge(focused))
         })
         .font_family(SANS)
         .font_weight(FontWeight::NORMAL)
         .text_size(unit(if small { 12. } else { 14. }))
         .line_height(unit(if small { 16. } else { 20. }))
-        .when(keyboard && this.focus_ring, |field| {
-            field.child(focus_ring(draw::Cut::default(), theme.ring()))
-        })
         .when(!this.disabled, |field| {
             field
                 .cursor_pointer()

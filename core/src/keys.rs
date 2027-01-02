@@ -28,6 +28,9 @@ use gpui::{KeyBinding, OperatingSystem};
 /// The key context of a dialog, the behaviour layer's: Return there is [`Confirm`] and Escape [`Cancel`]. A dialog sets
 /// it with `key_context`.
 pub const DIALOG: &str = "Dialog";
+/// A layer where the app-wide Escape shortcut must leave cancellation to the layer's controls.
+#[doc(hidden)]
+pub const KEEP_ON_ESCAPE: &str = "SaseonKeepOnEscape";
 /// The key context of a choice group or a list: the arrows there are [`SelectNext`] and [`SelectPrevious`].
 pub const CHOICES: &str = "Choices";
 /// The key context of an input: the behaviour layer's own, where it binds an input's keys.
@@ -63,10 +66,11 @@ pub fn takes_command(os: OperatingSystem) -> bool {
 /// The bindings of every key here, for `os`: those of macOS on macOS and iOS (with a keyboard), those of Windows and
 /// Linux elsewhere. A browser follows the system it runs on.
 pub(crate) fn bindings(os: OperatingSystem) -> Vec<KeyBinding> {
+    let outside = format!("!{KEEP_ON_ESCAPE}");
     let mut keys = vec![
         // Escape inside a dialog is the behaviour layer's binding; outside, it is the same action for the nearest view.
-        KeyBinding::new("escape", Cancel, None),
-        // A binding without a context matches as deep as an input's own, and the later of two as deep wins: so the
+        KeyBinding::new("escape", Cancel, Some(&outside)),
+        // The fallback matches as deep as an input's own, and the later of two as deep wins: so the
         // input's Escape comes first again, and it goes on to Cancel when it has nothing to empty.
         KeyBinding::new("escape", gpui_base::input::Escape, Some(INPUT)),
         KeyBinding::new("right", SelectNext, Some(CHOICES)),

@@ -5,31 +5,31 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2    0,0 720x240
 quad  #ffffff    24,24 672x192
-quad  #8f8880    24,24 672x1
-quad  #8f8880    24,25 1x190
-quad  #8f8880    695,25 1x190
-quad  #8f8880    25,57 670x1
+quad  #dcd6cd    24,24 672x1
+quad  #dcd6cd    24,25 1x190
+quad  #dcd6cd    695,25 1x190
+quad  #dcd6cd    25,57 670x1
 quad  #f4f0ea59  25,58 670x24
-quad  #8f8880    359,82 1x21
-quad  #8f8880    359,103 1x21
+quad  #dcd6cd    359,82 1x21
+quad  #dcd6cd    359,103 1x21
 quad  #ba1f1c1f  25,124 334x21
 quad  #ba1f1c4d  144,124 39x21
-quad  #8f8880    359,124 1x21
+quad  #dcd6cd    359,124 1x21
 quad  #17813e1f  360,124 335x21
 quad  #17813e4d  479,124 39x21
 quad  #ba1f1c1f  25,145 334x21
 quad  #ba1f1c4d  105,145 39x21
 quad  #ba1f1c4d  160,145 39x21
-quad  #8f8880    359,145 1x21
+quad  #dcd6cd    359,145 1x21
 quad  #17813e1f  360,145 335x21
 quad  #17813e4d  440,145 39x21
 quad  #17813e4d  495,145 39x21
 quad  #f4f0ea4d  25,166 335x21
-quad  #8f8880    359,166 1x21
+quad  #dcd6cd    359,166 1x21
 quad  #17813e1f  360,166 335x21
-quad  #8f8880    359,187 1x21
-quad  #8f8880    359,208 1x7
-quad  #8f8880    24,215 672x1
+quad  #dcd6cd    359,187 1x21
+quad  #dcd6cd    359,208 1x7
+quad  #dcd6cd    24,215 672x1
 icon  #131110    33,33 16x16
 text  #131110    57,40 84x10      glyphs 10
 text  #4a443e    647,40 35.5x8.5  glyphs 5

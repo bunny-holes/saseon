@@ -285,7 +285,7 @@ impl RenderOnce for Alert {
                 if self.banner {
                     strip.border_b_1()
                 } else {
-                    strip.border_1()
+                    strip.border_1().rounded(crate::draw::Radius::Row)
                 }
             })
             .border_color(tone)

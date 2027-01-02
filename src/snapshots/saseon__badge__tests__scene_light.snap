@@ -3,20 +3,36 @@ source: src/badge.rs
 expression: "scene.draw(size(px(320.), px(72.)), |_, cx| cx.new(|_| Probe))"
 ---
 window 320x72
-quad  #ba1f1c  40,8 16x16
-quad  #ba1f1c  90,8 22x16
-quad  #f4f0ea  16,16 32x32
-quad  #f4f0ea  72,16 32x32
-quad  #f4f0ea  128,16 32x32
-quad  #f5a34d  154,16 6x6
-quad  #f4f0ea  184,16 32x32
-quad  #f4f0ea  240,16 32x32
-quad  #f4f0ea  296,16 24x32
-quad  #186634  196,28 20x20
-quad  #ece8e2  196,28 20x1
-quad  #ece8e2  196,29 1x18
-quad  #ece8e2  215,29 1x18
-quad  #ece8e2  196,47 20x1
-text  #fef2f2  45,15.5 6x7   glyphs 1
-text  #fef2f2  92,15.5 18x7  glyphs 3
-icon  #effcf3  199,31 14x14
+quad  #ba1f1c    40,8 16x2.84              corners 8
+quad  #ba1f1c    86,8 26x1.69              corners 8
+quad  #ba1f1c    86,9.69 4.31x12.63        corners 8
+quad  #ba1f1c    90.31,9.69 17.39x12.63
+quad  #ba1f1c    107.69,9.69 4.31x12.63    corners 8
+quad  #ba1f1c    40,10.84 2.84x10.31       corners 8
+quad  #ba1f1c    42.84,10.84 10.31x10.31
+quad  #ba1f1c    53.16,10.84 2.84x10.31    corners 8
+quad  #f4f0ea    16,16 32x32
+quad  #f4f0ea    72,16 32x32
+quad  #f4f0ea    128,16 32x32
+quad  #f5a34d    154,16 6x1.38             corners 3
+quad  #f4f0ea    184,16 32x32
+quad  #f4f0ea    240,16 32x32
+quad  #f4f0ea    296,16 24x32
+quad  #f5a34d    154,17.38 1.38x3.24       corners 3
+quad  #f5a34d    155.38,17.38 3.24x3.24
+quad  #f5a34d    158.62,17.38 1.38x3.24    corners 3
+quad  #f5a34d    154,20.62 6x1.38          corners 3
+quad  #ba1f1c    40,21.16 16x2.84          corners 8
+quad  #ba1f1c    86,22.31 26x1.69          corners 8
+quad  #186634    196,28 20x3.43            corners 10
+quad  #186634    196,31.43 3.43x13.14      corners 10
+quad  #186634    199.43,31.43 13.14x13.14
+quad  #186634    212.57,31.43 3.43x13.14   corners 10
+quad  #186634    196,44.57 20x3.43         corners 10
+text  #fef2f2    45,15.5 6x7               glyphs 1
+text  #fef2f2    90,15.5 18x7              glyphs 3
+icon  #effcf3    199,31 14x14
+quad  #ece8e200  196,28 20x4.14            border 1 #ece8e2 corners 10
+quad  #ece8e200  196,32.14 4.14x11.73      border 1 #ece8e2 corners 10
+quad  #ece8e200  211.86,32.14 4.14x11.73   border 1 #ece8e2 corners 10
+quad  #ece8e200  196,43.86 20x4.14         border 1 #ece8e2 corners 10

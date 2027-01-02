@@ -3,15 +3,23 @@ source: src/menu/popup_menu.rs
 expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(220.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 240x220
-quad  #ece8e2    0,0 240x220
-path  #ffffff    8,8 162x159       corners 8,8 156,8 170,22 170,167 8,167
-path  #131110    8,8 162x159       edges 21
-path  #00000026  18,18 162x159     edges 10
-text  #6b655e    21,26.5 64.5x8.5  glyphs 9
-icon  #6b655e    45,47 16x16
-text  #131110    69,54 33.5x10     glyphs 4
-text  #13111073  45,82 42x10       glyphs 5
-icon  #131110    21,112 16x16
-text  #131110    45,119 84x10      glyphs 10
-text  #981a1a    45,147 50.5x10    glyphs 6
-quad  #8f8880    13,101 152x1
+quad    #ece8e2    0,0 240x220
+shadow  #0000000f  8,9 162x159               blur 3
+shadow  #0000001b  8,16 162x159              blur 24
+quad    #ffffff    8,8 162x2.79              corners 8
+quad    #dcd6cd00  8,8 162x3.5               border 1 #dcd6cd corners 8
+quad    #ffffff    8,10.79 2.9x153.42        corners 8
+quad    #ffffff    10.9,10.79 156.21x153.42
+quad    #ffffff    167.1,10.79 2.9x153.42    corners 8
+quad    #dcd6cd00  8,11.5 3.6x151.99         border 1 #dcd6cd corners 8
+quad    #dcd6cd00  166.4,11.5 3.6x151.99     border 1 #dcd6cd corners 8
+quad    #dcd6cd    13,101 152x1
+quad    #dcd6cd00  8,163.5 162x3.5           border 1 #dcd6cd corners 8
+quad    #ffffff    8,164.21 162x2.79         corners 8
+text    #6b655e    21,26.5 64.5x8.5          glyphs 9
+icon    #6b655e    45,47 16x16
+text    #131110    69,54 33.5x10             glyphs 4
+text    #13111073  45,82 42x10               glyphs 5
+icon    #131110    21,112 16x16
+text    #131110    45,119 84x10              glyphs 10
+text    #ba1f1c    45,147 50.5x10            glyphs 6

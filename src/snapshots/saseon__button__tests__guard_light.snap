@@ -3,13 +3,25 @@ source: src/button.rs
 expression: frame
 ---
 window 160x100
-quad  #981a1a    0,44 36x36
-quad  #131110    0,44 36x1
-quad  #131110    0,45 1x34
-quad  #131110    35,45 1x34
-quad  #131110    0,79 36x1
-path  #981a1a    0,0 115x36      corners 0,0 107,0 115,8 115,36 0,36
-icon  #ffffff    17,10 16x16
-text  #ffffff    39,17 58.5x10   glyphs 7
-text  #ffffff00  13,28 35.5x7.5  glyphs 5
-icon  #ffffff    10,54 16x16
+quad  #ba1f1c    0,0 115x0.77            corners 6
+quad  #ba1f1c00  0,0 115x1.73            border 1 #ba1f1c corners 6
+quad  #ba1f1c    0,0.77 4.71x34.45       corners 6
+quad  #ba1f1c    4.71,0.77 105.58x34.45
+quad  #ba1f1c    110.29,0.77 4.71x34.45  corners 6
+quad  #ba1f1c00  0,1.73 5.01x32.54       border 1 #ba1f1c corners 6
+quad  #ba1f1c00  109.99,1.73 5.01x32.54  border 1 #ba1f1c corners 6
+quad  #ba1f1c00  0,34.27 115x1.73        border 1 #ba1f1c corners 6
+quad  #ba1f1c    0,35.23 115x0.77        corners 6
+quad  #ba1f1c    0,44 36x2.26            corners 6
+quad  #13111000  0,44 36x2.96            border 1 #131110 corners 6
+quad  #ba1f1c    0,46.26 2.26x31.49      corners 6
+quad  #ba1f1c    2.26,46.26 31.49x31.49
+quad  #ba1f1c    33.74,46.26 2.26x31.49  corners 6
+quad  #13111000  0,46.96 2.96x30.07      border 1 #131110 corners 6
+quad  #13111000  33.04,46.96 2.96x30.07  border 1 #131110 corners 6
+quad  #13111000  0,77.04 36x2.96         border 1 #131110 corners 6
+quad  #ba1f1c    0,77.74 36x2.26         corners 6
+icon  #fef2f2    17,10 16x16
+text  #fef2f2    39,17 58.5x10           glyphs 7
+icon  #fef2f2    10,54 16x16
+text  #13111000  13,26 32.5x7.5          glyphs 5

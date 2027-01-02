@@ -4,10 +4,10 @@ expression: "scene.draw(gpui :: size(gpui :: px(160.), gpui :: px(48.)), | windo
 ---
 window 160x48
 quad  #ffffff  0,0 160x48
-path  #8f8880  92,8 32x32         edges 16 curved
+path  #dcd6cd  92,8 32x32         edges 16 curved
 path  #b8691a  92,8 32x32         edges 16 curved
-path  #8f8880  60,12 24x24        edges 16 curved
+path  #dcd6cd  60,12 24x24        edges 16 curved
 path  #186634  60,12 24x24        edges 14 curved
-path  #8f8880  32,14 20x20        edges 16 curved
+path  #dcd6cd  32,14 20x20        edges 16 curved
 path  #b8691a  42,14 10.01x14.82  edges 10 curved
-path  #8f8880  8,16 16x16         edges 16 curved
+path  #dcd6cd  8,16 16x16         edges 16 curved

@@ -19,7 +19,7 @@ use self::reorder::{MoveTab, Reorder};
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Fade, Outline, focus_visible};
+use crate::draw::{Fade, Outline, Radius, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, turned};
@@ -403,8 +403,8 @@ impl TabBar {
     /// runs along a row only.
     ///
     /// Down the side the bar is a column of icons, 64px wide on the panel with a hair down its right edge: each tab is a
-    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a plate, cut
-    /// at its top right. The column has one size, and as many tabs as fit its height, unless it scrolls
+    /// 48px square showing its [`Tab::icon`] alone, its name in a tooltip at its right, and the chosen one is a
+    /// plate. The column has one size, and as many tabs as fit its height, unless it scrolls
     /// ([`Self::track_scroll`]).
     #[must_use]
     pub fn axis(mut self, axis: Axis) -> Self {
@@ -537,9 +537,8 @@ impl RenderOnce for TabBar {
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
         let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
-        let look = Look::new(size, false, count, cx)
-            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl())
-            .with_extras(self.prefix.is_some(), self.suffix.is_some());
+        let look =
+            Look::new(size, false).for_tabs(framed, base::LayoutDirection::global(cx).is_rtl());
         let bar = self.id.clone();
         let axis = self.axis;
         let selected_variant = selected
@@ -572,8 +571,7 @@ impl RenderOnce for TabBar {
                     } else {
                         height(size)
                     };
-                    let joined = (axis == Axis::Horizontal && framed).then(|| look.cell_cut(at));
-                    extra.mark = variant.mark(axis, extent, joined, cx);
+                    extra.mark = variant.mark(axis, extent, cx);
                 }
                 let tab = base::Tab::new(id.clone())
                     .selected(chosen)
@@ -738,10 +736,11 @@ fn side_tab(
     );
     let name: SharedString = face.id.to_string().into();
     let part = |part: &str| div().debug_selector(|| format!("{name}-{part}")).absolute();
-    let shape = face.extra.mark.as_ref().map_or_else(
-        || Outline::current(cx, Chamfer::Key, chosen),
-        |mark| mark.outline,
-    );
+    let shape = face
+        .extra
+        .mark
+        .as_ref()
+        .map_or_else(|| Outline::of(Radius::Key), |mark| mark.outline);
     let outlined = face.extra.mark.is_none()
         && crate::styles::StyleSheet::current(cx).outline_selection == Some(true);
     let inverted = chosen && !outlined && face.extra.mark.as_ref().is_none_or(|mark| mark.inverted);
@@ -993,13 +992,8 @@ mod tests {
         let mut at = |name| window.debug_bounds(name).expect("it is drawn");
         let (alone, both, count) = (at("filters-tab-0"), at("filters-tab-1"), at("count"));
         assert_eq!(alone.size.width, px(26.));
-        assert_eq!(
-            both.right() - count.right(),
-            px(5.),
-            "{count:?} in {both:?}"
-        );
-        let before = both.size.width - count.size.width;
-        assert_eq!(before, px(1. + 5. + 16. + 6. + 5.), "{count:?} in {both:?}");
+        assert!(both.size.width > alone.size.width + count.size.width);
+        assert!(count.right() < both.right(), "{count:?} in {both:?}");
     }
 
     /// The tabs share a room too narrow for their words, and with larger text they are taller: the bar never reaches

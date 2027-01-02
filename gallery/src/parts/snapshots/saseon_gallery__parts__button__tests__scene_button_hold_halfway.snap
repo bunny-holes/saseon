@@ -3,12 +3,20 @@ source: gallery/src/parts/button.rs
 expression: frame
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-path  #460b0b  24,24 107x36           corners 24,24 123,24 131,32 131,60 24,60
-icon  #ffffff  41,34 16x16
-text  #ffffff  63,41 50.5x10          glyphs 6
-text  #131110  143,41.5 115x11        glyphs 12
-path  #f5a34d  39.5,21 21x42          edges 10 curved
-path  #131110  19.75,22.25 39.5x39.5  edges 16 curved
-path  #ffffff  20.5,23 38x38          edges 8 curved
-path  #131110  37,39.5 5x5            edges 8 curved
+quad  #ece8e2    0,0 720x240
+quad  #ba1f1c    24,24 107x0.81           corners 6
+quad  #ba1f1c00  24,24 107x1.76           border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,24.81 4.59x34.37      corners 6
+quad  #ba1f1c    28.59,24.81 97.83x34.37
+quad  #ba1f1c    126.41,24.81 4.59x34.37  corners 6
+quad  #ba1f1c00  24,25.76 4.91x32.48      border 1 #ba1f1c corners 6
+quad  #ba1f1c00  126.09,25.76 4.91x32.48  border 1 #ba1f1c corners 6
+quad  #ba1f1c00  24,58.24 107x1.76        border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,59.19 107x0.81        corners 6
+icon  #fef2f2    41,34 16x16
+text  #fef2f2    63,41 50.5x10            glyphs 6
+text  #131110    143,41.5 115x11          glyphs 12
+path  #f5a34d    39.5,21 21x42            edges 10 curved
+path  #131110    19.75,22.25 39.5x39.5    edges 16 curved
+path  #ffffff    20.5,23 38x38            edges 8 curved
+path  #131110    37,39.5 5x5              edges 8 curved

@@ -3,16 +3,64 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2    0,0 720x240
-path  #131110    24,24 263.62x6        edges 208
-path  #8f8880    284.63,24 98.22x6     edges 76
-path  #6b655ecc  379.87,24 64.13x6     edges 48
-path  #131110    24,46 263.23x10       edges 204
-path  #8f8880    280.26,46 102.44x10   edges 76
-path  #6b655ecc  375.73,46 68.27x10    edges 48
-path  #131110    24,72 263.67x16       edges 124
-path  #8f8880    275.8,72 109.35x16    edges 48
-path  #6b655ecc  373.27,72 70.73x16    edges 28
-path  #131110    24,104 271.75x24      edges 124
-path  #8f8880    275.88,104 109.25x24  edges 44
-path  #6b655ecc  365.25,104 78.75x24   edges 28
+quad  #ece8e2  0,0 720x240
+quad  #6b655e  380,24 2x1.18              corners 1
+quad  #6b655e  380,25.18 0.55x3.63        corners 1
+quad  #6b655e  380.55,25.18 0.9x3.63
+quad  #6b655e  381.45,25.18 0.55x3.63     corners 1
+quad  #dcd6cd  24,25.5 420x0.5            corners 1.5
+quad  #131110  24,25.5 260.5x0.5          corners 1.5
+quad  #dcd6cd  24,26 1.99x2               corners 1.5
+quad  #131110  24,26 1.98x2               corners 1.5
+quad  #131110  25.98,26 256.53x2
+quad  #dcd6cd  25.99,26 416.02x2
+quad  #131110  282.52,26 1.98x2           corners 1.5
+quad  #dcd6cd  442.01,26 1.99x2           corners 1.5
+quad  #dcd6cd  24,28 420x0.5              corners 1.5
+quad  #131110  24,28 260.5x0.5            corners 1.5
+quad  #6b655e  380,28.82 2x1.18           corners 1
+quad  #6b655e  380,46 2x1.3               corners 1
+quad  #6b655e  380,47.3 0.52x7.39         corners 1
+quad  #6b655e  380.52,47.3 0.96x7.39
+quad  #6b655e  381.48,47.3 0.52x7.39      corners 1
+quad  #dcd6cd  24,48.5 420x0.5            corners 2.5
+quad  #131110  24,48.5 260.5x0.5          corners 2.5
+quad  #dcd6cd  24,49 2.97x4               corners 2.5
+quad  #131110  24,49 2.95x4               corners 2.5
+quad  #131110  26.95,49 254.6x4
+quad  #dcd6cd  26.97,49 414.06x4
+quad  #131110  281.55,49 2.95x4           corners 2.5
+quad  #dcd6cd  441.03,49 2.97x4           corners 2.5
+quad  #dcd6cd  24,53 420x0.5              corners 2.5
+quad  #131110  24,53 260.5x0.5            corners 2.5
+quad  #6b655e  380,54.7 2x1.3             corners 1
+quad  #6b655e  380,72 2x1.38              corners 1
+quad  #6b655e  380,73.38 0.51x13.25       corners 1
+quad  #6b655e  380.51,73.38 0.98x13.25
+quad  #6b655e  381.49,73.38 0.51x13.25    corners 1
+quad  #dcd6cd  24,76 420x0.5              corners 4
+quad  #131110  24,76 260.5x0.5            corners 4
+quad  #dcd6cd  24,76.5 4.42x7             corners 4
+quad  #131110  24,76.5 4.38x7             corners 4
+quad  #131110  28.38,76.5 251.75x7
+quad  #dcd6cd  28.42,76.5 411.15x7
+quad  #131110  280.12,76.5 4.38x7         corners 4
+quad  #dcd6cd  439.58,76.5 4.42x7         corners 4
+quad  #dcd6cd  24,83.5 420x0.5            corners 4
+quad  #131110  24,83.5 260.5x0.5          corners 4
+quad  #6b655e  380,86.62 2x1.38           corners 1
+quad  #6b655e  380,104 2x1.42             corners 1
+quad  #6b655e  380,105.42 0.5x21.17       corners 1
+quad  #6b655e  380.5,105.42 0.99x21.17
+quad  #6b655e  381.5,105.42 0.5x21.17     corners 1
+quad  #dcd6cd  24,110 420x0.5             corners 6
+quad  #131110  24,110 260.5x0.51          corners 6
+quad  #dcd6cd  24,110.5 6.33x11           corners 6
+quad  #dcd6cd  30.33,110.5 407.34x11
+quad  #dcd6cd  437.67,110.5 6.33x11       corners 6
+quad  #131110  24,110.51 6.22x10.99       corners 6
+quad  #131110  30.22,110.51 248.05x10.99
+quad  #131110  278.28,110.51 6.22x10.99   corners 6
+quad  #131110  24,121.49 260.5x0.51       corners 6
+quad  #dcd6cd  24,121.5 420x0.5           corners 6
+quad  #6b655e  380,126.58 2x1.42          corners 1

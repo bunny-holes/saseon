@@ -3,7 +3,7 @@ name = "saseon"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "A line language for GPUI: theme tokens, cut corners, hatching, letter-spaced text and the controls drawn with them."
+description = "A design system for GPUI: theme tokens, type, icons and the controls drawn with them."
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
@@ -11,7 +11,7 @@ documentation = "https://docs.rs/saseon"
 readme = "README.md"
 keywords = ["gpui", "ui", "design-system", "theme"]
 categories = ["gui"]
-# The library alone: the other crates of the workspace, the site and the web line language are published on their own.
+# The library alone: the other crates of the workspace, the site and the web stylesheet are published on their own.
 include = ["/src/**/*.rs", "/LICENSE-*", "/README.md", "/CHANGELOG.md", "/Cargo.toml"]
 
 [features]
@@ -76,6 +76,8 @@ saseon-core.workspace = true
 accesskit = "0.24"
 # When a hold began (`button::Button::on_hold`), as GPUI's clock gives it, which is this crate's on the web.
 web-time.workspace = true
+# Keep each avatar initial together, including combining marks and joined emoji.
+unicode-segmentation.workspace = true
 # The dates and times of the calendar, the date picker and the time field, which the behaviour layer works in;
 # re-exported as `calendar::civil`. The version gpui-base uses.
 jiff = "1"

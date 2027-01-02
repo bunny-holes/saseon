@@ -62,8 +62,10 @@ enum Layer {
     Sheet(Build<Sheet>, Placement, SheetMotion),
 }
 
-/// Registers the layers with the behaviour layer's root, for the windows opened after it.
+/// Registers the layers with the behaviour layer's root, for the windows opened after it, and binds the dialogs' own
+/// key.
 pub(crate) fn init(cx: &mut App) {
+    crate::dialog::init(cx);
     gpui_base::Root::register_plugin::<LayersHost>(cx, LayersHost::new);
 }
 
@@ -113,17 +115,6 @@ impl gpui_base::RootPlugin for LayersHost {
         if gpui_base::LayoutDirection::global(cx).is_rtl() {
             surface.style().text.text_align = Some(gpui::TextAlign::Right);
         }
-    }
-
-    /// The window's edge round everything, in a window [`open_window`](crate::open_window) took the system frame off.
-    fn decorate(
-        &self,
-        surface: gpui::AnyElement,
-        _: &gpui_base::Root,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> impl IntoElement {
-        crate::window_border::decorate(surface, window, cx)
     }
 
     fn has_open_layers(&self, cx: &App) -> bool {

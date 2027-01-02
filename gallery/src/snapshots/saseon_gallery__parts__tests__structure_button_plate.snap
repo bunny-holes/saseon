@@ -3,4 +3,5 @@ source: gallery/src/parts.rs
 expression: "test::a11y_tree(&mut window)"
 ---
 Window
-  Label  value="A picture in picture"
+  Button "Go ahead"  on_action=Click,Focus
+  Button "Later"  on_action=Click,Focus

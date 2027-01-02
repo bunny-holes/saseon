@@ -19,14 +19,14 @@ pub use crate::{
     ActiveTheme, AxisExt, ChildElement, Collapsible, Disableable, ElementExt, FocusTrapElement,
     GlobalState, Icon, IconName, IconNameExt, IndexPath, InteractiveElementExt, LengthExt, Measure,
     OngoingScrollExt, Placement, Selectable, Side, Sizable, StyleSized, StyledExt, Theme,
-    ThemeMode, ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle, WindowBorder,
-    WindowExt, h_flex, h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
+    ThemeMode, ThemeStyled, TitleBar, VirtualList, VirtualListScrollHandle, WindowExt, h_flex,
+    h_virtual_list, init, measure, measure_if, v_flex, v_virtual_list,
 };
 pub use crate::{
     a11y, assets, button, card, checkbox, chip, dialog, draw, history, icon, image, input, kbd,
     keys, label, link, list, menu, motion, native_menu, notification, popover, progress_circle,
     radio, scroll, separator, sheet, shimmer, space, spinner, styled, styles, surface, switch,
-    text, theme, title_bar, tooltip, virtual_list, window, window_border,
+    text, theme, title_bar, tooltip, virtual_list, window,
 };
 #[cfg(feature = "parts")]
 pub use crate::{

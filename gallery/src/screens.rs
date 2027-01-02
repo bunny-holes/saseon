@@ -5,7 +5,6 @@ mod desk;
 mod rig;
 mod settings;
 mod states;
-pub(crate) mod styles;
 
 use saseon::{AnyView, App, AppContext as _};
 
@@ -20,19 +19,11 @@ pub(crate) enum Screen {
     Settings,
     /// Every state a part has.
     States,
-    /// The same controls in two independently styled regions.
-    Styles,
 }
 
 impl Screen {
     /// Every screen, in the order of the page.
-    pub(crate) const ALL: [Self; 5] = [
-        Self::Desk,
-        Self::Rig,
-        Self::Settings,
-        Self::States,
-        Self::Styles,
-    ];
+    pub(crate) const ALL: [Self; 4] = [Self::Desk, Self::Rig, Self::Settings, Self::States];
 
     /// Its name in an address and in `SASEON_SCREEN`.
     pub(crate) const fn name(self) -> &'static str {
@@ -41,7 +32,6 @@ impl Screen {
             Self::Rig => "rig",
             Self::Settings => "settings",
             Self::States => "states",
-            Self::Styles => "styles",
         }
     }
 
@@ -52,7 +42,6 @@ impl Screen {
             Self::Rig => "Rig",
             Self::Settings => "Settings",
             Self::States => "States",
-            Self::Styles => "Styles",
         }
     }
 
@@ -68,7 +57,6 @@ impl Screen {
             Self::Rig => cx.new(|_| rig::Rig::at(46.)).into(),
             Self::Settings => cx.new(|cx| settings::Settings::new(cx)).into(),
             Self::States => cx.new(|_| states::States::new()).into(),
-            Self::Styles => styles::view(None, cx),
         }
     }
 }

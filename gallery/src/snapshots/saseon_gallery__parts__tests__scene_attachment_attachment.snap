@@ -5,43 +5,47 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2    0,0 720x240
 quad  #ffffff    24,30 232x56
-quad  #8f8880    24,30 232x1
-quad  #8f8880    24,31 1x54
-quad  #8f8880    255,31 1x54
+quad  #dcd6cd    24,30 232x1
+quad  #dcd6cd    24,31 1x54
+quad  #dcd6cd    255,31 1x54
 quad  #f4f0ea    33,39 38x38
-quad  #8f8880    24,85 232x1
+quad  #dcd6cd    24,85 232x1
 quad  #ffffff    24,94 232x56
-quad  #8f8880    24,94 232x1
-quad  #8f8880    24,95 1x54
-quad  #8f8880    255,95 1x54
+quad  #dcd6cd    24,94 232x1
+quad  #dcd6cd    24,95 1x54
+quad  #dcd6cd    255,95 1x54
 quad  #f4f0ea    33,103 38x38
 quad  #b8691a    25,147 138x2
-quad  #8f8880    24,149 232x1
+quad  #dcd6cd    24,149 232x1
 quad  #ffffff    24,158 232x56
 quad  #ba1f1c    24,158 232x1
 quad  #ba1f1c    24,159 1x54
 quad  #ba1f1c    255,159 1x54
-quad  #f4f0ea    33,167 38x38
-quad  #ba1f1c    33,167 38x1
-quad  #ba1f1c    33,168 1x36
-quad  #ba1f1c    70,168 1x36
-quad  #ba1f1c    33,204 38x1
+quad  #f4f0ea    33,167 38x2.26            corners 6
+quad  #ba1f1c00  33,167 38x2.96            border 1 #ba1f1c corners 6
+quad  #f4f0ea    33,169.26 2.26x33.49      corners 6
+quad  #f4f0ea    35.26,169.26 33.49x33.49
+quad  #f4f0ea    68.74,169.26 2.26x33.49   corners 6
+quad  #ba1f1c00  33,169.96 2.96x32.07      border 1 #ba1f1c corners 6
+quad  #ba1f1c00  68.04,169.96 2.96x32.07   border 1 #ba1f1c corners 6
+quad  #ba1f1c00  33,202.04 38x2.96         border 1 #ba1f1c corners 6
+quad  #f4f0ea    33,202.74 38x2.26         corners 6
 quad  #ba1f1c    24,213 232x1
 quad  #ffffff    24,222 232x18
-quad  #8f888000  24,222 232x1.5         border 1 #8f8880 dashed
-quad  #8f888000  24,223.5 1.5x16.5      border 1 #8f8880 dashed
-quad  #8f888000  254.5,223.5 1.5x16.5   border 1 #8f8880 dashed
+quad  #dcd6cd00  24,222 232x1.5            border 1 #dcd6cd dashed
+quad  #dcd6cd00  24,223.5 1.5x16.5         border 1 #dcd6cd dashed
+quad  #dcd6cd00  254.5,223.5 1.5x16.5      border 1 #dcd6cd dashed
 quad  #f4f0ea    33,231 38x9
-path  #8f8880    42,112 20x20           edges 16 curved
-path  #b8691a    46.12,112 15.88x20.01  edges 16 curved
+path  #dcd6cd    42,112 20x20              edges 16 curved
+path  #b8691a    46.12,112 15.88x20.01     edges 16 curved
 icon  #13111000  264,28 16x16
-text  #131110    81,48 84x10            glyphs 10
-text  #131110    39,57 25x10            glyphs 3
-text  #6b655e    81,68.5 43x8.5         glyphs 6
-text  #131110    81,112 75.5x10         glyphs 9
-text  #6b655e    81,132.5 71.5x8.5      glyphs 10
-text  #131110    81,172 84x10           glyphs 10
+text  #131110    81,48 84x10               glyphs 10
+text  #131110    39,57 25x10               glyphs 3
+text  #6b655e    81,68.5 43x8.5            glyphs 6
+text  #131110    81,112 75.5x10            glyphs 9
+text  #6b655e    81,132.5 71.5x8.5         glyphs 10
+text  #131110    81,172 84x10              glyphs 10
 icon  #6b655e    44,178 16x16
-text  #ba1f1c    81,196.5 57x8.5        glyphs 8
-text  #6b655e    143,196.5 7x8.5        glyphs 1
-text  #131110    164,196.5 35.5x8.5     glyphs 5
+text  #ba1f1c    81,196.5 57x8.5           glyphs 8
+text  #6b655e    143,196.5 7x8.5           glyphs 1
+text  #131110    164,196.5 35.5x8.5        glyphs 5

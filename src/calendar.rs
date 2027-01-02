@@ -35,7 +35,7 @@ pub use gpui_base::{CalendarEvent, CalendarState, CalendarView, Date, Matcher};
 pub use jiff::civil;
 use jiff::civil::Weekday;
 
-use crate::draw::{Chamfer, Cut, Fade, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -73,7 +73,7 @@ const fn cell(size: Size) -> f32 {
 
 /// GPUI Kit's `Calendar`: the behaviour layer's calendar, which pages the months and years and chooses with the
 /// pointer and the keys, drawn in saseon's lines. A month is a grid of square days in ink on the panel, the days of the
-/// next and last months muted; the day chosen is a plate, cut at its top right, the days between the two ends of a span
+/// next and last months muted; the day chosen is a plate, the days between the two ends of a span
 /// stand on `panel2`, and today is underlined in the accent. A press on the month or the year in its head shows the months or a page of
 /// years to choose from.
 ///
@@ -273,7 +273,7 @@ impl RenderOnce for Calendar {
                         matches!(kind, CalendarItemKind::Month | CalendarItemKind::Year),
                         gpui::Styled::w_full,
                     )
-                    .child(plate(cut(Chamfer::Key), Some(theme.plate()), None))
+                    .child(plate(Radius::Key, Some(theme.plate()), None))
                     .child(item)
                     .into_any_element()
             })
@@ -289,7 +289,7 @@ impl RenderOnce for Calendar {
             .refine_style(&self.style)
             .child(calendar)
             .when(keyboard, |calendar| {
-                calendar.child(focus_ring(Cut::default(), theme.ring()))
+                calendar.child(focus_ring(Radius::Key, theme.ring()))
             })
     }
 }

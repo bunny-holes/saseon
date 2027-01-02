@@ -3,24 +3,44 @@ source: src/button/dropdown_button.rs
 expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(100.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe::default())(window, cx)) })"
 ---
 window 240x100
-quad  #ffffff  0,0 240x100
-quad  #ffffff  8,8 68x36
-quad  #131110  8,8 68x1
-quad  #ffffff  75,8 36x36
-quad  #131110  75,8 36x1
-quad  #131110  8,9 1x34
-quad  #131110  75,9 1x34
-quad  #131110  75,9 1x34
-quad  #131110  110,9 1x34
-quad  #131110  8,43 68x1
-quad  #131110  75,43 36x1
-quad  #f5a34d  8,52 93x36
-quad  #f5a34d  8,52 93x1
-quad  #f5a34d  8,53 1x34
-quad  #f5a34d  100,53 1x34
-quad  #f5a34d  8,87 93x1
-path  #f5a34d  103,52 36x36   corners 103,52 131,52 139,60 139,88 103,88
-icon  #131110  85,18 16x16
-text  #131110  25,25 33.5x10  glyphs 4
-icon  #180f09  113,62 16x16
-text  #180f09  25,69 58.5x10  glyphs 7
+quad  #ffffff    0,0 240x100
+quad  #ffffff    8,8 68x1.2               corners 6,0,0,6
+quad  #dcd6cd00  8,8 68x2.08              border 1 #dcd6cd corners 6,0,0,6
+quad  #ffffff    75,8 36x2.26             corners 0,6,6,0
+quad  #dcd6cd00  75,8 36x2.96             border 1 #dcd6cd corners 0,6,6,0
+quad  #ffffff    8,9.2 3.69x33.61         corners 6,0,0,6
+quad  #ffffff    11.69,9.2 63.81x33.61
+quad  #ffffff    75.5,9.2 0.5x33.61       corners 6,0,0,6
+quad  #dcd6cd00  8,10.08 4.16x31.84       border 1 #dcd6cd corners 6,0,0,6
+quad  #dcd6cd00  74.5,10.08 1.5x31.84     border 1 #dcd6cd corners 6,0,0,6
+quad  #ffffff    75,10.26 0.5x31.49       corners 0,6,6,0
+quad  #ffffff    75.5,10.26 33.24x31.49
+quad  #ffffff    108.74,10.26 2.26x31.49  corners 0,6,6,0
+quad  #dcd6cd00  75,10.96 1.5x30.07       border 1 #dcd6cd corners 0,6,6,0
+quad  #dcd6cd00  108.04,10.96 2.96x30.07  border 1 #dcd6cd corners 0,6,6,0
+quad  #dcd6cd00  75,41.04 36x2.96         border 1 #dcd6cd corners 0,6,6,0
+quad  #ffffff    75,41.74 36x2.26         corners 0,6,6,0
+quad  #dcd6cd00  8,41.92 68x2.08          border 1 #dcd6cd corners 6,0,0,6
+quad  #ffffff    8,42.8 68x1.2            corners 6,0,0,6
+quad  #f5a34d    8,52 93x0.9              corners 6,0,0,6
+quad  #f5a34d00  8,52 93x1.84             border 1 #f5a34d corners 6,0,0,6
+quad  #f5a34d    103,52 36x2.26           corners 0,6,6,0
+quad  #f5a34d00  103,52 36x2.96           border 1 #f5a34d corners 0,6,6,0
+quad  #f5a34d    8,52.9 4.33x34.19        corners 6,0,0,6
+quad  #f5a34d    12.33,52.9 88.17x34.19
+quad  #f5a34d    100.5,52.9 0.5x34.19     corners 6,0,0,6
+quad  #f5a34d00  8,53.84 4.7x32.33        border 1 #f5a34d corners 6,0,0,6
+quad  #f5a34d00  99.5,53.84 1.5x32.33     border 1 #f5a34d corners 6,0,0,6
+quad  #f5a34d    103,54.26 0.5x31.49      corners 0,6,6,0
+quad  #f5a34d    103.5,54.26 33.24x31.49
+quad  #f5a34d    136.74,54.26 2.26x31.49  corners 0,6,6,0
+quad  #f5a34d00  103,54.96 1.5x30.07      border 1 #f5a34d corners 0,6,6,0
+quad  #f5a34d00  136.04,54.96 2.96x30.07  border 1 #f5a34d corners 0,6,6,0
+quad  #f5a34d00  103,85.04 36x2.96        border 1 #f5a34d corners 0,6,6,0
+quad  #f5a34d    103,85.74 36x2.26        corners 0,6,6,0
+quad  #f5a34d00  8,86.16 93x1.84          border 1 #f5a34d corners 6,0,0,6
+quad  #f5a34d    8,87.1 93x0.9            corners 6,0,0,6
+icon  #131110    85,18 16x16
+text  #131110    25,25 33.5x10            glyphs 4
+icon  #180f09    113,62 16x16
+text  #180f09    25,69 58.5x10            glyphs 7

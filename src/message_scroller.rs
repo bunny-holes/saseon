@@ -283,8 +283,7 @@ impl MessageScroller {
         self
     }
 
-    /// GPUI Kit's fade of the bottom edge into `color`: taken and not drawn, as the line language draws edges as
-    /// lines, not fades.
+    /// GPUI Kit's fade of the bottom edge into `color`: taken and not drawn: an edge is a line here.
     #[must_use]
     pub fn with_bottom_fade(self, _color: impl Into<Hsla>) -> Self {
         self

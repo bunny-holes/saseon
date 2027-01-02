@@ -4,17 +4,15 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Div, ElementId, Hsla, InteractiveElement as _,
-    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, PathBuilder,
-    Pixels, Point, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Toggled, Window, canvas, div, point, prelude::FluentBuilder as _, px, relative,
+    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, Pixels, Point,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Toggled, Window,
+    canvas, div, point, prelude::FluentBuilder as _, px, relative,
 };
 
 use super::BoardVariant;
 use super::dots::{self, Lit, Screen};
 use crate::callback::Callback;
-use crate::draw::{
-    Border, Chamfer, Dot, Fade, Hatch, Outline, Room, Stroke, focus_visible, shaped_hatch,
-};
+use crate::draw::{Border, Dot, Fade, Outline, Radius, Room, Stroke, focus_visible};
 use crate::icon::Icon;
 use crate::label::Label;
 use crate::space::Space;
@@ -23,15 +21,14 @@ use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 use crate::{Placement, Selectable, Sizable as _};
 
-/// The monitor and the row for the same thing use one edge. On a small
-/// lattice use a key's cut, so there is still room for its name.
-pub(super) fn outline(cx: &App, look: BoardVariant, half: f32) -> Outline {
-    let scale = if look == BoardVariant::Dots && half < 4. {
-        Chamfer::Key
+/// The monitor and the row for the same thing are as round. On a small
+/// lattice they are as round as a key, so there is still room for the name.
+pub(super) fn outline(look: BoardVariant, half: f32) -> Outline {
+    Outline::of(if look == BoardVariant::Dots && half < 4. {
+        Radius::Key
     } else {
-        Chamfer::Row
-    };
-    Outline::current(cx, scale, true)
+        Radius::Row
+    })
 }
 /// The stand under a piece: a stem down from its middle and a foot across the stem's end.
 const STEM: f32 = 9.;
@@ -52,7 +49,7 @@ pub enum PieceVariant {
     Accent,
     /// It has its cell, but something is still asked for: a dashed ink line. In dots: every other one of its edge.
     Pending,
-    /// It is not there now: hatched, its words muted. In dots: hatching, muted.
+    /// It is not there now: a step off the panel, its words muted. In dots: hatching, muted.
     Offline,
     /// It was just found and waits: an accent line. In dots: its edge, in the signal colour.
     New,
@@ -110,11 +107,11 @@ impl PieceVariant {
     }
 }
 
-/// A thing on a [`Board`](super::Board) or a [`Shelf`](super::Shelf): a plate cut at its top right corner, with an icon
+/// A thing on a [`Board`](super::Board) or a [`Shelf`](super::Shelf): a plate with an icon
 /// at its left and marks at its right, its name in the middle and a line under the name. On a board in dots
 /// ([`BoardVariant::Dots`]) it is a screen of dots, which leave its name a clear room, the icon is beside the name and the
-/// marks stand where the corner is cut away; in a small cell the name is as large as in a row. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
-/// stands in brackets.
+/// marks stand at its corner; in a small cell the name is as large as in a row. [`PieceVariant`] says how the thing stands; a chosen one ([`Selectable`])
+/// has a line round it.
 ///
 /// It only says until it is given something to do: with [`Self::on_click`] or [`Self::on_nudge`] it is one stop in the
 /// tab order, and with [`Self::on_lift`] the pointer can pick it up.
@@ -229,7 +226,7 @@ impl Piece {
     }
 
     /// Whether the pointer has it: over the board it goes with the pointer and shows what is under it, and what stays on
-    /// a shelf is faint and in brackets.
+    /// a shelf is faint, with a line round it.
     #[must_use]
     pub fn lifted(mut self, lifted: bool) -> Self {
         self.lifted = lifted;
@@ -361,7 +358,7 @@ impl RenderOnce for Piece {
         let stands = self.stands && !self.lifted;
         let bracketed = self.selected || (self.lifted && self.on_shelf);
         let in_dots = self.look == BoardVariant::Dots;
-        let shape = outline(cx, self.look, self.half.get());
+        let shape = outline(self.look, self.half.get());
         let neural = self.phase.is_some();
         let face = if in_dots {
             self.screen(shape, stands, &theme, cx.reduce_motion(), keyboard)
@@ -467,45 +464,17 @@ impl RenderOnce for Piece {
     }
 }
 
-/// On a desk a selection is a set of brackets, not a second, rectangular
-/// silhouette fighting the cut of the selected object.
+/// The line round a piece that is selected, clear of it and as round.
 fn paint_selection(bounds: Bounds<Pixels>, shape: Outline, ink: Hsla, window: &mut Window) {
-    let gap = Space::Near.px().min(f32::from(bounds.size.width) / 16.);
-    let outer = bounds.dilate(px(gap));
-    let arm = px(Space::Gap.px()).min(outer.size.height / 4.);
-    let line = || PathBuilder::stroke(px(Stroke::Mark.px()));
-    match shape {
-        Outline::Rounded(_) => {
-            if let Some(path) = crate::draw::polygon(&shape.points(bounds, -gap), line()) {
-                window.paint_path(path, ink);
-            }
-        }
-        Outline::Cut(cut) => {
-            let depth = px(cut.grown(gap).top_right);
-            let (left, right) = (outer.left(), outer.right());
-            let (top, bottom) = (outer.top(), outer.bottom());
-            let mut path = line();
-            for (corner, x, y) in [
-                (outer.origin, left + arm, top + arm),
-                (outer.bottom_left(), left + arm, bottom - arm),
-                (outer.bottom_right(), right - arm, bottom - arm),
-            ] {
-                path.move_to(point(x, corner.y));
-                path.line_to(corner);
-                path.line_to(point(corner.x, y));
-            }
-            let end = if depth > px(0.) { arm / 2. } else { arm };
-            path.move_to(point(right - depth - end, top));
-            path.line_to(point(right - depth, top));
-            if depth > px(0.) {
-                path.line_to(point(right, top + depth));
-            }
-            path.line_to(point(right, top + depth + end));
-            if let Ok(path) = path.build() {
-                window.paint_path(path, ink);
-            }
-        }
-    }
+    let gap = px(Space::Near.px().min(f32::from(bounds.size.width) / 16.));
+    window.paint_quad(gpui::quad(
+        bounds.dilate(gap),
+        shape.radius() + gap,
+        gpui::transparent_black(),
+        px(Stroke::Mark.px()),
+        ink,
+        gpui::BorderStyle::default(),
+    ));
 }
 
 /// A canvas over its whole parent, which is `relative`, that paints with `paint`.
@@ -556,12 +525,7 @@ impl Piece {
             .p(px(1.))
             .text_color(words)
             .when(self.variant == PieceVariant::Offline, |plate| {
-                plate.child(shaped_hatch(
-                    shape,
-                    Some(theme.panel()),
-                    theme.hair(),
-                    Hatch::LINE,
-                ))
+                plate.child(shape.plate(Some(theme.panel2()), None))
             })
             .child(shape.plate(fill, Some(line)))
             .when(header, |plate| {
@@ -606,8 +570,8 @@ impl Piece {
             })
     }
 
-    /// It as a screen of dots, with what is on it: the name in a room the dots leave clear, and the marks where the
-    /// corner is cut away.
+    /// It as a screen of dots, with what is on it: the name in a room the dots leave clear, and the marks at its
+    /// corner.
     fn screen(
         &mut self,
         shape: Outline,

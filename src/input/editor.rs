@@ -10,7 +10,7 @@ pub use gpui_base::input::EditorState;
 
 use super::{GutterStyle, dress};
 use crate::Disableable;
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -188,7 +188,8 @@ impl RenderOnce for Editor {
             });
         });
         let focused = focus.is_focused(window);
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
+        let shape = draw::Outline::of(draw::Radius::Key);
         let id = self
             .id
             .unwrap_or_else(|| ("editor", state.entity_id()).into());
@@ -207,7 +208,8 @@ impl RenderOnce for Editor {
             .when(self.bordered && self.appearance, |frame| {
                 frame
                     .border_1()
-                    .border_color(if focused { theme.ink() } else { theme.hair() })
+                    .border_color(theme.field_edge(focused))
+                    .rounded(shape.radius())
             })
             .step(Step::Mono)
             .text_color(theme.ink())
@@ -223,9 +225,6 @@ impl RenderOnce for Editor {
                         cx.stop_propagation();
                     }
                 })
-            })
-            .when(keyboard, |frame| {
-                frame.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
             .when(!disabled, |frame| {
                 let state = state.clone();

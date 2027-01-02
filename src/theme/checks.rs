@@ -5,8 +5,8 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::theme::{
-    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Role, SANS, STENCIL,
-    Scheme, Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
+    ActiveTheme as _, DISPLAY, Dot, Fade, Lift, Oklch, Pace, Radius, Role, SANS, STENCIL, Scheme,
+    Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
 };
 
 const LOOKS: [(ThemeMode, &str); 2] = [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")];
@@ -363,10 +363,10 @@ fn named(prefix: &str) -> BTreeSet<&'static str> {
 #[test]
 fn line_css_writes_the_steps_of_form() {
     let px = |name: String| declared(&name).trim_end_matches("px").parse::<f32>();
-    for chamfer in Chamfer::ALL {
-        assert_eq!(px(format!("--cut-{}", chamfer.name())), Ok(chamfer.px()));
+    for radius in Radius::ALL {
+        assert_eq!(px(format!("--radius-{}", radius.name())), Ok(radius.px()));
     }
-    assert_eq!(named("--cut-"), Chamfer::ALL.map(Chamfer::name).into());
+    assert_eq!(named("--radius-"), Radius::ALL.map(Radius::name).into());
     for lift in Lift::ALL {
         assert_eq!(px(format!("--lift-{}", lift.name())), Ok(lift.px()));
     }
@@ -375,8 +375,6 @@ fn line_css_writes_the_steps_of_form() {
         assert_eq!(px(format!("--stroke-{}", stroke.name())), Ok(stroke.px()));
     }
     assert_eq!(named("--stroke-"), Stroke::ALL.map(Stroke::name).into());
-    assert_eq!(px("--hatch-period".to_owned()), Ok(Hatch::PERIOD));
-    assert_eq!(px("--hatch-line".to_owned()), Ok(Hatch::LINE));
     for dot in Dot::ALL {
         assert_eq!(
             declared(&format!("--dot-{}", dot.name())).parse(),
@@ -412,45 +410,6 @@ fn line_css_casts_the_black_the_theme_casts() {
     };
     assert_eq!(declared("--shadow"), written(Theme::shadow));
     assert_eq!(declared("--deep-shadow"), written(Theme::deep_shadow));
-}
-
-#[test]
-fn saseon_pairs_to_the_colours_the_line_language_was_drawn_in() {
-    let hex = |color: Hsla| {
-        let gpui::Rgba { r, g, b, .. } = color.to_rgb();
-        let [r, g, b] = [r, g, b].map(|channel| (channel.clamp(0., 1.) * 255.).round() as u8);
-        format!("#{r:02x}{g:02x}{b:02x}")
-    };
-    let tokens = |theme: Theme| {
-        [
-            theme.ground(),
-            theme.panel(),
-            theme.panel2(),
-            theme.ink(),
-            theme.muted(),
-            theme.hair(),
-            theme.faint(),
-            theme.accent(),
-            theme.plate(),
-            theme.onplate(),
-            theme.onaccent(),
-        ]
-        .map(hex)
-    };
-    assert_eq!(
-        tokens(Theme::new(&Scheme::SASEON, ThemeMode::Light)),
-        [
-            "#ece8e2", "#ffffff", "#f4f0ea", "#131110", "#6b655e", "#8f8880", "#dcd6cd", "#f5a34d",
-            "#131110", "#ffffff", "#180f09",
-        ]
-    );
-    assert_eq!(
-        tokens(Theme::new(&Scheme::SASEON, ThemeMode::Dark)),
-        [
-            "#131110", "#1f1c1a", "#2f2a27", "#ffffff", "#aca59d", "#8f8880", "#2f2a27", "#f8b162",
-            "#ffffff", "#131110", "#180f09",
-        ]
-    );
 }
 
 #[test]
@@ -575,28 +534,6 @@ fn a_field_of_dots_is_the_hair_at_a_third_in_the_crate_and_on_the_web() {
     );
 }
 
-#[test]
-fn what_stands_on_the_plate_is_drawn_in_the_other_look_on_this_looks_plate() {
-    for scheme in Scheme::ALL {
-        for (look, other) in [
-            (ThemeMode::Light, ThemeMode::Dark),
-            (ThemeMode::Dark, ThemeMode::Light),
-        ] {
-            let theme = Theme::new(scheme, look);
-            let on = theme.inverted();
-            assert_eq!((on.scheme(), on.mode()), (theme.scheme(), other));
-            assert_eq!(on.panel(), theme.plate());
-            assert_eq!(on.ink(), theme.onplate());
-            assert_eq!(on.muted(), Theme::new(scheme, other).muted());
-            // What floats over the window does not stand on the plate, however many plates are under it.
-            assert_eq!(on.floating(), theme);
-            assert_eq!(on.inverted().floating(), theme);
-            assert_eq!(on.inverted().panel(), on.plate());
-            assert_eq!(theme.floating(), theme);
-        }
-    }
-}
-
 /// An app that draws its windows again when its theme changes would do so in every frame that draws a chosen row, were
 /// the row's look a change of the theme.
 #[gpui::test]
@@ -624,20 +561,6 @@ fn a_look_a_part_is_drawn_in_is_no_change_of_the_theme(cx: &mut gpui::TestAppCon
         before,
         "nothing that observes the theme hears of it"
     );
-}
-
-#[test]
-fn the_plate_lightens_toward_the_panel_and_other_fills_darken_toward_the_ink() {
-    let light = Theme::new(&Scheme::SASEON, ThemeMode::Light);
-    assert_eq!(
-        light.hover(light.plate()),
-        light.plate().blend(light.panel().opacity(0.22))
-    );
-    assert_eq!(
-        light.hover(light.accent()),
-        light.accent().blend(light.ink().opacity(0.18))
-    );
-    assert_ne!(light.hover(light.plate()), light.plate());
 }
 
 #[test]

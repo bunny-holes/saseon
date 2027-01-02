@@ -12,14 +12,11 @@ use gpui::{
 
 use crate::a11y::static_text;
 use crate::callback::Callback;
-use crate::draw::{
-    Border, Chamfer, Corner, Cut, Fade, cut, cut_away, edged_plate, focus_ring, focus_visible,
-    marks_inside_plate,
-};
+use crate::draw::{Border, Fade, Radius, edged_plate, focus_ring, focus_visible};
 use crate::styled::ThemeStyled;
 use crate::text::Step;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone};
 use crate::{Disableable, Selectable};
 
 /// The side of the square that marks what is new, in the accent.
@@ -159,18 +156,16 @@ pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyE
     }
 }
 
-/// A thing in a grid: a plate cut at one corner, a picture at its top if it has one, its name in two lines at most, a
+/// A thing in a grid: a panel, a picture at its top if it has one, its name in two lines at most, a
 /// line about it, more as children, and a row of small commands at the bottom. It fills the height its cell gives it,
-/// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent square in
-/// its top left corner, one out of reach a dashed line, a chosen one an ink line with crosshairs. With
+/// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent dot in
+/// its top left corner, one out of reach a dashed line, a chosen one an ink line. With
 /// [`Self::on_click`] the whole card is a button: one stop in the tab order, its line ink under the pointer. A disabled
 /// one ([`Disableable`]) is dimmed, out of the tab order and deaf to the pointer.
 #[derive(IntoElement)]
 pub struct Card {
     parts: Parts,
     media: Option<AnyElement>,
-    cut: Cut,
-    behind: Fill,
 }
 
 impl Card {
@@ -179,8 +174,6 @@ impl Card {
         Self {
             parts: Parts::new(id.into(), title.into()),
             media: None,
-            cut: cut(Chamfer::Row),
-            behind: Fill::Ground,
         }
     }
 
@@ -195,20 +188,6 @@ impl Card {
     #[must_use]
     pub fn meta(mut self, meta: impl Into<SharedString>) -> Self {
         self.parts.meta = Some(meta.into());
-        self
-    }
-
-    /// Which corners are cut: the top right one, by [`Chamfer::Row`], by default.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
-        self
-    }
-
-    /// What the card stands on, which shows past its cut corner over the picture: the ground by default.
-    #[must_use]
-    pub fn on(mut self, behind: Fill) -> Self {
-        self.behind = behind;
         self
     }
 
@@ -283,7 +262,6 @@ impl RenderOnce for Card {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let state = self.parts.state;
-        let cut = self.cut;
         let words = self.parts.words(2, (Step::Strong, Step::Small), &theme);
         let actions = std::mem::take(&mut self.parts.actions);
         let children = std::mem::take(&mut self.parts.children);
@@ -304,13 +282,14 @@ impl RenderOnce for Card {
             .flex_col()
             .min_w_0()
             .h_full()
-            .child(edged_plate(cut, Some(theme.panel()), None))
+            .child(edged_plate(Radius::Row, Some(theme.panel()), None))
             .when_some(self.media, |card, media| {
                 card.child(
                     div()
                         .relative()
                         .w_full()
                         .overflow_hidden()
+                        .rounded_t(Radius::Row)
                         .when(state.offline, ThemeStyled::faint)
                         .child(media),
                 )
@@ -342,8 +321,7 @@ impl RenderOnce for Card {
                         )
                     }),
             )
-            .child(cut_away(cut, theme.fill(self.behind).0))
-            .child(edged_plate(cut, None, line(edge(state, &theme))))
+            .child(edged_plate(Radius::Row, None, line(edge(state, &theme))))
             .when(interactive && !state.chosen, |card| {
                 card.child(
                     div()
@@ -351,14 +329,12 @@ impl RenderOnce for Card {
                         .inset_0()
                         .invisible()
                         .group_hover(group, gpui::StyleRefinement::visible)
-                        .child(edged_plate(cut, None, line(theme.ink()))),
+                        .child(edged_plate(
+                            Radius::Row,
+                            None,
+                            line(theme.hover(theme.hair())),
+                        )),
                 )
-            })
-            .when(state.chosen, |card| {
-                card.child(marks_inside_plate(
-                    &[Corner::TopLeft, Corner::BottomRight],
-                    theme.ink(),
-                ))
             })
             .when(state.new, |card| {
                 card.child(
@@ -367,10 +343,13 @@ impl RenderOnce for Card {
                         .top(unit(6.))
                         .left(unit(6.))
                         .size(unit(NEW))
+                        .rounded_full()
                         .bg(theme.ring()),
                 )
             })
-            .when(keyboard, |card| card.child(focus_ring(cut, theme.ring())));
+            .when(keyboard, |card| {
+                card.child(focus_ring(Radius::Row, theme.ring()))
+            });
         dimmed(card, off)
     }
 }
@@ -378,14 +357,14 @@ impl RenderOnce for Card {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        AppContext as _, Context, Modifiers, MouseMoveEvent, PlatformInput, Render, TestAppContext,
-        VisualTestContext, point, size,
+        AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, size,
     };
 
     use super::*;
     use crate::chip::Chip;
     use crate::list::ListItem;
     use crate::test::{self, SceneTest, TestWindowExt as _};
+    use crate::theme::Fill;
     use crate::theme::{Scheme, ThemeMode};
     use crate::{assets::Assets, icon::IconName};
     use gpui::px;
@@ -450,7 +429,6 @@ mod tests {
                                 )
                                 .media(picture(&theme))
                                 .meta("12:04 · HD")
-                                .cut(Cut::top_right(12.))
                                 .new_mark(true)
                                 .action(
                                     Chip::icon_only("fresh-star", IconName::Star, "Star")
@@ -595,37 +573,6 @@ mod tests {
             probe.read_with(&window, |p, _| p.played.clone()),
             ["row-on"]
         );
-    }
-
-    /// The line goes along the cut, so it is a path.
-    #[test]
-    fn the_line_of_a_pressable_card_is_ink_under_the_pointer() {
-        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
-        let ink_lines = |pointer: (f32, f32)| {
-            let mut scene = SceneTest::new(Assets);
-            scene.app().update(|cx| cx.set_global(theme));
-            let frame = scene.draw_after(
-                size(px(420.), px(380.)),
-                |_, cx| cx.new(|_| Probe::default()),
-                move |window, cx| {
-                    let position = point(px(pointer.0), px(pointer.1));
-                    let moved = MouseMoveEvent {
-                        position,
-                        ..Default::default()
-                    };
-                    window.dispatch_event(PlatformInput::MouseMove(moved), cx);
-                },
-            );
-            let ink = test::hex(theme.ink());
-            let line = |line: &&str| {
-                let words: Vec<_> = line.split_whitespace().collect();
-                matches!(words[..], ["path", color, _, size, ..] if color == ink && size.starts_with("190x"))
-            };
-            frame.lines().filter(line).count()
-        };
-        // The other card is chosen, so its line is ink at rest.
-        assert_eq!(ink_lines((415., 375.)), 1);
-        assert_eq!(ink_lines((60., 90.)), 2);
     }
 
     #[test]

@@ -112,7 +112,6 @@ catalog! {
         ("sidebar", "Sidebar", PanelLeft, panels),
         ("resizable", "Resizable", Columns2, panels),
         ("dock", "Dock", Dock, panels),
-        ("window-border", "Window Border", AppWindowMac, panels),
     }
     saseon "Saseon" {
         ("chip", "Chip", SquareMousePointer, extensions),

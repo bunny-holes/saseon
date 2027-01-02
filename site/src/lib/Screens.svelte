@@ -31,9 +31,6 @@
 
 <!-- What the parts make together, before the parts one by one: the first across the chapter, the others side by side. -->
 <Section id="screens" {numeral} title={m.screens()} lede={m.screens_lede()}>
-  <p class="mt-4 text-[15px]">
-    <a class="link" href="/gallery/?screen=styles">{m.screen_styles_open()} <span aria-hidden="true">→</span></a>
-  </p>
   <div class="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
     {#each screens as { name, title, says, open, alt }, index (name)}
       <figure class={["m-0", index === 0 && "md:col-span-2"]}>

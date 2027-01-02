@@ -1,4 +1,4 @@
-//! What a window is about: a box of colour with its corner cut, on which everything reads.
+//! What a window is about: a box of colour, on which everything reads.
 
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
@@ -7,14 +7,14 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Chamfer, Cut, Lift, Outline};
+use crate::draw::{Lift, Outline, Radius};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::styles::StyleSheet;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 
-/// A box filled with a [`Fill`] and cut at its top right, for the one thing a window is about: this computer, the track
+/// A box filled with a [`Fill`], for the one thing a window is about: this computer, the track
 /// that plays. What stands on it is drawn in the look that reads there ([`Theme::on`](crate::theme::Theme::on)), so a
 /// button on the accent has its line and its words in dark ink, and its pressed face in that ink too. A colour the app
 /// puts on a child itself stays as it is: take it from `cx.theme().on(fill)`.
@@ -41,7 +41,7 @@ use crate::theme::{ActiveTheme as _, Fill, Tone, on_fill};
 pub struct Plate {
     id: ElementId,
     fill: Fill,
-    cut: Option<Cut>,
+    radius: Radius,
     lift: Option<Lift>,
     name: Option<SharedString>,
     style: StyleRefinement,
@@ -49,12 +49,12 @@ pub struct Plate {
 }
 
 impl Plate {
-    /// An empty plate filled with `fill`, with a stable id, cut as deep as what a window is about is.
+    /// An empty plate filled with `fill`, with a stable id, as round as what a window is about is.
     pub fn new(id: impl Into<ElementId>, fill: Fill) -> Self {
         Self {
             id: id.into(),
             fill,
-            cut: None,
+            radius: Radius::Plate,
             lift: None,
             name: None,
             style: StyleRefinement::default(),
@@ -62,10 +62,10 @@ impl Plate {
         }
     }
 
-    /// Cut it otherwise: a low one as a row is, `draw::cut(Chamfer::Row)`.
+    /// How round it is: a low one as a row is, [`Radius::Row`].
     #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
+    pub fn radius(mut self, radius: Radius) -> Self {
+        self.radius = radius;
         self
     }
 
@@ -103,15 +103,7 @@ impl RenderOnce for Plate {
         let fill = self.fill;
         let sheet = StyleSheet::current(cx);
         let style = sheet.plate;
-        let shape = self.cut.map_or_else(
-            || {
-                style
-                    .corner
-                    .unwrap_or_else(|| sheet.corner(Chamfer::Plate, true))
-                    .into()
-            },
-            Outline::Cut,
-        );
+        let shape = Outline::of(self.radius);
         let selector = self.id.clone();
         div()
             .id(self.id)
@@ -212,13 +204,13 @@ mod tests {
 
     crate::test::states!(|_, _| Probe, (640., 760.), ["panel", "accent"]);
 
-    /// A low one is cut as a row is, and a plate with no name has no role of its own.
+    /// A low one is as round as a row is, and a plate with no name has no role of its own.
     struct Low;
 
     impl Render for Low {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             Plate::new("low", Fill::Accent)
-                .cut(crate::draw::cut(Chamfer::Row))
+                .radius(Radius::Row)
                 .child(Button::new("small").label("Small").with_size(Size::Small))
         }
     }

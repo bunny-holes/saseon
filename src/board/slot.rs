@@ -3,7 +3,7 @@
 use gpui::{
     App, ClickEvent, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
     PathBuilder, RenderOnce, Role, SharedString, Stateful, StatefulInteractiveElement as _,
-    Styled as _, Window, canvas, div, point, prelude::FluentBuilder as _, px,
+    Styled as _, Window, canvas, div, prelude::FluentBuilder as _, px,
 };
 
 use super::BoardVariant;
@@ -11,9 +11,7 @@ use super::dots::{self, Lit, Screen};
 use super::join::stroke;
 use super::piece::{outline, over, placed};
 use crate::callback::Callback;
-use crate::draw::{
-    Cut, Dot, Outline, Room, Stroke, focus_ring, focus_visible, paint_field, polygon, shaped_hatch,
-};
+use crate::draw::{Dot, Outline, Room, Stroke, focus_visible, paint_field};
 use crate::icon::{Icon, IconName};
 use crate::label::Label;
 use crate::styled::{Side, ThemeStyled as _};
@@ -23,9 +21,7 @@ use crate::theme::{ActiveTheme as _, Theme, Tone};
 /// How much of the accent fills a free slot under the pointer, and one something is dragged over.
 const HOVER: f32 = 0.15;
 const OVER: f32 = 0.2;
-/// The hatching over a taken slot: 1px lines in the muted colour at this share, which stands 3:1 on the board.
-const HATCH: f32 = Stroke::Hair.px();
-const HATCHING: f32 = 0.8;
+const TAKEN: f32 = 0.16;
 /// The cross over a taken slot: two lines this thick, corner to corner.
 const CROSS: f32 = Stroke::Mark.px();
 /// The line of a free slot, which its focus ring stands off.
@@ -33,7 +29,7 @@ const LINE: f32 = 1.;
 
 /// A cell of a [`Board`](super::Board) while something is being placed: a free one takes it, a taken one refuses. A free
 /// one is a dashed box with a crosshair, a button once it is given [`Self::on_click`]; what is dragged over it shows its
-/// [`Self::words`] there. A taken one is hatched, and shows a cross under the pointer.
+/// [`Self::words`] there. A taken one is dimmed, and shows a cross under the pointer.
 ///
 /// On a board in dots ([`BoardVariant::Dots`]) a free one is the edge of a screen, its dots small until the pointer is on
 /// it and all of them lit while something is over it, and the piece in a taken one is drawn as hatching.
@@ -128,12 +124,7 @@ impl Slot {
                         layer()
                             .when(over, gpui::Styled::invisible)
                             .group_hover(group.clone(), gpui::Styled::invisible)
-                            .child(shaped_hatch(
-                                shape,
-                                None,
-                                theme.muted().opacity(HATCHING),
-                                HATCH,
-                            )),
+                            .child(shape.plate(Some(theme.muted().opacity(TAKEN)), None)),
                     )
                 })
                 .child(
@@ -187,7 +178,7 @@ impl Slot {
                     .on_click(move |event, window, cx| click(event, window, cx))
             });
         if self.look == BoardVariant::Neural {
-            let shape = Outline::Rounded(1000.);
+            let shape = Outline(1000.);
             return slot
                 .child(shape.plate(
                     Some(theme.panel()),
@@ -205,7 +196,7 @@ impl Slot {
                 .when(keyboard, |slot| slot.child(shape.focus(theme.ring())));
         }
         if in_dots {
-            let shape = outline(cx, self.look, self.half.get());
+            let shape = outline(self.look, self.half.get());
             return slot
                 .group(group.clone())
                 .child(free_in_dots(
@@ -246,7 +237,7 @@ impl Slot {
                         .left(out)
                         .right(out)
                         .bottom(out)
-                        .child(focus_ring(Cut::default(), theme.ring())),
+                        .child(Outline(0.).focus(theme.ring())),
                 )
             })
     }
@@ -342,7 +333,7 @@ impl RenderOnce for Slot {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         if self.taken {
             let theme = *cx.theme();
-            let shape = outline(cx, self.look, self.half.get());
+            let shape = outline(self.look, self.half.get());
             self.draw_taken(shape, &theme).into_any_element()
         } else {
             crate::a11y::brought_into_view(self.draw_free(window, cx)).into_any_element()
@@ -350,32 +341,22 @@ impl RenderOnce for Slot {
     }
 }
 
-/// The veil over a taken cell, cut as the piece under it, with a cross from corner to corner. The line toward the cut
-/// corner ends on the cut.
+/// The veil over a taken cell, as round as the piece under it, with a cross from corner to corner.
 fn crossed_out(shape: Outline) -> impl IntoElement {
-    canvas(
+    let cross = canvas(
         |_, _, _| (),
         move |bounds, (), window: &mut Window, _: &mut App| {
-            let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
-            let at = |x: f32, y: f32| point(bounds.origin.x + px(x), bounds.origin.y + px(y));
-            if let Some(path) = polygon(&shape.points(bounds, 0.), PathBuilder::fill()) {
-                window.paint_path(path, Theme::VEIL);
-            }
-            let (inset, cut) = match shape {
-                Outline::Rounded(radius) => (radius.min(width.min(height) / 2.) / 2., 0.),
-                Outline::Cut(cut) => (0., cut.top_right),
-            };
-            let fraction = 1. - cut / (width + height).max(1.);
+            // The cross ends inside of the round corners.
+            let inside = bounds.inset(shape.radius() / 2.);
             for ends in [
-                [at(inset, inset), at(width - inset, height - inset)],
-                [
-                    at(inset, height - inset),
-                    at(fraction * width - inset, height - fraction * height + inset),
-                ],
+                [inside.origin, inside.bottom_right()],
+                [inside.bottom_left(), inside.top_right()],
             ] {
                 stroke(window, ends, PathBuilder::stroke(px(CROSS)), Theme::ON_VEIL);
             }
         },
-    )
-    .size_full()
+    );
+    shape
+        .plate(Some(Theme::VEIL), None)
+        .child(cross.absolute().size_full())
 }

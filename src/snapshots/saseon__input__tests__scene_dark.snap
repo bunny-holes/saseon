@@ -3,26 +3,37 @@ source: src/input.rs
 expression: "drawn(look, Moment::Choosing)"
 ---
 window 240x140
-quad  #1f1c1a  8,8 224x36
-quad  #1f1c1a  8,52 224x28
-quad  #8f8880  8,52 224x1
-quad  #8f8880  8,53 1x26
-quad  #8f8880  231,53 1x26
-quad  #8f8880  8,79 224x1
-quad  #1f1c1a  8,88 224x36
-quad  #8f8880  8,88 224x1
-quad  #8f8880  8,89 1x34
-quad  #8f8880  231,89 1x34
-quad  #8f8880  8,123 224x1
-path  #f8b162  4.5,4.5 231x43   edges 17
-path  #6c3b03  70.2,16 25.2x20  corners 70.2,16 95.4,16 95.4,36 70.2,36
-icon  #aca59d  21,18 16x16
-icon  #ffffff  206,18 16x16
-text  #ffffff  45,25 50.5x10    glyphs 6
-text  #ffffff  17,65.5 43x8.5   glyphs 6
-text  #aca59d  21,105 33.5x10   glyphs 4
-quad  #ffffff  8,8 224x1
-quad  #ffffff  8,9 1x34
-quad  #ffffff  231,9 1x34
-quad  #ffffff  70,17.5 1x17
-quad  #ffffff  8,43 224x1
+quad  #1f1c1a    8,8 224x0.58              corners 6
+quad  #f8b16200  8,8 224x1.56              border 1 #f8b162 corners 6
+quad  #1f1c1a    8,8.58 5.55x34.85         corners 6
+quad  #1f1c1a    13.55,8.58 212.9x34.85
+quad  #1f1c1a    226.45,8.58 5.55x34.85    corners 6
+quad  #f8b16200  8,9.56 5.71x32.87         border 1 #f8b162 corners 6
+quad  #f8b16200  226.29,9.56 5.71x32.87    border 1 #f8b162 corners 6
+quad  #f8b16200  8,42.44 224x1.56          border 1 #f8b162 corners 6
+quad  #1f1c1a    8,43.42 224x0.58          corners 6
+quad  #1f1c1a    8,52 224x0.55             corners 6
+quad  #4a443e00  8,52 224x1.54             border 1 #4a443e corners 6
+quad  #1f1c1a    8,52.55 5.76x26.91        corners 6
+quad  #1f1c1a    13.76,52.55 212.49x26.91
+quad  #1f1c1a    226.24,52.55 5.76x26.91   corners 6
+quad  #4a443e00  8,53.54 5.88x24.92        border 1 #4a443e corners 6
+quad  #4a443e00  226.12,53.54 5.88x24.92   border 1 #4a443e corners 6
+quad  #4a443e00  8,78.46 224x1.54          border 1 #4a443e corners 6
+quad  #1f1c1a    8,79.45 224x0.55          corners 6
+quad  #1f1c1a    8,88 224x0.58             corners 6
+quad  #4a443e00  8,88 224x1.56             border 1 #4a443e corners 6
+quad  #1f1c1a    8,88.58 5.55x34.85        corners 6
+quad  #1f1c1a    13.55,88.58 212.9x34.85
+quad  #1f1c1a    226.45,88.58 5.55x34.85   corners 6
+quad  #4a443e00  8,89.56 5.71x32.87        border 1 #4a443e corners 6
+quad  #4a443e00  226.29,89.56 5.71x32.87   border 1 #4a443e corners 6
+quad  #4a443e00  8,122.44 224x1.56         border 1 #4a443e corners 6
+quad  #1f1c1a    8,123.42 224x0.58         corners 6
+path  #6c3b03    70.2,16 25.2x20           corners 70.2,16 95.4,16 95.4,36 70.2,36
+icon  #aca59d    21,18 16x16
+icon  #ffffff    206,18 16x16
+text  #ffffff    45,25 50.5x10             glyphs 6
+text  #ffffff    17,65.5 43x8.5            glyphs 6
+text  #aca59d    21,105 33.5x10            glyphs 4
+quad  #ffffff    70,17.5 1x17

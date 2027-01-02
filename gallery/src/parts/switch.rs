@@ -1,20 +1,14 @@
 //! The examples of [`Switch`].
 
 use saseon::Disableable as _;
-use saseon::checkbox::Checkbox;
 use saseon::icon::IconName;
-use saseon::radio::Radio;
-use saseon::space::Space;
-use saseon::styled::ThemeStyled as _;
-use saseon::styles::{Controls, StyleSheet};
 use saseon::switch::Switch;
-use saseon::text::Step;
 use saseon::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px};
 
 use super::{Demo, row};
 
 /// The examples, in the order of the page.
-pub(super) const EXAMPLES: [&str; 4] = ["switch", "row", "disabled", "styles"];
+pub(super) const EXAMPLES: [&str; 3] = ["switch", "row", "disabled"];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
 #[cfg_attr(
@@ -31,109 +25,10 @@ pub(super) fn start(example: &str, demo: &mut Demo) {
 
 pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement {
     match example {
-        "styles" => styles(demo, cx).into_any_element(),
         "row" => with_a_label(demo, cx).into_any_element(),
         "disabled" => disabled().into_any_element(),
         _ => switch(demo, cx).into_any_element(),
     }
-}
-
-/// The switch, the checkbox and the radio in each of the ways a style sheet makes them.
-fn styles(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {
-    let ways = [
-        ("Instrument", Controls::Instrument),
-        ("Block", Controls::Block),
-        ("Round", Controls::Round),
-    ];
-    div()
-        .w_full()
-        .flex()
-        .flex_wrap()
-        .gap_by(Space::Section)
-        .children(ways.map(|(name, way)| {
-            let id = |part: &str| saseon::ElementId::Name(format!("{name}-{part}").into());
-            let turn = || {
-                cx.listener(|demo, on: &bool, _, cx| {
-                    demo.on = *on;
-                    cx.notify();
-                })
-            };
-            let check = |at: usize| {
-                cx.listener(move |demo, _: &bool, _, cx| {
-                    demo.presses ^= 1 << at;
-                    cx.notify();
-                })
-            };
-            let choose = |at: usize| {
-                cx.listener(move |demo, _: &bool, _, cx| {
-                    demo.chosen = at;
-                    cx.notify();
-                })
-            };
-            let line = || div().flex().flex_wrap().items_center().gap_by(Space::Inset);
-            StyleSheet::default().controls(way).scope(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_by(Space::Inset)
-                    .child(div().step(Step::Name).child(name))
-                    .child(
-                        line()
-                            .child(
-                                Switch::new(id("on"))
-                                    .accessibility_label("Sync")
-                                    .checked(!demo.on)
-                                    .on_change(cx.listener(|demo, on: &bool, _, cx| {
-                                        demo.on = !*on;
-                                        cx.notify();
-                                    })),
-                            )
-                            .child(
-                                Switch::new(id("off"))
-                                    .accessibility_label("Sleep")
-                                    .checked(demo.on)
-                                    .on_change(turn()),
-                            )
-                            .child(
-                                Switch::new(id("dim"))
-                                    .accessibility_label("Locked")
-                                    .checked(true)
-                                    .disabled(true),
-                            ),
-                    )
-                    .child(
-                        line()
-                            .child(
-                                Checkbox::new(id("a"))
-                                    .label("One")
-                                    .checked(demo.presses & 1 == 0)
-                                    .on_change(check(0)),
-                            )
-                            .child(
-                                Checkbox::new(id("b"))
-                                    .label("Two")
-                                    .checked(demo.presses & 2 != 0)
-                                    .on_change(check(1)),
-                            )
-                            .child(
-                                Checkbox::new(id("c"))
-                                    .label("Some")
-                                    .indeterminate(true)
-                                    .on_change(check(2)),
-                            ),
-                    )
-                    .child(
-                        line().children(["Light", "Dark", "System"].iter().enumerate().map(
-                            |(at, label)| {
-                                Radio::new(id(label))
-                                    .label(*label)
-                                    .checked(demo.chosen == at)
-                                    .on_change(choose(at))
-                            },
-                        )),
-                    ),
-            )
-        }))
 }
 
 fn switch(demo: &Demo, cx: &Context<Demo>) -> impl IntoElement {

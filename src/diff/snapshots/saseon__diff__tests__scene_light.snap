@@ -5,28 +5,28 @@ expression: "scene.draw(gpui :: size(gpui :: px(560.), gpui :: px(380.)), | wind
 window 560x380
 quad  #ece8e2    0,0 560x380
 quad  #ffffff    16,16 528x140
-quad  #8f8880    16,16 528x1
-quad  #8f8880    16,17 1x138
-quad  #8f8880    543,17 1x138
-quad  #8f8880    17,49 526x1
+quad  #dcd6cd    16,16 528x1
+quad  #dcd6cd    16,17 1x138
+quad  #dcd6cd    543,17 1x138
+quad  #dcd6cd    17,49 526x1
 quad  #f4f0ea59  17,50 526x24
-quad  #8f8880    279,74 1x21
+quad  #dcd6cd    279,74 1x21
 quad  #ba1f1c1f  17,95 262x21
-quad  #8f8880    279,95 1x21
+quad  #dcd6cd    279,95 1x21
 quad  #17813e1f  280,95 263x21
 quad  #17813e4d  477,95 55x21
-quad  #8f8880    279,116 1x21
+quad  #dcd6cd    279,116 1x21
 quad  #ba1f1c1f  17,137 262x18
 quad  #ba1f1c4d  89.5,137 23.5x18
-quad  #8f8880    279,137 1x18
+quad  #dcd6cd    279,137 1x18
 quad  #17813e1f  280,137 263x18
 quad  #17813e4d  352.5,137 23.5x18
-quad  #8f8880    16,155 528x1
+quad  #dcd6cd    16,155 528x1
 quad  #ffffff    16,172 528x180
-quad  #8f8880    16,172 528x1
-quad  #8f8880    16,173 1x178
-quad  #8f8880    543,173 1x178
-quad  #8f8880    17,205 526x1
+quad  #dcd6cd    16,172 528x1
+quad  #dcd6cd    16,173 1x178
+quad  #dcd6cd    543,173 1x178
+quad  #dcd6cd    17,205 526x1
 quad  #f4f0ea59  17,206 526x24
 quad  #ba1f1c1f  17,251 526x21
 quad  #17813e1f  17,272 526x21
@@ -35,7 +35,7 @@ quad  #ba1f1c1f  17,314 526x21
 quad  #ba1f1c4d  114.5,314 23.5x21
 quad  #17813e1f  17,335 526x16
 quad  #17813e4d  114.5,335 23.5x16
-quad  #8f8880    16,351 528x1
+quad  #dcd6cd    16,351 528x1
 icon  #131110    25,25 16x16
 text  #131110    49,32 92.5x10      glyphs 11
 text  #4a443e    495,32 35.5x8.5    glyphs 5

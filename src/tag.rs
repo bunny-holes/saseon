@@ -145,19 +145,6 @@ impl Tag {
         self.outline = true;
         self
     }
-    /// GPUI Kit's rounded corners: a tag in the line language keeps its cut corner, so the radius is taken and not
-    /// drawn.
-    #[must_use]
-    pub fn rounded(self, _radius: impl Into<gpui::AbsoluteLength>) -> Self {
-        self
-    }
-
-    /// GPUI Kit's pill: a tag in the line language keeps its cut corner, so it is taken and not drawn.
-    #[must_use]
-    pub fn rounded_full(self) -> Self {
-        self
-    }
-
     /// What assistive technology reads: the words the tag shows.
     #[must_use]
     pub fn accessibility_label(mut self, name: impl Into<SharedString>) -> Self {
@@ -204,12 +191,13 @@ impl RenderOnce for Tag {
             .h(unit(height))
             .pad_x(Space::Near)
             .border_1()
+            .rounded(unit(4.))
             .step(Step::Label)
             .whitespace_nowrap()
             .map(|tag| {
                 if self.outline {
                     let tone = theme.tone(self.variant.tone());
-                    tag.border_color(tone).text_color(tone)
+                    tag.border_color(theme.hair()).text_color(tone)
                 } else {
                     let (back, _) = theme.fill(self.variant.fill());
                     let line = match self.variant {

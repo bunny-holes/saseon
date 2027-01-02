@@ -39,6 +39,7 @@ impl Render for Preview {
             .py(px(6.))
             .step(Step::Body)
             .fill(Fill::Panel, cx.theme())
+            .rounded(crate::draw::Radius::Key)
             .border_1()
             .border_color(cx.theme().ink())
             .child(self.0.clone())

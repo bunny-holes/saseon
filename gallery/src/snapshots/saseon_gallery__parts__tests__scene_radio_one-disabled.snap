@@ -4,16 +4,38 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-path  #131110    24,24 22x22               edges 32
-path  #131110    115,24 22x22              edges 32
-path  #131110    215,24 22x22              edges 32
-path  #ffffff8c  215,24 22x22              edges 32
-path  #4a443e    27,27 16x16               edges 32
-path  #ffd5a8    118,27 16x16              edges 32
-path  #4a443e    218,27 16x16              edges 32
-path  #4a443e    27.01,27.01 15.98x15.98   edges 32
-path  #4a443e    218.01,27.01 15.98x15.98  edges 32
-path  #f8b162    118.01,27.76 15.98x15.23  edges 34
+quad  #ffffff    24,24 22x3.72             corners 11
+quad  #a09b9400  24,24 22x4.43             border 1 #a09b94 corners 11
+quad  #f5a34d    115,24 22x3.72            corners 11
+quad  #f5a34d00  115,24 22x4.43            border 1 #f5a34d corners 11
+quad  #ffffff73  215,24 22x3.72            corners 11
+quad  #a09b9400  215,24 22x4.43            border 1 #a09b9473 corners 11
+quad  #ffffff    24,27.72 3.72x14.56       corners 11
+quad  #ffffff    27.72,27.72 14.56x14.56
+quad  #ffffff    42.28,27.72 3.72x14.56    corners 11
+quad  #f5a34d    115,27.72 3.72x14.56      corners 11
+quad  #f5a34d    118.72,27.72 14.56x14.56
+quad  #f5a34d    133.28,27.72 3.72x14.56   corners 11
+quad  #ffffff73  215,27.72 3.72x14.56      corners 11
+quad  #ffffff73  218.72,27.72 14.56x14.56
+quad  #ffffff73  233.28,27.72 3.72x14.56   corners 11
+quad  #a09b9400  24,28.43 4.43x13.14       border 1 #a09b94 corners 11
+quad  #a09b9400  41.57,28.43 4.43x13.14    border 1 #a09b94 corners 11
+quad  #f5a34d00  115,28.43 4.43x13.14      border 1 #f5a34d corners 11
+quad  #f5a34d00  132.57,28.43 4.43x13.14   border 1 #f5a34d corners 11
+quad  #a09b9400  215,28.43 4.43x13.14      border 1 #a09b9473 corners 11
+quad  #a09b9400  232.57,28.43 4.43x13.14   border 1 #a09b9473 corners 11
+quad  #180f09    121.5,30.5 9x1.82         corners 4.5
+quad  #180f09    121.5,32.32 1.82x5.36     corners 4.5
+quad  #180f09    123.32,32.32 5.36x5.36
+quad  #180f09    128.68,32.32 1.82x5.36    corners 4.5
+quad  #180f09    121.5,37.68 9x1.82        corners 4.5
+quad  #a09b9400  24,41.57 22x4.43          border 1 #a09b94 corners 11
+quad  #f5a34d00  115,41.57 22x4.43         border 1 #f5a34d corners 11
+quad  #a09b9400  215,41.57 22x4.43         border 1 #a09b9473 corners 11
+quad  #ffffff    24,42.28 22x3.72          corners 11
+quad  #f5a34d    115,42.28 22x3.72         corners 11
+quad  #ffffff73  215,42.28 22x3.72         corners 11
 text  #131110    54,34 45x10.5             glyphs 5
 text  #131110    145,34 54x10.5            glyphs 6
 text  #13111073  245,34 45x10.5            glyphs 5

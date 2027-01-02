@@ -3,20 +3,36 @@ source: src/combobox.rs
 expression: "scene.draw(gpui :: size(gpui :: px(260.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|window, cx| Probe::new(true, window, cx))(window, cx)) })"
 ---
 window 260x200
-quad  #ece8e2    0,0 260x200
-quad  #ffffff    8,8 244x36
-quad  #131110    8,8 244x1
-quad  #131110    8,9 1x34
-quad  #131110    251,9 1x34
-quad  #131110    8,43 244x1
-path  #ffffff    8,48 242x94     corners 8,48 236,48 250,62 250,142 8,142
-path  #131110    8,48 242x94     edges 21
-path  #f4f0ea    13,53 232x28    corners 13,53 237,53 245,61 245,81 13,81
-path  #00000026  18,58 242x94    edges 10
-icon  #6b655e    227,18 16x16
-text  #131110    21,25 100.5x10  glyphs 12
-icon  #131110    21,59 16x16
-text  #131110    45,66 33.5x10   glyphs 4
-text  #131110    45,94 33.5x10   glyphs 4
-icon  #131110    21,115 16x16
-text  #131110    45,122 50.5x10  glyphs 6
+quad    #ece8e2    0,0 260x200
+quad    #ffffff    8,8 244x0.56              corners 6
+quad    #b8691a00  8,8 244x1.55              border 1 #b8691a corners 6
+quad    #ffffff    8,8.56 5.62x34.87         corners 6
+quad    #ffffff    13.62,8.56 232.75x34.87
+quad    #ffffff    246.38,8.56 5.62x34.87    corners 6
+quad    #b8691a00  8,9.55 5.77x32.89         border 1 #b8691a corners 6
+quad    #b8691a00  246.23,9.55 5.77x32.89    border 1 #b8691a corners 6
+quad    #b8691a00  8,42.45 244x1.55          border 1 #b8691a corners 6
+quad    #ffffff    8,43.44 244x0.56          corners 6
+icon    #6b655e    227,18 16x16
+text    #131110    21,25 100.5x10            glyphs 12
+shadow  #0000000f  8,49 242x94               blur 3
+shadow  #0000001b  8,56 242x94               blur 24
+quad    #ffffff    8,48 242x1.04             corners 8
+quad    #dcd6cd00  8,48 242x1.97             border 1 #dcd6cd corners 8
+quad    #ffffff    8,49.04 5.6x91.91         corners 8
+quad    #ffffff    13.6,49.04 230.79x91.91
+quad    #ffffff    244.4,49.04 5.6x91.91     corners 8
+quad    #dcd6cd00  8,49.97 5.97x90.05        border 1 #dcd6cd corners 8
+quad    #dcd6cd00  244.03,49.97 5.97x90.05   border 1 #dcd6cd corners 8
+quad    #f4f0ea    13,53 232x0.54            corners 6
+quad    #f4f0ea    13,53.54 5.78x26.91       corners 6
+quad    #f4f0ea    18.78,53.54 220.44x26.91
+quad    #f4f0ea    239.22,53.54 5.78x26.91   corners 6
+quad    #f4f0ea    13,80.46 232x0.54         corners 6
+quad    #dcd6cd00  8,140.03 242x1.97         border 1 #dcd6cd corners 8
+quad    #ffffff    8,140.96 242x1.04         corners 8
+icon    #131110    21,59 16x16
+text    #131110    45,66 33.5x10             glyphs 4
+text    #131110    45,94 33.5x10             glyphs 4
+icon    #131110    21,115 16x16
+text    #131110    45,122 50.5x10            glyphs 6

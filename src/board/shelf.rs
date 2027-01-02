@@ -8,7 +8,7 @@ use gpui::{
 
 use super::dots::{self, OnLattice};
 use super::{BoardVariant, CELL_ASPECT, Cell, Grid, MARGIN_BOTTOM, MARGIN_SIDE, MARGIN_TOP, Piece};
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_ring, focus_visible};
 use crate::styled::{Side, ThemeStyled as _};
 use crate::theme::{ActiveTheme as _, Fill, Theme, Tone};
 
@@ -128,7 +128,7 @@ impl RenderOnce for Shelf {
             .relative()
             .w_full()
             .when(keyboard, |frame| {
-                frame.child(focus_ring(Cut::default(), theme.ring()))
+                frame.child(focus_ring(Radius::Key, theme.ring()))
             })
             .child(crate::a11y::brought_into_view(row))
     }

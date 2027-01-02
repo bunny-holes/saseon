@@ -7,11 +7,62 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Changed
+
+- **Saseon has no line language any more. Every part is an ordinary box**: soft corners, a hairline where it needs an
+  edge, and a wide shadow under what floats. Cut corners, hatching, crosshair marks, selection brackets and hard shadows
+  are gone, and so is every choice between looks. There is one look, and a `Scheme` colours it. Parts are drawn as GPUI
+  quads in place of paths. To move:
+  - `draw::Chamfer` is `draw::Radius` (`Key` 6px, `Row` 8px, `Plate` 10px), which `.rounded(…)` takes as it is. There is
+    no `Window` step.
+  - `draw::{Cut, cut, hatch, hatch_lines, brackets, marks_inside_plate}` and `theme::Hatch` are gone. `draw::plate`,
+    `edged_plate`, `shadow` and `focus_ring` take a `Radius` or a length where they took a `Cut`.
+  - Leave out `.cut(…)`. `Plate::radius` and `.rounded(…)` on a `Skeleton` say how round one is, and `Tag::rounded` and
+    `Command::rounded` now do what they say.
+  - `Card::on` is gone: nothing shows past a corner.
+  - `styles::{Corner, Corners, Controls, Preset}` and the `corner` of each style are gone. Leave them out.
+- **The system frames a window.** `WindowBorder`, the `window_border` module and `WindowExt::decorate` are gone, with the
+  window's own corners, edges, shadow and resize strips. Open a window with `TitleBar::window_options()` and put a
+  `TitleBar` first in the view: on macOS the system's three lights stand over it, and elsewhere it has the window's
+  buttons at its right. `window.viewport_size()` is the room the view has.
+- **`TitleBar` starts past the lights by itself** (`TitleBar::start`). `highlight_on_hover`, `maximized`, `preview`,
+  `strip` and `Strip` are gone.
+- The plate, which says what is chosen, is a step of the panel with the ink on it, in place of the ink itself. A hairline
+  is surface 300 in light and 700 in dark, in place of 500. A fill under the pointer moves a tenth toward the ink.
+- `Theme::raised` gives what floats a colour of its own, a step nearer than the panel.
+- `Meter` is a plain bar with a mark at its limit, in place of a row of leaning strokes. `Progress` and `Slider` draw what
+  is not yet in a plain colour.
+- In `web/line.css` the steps are `--radius-key`, `--radius-row` and `--radius-plate`, and the utilities
+  `rounded-key`, `rounded-row` and `rounded-plate` take the place of `cut-*`. `hatch`, `cross` and `brackets` are gone.
+
+### Added
+
+- `AlertDialog::cancel_first` focuses Cancel on opening. Return and Space activate the focused button, so Tab
+  followed by Return confirms. Escape still cancels. Other dialogs keep their existing defaults.
+
+- `Avatar::initials` accepts custom fallback text, including two syllables from a Korean name. Long initials shrink
+  to fit the avatar. Screen readers still announce the full name.
+
+- `SidebarMenuItem::request_reveal` brings one row of a tall group into view without moving keyboard focus.
+  Scrolling by hand afterwards keeps the new position (#250).
+
 ### Fixed
 
-- Menu and select highlights follow the cut corner of each row and stay inside the floating panel
-  as it scrolls. The exposed corner cannot select an item. Search fields clear the corner and long
-  lists highlight the full row. List, sidebar and command highlights use the same shape rules (#246).
+- Avatar initials keep combining marks, decomposed Hangul syllables and joined emoji together.
+
+- A cancel-first alert distinguishes Return from an explicit Confirm action, including keyboard shortcuts.
+
+- Disabling Escape on a dialog also suppresses the app-wide Escape shortcut while that dialog has focus.
+
+- Dropping on the children of an expanded sidebar row now moves a sibling to the nearest visible edge of the
+  whole group. The insertion line follows that edge, and the drag preview shows the row name. Removing, disabling
+  or moving the source to another parent during the drag cancels the drop.
+
+- Sidebar buttons keep the first click when the pointer enters the row between pressing and releasing. Give the
+  button the same ID in `suffix` and `actions`. Pressing it also leaves the row's selection and expansion alone.
+
+- Sidebar menus scroll the entire selected row into view, including its border, when a selection toolbar reduces
+  the available height (#251).
 
 - Select fields keep short and virtualized lists inside the window at large text sizes. Home and
   End reach the first and last enabled options in a list without a search field. The active choice

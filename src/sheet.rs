@@ -13,7 +13,8 @@ use gpui_base::motion::{Presence, Transition};
 
 use crate::button::{Button, ButtonVariants as _};
 use crate::dialog::{Close, cast, veil};
-use crate::draw::{Lift, square_shadow};
+use crate::draw::Lift;
+use crate::draw::shadows;
 use crate::icon::IconName;
 use crate::motion::{Pace, standard};
 use crate::space::Space;
@@ -274,18 +275,14 @@ impl RenderOnce for HostedSheet {
             Placement::Bottom => Side::Top,
         };
         // It falls on the page, whichever side of the window the sheet came from.
-        let mut shadow = square_shadow(Lift::Dialog, cast(sheet.overlay, &theme));
-        match placement {
-            Placement::Left | Placement::Top => {}
-            Placement::Right => shadow.offset.x = -shadow.offset.x,
-            Placement::Bottom => shadow.offset.y = -shadow.offset.y,
-        }
+        let shadow = shadows(Lift::Dialog, cast(sheet.overlay, &theme));
         let size = sheet.size;
         // Travel by the visible width or height, including the shadow. Moving the edge keeps text wrapped.
         let viewport = window.viewport_size();
+        let reach = px(Lift::Dialog.px() * 2.);
         let distance = match placement {
-            Placement::Left | Placement::Right => size.min(viewport.width) + shadow.offset.x.abs(),
-            Placement::Top | Placement::Bottom => size.min(viewport.height) + shadow.offset.y.abs(),
+            Placement::Left | Placement::Right => size.min(viewport.width) + reach,
+            Placement::Top | Placement::Bottom => size.min(viewport.height) + reach,
         };
         let inset = distance * (progress - 1.);
         let title = sheet.title;
@@ -306,8 +303,8 @@ impl RenderOnce for HostedSheet {
             .flex()
             .flex_col()
             .bg(theme.panel())
-            .rule(edge, Tone::Ink, &theme)
-            .shadow(vec![shadow])
+            .rule(edge, Tone::Hair, &theme)
+            .shadow(shadow)
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(header)

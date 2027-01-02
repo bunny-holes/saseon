@@ -1,0 +1,110 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Meter"
+    Button "Collapse Meter"  expanded=true on_action=Click,Focus
+    Group "Before"
+      Meter "Before"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=54.0 value="54%"
+    Group "Over"
+      Meter "Over"  max_numeric_value=100.0 min_numeric_value=0.0 numeric_value=91.0 value="91%"
+  Status "Limit · 80%"  value="Limit · 80%"
+
+page-body    48,88 696x776
+examples     48,88 696x152
+page-footer  0,864 744x36
+
+window 744x900
+quad  #dcd6cd    0,39 744x1
+quad  #ffffff    0,40 744x0.52             corners 8
+quad  #dcd6cd00  0,40 744x0.52             border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,40.52 7.98x46.97        corners 8
+quad  #dcd6cd00  0,40.52 7.98x45.97        border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    7.98,40.52 728.03x46.97
+quad  #ffffff    736.02,40.52 7.98x46.97   corners 8
+quad  #dcd6cd00  736.02,40.52 7.98x45.97   border 0,0,1,0 #dcd6cd corners 8
+quad  #dcd6cd    74,50 28x2.26             corners 6
+quad  #dcd6cd00  74,50 28x2.96             border 1 #dcd6cd corners 6
+quad  #dcd6cd    74,52.26 2.26x23.49       corners 6
+quad  #dcd6cd    76.26,52.26 23.49x23.49
+quad  #dcd6cd    99.74,52.26 2.26x23.49    corners 6
+quad  #dcd6cd00  74,52.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  99.04,52.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  74,75.04 28x2.96          border 1 #dcd6cd corners 6
+quad  #dcd6cd    74,75.74 28x2.26          corners 6
+quad  #dcd6cd00  0,86.49 744x1.51          border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,87.48 744x0.52          corners 8
+quad  #ffffff    0,88 48x776
+quad  #dcd6cd    47,88 1x776
+quad  #ece8e2    48,88 696x776
+quad  #dcd6cd    66,133 660x1
+quad  #6b655e    614,139 2x1.38            corners 1
+quad  #6b655e    614,140.38 0.51x13.25     corners 1
+quad  #6b655e    614.51,140.38 0.98x13.25
+quad  #6b655e    615.49,140.38 0.51x13.25  corners 1
+quad  #dcd6cd    170,143 556x0.5           corners 4
+quad  #131110    170,143 300x0.5           corners 4
+quad  #dcd6cd    170,143.5 4.44x7          corners 4
+quad  #131110    170,143.5 4.39x7          corners 4
+quad  #131110    174.39,143.5 291.21x7
+quad  #dcd6cd    174.44,143.5 547.12x7
+quad  #131110    465.61,143.5 4.39x7       corners 4
+quad  #dcd6cd    721.56,143.5 4.44x7       corners 4
+quad  #dcd6cd    170,150.5 556x0.5         corners 4
+quad  #131110    170,150.5 300x0.5         corners 4
+quad  #6b655e    614,153.62 2x1.38         corners 1
+quad  #6b655e    614,186 2x1.38            corners 1
+quad  #6b655e    614,187.38 0.51x13.25     corners 1
+quad  #6b655e    614.51,187.38 0.98x13.25
+quad  #6b655e    615.49,187.38 0.51x13.25  corners 1
+quad  #dcd6cd    170,190 556x0.5           corners 4
+quad  #864e10    170,190 506x0.5           corners 4
+quad  #dcd6cd    170,190.5 4.44x7          corners 4
+quad  #864e10    170,190.5 4.44x7          corners 4
+quad  #864e10    174.44,190.5 497.13x7
+quad  #dcd6cd    174.44,190.5 547.12x7
+quad  #864e10    671.56,190.5 4.44x7       corners 4
+quad  #dcd6cd    721.56,190.5 4.44x7       corners 4
+quad  #dcd6cd    170,197.5 556x0.5         corners 4
+quad  #864e10    170,197.5 506x0.5         corners 4
+quad  #dcd6cd    8,198 31x2.05             corners 6
+quad  #dcd6cd    8,200.05 2.48x23.91       corners 6
+quad  #dcd6cd    10.48,200.05 26.04x23.91
+quad  #dcd6cd    36.52,200.05 2.48x23.91   corners 6
+quad  #6b655e    614,200.62 2x1.38         corners 1
+quad  #dcd6cd    8,223.95 31x2.05          corners 6
+quad  #ffffff    0,864 744x36
+quad  #dcd6cd    0,864 744x1
+quad  #f5a34d    664,876 13x13
+quad  #dcd6cd    664,876 13x1
+quad  #dcd6cd    664,877 1x11
+quad  #dcd6cd    676,877 1x11
+quad  #dcd6cd    664,888 13x1
+icon  #131110    86,11.5 16x16
+icon  #131110    118,11.5 16x16
+icon  #131110    614,11.5 16x16
+icon  #131110    646,11.5 16x16
+icon  #131110    678,11.5 16x16
+icon  #131110    710,11.5 16x16
+text  #131110    150,19 109x9              glyphs 14
+icon  #131110    16,56 16x16
+icon  #131110    48,56 16x16
+icon  #131110    80,56 16x16
+icon  #131110    112,56 16x16
+icon  #131110    144,56 16x16
+icon  #131110    712,56 16x16
+icon  #131110    72,102.5 16x16
+text  #131110    94,110 35.5x8.5           glyphs 5
+icon  #6b655e    16,114 16x16
+icon  #6b655e    16,144 16x16
+text  #131110    66,157 47x9               glyphs 6
+text  #131110    170,165 23.5x9            glyphs 3
+icon  #6b655e    16,174 16x16
+icon  #131110    16,204 16x16
+text  #131110    66,204 31x9               glyphs 4
+text  #131110    170,212 23.5x9            glyphs 3
+icon  #6b655e    16,234 16x16
+icon  #6b655e    16,264 16x16
+icon  #6b655e    16,294 16x16
+text  #6b655e    8,882 79x8.5              glyphs 11
+text  #6b655e    685,882 50x8.5            glyphs 7

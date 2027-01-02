@@ -3,14 +3,26 @@ source: src/popover.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 320x160
-quad  #131110    0,0 320x160
-quad  #1f1c1a    8,8 68x36
-quad  #ffffff    8,8 68x1
-quad  #ffffff    8,9 1x34
-quad  #ffffff    75,9 1x34
-quad  #ffffff    8,43 68x1
-path  #1f1c1a    8,48 202x22    corners 8,48 196,48 210,62 210,70 8,70
-path  #ffffff    8,48 202x22    edges 21
-path  #00000099  18,58 202x22   edges 10
-text  #ffffff    25,25 33.5x10  glyphs 4
-text  #ffffff    9,58 134.5x10  glyphs 16
+quad    #131110    0,0 320x160
+quad    #1f1c1a    8,8 68x1.2                corners 6
+quad    #4a443e00  8,8 68x2.08               border 1 #4a443e corners 6
+quad    #1f1c1a    8,9.2 3.69x33.61          corners 6
+quad    #1f1c1a    11.69,9.2 60.61x33.61
+quad    #1f1c1a    72.31,9.2 3.69x33.61      corners 6
+quad    #4a443e00  8,10.08 4.16x31.84        border 1 #4a443e corners 6
+quad    #4a443e00  71.84,10.08 4.16x31.84    border 1 #4a443e corners 6
+quad    #4a443e00  8,41.92 68x2.08           border 1 #4a443e corners 6
+quad    #1f1c1a    8,42.8 68x1.2             corners 6
+text    #ffffff    25,25 33.5x10             glyphs 4
+shadow  #0000003d  8,49 202x22               blur 3
+shadow  #0000006b  8,56 202x22               blur 24
+quad    #1f1c1a    8,48 202x0.55             corners 8
+quad    #4a443e00  8,48 202x1.54             border 1 #4a443e corners 8
+quad    #1f1c1a    8,48.55 7.63x20.91        corners 8
+quad    #1f1c1a    15.63,48.55 186.73x20.91
+quad    #1f1c1a    202.37,48.55 7.63x20.91   corners 8
+quad    #4a443e00  8,49.54 7.74x18.92        border 1 #4a443e corners 8
+quad    #4a443e00  202.26,49.54 7.74x18.92   border 1 #4a443e corners 8
+quad    #4a443e00  8,68.46 202x1.54          border 1 #4a443e corners 8
+quad    #1f1c1a    8,69.45 202x0.55          corners 8
+text    #ffffff    9,58 134.5x10             glyphs 16

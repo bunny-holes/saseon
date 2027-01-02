@@ -96,7 +96,6 @@ mod toolbar;
 mod tooltip;
 mod tree;
 mod virtual_list;
-mod window_border;
 
 use saseon::ActiveTheme as _;
 use saseon::input::InputState;
@@ -204,7 +203,6 @@ pub(crate) enum Part {
     TimeField,
     ColorPicker,
     Dock,
-    WindowBorder,
 }
 
 impl Part {
@@ -309,7 +307,6 @@ impl Part {
             Self::TimeField => "time-field",
             Self::ColorPicker => "color-picker",
             Self::Dock => "dock",
-            Self::WindowBorder => "window-border",
         }
     }
 
@@ -423,7 +420,6 @@ impl Part {
             Self::TimeField => &time_field::EXAMPLES,
             Self::ColorPicker => &color_picker::EXAMPLES,
             Self::Dock => &dock::EXAMPLES,
-            Self::WindowBorder => &window_border::EXAMPLES,
         }
     }
 
@@ -631,7 +627,6 @@ impl Render for Demo {
             Part::TimeField => time_field::draw(self.example, self, cx),
             Part::ColorPicker => color_picker::draw(self.example, self, cx),
             Part::Dock => dock::draw(self.example, self, cx),
-            Part::WindowBorder => window_border::draw(self.example, self, cx),
         };
         div()
             .size_full()
@@ -804,7 +799,6 @@ mod tests {
             &super::time_field::KEYS[..],
             &super::color_picker::KEYS[..],
             &super::dock::KEYS[..],
-            &super::window_border::KEYS[..],
         ] {
             if let Some((first, _)) = keys.first() {
                 assert_eq!(

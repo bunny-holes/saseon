@@ -2,7 +2,7 @@
 //! view that owns them, and draw a [`Diff`] of it, split or unified, with folds, inline changes, conflicts,
 //! decorations, annotations and selection. The parser, the state and the drawing are Kit's, taken into `saseon-kit`.
 //!
-//! Drawn in the line language: the code in the mono face on the panel, added lines tinted with the success role and
+//! The code in the mono face on the panel, added lines tinted with the success role and
 //! removed ones with the error role, folds and headers on `panel2`, and its buttons saseon's ghost buttons. Syntax is
 //! not highlighted unless the app gives the state its own highlighter
 //! ([`DiffState::with_syntax_highlighter`]), as GPUI Kit without a parser.
@@ -13,7 +13,7 @@ use gpui::{App, Hsla, IntoElement as _, Pixels, Styled as _, px, svg};
 
 use crate::Sizable as _;
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring};
+use crate::draw::{Radius, focus_ring};
 use crate::icon::IconName;
 use crate::theme::{MONO, Role, Shade, Theme};
 
@@ -57,7 +57,7 @@ pub(crate) fn theme(theme: &Theme) -> DiffTheme {
     diff.icon = Rc::new(draw_icon);
     diff.button = Rc::new(|button, _, _| draw_button(&button).into_any_element());
     let ring = theme.ring();
-    diff.focus_ring = Rc::new(move |_, _| focus_ring(Cut::default(), ring).into_any_element());
+    diff.focus_ring = Rc::new(move |_, _| focus_ring(Radius::Key, ring).into_any_element());
     diff
 }
 

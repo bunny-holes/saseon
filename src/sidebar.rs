@@ -34,7 +34,7 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
+use crate::draw::{Fade, Outline, ROW_HOVER, Radius, chosen_plate, focus_visible, hover_plate};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
@@ -98,6 +98,19 @@ pub trait SidebarItem: Collapsible + Clone {
 /// The keyboard focus handles of a sidebar's rows, in their order, so Up and Down go from one row to the next.
 #[derive(Default)]
 struct Rows(RefCell<Vec<FocusHandle>>);
+
+/// The first child is the row, including its border and excluding any submenu.
+/// A canvas inside the button would measure only its padding box.
+fn measure_row(
+    container: gpui::Div,
+    measure: impl Fn(gpui::Bounds<Pixels>, &mut Window, &mut App) + 'static,
+) -> gpui::Div {
+    container.on_children_prepainted(move |children, window, cx| {
+        if let Some(&bounds) = children.first() {
+            measure(bounds, window, cx);
+        }
+    })
+}
 
 thread_local! {
     /// The rows of the sidebar being drawn, which the menus drawn in it join.
@@ -692,7 +705,7 @@ impl SidebarItem for SidebarMenu {
 }
 
 /// GPUI Kit's `SidebarMenuItem`: a row with an icon, its label and a part at its end, ink on the panel, a step off it
-/// under the pointer; the active row turns over, a plate cut at its top right. A row with children opens a
+/// under the pointer; the active row turns over as a plate. A row with children opens a
 /// submenu under it with an optional [guide](Self::submenu_guide): a press on its chevron, or Right and Left, opens and closes it. Folded,
 /// the row is its icon alone and its label a tooltip. It is a button to a screen reader, selected when active.
 #[derive(Clone)]
@@ -713,6 +726,7 @@ pub struct SidebarMenuItem {
     submenu_guide: bool,
     default_open: bool,
     request_open: bool,
+    reveal: Option<Rc<std::cell::Cell<bool>>>,
     click_to_open: bool,
     click_to_toggle: bool,
     on_click: Option<OnClick>,
@@ -748,6 +762,7 @@ impl SidebarMenuItem {
             submenu_guide: true,
             default_open: false,
             request_open: false,
+            reveal: None,
             click_to_open: false,
             click_to_toggle: false,
             on_click: None,
@@ -808,6 +823,15 @@ impl SidebarMenuItem {
     #[must_use]
     pub fn active(mut self, active: bool) -> Self {
         self.active = active;
+        self
+    }
+
+    /// Ask the enclosing list to show this menu row once, without taking
+    /// focus. Set this when the requested row changes. For a virtualized
+    /// sidebar, first bring its group into range with [`Sidebar::track_scroll`].
+    #[must_use]
+    pub fn request_reveal(mut self, reveal: bool) -> Self {
+        self.reveal = reveal.then(|| Rc::new(std::cell::Cell::new(true)));
         self
     }
 
@@ -952,17 +976,17 @@ impl SidebarMenuItem {
             .tone(Tone::Ink, &theme)
             .when(self.active, |row| {
                 if outline {
-                    row.child(Outline::current(cx, Chamfer::Key, true).plate(
+                    row.child(Outline::of(Radius::Key).plate(
                         Some(theme.panel2()),
                         Some(crate::draw::Border::Solid(theme.signal())),
                     ))
                 } else {
-                    row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                    row.child(chosen_plate(Radius::Key, 0., outer.plate()))
                 }
             })
             .when(!self.active && !self.disabled, |row| {
                 row.group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, theme.panel2()))
+                    .child(hover_plate(Radius::Key, theme.panel2()))
             })
             .when_some(self.icon.clone(), |row, icon| {
                 let color = if self.active {
@@ -993,7 +1017,7 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, Chamfer::Key, true);
+                let shape = Outline::of(Radius::Key);
                 row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
@@ -1077,6 +1101,13 @@ impl SidebarMenuItem {
                 .children(children)
         });
         div()
+            .when_some(self.reveal, |container, pending| {
+                measure_row(container, move |bounds, window, _| {
+                    if pending.replace(false) {
+                        window.request_autoscroll(bounds);
+                    }
+                })
+            })
             .id(id)
             .role(Role::ListItem)
             .w_full()
@@ -1245,10 +1276,10 @@ fn edge_row(
         .relative()
         .when_else(
             selected,
-            |row| row.child(chosen_plate(Chamfer::Key, 0., theme.panel2())),
+            |row| row.child(chosen_plate(Radius::Key, 0., theme.panel2())),
             |row| {
                 row.group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, theme.panel2()))
+                    .child(hover_plate(Radius::Key, theme.panel2()))
             },
         )
         // The style is the content's, inside the row's room, as GPUI Kit's header and footer take it: a height given
@@ -1438,6 +1469,48 @@ mod tests {
             focused(&mut window).contains("Starred"),
             "the closed submenu's rows are passed by"
         );
+    }
+
+    #[gpui::test]
+    fn a_row_inside_a_tall_group_reveals_once_without_focus(cx: &mut TestAppContext) {
+        struct Tall {
+            scroll: gpui::ListState,
+            row: SidebarMenuItem,
+        }
+        impl Render for Tall {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                let menu = SidebarMenu::new()
+                    .children((0..9).map(|_| SidebarMenuItem::new("Other")))
+                    .child(self.row.clone());
+                Sidebar::new("pages")
+                    .track_scroll(&self.scroll)
+                    .child(SidebarGroup::new("Group").child(menu))
+            }
+        }
+        cx.update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light)));
+        let (view, mut window) = crate::test::open(cx, |_, _| Tall {
+            scroll: gpui::ListState::new(1, gpui::ListAlignment::Top, px(120.)),
+            row: SidebarMenuItem::new("Last")
+                .id("last")
+                .active(true)
+                .border_1(),
+        });
+        window.simulate_resize(gpui::size(px(340.), px(130.)));
+        window.run_until_parked();
+        let bottom = |w: &mut VisualTestContext| w.debug_bounds("last").expect("last row").bottom();
+        assert!(bottom(&mut window) > px(130.));
+        view.update(&mut window, |this, cx| {
+            this.row = this.row.clone().request_reveal(true);
+            cx.notify();
+        });
+        window.run_until_parked();
+        assert!(bottom(&mut window) <= px(130.));
+        view.update(&mut window, |this, cx| {
+            this.scroll.scroll_to(gpui::ListOffset::default());
+            cx.notify();
+        });
+        window.run_until_parked();
+        assert!(bottom(&mut window) > px(130.));
     }
 
     /// The last row has a menu of its own, which is one more box around it.

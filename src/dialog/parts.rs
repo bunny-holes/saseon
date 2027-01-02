@@ -272,7 +272,8 @@ impl RenderOnce for DialogClose {
     }
 }
 
-/// GPUI Kit's `DialogAction`: what it holds runs the dialog's OK when pressed, as Return does.
+/// GPUI Kit's `DialogAction`: what it holds runs the dialog's OK when pressed, even in an alert
+/// that opens on Cancel.
 #[derive(IntoElement)]
 pub struct DialogAction {
     children: Vec<AnyElement>,
@@ -304,6 +305,7 @@ impl RenderOnce for DialogAction {
         let (anchor, node) = anchor("dialog-action-anchor", window, cx);
         div()
             .id("dialog-action")
+            .key_context(super::DIALOG_ACTION)
             .child(node)
             .on_click(move |_, window, cx| {
                 anchor.dispatch_action(&Confirm { secondary: false }, window, cx);

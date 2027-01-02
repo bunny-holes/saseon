@@ -1,7 +1,7 @@
 //! A message in a conversation, as GPUI Kit composes it: [`Message`] holds a [`MessageAvatar`], a [`MessageHeader`], a
 //! [`MessageContent`] (usually a [`Bubble`](crate::bubble::Bubble)) and a [`MessageFooter`], at the start or the end of
-//! the line by its [`MessageAlignment`]; [`MessageGroup`] stacks messages. Drawn in the line language: the header and
-//! footer muted at the label's step, the avatar on a square a step off the panel.
+//! the line by its [`MessageAlignment`]; [`MessageGroup`] stacks messages. The header and
+//! footer muted at the label's step, the avatar on a box a step off the panel.
 
 use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
@@ -266,7 +266,7 @@ impl RenderOnce for Message {
     }
 }
 
-/// The slot of a message's avatar: at least 32px, on a square a step off the panel, at the bottom of the message.
+/// The slot of a message's avatar: at least 32px, on a box a step off the panel, at the bottom of the message.
 #[derive(IntoElement)]
 pub struct MessageAvatar {
     style: StyleRefinement,

@@ -3,39 +3,43 @@ source: src/styled.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(320.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 320x320
-quad  #ece8e2  0,0 320x320
-quad  #8f8880  8,40 48x1
-quad  #8f8880  8,41 1x46
-quad  #f4f0ea  9,41 46x46
-quad  #8f8880  55,41 1x46
-quad  #8f8880  8,87 48x1
-quad  #8f8880  24,144 168x1
-path  #ffffff  8,8 106.5x24               corners 8,8 114.5,8 114.5,32 8,32
-path  #dcd6cd  8,8 1.98x1.98              corners 8,8 9.98,8 8,9.98
-path  #dcd6cd  8,8 10.47x10.47            corners 16.48,8 18.47,8 8,18.47 8,16.48
-path  #dcd6cd  8,8 18.95x18.95            corners 24.97,8 26.95,8 8,26.95 8,24.97
-path  #dcd6cd  9.46,8 25.98x24            corners 33.45,8 35.44,8 11.44,32 9.45,32
-path  #dcd6cd  17.94,8 25.98x24           corners 41.94,8 43.92,8 19.92,32 17.94,32
-path  #dcd6cd  26.43,8 25.98x24           corners 50.43,8 52.41,8 28.41,32 26.43,32
-path  #dcd6cd  34.91,8 25.98x24           corners 58.91,8 60.89,8 36.89,32 34.91,32
-path  #dcd6cd  43.4,8 25.98x24            corners 67.4,8 69.38,8 45.38,32 43.4,32
-path  #dcd6cd  51.88,8 25.98x24           corners 75.88,8 77.86,8 53.86,32 51.88,32
-path  #dcd6cd  60.37,8 25.98x24           corners 84.37,8 86.34,8 62.34,32 60.37,32
-path  #dcd6cd  68.85,8 25.98x24           corners 92.85,8 94.84,8 70.84,32 68.85,32
-path  #dcd6cd  77.34,8 25.98x24           corners 101.34,8 103.32,8 79.32,32 77.34,32
-path  #dcd6cd  85.82,8 25.98x24           corners 109.82,8 111.8,8 87.8,32 85.82,32
-path  #dcd6cd  94.31,11.81 20.19x20.19    corners 114.5,11.81 114.5,13.79 96.29,32 94.31,32
-path  #dcd6cd  102.79,20.29 11.71x11.71   corners 114.5,20.3 114.5,22.27 104.77,32 102.8,32
-path  #dcd6cd  111.28,28.78 3.22x3.22     corners 114.5,28.78 114.5,30.76 113.26,32 111.28,32
-path  #8f8880  8,96 24x24                 edges 16 curved
-path  #b8691a  20,96 12.02x21.71          edges 12 curved
-path  #131110  32,153 22x22               corners 32,153 54,153 54,175 32,175
-path  #4a443e  35,156 16x16               corners 35,156 51,156 51,172 35,172
-path  #4a443e  35.01,156.01 15.98x15.98   corners 35.01,156.01 50.99,156.01 50.99,171.99 35.01,171.99
-path  #131110  156,183 52x26              corners 156,183 208,183 208,209 156,209
-path  #8f8880  159,186 23x20              corners 159,186 176,186 182,192 182,206 159,206
-path  #ffffff  165.23,190.73 10.54x10.53  edges 16 curved
-path  #aca59d  192.4,190.78 2.2x10.44     corners 192.4,190.78 194.6,190.78 194.6,201.22 192.4,201.22
-text  #131110  24.5,63.5 14x8.5           glyphs 2
-text  #131110  62,163 45x10.5             glyphs 5
-text  #131110  8,195 45x10.5              glyphs 5
+quad  #ece8e2    0,0 320x320
+quad  #f4f0ea    8,8 106.5x0.65             corners 6
+quad  #f4f0ea    8,8.65 5.18x22.71          corners 6
+quad  #f4f0ea    13.18,8.65 96.14x22.71
+quad  #f4f0ea    109.32,8.65 5.18x22.71     corners 6
+quad  #f4f0ea    8,31.35 106.5x0.65         corners 6
+quad  #dcd6cd00  8,40 48x8.24               border 1 #dcd6cd corners 24
+quad  #f4f0ea    9,41 46x7.24               corners 23
+quad  #dcd6cd00  8,48.24 8.24x31.53         border 1 #dcd6cd corners 24
+quad  #f4f0ea    9,48.24 7.24x31.53         corners 23
+quad  #f4f0ea    16.24,48.24 31.53x31.53
+quad  #f4f0ea    47.76,48.24 7.24x31.53     corners 23
+quad  #dcd6cd00  47.76,48.24 8.24x31.53     border 1 #dcd6cd corners 24
+quad  #dcd6cd00  8,79.76 48x8.24            border 1 #dcd6cd corners 24
+quad  #f4f0ea    9,79.76 46x7.24            corners 23
+quad  #dcd6cd    24,144 168x1
+quad  #ffffff    32,153 22x2.11             corners 5.5
+quad  #a09b9400  32,153 22x2.82             border 1 #a09b94 corners 5.5
+quad  #ffffff    32,155.11 2.11x17.78       corners 5.5
+quad  #ffffff    34.11,155.11 17.78x17.78
+quad  #ffffff    51.89,155.11 2.11x17.78    corners 5.5
+quad  #a09b9400  32,155.82 2.82x16.36       border 1 #a09b94 corners 5.5
+quad  #a09b9400  51.18,155.82 2.82x16.36    border 1 #a09b94 corners 5.5
+quad  #a09b9400  32,172.18 22x2.82          border 1 #a09b94 corners 5.5
+quad  #ffffff    32,172.89 22x2.11          corners 5.5
+quad  #c4beb6    169,183 39x1.92            corners 11
+quad  #c4beb6    169,184.92 6.1x18.16       corners 11
+quad  #c4beb6    175.1,184.92 26.81x18.16
+quad  #c4beb6    201.9,184.92 6.1x18.16     corners 11
+quad  #ffffff    172,186 16x2.84            corners 8
+quad  #ffffff    172,188.84 2.84x10.31      corners 8
+quad  #ffffff    174.84,188.84 10.31x10.31
+quad  #ffffff    185.16,188.84 2.84x10.31   corners 8
+quad  #ffffff    172,199.16 16x2.84         corners 8
+quad  #c4beb6    169,203.08 39x1.92         corners 11
+path  #dcd6cd    8,96 24x24                 edges 16 curved
+path  #b8691a    20,96 12.02x21.71          edges 12 curved
+text  #131110    24.5,63.5 14x8.5           glyphs 2
+text  #131110    62,163 45x10.5             glyphs 5
+text  #131110    8,193 45x10.5              glyphs 5

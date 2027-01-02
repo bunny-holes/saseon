@@ -4,17 +4,25 @@ expression: "scene.draw(gpui :: size(gpui :: px(720.), gpui :: px(110.)), | wind
 ---
 window 720x110
 quad  #1f1c1a    0,0 720x110
-path  #ffffff    252,8 43x36      corners 252,8 287,8 295,16 295,44 252,44
+quad  #4a443e    252,8 43x1.9             corners 6
+quad  #4a443e00  252,8 43x2.67            border 1 #4a443e corners 6
+quad  #4a443e    252,9.9 2.65x32.2        corners 6
+quad  #4a443e    254.65,9.9 37.7x32.2
+quad  #4a443e    292.35,9.9 2.65x32.2     corners 6
+quad  #4a443e00  252,10.67 3.29x30.67     border 1 #4a443e corners 6
+quad  #4a443e00  291.71,10.67 3.29x30.67  border 1 #4a443e corners 6
+quad  #4a443e00  252,41.33 43x2.67        border 1 #4a443e corners 6
+quad  #4a443e    252,42.1 43x1.9          corners 6
 icon  #ffffff    25,18 16x16
 icon  #ffffff    440,18 16x16
-text  #ffffff    47,25 67x10      glyphs 8
-text  #ffffff    153,25 8.5x10    glyphs 1
-text  #ffffff    222,25 8.5x10    glyphs 1
-text  #131110    269,25 8.5x10    glyphs 1
-text  #ffffff    316,25 8.5x10    glyphs 1
-text  #ffffff    385,25 16.5x10   glyphs 2
-text  #ffffff    462,25 33.5x10   glyphs 4
-text  #aca59d    187,25.5 9.5x11  glyphs 1
-text  #aca59d    350,25.5 9.5x11  glyphs 1
+text  #ffffff    47,25 67x10              glyphs 8
+text  #ffffff    153,25 8.5x10            glyphs 1
+text  #ffffff    222,25 8.5x10            glyphs 1
+text  #ffffff    269,25 8.5x10            glyphs 1
+text  #ffffff    316,25 8.5x10            glyphs 1
+text  #ffffff    385,25 16.5x10           glyphs 2
+text  #ffffff    462,25 33.5x10           glyphs 4
+text  #aca59d    187,25.5 9.5x11          glyphs 1
+text  #aca59d    350,25.5 9.5x11          glyphs 1
 icon  #ffffff73  18,66 16x16
 icon  #ffffff    58,66 16x16

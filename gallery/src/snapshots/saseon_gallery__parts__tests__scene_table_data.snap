@@ -5,35 +5,39 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 440x192
-quad  #8f8880  24,24 440x1
-quad  #8f8880  24,25 1x190
-quad  #8f8880  463,25 1x190
+quad  #dcd6cd  24,24 440x1
+quad  #dcd6cd  24,25 1x190
+quad  #dcd6cd  463,25 1x190
 quad  #131110  25,56 438x1
 quad  #ffffff  25,57 438x32
-quad  #8f8880  25,88 438x1
-quad  #f4f0ea  25,153 438x32
-quad  #8f8880  25,184 438x1
-quad  #ffffff  25,185 438x30
-quad  #8f8880  24,215 440x1
-path  #131110  25,89 438x32       corners 25,89 455,89 463,97 463,121 25,121
-icon  #131110  143,34.5 12x12
-text  #6b655e  33,40 50x8.5       glyphs 7
-text  #6b655e  173,40 28.5x8.5    glyphs 4
-text  #6b655e  408,40 28.5x8.5    glyphs 4
-text  #131110  33,71.5 50.5x10    glyphs 6
-text  #131110  173,71.5 84x10     glyphs 10
-text  #131110  386,71.5 50.5x10   glyphs 6
-text  #ffffff  33,103.5 50.5x10   glyphs 6
-text  #ffffff  173,103.5 84x10    glyphs 10
-text  #ffffff  386,103.5 50.5x10  glyphs 6
-text  #131110  33,167.5 50.5x10   glyphs 6
-text  #131110  173,167.5 84x10    glyphs 10
-text  #131110  386,167.5 50.5x10  glyphs 6
-text  #131110  33,199.5 50.5x10   glyphs 6
-text  #131110  173,199.5 84x10    glyphs 10
-text  #131110  386,199.5 50.5x10  glyphs 6
+quad  #dcd6cd  25,88 438x1
+quad  #dcd6cd  25,89 438x0.52            corners 6
+quad  #dcd6cd  25,89.52 6.06x30.97       corners 6
+quad  #dcd6cd  31.06,89.52 425.87x30.97
+quad  #dcd6cd  456.94,89.52 6.06x30.97   corners 6
+quad  #dcd6cd  25,120.48 438x0.52        corners 6
 quad  #ffffff  25,121 438x32
-quad  #8f8880  25,152 438x1
-text  #131110  33,135.5 50.5x10   glyphs 6
-text  #131110  173,135.5 84x10    glyphs 10
-text  #131110  386,135.5 50.5x10  glyphs 6
+quad  #dcd6cd  25,152 438x1
+quad  #f4f0ea  25,153 438x32
+quad  #dcd6cd  25,184 438x1
+quad  #ffffff  25,185 438x30
+quad  #dcd6cd  24,215 440x1
+icon  #131110  143,34.5 12x12
+text  #6b655e  33,40 50x8.5              glyphs 7
+text  #6b655e  173,40 28.5x8.5           glyphs 4
+text  #6b655e  408,40 28.5x8.5           glyphs 4
+text  #131110  33,71.5 50.5x10           glyphs 6
+text  #131110  173,71.5 84x10            glyphs 10
+text  #131110  386,71.5 50.5x10          glyphs 6
+text  #131110  33,103.5 50.5x10          glyphs 6
+text  #131110  173,103.5 84x10           glyphs 10
+text  #131110  386,103.5 50.5x10         glyphs 6
+text  #131110  33,135.5 50.5x10          glyphs 6
+text  #131110  173,135.5 84x10           glyphs 10
+text  #131110  386,135.5 50.5x10         glyphs 6
+text  #131110  33,167.5 50.5x10          glyphs 6
+text  #131110  173,167.5 84x10           glyphs 10
+text  #131110  386,167.5 50.5x10         glyphs 6
+text  #131110  33,199.5 50.5x10          glyphs 6
+text  #131110  173,199.5 84x10           glyphs 10
+text  #131110  386,199.5 50.5x10         glyphs 6

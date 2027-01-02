@@ -3,10 +3,34 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2    0,0 720x240
-path  #131110    24,24 231.18x16      edges 108
-path  #8f8880    243.31,24 117.47x16  edges 52
-path  #6b655ecc  348.9,24 95.1x16     edges 40
-path  #131110    24,64 336.78x16      edges 160
-path  #864e10    348.9,64 62.61x16    edges 24
-path  #6b655ecc  397.63,64 46.37x16   edges 16
+quad  #ece8e2  0,0 720x240
+quad  #6b655e  359,24 2x1.38            corners 1
+quad  #6b655e  359,25.38 0.51x13.25     corners 1
+quad  #6b655e  359.51,25.38 0.98x13.25
+quad  #6b655e  360.49,25.38 0.51x13.25  corners 1
+quad  #dcd6cd  24,28 420x0.5            corners 4
+quad  #131110  24,28 227x0.5            corners 4
+quad  #dcd6cd  24,28.5 4.42x7           corners 4
+quad  #131110  24,28.5 4.36x7           corners 4
+quad  #131110  28.36,28.5 218.28x7
+quad  #dcd6cd  28.42,28.5 411.15x7
+quad  #131110  246.64,28.5 4.36x7       corners 4
+quad  #dcd6cd  439.58,28.5 4.42x7       corners 4
+quad  #dcd6cd  24,35.5 420x0.5          corners 4
+quad  #131110  24,35.5 227x0.5          corners 4
+quad  #6b655e  359,38.62 2x1.38         corners 1
+quad  #6b655e  359,64 2x1.38            corners 1
+quad  #6b655e  359,65.38 0.51x13.25     corners 1
+quad  #6b655e  359.51,65.38 0.98x13.25
+quad  #6b655e  360.49,65.38 0.51x13.25  corners 1
+quad  #dcd6cd  24,68 420x0.5            corners 4
+quad  #864e10  24,68 382x0.5            corners 4
+quad  #dcd6cd  24,68.5 4.42x7           corners 4
+quad  #864e10  24,68.5 4.42x7           corners 4
+quad  #864e10  28.42,68.5 373.17x7
+quad  #dcd6cd  28.42,68.5 411.15x7
+quad  #864e10  401.58,68.5 4.42x7       corners 4
+quad  #dcd6cd  439.58,68.5 4.42x7       corners 4
+quad  #dcd6cd  24,75.5 420x0.5          corners 4
+quad  #864e10  24,75.5 382x0.5          corners 4
+quad  #6b655e  359,78.62 2x1.38         corners 1

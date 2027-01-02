@@ -3,19 +3,19 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-quad  #8f8880  24,24 420x1
-quad  #8f8880  24,25 1x182
-quad  #8f8880  443,25 1x182
-quad  #8f8880  25,125 418x1
-quad  #8f8880  25,166 418x1
-quad  #8f8880  24,207 420x1
-icon  #6b655e  41,37 16x16
-icon  #6b655e  411,37 16x16
-text  #131110  65,44 126x10     glyphs 15
-text  #6b655e  41,78 361x10     glyphs 43
-text  #6b655e  41,98 126x10     glyphs 15
-icon  #6b655e  411,138 16x16
-text  #131110  41,145 243.5x10  glyphs 29
-icon  #6b655e  411,179 16x16
-text  #131110  41,186 226.5x10  glyphs 27
+quad  #ece8e2    0,0 720x240
+quad  #dcd6cd00  24,24 420x2.09            border 1 #dcd6cd corners 8
+quad  #dcd6cd00  24,26.09 5.69x179.82      border 1 #dcd6cd corners 8
+quad  #dcd6cd00  438.31,26.09 5.69x179.82  border 1 #dcd6cd corners 8
+quad  #dcd6cd    25,125 418x1
+quad  #dcd6cd    25,166 418x1
+quad  #dcd6cd00  24,205.91 420x2.09        border 1 #dcd6cd corners 8
+icon  #6b655e    41,37 16x16
+icon  #6b655e    411,37 16x16
+text  #131110    65,44 126x10              glyphs 15
+text  #6b655e    41,78 361x10              glyphs 43
+text  #6b655e    41,98 126x10              glyphs 15
+icon  #6b655e    411,138 16x16
+text  #131110    41,145 243.5x10           glyphs 29
+icon  #6b655e    411,179 16x16
+text  #131110    41,186 226.5x10           glyphs 27

@@ -1,4 +1,4 @@
-//! The icons of the line language: [`IconName`], each glyph by its name, and [`Icon`], a glyph drawn as a status with
+//! Saseon's icons: [`IconName`], each glyph by its name, and [`Icon`], a glyph drawn as a status with
 //! its name, which a screen reader says and a tooltip shows. A control draws its own icon from an [`IconNamed`] (a
 //! button's, a tag's): one of saseon's `IconName`s, or an app's own glyph, an enum of its own that implements the trait
 //! with the path of an SVG its asset source holds, given to saseon's behind it with `Assets::with`. `Icon` is for a glyph

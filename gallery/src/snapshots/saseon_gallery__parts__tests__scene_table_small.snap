@@ -6,9 +6,9 @@ window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 520x140
 quad  #131110  24,48 520x1
-quad  #8f8880  24,77 520x1
-quad  #8f8880  24,106 520x1
-quad  #8f8880  24,135 520x1
+quad  #dcd6cd  24,77 520x1
+quad  #dcd6cd  24,106 520x1
+quad  #dcd6cd  24,135 520x1
 text  #6b655e  32,35.5 50x8.5     glyphs 7
 text  #6b655e  162,35.5 28.5x8.5  glyphs 4
 text  #6b655e  292,35.5 64.5x8.5  glyphs 9

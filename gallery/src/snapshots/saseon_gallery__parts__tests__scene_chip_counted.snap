@@ -4,20 +4,32 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #ffffff73  24,24 91x28
-quad  #8f888073  24,24 91x1
-quad  #ffffff73  127,24 51x28
-quad  #8f888073  127,24 51x1
-quad  #8f888073  24,25 1x26
-quad  #8f888073  84,25 1x26
-quad  #8f888073  114,25 1x26
-quad  #8f888073  127,25 1x26
-quad  #8f888073  154,25 1x26
-quad  #8f888073  177,25 1x26
-quad  #18663473  34,35 6x6
-quad  #8f888073  24,51 91x1
-quad  #8f888073  127,51 51x1
+quad  #ffffff73  24,24 91x0.77             corners 6
+quad  #dcd6cd00  24,24 91x1.72             border 1 #dcd6cd73 corners 6
+quad  #ffffff73  127,24 51x1.24            corners 6
+quad  #dcd6cd00  127,24 51x2.12            border 1 #dcd6cd73 corners 6
+quad  #ffffff73  24,24.77 4.74x26.47       corners 6
+quad  #ffffff73  28.74,24.77 81.53x26.47
+quad  #ffffff73  110.26,24.77 4.74x26.47   corners 6
+quad  #dcd6cd73  84,25 1x26
+quad  #dcd6cd73  154,25 1x26
+quad  #ffffff73  127,25.24 3.61x25.52      corners 6
+quad  #ffffff73  130.61,25.24 43.78x25.52
+quad  #ffffff73  174.39,25.24 3.61x25.52   corners 6
+quad  #dcd6cd00  24,25.72 5.03x24.56       border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  109.97,25.72 5.03x24.56   border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  127,26.12 4.09x23.77      border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  173.91,26.12 4.09x23.77   border 1 #dcd6cd73 corners 6
+quad  #18663473  34,35 6x1.38              corners 3
+quad  #18663473  34,36.38 1.38x3.24        corners 3
+quad  #18663473  35.38,36.38 3.24x3.24
+quad  #18663473  38.62,36.38 1.38x3.24     corners 3
+quad  #18663473  34,39.62 6x1.38           corners 3
+quad  #dcd6cd00  127,49.88 51x2.12         border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  24,50.28 91x1.72          border 1 #dcd6cd73 corners 6
+quad  #ffffff73  127,50.76 51x1.24         corners 6
+quad  #ffffff73  24,51.23 91x0.77          corners 6
 icon  #13111073  133,30 16x16
-text  #13111073  46,37.5 28.5x8.5  glyphs 4
-text  #13111073  92,37.5 14x8.5    glyphs 2
-text  #13111073  162,37.5 7x8.5    glyphs 1
+text  #13111073  46,37.5 28.5x8.5          glyphs 4
+text  #13111073  92,37.5 14x8.5            glyphs 2
+text  #13111073  162,37.5 7x8.5            glyphs 1

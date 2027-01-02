@@ -529,7 +529,8 @@ impl Render for DragPanelPreview {
             .flex()
             .items_center()
             .fill(Fill::Panel, &theme)
-            .rule(Side::Around, Tone::Ink, &theme)
+            .rule(Side::Around, Tone::Hair, &theme)
+            .rounded(crate::draw::Radius::Key)
             .step(Step::Body)
             .child(title_of(&self.panel, window, cx))
     }
@@ -751,7 +752,7 @@ impl TabGroupRenderer for TabBar {
                 let shown = ix == group.active_ix();
                 let closable = group.is_panel_closable(id, cx) && (shown || every_close);
                 let mark = if shown {
-                    variant.mark(gpui::Axis::Horizontal, STRIP, None, cx)
+                    variant.mark(gpui::Axis::Horizontal, STRIP, cx)
                 } else {
                     None
                 };
@@ -865,7 +866,8 @@ impl TabGroupRenderer for TabBar {
                 .w(to.size().width)
                 .h(to.size().height)
                 .fill(Fill::Selection, &theme)
-                .rule(Side::Around, Tone::Ink, &theme)
+                .rule(Side::Around, Tone::Accent, &theme)
+                .rounded(crate::draw::Radius::Key)
                 .into_any_element(),
         )
     }

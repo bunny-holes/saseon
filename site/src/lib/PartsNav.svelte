@@ -20,7 +20,7 @@
           {#each group.parts as name (name)}
             <li>
               {#if name === current}
-                <span class="-mx-2 block bg-plate px-2 py-1 text-onplate cut-tr-key" aria-current="page">{title(partNamed(name)!)}</span>
+                <span class="-mx-2 block bg-plate px-2 py-1 text-onplate rounded-key" aria-current="page">{title(partNamed(name)!)}</span>
               {:else}
                 <a class="text-muted hover:text-ink" href={localizeHref(`/parts/${name}/`)}>{title(partNamed(name)!)}</a>
               {/if}

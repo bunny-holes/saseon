@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use saseon::Sizable as _;
 use saseon::button::{Button, ButtonVariants as _};
-use saseon::draw::{Chamfer, Cut, Lift, cut, plate as outline};
+use saseon::draw::{Lift, Radius, plate as outline};
 use saseon::icon::IconName;
 use saseon::meter::Meter;
 use saseon::plate::Plate;
@@ -88,7 +88,7 @@ fn fills() -> impl IntoElement {
         .gap_by(Space::Gap)
         .children(fills.map(|(name, fill)| {
             Plate::new(name, fill)
-                .cut(cut(Chamfer::Row))
+                .radius(Radius::Row)
                 .w_full()
                 .max_w(saseon::theme::unit(200.))
                 .gap_by(Space::Gap)
@@ -106,7 +106,7 @@ fn fills() -> impl IntoElement {
 
 fn low() -> impl IntoElement {
     Plate::new("low", Fill::Accent)
-        .cut(cut(Chamfer::Row))
+        .radius(Radius::Row)
         .w_full()
         .max_w(px(320.))
         .child(
@@ -128,13 +128,14 @@ fn over(cx: &Context<Demo>) -> impl IntoElement {
             .bottom(along)
             .w(px(180.))
             .h(px(100.))
-            .child(outline(Cut::default(), None, Some(ink)))
+            .child(outline(px(0.), None, Some(ink)))
     });
     div()
         .relative()
         .w_full()
         .max_w(px(320.))
         .h(px(240.))
+        .overflow_hidden()
         .children(sheets)
         .child(
             Plate::new("over", Fill::Accent)

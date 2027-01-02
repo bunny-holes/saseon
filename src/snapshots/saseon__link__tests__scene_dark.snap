@@ -11,4 +11,5 @@ text       #f8b162    46,17 75.5x10   glyphs 9
 text       #ffffff    126,17 50.5x10  glyphs 6
 text       #ffffff    8,43.5 79x8.5   glyphs 11
 text       #aca59d    8,69 58.5x10    glyphs 7
-text       #13111000  13,68 137x7.5   glyphs 19
+underline  #ffffff00  13,76 125.5x1   thickness 1
+text       #ffffff00  13,70 125x7.5   glyphs 19

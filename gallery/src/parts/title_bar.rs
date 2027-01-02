@@ -1,10 +1,8 @@
 //! The examples of [`TitleBar`].
 
 use saseon::ActiveTheme as _;
-use saseon::draw::Cut;
 use saseon::label::Label;
 use saseon::title_bar::{TitleBar, WindowKey};
-use saseon::window_border::WindowBorder;
 use saseon::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
     div, px,
@@ -36,11 +34,9 @@ fn title_bar(cx: &Context<Demo>) -> impl IntoElement {
         .max_w(px(420.))
         .h(px(80.))
         .child(
-            WindowBorder::new().child(
-                TitleBar::new()
-                    .on_close_window(|_, _, _| {})
-                    .child(Label::micro("TITLE").text_color(cx.theme().ink())),
-            ),
+            TitleBar::new()
+                .on_close_window(|_, _, _| {})
+                .child(Label::micro("TITLE").text_color(cx.theme().ink())),
         )
 }
 
@@ -51,15 +47,10 @@ fn close_only(cx: &Context<Demo>) -> impl IntoElement {
         .max_w(px(420.))
         .h(px(80.))
         .child(
-            WindowBorder::new()
-                .cut(Cut::top_right(16.))
-                .marks(false)
-                .child(
-                    TitleBar::new()
-                        .on_close_window(|_, _, _| {})
-                        .keys([WindowKey::Close])
-                        .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
-                ),
+            TitleBar::new()
+                .on_close_window(|_, _, _| {})
+                .keys([WindowKey::Close])
+                .child(Label::micro("PICTURE").text_color(cx.theme().ink())),
         )
 }
 

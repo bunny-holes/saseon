@@ -6,10 +6,10 @@
 */
 @import "./themes/saseon.css";
 
-/* The page's ground and the line language's square corners, in every scheme. */
+/* The page's ground and saseon's corners, in every scheme. */
 :root {
   --color-root-bg-light: var(--color-surface-200);
   --color-root-bg-dark: var(--color-surface-950);
-  --radius-base: 0;
-  --radius-container: 0;
+  --radius-base: 6px;
+  --radius-container: 8px;
 }

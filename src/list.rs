@@ -43,12 +43,12 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use crate::card::{NEW, Parts, dimmed};
-use crate::draw::{Chamfer, Outline, ROW_HOVER, Stroke, chosen_plate, hover_plate};
+use crate::draw::{Outline, ROW_HOVER, Radius, Stroke, chosen_plate, hover_plate};
 use crate::icon::Icon;
-use crate::styled::{Side, ThemeStyled as _};
+use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Fill, Tone, making, turned};
+use crate::theme::{ActiveTheme as _, Tone, making, turned};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 
 type MouseDown = Box<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>;
@@ -66,7 +66,7 @@ type Suffix = Box<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 /// face and the line about it, a fact, in the mono face; put a [`Readout`](crate::readout::Readout) at its end. At any
 /// other size it is as high as what it holds, 52px at least with a title.
 ///
-/// A chosen one turns over: it is the plate, cut at its top right, and all it holds is drawn as it stands on the plate
+/// A chosen one turns over: it is the plate, and all it holds is drawn as it stands on the plate
 /// ([`crate::theme::on_plate`]). A colour the app put on a child itself stays as it is: an app takes that from
 /// [`Theme::inverted`](crate::theme::Theme::inverted) while the row is chosen. In a [`List`], a [`crate::tree::Tree`] or a
 /// [`crate::table::DataTable`] it need not, since `cx.theme()` is that theme there while the app draws a chosen row.
@@ -314,7 +314,7 @@ impl RenderOnce for ListItem {
             crate::styles::StyleSheet::current(cx).outline_selection == Some(true) && titled;
         let invert = state.chosen && !outlined;
         let theme = if invert { outer.inverted() } else { outer };
-        let chamfer = if titled { Chamfer::Row } else { Chamfer::Key };
+        let radius = if titled { Radius::Row } else { Radius::Key };
         let large = self.size.map_or_else(
             || {
                 crate::styles::StyleSheet::current(cx)
@@ -374,7 +374,7 @@ impl RenderOnce for ListItem {
             .step(Step::Body)
             .map(|row| {
                 if outlined {
-                    let shape = Outline::current(cx, chamfer, true);
+                    let shape = Outline::of(radius);
                     let border = state
                         .chosen
                         .then(|| crate::draw::Border::Solid(outer.signal()));
@@ -389,10 +389,11 @@ impl RenderOnce for ListItem {
                     row.tone(Tone::Ink, &theme)
                         .border_b(px(Stroke::Hair.px()))
                         .border_color(gpui::transparent_black())
-                        .child(chosen_plate(chamfer, Stroke::Hair.px(), outer.plate()))
+                        .child(chosen_plate(radius, Stroke::Hair.px(), outer.plate()))
                 } else {
-                    row.fill(Fill::Panel, &theme)
-                        .rule(Side::Bottom, Tone::Hair, &theme)
+                    // The room between the rows parts them, and keeps the place of a chosen one.
+                    row.border_b(px(Stroke::Hair.px()))
+                        .border_color(gpui::transparent_black())
                 }
             })
             .when(interactive && !state.chosen, |row| {
@@ -402,7 +403,7 @@ impl RenderOnce for ListItem {
                         .absolute()
                         .inset_0()
                         .group(ROW_HOVER)
-                        .child(hover_plate(chamfer, theme.panel2())),
+                        .child(hover_plate(radius, theme.panel2())),
                 )
             })
             .when(!off, |row| {
@@ -426,12 +427,19 @@ impl RenderOnce for ListItem {
                     div()
                         .absolute()
                         .inset_0()
+                        .rounded(crate::draw::Radius::Key)
                         .border_1()
                         .border_color(theme.hair()),
                 )
             })
             .when(state.new, |row| {
-                row.child(div().flex_none().size(unit(NEW)).bg(theme.ring()))
+                row.child(
+                    div()
+                        .flex_none()
+                        .size(unit(NEW))
+                        .rounded_full()
+                        .bg(theme.ring()),
+                )
             })
             .children(self.leading.map(|leading| div().flex_none().child(leading)))
             .child(div().flex_1().min_w_0().children(words).children(children))
@@ -448,7 +456,7 @@ impl RenderOnce for ListItem {
                 )
             })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, chamfer, true);
+                let shape = Outline::of(radius);
                 // The ring stands round the row, on what the row stands on.
                 row.child(shape.focus(outer.ring()))
             })

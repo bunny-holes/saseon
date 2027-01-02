@@ -18,7 +18,7 @@ mod comparison;
 const SHORT_NAME: &str = "saseon";
 const NAME: &str = "saseon";
 const INITIAL_SCHEME: Option<&Scheme> = Some(&Scheme::SASEON);
-const FOOT_INSET: f32 = ui::window_border::WINDOW_CUT;
+const FOOT_INSET: f32 = 0.;
 
 fn init_theme(
     mode: Option<ThemeMode>,
@@ -66,24 +66,17 @@ fn sidebar_menu(
     SidebarMenu::new().child(header.mt(px(if folded { 12. } else { 8. })))
 }
 
-const BACKGROUNDS: &[&str] = &["Ground", "Panel", "Panel 2", "Hatch"];
+const BACKGROUNDS: &[&str] = &["Ground", "Panel", "Panel 2"];
 
 fn background_color(index: usize, cx: &App) -> ui::Hsla {
     use ui::ActiveTheme as _;
     let theme = cx.theme();
-    [theme.ground(), theme.panel(), theme.panel2(), theme.panel()][index]
+    [theme.ground(), theme.panel(), theme.panel2()][index]
 }
 
 fn backdrop(index: usize, cx: &App) -> impl ui::IntoElement {
-    use ui::{
-        ActiveTheme as _, IntoElement as _, Styled as _, div,
-        draw::{Cut, hatch},
-    };
-    let color = background_color(index, cx);
-    if index == 3 {
-        return hatch(Cut::default(), cx.theme().faint(), color).into_any_element();
-    }
-    div().absolute().inset_0().bg(color).into_any_element()
+    use ui::{Styled as _, div};
+    div().absolute().inset_0().bg(background_color(index, cx))
 }
 
 fn main() {

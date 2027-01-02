@@ -231,27 +231,6 @@ mod tests {
     }
 
     #[test]
-    fn the_foreground_of_a_plate_comes_from_the_same_mode_as_its_background() {
-        static SKIN: std::sync::LazyLock<Scheme> = std::sync::LazyLock::new(|| {
-            let css = format!(
-                "{CSS}
-                :root {{ --background: oklch(.98 .01 50); --foreground: oklch(.16 0 0) }}
-                .dark {{ --background: oklch(.22 0 0); --foreground: oklch(.92 0 0) }}"
-            );
-            import(&Scheme::SILSEON, &css).expect("asymmetric light and dark")
-        });
-        for mode in ThemeMode::ALL {
-            let theme = crate::theme::Theme::new(&SKIN, mode);
-            let plate = theme.inverted();
-            assert_eq!(plate.panel(), theme.ink());
-            assert_eq!(plate.ink(), theme.panel());
-            assert_eq!(plate.inverted().ink(), theme.ink());
-            assert_eq!(plate.floating(), theme);
-            assert_eq!(theme.signal(), theme.accent());
-        }
-    }
-
-    #[test]
     fn a_later_rule_overrides_a_single_token() {
         let css = format!("{CSS} /* more */ .dark {{ --primary: oklch(0.8 0.03 42) }}");
         let scheme = import(&Scheme::SASEON, &css).expect("valid rule");

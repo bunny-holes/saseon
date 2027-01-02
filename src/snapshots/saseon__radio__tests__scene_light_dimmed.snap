@@ -3,13 +3,28 @@ source: src/radio.rs
 expression: "scene.draw(size(px(400.), px(160.)), |_, cx|\n{ cx.new(|_| Probe { chosen, disabled }) })"
 ---
 window 400x160
-path  #131110    100,100 22x22              edges 32
-path  #ffffff8c  100,100 22x22              edges 32
-path  #ffd5a8    103,103 16x16              edges 32
-path  #f8b162    103.01,103.76 15.98x15.23  edges 34
-path  #131110    100,130 22x22              edges 32
-path  #ffffff8c  100,130 22x22              edges 32
-path  #4a443e    103,133 16x16              edges 32
-path  #4a443e    103.01,133.01 15.98x15.98  edges 32
+quad  #f5a34d73  100,100 22x3.72            corners 11
+quad  #f5a34d00  100,100 22x4.43            border 1 #f5a34d73 corners 11
+quad  #f5a34d73  100,103.72 3.72x14.56      corners 11
+quad  #f5a34d73  103.72,103.72 14.56x14.56
+quad  #f5a34d73  118.28,103.72 3.72x14.56   corners 11
+quad  #f5a34d00  100,104.43 4.43x13.14      border 1 #f5a34d73 corners 11
+quad  #f5a34d00  117.57,104.43 4.43x13.14   border 1 #f5a34d73 corners 11
+quad  #180f0973  106.5,106.5 9x1.82         corners 4.5
+quad  #180f0973  106.5,108.32 1.82x5.36     corners 4.5
+quad  #180f0973  108.32,108.32 5.36x5.36
+quad  #180f0973  113.68,108.32 1.82x5.36    corners 4.5
+quad  #180f0973  106.5,113.68 9x1.82        corners 4.5
+quad  #f5a34d00  100,117.57 22x4.43         border 1 #f5a34d73 corners 11
+quad  #f5a34d73  100,118.28 22x3.72         corners 11
+quad  #ffffff73  100,130 22x3.72            corners 11
+quad  #a09b9400  100,130 22x4.43            border 1 #a09b9473 corners 11
+quad  #ffffff73  100,133.72 3.72x14.56      corners 11
+quad  #ffffff73  103.72,133.72 14.56x14.56
+quad  #ffffff73  118.28,133.72 3.72x14.56   corners 11
+quad  #a09b9400  100,134.43 4.43x13.14      border 1 #a09b9473 corners 11
+quad  #a09b9400  117.57,134.43 4.43x13.14   border 1 #a09b9473 corners 11
+quad  #a09b9400  100,147.57 22x4.43         border 1 #a09b9473 corners 11
+quad  #ffffff73  100,148.28 22x3.72         corners 11
 text  #13111073  130,110 45x10.5            glyphs 5
 text  #13111073  130,140 36x10.5            glyphs 4

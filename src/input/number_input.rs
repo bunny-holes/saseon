@@ -9,7 +9,7 @@ pub use gpui_base::input::{NumberInputEvent, NumberStep};
 
 use super::{InputState, dress};
 use crate::button::height;
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_visible};
 use crate::icon::IconName;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::theme::sized;
@@ -114,7 +114,8 @@ impl RenderOnce for NumberInput {
         let height = height(self.size);
         let small = height < 36.;
         let focused = focus.is_focused(window);
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
+        let shape = draw::Outline::of(draw::Radius::Key);
         let side = height - 2.;
         let step = move |button: gpui_base::Button, icon: IconName, name: &'static str| {
             button
@@ -155,11 +156,11 @@ impl RenderOnce for NumberInput {
             .w_full()
             .h(sized(self.size, height))
             .when(self.appearance, |frame| {
-                frame.bg(theme.panel()).border_1().border_color(if focused {
-                    theme.ink()
-                } else {
-                    theme.hair()
-                })
+                frame
+                    .bg(theme.panel())
+                    .border_1()
+                    .border_color(theme.field_edge(focused))
+                    .rounded(shape.radius())
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
@@ -169,9 +170,6 @@ impl RenderOnce for NumberInput {
             .text_color(theme.ink())
             .refine_style(&self.style)
             .when(self.disabled, |frame| frame.opacity(Fade::Disabled.share()))
-            .when(keyboard, |frame| {
-                frame.child(focus_ring(draw::Cut::default(), theme.ring()))
-            })
     }
 }
 

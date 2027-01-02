@@ -3,6 +3,6 @@ source: src/message_scroller.rs
 expression: drawn
 ---
 window 320x400
-quad  #8f8880  0,319 320x1
-quad  #8f8880  0,359 320x1
-quad  #8f8880  0,399 320x1
+quad  #dcd6cd  0,319 320x1
+quad  #dcd6cd  0,359 320x1
+quad  #dcd6cd  0,399 320x1

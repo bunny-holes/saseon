@@ -25,8 +25,7 @@ const LINE: f32 = 16.;
 type Clicks = Rc<dyn Fn(&Vec<usize>, &mut Window, &mut App)>;
 
 /// GPUI Kit's `ButtonGroup` in saseon's lines: [`Button`]s joined edge to edge, their lines shared, in a row or a
-/// column ([`Self::layout`]). Only the bottom left and top right of the group are cut by default.
-/// Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
+/// column ([`Self::layout`]). Filled buttons are parted by a seam. [`Self::on_click`] gives the app which buttons are
 /// pressed (the one pressed, or with [`Self::multiple`] every selected one with the pressed one turned over), after the
 /// button's own `on_click`. The group sets its buttons' [`Self::outline`], variant, size and disabled state.
 ///
@@ -234,16 +233,14 @@ impl RenderOnce for ButtonGroup {
         let plate = buttons
             .iter()
             .all(|button| matches!(button.kind().0, super::Kind::Primary | super::Kind::Plate));
-        let case = super::group_cut(cx);
         let last = buttons.len().saturating_sub(1);
-        let (bottom_left, top_right) = if horizontal { (0, last) } else { (last, 0) };
         let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
         // Where the buttons have a line round them it goes on past the divider, which is a gap between two of theirs.
         // Among ghosts, which have none, it is a hair line, and among filled ones the ground alone.
         let lined =
             |button: &Button| button.outline || matches!(button.kind().0, super::Kind::Line);
         let lined = buttons.iter().all(lined);
-        let (ink, hair) = (cx.theme().ink(), cx.theme().hair());
+        let (ink, hair) = (cx.theme().hair(), cx.theme().hair());
         let dividers = self.dividers;
         let parted = move |ix: usize| ix > 0 && dividers.contains(&ix);
         let divider = move || {
@@ -283,8 +280,10 @@ impl RenderOnce for ButtonGroup {
                     .into_iter()
                     .enumerate()
                     .flat_map(move |(ix, mut button)| {
-                        button.cut.get_or_insert_with(|| {
-                            super::end_cut(case, ix == bottom_left, ix == top_right)
+                        button.ends = Some(super::Ends {
+                            horizontal,
+                            first: ix == 0,
+                            last: ix == last,
                         });
                         if let Some(clicks) = self.on_click.clone() {
                             let own = button.action.take();

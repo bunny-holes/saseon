@@ -3,19 +3,27 @@ source: src/command.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (|window, cx| Probe::new(\"xyz\", window, cx))(window, cx)) })"
 ---
 window 320x120
-quad  #ece8e2  0,0 320x120
-quad  #ffffff  8,8 304x79
-quad  #8f8880  8,8 304x1
-quad  #8f8880  8,9 1x77
-quad  #8f8880  311,9 1x77
-quad  #ffffff  13,13 294x28
-quad  #8f8880  13,13 294x1
-quad  #8f8880  13,14 1x26
-quad  #8f8880  306,14 1x26
-quad  #8f8880  13,40 294x1
-quad  #8f8880  9,45 302x1
-quad  #8f8880  8,86 304x1
-icon  #6b655e  22,19 16x16
-icon  #131110  283,19 16x16
-text  #131110  46,26.5 21x8.5  glyphs 3
-text  #6b655e  117.5,65 84x10  glyphs 10
+quad  #ece8e2    0,0 320x120
+quad  #ffffff    8,8 304x0.76              corners 8
+quad  #dcd6cd00  8,8 304x1.73              border 1 #dcd6cd corners 8
+quad  #ffffff    8,8.76 6.49x77.49         corners 8
+quad  #ffffff    14.49,8.76 291.02x77.49
+quad  #ffffff    305.51,8.76 6.49x77.49    corners 8
+quad  #dcd6cd00  8,9.73 6.74x75.55         border 1 #dcd6cd corners 8
+quad  #dcd6cd00  305.26,9.73 6.74x75.55    border 1 #dcd6cd corners 8
+quad  #ffffff    13,13 294x0.53            corners 6
+quad  #dcd6cd00  13,13 294x1.52            border 1 #dcd6cd corners 6
+quad  #ffffff    13,13.53 5.93x26.95       corners 6
+quad  #ffffff    18.93,13.53 282.14x26.95
+quad  #ffffff    301.07,13.53 5.93x26.95   corners 6
+quad  #dcd6cd00  13,14.52 6.03x24.95       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  300.97,14.52 6.03x24.95   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  13,39.48 294x1.52         border 1 #dcd6cd corners 6
+quad  #ffffff    13,40.47 294x0.53         corners 6
+quad  #dcd6cd    9,45 302x1
+quad  #dcd6cd00  8,85.27 304x1.73          border 1 #dcd6cd corners 8
+quad  #ffffff    8,86.24 304x0.76          corners 8
+icon  #6b655e    22,19 16x16
+icon  #131110    283,19 16x16
+text  #131110    46,26.5 21x8.5            glyphs 3
+text  #6b655e    117.5,65 84x10            glyphs 10

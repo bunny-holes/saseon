@@ -8,11 +8,11 @@ panel        #ffffff
 panel2       #f4f0ea
 ink          #131110
 muted        #6b655e
-hair         #8f8880
+hair         #dcd6cd
 faint        #dcd6cd
 accent       #ff682a
-plate        #131110
-onplate      #ffffff
+plate        #dcd6cd
+onplate      #131110
 onaccent     #190f0b
 signal       #b13c16
 ring         #d74b17

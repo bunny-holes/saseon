@@ -3,19 +3,34 @@ source: src/dialog/alert_dialog.rs
 expression: "scene.draw(size(px(560.), px(400.)), |_, cx| cx.new(|_| Probe { make }))"
 ---
 window 560x400
-path  #ffffff    100,100 400x199     corners 100,100 478,100 500,122 500,299 100,299
-path  #131110    100,100 400x199     edges 21
-path  #00000026  116,116 400x199     edges 10
-path  #f5a34d    378,250 109x36      corners 378,250 479,250 487,258 487,286 378,286
-path  #f5a34d    378,250 109x36      edges 21
-text  #131110    185,134.5 192x14    glyphs 16
-text  #6b655e    185,163.5 260.5x10  glyphs 31
-text  #6b655e    185,184.5 268.5x10  glyphs 32
-text  #6b655e    185,205.5 42x10     glyphs 5
-icon  #131110    278,260 16x16
-icon  #180f09    395,260 16x16
-text  #131110    302,267 50.5x10     glyphs 6
-text  #180f09    419,267 50.5x10     glyphs 6
-quad  #f5a34d    121,121 48x48
-quad  #8f8880    101,237 398x1
-icon  #180f09    133,133 24x24
+shadow  #0000000f  100,101 400x199              blur 3
+shadow  #0000001b  100,112.5 400x199.5          blur 38.4
+quad    #ffffff    100,100 400x1.55             corners 10
+quad    #dcd6cd00  100,100 400x2.44             border 1 #dcd6cd corners 10
+quad    #ffffff    100,101.55 6.05x195.91       corners 10
+quad    #ffffff    106.05,101.55 387.91x195.91
+quad    #ffffff    493.95,101.55 6.05x195.91    corners 10
+quad    #dcd6cd00  100,102.44 6.49x194.12       border 1 #dcd6cd corners 10
+quad    #dcd6cd00  493.51,102.44 6.49x194.12    border 1 #dcd6cd corners 10
+quad    #f5a34d    121,121 48x2.84              corners 8
+quad    #f5a34d    121,123.84 2.84x42.31        corners 8
+quad    #f5a34d    123.84,123.84 42.31x42.31
+quad    #f5a34d    166.16,123.84 2.84x42.31     corners 8
+quad    #f5a34d    121,166.16 48x2.84           corners 8
+quad    #dcd6cd    101,237 398x1
+quad    #f5a34d    378,250 109x0.8              corners 6
+quad    #f5a34d    378,250.8 4.62x34.39         corners 6
+quad    #f5a34d    382.62,250.8 99.76x34.39
+quad    #f5a34d    482.38,250.8 4.62x34.39      corners 6
+quad    #f5a34d    378,285.2 109x0.8            corners 6
+quad    #dcd6cd00  100,296.56 400x2.44          border 1 #dcd6cd corners 10
+quad    #ffffff    100,297.45 400x1.55          corners 10
+icon    #180f09    133,133 24x24
+text    #131110    185,134.5 192x14             glyphs 16
+text    #6b655e    185,163.5 260.5x10           glyphs 31
+text    #6b655e    185,184.5 268.5x10           glyphs 32
+text    #6b655e    185,205.5 42x10              glyphs 5
+icon    #131110    278,260 16x16
+icon    #180f09    395,260 16x16
+text    #131110    302,267 50.5x10              glyphs 6
+text    #180f09    419,267 50.5x10              glyphs 6

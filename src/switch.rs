@@ -27,32 +27,33 @@ struct Measures {
 impl Measures {
     /// The measures at `size`.
     const fn of(size: Size) -> Self {
+        // A switch is no taller than the words beside it.
         match size {
             Size::XSmall => Self {
-                width: 32.,
-                height: 18.,
-                row: 18.,
+                width: 28.,
+                height: 16.,
+                row: 16.,
                 icon: 14.,
                 title: 12.,
             },
             Size::Small => Self {
-                width: 42.,
-                height: 22.,
-                row: 22.,
+                width: 35.,
+                height: 20.,
+                row: 20.,
                 icon: 16.,
                 title: 13.,
             },
             Size::Large => Self {
-                width: 64.,
-                height: 32.,
-                row: 32.,
+                width: 46.,
+                height: 26.,
+                row: 26.,
                 icon: 22.,
                 title: 17.,
             },
             Size::Medium | Size::Size(_) => Self {
-                width: 52.,
-                height: 26.,
-                row: 26.,
+                width: 39.,
+                height: 22.,
+                row: 22.,
                 icon: 20.,
                 title: 15.,
             },
@@ -86,7 +87,7 @@ const LEADING: f32 = 1.375;
 /// [`icon`](Self::icon) if it has one, then the label, which also names it, and the switch at the right. The icon is ink
 /// while the switch is on and muted while it is off, and the whole line dims with the switch.
 ///
-/// It is [`Sizable`], as GPUI Kit's switch is: Medium, the default, is the draft's 42 by 22.
+/// It is [`Sizable`], as GPUI Kit's switch is: Medium, the default, is 39 by 22.
 #[derive(IntoElement)]
 pub struct Switch {
     id: ElementId,
@@ -213,7 +214,8 @@ impl RenderOnce for Switch {
             .clone();
         let keyboard = focus_visible(&focus, window);
         let checked = self.checked;
-        let measures = Measures::of(self.size).at(window);
+        let measures = Measures::of(self.size);
+        let measures = measures.at(window);
         let name = self.name();
         #[cfg(feature = "test-support")]
         let trace = name.clone();

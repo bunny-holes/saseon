@@ -10,7 +10,7 @@ use gpui::{
 use gpui_base as base;
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
@@ -116,7 +116,7 @@ impl ParentElement for AccordionItem {
 ///
 /// # fn view(open: usize) -> impl IntoElement {
 /// Accordion::new("faq")
-///     .item(|item| item.title("What is it?").open(open == 0).child("A line language."))
+///     .item(|item| item.title("What is it?").open(open == 0).child("A design system."))
 ///     .item(|item| item.title("Is it free?").open(open == 1).child("Yes."))
 ///     .on_toggle_click(|open, _, _| { let _ = open; })
 /// # }
@@ -214,7 +214,10 @@ impl RenderOnce for Accordion {
             .flex_col()
             .w_full()
             .when(self.bordered, |accordion| {
-                accordion.border_1().border_color(theme.hair())
+                accordion
+                    .rounded(crate::draw::Radius::Row)
+                    .border_1()
+                    .border_color(theme.hair())
             });
         for (ix, item) in self.items.into_iter().enumerate() {
             let disabled = self.disabled || item.disabled;
@@ -285,7 +288,7 @@ impl RenderOnce for Accordion {
                         .text_color(theme.muted()),
                 )
                 .when(keyboard, |trigger| {
-                    trigger.child(focus_ring(Cut::default(), theme.ring()))
+                    trigger.child(focus_ring(Radius::Key, theme.ring()))
                 })
                 .refine_style(&item.title_style);
             let mut panel = base::AccordionPanel::new()
@@ -337,7 +340,7 @@ mod tests {
                         item.title("What is it?")
                             .icon(IconName::Info)
                             .open(self.open.contains(&0))
-                            .child("A line language for GPUI.")
+                            .child("A design system for GPUI.")
                     })
                     .item(|item| {
                         item.title("Is it free?")

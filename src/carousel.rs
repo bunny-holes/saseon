@@ -18,7 +18,7 @@ use saseon_kit::carousel as kit;
 pub use saseon_kit::carousel::{CarouselContent, CarouselEvent, CarouselItem, CarouselState};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Cut, focus_ring};
+use crate::draw::{Radius, focus_ring};
 use crate::icon::IconName;
 use crate::styled::FocusableExt;
 use crate::theme::ActiveTheme as _;
@@ -44,7 +44,7 @@ impl Carousel {
                 div()
                     .relative()
                     .size_full()
-                    .child(focus_ring(Cut::default(), cx.theme().ring()))
+                    .child(focus_ring(Radius::Key, cx.theme().ring()))
                     .into_any_element()
             }),
         }

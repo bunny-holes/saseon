@@ -4,167 +4,299 @@ expression: all
 ---
 rest
 window 240x200
-quad  #ffffff  24,84 28x28
-quad  #981a1a  24,84 28x1
-quad  #981a1a  24,85 1x26
-quad  #981a1a  51,85 1x26
-quad  #981a1a  24,111 28x1
-quad  #ffffff  24,136 76x36
-quad  #131110  24,136 76x1
-quad  #131110  24,137 1x34
-quad  #131110  99,137 1x34
-quad  #131110  24,171 76x1
-path  #f5a34d  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
-icon  #180f09  41,34 16x16
-text  #180f09  63,41 33.5x10  glyphs 4
-icon  #981a1a  30,90 16x16
-text  #131110  41,153 42x10   glyphs 5
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #f5a34d00  24,24 90x1.86             border 1 #f5a34d corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #f5a34d00  24,25.86 4.64x32.28       border 1 #f5a34d corners 6
+quad  #f5a34d00  109.36,25.86 4.64x32.28   border 1 #f5a34d corners 6
+quad  #f5a34d00  24,58.14 90x1.86          border 1 #f5a34d corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
 the pointer on it
 window 240x200
-quad  #ffffff    24,84 28x28
-quad  #981a1a    24,84 28x1
-quad  #981a1a    24,85 1x26
-quad  #981a1a    51,85 1x26
-quad  #981a1a    24,111 28x1
-quad  #ffffff    24,136 76x36
-quad  #131110    24,136 76x1
-quad  #131110    24,137 1x34
-quad  #131110    99,137 1x34
-quad  #131110    24,171 76x1
-path  #f5a34d    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-path  #474545    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-icon  #ffffff    41,34 16x16
-text  #ffffff    63,41 33.5x10          glyphs 4
-text  #ffffff00  25,75 86x7.5           glyphs 12
-icon  #981a1a    30,90 16x16
-text  #131110    41,153 42x10           glyphs 5
-path  #131110    30.25,20.25 39.5x39.5  edges 16 curved
-path  #ffffff    31,21 38x38            edges 8 curved
-path  #131110    47.5,37.5 5x5          edges 8 curved
+quad  #df9447    24,24 90x0.93             corners 6
+quad  #df944700  24,24 90x1.86             border 1 #df9447 corners 6
+quad  #df9447    24,24.93 4.27x34.14       corners 6
+quad  #df9447    28.27,24.93 81.46x34.14
+quad  #df9447    109.73,24.93 4.27x34.14   corners 6
+quad  #df944700  24,25.86 4.64x32.28       border 1 #df9447 corners 6
+quad  #df944700  109.36,25.86 4.64x32.28   border 1 #df9447 corners 6
+quad  #df944700  24,58.14 90x1.86          border 1 #df9447 corners 6
+quad  #df9447    24,59.07 90x0.93          corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+text  #13111000  29,77 79x7.5              glyphs 12
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
+path  #131110    30.25,20.25 39.5x39.5     edges 16 curved
+path  #ffffff    31,21 38x38               edges 8 curved
+path  #131110    47.5,37.5 5x5             edges 8 curved
 held halfway
 window 240x200
-quad  #ffffff  24,84 28x28
-quad  #981a1a  24,84 28x1
-quad  #981a1a  24,85 1x26
-quad  #981a1a  51,85 1x26
-quad  #981a1a  24,111 28x1
-quad  #ffffff  24,136 76x36
-quad  #131110  24,136 76x1
-quad  #131110  24,137 1x34
-quad  #131110  99,137 1x34
-quad  #131110  24,171 76x1
-path  #131110  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-icon  #ffffff  41,34 16x16
-text  #ffffff  63,41 33.5x10          glyphs 4
-icon  #981a1a  30,90 16x16
-text  #131110  41,153 42x10           glyphs 5
-path  #f5a34d  50,19 21x42            edges 10 curved
-path  #131110  30.25,20.25 39.5x39.5  edges 16 curved
-path  #ffffff  31,21 38x38            edges 8 curved
-path  #131110  47.5,37.5 5x5          edges 8 curved
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #f5a34d00  24,24 90x1.86             border 1 #f5a34d corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #f5a34d00  24,25.86 4.64x32.28       border 1 #f5a34d corners 6
+quad  #f5a34d00  109.36,25.86 4.64x32.28   border 1 #f5a34d corners 6
+quad  #f5a34d00  24,58.14 90x1.86          border 1 #f5a34d corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
+path  #f5a34d    50,19 21x42               edges 10 curved
+path  #131110    30.25,20.25 39.5x39.5     edges 16 curved
+path  #ffffff    31,21 38x38               edges 8 curved
+path  #131110    47.5,37.5 5x5             edges 8 curved
 held halfway by Space
 window 240x200
-quad       #131110  16,65 105.5x21
-quad       #131110  16,65 105.5x1
-quad       #131110  16,66 1x19
-quad       #131110  120.5,66 1x19
-quad       #ffffff  24,84 28x28
-quad       #981a1a  24,84 28x1
-quad       #131110  16,85 105.5x1
-quad       #981a1a  24,85 1x26
-quad       #981a1a  51,85 1x26
-quad       #981a1a  24,111 28x1
-quad       #ffffff  24,136 76x36
-quad       #131110  24,136 76x1
-quad       #131110  24,137 1x34
-quad       #131110  99,137 1x34
-quad       #131110  24,171 76x1
-path       #131110  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-underline  #ffffff  63,48.5 33.5x1         thickness 1
-icon       #ffffff  41,34 16x16
-text       #ffffff  63,41 33.5x10          glyphs 4
-text       #ffffff  25,75 86x7.5           glyphs 12
-icon       #981a1a  30,90 16x16
-text       #131110  41,153 42x10           glyphs 5
-path       #b8691a  20.5,20.5 97x43        edges 21
-path       #f5a34d  69,21 21x42            edges 10 curved
-path       #131110  49.25,22.25 39.5x39.5  edges 16 curved
-path       #ffffff  50,23 38x38            edges 8 curved
-path       #131110  66.5,39.5 5x5          edges 8 curved
+quad  #b8691a00  20.5,20.5 97x2.77         border 1.5 #b8691a corners 10.5
+quad  #b8691a00  20.5,23.27 7.35x37.46     border 1.5 #b8691a corners 10.5
+quad  #b8691a00  110.15,23.27 7.35x37.46   border 1.5 #b8691a corners 10.5
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #13111000  24,24 90x1.86             border 1 #131110 corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #13111000  24,25.86 4.64x32.28       border 1 #131110 corners 6
+quad  #13111000  109.36,25.86 4.64x32.28   border 1 #131110 corners 6
+quad  #13111000  24,58.14 90x1.86          border 1 #131110 corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #b8691a00  20.5,60.73 97x2.77        border 1.5 #b8691a corners 10.5
+quad  #dcd6cd    20,65 98x0.69             corners 6
+quad  #dcd6cd00  20,65 98x1.66             border 1 #dcd6cd corners 6
+quad  #dcd6cd    20,65.69 5.02x23.63       corners 6
+quad  #dcd6cd    25.02,65.69 87.97x23.63
+quad  #dcd6cd    112.98,65.69 5.02x23.63   corners 6
+quad  #dcd6cd00  20,66.66 5.26x21.69       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  112.74,66.66 5.26x21.69   border 1 #dcd6cd corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  20,88.34 98x1.66          border 1 #dcd6cd corners 6
+quad  #dcd6cd    20,89.31 98x0.69          corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+text  #131110    29,77 79x7.5              glyphs 12
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
+path  #f5a34d    69,21 21x42               edges 10 curved
+path  #131110    49.25,22.25 39.5x39.5     edges 16 curved
+path  #ffffff    50,23 38x38               edges 8 curved
+path  #131110    66.5,39.5 5x5             edges 8 curved
 let go at half, emptying
 window 240x200
-quad  #ffffff    24,84 28x28
-quad  #981a1a    24,84 28x1
-quad  #981a1a    24,85 1x26
-quad  #981a1a    51,85 1x26
-quad  #981a1a    24,111 28x1
-quad  #ffffff    24,136 76x36
-quad  #131110    24,136 76x1
-quad  #131110    24,137 1x34
-quad  #131110    99,137 1x34
-quad  #131110    24,171 76x1
-path  #f5a34d    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-path  #474545    24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-icon  #ffffff    41,34 16x16
-text  #ffffff    63,41 33.5x10          glyphs 4
-icon  #981a1a    30,90 16x16
-text  #131110    41,153 42x10           glyphs 5
-path  #f5a34d50  50,19 17.57x11.68      edges 6 curved
-path  #131110    30.25,20.25 39.5x39.5  edges 16 curved
-path  #ffffff    31,21 38x38            edges 8 curved
-path  #131110    47.5,37.5 5x5          edges 8 curved
+quad  #df9447    24,24 90x0.93             corners 6
+quad  #df944700  24,24 90x1.86             border 1 #df9447 corners 6
+quad  #df9447    24,24.93 4.27x34.14       corners 6
+quad  #df9447    28.27,24.93 81.46x34.14
+quad  #df9447    109.73,24.93 4.27x34.14   corners 6
+quad  #df944700  24,25.86 4.64x32.28       border 1 #df9447 corners 6
+quad  #df944700  109.36,25.86 4.64x32.28   border 1 #df9447 corners 6
+quad  #df944700  24,58.14 90x1.86          border 1 #df9447 corners 6
+quad  #df9447    24,59.07 90x0.93          corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
+path  #f5a34d50  50,19 17.57x11.68         edges 6 curved
+path  #131110    30.25,20.25 39.5x39.5     edges 16 curved
+path  #ffffff    31,21 38x38               edges 8 curved
+path  #131110    47.5,37.5 5x5             edges 8 curved
 done
 window 240x200
-quad  #ffffff  24,84 28x28
-quad  #981a1a  24,84 28x1
-quad  #981a1a  24,85 1x26
-quad  #981a1a  51,85 1x26
-quad  #981a1a  24,111 28x1
-quad  #ffffff  24,136 76x36
-quad  #131110  24,136 76x1
-quad  #131110  24,137 1x34
-quad  #131110  99,137 1x34
-quad  #131110  24,171 76x1
-path  #131110  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
-icon  #ffffff  41,34 16x16
-text  #ffffff  63,41 33.5x10  glyphs 4
-icon  #981a1a  30,90 16x16
-text  #131110  41,153 42x10   glyphs 5
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #f5a34d00  24,24 90x1.86             border 1 #f5a34d corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #f5a34d00  24,25.86 4.64x32.28       border 1 #f5a34d corners 6
+quad  #f5a34d00  109.36,25.86 4.64x32.28   border 1 #f5a34d corners 6
+quad  #f5a34d00  24,58.14 90x1.86          border 1 #f5a34d corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #ffffff    24,84 28x2.26             corners 6
+quad  #dcd6cd00  24,84 28x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff    24,86.26 2.26x23.49       corners 6
+quad  #ffffff    26.26,86.26 23.49x23.49
+quad  #ffffff    49.74,86.26 2.26x23.49    corners 6
+quad  #dcd6cd00  24,86.96 2.96x22.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  49.04,86.96 2.96x22.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,109.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #ba1f1c    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
 small danger held a quarter
 window 240x200
-quad  #460b0b  24,84 28x28
-quad  #460b0b  24,84 28x1
-quad  #460b0b  24,85 1x26
-quad  #460b0b  51,85 1x26
-quad  #460b0b  24,111 28x1
-quad  #ffffff  24,136 76x36
-quad  #131110  24,136 76x1
-quad  #131110  24,137 1x34
-quad  #131110  99,137 1x34
-quad  #131110  24,171 76x1
-path  #f5a34d  24,24 90x36            corners 24,24 106,24 114,32 114,60 24,60
-icon  #180f09  41,34 16x16
-text  #180f09  63,41 33.5x10          glyphs 4
-icon  #ffffff  30,90 16x16
-text  #131110  41,153 42x10           glyphs 5
-path  #f5a34d  36,75 21x21            edges 6 curved
-path  #131110  16.25,76.25 39.5x39.5  edges 16 curved
-path  #ffffff  17,77 38x38            edges 8 curved
-path  #131110  33.5,93.5 5x5          edges 8 curved
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #f5a34d00  24,24 90x1.86             border 1 #f5a34d corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #f5a34d00  24,25.86 4.64x32.28       border 1 #f5a34d corners 6
+quad  #f5a34d00  109.36,25.86 4.64x32.28   border 1 #f5a34d corners 6
+quad  #f5a34d00  24,58.14 90x1.86          border 1 #f5a34d corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #ba1f1c    24,84 28x2.26             corners 6
+quad  #ba1f1c00  24,84 28x2.96             border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,86.26 2.26x23.49       corners 6
+quad  #ba1f1c    26.26,86.26 23.49x23.49
+quad  #ba1f1c    49.74,86.26 2.26x23.49    corners 6
+quad  #ba1f1c00  24,86.96 2.96x22.07       border 1 #ba1f1c corners 6
+quad  #ba1f1c00  49.04,86.96 2.96x22.07    border 1 #ba1f1c corners 6
+quad  #ba1f1c00  24,109.04 28x2.96         border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #fef2f2    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5
+path  #f5a34d    36,75 21x21               edges 6 curved
+path  #131110    16.25,76.25 39.5x39.5     edges 16 curved
+path  #ffffff    17,77 38x38               edges 8 curved
+path  #131110    33.5,93.5 5x5             edges 8 curved
 small danger done
 window 240x200
-quad  #460b0b  24,84 28x28
-quad  #460b0b  24,84 28x1
-quad  #460b0b  24,85 1x26
-quad  #460b0b  51,85 1x26
-quad  #460b0b  24,111 28x1
-quad  #ffffff  24,136 76x36
-quad  #131110  24,136 76x1
-quad  #131110  24,137 1x34
-quad  #131110  99,137 1x34
-quad  #131110  24,171 76x1
-path  #f5a34d  24,24 90x36    corners 24,24 106,24 114,32 114,60 24,60
-icon  #180f09  41,34 16x16
-text  #180f09  63,41 33.5x10  glyphs 4
-icon  #ffffff  30,90 16x16
-text  #131110  41,153 42x10   glyphs 5
+quad  #f5a34d    24,24 90x0.93             corners 6
+quad  #f5a34d00  24,24 90x1.86             border 1 #f5a34d corners 6
+quad  #f5a34d    24,24.93 4.27x34.14       corners 6
+quad  #f5a34d    28.27,24.93 81.46x34.14
+quad  #f5a34d    109.73,24.93 4.27x34.14   corners 6
+quad  #f5a34d00  24,25.86 4.64x32.28       border 1 #f5a34d corners 6
+quad  #f5a34d00  109.36,25.86 4.64x32.28   border 1 #f5a34d corners 6
+quad  #f5a34d00  24,58.14 90x1.86          border 1 #f5a34d corners 6
+quad  #f5a34d    24,59.07 90x0.93          corners 6
+quad  #ba1f1c    24,84 28x2.26             corners 6
+quad  #ba1f1c00  24,84 28x2.96             border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,86.26 2.26x23.49       corners 6
+quad  #ba1f1c    26.26,86.26 23.49x23.49
+quad  #ba1f1c    49.74,86.26 2.26x23.49    corners 6
+quad  #ba1f1c00  24,86.96 2.96x22.07       border 1 #ba1f1c corners 6
+quad  #ba1f1c00  49.04,86.96 2.96x22.07    border 1 #ba1f1c corners 6
+quad  #ba1f1c00  24,109.04 28x2.96         border 1 #ba1f1c corners 6
+quad  #ba1f1c    24,109.74 28x2.26         corners 6
+quad  #ffffff    24,136 76x1.08            corners 6
+quad  #dcd6cd00  24,136 76x1.98            border 1 #dcd6cd corners 6
+quad  #ffffff    24,137.08 3.93x33.84      corners 6
+quad  #ffffff    27.93,137.08 68.14x33.84
+quad  #ffffff    96.07,137.08 3.93x33.84   corners 6
+quad  #dcd6cd00  24,137.98 4.36x32.04      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  95.64,137.98 4.36x32.04   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,170.02 76x1.98         border 1 #dcd6cd corners 6
+quad  #ffffff    24,170.92 76x1.08         corners 6
+icon  #180f09    41,34 16x16
+text  #180f09    63,41 33.5x10             glyphs 4
+icon  #fef2f2    30,90 16x16
+text  #131110    41,153 42x10              glyphs 5

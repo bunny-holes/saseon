@@ -3,24 +3,21 @@ source: src/list/state.rs
 expression: "scene.draw(gpui :: size(gpui :: px(260.), gpui :: px(236.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 260x236
-quad  #131110  0,0 260x236
-quad  #1f1c1a  8,8 244x220
-quad  #1f1c1a  12,12 236x28
-quad  #8f8880  12,12 236x1
-quad  #8f8880  12,13 1x26
-quad  #8f8880  247,13 1x26
-quad  #8f8880  12,39 236x1
-quad  #8f8880  8,44 244x1
-quad  #1f1c1a  8,45 244x52
-quad  #8f8880  8,96 244x1
-quad  #1f1c1a  8,97 244x52
-quad  #8f8880  8,148 244x1
-quad  #1f1c1a  8,149 244x52
-quad  #8f8880  8,200 244x1
-quad  #1f1c1a  8,201 244x27
-icon  #aca59d  21,18 16x16
-text  #aca59d  45,25.5 43x8.5      glyphs 6
-text  #ffffff  20,69.5 117.5x10    glyphs 14
-text  #ffffff  20,121.5 117.5x10   glyphs 14
-text  #ffffff  20,173.5 117.5x10   glyphs 14
-text  #ffffff  20,225.5 117.5x2.5  glyphs 14
+quad  #131110    0,0 260x236
+quad  #1f1c1a    8,8 244x220
+quad  #1f1c1a    12,12 236x0.54            corners 6
+quad  #4a443e00  12,12 236x1.53            border 1 #4a443e corners 6
+quad  #1f1c1a    12,12.54 5.79x26.92       corners 6
+quad  #1f1c1a    17.79,12.54 224.41x26.92
+quad  #1f1c1a    242.21,12.54 5.79x26.92   corners 6
+quad  #4a443e00  12,13.53 5.91x24.93       border 1 #4a443e corners 6
+quad  #4a443e00  242.09,13.53 5.91x24.93   border 1 #4a443e corners 6
+quad  #4a443e00  12,38.47 236x1.53         border 1 #4a443e corners 6
+quad  #1f1c1a    12,39.46 236x0.54         corners 6
+quad  #4a443e    8,44 244x1
+icon  #aca59d    21,18 16x16
+text  #aca59d    45,25.5 43x8.5            glyphs 6
+text  #ffffff    20,69.5 117.5x10          glyphs 14
+text  #ffffff    20,121.5 117.5x10         glyphs 14
+text  #ffffff    20,173.5 117.5x10         glyphs 14
+text  #ffffff    20,225.5 117.5x2.5        glyphs 14

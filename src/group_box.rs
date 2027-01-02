@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Chamfer, cut, plate};
+use crate::draw::{Radius, plate};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -19,7 +19,7 @@ pub enum GroupBoxVariant {
     /// On the panel, without room around it.
     #[default]
     Normal,
-    /// A plate a step off the panel, cut at its top right, with room around it.
+    /// A plate a step off the panel, with room around it.
     Fill,
     /// In a hair frame, with room around it.
     Outline,
@@ -220,13 +220,16 @@ impl RenderOnce for GroupBox {
                             .tone(Tone::Ink, &theme)
                             .when(self.variant == GroupBoxVariant::Fill, |content| {
                                 content.relative().child(plate(
-                                    cut(Chamfer::Row),
+                                    Radius::Row,
                                     Some(theme.panel2()),
                                     None,
                                 ))
                             })
                             .when(self.variant == GroupBoxVariant::Outline, |content| {
-                                content.border_1().border_color(theme.hair())
+                                content
+                                    .rounded(crate::draw::Radius::Row)
+                                    .border_1()
+                                    .border_color(theme.hair())
                             })
                             .when(roomy, |content| content.pad(Space::Inset))
                             .refine_style(&self.content_style)

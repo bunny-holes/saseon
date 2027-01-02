@@ -1,0 +1,83 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Readout"
+    Button "Collapse Readout"  expanded=true on_action=Click,Focus
+    Group "Timing"
+      Label  value="Latency, 7.2 ms"
+      Label  value="Latency, 12 ms, 2 min ago"
+  Status "Current and stale values"  value="Current and stale values"
+
+page-body    48,88 696x776
+examples     48,88 696x134
+page-footer  0,864 744x36
+
+window 744x900
+quad  #dcd6cd    0,39 744x1
+quad  #ffffff    0,40 744x0.52             corners 8
+quad  #dcd6cd00  0,40 744x0.52             border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,40.52 7.98x46.97        corners 8
+quad  #dcd6cd00  0,40.52 7.98x45.97        border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    7.98,40.52 728.03x46.97
+quad  #ffffff    736.02,40.52 7.98x46.97   corners 8
+quad  #dcd6cd00  736.02,40.52 7.98x45.97   border 0,0,1,0 #dcd6cd corners 8
+quad  #dcd6cd    138,50 28x2.26            corners 6
+quad  #dcd6cd00  138,50 28x2.96            border 1 #dcd6cd corners 6
+quad  #dcd6cd    138,52.26 2.26x23.49      corners 6
+quad  #dcd6cd    140.26,52.26 23.49x23.49
+quad  #dcd6cd    163.74,52.26 2.26x23.49   corners 6
+quad  #dcd6cd00  138,52.96 2.96x22.07      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  163.04,52.96 2.96x22.07   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  138,75.04 28x2.96         border 1 #dcd6cd corners 6
+quad  #dcd6cd    138,75.74 28x2.26         corners 6
+quad  #dcd6cd00  0,86.49 744x1.51          border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,87.48 744x0.52          corners 8
+quad  #ffffff    0,88 48x776
+quad  #dcd6cd    47,88 1x776
+quad  #ece8e2    48,88 696x776
+quad  #dcd6cd    66,133 660x1
+quad  #dcd6cd    8,258 31x2.05             corners 6
+quad  #dcd6cd    8,260.05 2.48x23.91       corners 6
+quad  #dcd6cd    10.48,260.05 26.04x23.91
+quad  #dcd6cd    36.52,260.05 2.48x23.91   corners 6
+quad  #dcd6cd    8,283.95 31x2.05          corners 6
+quad  #ffffff    0,864 744x36
+quad  #dcd6cd    0,864 744x1
+quad  #f5a34d    664,876 13x13
+quad  #dcd6cd    664,876 13x1
+quad  #dcd6cd    664,877 1x11
+quad  #dcd6cd    676,877 1x11
+quad  #dcd6cd    664,888 13x1
+icon  #131110    86,11.5 16x16
+icon  #131110    118,11.5 16x16
+icon  #131110    614,11.5 16x16
+icon  #131110    646,11.5 16x16
+icon  #131110    678,11.5 16x16
+icon  #131110    710,11.5 16x16
+text  #131110    150,19 125x9              glyphs 16
+icon  #131110    16,56 16x16
+icon  #131110    48,56 16x16
+icon  #131110    80,56 16x16
+icon  #131110    112,56 16x16
+icon  #131110    144,56 16x16
+icon  #131110    712,56 16x16
+icon  #131110    72,102.5 16x16
+text  #131110    94,110 50x8.5             glyphs 7
+icon  #6b655e    16,114 16x16
+icon  #6b655e    16,144 16x16
+text  #6b655e    170,149.5 50x8.5          glyphs 7
+text  #6b655e    317,149.5 50x8.5          glyphs 7
+text  #131110    66,171.5 47x9             glyphs 6
+icon  #6b655e    16,174 16x16
+text  #131110    170,180 72x28             glyphs 3
+text  #6b655e    317,180 48x28             glyphs 2
+text  #6b655e    246,192 14x8.5            glyphs 2
+text  #6b655e    369,192 14x8.5            glyphs 2
+text  #6b655e    396,192 64.5x8.5          glyphs 9
+icon  #6b655e    16,204 16x16
+icon  #6b655e    16,234 16x16
+icon  #131110    16,264 16x16
+icon  #6b655e    16,294 16x16
+text  #6b655e    8,882 172.5x8.5           glyphs 24
+text  #6b655e    685,882 50x8.5            glyphs 7

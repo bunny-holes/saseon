@@ -7,76 +7,20 @@
 //!
 //! ```
 //! use saseon::button::{Button, ButtonVariants as _};
-//! use saseon::styles::{ButtonStyle, Preset};
+//! use saseon::styles::{ButtonStyle, StyleSheet};
 //! use saseon::theme::{Fill, Scheme, in_scheme};
 //!
-//! let style = Preset::Industrial.sheet().primary(ButtonStyle::default().hover(Fill::Plate));
-//! let connect = Button::new("connect").primary().label("Connect");
+//! let style = StyleSheet::default().command(ButtonStyle::default().fill(Fill::Panel2));
+//! let connect = Button::new("connect").label("Connect");
 //! let panel = in_scheme(&Scheme::SILSEON, style.scope(connect));
 //! ```
 
-use crate::draw::Chamfer;
 use crate::space::Space;
 use crate::text::Step;
 #[cfg(feature = "parts")]
 use crate::theme::Tone;
 use crate::theme::{Fill, InMode};
 use gpui::{App, Global, IntoElement};
-
-/// A filled panel or command. Round keys and the window keep their own outline.
-#[non_exhaustive]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Corner {
-    /// A cut at the top right.
-    Cut(Chamfer),
-    /// A square corner.
-    Square,
-    /// A radius on the spacing scale.
-    Rounded(Space),
-}
-
-/// How a switch, a checkbox and a radio are made. The three of one kind are one family; which one an app has is its choice,
-/// for all of it or for a region ([`StyleSheet::controls`]).
-#[non_exhaustive]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Controls {
-    /// A dark case with a cell lit in it, as on an instrument. A switch is marked with a ring for off and a bar for on.
-    #[default]
-    Instrument,
-    /// A block in an ink line, which stands out over a hard shadow while it is on and goes in while it is pressed.
-    Block,
-    /// Round and full.
-    Round,
-}
-
-/// One family of edges for a window's controls, rows, panels and board pieces.
-/// A locally specified corner still takes precedence. An actual dial stays round.
-#[non_exhaustive]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Corners {
-    /// Saseon's diagonal on the top right of a fill. Outlined commands are square.
-    #[default]
-    Cut,
-    /// Straight sides, including on filled controls.
-    Square,
-    /// Small radii on controls, larger ones on panels.
-    Rounded,
-}
-
-impl Corners {
-    /// The edge at a given scale. An outline without a fill has no cut.
-    pub(crate) fn at(self, scale: Chamfer, filled: bool) -> Corner {
-        match self {
-            Self::Cut if filled => Corner::Cut(scale),
-            Self::Rounded => Corner::Rounded(match scale {
-                Chamfer::Key => Space::Near,
-                Chamfer::Row => Space::Gap,
-                _ => Space::Inset,
-            }),
-            Self::Square | Self::Cut => Corner::Square,
-        }
-    }
-}
 
 // A sheet is sparse. Never let the default of an inner sheet erase an outer choice.
 macro_rules! properties {
@@ -112,8 +56,6 @@ properties! {
         hover: Fill,
         /// Its face while held.
         pressed: Fill,
-        /// The outline, unless the button or its group sets one.
-        corner: Corner,
         /// The step for the words of the command.
         label: Step,
         /// Icon side on the spacing scale, bounded by the height of the button.
@@ -129,8 +71,6 @@ properties! {
 properties! {
     /// The shape and space of a panel. The panel still names its own fill.
     PlateStyle {
-        /// The shape of its corners.
-        corner: Corner,
         /// The space inside it.
         padding: Space,
         /// The space between its children.
@@ -177,8 +117,6 @@ properties! {
 /// The part defaults of one app or one region. An empty sheet inherits everything.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StyleSheet {
-    corners: Option<Corners>,
-    controls: Option<Controls>,
     pub(crate) outline_selection: Option<bool>,
     pub(crate) command: ButtonStyle,
     pub(crate) primary: ButtonStyle,
@@ -197,28 +135,6 @@ impl StyleSheet {
     pub const fn outline_selection(mut self, enabled: bool) -> Self {
         self.outline_selection = Some(enabled);
         self
-    }
-
-    /// Give commands, choices, panels and the things on a board the same edges.
-    #[must_use]
-    pub const fn corners(mut self, corners: Corners) -> Self {
-        self.corners = Some(corners);
-        self
-    }
-
-    /// Make switches, checkboxes and radios in one of saseon's ways.
-    #[must_use]
-    pub const fn controls(mut self, controls: Controls) -> Self {
-        self.controls = Some(controls);
-        self
-    }
-
-    pub(crate) fn made(self) -> Controls {
-        self.controls.unwrap_or_default()
-    }
-
-    pub(crate) fn corner(self, scale: Chamfer, filled: bool) -> Corner {
-        self.corners.unwrap_or_default().at(scale, filled)
     }
 
     /// The board variant supplied by this sheet, if any.
@@ -276,8 +192,6 @@ impl StyleSheet {
     #[must_use]
     pub fn over(self, parent: Self) -> Self {
         Self {
-            corners: self.corners.or(parent.corners),
-            controls: self.controls.or(parent.controls),
             outline_selection: self.outline_selection.or(parent.outline_selection),
             command: self.command.over(parent.command),
             primary: self.primary.over(parent.primary),
@@ -336,81 +250,3 @@ impl Global for StyleSheet {}
 #[derive(Default)]
 struct Scopes(Vec<StyleSheet>);
 impl Global for Scopes {}
-
-/// Starting points for an app's own sheet. None chooses a palette.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-#[non_exhaustive]
-pub enum Preset {
-    /// Soft contours, compact readings and a network of living connections.
-    Neural,
-    /// Cut plates, stencil readings and a dot field.
-    Industrial,
-    /// Small, square, quiet.
-    Minimal,
-    /// Rounded surfaces with generous room.
-    Fluent,
-    /// Square blocks with a strong contrast between neighbouring faces.
-    Brutalist,
-}
-
-impl Preset {
-    /// A sheet that the app can further refine.
-    pub fn sheet(self) -> StyleSheet {
-        let (corners, face, label, inset) = match self {
-            Self::Industrial => (Corners::Cut, Fill::Accent, Step::Value, Space::Inset),
-            Self::Minimal => (Corners::Square, Fill::Plate, Step::Label, Space::Near),
-            Self::Neural | Self::Fluent => {
-                (Corners::Rounded, Fill::Accent, Step::Strong, Space::Inset)
-            }
-            Self::Brutalist => (Corners::Square, Fill::Plate, Step::Name, Space::Section),
-        };
-        let primary = ButtonStyle::default()
-            .label(label)
-            .padding(inset)
-            .fill(face)
-            .hover(if face == Fill::Plate {
-                Fill::Accent
-            } else {
-                Fill::Plate
-            })
-            .pressed(Fill::Panel2);
-        let command = ButtonStyle::default().label(label).padding(inset);
-        let sheet = StyleSheet::default()
-            .corners(corners)
-            .controls(match self {
-                Self::Industrial | Self::Minimal => Controls::Instrument,
-                Self::Brutalist => Controls::Block,
-                Self::Neural | Self::Fluent => Controls::Round,
-            })
-            .outline_selection(matches!(self, Self::Industrial | Self::Neural))
-            .primary(primary)
-            .command(command)
-            .large_rows(matches!(self, Self::Industrial | Self::Brutalist));
-        #[cfg(feature = "parts")]
-        let sheet = self.instruments(sheet, inset);
-        sheet
-    }
-
-    #[cfg(feature = "parts")]
-    fn instruments(self, sheet: StyleSheet, inset: Space) -> StyleSheet {
-        use crate::board::BoardVariant;
-        let (step, large, board, meter) = match self {
-            Self::Neural => (Step::Strong, false, BoardVariant::Neural, Tone::Signal),
-            Self::Industrial => (Step::Figure, true, BoardVariant::Dots, Tone::Signal),
-            Self::Minimal => (Step::Value, false, BoardVariant::Plates, Tone::Muted),
-            Self::Fluent => (Step::Heading, false, BoardVariant::Plates, Tone::Signal),
-            Self::Brutalist => (Step::Sign, true, BoardVariant::Plates, Tone::Ink),
-        };
-        sheet
-            .plate(PlateStyle::default().padding(inset))
-            .readout(ReadoutStyle::default().value(step))
-            .instruments(
-                Instruments::default()
-                    .meter(meter)
-                    .board(board)
-                    .lamp(if large { Step::Value } else { Step::Body })
-                    .large_status(large || self == Self::Neural)
-                    .large_strip(self == Self::Brutalist),
-            )
-    }
-}

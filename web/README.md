@@ -1,15 +1,14 @@
 # saseon for the web
 
-The line language for pages built with [Tailwind CSS](https://tailwindcss.com) v4 and
-[Skeleton](https://www.skeleton.dev) v5: the same colours, lines and cuts as the GPUI crate.
+saseon's design for pages built with [Tailwind CSS](https://tailwindcss.com) v4 and
+[Skeleton](https://www.skeleton.dev) v5: the same colours, lines and corners as the GPUI crate.
 
 - `theme.css`: saseon's colour for Skeleton: the default scheme, `saseon`, set on the page with no `data-theme`.
 - `themes/`: the schemes, one Skeleton theme each (seven roles of eleven OKLCH shades): `saseon` (apricot on white and warm paper), `jikseon`, `gokseon` and `neungseon` (the same with an orange, a coral or a green signal), `silseon` (blue on cool greys) and `gwangseon` (amber on ink and paper, dark first). Import one beside
   `theme.css` and take it with `data-theme`, on the page or on one box.
 - `line.css`: the tokens (`--ground`, `--panel`, `--ink`, `--accent` …, also as Tailwind colours `bg-panel`,
   `text-ink` …), the base, `.cmd` buttons, `.field`, `.micro`, `.stock`, the steps of form
-  (`--cut-*`, `--lift-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `cut-tr-row` (`key`, `row`, `plate`, `window` or a
-  number of pixels; and `tl`, `br`, `bl`), `lift-float` and `lift-dialog` (the shadow of what floats), `hatch`, `dots-6` (the field of dots nothing stands in, 6px to half a step), `cross`, `brackets`, `stack`.
+  (`--radius-*`, `--lift-*`, `--stroke-*`, `--pace-*`, `--fade-*`), and the utilities `rounded-key`, `rounded-row` and `rounded-plate`, `lift-float` and `lift-dialog` (the shadow of what floats), `dots-6` (the field of dots nothing stands in, 6px to half a step), `stack`.
 
 ```css
 @import "tailwindcss";

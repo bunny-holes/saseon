@@ -4,38 +4,73 @@ expression: frames
 ---
 idle
 window 140x140
-quad  #1f1c1a  8,52 52x28
-quad  #ffffff  8,52 52x1
-quad  #ffffff  8,53 1x26
-quad  #ffffff  59,53 1x26
-quad  #ffffff  8,79 52x1
-path  #ffffff  8,8 68x36      corners 8,8 68,8 76,16 76,44 8,44
-text  #131110  25,25 33.5x10  glyphs 4
-icon  #ffffff  19,58 16x16
-text  #ffffff  41,65.5 7x8.5  glyphs 1
-icon  #ffffff  14,94 16x16
+quad  #4a443e    8,8 68x1.2               corners 6
+quad  #4a443e00  8,8 68x2.08              border 1 #4a443e corners 6
+quad  #4a443e    8,9.2 3.69x33.61         corners 6
+quad  #4a443e    11.69,9.2 60.61x33.61
+quad  #4a443e    72.31,9.2 3.69x33.61     corners 6
+quad  #4a443e00  8,10.08 4.16x31.84       border 1 #4a443e corners 6
+quad  #4a443e00  71.84,10.08 4.16x31.84   border 1 #4a443e corners 6
+quad  #4a443e00  8,41.92 68x2.08          border 1 #4a443e corners 6
+quad  #4a443e    8,42.8 68x1.2            corners 6
+quad  #1f1c1a    8,52 52x1.22             corners 6
+quad  #4a443e00  8,52 52x2.1              border 1 #4a443e corners 6
+quad  #1f1c1a    8,53.22 3.66x25.57       corners 6
+quad  #1f1c1a    11.66,53.22 44.69x25.57
+quad  #1f1c1a    56.34,53.22 3.66x25.57   corners 6
+quad  #4a443e00  8,54.1 4.13x23.8         border 1 #4a443e corners 6
+quad  #4a443e00  55.87,54.1 4.13x23.8     border 1 #4a443e corners 6
+quad  #4a443e00  8,77.9 52x2.1            border 1 #4a443e corners 6
+quad  #1f1c1a    8,78.78 52x1.22          corners 6
+text  #ffffff    25,25 33.5x10            glyphs 4
+icon  #ffffff    19,58 16x16
+text  #ffffff    41,65.5 7x8.5            glyphs 1
+icon  #ffffff    14,94 16x16
 plate hover
 window 140x140
-quad  #1f1c1a  8,52 52x28
-quad  #ffffff  8,52 52x1
-quad  #ffffff  8,53 1x26
-quad  #ffffff  59,53 1x26
-quad  #ffffff  8,79 52x1
-path  #ffffff  8,8 68x36      corners 8,8 68,8 76,16 76,44 8,44
-path  #cecdcd  8,8 68x36      corners 8,8 68,8 76,16 76,44 8,44
-text  #131110  25,25 33.5x10  glyphs 4
-icon  #ffffff  19,58 16x16
-text  #ffffff  41,65.5 7x8.5  glyphs 1
-icon  #ffffff  14,94 16x16
+quad  #5c5751    8,8 68x1.2               corners 6
+quad  #5c575100  8,8 68x2.08              border 1 #5c5751 corners 6
+quad  #5c5751    8,9.2 3.69x33.61         corners 6
+quad  #5c5751    11.69,9.2 60.61x33.61
+quad  #5c5751    72.31,9.2 3.69x33.61     corners 6
+quad  #5c575100  8,10.08 4.16x31.84       border 1 #5c5751 corners 6
+quad  #5c575100  71.84,10.08 4.16x31.84   border 1 #5c5751 corners 6
+quad  #5c575100  8,41.92 68x2.08          border 1 #5c5751 corners 6
+quad  #5c5751    8,42.8 68x1.2            corners 6
+quad  #1f1c1a    8,52 52x1.22             corners 6
+quad  #4a443e00  8,52 52x2.1              border 1 #4a443e corners 6
+quad  #1f1c1a    8,53.22 3.66x25.57       corners 6
+quad  #1f1c1a    11.66,53.22 44.69x25.57
+quad  #1f1c1a    56.34,53.22 3.66x25.57   corners 6
+quad  #4a443e00  8,54.1 4.13x23.8         border 1 #4a443e corners 6
+quad  #4a443e00  55.87,54.1 4.13x23.8     border 1 #4a443e corners 6
+quad  #4a443e00  8,77.9 52x2.1            border 1 #4a443e corners 6
+quad  #1f1c1a    8,78.78 52x1.22          corners 6
+text  #ffffff    25,25 33.5x10            glyphs 4
+icon  #ffffff    19,58 16x16
+text  #ffffff    41,65.5 7x8.5            glyphs 1
+icon  #ffffff    14,94 16x16
 small hover
 window 140x140
-quad  #2f2a27  8,52 52x28
-quad  #ffffff  8,52 52x1
-quad  #ffffff  8,53 1x26
-quad  #ffffff  59,53 1x26
-quad  #ffffff  8,79 52x1
-path  #ffffff  8,8 68x36      corners 8,8 68,8 76,16 76,44 8,44
-text  #131110  25,25 33.5x10  glyphs 4
-icon  #ffffff  19,58 16x16
-text  #ffffff  41,65.5 7x8.5  glyphs 1
-icon  #ffffff  14,94 16x16
+quad  #4a443e    8,8 68x1.2               corners 6
+quad  #4a443e00  8,8 68x2.08              border 1 #4a443e corners 6
+quad  #4a443e    8,9.2 3.69x33.61         corners 6
+quad  #4a443e    11.69,9.2 60.61x33.61
+quad  #4a443e    72.31,9.2 3.69x33.61     corners 6
+quad  #4a443e00  8,10.08 4.16x31.84       border 1 #4a443e corners 6
+quad  #4a443e00  71.84,10.08 4.16x31.84   border 1 #4a443e corners 6
+quad  #4a443e00  8,41.92 68x2.08          border 1 #4a443e corners 6
+quad  #4a443e    8,42.8 68x1.2            corners 6
+quad  #2f2a27    8,52 52x1.22             corners 6
+quad  #4a443e00  8,52 52x2.1              border 1 #4a443e corners 6
+quad  #2f2a27    8,53.22 3.66x25.57       corners 6
+quad  #2f2a27    11.66,53.22 44.69x25.57
+quad  #2f2a27    56.34,53.22 3.66x25.57   corners 6
+quad  #4a443e00  8,54.1 4.13x23.8         border 1 #4a443e corners 6
+quad  #4a443e00  55.87,54.1 4.13x23.8     border 1 #4a443e corners 6
+quad  #4a443e00  8,77.9 52x2.1            border 1 #4a443e corners 6
+quad  #2f2a27    8,78.78 52x1.22          corners 6
+text  #ffffff    25,25 33.5x10            glyphs 4
+icon  #ffffff    19,58 16x16
+text  #ffffff    41,65.5 7x8.5            glyphs 1
+icon  #ffffff    14,94 16x16

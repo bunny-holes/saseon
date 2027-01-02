@@ -17,7 +17,7 @@
   const forward = "M3.5 1.5 7 5 3.5 8.5";
 </script>
 
-<!-- What a picture was taken on, drawn around it in the line language: hairlines and tokens, no brand colours. -->
+<!-- What a picture was taken on, drawn around it: hairlines and tokens, no brand colours. -->
 
 {#snippet dots()}
   <span class="flex gap-1.5">

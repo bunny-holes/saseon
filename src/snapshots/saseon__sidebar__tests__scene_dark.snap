@@ -5,24 +5,32 @@ expression: "scene.draw(gpui :: size(gpui :: px(340.), gpui :: px(260.)), | wind
 window 340x260
 quad  #131110    0,0 340x260
 quad  #1f1c1a    0,0 255x260
-quad  #8f8880    254,0 1x260
+quad  #4a443e    254,0 1x260
 quad  #1f1c1a    255,0 48x260
-quad  #8f8880    302,0 1x260
-quad  #8f8880    26,148 1x58
-path  #ffffff    263,52 31x28     corners 263,52 286,52 294,60 294,80 263,80
-path  #ffffff    12,88 230x28     corners 12,88 234,88 242,96 242,116 12,116
-text  #ffffff    271,25 31x10     glyphs 4
-text  #ffffff    20,29 75.5x10    glyphs 9
-icon  #131110    270.5,58 16x16
-text  #aca59d    20,73.5 50x8.5   glyphs 7
+quad  #4a443e    302,0 1x260
+quad  #4a443e    263,52 31x2.05            corners 6
+quad  #4a443e    263,54.05 2.48x23.91      corners 6
+quad  #4a443e    265.48,54.05 26.04x23.91
+quad  #4a443e    291.52,54.05 2.48x23.91   corners 6
+quad  #4a443e    263,77.95 31x2.05         corners 6
+quad  #4a443e    12,88 230x0.54            corners 6
+quad  #4a443e    12,88.54 5.77x26.91       corners 6
+quad  #4a443e    17.77,88.54 218.45x26.91
+quad  #4a443e    236.23,88.54 5.77x26.91   corners 6
+quad  #4a443e    12,115.46 230x0.54        corners 6
+quad  #4a443e    26,148 1x58
+text  #ffffff    271,25 31x10              glyphs 4
+text  #ffffff    20,29 75.5x10             glyphs 9
+icon  #ffffff    270.5,58 16x16
+text  #aca59d    20,73.5 50x8.5            glyphs 7
 icon  #aca59d    270.5,88 16x16
-icon  #131110    20,94 16x16
-text  #131110    44,101 42x10     glyphs 5
+icon  #ffffff    20,94 16x16
+text  #ffffff    44,101 42x10              glyphs 5
 icon  #aca59d    270.5,118 16x16
 icon  #aca59d    20,124 16x16
 icon  #aca59d    220,125 14x14
-text  #ffffff    44,131 58.5x10   glyphs 7
-text  #ffffff    43,161 33.5x10   glyphs 4
-text  #ffffff73  43,191 25x10     glyphs 3
-text  #ffffff    20,229 25x10     glyphs 3
-text  #ffffff    271,233 25x10    glyphs 3
+text  #ffffff    44,131 58.5x10            glyphs 7
+text  #ffffff    43,161 33.5x10            glyphs 4
+text  #ffffff73  43,191 25x10              glyphs 3
+text  #ffffff    20,229 25x10              glyphs 3
+text  #ffffff    271,233 25x10             glyphs 3

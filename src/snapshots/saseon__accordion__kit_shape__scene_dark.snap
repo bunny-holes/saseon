@@ -3,14 +3,14 @@ source: src/accordion.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 320x200
-quad  #1f1c1a  0,0 320x200
-quad  #8f8880  8,8 304x1
-quad  #8f8880  8,9 1x137
-quad  #8f8880  311,9 1x137
-quad  #8f8880  9,105 302x1
-quad  #8f8880  8,146 304x1
-icon  #aca59d  279,29 16x16
-text  #ffffff  25,36 88x10     glyphs 10
-text  #aca59d  49,78 117.5x10  glyphs 14
-icon  #aca59d  279,118 16x16
-text  #ffffff  25,125 42x10    glyphs 5
+quad  #1f1c1a    0,0 320x200
+quad  #4a443e00  8,8 304x2.13              border 1 #4a443e corners 8
+quad  #4a443e00  8,10.13 5.59x134.73       border 1 #4a443e corners 8
+quad  #4a443e00  306.41,10.13 5.59x134.73  border 1 #4a443e corners 8
+quad  #4a443e    9,105 302x1
+quad  #4a443e00  8,144.87 304x2.13         border 1 #4a443e corners 8
+icon  #aca59d    279,29 16x16
+text  #ffffff    25,36 88x10               glyphs 10
+text  #aca59d    49,78 117.5x10            glyphs 14
+icon  #aca59d    279,118 16x16
+text  #ffffff    25,125 42x10              glyphs 5

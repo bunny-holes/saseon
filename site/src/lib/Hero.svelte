@@ -35,27 +35,32 @@
     </nav>
   </div>
 
-  <!-- The line language in one drawing: a dotted grid, one diagonal in the ink and a shorter one in the signal, rings
-       on the points it passes. The layers rise at three speeds as the page scrolls, and stand still for anyone who asks
-       for less motion. -->
+  <!-- The design in one drawing: a window, its list and a card over it, with the accent on what goes ahead. The layers
+       rise at three speeds as the page scrolls, and stand still for anyone who asks for less motion. -->
   <svg class="h-auto w-full max-w-100 justify-self-end overflow-visible" viewBox="0 0 400 400" aria-hidden="true">
-    <g class="rise-16 stroke-faint [stroke-dasharray:2_4]">
-      {#each [80, 160, 240, 320] as at (at)}
-        <line x1="0" y1={at} x2="400" y2={at} />
-        <line x1={at} y1="0" x2={at} y2="400" />
-      {/each}
+    <g class="rise-16">
+      <rect class="fill-panel stroke-hair" x="20" y="40" width="340" height="300" rx="10" />
+      <path class="fill-none stroke-hair" d="M20 76H360M130 76V340" />
+      <circle class="fill-hair" cx="38" cy="58" r="5" />
+      <circle class="fill-hair" cx="54" cy="58" r="5" />
+      <circle class="fill-hair" cx="70" cy="58" r="5" />
     </g>
     <g class="rise-48">
-      <line class="stroke-ink" x1="0" y1="400" x2="400" y2="0" />
-      <line class="stroke-accent stroke-2" x1="80" y1="320" x2="240" y2="160" />
+      <rect class="fill-plate" x="30" y="90" width="90" height="26" rx="6" />
+      {#each [103, 135, 167, 199] as y, at (y)}
+        <rect class={at ? "fill-faint" : "fill-ink"} x="42" y={y - 3} width={[56, 44, 60, 38][at]} height="6" rx="3" />
+      {/each}
+      <rect class="fill-ink" x="150" y="98" width="96" height="8" rx="4" />
+      {#each [126, 146, 166] as y, at (y)}
+        <rect class="fill-faint" x="150" {y} width={[186, 170, 120][at]} height="6" rx="3" />
+      {/each}
     </g>
-    <g class="rise-96 fill-ground stroke-[1.25]">
-      <circle class="stroke-hair" cx="80" cy="320" r="6" />
-      <circle class="stroke-ink" cx="160" cy="240" r="14" />
-      <circle class="fill-ink stroke-none" cx="160" cy="240" r="4" />
-      <circle class="stroke-ink" cx="240" cy="160" r="20" />
-      <circle class="fill-accent stroke-none" cx="240" cy="160" r="6" />
-      <circle class="stroke-muted [stroke-dasharray:3_3]" cx="320" cy="80" r="12" />
+    <g class="rise-96">
+      <rect class="fill-panel stroke-hair" x="176" y="206" width="214" height="120" rx="10" />
+      <rect class="fill-ink" x="196" y="228" width="110" height="8" rx="4" />
+      <rect class="fill-faint" x="196" y="250" width="160" height="6" rx="3" />
+      <rect class="fill-panel stroke-hair" x="226" y="282" width="68" height="28" rx="6" />
+      <rect class="fill-accent" x="302" y="282" width="72" height="28" rx="6" />
     </g>
   </svg>
 </div>

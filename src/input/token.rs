@@ -88,6 +88,7 @@ impl RenderOnce for InputToken {
             .gap(unit(4.))
             .px(unit(4.))
             .h(window.line_height())
+            .rounded(unit(4.))
             .border_1()
             .border_color(theme.hair())
             .bg(if self.selected {

@@ -4,16 +4,32 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2  0,0 720x240
-path  #f4f0ea  24,52 360x100              corners 24,52 370,52 384,66 384,152 24,152
-path  #131110  316,68 52x26               corners 316,68 368,68 368,94 316,94
-path  #f8b162  342,71 23x20               corners 342,71 359,71 365,77 365,91 342,91
-path  #aca59d  325.23,75.73 10.54x10.54   edges 16 curved
-path  #180f09  352.4,75.78 2.2x10.44      corners 352.4,75.78 354.6,75.78 354.6,86.22 352.4,86.22
-path  #131110  316,110 52x26              corners 316,110 368,110 368,136 316,136
-path  #8f8880  319,113 23x20              corners 319,113 336,113 342,119 342,133 319,133
-path  #ffffff  325.23,117.73 10.54x10.54  edges 16 curved
-path  #aca59d  352.4,117.78 2.2x10.44     corners 352.4,117.78 354.6,117.78 354.6,128.22 352.4,128.22
+quad  #f4f0ea  24,52 360x0.75             corners 8
+quad  #f4f0ea  24,52.75 6.52x90.5         corners 8
+quad  #f4f0ea  30.52,52.75 346.96x90.5
+quad  #f4f0ea  377.48,52.75 6.52x90.5     corners 8
+quad  #f5a34d  329,68 39x1.92             corners 11
+quad  #f5a34d  329,69.92 6.1x18.16        corners 11
+quad  #f5a34d  335.1,69.92 26.81x18.16
+quad  #f5a34d  361.9,69.92 6.1x18.16      corners 11
+quad  #ffffff  349,71 16x2.84             corners 8
+quad  #ffffff  349,73.84 2.84x10.31       corners 8
+quad  #ffffff  351.84,73.84 10.31x10.31
+quad  #ffffff  362.16,73.84 2.84x10.31    corners 8
+quad  #ffffff  349,84.16 16x2.84          corners 8
+quad  #f5a34d  329,88.08 39x1.92          corners 11
+quad  #c4beb6  329,106 39x1.92            corners 11
+quad  #c4beb6  329,107.92 6.1x18.16       corners 11
+quad  #c4beb6  335.1,107.92 26.81x18.16
+quad  #c4beb6  361.9,107.92 6.1x18.16     corners 11
+quad  #ffffff  332,109 16x2.84            corners 8
+quad  #ffffff  332,111.84 2.84x10.31      corners 8
+quad  #ffffff  334.84,111.84 10.31x10.31
+quad  #ffffff  345.16,111.84 2.84x10.31   corners 8
+quad  #ffffff  332,122.16 16x2.84         corners 8
+quad  #c4beb6  329,126.08 39x1.92         corners 11
+quad  #f4f0ea  24,143.25 360x0.75         corners 8
 text  #6b655e  24,31.5 93x8.5             glyphs 13
-text  #131110  40,80 108x10.5             glyphs 12
-text  #131110  40,122 108x10.5            glyphs 12
-text  #6b655e  24,167.5 158x8.5           glyphs 22
+text  #131110  40,78 108x10.5             glyphs 12
+text  #131110  40,116 108x10.5            glyphs 12
+text  #6b655e  24,159.5 158x8.5           glyphs 22

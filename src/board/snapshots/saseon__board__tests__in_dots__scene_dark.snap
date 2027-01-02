@@ -7,34 +7,89 @@ quad  #1f1c1a    0,0 640x720
 quad  #131110    20,20 600x262.5
 quad  #131110    20,306.5 600x262.5
 quad  #131110    21,594 598x126
-icon  #8f888057  20,20 600x262.5             tiles 50
-icon  #8f888057  20,306.5 600x262.5          tiles 50
-icon  #8f888057  21,594 598x126              tiles 30
+icon  #4a443e57  20,20 600x262.5             tiles 50
+icon  #4a443e57  20,306.5 600x262.5          tiles 50
+icon  #4a443e57  21,594 598x126              tiles 30
+quad  #00000000  329,38.5 126.5x4.93         border 2 #ffffff corners 15.03
+quad  #1f1c1a    48,45.5 112.5x1.88          corners 8
+quad  #f8b162    192,45.5 112.5x1.88         corners 8
+quad  #1f1c1a    336,45.5 112.5x1.88         corners 8
+quad  #1f1c1a    48,47.38 4x72.73            corners 8
+quad  #1f1c1a    52,47.38 104.5x72.73
+quad  #f8b162    196,47.38 104.5x72.73
+quad  #1f1c1a    340,47.38 104.5x72.73
+quad  #1f1c1a    444.5,47.38 4x72.73         corners 8
+quad  #aca59d00  48,48.21 4.56x71.08         border 1 #aca59d corners 8
+quad  #ffffff00  443.94,48.21 4.56x71.08     border 1 #ffffff corners 8
+quad  #1f1c1a    48,120.12 112.5x1.88        corners 8
+quad  #f8b162    192,120.12 112.5x1.88       corners 8
+quad  #1f1c1a    336,120.12 112.5x1.88       corners 8
+quad  #aca59d    103.5,122 1.5x11
+quad  #ffffff    391.5,122 1.5x11
+quad  #00000000  329,124.07 126.5x4.93       border 2 #ffffff corners 15.03
+quad  #aca59d    86,132.5 36x1.5
+quad  #ffffff    374,132.5 36x1.5
 quad  #131110    259.5,144.5 31.5x18
+quad  #1f1c1a    192,173.38 4x72.73          corners 8
+quad  #1f1c1a    196,173.38 104.5x72.73
+quad  #1f1c1a    300.5,173.38 4x72.73        corners 8
+quad  #1f1c1a    192,246.12 112.5x1.88       corners 8
+quad  #ffffff    247.5,248 1.5x11
+quad  #ffffff    230,258.5 36x1.5
+quad  #00000000  329,325 126.5x4.93          border 2 #ffffff corners 15.03
+quad  #1f1c1a    48,332 112.5x1.88           corners 8
+quad  #1f1c1a    192,332 112.5x1.88          corners 8
+quad  #1f1c1a    336,332 112.5x1.88          corners 8
+quad  #1f1c1a    48,333.88 4x72.73           corners 8
+quad  #1f1c1a    52,333.88 104.5x72.73
+quad  #1f1c1a    196,333.88 104.5x72.73
+quad  #1f1c1a    340,333.88 104.5x72.73
+quad  #1f1c1a    444.5,333.88 4x72.73        corners 8
+quad  #aca59d00  48,334.71 4.56x71.08        border 1 #aca59d corners 8
+quad  #aca59d00  443.94,334.71 4.56x71.08    border 1 #aca59d corners 8
+quad  #1f1c1a    48,406.62 112.5x1.88        corners 8
+quad  #1f1c1a    192,406.62 112.5x1.88       corners 8
+quad  #1f1c1a    336,406.62 112.5x1.88       corners 8
+quad  #aca59d    103.5,408.5 1.5x11
+quad  #aca59d    391.5,408.5 1.5x11
+quad  #00000000  329,410.57 126.5x4.93       border 2 #ffffff corners 15.03
+quad  #aca59d    86,419 36x1.5
+quad  #aca59d    374,419 36x1.5
 quad  #131110    259.5,431 31.5x18
+quad  #1f1c1a    192,459.88 4x72.73          corners 8
+quad  #1f1c1a    196,459.88 104.5x72.73
+quad  #1f1c1a    300.5,459.88 4x72.73        corners 8
 quad  #131110    516,485 40.5x22.5
-quad  #8f888000  20,593 600x1.5              border 1 #8f8880 dashed
-quad  #8f888000  20,594.5 1.5x125.5          border 1 #8f8880 dashed
-quad  #8f888000  618.5,594.5 1.5x125.5       border 1 #8f8880 dashed
-path  #1f1c1a    48,45.5 112.5x76.5          corners 48,45.5 146.5,45.5 160.5,59.5 160.5,122 48,122
-path  #aca59d    48,45.5 112.5x76.5          edges 21
-path  #f8b162    192,45.5 112.5x76.5         corners 192,45.5 290.5,45.5 304.5,59.5 304.5,122 192,122
-path  #f8b162    192,45.5 112.5x76.5         edges 21
-path  #1f1c1a    336,45.5 112.5x76.5         corners 336,45.5 434.5,45.5 448.5,59.5 448.5,122 336,122
-path  #ffffff    336,45.5 112.5x76.5         edges 21
+quad  #1f1c1a    192,532.62 112.5x1.88       corners 8
+quad  #ffffff    247.5,534.5 1.5x11
+quad  #ffffff    230,545 36x1.5
+quad  #4a443e00  20,593 600x1.5              border 1 #4a443e dashed
+quad  #4a443e00  20,594.5 1.5x125.5          border 1 #4a443e dashed
+quad  #4a443e00  618.5,594.5 1.5x125.5       border 1 #4a443e dashed
+quad  #00000000  329,616 126.5x4.93          border 2 #ffffff corners 15.03
+quad  #1f1c1a    48,623 112.5x1.88           corners 8
+quad  #131110    142.5,623 22.5x18
+quad  #1f1c1a    192,623 112.5x1.88          corners 8
+quad  #131110    286.5,623 22.5x18
+quad  #1f1c1a99  336,623 112.5x1.88          corners 8
+quad  #1f1c1a    48,624.88 4x72.73           corners 8
+quad  #1f1c1a    52,624.88 104.5x72.73
+quad  #1f1c1a    156.5,624.88 4x72.73        corners 8
+quad  #1f1c1a    192,624.88 4x72.73          corners 8
+quad  #1f1c1a    196,624.88 104.5x72.73
+quad  #1f1c1a    300.5,624.88 4x72.73        corners 8
+quad  #1f1c1a99  336,624.88 4x72.73          corners 8
+quad  #1f1c1a99  340,624.88 104.5x72.73
+quad  #1f1c1a99  444.5,624.88 4x72.73        corners 8
+quad  #1f1c1a    48,697.62 112.5x1.88        corners 8
+quad  #1f1c1a    192,697.62 112.5x1.88       corners 8
+quad  #1f1c1a99  336,697.62 112.5x1.88       corners 8
+quad  #00000000  329,701.57 126.5x4.93       border 2 #ffffff corners 15.03
 path  #aca59d    57.72,55.22 93.06x57.06     edges 112 curved
-path  #8f8880    345.9,55.4 92.7x56.7        edges 336 curved
+path  #4a443e    345.9,55.4 92.7x56.7        edges 336 curved
 path  #aca59d    160.5,83 31.5x1.5           edges 24
 path  #ffffff    304.5,83 31.5x1.5           corners 304.5,83 336,83 336,84.5 304.5,84.5
 path  #ffffff    247.5,133.25 1.5x38.25      corners 247.5,133.25 249,133.25 249,171.5 247.5,171.5
-path  #1f1c1a    192,171.5 112.5x76.5        corners 192,171.5 290.5,171.5 304.5,185.5 304.5,248 192,248
-path  #ffffff    192.9,172.4 110.7x74.7      edges 80 curved
-path  #1f1c1a    48,332 112.5x76.5           corners 48,332 146.5,332 160.5,346 160.5,408.5 48,408.5
-path  #aca59d    48,332 112.5x76.5           edges 21
-path  #1f1c1a    192,332 112.5x76.5          corners 192,332 290.5,332 304.5,346 304.5,408.5 192,408.5
-path  #aca59d    192,332 112.5x76.5          edges 21
-path  #1f1c1a    336,332 112.5x76.5          corners 336,332 434.5,332 448.5,346 448.5,408.5 336,408.5
-path  #aca59d    336,332 112.5x76.5          edges 21
 path  #f8b162    481.13,333.13 110.25x74.25  edges 160 curved
 path  #aca59d    57.72,341.72 93.06x57.06    edges 112 curved
 path  #aca59d    345.72,341.72 93.06x57.06   edges 112 curved
@@ -46,86 +101,102 @@ path  #aca59d    160.5,369.5 31.5x1.5        edges 24
 path  #ffffff    304.5,369.5 31.5x1.5        corners 304.5,369.5 336,369.5 336,371 304.5,371
 path  #f8b162    535.25,376.1 2x6.17         corners 535.25,376.1 537.25,376.1 537.25,382.27 535.25,382.27
 path  #ffffff    247.5,419.75 1.5x38.25      corners 247.5,419.75 249,419.75 249,458 247.5,458
-path  #1f1c1a    192,458 112.5x76.5          corners 192,458 290.5,458 304.5,472 304.5,534.5 192,534.5
-path  #ffffff    192.9,458.9 110.7x74.7      edges 80 curved
-path  #f8b162    480.9,458.9 110.7x74.7      edges 736 curved
-path  #1f1c1a    48,623 112.5x76.5           corners 48,623 146.5,623 160.5,637 160.5,699.5 48,699.5
-path  #1f1c1a    192,623 112.5x76.5          corners 192,623 290.5,623 304.5,637 304.5,699.5 192,699.5
-path  #1f1c1a99  336,623 112.5x76.5          corners 336,623 434.5,623 448.5,637 448.5,699.5 336,699.5
+path  #f8b162    480.9,458.9 110.7x74.7      edges 760 curved
+path  #f8b162    48.9,623.9 110.7x74.7       edges 144 curved
 path  #f8b16299  336.9,623.9 110.7x74.7      edges 160 curved
+path  #aca59d    193.13,624.13 110.25x74.25  edges 72 curved
+path  #aca59d    148.33,624.84 10.33x10.33   edges 19 curved
+path  #aca59dcc  295.25,627.75 4.5x4.5       edges 16 curved
+path  #aca59d    152.04,628.55 2.92x2.91     edges 8 curved
 icon  #aca59d    66.5,75.5 16x16
 icon  #ffffff    359,75.5 16x16
 text  #aca59d    90.5,82.5 50.5x10           glyphs 6
 text  #ffffff    383,82.5 42x10              glyphs 5
 text  #ffffff    259,152 28.5x8.5            glyphs 4
-text  #ffffff    247,200.5 25x10             glyphs 3
-icon  #ffffff    210.5,201.5 16x16
-text  #aca59d    234.5,219 50x8.5            glyphs 7
 icon  #aca59d    66.5,362 16x16
 icon  #aca59d    359,362 16x16
 text  #aca59d    90.5,369 50.5x10            glyphs 6
 text  #aca59d    383,369 42x10               glyphs 5
 text  #ffffff    259,438.5 28.5x8.5          glyphs 4
-text  #ffffff    247,487 25x10               glyphs 3
-icon  #ffffff    210.5,488 16x16
 text  #ffffff    527.5,495 16.5x10           glyphs 2
-text  #aca59d    234.5,505.5 50x8.5          glyphs 7
+icon  #ffffff    83.5,653 16x16
+icon  #aca59d    215,653 16x16
 icon  #ffffff99  363,653 16x16
+text  #ffffff    107.5,660 16.5x10           glyphs 2
+text  #aca59d    239,660 42x10               glyphs 5
 text  #ffffff99  387,660 33.5x10             glyphs 4
 icon  #ffffff    80,707.5 16x12.5
 icon  #ffffff    112,707.5 16x12.5
+quad  #00000000  329,43.43 7.95x80.63        border 2 #ffffff corners 15.03
+quad  #00000000  447.55,43.43 7.95x80.63     border 2 #ffffff corners 15.03
+quad  #aca59d00  48,45.5 112.5x2.71          border 1 #aca59d corners 8
+quad  #f8b16200  192,45.5 112.5x2.71         border 1 #f8b162 corners 8
 quad  #131110    286.5,45.5 22.5x18
+quad  #ffffff00  336,45.5 112.5x2.71         border 1 #ffffff corners 8
+quad  #1f1c1a    156.5,47.38 4x72.73         corners 8
+quad  #f8b162    192,47.38 4x72.73           corners 8
+quad  #f8b162    300.5,47.38 4x72.73         corners 8
+quad  #1f1c1a    336,47.38 4x72.73           corners 8
+quad  #aca59d00  155.94,48.21 4.56x71.08     border 1 #aca59d corners 8
+quad  #f8b16200  192,48.21 4.56x71.08        border 1 #f8b162 corners 8
+quad  #f8b16200  299.94,48.21 4.56x71.08     border 1 #f8b162 corners 8
+quad  #ffffff00  336,48.21 4.56x71.08        border 1 #ffffff corners 8
+quad  #131110    304.5,59 31.5x18
 quad  #aca59d    173,80.5 6x6
 quad  #ffffff    317,80.5 6x6
 quad  #131110    174.5,82 3x3
-quad  #aca59d    103.5,122 1.5x11
+quad  #aca59d00  48,119.29 112.5x2.71        border 1 #aca59d corners 8
+quad  #f8b16200  192,119.29 112.5x2.71       border 1 #f8b162 corners 8
+quad  #ffffff00  336,119.29 112.5x2.71       border 1 #ffffff corners 8
 quad  #f8b162    247.5,122 1.5x11
-quad  #ffffff    391.5,122 1.5x11
-quad  #aca59d    86,132.5 36x1.5
 quad  #f8b162    230,132.5 36x1.5
-quad  #ffffff    374,132.5 36x1.5
 quad  #ffffff    245,149.5 6x6
-quad  #ffffff    247.5,248 1.5x11
-quad  #ffffff    230,258.5 36x1.5
+quad  #1f1c1a    192,171.5 112.5x1.88        corners 8
+quad  #00000000  329,329.93 7.95x80.63       border 2 #ffffff corners 15.03
+quad  #00000000  447.55,329.93 7.95x80.63    border 2 #ffffff corners 15.03
+quad  #aca59d00  48,332 112.5x2.71           border 1 #aca59d corners 8
+quad  #aca59d00  192,332 112.5x2.71          border 1 #aca59d corners 8
 quad  #131110    286.5,332 22.5x18
+quad  #aca59d00  336,332 112.5x2.71          border 1 #aca59d corners 8
+quad  #131110    336,332 112.5x76.5
+quad  #1f1c1a    156.5,333.88 4x72.73        corners 8
+quad  #1f1c1a    192,333.88 4x72.73          corners 8
+quad  #1f1c1a    300.5,333.88 4x72.73        corners 8
+quad  #1f1c1a    336,333.88 4x72.73          corners 8
+quad  #aca59d00  155.94,334.71 4.56x71.08    border 1 #aca59d corners 8
+quad  #aca59d00  192,334.71 4.56x71.08       border 1 #aca59d corners 8
+quad  #aca59d00  299.94,334.71 4.56x71.08    border 1 #aca59d corners 8
+quad  #aca59d00  336,334.71 4.56x71.08       border 1 #aca59d corners 8
+quad  #131110    304.5,345.5 31.5x18
 quad  #aca59d    173,367 6x6
 quad  #ffffff    317,367 6x6
 quad  #131110    174.5,368.5 3x3
-quad  #aca59d    103.5,408.5 1.5x11
+quad  #aca59d00  48,405.79 112.5x2.71        border 1 #aca59d corners 8
+quad  #aca59d00  192,405.79 112.5x2.71       border 1 #aca59d corners 8
+quad  #aca59d00  336,405.79 112.5x2.71       border 1 #aca59d corners 8
 quad  #aca59d    247.5,408.5 1.5x11
-quad  #aca59d    391.5,408.5 1.5x11
-quad  #aca59d    86,419 36x1.5
 quad  #aca59d    230,419 36x1.5
-quad  #aca59d    374,419 36x1.5
 quad  #ffffff    245,436 6x6
-quad  #ffffff    247.5,534.5 1.5x11
-quad  #ffffff    230,545 36x1.5
-quad  #131110    142.5,623 22.5x18
-quad  #131110    286.5,623 22.5x18
-path  #ffffff    327.97,37.47 128.56x92.56   edges 36
+quad  #1f1c1a    192,458 112.5x1.88          corners 8
+quad  #00000000  329,620.93 7.95x80.63       border 2 #ffffff corners 15.03
+quad  #00000000  447.55,620.93 7.95x80.63    border 2 #ffffff corners 15.03
 path  #5b4023    201.9,55.4 92.7x56.7        edges 328 curved
-path  #ffffff    327.97,323.97 128.56x92.56  edges 36
+path  #ffffff    192.9,172.4 110.7x74.7      edges 80 curved
 path  #aca59d    201.72,341.72 93.06x57.06   edges 112 curved
-path  #ffffff    327.97,614.97 128.56x92.56  edges 36
-path  #f8b162    48.9,623.9 110.7x74.7       edges 152 curved
-path  #aca59d    193.13,624.13 110.25x74.25  edges 76 curved
-path  #aca59d    148.33,624.84 10.33x10.33   edges 19 curved
-path  #aca59dcc  295.25,627.75 4.5x4.5       edges 16 curved
-path  #aca59d    152.04,628.55 2.92x2.91     edges 8 curved
+path  #ffffff    192.9,458.9 110.7x74.7      edges 80 curved
 icon  #180f09    288.5,45.5 16x16
+text  #ffffff    305.5,66 28.5x8.5           glyphs 4
 icon  #180f09    210.5,75.5 16x16
 text  #180f09    234.5,82.5 50.5x10          glyphs 6
+text  #ffffff    247,200.5 25x10             glyphs 3
+icon  #ffffff    210.5,201.5 16x16
+text  #aca59d    234.5,219 50x8.5            glyphs 7
 icon  #180f09    288.5,332 16x16
+icon  #4a443e57  336,332 112.5x76.5          tiles 4
+text  #ffffff    305.5,352.5 28.5x8.5        glyphs 4
 icon  #aca59d    210.5,362 16x16
 text  #aca59d    234.5,369 50.5x10           glyphs 6
-icon  #ffffff    83.5,653 16x16
-icon  #aca59d    215,653 16x16
-text  #ffffff    107.5,660 16.5x10           glyphs 2
-text  #aca59d    239,660 42x10               glyphs 5
-quad  #131110    304.5,59 31.5x18
-quad  #131110    336,332 112.5x76.5
-quad  #131110    304.5,345.5 31.5x18
-text  #ffffff    305.5,66 28.5x8.5           glyphs 4
-icon  #8f888057  336,332 112.5x76.5          tiles 4
-text  #ffffff    305.5,352.5 28.5x8.5        glyphs 4
+text  #ffffff    247,487 25x10               glyphs 3
+icon  #ffffff    210.5,488 16x16
+text  #aca59d    234.5,505.5 50x8.5          glyphs 7
 path  #ffffff    336.9,332.9 110.7x74.7      edges 240 curved

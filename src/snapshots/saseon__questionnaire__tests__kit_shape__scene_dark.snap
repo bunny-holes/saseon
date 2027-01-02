@@ -4,20 +4,33 @@ expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(200.)), | wind
 ---
 window 360x200
 quad  #131110    0,0 360x200
-quad  #1f1c1a    8,8 344x44
-quad  #8f8880    8,8 344x1
-quad  #8f8880    8,9 1x42
-quad  #8f8880    351,9 1x42
-quad  #8f8880    8,51 344x1
-quad  #1f1c1a    8,60 344x44
-quad  #8f8880    8,60 344x1
-quad  #8f8880    8,61 1x42
-quad  #8f8880    351,61 1x42
-quad  #8f8880    8,103 344x1
-path  #131110a6  21,71 22x22              edges 32
-path  #8f8880a6  21,71 22x22              edges 129
-path  #4a443ea6  24,74 16x16              edges 32
-path  #4a443ea6  24.01,74.01 15.98x15.98  edges 32
-text  #ffffff    49,29 58.5x10            glyphs 7
-text  #000000    329,29.5 9.5x11          glyphs 1
-text  #ffffff    51,81 42x10              glyphs 5
+quad  #1f1c1a    8,8 344x0.56              corners 8
+quad  #4a443e00  8,8 344x1.56              border 1 #4a443e corners 8
+quad  #1f1c1a    8,8.56 7.49x42.87         corners 8
+quad  #1f1c1a    15.49,8.56 329.03x42.87
+quad  #1f1c1a    344.51,8.56 7.49x42.87    corners 8
+quad  #4a443e00  8,9.56 7.61x40.89         border 1 #4a443e corners 8
+quad  #4a443e00  344.39,9.56 7.61x40.89    border 1 #4a443e corners 8
+quad  #4a443e00  8,50.44 344x1.56          border 1 #4a443e corners 8
+quad  #1f1c1a    8,51.44 344x0.56          corners 8
+quad  #1f1c1a    8,60 344x0.56             corners 8
+quad  #4a443e00  8,60 344x1.56             border 1 #4a443e corners 8
+quad  #1f1c1a    8,60.56 7.49x42.87        corners 8
+quad  #1f1c1a    15.49,60.56 329.03x42.87
+quad  #1f1c1a    344.51,60.56 7.49x42.87   corners 8
+quad  #4a443e00  8,61.56 7.61x40.89        border 1 #4a443e corners 8
+quad  #4a443e00  344.39,61.56 7.61x40.89   border 1 #4a443e corners 8
+quad  #1f1c1aa6  21,71 22x3.72             corners 11
+quad  #807c7800  21,71 22x4.43             border 1 #807c78a6 corners 11
+quad  #1f1c1aa6  21,74.72 3.72x14.56       corners 11
+quad  #1f1c1aa6  24.72,74.72 14.56x14.56
+quad  #1f1c1aa6  39.28,74.72 3.72x14.56    corners 11
+quad  #807c7800  21,75.43 4.43x13.14       border 1 #807c78a6 corners 11
+quad  #807c7800  38.57,75.43 4.43x13.14    border 1 #807c78a6 corners 11
+quad  #807c7800  21,88.57 22x4.43          border 1 #807c78a6 corners 11
+quad  #1f1c1aa6  21,89.28 22x3.72          corners 11
+quad  #4a443e00  8,102.44 344x1.56         border 1 #4a443e corners 8
+quad  #1f1c1a    8,103.44 344x0.56         corners 8
+text  #ffffff    49,29 58.5x10             glyphs 7
+text  #000000    329,29.5 9.5x11           glyphs 1
+text  #ffffff    51,81 42x10               glyphs 5

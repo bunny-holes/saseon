@@ -25,7 +25,7 @@ enum Mark {
 
 /// GPUI Kit's `Badge` in saseon's lines: a count, a dot or an icon laid on the top right corner of the elements it
 /// holds, filled with [`Fill::Error`] unless [`Self::color`] gives another fill. A count over [`Self::max`] shows the
-/// max and a plus; a count of zero shows nothing. The mark is a square, as every mark of the line language is, and its
+/// max and a plus; a count of zero shows nothing. Its
 /// figures keep one width as the count changes.
 ///
 /// Assistive technology reads a count as its number, or as [`Self::accessibility_label`] when it has one, which says
@@ -146,7 +146,7 @@ impl RenderOnce for Badge {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
         let (back, ink) = self.colors.unwrap_or_else(|| theme.fill(self.fill));
-        // The side of a count's or an icon's square, and the size of its figures.
+        // The side of a count's or an icon's mark, and the size of its figures.
         let (side, figure) = match self.size {
             Size::Large => (20., 12.),
             Size::Small | Size::XSmall => (12., 8.),
@@ -166,7 +166,8 @@ impl RenderOnce for Badge {
                     .justify_center()
                     .h(unit(side))
                     .min_w(unit(side))
-                    .px(unit(2.))
+                    .rounded_full()
+                    .px(unit(4.))
                     .top(unit(-side / 2.))
                     .right(unit(-side / 2.))
                     .bg(back)
@@ -180,7 +181,12 @@ impl RenderOnce for Badge {
             }),
             Mark::Dot => Some((
                 self.name.clone().unwrap_or_default(),
-                div().size(unit(6.)).top(px(0.)).right(px(0.)).bg(back),
+                div()
+                    .size(unit(6.))
+                    .rounded_full()
+                    .top(px(0.))
+                    .right(px(0.))
+                    .bg(back),
             )),
             Mark::Icon(path) => Some((
                 self.name.clone().unwrap_or_default(),
@@ -191,6 +197,7 @@ impl RenderOnce for Badge {
                     .size(unit(side))
                     .bottom(px(0.))
                     .right(px(0.))
+                    .rounded_full()
                     .bg(back)
                     .border_1()
                     .border_color(theme.ground())

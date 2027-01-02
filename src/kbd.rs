@@ -143,6 +143,7 @@ impl RenderOnce for Kbd {
                     .min_w(unit(SIDE))
                     .pad_x(Space::Tight)
                     .border_1()
+                    .rounded(unit(4.))
                     .border_color(theme.hair())
                     .when(!self.outline, |key| key.fill(Fill::Panel2, &theme))
                     // The fill carries the ink; a key's words stay muted.

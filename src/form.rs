@@ -475,7 +475,9 @@ impl RenderOnce for Field {
                                     .gap_by(Space::Tight)
                                     .step(Step::Label)
                                     .when_some(self.props.label_size, Styled::text_size)
-                                    .tone(Tone::Ink, &theme)
+                                    // The value leads, not its name.
+                                    .tone(Tone::Muted, &theme)
+                                    .font_weight(gpui::FontWeight::NORMAL)
                                     .child(div().overflow_x_hidden().child(label))
                                     .when(self.required, |name| {
                                         name.child(div().tone(Tone::Error, &theme).child("*"))

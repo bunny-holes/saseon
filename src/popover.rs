@@ -1,28 +1,21 @@
 //! A box that opens beside a control and holds anything: a form, a list, a picker.
 
-use std::{cell::RefCell, rc::Rc};
+use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnyElement, App, Bounds, ClickEvent, Context, ElementId, FocusHandle, Hsla,
-    IntoElement, MouseButton, ParentElement as _, PathBuilder, Pixels, Point, RenderOnce,
-    Styled as _, Window, canvas, div, prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement as _, Pixels, RenderOnce, Styled as _, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_base as base;
 use gpui_base::Selectable;
 
-use crate::draw::{
-    Border, Chamfer, Cut, Lift, Outline, Stroke, clip_to_polygon, cut, inside_polygon, polygon,
-};
+use crate::draw::{Border, Lift, Outline, Radius};
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
-
-/// The shape of a floating box, unless the app gives it another.
-pub(crate) fn floating_cut() -> Cut {
-    cut(Chamfer::Row)
-}
 
 /// The floating box's 1px line, which the plate draws without taking room.
 pub(crate) const BORDER: f32 = 1.;
@@ -42,117 +35,17 @@ pub(crate) fn room(window: &Window) -> gpui::Size<Pixels> {
     )
 }
 
-/// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
-/// 1px ink line cut at its top right corner, and its shadow, in which the cut goes on. Its children go over the plate.
+/// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, its
+/// hairline and its shadow. Its children go over the plate.
 pub(crate) fn floating(theme: &Theme) -> gpui::Div {
-    floating_in(floating_cut(), theme)
-}
-
-/// [`floating`] with its corners cut as `cut` says.
-pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
-    floating_shape(Outline::Cut(cut), theme)
-}
-
-fn floating_shape(shape: Outline, theme: &Theme) -> gpui::Div {
+    let shape = Outline::of(Radius::Row);
     div()
         .relative()
         .flex()
         .flex_col()
         .p(unit(BORDER))
         .child(shape.shadow(Lift::Float, theme.shadow()))
-        .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.ink()))))
-}
-
-/// Rows and their pointer handlers share the inside of the floating panel.
-/// Prepaint knows its final placement, even after anchoring or scrolling.
-#[derive(Clone, Default)]
-pub(crate) struct FloatingClip(Rc<RefCell<Vec<Point<Pixels>>>>);
-
-impl FloatingClip {
-    pub(crate) fn new() -> Self {
-        Self::default()
-    }
-
-    /// Horizontal clearance from the panel edge for a rectangular field
-    /// starting `top` below its top. Use the same inset as the row mask.
-    #[cfg(feature = "parts")]
-    pub(crate) fn right_inset(cx: &App, top: Pixels) -> Pixels {
-        let line = Stroke::Hair.px();
-        let top = f32::from(top).max(line);
-        let right = match Outline::current(cx, Chamfer::Row, true) {
-            Outline::Cut(cut) => line * 2. + crate::draw::inset_cut(cut.top_right, line) - top,
-            Outline::Rounded(radius) => {
-                let inner = (radius - line).max(0.);
-                let dy = (radius - top).max(0.);
-                radius - (inner * inner - dy * dy).max(0.).sqrt()
-            }
-        };
-        px(right.max(line).ceil())
-    }
-
-    pub(crate) fn surface(&self, theme: &Theme, cx: &App) -> gpui::Div {
-        let shape = Outline::current(cx, Chamfer::Row, true);
-        let clip = self.clone();
-        floating_shape(shape, theme).child(
-            canvas(
-                move |bounds, _, _| {
-                    *clip.0.borrow_mut() = shape.points(bounds, Stroke::Hair.px());
-                },
-                |_, (), _, _| {},
-            )
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full(),
-        )
-    }
-
-    pub(crate) fn contains(&self, point: Point<Pixels>) -> bool {
-        inside_polygon(point, &self.0.borrow())
-    }
-
-    pub(crate) fn accepts(&self, event: &ClickEvent) -> bool {
-        match event {
-            ClickEvent::Keyboard(_) => true,
-            ClickEvent::Mouse(click) => {
-                self.contains(click.down.position) && self.contains(click.up.position)
-            }
-            ClickEvent::Touch(tap) => self.contains(tap.position),
-        }
-    }
-
-    /// Clip the row's own diagonal to the panel's inside edge. An ordinary
-    /// row away from a corner needs only its own path.
-    fn points(&self, shape: Outline, bounds: Bounds<Pixels>) -> Vec<Point<Pixels>> {
-        let frame = self.0.borrow();
-        if frame.is_empty() {
-            return Vec::new();
-        }
-        let row = shape.points(bounds, 0.);
-        if row.iter().all(|&p| inside_polygon(p, &frame)) {
-            row
-        } else {
-            clip_to_polygon(&row, &frame)
-        }
-    }
-
-    pub(crate) fn highlight(&self, fill: Hsla) -> impl IntoElement + use<> {
-        let clip = self.clone();
-        canvas(
-            |_, _, cx| Outline::current(cx, Chamfer::Key, true),
-            move |bounds, shape, window, _| {
-                if bounds.intersects(&window.content_mask().bounds)
-                    && let Some(path) = polygon(&clip.points(shape, bounds), PathBuilder::fill())
-                {
-                    window.paint_path(path, fill);
-                }
-            },
-        )
-        .absolute()
-        .top_0()
-        .left_0()
-        .size_full()
-    }
+        .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.hair()))))
 }
 
 type Content =
@@ -164,7 +57,7 @@ type OpenChange = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// GPUI Kit's `Popover` in saseon's lines, on the behaviour layer's: a box that opens from its trigger, by the pointer,
 /// Return or Space, beside it at [`Self::anchor`] (under its left edge unless told), kept inside the window. The box is
-/// the panel edged with an ink line cut at a corner, its content [`Space::Inset`] in, unless [`Self::appearance`] is
+/// the panel with a hairline round it, its content [`Space::Inset`] in, unless [`Self::appearance`] is
 /// off. It takes the focus as it opens and gives it back as it closes; Escape or a press outside closes it. It is read
 /// as a dialog. The app may hold whether it is open ([`Self::open`], [`Self::on_open_change`]) or leave that to it.
 ///
@@ -195,7 +88,6 @@ pub struct Popover {
     track_focus: Option<FocusHandle>,
     boundary: Option<gpui::Bounds<Pixels>>,
     style: gpui::StyleRefinement,
-    cut: Cut,
     trigger_style: Option<gpui::StyleRefinement>,
     children: Vec<AnyElement>,
 }
@@ -218,7 +110,6 @@ impl Popover {
             track_focus: None,
             boundary: None,
             style: gpui::StyleRefinement::default(),
-            cut: floating_cut(),
             trigger_style: None,
             children: Vec::new(),
         }
@@ -239,17 +130,9 @@ impl Popover {
         self
     }
 
-    /// GPUI Kit's arrow toward the trigger: the line language draws the box's cut corner and no arrow, so it is taken
-    /// and not drawn.
+    /// GPUI Kit's arrow toward the trigger: a floating box has none here, so it is taken and not drawn.
     #[must_use]
     pub fn arrow(self, _arrow: bool) -> Self {
-        self
-    }
-
-    /// Which corners of the box are cut: the bottom right one, 8px, unless told.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
         self
     }
 
@@ -361,7 +244,6 @@ impl RenderOnce for Popover {
         let appearance = self.appearance;
         let content = self.content;
         let style = self.style;
-        let cut = self.cut;
         let children = self.children;
         let mut popover = base::Popover::new(self.id)
             .when_some(self.boundary, base::Popover::boundary)
@@ -387,7 +269,7 @@ impl RenderOnce for Popover {
                             .children(children);
                     }
                     let theme = *cx.theme();
-                    floating_in(cut, &theme).child(
+                    floating(&theme).child(
                         div()
                             .relative()
                             .pad(Space::Inset)
@@ -421,35 +303,6 @@ mod tests {
     use super::*;
     use crate::button::Button;
     use crate::test::TestWindowExt as _;
-
-    #[test]
-    fn a_scrolling_highlight_keeps_both_diagonals_inside_the_panel() {
-        use gpui::{point, size};
-        let clip = FloatingClip::new();
-        let panel = Bounds::new(point(px(20.), px(30.)), size(px(180.), px(96.)));
-        let frame = Outline::Cut(floating_cut()).points(panel, Stroke::Hair.px());
-        clip.0.replace(frame.clone());
-        let shape = Outline::Cut(cut(Chamfer::Key));
-        let row = |top| Bounds::new(point(px(25.), px(top)), size(px(170.), px(28.)));
-        let middle = row(63.);
-        let plain = clip.points(shape, middle);
-        assert_eq!(plain, shape.points(middle, 0.));
-        assert!(!inside_polygon(middle.top_right(), &plain));
-        // An item scrolled halfway out would cover the panel's cut even
-        // with its own corner removed. Its centre is still visible.
-        let top = row(21.);
-        let clipped = clip.points(shape, top);
-        assert!(inside_polygon(top.center(), &clipped));
-        let corner = panel.top_right() + point(px(-6.), px(6.));
-        assert!(inside_polygon(corner, &shape.points(top, 0.)));
-        assert!(!inside_polygon(corner, &clipped));
-        assert!(!clip.contains(corner));
-        assert!(
-            clipped
-                .iter()
-                .all(|p| p.y >= frame[0].y && p.x - p.y <= frame[1].x - frame[1].y + px(0.001))
-        );
-    }
 
     struct Probe {
         open: bool,

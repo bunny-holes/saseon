@@ -5,19 +5,13 @@ use gpui::{App, Axis, IntoElement as _, ParentElement as _, Styled as _, div, px
 
 use super::TabVariant;
 use crate::button::toggle_group::CellMark;
-use crate::draw::{Border, Chamfer, Cut, Outline, Stroke};
+use crate::draw::{Border, Outline, Radius, Stroke};
 use crate::theme::ActiveTheme as _;
 
 impl TabVariant {
-    pub(crate) fn mark(
-        self,
-        axis: Axis,
-        height: f32,
-        joined: Option<Cut>,
-        cx: &App,
-    ) -> Option<CellMark> {
+    pub(crate) fn mark(self, axis: Axis, height: f32, cx: &App) -> Option<CellMark> {
         let theme = cx.theme();
-        let square = Outline::Cut(Cut::default());
+        let square = Outline(0.);
         let inset = px(Stroke::Mark.px());
         let layer = div().absolute();
         let (layer, outline, inverted) = match self {
@@ -25,18 +19,18 @@ impl TabVariant {
             Self::Outline => (
                 layer
                     .inset(px(Stroke::Hair.px()))
+                    .rounded(crate::draw::Radius::Key)
                     .border_1()
-                    .border_color(theme.ink()),
-                square,
+                    .border_color(theme.hair()),
+                Outline::of(crate::draw::Radius::Key),
                 false,
             ),
             Self::Pill | Self::Segmented => {
+                // It lies in the case, whose corners it follows.
                 let outline = if self == Self::Pill {
-                    Outline::Rounded(height / 2.)
-                } else if let Some(cut) = joined {
-                    Outline::Cut(cut.grown(-Stroke::Mark.px()))
+                    Outline(height / 2.)
                 } else {
-                    Outline::current(cx, Chamfer::Key, true)
+                    Outline::of(Radius::Key).inside(Stroke::Mark.px())
                 };
                 (
                     layer
@@ -54,14 +48,14 @@ impl TabVariant {
                 (rule.bg(theme.ink()), square, false)
             }
             Self::Folder => {
-                // Open the edge adjoining the page, keeping the cut at the far corner.
-                let outline = Outline::current(cx, Chamfer::Key, true);
+                // Open the edge adjoining the page, keeping the far corners round.
+                let outline = Outline::of(Radius::Key);
                 let face = div().absolute().inset_0();
                 let face = match axis {
                     Axis::Horizontal => face.bottom(px(-Stroke::Hair.px())),
                     Axis::Vertical => face.right(px(-Stroke::Hair.px())),
                 };
-                let frame = outline.plate(Some(theme.panel()), Some(Border::Solid(theme.ink())));
+                let frame = outline.plate(Some(theme.panel()), Some(Border::Solid(theme.hair())));
                 (
                     layer.inset_0().overflow_hidden().child(face.child(frame)),
                     outline,

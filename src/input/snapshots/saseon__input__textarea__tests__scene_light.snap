@@ -3,11 +3,15 @@ source: src/input/textarea.rs
 expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(120.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 300x120
-quad  #ece8e2  0,0 300x120
-quad  #ffffff  8,8 284x78
-quad  #8f8880  8,8 284x1
-quad  #8f8880  8,9 1x76
-quad  #8f8880  291,9 1x76
-quad  #8f8880  8,85 284x1
-text  #131110  21,26 84x10    glyphs 10
-text  #131110  21,46 92.5x10  glyphs 11
+quad  #ece8e2    0,0 300x120
+quad  #ffffff    8,8 284x0.71             corners 6
+quad  #dcd6cd00  8,8 284x1.68             border 1 #dcd6cd corners 6
+quad  #ffffff    8,8.71 4.91x76.57        corners 6
+quad  #ffffff    12.91,8.71 274.18x76.57
+quad  #ffffff    287.09,8.71 4.91x76.57   corners 6
+quad  #dcd6cd00  8,9.68 5.18x74.64        border 1 #dcd6cd corners 6
+quad  #dcd6cd00  286.82,9.68 5.18x74.64   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  8,84.32 284x1.68         border 1 #dcd6cd corners 6
+quad  #ffffff    8,85.29 284x0.71         corners 6
+text  #131110    21,26 84x10              glyphs 10
+text  #131110    21,46 92.5x10            glyphs 11

@@ -16,8 +16,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Chamfer, Corner, Cut, Dot, Lift, NewRing, Stroke, cut, edged_plate, empty_ring, field,
-    hatch, live_ring, marks_inside_plate, offline_ring, plate, shadow,
+    Border, Corner, Dot, Lift, NewRing, Radius, Stroke, edged_plate, empty_ring, field, live_ring,
+    offline_ring, plate, shadow,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -34,16 +34,13 @@ use saseon::skeleton::Skeleton;
 use saseon::slider::{Slider, SliderState};
 use saseon::space::Space;
 use saseon::styled::{Side, ThemeStyled as _};
-use saseon::styles::{Controls, Corners, StyleSheet};
 use saseon::surface::Surface;
 use saseon::switch::Switch;
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, SANS, Theme, ThemeMode, Tone, in_mode};
-use saseon::title_bar::strip;
 use saseon::title_bar::{TitleBar, WindowKey};
 use saseon::tooltip::TooltipLabel;
-use saseon::window_border::WindowBorder;
 use saseon::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _, WindowExt};
 use saseon::{
     AnyView, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, Hsla,
@@ -117,20 +114,11 @@ pub(crate) struct Gallery {
     sliders: Option<[Entity<SliderState>; 2]>,
     /// Where the picture's area was last pressed.
     pressed: Option<(f32, f32)>,
-    /// The place in [`SHAPES`] of the shape chosen in the strip under the header.
-    shape: usize,
     /// The two inputs' text, made the first time they are drawn.
     fields: Option<[Entity<InputState>; 2]>,
     /// The long list's lines, made the first time it is drawn.
     lines: Option<Entity<MessageScrollerState>>,
 }
-
-/// The shapes the strip under the header offers: how the controls are made, and the edges of what stands beside them.
-const SHAPES: [(&str, Controls, Corners); 3] = [
-    ("Instrument", Controls::Instrument, Corners::Cut),
-    ("Block", Controls::Block, Corners::Square),
-    ("Round", Controls::Round, Corners::Rounded),
-];
 
 impl Gallery {
     /// The gallery as the platform it was built for draws it.
@@ -150,7 +138,6 @@ impl Gallery {
             starred: true,
             sliders: None,
             pressed: None,
-            shape: 0,
             fields: None,
             lines: None,
         }
@@ -170,9 +157,9 @@ impl Gallery {
             .clone()
     }
 
-    /// The strip under the header, on every page: the colour of the whole window, the shape of what is in it, and whether
+    /// The strip under the header, on every page: the colour of the whole window, and whether
     /// it is light or dark.
-    fn pickers(&self, cx: &mut Context<Self>) -> Div {
+    fn pickers(cx: &mut Context<Self>) -> Div {
         let theme = *cx.theme();
         let named = |name: &'static str| {
             static_text(name, name, Label::micro(name).text_color(theme.muted()))
@@ -198,29 +185,14 @@ impl Gallery {
                 .role(saseon::Role::RadioButton)
                 .aria_label(name)
                 .aria_selected(chosen)
-                .child(plate(cut(Chamfer::Key), Some(accent), None))
+                .child(plate(Radius::Key, Some(accent), None))
                 .when(chosen, |swatch| {
-                    swatch.child(saseon::draw::focus_ring(cut(Chamfer::Key), theme.ink()))
+                    swatch.child(saseon::draw::focus_ring(Radius::Key, theme.ink()))
                 })
                 .on_click(cx.listener(move |_, _, window, cx| {
                     Theme::set_scheme(scheme, window, cx);
                 }))
         });
-        let shapes = choice("shape", "Shape")
-            .children(SHAPES.iter().enumerate().map(|(at, (name, _, _))| {
-                Toggle::new(("shape", at))
-                    .label(*name)
-                    .checked(at == self.shape)
-            }))
-            .on_click(cx.listener(|this, cells: &Vec<bool>, _, cx| {
-                this.shape = chosen(cells);
-                let (_, controls, corners) = SHAPES[this.shape];
-                StyleSheet::default()
-                    .controls(controls)
-                    .corners(corners)
-                    .install(cx);
-                cx.notify();
-            }));
         let looks = choice("window-look", "Look")
             .children(ThemeMode::ALL.map(|mode| {
                 Toggle::new(ElementId::Name(format!("window-{}", mode.name()).into()))
@@ -242,7 +214,6 @@ impl Gallery {
             .fill(Fill::Panel, &theme)
             .rule(Side::Bottom, Tone::Hair, &theme)
             .child(group().child(named("COLOUR")).children(colours))
-            .child(group().child(named("SHAPE")).child(shapes))
             .child(group().child(named("LOOK")).child(looks))
     }
 
@@ -408,7 +379,7 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right),
             )
             .child(
-                self.pickers(cx)
+                Self::pickers(cx)
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )
@@ -419,14 +390,14 @@ impl Render for Gallery {
 /// The name, the pages and the platform in a strip. In a narrow window the pages take a row of their own, and the line
 /// beside the name goes.
 fn header(theme: &Theme, gallery: &Gallery, narrow: bool, cx: &Context<Gallery>) -> Div {
-    let bar = strip(theme);
+    let bar = div().w_full().bg(theme.panel());
     #[cfg(any(test, feature = "trace"))]
     let bar = saseon::test::ControlTrace::watch(bar, "header", None, cx);
     let name = div()
         .relative()
         .px(px(14.))
         .py(px(4.))
-        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
+        .child(plate(Radius::Key, Some(theme.accent()), None))
         .child(static_text(
             "name",
             "Saseon",
@@ -467,8 +438,8 @@ fn header(theme: &Theme, gallery: &Gallery, narrow: bool, cx: &Context<Gallery>)
             .child(name)
             .child(static_text(
                 "tagline",
-                "A line language for GPUI",
-                Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink()),
+                "A design system for GPUI",
+                Label::micro("A DESIGN SYSTEM FOR GPUI").text_color(theme.ink()),
             )),
     )
     .child(pages)
@@ -486,11 +457,7 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .flex_col()
         .gap(px(16.))
         .p(px(CARD_PADDING))
-        .child(plate(
-            cut(Chamfer::Row),
-            Some(theme.panel()),
-            Some(theme.hair()),
-        ))
+        .child(plate(Radius::Row, Some(theme.panel()), Some(theme.hair())))
         .child(static_text(
             format!("card-{title}"),
             title.to_owned(),
@@ -591,42 +558,37 @@ fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
 }
 
-/// The steps of form: each cut on what it is cut from, each shadow under what casts it, each line, and each time as a
+/// The steps of form: each corner on a box, each shadow under what casts it, each line, and each time as a
 /// bar of its length.
 fn form(theme: &Theme) -> impl IntoElement {
     let named = |kind: &str, name: String, value: String| {
         let words = format!("{} {value}", name.to_uppercase());
         said_name(kind, &words, theme)
     };
-    let cuts = div()
+    let corners = div()
         .flex()
         .flex_wrap()
         .items_end()
         .gap_by(Space::Gap)
-        .children(Chamfer::ALL.map(|chamfer| {
-            let (width, height) = match chamfer {
-                Chamfer::Key => (64., 36.),
-                Chamfer::Row => (92., 52.),
+        .children(Radius::ALL.map(|radius| {
+            let (width, height) = match radius {
+                Radius::Key => (64., 36.),
+                Radius::Row => (92., 52.),
                 _ => (104., 88.),
-            };
-            let corners = if chamfer == Chamfer::Window {
-                Cut::top_right_and_bottom_left(chamfer.px())
-            } else {
-                cut(chamfer)
             };
             div()
                 .flex()
                 .flex_col()
                 .gap_by(Space::Tight)
                 .child(div().relative().w(px(width)).h(px(height)).child(plate(
-                    corners,
+                    radius,
                     Some(theme.panel2()),
                     None,
                 )))
                 .child(named(
-                    "cut",
-                    format!("{chamfer:?}"),
-                    chamfer.px().to_string(),
+                    "radius",
+                    format!("{radius:?}"),
+                    radius.px().to_string(),
                 ))
         }));
     // Each over the shadow it casts, with room for that under it.
@@ -637,8 +599,8 @@ fn form(theme: &Theme) -> impl IntoElement {
         .gap_by(Space::Section)
         .children(Lift::ALL.map(|lift| {
             let (corner, width, height) = match lift {
-                Lift::Float => (cut(Chamfer::Row), 92., 52.),
-                _ => (cut(Chamfer::Plate), 128., 88.),
+                Lift::Float => (Radius::Row, 92., 52.),
+                _ => (Radius::Plate, 128., 88.),
             };
             div()
                 .flex()
@@ -695,7 +657,7 @@ fn form(theme: &Theme) -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_by(Space::Margin)
-        .child(cuts)
+        .child(corners)
         .child(lifts)
         .child(
             div()
@@ -724,38 +686,16 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "PLATE",
             width,
-            plate(cut(Chamfer::Row), Some(theme.panel2()), Some(theme.ink())),
+            plate(Radius::Row, Some(theme.panel2()), Some(theme.ink())),
             theme,
         ))
         .child(tile(
             "DASHED",
             width,
-            edged_plate(
-                Cut::top_right_and_bottom_left(12.),
-                None,
-                Some(Border::Dashed(theme.muted())),
-            ),
-            theme,
-        ))
-        .child(tile(
-            "HATCH",
-            width,
-            hatch(cut(Chamfer::Row), theme.hair(), theme.panel()),
+            edged_plate(Radius::Row, None, Some(Border::Dashed(theme.muted()))),
             theme,
         ))
         .child(tile("FIELD", width, field(6., theme.field()), theme))
-        .child(tile(
-            "MARKS",
-            width,
-            div()
-                .size_full()
-                .child(plate(cut(Chamfer::Row), None, Some(theme.hair())))
-                .child(marks_inside_plate(
-                    &[Corner::TopLeft, Corner::BottomRight, Corner::BottomLeft],
-                    theme.ink(),
-                )),
-            theme,
-        ))
         .child(tile("RINGS", 2. * width + 12., rings(theme), theme))
         .child(tile(
             "WINDOW",
@@ -775,15 +715,10 @@ fn drawing(theme: &Theme) -> impl IntoElement {
 fn small_window_sample(theme: &Theme) -> impl IntoElement {
     // Its own id, so its keys are not the other sample's.
     div().id("small-window").size_full().child(
-        WindowBorder::new()
-            .cut(Cut::top_right(16.))
-            .marks(false)
-            .child(
-                TitleBar::new()
-                    .on_close_window(|_, _, _| {})
-                    .keys([WindowKey::Close])
-                    .child(Label::micro("PICTURE").text_color(theme.ink())),
-            ),
+        TitleBar::new()
+            .on_close_window(|_, _, _| {})
+            .keys([WindowKey::Close])
+            .child(Label::micro("PICTURE").text_color(theme.ink())),
     )
 }
 
@@ -808,14 +743,12 @@ fn said_name(kind: &str, name: &str, theme: &Theme) -> impl IntoElement + use<> 
     )
 }
 
-/// A window's own edge and title strip, drawn small: what an app draws in place of the system's frame. Minimize and Zoom
+/// A window's title strip, drawn small. Minimize and Zoom
 /// act on the gallery's window, as they would on the app's; Close does nothing, since closing is the app's to decide.
 fn window_sample(theme: &Theme) -> impl IntoElement {
-    WindowBorder::new().child(
-        TitleBar::new()
-            .on_close_window(|_, _, _| {})
-            .child(Label::micro("TITLE").text_color(theme.ink())),
-    )
+    TitleBar::new()
+        .on_close_window(|_, _, _| {})
+        .child(Label::micro("TITLE").text_color(theme.ink()))
 }
 
 /// The steps of space, each as a bar of its length, and numbers in figures of one width beside proportional ones.
@@ -1476,8 +1409,6 @@ fn things(theme: &Theme) -> impl IntoElement {
                                     ),
                             )
                             .meta("12:04")
-                            .on(Fill::Panel)
-                            .cut(cut(Chamfer::Row))
                             .new_mark(true)
                             .on_click(|_, _, _| {}),
                     ),
@@ -1490,7 +1421,6 @@ fn things(theme: &Theme) -> impl IntoElement {
                         )
                         .media(picture())
                         .meta("Kept")
-                        .on(Fill::Panel)
                         .selected(true),
                     ),
                 )
@@ -1499,7 +1429,6 @@ fn things(theme: &Theme) -> impl IntoElement {
                         Card::new("card-offline", "Out of reach")
                             .media(picture())
                             .meta("Not here")
-                            .on(Fill::Panel)
                             .offline(true),
                     ),
                 ),
@@ -1522,8 +1451,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                     div().flex_1().child(
                         Skeleton::new()
                             .id("place-card")
-                            .accessibility_label("Loading")
-                            .cut(cut(Chamfer::Row)),
+                            .accessibility_label("Loading"),
                     ),
                 )
                 .child(
@@ -1902,7 +1830,6 @@ mod tests {
             ("screen-rig", Screen::Rig),
             ("screen-settings", Screen::Settings),
             ("screen-states", Screen::States),
-            ("screen-styles", Screen::Styles),
             ("screen-desk", Screen::Desk),
         ] {
             click(window, id);
@@ -1924,66 +1851,13 @@ mod tests {
         );
     }
 
-    #[saseon::test]
-    fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
-        use std::fmt::Write as _;
-        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
-        cx.update(|cx| cx.set_global(theme));
-        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
-        let (_, window) = cx.add_window_view(|_, _| Gallery {
-            platform: "MACOS",
-            ..Gallery::new()
-        });
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
-        window.run_until_parked();
-        let mut trace = String::new();
-        for (step, x, y, expected) in [
-            ("outside", 480., 100., theme.panel()),
-            ("blank", 480., 46., theme.panel2()),
-            ("label", 280., 46., theme.panel2()),
-            ("leave", 480., 100., theme.panel()),
-            ("padding", 500., 85., theme.panel2()),
-            ("tab", 600., 46., theme.panel2()),
-            ("blank again", 480., 46., theme.panel2()),
-            ("outside again", 480., 100., theme.panel()),
-            ("top edge", 480., 1., theme.panel2()),
-            ("exit above", 480., -1., theme.panel()),
-            ("return", 480., 1., theme.panel2()),
-            ("exit at boundary", 480., 0., theme.panel()),
-        ] {
-            let position = saseon::point(px(x), px(y));
-            if y <= 0. {
-                window.simulate_event(saseon::MouseExitEvent {
-                    position,
-                    ..Default::default()
-                });
-            } else {
-                window.simulate_mouse_move(position, None, saseon::Modifiers::none());
-            }
-            window.run_until_parked();
-            let fill = window.update(|window, _| {
-                window
-                    .painted_quads()
-                    .iter()
-                    .find(|quad| {
-                        quad.bounds.size == size(px(WINDOW.0), px(92.)).scale(window.scale_factor())
-                    })
-                    .and_then(|quad| quad.background.as_solid())
-                    .expect("full-width title fill")
-            });
-            assert_eq!(test::hex(fill), test::hex(expected), "{step}");
-            writeln!(trace, "{step} ({x},{y}) {}", test::hex(fill)).expect("writing to a string");
-        }
-        insta::assert_snapshot!("hover_trace", trace);
-    }
-
     const LINE: &str = "ink on panel: the header's micro line";
     const RING: &str = "ink on panel: the header's live ring";
     const HOVER: &str = "ink on hovered panel: the header's micro line and ring";
     const NAME: &str = "onaccent on accent: the name in the header, 50px bold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 8] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 7] {
         [
             Pair::new(LINE, theme.ink(), theme.panel(), Need::Text),
             Pair::new(RING, theme.ink(), theme.panel(), Need::Graphic),
@@ -2004,16 +1878,6 @@ mod tests {
                 "muted on hovered panel: status mark and text",
                 theme.muted(),
                 theme.panel2(),
-                Need::Text,
-            ),
-            Pair::new(
-                "onplate on error: close and confirmation",
-                theme.onplate(),
-                theme.pair(
-                    saseon::theme::Role::Error,
-                    saseon::theme::Shade::S800,
-                    saseon::theme::Shade::S200,
-                ),
                 Need::Text,
             ),
             Pair::new(NAME, theme.onaccent(), theme.accent(), Need::LargeText),

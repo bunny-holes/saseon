@@ -21,7 +21,7 @@ use saseon_core::selection::{Pick, RowSelection};
 
 use super::data_table::TableOptions;
 use super::{Column, ColumnFixed, ColumnSort, TableDelegate};
-use crate::draw::{Chamfer, Cut, Stroke, chosen_plate, focus_ring, focus_visible};
+use crate::draw::{Radius, Stroke, chosen_plate, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::menu::ContextMenuExt as _;
 use crate::styled::{Side, ThemeStyled as _};
@@ -114,6 +114,7 @@ impl Render for DragColumn {
             .fill(Fill::Panel2, theme)
             .tone(Tone::Muted, theme)
             .rule(Side::Around, Tone::Hair, theme)
+            .rounded(crate::draw::Radius::Key)
             .step(Step::Label)
             .child(self.name.clone())
     }
@@ -1109,7 +1110,7 @@ impl<D: TableDelegate> TableState<D> {
             .when_some(bg, gpui::Styled::bg)
             .when(selected, |th| {
                 th.tone(Tone::OnPlate, &theme)
-                    .child(chosen_plate(Chamfer::Key, 0., theme.plate()))
+                    .child(chosen_plate(Radius::Key, 0., theme.plate()))
             })
             .when(
                 column.align == TextAlign::Center,
@@ -1241,7 +1242,7 @@ impl<D: TableDelegate> TableState<D> {
             .when(selected_col, |td| td.fill(Fill::Panel2, &theme))
             .when(selected, |td| {
                 td.tone(Tone::OnPlate, &theme)
-                    .child(chosen_plate(Chamfer::Key, 0., theme.plate()))
+                    .child(chosen_plate(Radius::Key, 0., theme.plate()))
             })
             .when(right_clicked && !selected, |td| {
                 td.rule(Side::Around, Tone::Hair, &theme)
@@ -1523,7 +1524,7 @@ impl<D: TableDelegate> TableState<D> {
                         .tone(Tone::Ink, &theme)
                         .border_b(px(Stroke::Hair.px()))
                         .border_color(gpui::transparent_black())
-                        .child(chosen_plate(Chamfer::Key, Stroke::Hair.px(), outer.plate()))
+                        .child(chosen_plate(Radius::Key, Stroke::Hair.px(), outer.plate()))
                 } else {
                     tr.bg(panel)
                         .rule(Side::Bottom, Tone::Hair, &theme)
@@ -1673,7 +1674,7 @@ impl<D: TableDelegate> Render for TableState<D> {
                 )
             })
             .when(ring, |table| {
-                table.child(focus_ring(Cut::default(), theme.ring()))
+                table.child(focus_ring(Radius::Key, theme.ring()))
             })
     }
 }

@@ -1,9 +1,11 @@
 //! A tree with one keyboard focus. The owner supplies the visible branches, selection and order.
-//! The list requests content, actions and icons only for rows in its viewport.
+//! The list builds the rows in its viewport. During a drag it also checks the source and the target
+//! group, whose own rows may have scrolled out of view.
 
 use std::{
     borrow::Cow,
-    cell::{Cell, RefCell},
+    cell::{Cell, OnceCell, RefCell},
+    cmp::Ordering,
     collections::HashMap,
     rc::Rc,
 };
@@ -12,8 +14,8 @@ use gpui::{
     AnyElement, App, Bounds, ClickEvent, ElementId, Entity, FocusHandle, InteractiveElement as _,
     IntoElement, KeyDownEvent, KeyboardButton, KeyboardClickEvent, ListOffset, ListState,
     Modifiers, MouseButton, ParentElement as _, Pixels, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, list, prelude::FluentBuilder as _,
-    px,
+    StatefulInteractiveElement as _, Styled as _, Window, div, list, point,
+    prelude::FluentBuilder as _, px, size,
 };
 use gpui_base::{
     ElementExt as _, LayoutDirection, LogicalStyledExt as _, StyledExt as _, TestSupportExt as _,
@@ -21,7 +23,7 @@ use gpui_base::{
 
 use super::{SidebarMenu, SidebarMenuItem, Suffix, reorder};
 use crate::Sizable as _;
-use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
+use crate::draw::{Fade, Outline, ROW_HOVER, Radius, chosen_plate, focus_visible, hover_plate};
 use crate::hover::Hover;
 use crate::icon::{Icon, IconName};
 use crate::menu::{ShowContextMenu, context_menu};
@@ -64,6 +66,7 @@ pub(super) struct Details {
     description: Option<SharedString>,
     spoken: Option<SharedString>,
     sign: Option<Icon>,
+    inset: Pixels,
     label: Option<Suffix>,
     actions: Option<Suffix>,
     selected: Option<bool>,
@@ -94,6 +97,13 @@ impl SidebarMenuItem {
         self
     }
 
+    /// How far in the second line begins, to stand under words that come after a mark.
+    #[must_use]
+    pub fn description_inset(mut self, inset: Pixels) -> Self {
+        self.more().inset = inset;
+        self
+    }
+
     /// Describe the item to assistive technology without changing its name.
     #[must_use]
     pub fn accessibility_description(mut self, description: impl Into<SharedString>) -> Self {
@@ -113,7 +123,10 @@ impl SidebarMenuItem {
         self
     }
 
-    /// Actions shown in the suffix slot under the pointer and on keyboard focus.
+    /// Actions shown in the suffix slot under the pointer and on keyboard focus. A button that the
+    /// [`suffix`](Self::suffix) has too, under the same id, is one button: it takes a press that began before
+    /// the actions came. A button keeps its press, while a count or the space between buttons still
+    /// belongs to the row.
     #[must_use]
     pub fn actions<E: IntoElement>(
         mut self,
@@ -170,7 +183,15 @@ impl SidebarMenuItem {
         self
     }
 
-    /// Accept a sibling's drop. The callback receives its id and whether it landed after this row.
+    /// Let the row be dragged among its siblings, and accept a drop of one of them. The callback receives
+    /// the dragged sibling's id and whether it landed after this row.
+    ///
+    /// The row and the rows it shows take a drop as one group: before the row or after the last of them,
+    /// whichever is nearer. The insertion line stands at that end, and the drop does nothing while the end is
+    /// out of view. A group never lands inside another one, and a row never leaves its parent or its menu. A
+    /// disabled row and one without this callback stay where they are and accept no drop. If the outline
+    /// changes during a drag, the dragged id must still be movable under the same parent. Give ordinary
+    /// items a stable [id](Self::id) when their positions can change.
     #[must_use]
     pub fn on_reorder(
         mut self,
@@ -184,6 +205,7 @@ impl SidebarMenuItem {
 /// State retained when an item scrolls out of view.
 struct State {
     focus: FocusHandle,
+    area: reorder::Area,
     current: Option<(usize, ElementId)>,
     reveal: Cell<bool>,
     hovered: Option<ElementId>,
@@ -296,6 +318,8 @@ pub(super) struct Source {
 
 struct Tree {
     state: Entity<State>,
+    drawn: reorder::Drawn,
+    movable: OnceCell<bool>,
     rows: Rc<[SidebarRow]>,
     initial: Option<usize>,
     source: Option<Source>,
@@ -360,6 +384,7 @@ impl SidebarMenu {
     ) -> AnyElement {
         let state = window.use_keyed_state((id.clone(), "tree"), cx, |_, cx| State {
             focus: cx.focus_handle().tab_stop(true),
+            area: Rc::default(),
             current: None,
             reveal: Cell::default(),
             hovered: None,
@@ -392,6 +417,8 @@ impl SidebarMenu {
             });
         let menu = Rc::new(Tree {
             state,
+            drawn: reorder::Drawn::default(),
+            movable: OnceCell::new(),
             rows: index.rows,
             initial: index.initial,
             source: self.source,
@@ -473,6 +500,14 @@ impl SidebarMenu {
             frame = frame
                 .gap_by(Space::Hair)
                 .children((0..menu.rows.len()).map(|ix| menu.row(ix, current, window, cx)));
+        }
+        // After the rows, whose places it reads.
+        if cx.has_active_drag() {
+            let tree = menu.clone();
+            frame = frame.child(reorder::target(
+                menu.state.read(cx).area.clone(),
+                move |drag, window, cx| tree.landing(drag, window, cx),
+            ));
         }
         // Keep an open menu and its focus alive if its row scrolls out of view.
         frame = frame.children(menu.context.read(cx).overlay());
@@ -560,15 +595,25 @@ impl Tree {
         Cow::Borrowed(&self.items[index - offset])
     }
 
-    fn current(&self, cx: &App) -> Option<usize> {
-        let Some((index, id)) = self.state.read(cx).current.as_ref() else {
-            return self.initial;
-        };
-        let matches = |row: &SidebarRow| &row.id == id && !row.disabled;
-        if self.rows.get(*index).is_some_and(matches) {
-            return Some(*index);
+    /// Follow an id across edits to the outline. Scrolling alone leaves its index intact.
+    fn enabled_index(&self, index: usize, id: &ElementId) -> Option<usize> {
+        if let Some(row) = self.rows.get(index)
+            && &row.id == id
+        {
+            return (!row.disabled).then_some(index);
         }
-        self.rows.iter().position(matches).or(self.initial)
+        self.rows
+            .iter()
+            .position(|row| &row.id == id && !row.disabled)
+    }
+
+    fn current(&self, cx: &App) -> Option<usize> {
+        self.state
+            .read(cx)
+            .current
+            .as_ref()
+            .and_then(|(index, id)| self.enabled_index(*index, id))
+            .or(self.initial)
     }
 
     fn remember(&self, index: usize, cx: &mut App) {
@@ -816,14 +861,6 @@ impl Tree {
                 row.expansion,
                 gpui::StatefulInteractiveElement::aria_expanded,
             )
-            .when(current == Some(ix), |line| {
-                line.on_prepaint(move |bounds, window, cx| {
-                    measure.current_bounds.set(bounds);
-                    if measure.state.read(cx).reveal.replace(false) {
-                        window.request_autoscroll(bounds);
-                    }
-                })
-            })
             .flex_row_dir(cx)
             .items_center()
             .w_full()
@@ -834,18 +871,18 @@ impl Tree {
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(selected, |line| {
-                line.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+                line.child(chosen_plate(Radius::Key, 0., theme.panel2()))
             })
             .when(!row.disabled, |line| {
                 let color = theme.hover(theme.panel());
                 line.cursor_pointer()
                     .group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, color))
+                    .child(hover_plate(Radius::Key, color))
                     .on_click(move |event, window, cx| listen.activate(ix, event, window, cx))
             })
             .when(row.disabled, |line| line.fade(Fade::Disabled))
             .when(keyboard, |line| {
-                line.child(Outline::current(cx, Chamfer::Key, true).focus(theme.ring()))
+                line.child(Outline::of(Radius::Key).focus(theme.ring()))
             })
             .refine_style(&item.style);
         let inline = details.is_some_and(|details| details.inline);
@@ -879,16 +916,26 @@ impl Tree {
                             .cloned()
                     }
                 };
+                // One slot for both, so an element that is in each of them, such as a button that is
+                // always there, stays the same one. A press that comes before the first frame under the
+                // pointer would otherwise lose its button before the release.
+                let slot = div()
+                    .id("actions")
+                    .on_mouse_down(MouseButton::Left, |_, window, cx| {
+                        // A button has already prevented the default. Stop its press before the row
+                        // tracks a click or a drag. Text and gaps leave the press to the row.
+                        if window.default_prevented() {
+                            cx.stop_propagation();
+                        }
+                    });
                 if let Some(group) = group {
                     line = line.child(
-                        div()
-                            .id("actions")
-                            .track_focus(&group)
+                        slot.track_focus(&group)
                             .flex_none()
                             .child(action(window, cx)),
                     );
                 } else if let Some(suffix) = &item.suffix {
-                    line = line.child(suffix(window, cx));
+                    line = line.child(slot.child(suffix(window, cx)));
                 }
             } else if let Some(suffix) = &item.suffix {
                 line = line.child(suffix(window, cx));
@@ -918,17 +965,16 @@ impl Tree {
         } else if let Some(listener) = action_hover {
             line = line.on_hover(listener);
         }
-        if !row.disabled
-            && let Some(callback) = details.and_then(|d| d.reorder.as_ref())
-        {
+        let moved = details.and_then(|d| d.reorder.as_ref());
+        if !row.disabled && moved.is_some() {
             line = reorder::attach(
                 line,
                 self.state.entity_id(),
-                row.parent.map(|p| self.rows[p].id.clone()),
-                &row.id,
+                self.state.read(cx).area.clone(),
+                self.parent(ix).cloned(),
+                row.id.clone(),
+                ix,
                 item.label.clone(),
-                callback,
-                cx,
             );
         }
         let line = line.test_support();
@@ -945,15 +991,110 @@ impl Tree {
         } else {
             line.into_any_element()
         };
-        let inset = u16::try_from(row.depth.min(8)).unwrap_or(8);
+        let (current, dragging) = (current == Some(ix), cx.has_active_drag());
         div()
+            .when(current || dragging, |container| {
+                let moved = if dragging { moved.cloned() } else { None };
+                super::measure_row(container, move |bounds, window, cx| {
+                    if dragging {
+                        measure.drawn.note(ix, bounds, moved.clone(), window);
+                    }
+                    if current {
+                        measure.current_bounds.set(bounds);
+                        if measure.state.read(cx).reveal.replace(false) {
+                            window.request_autoscroll(bounds);
+                        }
+                    }
+                })
+            })
             .id(row.id.clone())
             .flex_none()
             .w_full()
             .min_w_0()
-            .ps(px(12. * f32::from(inset)), cx)
+            .ps(self.inset(ix), cx)
             .child(row_content)
             .into_any_element()
+    }
+
+    /// The id of the row that `ix` is under.
+    fn parent(&self, ix: usize) -> Option<&ElementId> {
+        self.rows[ix].parent.map(|parent| &self.rows[parent].id)
+    }
+
+    /// How far the level of a row sets it in.
+    fn inset(&self, ix: usize) -> Pixels {
+        let steps = u16::try_from(self.rows[ix].depth.min(8)).unwrap_or(8);
+        px(12. * f32::from(steps))
+    }
+
+    fn move_callback(&self, ix: usize, window: &Window, cx: &App) -> Option<reorder::Move> {
+        self.drawn.callback(ix, || {
+            self.item(ix, window, cx)
+                .details
+                .as_deref()?
+                .reorder
+                .clone()
+        })
+    }
+
+    /// The source may have scrolled out of view. Check its id in the current outline.
+    fn can_move(&self, drag: &reorder::Drag, window: &Window, cx: &App) -> bool {
+        let Some(ix) = self.enabled_index(drag.index.get(), &drag.source) else {
+            return false;
+        };
+        drag.index.set(ix);
+        self.parent(ix) == drag.parent.as_ref() && self.move_callback(ix, window, cx).is_some()
+    }
+
+    /// Where a release at the pointer puts the dragged row. The sibling under the pointer and the rows it shows
+    /// are one group, which takes the row at the end that is nearer in rows. That end has to be in view: the
+    /// insertion line stands there.
+    fn landing(&self, drag: &reorder::Drag, window: &Window, cx: &App) -> Option<reorder::Landing> {
+        if drag.menu != self.state.entity_id() {
+            return None;
+        }
+        let pointer = window.mouse_position().y;
+        let (under, place) = self.drawn.at(pointer)?;
+        // The target asks several times. Share the check only within this render, including
+        // when the outline is reused but the app supplied a new row builder.
+        if !*self.movable.get_or_init(|| self.can_move(drag, window, cx)) {
+            return None;
+        }
+        let mut first = under;
+        while self.parent(first) != drag.parent.as_ref() {
+            first = self.rows[first].parent?;
+        }
+        let row = &self.rows[first];
+        if row.disabled || row.id == drag.source {
+            return None;
+        }
+        let moved = self.move_callback(first, window, cx)?;
+        let next = (first + 1..self.rows.len())
+            .find(|&ix| self.rows[ix].depth <= row.depth)
+            .unwrap_or(self.rows.len());
+        // Counted in rows, since the height of those out of view is not known. The row in the middle of an odd
+        // number of them is parted at its own middle.
+        let after = match (2 * (under - first) + 1).cmp(&(next - first)) {
+            Ordering::Less => false,
+            Ordering::Equal => pointer >= place.center().y,
+            Ordering::Greater => true,
+        };
+        let (end, seam) = if after {
+            (next - 1, next)
+        } else {
+            (first, first)
+        };
+        let place = self.drawn.get(end)?;
+        // The line starts where the sibling does, not its last child.
+        let out = self.inset(end) - self.inset(first);
+        let mut line = Bounds::new(
+            point(place.left(), self.drawn.seam(seam)?),
+            size(place.size.width + out, reorder::LINE),
+        );
+        if !LayoutDirection::global(cx).is_rtl() {
+            line.origin.x -= out;
+        }
+        Some(reorder::Landing { moved, after, line })
     }
 
     fn hover(&self, ix: usize, inside: bool, cx: &mut App) {
@@ -1033,6 +1174,7 @@ impl Tree {
                             .min_w_0()
                             .items_center()
                             .gap_by(Space::Hair)
+                            .ps(details.map_or(px(0.), |d| d.inset), cx)
                             .step(Step::Small)
                             .text_color(cx.theme().muted())
                             .children(details.and_then(|d| d.sign.clone()))
@@ -1046,7 +1188,7 @@ impl Tree {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{sidebar::SidebarItem as _, test::TestWindowExt as _};
+    use crate::{button::Button, sidebar::SidebarItem as _, test::TestWindowExt as _};
     use gpui::{Context, ListAlignment, Render, TestAppContext};
 
     struct Outline {
@@ -1114,26 +1256,225 @@ mod tests {
         assert!(window.debug_bounds("tip").is_none());
     }
 
+    /// A row with a button that is always there, beside one that comes with the pointer. Both keep their
+    /// presses from the row, so a press let go elsewhere never opens it.
+    #[derive(Default)]
+    struct AddRow {
+        added: Rc<Cell<usize>>,
+        opened: Rc<Cell<usize>>,
+    }
+
+    impl Render for AddRow {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let (added, opened) = (self.added.clone(), self.opened.clone());
+            let rows = [SidebarRow::new("entry", 0)].into_iter().collect();
+            let tree = SidebarMenu::from_rows(rows, move |_, _, _| {
+                let buttons = |more: bool| {
+                    let added = added.clone();
+                    move |_: &mut Window, _: &mut App| {
+                        let added = added.clone();
+                        div()
+                            .flex()
+                            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                            .when(more, |buttons| {
+                                buttons
+                                    .child(Button::new("more").label("More").on_click(|_, _, _| {}))
+                            })
+                            .child(Button::new("add").label("Add").on_click(move |_, _, cx| {
+                                cx.stop_propagation();
+                                added.set(added.get() + 1);
+                            }))
+                    }
+                };
+                let opened = opened.clone();
+                SidebarMenuItem::new("Entry")
+                    .suffix(buttons(false))
+                    .actions(buttons(true))
+                    .on_click(move |_, _, _| opened.set(opened.get() + 1))
+            });
+            div().size_full().child(tree.render("outline", window, cx))
+        }
+    }
+
+    #[gpui::test]
+    fn a_press_before_the_first_hover_stays_with_its_button(cx: &mut TestAppContext) {
+        let left = MouseButton::Left;
+        for (let_go_on_it, expected) in [(true, (1, 0)), (false, (0, 0))] {
+            let row = AddRow::default();
+            let (added, opened) = (row.added.clone(), row.opened.clone());
+            let (_, mut window) = crate::test::open(cx, move |_, _| row);
+            window.simulate_resize(size(px(280.), px(180.)));
+            window.simulate_mouse_move(point(px(20.), px(160.)), None, Modifiers::none());
+            window.run_until_parked();
+            assert!(window.debug_bounds("more").is_none());
+            let add = window.debug_bounds("add").expect("the button at rest");
+            let entry = window.debug_bounds("entry").expect("row");
+            let words = point(entry.left() + px(30.), entry.center().y);
+
+            // The pointer comes with the press, so the actions come between it and the release.
+            window.simulate_mouse_down(add.center(), left, Modifiers::none());
+            window.run_until_parked();
+            assert!(window.debug_bounds("more").is_some());
+            assert_eq!(window.debug_bounds("add"), Some(add));
+            let end = if let_go_on_it { add.center() } else { words };
+            window.simulate_mouse_move(end, left, Modifiers::none());
+            window.simulate_mouse_up(end, left, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!((added.get(), opened.get()), expected);
+
+            // The rest of the row still opens it.
+            window.simulate_click(words, Modifiers::none());
+            window.run_until_parked();
+            assert_eq!((added.get(), opened.get()), (expected.0, 1));
+        }
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    enum Hit {
+        Add,
+        Open,
+        Select(SidebarSelect),
+    }
+
+    /// The app supplies ordinary buttons, with no propagation handlers. The count and the
+    /// button next to it stay in place when a second button appears.
+    #[derive(Default)]
+    struct CountedRow(Rc<RefCell<Vec<Hit>>>);
+
+    impl Render for CountedRow {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let rows = [SidebarRow::new("entry", 0).selectable(true)]
+                .into_iter()
+                .collect();
+            let (hits, selected) = (self.0.clone(), self.0.clone());
+            let tree = SidebarMenu::from_rows(rows, move |_, _, _| {
+                let slot = |more: bool| {
+                    let hits = hits.clone();
+                    move |_: &mut Window, _: &mut App| {
+                        let added = hits.clone();
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(12.))
+                            .when(more, |slot| slot.child(Button::new("more").label("More")))
+                            .child(div().debug_selector(|| "count".into()).child("12"))
+                            .child(Button::new("add").label("Add").on_click(move |_, _, _| {
+                                added.borrow_mut().push(Hit::Add);
+                            }))
+                    }
+                };
+                let opened = hits.clone();
+                SidebarMenuItem::new("Entry")
+                    .suffix(slot(false))
+                    .actions(slot(true))
+                    .on_click(move |_, _, _| opened.borrow_mut().push(Hit::Open))
+            })
+            .on_select(move |request, _, _| {
+                selected.borrow_mut().push(Hit::Select(request.clone()));
+            });
+            div().size_full().child(tree.render("outline", window, cx))
+        }
+    }
+
+    #[gpui::test]
+    fn an_add_button_neither_opens_nor_selects_its_row(cx: &mut TestAppContext) {
+        let secondary = cx.update(|cx| Modifiers::secondary_key(cx));
+        for modifiers in [Modifiers::none(), secondary, Modifiers::shift()] {
+            let row = CountedRow::default();
+            let hits = row.0.clone();
+            let (_, mut window) = crate::test::open(cx, move |_, _| row);
+            window.simulate_resize(size(px(320.), px(180.)));
+            window.simulate_mouse_move(point(px(20.), px(160.)), None, modifiers);
+            window.run_until_parked();
+            let add = window.debug_bounds("add").expect("button at rest").center();
+            let words = window.debug_bounds("entry").expect("row").left() + px(20.);
+            assert!(window.debug_bounds("more").is_none());
+
+            // The first press arrives with the pointer. The next two start in the actions.
+            for end in [add, add, point(words, add.y)] {
+                window.simulate_mouse_down(add, MouseButton::Left, modifiers);
+                window.run_until_parked();
+                assert!(window.debug_bounds("more").is_some());
+                assert_eq!(window.debug_bounds("add").expect("button").center(), add);
+                window.simulate_mouse_move(end, MouseButton::Left, modifiers);
+                window.simulate_mouse_up(end, MouseButton::Left, modifiers);
+                window.run_until_parked();
+                if end == add {
+                    assert_eq!(hits.take(), [Hit::Add], "{modifiers:?}");
+                    window.update(|window, _| {
+                        assert_eq!(window.find("add").focused(), Some(true));
+                    });
+                } else {
+                    assert!(hits.borrow().is_empty(), "{modifiers:?}");
+                }
+            }
+        }
+    }
+
+    #[gpui::test]
+    fn the_count_and_the_gap_still_belong_to_the_row(cx: &mut TestAppContext) {
+        let row = CountedRow::default();
+        let hits = row.0.clone();
+        let (_, mut window) = crate::test::open(cx, move |_, _| row);
+        window.simulate_resize(size(px(320.), px(180.)));
+        window.simulate_mouse_move(point(px(20.), px(160.)), None, Modifiers::none());
+        window.run_until_parked();
+        let count = window
+            .debug_bounds("count")
+            .expect("count at rest")
+            .center();
+        window.simulate_mouse_down(count, MouseButton::Left, Modifiers::none());
+        window.run_until_parked();
+        window.simulate_mouse_up(count, MouseButton::Left, Modifiers::none());
+        window.run_until_parked();
+        assert_eq!(hits.take(), [Hit::Open]);
+
+        let count = window.debug_bounds("count").expect("count in the actions");
+        let add = window.debug_bounds("add").expect("button in the actions");
+        assert!(count.right() < add.left());
+        let gap = point((count.right() + add.left()) / 2., count.center().y);
+        let secondary = cx.update(|cx| Modifiers::secondary_key(cx));
+        window.simulate_click(gap, secondary);
+        window.run_until_parked();
+        assert_eq!(
+            hits.take(),
+            [Hit::Select(SidebarSelect::Toggle("entry".into()))]
+        );
+        window.simulate_click(count.center(), Modifiers::shift());
+        window.run_until_parked();
+        assert_eq!(
+            hits.take(),
+            [Hit::Select(SidebarSelect::Range {
+                to: "entry".into(),
+                add: false,
+            })]
+        );
+    }
+
     #[gpui::test]
     fn an_activated_row_survives_a_smaller_viewport(cx: &mut TestAppContext) {
         struct Resizing {
             scroll: ListState,
             small: bool,
+            border: Pixels,
         }
         impl Render for Resizing {
             fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 let rows = (0..10)
                     .map(|i| SidebarRow::new(("row", i as usize), 0))
                     .collect();
+                let border = self.border;
                 let owner = cx.weak_entity();
                 let menu = SidebarMenu::from_rows(rows, move |i, _, _| {
                     let owner = owner.clone();
-                    SidebarMenuItem::new(format!("Row {i}")).on_click(move |_, _, cx| {
-                        _ = owner.update(cx, |view, cx| {
-                            view.small = true;
-                            cx.notify();
-                        });
-                    })
+                    SidebarMenuItem::new(format!("Row {i}"))
+                        .border(border)
+                        .on_click(move |_, _, cx| {
+                            _ = owner.update(cx, |view, cx| {
+                                view.small = true;
+                                cx.notify();
+                            });
+                        })
                 })
                 .track_scroll(&self.scroll)
                 .size_full();
@@ -1144,22 +1485,31 @@ mod tests {
                     .child(menu.render("resizing", window, cx))
             }
         }
-        let (view, mut window) = crate::test::open(cx, |_, _| Resizing {
-            scroll: ListState::new(0, ListAlignment::Top, px(24.)),
-            small: false,
-        });
-        window.simulate_resize(gpui::size(px(300.), px(260.)));
-        window.run_until_parked();
-        let row = window.debug_bounds("row-4").expect("row before activation");
-        assert!(row.top() > px(80.));
-        window.simulate_click(row.center(), Modifiers::none());
-        window.run_until_parked();
-        assert!(view.read_with(&window, |view, _| view.small));
-        window.update(|window, _| {
-            assert_eq!(window.find("resizing").focused(), Some(true));
-        });
-        let row = window.debug_bounds("row-4").expect("activated row");
-        assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
+        // Cover both the unmounted target and a partially visible row whose
+        // border lies outside the padding box.
+        for (id, border) in [("row-4", px(0.)), ("row-2", px(1.)), ("row-2", px(2.))] {
+            let (view, mut window) = crate::test::open(cx, move |_, _| Resizing {
+                border,
+                scroll: ListState::new(0, ListAlignment::Top, px(24.)),
+                small: false,
+            });
+            window.simulate_resize(gpui::size(px(300.), px(260.)));
+            window.run_until_parked();
+            let row = window.debug_bounds(id).expect("row before activation");
+            if id == "row-4" {
+                assert!(row.top() > px(80.));
+            } else {
+                assert!(row.top() < px(80.) && row.bottom() > px(80.));
+            }
+            window.simulate_click(row.center(), Modifiers::none());
+            window.run_until_parked();
+            assert!(view.read_with(&window, |view, _| view.small));
+            window.update(|window, _| {
+                assert_eq!(window.find("resizing").focused(), Some(true));
+            });
+            let row = window.debug_bounds(id).expect("activated row");
+            assert!(row.top() >= px(0.) && row.bottom() <= px(80.), "{row:?}");
+        }
     }
 
     #[gpui::test]

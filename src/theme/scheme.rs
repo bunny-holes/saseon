@@ -217,8 +217,7 @@ pub struct Scheme {
 }
 
 impl Scheme {
-    /// saseon (사선, 斜線, "diagonal line"): one apricot signal on white panels and warm paper, the line language's own
-    /// colours. Its second and third signals are its surface greys.
+    /// saseon: one apricot signal on white panels and warm paper. Its second and third signals are its surface greys.
     pub const SASEON: Self = Self::new("saseon", APRICOT, PAPER);
 
     /// jikseon (직선, 直線, "straight line"): saseon with a clear orange for its signal.

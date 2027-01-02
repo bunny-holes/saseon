@@ -3,22 +3,30 @@ source: src/kbd.rs
 expression: "scene.draw(gpui :: size(gpui :: px(220.), gpui :: px(40.)), | window, cx |\n{\n    cx.new(| cx |\n    (|_, cx: &mut Context<Probe>|\n    { crate::test::system(cx, OperatingSystem::Mac); Probe })(window, cx))\n})"
 ---
 window 220x40
-quad  #ffffff  0,0 220x36
-quad  #f4f0ea  8,8 32x20
-quad  #8f8880  8,8 32x1
-quad  #8f8880  48,8 20x1
-quad  #f4f0ea  76,8 25x20
-quad  #8f8880  76,8 25x1
-quad  #8f8880  8,9 1x18
-quad  #8f8880  39,9 1x18
-quad  #8f8880  48,9 1x18
-quad  #8f8880  67,9 1x18
-quad  #8f8880  76,9 1x18
-quad  #8f8880  100,9 1x18
-quad  #8f8880  8,27 32x1
-quad  #8f8880  48,27 20x1
-quad  #8f8880  76,27 25x1
-text  #6b655e  13,17.5 21x8.5  glyphs 3
-text  #6b655e  54,17.5 7x8.5   glyphs 1
-text  #6b655e  81,17.5 14x8.5  glyphs 2
-text  #6b655e  109,17.5 7x8.5  glyphs 1
+quad  #ffffff    0,0 220x36
+quad  #f4f0ea    8,8 32x1.11             corners 4
+quad  #dcd6cd00  8,8 32x1.96             border 1 #dcd6cd corners 4
+quad  #dcd6cd00  48,8 20x2.38            border 1 #dcd6cd corners 4
+quad  #f4f0ea    76,8 25x1.38            corners 4
+quad  #dcd6cd00  76,8 25x2.16            border 1 #dcd6cd corners 4
+quad  #f4f0ea    8,9.11 2.38x17.78       corners 4
+quad  #f4f0ea    10.38,9.11 27.24x17.78
+quad  #f4f0ea    37.62,9.11 2.38x17.78   corners 4
+quad  #f4f0ea    76,9.38 2x17.25         corners 4
+quad  #f4f0ea    78,9.38 21x17.25
+quad  #f4f0ea    99,9.38 2x17.25         corners 4
+quad  #dcd6cd00  8,9.96 2.91x16.09       border 1 #dcd6cd corners 4
+quad  #dcd6cd00  37.09,9.96 2.91x16.09   border 1 #dcd6cd corners 4
+quad  #dcd6cd00  76,10.16 2.63x15.69     border 1 #dcd6cd corners 4
+quad  #dcd6cd00  98.37,10.16 2.63x15.69  border 1 #dcd6cd corners 4
+quad  #dcd6cd00  48,10.38 2.38x15.24     border 1 #dcd6cd corners 4
+quad  #dcd6cd00  65.62,10.38 2.38x15.24  border 1 #dcd6cd corners 4
+quad  #dcd6cd00  8,26.04 32x1.96         border 1 #dcd6cd corners 4
+quad  #f4f0ea    76,26.62 25x1.38        corners 4
+quad  #f4f0ea    8,26.89 32x1.11         corners 4
+text  #6b655e    13,17.5 21x8.5          glyphs 3
+text  #6b655e    54,17.5 7x8.5           glyphs 1
+text  #6b655e    81,17.5 14x8.5          glyphs 2
+text  #6b655e    109,17.5 7x8.5          glyphs 1
+quad  #dcd6cd00  48,25.62 20x2.38        border 1 #dcd6cd corners 4
+quad  #dcd6cd00  76,25.84 25x2.16        border 1 #dcd6cd corners 4

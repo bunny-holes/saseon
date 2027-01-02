@@ -1,4 +1,4 @@
-//! The colours and steps of saseon's line language. A [`Scheme`] follows [Skeleton](https://www.skeleton.dev).
+//! The colours and steps of saseon. A [`Scheme`] follows [Skeleton](https://www.skeleton.dev).
 //! It has seven roles, each with eleven OKLCH shades and the text colours that go with them.
 //! An app can use a built-in scheme or inject its own through [`Scheme::new`].
 //! [`Theme`] pairs a scheme's shades into light and dark tokens. The same shades and pairings
@@ -27,7 +27,7 @@ mod tone;
 
 pub use appearance::{ActiveTheme, Danger, Theme};
 pub use color::{Oklch, oklch};
-pub use form::{Chamfer, Dot, Fade, Hatch, Lift, Pace, Stroke};
+pub use form::{Dot, Fade, Lift, Pace, Radius, Stroke};
 pub use gpui_base::TypographyTokens;
 pub use notification::{NotificationDelivery, NotificationSettings};
 
@@ -101,7 +101,7 @@ fn base_colors(theme: &Theme) -> gpui_base::ColorTokens {
     colors.accent = theme.panel2();
     colors.accent_foreground = theme.ink();
     colors.destructive = theme.danger(Danger::Fill);
-    colors.destructive_foreground = theme.onplate();
+    colors.destructive_foreground = theme.on_danger();
     colors.border = theme.hair();
     colors.input = theme.hair();
     colors.ring = theme.ring();
@@ -282,14 +282,14 @@ pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element
 ///
 /// ```
 /// # use saseon::{App, IntoElement, ParentElement as _, Styled as _, div};
-/// use saseon::draw::{Chamfer, cut, plate};
+/// use saseon::draw::{Radius, plate};
 /// use saseon::label::Label;
 /// use saseon::theme::{ActiveTheme as _, on_plate};
 ///
 /// # fn view(cx: &App) -> impl IntoElement {
 /// div()
 ///     .relative()
-///     .child(plate(cut(Chamfer::Row), Some(cx.theme().plate()), None))
+///     .child(plate(Radius::Row, Some(cx.theme().plate()), None))
 ///     .child(on_plate(Label::new("Archive").secondary("12 of 80")))
 /// # }
 /// ```
@@ -926,15 +926,13 @@ mod tests {
     const BASE_ON_ACCENT: &str = "accent_foreground on accent: text on a control under the pointer";
     const BASE_ON_DESTRUCTIVE: &str =
         "destructive_foreground on destructive: text on the danger fill";
-    const BASE_BORDER: &str = "border on background: its lines";
-    const BASE_INPUT: &str = "input on background: the line of a field";
     const BASE_RING: &str = "ring on background: its focus ring";
     const BASE_RING_ON_FILL: &str =
         "ring on accent, secondary and muted (panel2): its focus ring round a quieter fill";
     const BASE_SELECTION: &str = "foreground on selection: chosen text";
 
     /// The pairs the behaviour layer can draw with the colours it is handed, and what each needs.
-    fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 14] {
+    fn base_pairs(colors: &gpui_base::ColorTokens) -> [Pair; 12] {
         let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
         [
             pair(BASE_TEXT, colors.foreground, colors.background, Need::Text),
@@ -981,8 +979,6 @@ mod tests {
                 colors.destructive,
                 Need::Text,
             ),
-            pair(BASE_BORDER, colors.border, colors.background, Need::Graphic),
-            pair(BASE_INPUT, colors.input, colors.background, Need::Graphic),
             pair(BASE_RING, colors.ring, colors.background, Need::Graphic),
             pair(BASE_RING_ON_FILL, colors.ring, colors.accent, Need::Graphic),
             pair(

@@ -6,9 +6,9 @@ window 360x200
 quad  #131110  0,0 360x200
 quad  #1f1c1a  8,8 344x175
 quad  #ffffff  8,40 344x1
-quad  #8f8880  8,77 344x1
+quad  #4a443e  8,77 344x1
 quad  #2f2a27  8,114 344x37
-quad  #8f8880  8,114 344x1
+quad  #4a443e  8,114 344x1
 text  #aca59d  20,23.5 50x8.5         glyphs 7
 text  #aca59d  134.5,23.5 28.5x8.5    glyphs 4
 text  #aca59d  311,23.5 28.5x8.5      glyphs 4

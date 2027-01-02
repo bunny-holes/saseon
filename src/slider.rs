@@ -11,7 +11,7 @@ pub use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
 
 use crate::Disableable;
 use crate::a11y::value_text;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible, hatch};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::theme::ActiveTheme as _;
 use crate::theme::unit;
 
@@ -24,7 +24,7 @@ const MARK: (f32, f32) = (4., 16.);
 
 /// GPUI Kit's `Slider` in saseon's lines: a value between the ends of a [`SliderState`] along a line, the part up to it
 /// in ink (between the two values of a range), the part a player has kept, [`Self::reach`] (a video's buffer), in the
-/// hair colour, the rest hatched, and each value marked by an accent bar.
+/// hair colour, the rest a step off the panel, and each value marked by an accent bar.
 ///
 /// The app holds the state, as GPUI Kit's does: `SliderState::new().min(0.).max(100.).step(1.).default_value(25.)`,
 /// or a range with `default_value((20., 80.))`, and hears it with `cx.subscribe`: [`SliderEvent::Change`] while it is
@@ -96,7 +96,7 @@ impl Slider {
         self
     }
 
-    /// How far is kept, in the slider's own values: drawn in the hair colour past the value, and hatched beyond.
+    /// How far is kept, in the slider's own values: drawn in the hair colour past the value, and a step off the panel beyond.
     /// Without it all past the value is the hair colour. It is laid along the line as the values are with no mapping.
     #[must_use]
     pub fn reach(mut self, reach: f32) -> Self {
@@ -188,7 +188,7 @@ impl RenderOnce for Slider {
                         beyond.top_0().bottom_0().left(relative(reach)).right_0()
                     }
                 });
-                line.child(beyond.child(hatch(Cut::default(), theme.hair(), theme.panel())))
+                line.child(beyond.bg(theme.panel2()))
             })
             .child(div().absolute().bg(theme.ink()).map(|done| {
                 let length = relative(filled.end - filled.start);
@@ -264,7 +264,7 @@ impl RenderOnce for Slider {
             .when(disabled, |slider| slider.opacity(Fade::Disabled.share()))
             .child(track)
             .when(keyboard, |slider| {
-                slider.child(focus_ring(Cut::default(), theme.ring()))
+                slider.child(focus_ring(Radius::Key, theme.ring()))
             });
         #[cfg(feature = "test-support")]
         let traced = id.to_string();

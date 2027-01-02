@@ -1,65 +1,64 @@
-//! Form: how deep a corner is cut, how far a shadow falls, how thick a line is, how close hatching stands, how large a
-//! dot is, how long a change takes and how much a thing that is not now keeps of itself. Each step is named by its use, as
+//! Form: how round a corner is, how far a shadow falls, how thick a line is, how large a dot is, how long a change takes and how much a thing that is not now keeps of itself. Each step is named by its use, as
 //! [`Space`](crate::theme::Space) and [`Step`](crate::theme::Step) are, so an app's own drawing stands beside saseon's parts and a part
 //! never picks a number.
 //!
-//! **A fill is a plate, and a plate has one cut**, at its top right ([`Chamfer`]). A shape that is only a line is
-//! square, and so is a mark too small to be cut, under 24px. The window alone keeps two cuts, its top right and its
-//! bottom left.
-//!
-//! **What floats casts its own shape** on what is under it, as far to the right as down and with an edge as hard as its
-//! own ([`Lift`]). What stands in the page casts nothing, and no shadow is blurred.
-//!
 //! `web/line.css` writes the same steps, and a test fails when the two differ.
 
-/// How deep a 45-degree cut goes into a corner, by what is cut.
+/// How round a corner is, by what has it.
 ///
-/// | Step | px | Cut from |
+/// | Step | px | Box |
 /// | --- | --- | --- |
-/// | `Key` | 8 | a filled command, a chosen tab or page: what a finger covers |
-/// | `Row` | 14 | a row, a card, a notice, a box that floats beside its control |
-/// | `Plate` | 22 | the box a window is about, a dialog |
-/// | `Window` | 30 | the window itself |
+/// | `Key` | 6 | a command, a field, a chosen tab or page: what a finger covers |
+/// | `Row` | 8 | a card, a notice, a box that floats beside its control |
+/// | `Plate` | 10 | the box a window is about, a dialog |
 #[non_exhaustive]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Chamfer {
-    /// 8px: a filled command, a chosen tab or page.
+pub enum Radius {
+    /// 6px: a command, a field, a chosen tab or page.
     Key,
-    /// 14px: a row, a card, a notice, a box that floats beside its control.
+    /// 8px: a card, a notice, a box that floats beside its control.
     Row,
-    /// 22px: the box a window is about, a dialog.
+    /// 10px: the box a window is about, a dialog.
     Plate,
-    /// 30px: the window itself.
-    Window,
 }
 
-impl Chamfer {
-    /// Every step, from the shallowest.
-    pub const ALL: [Self; 4] = [Self::Key, Self::Row, Self::Plate, Self::Window];
+impl Radius {
+    /// Every step, from the tightest.
+    pub const ALL: [Self; 3] = [Self::Key, Self::Row, Self::Plate];
 
-    /// The step's name in `web/line.css`: `key` in `--cut-key`.
+    /// The step's name in `web/line.css`: `key` in `--radius-key`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Key => "key",
             Self::Row => "row",
             Self::Plate => "plate",
-            Self::Window => "window",
         }
     }
 
-    /// How far the cut starts from the corner, along both of its sides, in pixels.
+    /// The radius in pixels.
     pub const fn px(self) -> f32 {
         match self {
-            Self::Key => 8.,
-            Self::Row => 14.,
-            Self::Plate => 22.,
-            Self::Window => 30.,
+            Self::Key => 6.,
+            Self::Row => 8.,
+            Self::Plate => 10.,
         }
     }
 }
 
-/// How far a box stands over the window, by what floats: its shadow falls that far to the right and as far down, so at 45
-/// degrees, as a cut goes. A cut at the top right then goes on in the shadow along one line.
+impl From<Radius> for gpui::Pixels {
+    fn from(radius: Radius) -> Self {
+        gpui::px(radius.px())
+    }
+}
+
+/// What `rounded` takes: `div().rounded(Radius::Key)`.
+impl From<Radius> for gpui::AbsoluteLength {
+    fn from(radius: Radius) -> Self {
+        Self::Pixels(radius.into())
+    }
+}
+
+/// How far a box stands over the window, by what floats: how soft and how far down its shadow falls.
 ///
 /// | Step | px | Box |
 /// | --- | --- | --- |
@@ -86,7 +85,7 @@ impl Lift {
         }
     }
 
-    /// How far the shadow falls to the right, and as far down, in pixels.
+    /// How far the box stands over what is under it, in pixels.
     pub const fn px(self) -> f32 {
         match self {
             Self::Float => 10.,
@@ -101,7 +100,7 @@ impl Lift {
 /// | --- | --- | --- |
 /// | `Hair` | 1 | a box's edge, a rule between two things |
 /// | `Line` | 1.5 | a ring: the focus, a round key |
-/// | `Mark` | 2 | a line that is read by itself: what joins two things, the brackets round one |
+/// | `Mark` | 2 | a line that is read by itself: what joins two things, the line round one chosen |
 /// | `Bar` | 4 | a line that fills: how far a hold has come |
 /// | `Wall` | 6 | where nothing goes on |
 #[non_exhaustive]
@@ -111,7 +110,7 @@ pub enum Stroke {
     Hair,
     /// 1.5px: a ring, such as the focus or a round key's.
     Line,
-    /// 2px: a line that is read by itself, such as what joins two things or the brackets round one.
+    /// 2px: a line that is read by itself, such as what joins two things or the line round one chosen.
     Mark,
     /// 4px: a line that fills, such as how far a hold has come.
     Bar,
@@ -144,17 +143,6 @@ impl Stroke {
             Self::Wall => 6.,
         }
     }
-}
-
-/// Hatching: lines at 45 degrees over what is not there, or not yet.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct Hatch;
-
-impl Hatch {
-    /// From one line to the next, across them, in pixels.
-    pub const PERIOD: f32 = 6.;
-    /// How thick a line is where the hatching is the ground of a thing, in pixels.
-    pub const LINE: f32 = 1.4;
 }
 
 /// How large a dot is, by what it says: its diameter in half steps of the lattice the dots stand on.
@@ -328,7 +316,7 @@ mod tests {
 
     #[test]
     fn each_scale_grows_from_its_first_step() {
-        assert!(Chamfer::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
+        assert!(Radius::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Lift::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Stroke::ALL.windows(2).all(|two| two[0].px() < two[1].px()));
         assert!(Pace::ALL.windows(2).all(|two| two[0].ms() < two[1].ms()));

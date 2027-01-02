@@ -1,4 +1,4 @@
-//! The line language for pages that a server writes, with no Tailwind, no Skeleton and nothing to build: one
+//! saseon's design for pages that a server writes, with no Tailwind, no Skeleton and nothing to build: one
 //! [`stylesheet`] of a scheme, the tokens of `line.css` and the parts of `page.css`, the [`SCRIPT`] that makes those
 //! parts easier, and the [`FONTS`]. A server serves them under addresses of its own.
 //!
@@ -12,7 +12,7 @@
 
 use std::fmt::Write as _;
 
-/// The tokens every part reads, in the same file as the line language for Tailwind.
+/// The tokens every part reads, in the same file as the utilities for Tailwind.
 const LINE: &str = include_str!("../line.css");
 const PARTS: &str = include_str!("../page.css");
 
@@ -38,7 +38,7 @@ pub enum Scheme {
     Neungseon,
 }
 
-/// A font the line language is drawn in.
+/// A font the pages are set in.
 #[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
 pub struct Font {

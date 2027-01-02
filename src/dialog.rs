@@ -4,22 +4,22 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div,
-    prelude::FluentBuilder as _, px,
+    IntoElement, KeyBinding, MouseButton, NoAction, ParentElement, Pixels, RenderOnce, Role,
+    ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
+use crate::draw::{Border, Lift, Outline, Radius};
 use crate::icon::IconName;
 #[cfg(doc)]
 use crate::keys;
 use crate::styled::{Side, ThemeStyled as _};
 use crate::text::Step;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Theme, Tone};
+use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
 use crate::window_ext::WindowExt as _;
 use crate::{Sizable as _, component::Size};
 
@@ -53,6 +53,41 @@ type ContentBuilder = Rc<dyn Fn(DialogContent, &mut Window, &mut App) -> DialogC
 const BORDER: f32 = 1.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
+
+/// An alert that opens on Cancel, and the row where Return presses the focused button.
+const CANCEL_FIRST: &str = "SaseonCancelFirst";
+const CANCEL_FIRST_BUTTONS: &str = "SaseonCancelFirstButtons";
+const DIALOG_ACTION: &str = "SaseonDialogAction";
+
+/// A plain Return that no control took. Keep it distinct from an explicit Confirm and from Escape,
+/// which may be disabled independently.
+#[derive(Clone, Debug, PartialEq, gpui::Action)]
+#[action(namespace = saseon, no_register)]
+struct CancelOnReturn;
+
+pub(crate) fn init(cx: &mut App) {
+    let action = format!("{CANCEL_FIRST} > {DIALOG_ACTION}");
+    cx.bind_keys([
+        KeyBinding::new("enter", CancelOnReturn, Some(CANCEL_FIRST)),
+        KeyBinding::new("enter", NoAction, Some(CANCEL_FIRST_BUTTONS)),
+        KeyBinding::new("enter", Confirm { secondary: false }, Some(&action)),
+        KeyBinding::new("space", Confirm { secondary: false }, Some(&action)),
+    ]);
+}
+
+/// Turning off the host's Escape binding leaves the app's global binding to
+/// Cancel. Mask the key for this layer only. An explicit Cancel still works.
+fn host_keys(host: impl IntoElement, keyboard: bool) -> AnyElement {
+    if keyboard {
+        host.into_any_element()
+    } else {
+        div()
+            .absolute()
+            .key_context(crate::keys::KEEP_ON_ESCAPE)
+            .child(host)
+            .into_any_element()
+    }
+}
 
 /// GPUI Kit's `DialogEntrance`: how a dialog comes onto the window. saseon's dialog is there at once, as with reduced
 /// motion: the entrance is kept for GPUI Kit's call.
@@ -216,8 +251,8 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
     }
 }
 
-/// GPUI Kit's `Dialog` in saseon's lines: the scrim (the veil) over everything behind, and on it a frame cut at its
-/// bottom right corner with a title, an optional line under it, a close button, a body that scrolls, and a footer.
+/// GPUI Kit's `Dialog` in saseon's lines: the scrim (the veil) over everything behind, and on it a frame
+/// with a title, an optional line under it, a close button, a body that scrolls, and a footer.
 ///
 /// It stands on the behaviour layer's dialog host, which holds its behaviour while saseon draws it: it is modal to
 /// assistive technology, and to the keyboard. The host is a focus trap and sets [`keys::DIALOG`], so it takes the keys an
@@ -236,7 +271,6 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
 pub struct Dialog {
     id: ElementId,
     style: StyleRefinement,
-    cut: Cut,
     trigger: Option<AnyElement>,
     title: Option<AnyElement>,
     accessible_title: Option<SharedString>,
@@ -262,7 +296,6 @@ impl Dialog {
         Self {
             id: "dialog".into(),
             style: StyleRefinement::default(),
-            cut: cut(Chamfer::Plate),
             trigger: None,
             title: None,
             accessible_title: None,
@@ -285,13 +318,6 @@ impl Dialog {
     #[must_use]
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
-        self
-    }
-
-    /// Which corners are cut: the top right one, by [`Chamfer::Plate`], unless told.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
         self
     }
 
@@ -528,7 +554,7 @@ impl RenderOnce for Dialog {
         if let Some(trigger) = self.trigger.take() {
             return self.render_trigger(trigger);
         }
-        let theme = *cx.theme();
+        let theme = cx.theme().floating();
         let id = self.id;
         let first = self.focus.clone();
         let (frame_focus, take_away, (index, topmost)) =
@@ -635,7 +661,7 @@ impl RenderOnce for Dialog {
         });
         let content = self
             .content
-            .map(|builder| builder(DialogContent::new(), window, cx));
+            .map(|builder| making_floating(cx, |cx| builder(DialogContent::new(), window, cx)));
         let body = div()
             .id(ElementId::Name(format!("{id}-body").into()))
             .flex_1()
@@ -667,6 +693,7 @@ impl RenderOnce for Dialog {
                 .rule(Side::Top, Tone::Hair, &theme)
                 .child(footer)
         });
+        let shape = Outline::of(Radius::Plate);
         let selector = id.clone();
         let frame = div()
             .id(id)
@@ -679,8 +706,8 @@ impl RenderOnce for Dialog {
             .when_some(props.max_width, gpui::Styled::max_w)
             .max_h_full()
             .p(unit(BORDER))
-            .child(shadow(self.cut, Lift::Dialog, cast(props.overlay, &theme)))
-            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
+            .child(shape.shadow(Lift::Dialog, cast(props.overlay, &theme)))
+            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.hair()))))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .refine_style(&self.style)
@@ -691,7 +718,7 @@ impl RenderOnce for Dialog {
         // The behaviour layer's host lays the frame over the window, keeps Tab and Shift-Tab going round the dialog's
         // controls (the window's root keeps the focus inside its trap), sets [`keys::DIALOG`] and names the dialog,
         // modal to assistive technology while it is the topmost one.
-        gpui_base::Dialog::new(cx)
+        let host = gpui_base::Dialog::new(cx)
             .layer(index, topmost)
             .focus_handle(frame_focus)
             .when_some(
@@ -715,10 +742,10 @@ impl RenderOnce for Dialog {
                 false
             })
             .backdrop(veil(scrim, props.overlay, cx))
-            .popup(frame)
+            .popup(floats(frame))
             .p(unit(MARGIN))
-            .when_some(props.margin_top, gpui::Styled::pt)
-            .into_any_element()
+            .when_some(props.margin_top, gpui::Styled::pt);
+        host_keys(host, props.keyboard)
     }
 }
 

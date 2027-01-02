@@ -15,11 +15,11 @@ Window
     Tab "One"  on_action=Focus position_in_set=0 selected=false
     Tab "Two"  on_action=Focus position_in_set=1 selected=true
 
-pages           10,10 182x36
+pages           10,10 180x36
 pages-tab-0     11,11 54x34
-pages-tab-1     65,11 55x34
-pages-tab-2     120,11 71x34
+pages-tab-1     65,11 54x34
+pages-tab-2     119,11 70x34
 views           10,56 92x28
 views-tab-0     11,57 30x26
-specimen        10,94 111x36
-specimen-tab-1  65,95 55x34
+specimen        10,94 110x36
+specimen-tab-1  65,95 54x34

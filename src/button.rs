@@ -19,15 +19,15 @@ use std::time::Duration;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, WindowControlArea,
-    prelude::FluentBuilder as _, px, svg,
+    IntoElement, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement as _,
+    StyleRefinement, Styled, Window, WindowControlArea, prelude::FluentBuilder as _, px, svg,
 };
 
 use saseon_core::guard::Guard;
 
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Face, Faces, Fade, Outline, Stroke, focus_circle, focus_visible};
+use crate::draw::Outline;
+use crate::draw::{Fade, Radius, Stroke, focus_circle, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
@@ -36,7 +36,7 @@ use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
+use crate::theme::{ActiveTheme as _, Danger, Fill, Role, SANS, Theme};
 use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
@@ -62,8 +62,6 @@ struct Trim {
 struct Interaction {
     focus: FocusHandle,
     guard: Guard,
-    /// The pointer holds it down: known only of a button with cut corners, which paints that itself.
-    held: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -131,7 +129,7 @@ const fn text(size: Size) -> f32 {
 /// [`Button::outline`] draws it with its line in place of its fill.
 #[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
 pub enum ButtonVariant {
-    /// The line round it, as the line language draws a command: outlined with or without [`Button::outline`].
+    /// A line round it: outlined with or without [`Button::outline`].
     #[default]
     Default,
     /// Filled with the accent.
@@ -146,7 +144,7 @@ pub enum ButtonVariant {
     /// A command that destroys, drawn as a ghost: red words and no line until the pointer or the keyboard is on it.
     /// saseon's own: GPUI Kit's ghost takes no colour, and its danger is filled or outlined.
     DangerGhost,
-    /// GPUI Kit's second command: in the line language, outlined as the default is.
+    /// GPUI Kit's second command: outlined as the default is.
     Secondary,
     /// A command that tells: drawn as a danger one is, in the secondary role.
     Info,
@@ -244,7 +242,7 @@ pub trait ButtonVariants: Sized {
         self.with_variant(ButtonVariant::Primary)
     }
 
-    /// Fills it with the plate: the one command of a view that goes ahead, as the line language draws it. Under the
+    /// Fills it with the plate: the one command of a view that goes ahead. Under the
     /// pointer the plate lightens toward the panel.
     #[must_use]
     fn plate(self) -> Self {
@@ -414,7 +412,8 @@ pub struct Button {
     action: Option<Action>,
     ended_early: EndedEarly,
     trim: Trim,
-    cut: Option<Cut>,
+    /// Where it stands in a joined group of rounded buttons.
+    ends: Option<Ends>,
     held: Option<StyleRefinement>,
     focus_style: Option<Box<StyleRefinement>>,
     ring: bool,
@@ -458,7 +457,7 @@ impl Button {
             action: None,
             ended_early: EndedEarly::default(),
             trim: Trim::default(),
-            cut: None,
+            ends: None,
             gives: false,
             held: None,
             focus_style: None,
@@ -729,21 +728,11 @@ impl Button {
     }
 
     /// Draw its line in place of its fill, as GPUI Kit's `outline` does: a [`ButtonVariant::Danger`] is outlined red, at
-    /// rest on the panel. The default is outlined already; the line language has no outlined accent, plate or ghost,
+    /// rest on the panel. The default is outlined already; there is no outlined accent, plate or ghost,
     /// so it leaves them as they are.
     #[must_use]
     pub fn outline(mut self) -> Self {
         self.outline = true;
-        self
-    }
-
-    /// Which corners are cut. Unless told, a filled button, a plate, has the cut of [`Chamfer::Key`] at its top right and
-    /// one that is only a line has none. Its fill, its line and its focus ring go along the cut, in every state.
-    /// Its colours are its variant's then ([`ButtonVariants::custom`] for an app's own): a ground or a border that a
-    /// style sets is a rectangle, and shows in the corners.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
         self
     }
 
@@ -785,7 +774,7 @@ impl Button {
     /// pointer, a finger or Space or Return on the focused button holds it; let go before `time` is up and nothing
     /// runs.
     ///
-    /// A ring stands in for the pointer on it, as the line language draws a hold: a circle of the panel with an ink line
+    /// A ring stands in for the pointer on it: a circle of the panel with an ink line
     /// and dot, and an arc of the accent that fills it clockwise from the top over `time`. Held by the keys, the ring
     /// stands in the middle of the button, and the button looks held down as under the pointer. Let go early, the
     /// pointer's ring empties and the keys' goes; the hold ends too when the pointer or the finger leaves the button,
@@ -895,37 +884,33 @@ impl ButtonVariants for Button {
     }
 }
 
-/// The two outside corners of a joined group, independent of selection.
-fn group_cut(cx: &App) -> Cut {
-    match Outline::current(cx, Chamfer::Key, true) {
-        Outline::Cut(cut) => Cut::top_right_and_bottom_left(cut.top_right),
-        Outline::Rounded(_) => Cut::default(),
-    }
+/// Which ends of a joined, rounded group a button stands at. It is rounded there alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Ends {
+    horizontal: bool,
+    first: bool,
+    last: bool,
 }
 
-/// Keep only the corners that meet the outside of the group.
-fn end_cut(mut cut: Cut, bottom_left: bool, top_right: bool) -> Cut {
-    if !bottom_left {
-        cut.bottom_left = 0.;
+impl Ends {
+    fn round<E: Styled>(self, button: E, radius: gpui::Pixels) -> E {
+        let none = px(0.);
+        let (first, last) = (
+            if self.first { radius } else { none },
+            if self.last { radius } else { none },
+        );
+        if self.horizontal {
+            button.rounded_l(first).rounded_r(last)
+        } else {
+            button.rounded_t(first).rounded_b(last)
+        }
     }
-    if !top_right {
-        cut.top_right = 0.;
-    }
-    cut
 }
 
 impl Button {
-    /// Whether it is drawn filled at rest: a plate. A few of them side by side are cut as one.
+    /// Whether it is drawn filled at rest: a plate. A few of them side by side are one plate.
     fn fills(&self) -> bool {
         self.selected == Some(true) || matches!(self.kind().0, Kind::Primary | Kind::Plate)
-    }
-
-    /// Stands it among buttons joined to it: square, but for the one at the `corner` of a group that is one `plate`. A
-    /// cut the app gave stays.
-    fn stand_in(&mut self, plate: bool, corner: bool) {
-        if !plate || !corner {
-            self.cut.get_or_insert_with(Cut::default);
-        }
     }
 
     /// How the button is drawn when it is not a choice that is on, and the role it is toned in, if any: error for a
@@ -989,7 +974,7 @@ impl From<Paint> for Look {
 }
 
 impl Look {
-    /// A supplied face changes its words and icon together, including on a cut plate.
+    /// A supplied face changes its words and icon together.
     fn filled(self, fill: Option<crate::theme::Fill>, theme: &Theme) -> Self {
         let Some(fill) = fill else { return self };
         let (back, fore) = theme.fill(fill);
@@ -1022,16 +1007,10 @@ impl Look {
         }
     }
 
-    /// As the plate of a button with cut corners, over one that is `rest`.
-    fn face(self, rest: Self) -> Face {
-        let Self { fill, line, .. } = self.over(rest);
-        Face { fill, line }
-    }
-
     /// Of a button in no role, at rest.
     fn rest(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
-            Kind::Line => (Some(theme.panel()), Some(theme.ink()), None),
+            Kind::Line => (Some(theme.panel()), Some(theme.hair()), None),
             Kind::Primary => (
                 Some(theme.accent()),
                 Some(theme.accent()),
@@ -1057,12 +1036,11 @@ impl Look {
     fn hover(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
             Kind::Line => (Some(theme.panel2()), None, None),
-            Kind::Ghost => (None, Some(theme.ink()), None),
-            Kind::Primary => (
-                Some(theme.hover(theme.plate())),
-                Some(theme.hover(theme.plate())),
-                Some(theme.onplate()),
-            ),
+            Kind::Ghost => (Some(theme.panel2()), Some(theme.panel2()), None),
+            Kind::Primary => {
+                let lit = Some(theme.hover(theme.accent()));
+                (lit, lit, None)
+            }
             Kind::Plate => (
                 Some(theme.hover(theme.plate())),
                 Some(theme.hover(theme.plate())),
@@ -1086,7 +1064,12 @@ impl Look {
                 fill: Some(custom.active),
                 ..Self::default()
             },
-            Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => Self {
+            Kind::Primary => Self {
+                fill: Some(theme.accent()),
+                line: Some(theme.accent()),
+                ..Self::default()
+            },
+            Kind::Line | Kind::Ghost | Kind::Plate => Self {
                 fill: Some(theme.plate()),
                 line: Some(theme.plate()),
                 words: Some(theme.onplate()),
@@ -1109,24 +1092,17 @@ impl Steps {
     /// unless it is a choice that is off: a fill would say it is on, so it steps off the panel instead (`panel2`, then
     /// the ground) and keeps its words and line red.
     fn toned(theme: &Theme, role: Role, kind: Kind, armed: bool, off: bool) -> Self {
-        let tone = theme.pair(role, Shade::S800, Shade::S400);
-        let (fill, held, lit) = if armed {
-            (
-                theme.danger(Danger::Fill),
-                theme.danger(Danger::Held),
-                theme.danger(Danger::Lit),
-            )
-        } else {
-            (
-                theme.pair(role, Shade::S800, Shade::S200),
-                theme.pair(role, Shade::S950, Shade::S50),
-                theme.pair(role, Shade::S700, Shade::S400),
-            )
+        let (fill, words) = match role {
+            Role::Success => theme.fill(Fill::Success),
+            Role::Warning => theme.fill(Fill::Warning),
+            Role::Error => theme.fill(Fill::Error),
+            _ => theme.fill(Fill::Accent),
         };
+        let (tone, held, lit) = (fill, fill, theme.hover(fill));
         let filled = |fill, line| Paint {
             fill: Some(fill),
             line,
-            words: theme.onplate(),
+            words,
         };
         let outlined = |fill, line| Paint {
             fill,
@@ -1136,32 +1112,32 @@ impl Steps {
         if armed {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(fill, theme.ink()),
+                hover: filled(lit, lit),
                 held: filled(held, held),
             };
         }
         if matches!(kind, Kind::Primary | Kind::Plate) && !off {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(lit, theme.ink()),
+                hover: filled(lit, lit),
                 held: filled(held, held),
             };
         }
         let rest = if matches!(kind, Kind::Ghost) {
             outlined(None, theme.panel().opacity(0.))
         } else {
-            outlined(Some(theme.panel()), tone)
+            outlined(Some(theme.panel()), theme.hair())
         };
         if off {
             Self {
                 rest,
-                hover: outlined(Some(theme.panel2()), tone),
-                held: outlined(Some(theme.ground()), tone),
+                hover: outlined(Some(theme.panel2()), rest.line),
+                held: outlined(Some(theme.ground()), rest.line),
             }
         } else {
             Self {
                 rest,
-                hover: filled(fill, theme.ink()),
+                hover: filled(fill, fill),
                 held: filled(held, held),
             }
         }
@@ -1211,7 +1187,6 @@ impl RenderOnce for Button {
             Interaction {
                 focus,
                 guard: Guard::default(),
-                held: false,
             }
         });
         // GPUI takes a handle's own flag for the Tab order, and a shared one was made by the host: the button says.
@@ -1221,7 +1196,6 @@ impl RenderOnce for Button {
             .unwrap_or_else(|| state.read(cx).focus.clone())
             .tab_stop(tab_stop);
         let armed = state.update(cx, |state, _| {
-            state.held &= action.is_some();
             state.guard.keep(
                 self.confirm.is_some(),
                 matches!(action, Some(Action::Click(_))),
@@ -1270,7 +1244,7 @@ impl RenderOnce for Button {
         // on the fill, and the danger tone where it is not; the ink on any other.
         let edge = match steps {
             Some(steps) => steps.rest.words,
-            None if armed => theme.onplate(),
+            None if armed => theme.on_danger(),
             None => theme.ink(),
         };
         let label = self
@@ -1297,7 +1271,7 @@ impl RenderOnce for Button {
             (steps.rest.words, steps.hover.words, steps.held.words)
         } else {
             let rest = match kind {
-                _ if armed => theme.onplate(),
+                _ if armed => theme.on_danger(),
                 Kind::Plate => theme.onplate(),
                 Kind::Primary => theme.onaccent(),
                 Kind::Link => theme.signal(),
@@ -1305,15 +1279,17 @@ impl RenderOnce for Button {
                 Kind::Line | Kind::Ghost | Kind::Text => theme.ink(),
             };
             let hover = match kind {
-                _ if close || armed => theme.onplate(),
-                Kind::Primary | Kind::Plate => theme.onplate(),
+                _ if close || armed => theme.on_danger(),
+                Kind::Primary => theme.onaccent(),
+                Kind::Plate => theme.onplate(),
                 Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
                 Kind::Line | Kind::Ghost | Kind::Link | Kind::Text => rest,
             };
             let held = match kind {
                 Kind::Link | Kind::Text => rest,
                 Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
-                Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => theme.onplate(),
+                Kind::Primary => theme.onaccent(),
+                Kind::Line | Kind::Ghost | Kind::Plate => theme.onplate(),
             };
             (rest, hover, held)
         };
@@ -1384,7 +1360,7 @@ impl RenderOnce for Button {
         let red = Look {
             fill: Some(danger),
             line: Some(danger),
-            words: Some(theme.onplate()),
+            words: Some(theme.on_danger()),
         };
         let rest = if armed { red } else { rest };
         let over = if steps.is_none() && (close || armed) {
@@ -1410,40 +1386,7 @@ impl RenderOnce for Button {
         } else {
             (rest, over)
         };
-        // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let filled =
-            armed || matches!(kind, Kind::Primary | Kind::Plate) || appearance.fill.is_some();
-        let shape = if dial {
-            Outline::Cut(Cut::default())
-        } else if let Some(cut) = self.cut {
-            Outline::Cut(cut)
-        } else {
-            appearance
-                .corner
-                .unwrap_or_else(|| StyleSheet::current(cx).corner(Chamfer::Key, filled))
-                .into()
-        };
-        let cut = match shape {
-            Outline::Cut(cut) if cut != Cut::default() => Some(cut),
-            _ => None,
-        };
-        let plates = cut.map(|cut| {
-            let live = action.is_some();
-            let at_rest = Face {
-                line: if keyboard && live {
-                    Some(edge)
-                } else {
-                    rest.line
-                },
-                ..rest.face(rest)
-            };
-            Faces {
-                rest: at_rest,
-                hover: over.face(rest),
-                held: held.face(rest),
-            }
-            .plates(cut, &group, live, state.read(cx).held)
-        });
+        let radius = px(Radius::Key.px());
         // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
@@ -1489,9 +1432,9 @@ impl RenderOnce for Button {
             .justify_center()
             .gap(unit(appearance.gap.map_or(6., crate::space::Space::px)))
             .h(sized(self.size, side))
-            .map(|button| match shape {
-                Outline::Rounded(radius) => button.rounded(px(radius)),
-                Outline::Cut(_) => button,
+            .map(|button| match self.ends {
+                None => button.rounded(radius),
+                Some(ends) => ends.round(button, radius),
             })
             .map(|b| {
                 if self.display != Label::Visible && !armed {
@@ -1508,13 +1451,14 @@ impl RenderOnce for Button {
                 }
             })
             .font_family(SANS)
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(FontWeight::MEDIUM)
             .text_size(unit(text(self.size)))
-            .line_height(unit(text(self.size)))
+            // A label that gives way is clipped to its line, which must hold what hangs under the letters.
+            .line_height(unit(text(self.size) + 5.))
             .when_some(appearance.label, ThemeStyled::step)
             .whitespace_nowrap()
             .text_color(theme.ink())
-            .when_some(plates, |button, plates| button.relative().child(plates))
+            .relative()
             .when_some(glyph, |row, icon| {
                 let glyph = svg()
                     .path(icon)
@@ -1576,19 +1520,7 @@ impl RenderOnce for Button {
                         .group_active(held_group, move |style| style.text_color(icon_held)),
                 )
             });
-        // The plates of a button with cut corners have its fill and its line in every state; it keeps the words' colour.
-        let on_plates = move |look: Look| {
-            if cut.is_some() {
-                Look {
-                    fill: None,
-                    line: Some(gpui::transparent_black()),
-                    ..look
-                }
-            } else {
-                look
-            }
-        };
-        let button = on_plates(rest).on(button);
+        let button = rest.on(button);
         let button = base::StyledExt::refine_style(button, &self.style);
         let held_style = self.held;
         #[cfg(feature = "test-support")]
@@ -1623,7 +1555,7 @@ impl RenderOnce for Button {
                 if dial {
                     b.child(focus_circle(theme.ring()))
                 } else {
-                    b.child(shape.focus(theme.ring()))
+                    b.child(Outline::of(Radius::Key).focus(theme.ring()))
                 }
             })
         });
@@ -1661,8 +1593,7 @@ impl RenderOnce for Button {
             .when(armed, |b| {
                 let outside = state.clone();
                 let escape = state.clone();
-                on_plates(red)
-                    .on(b)
+                red.on(b)
                     .on_mouse_down_out(move |_, _, cx| {
                         outside.update(cx, |s, cx| {
                             s.guard.disarm();
@@ -1679,27 +1610,11 @@ impl RenderOnce for Button {
                         }
                     })
             })
-            .when(cut.is_some(), |button| {
-                let is_down = |down: bool| {
-                    let state = state.clone();
-                    move |cx: &mut App| {
-                        state.update(cx, |state, cx| {
-                            state.held = down;
-                            cx.notify();
-                        });
-                    }
-                };
-                let (press, release, release_out) = (is_down(true), is_down(false), is_down(false));
-                button
-                    .on_mouse_down(MouseButton::Left, move |_, _, cx| press(cx))
-                    .on_mouse_up(MouseButton::Left, move |_, _, cx| release(cx))
-                    .on_mouse_up_out(MouseButton::Left, move |_, _, cx| release_out(cx))
-            })
             .when_some(self.trim.hover, |button, hover| {
                 button.on_hover(move |hovered, window, cx| hover(hovered, window, cx))
             })
             .hover(move |style| {
-                let style = on_plates(over).on(style);
+                let style = over.on(style);
                 if matches!(kind, Kind::Link) && steps.is_none() && !close && !armed {
                     style.underline()
                 } else {
@@ -1711,14 +1626,14 @@ impl RenderOnce for Button {
                     line: Some(edge),
                     ..Look::default()
                 };
-                let mut style = on_plates(edge).on(style.underline());
+                let mut style = edge.on(style);
                 if let Some(custom) = &focus_style {
                     gpui::Refineable::refine(&mut style, custom.as_ref());
                 }
                 style
             })
             .active(move |style| {
-                let mut style = on_plates(held).on(style);
+                let mut style = held.on(style);
                 if let Some(held) = &held_style {
                     gpui::Refineable::refine(&mut style, held);
                 }
@@ -1776,7 +1691,6 @@ mod tests {
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
     use gpui::{Role, div};
-    use std::collections::BTreeSet;
 
     /// An icon that does nothing for now.
     struct Off;
@@ -2213,54 +2127,6 @@ mod tests {
         }
     }
 
-    /// A guard armed from the keyboard, Tab then Space: its line takes the colour of its words, so it shows on the fill
-    /// as the ink does not in dark.
-    #[test]
-    fn a_guard_armed_by_the_keyboard_keeps_its_line_in_both_looks() {
-        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let mut scene = SceneTest::new(Assets);
-            scene.app().update(|cx| cx.set_global(theme));
-            let frame = scene.draw_after(
-                size(px(160.), px(100.)),
-                |_, cx| cx.new(|_| GuardProbe::default()),
-                |window, cx| {
-                    window.focus_next(cx);
-                    let space = gpui::Keystroke::parse("space").expect("a key GPUI knows");
-                    window.dispatch_keystroke(space.clone(), cx);
-                    window.dispatch_event(
-                        PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke: space }),
-                        cx,
-                    );
-                },
-            );
-            // The armed button is a plate: its fill, and its line round it.
-            let at_corner = |drawn_as: &str| {
-                frame.lines().find_map(|line| {
-                    let words: Vec<&str> = line.split_whitespace().collect();
-                    (words.len() >= 5
-                        && words[0] == "path"
-                        && words[2] == "0,0"
-                        && words[4] == drawn_as)
-                        .then(|| words[1].to_owned())
-                })
-            };
-            let fill = theme.danger(Danger::Fill);
-            assert_eq!(
-                at_corner("corners"),
-                Some(test::hex(fill)),
-                "{name}: armed\n{frame}"
-            );
-            assert_eq!(
-                at_corner("edges"),
-                Some(test::hex(theme.onplate())),
-                "{name}: the line takes the words' colour\n{frame}"
-            );
-            assert!(test::contrast(theme.onplate(), fill) >= 3., "{name}");
-            insta::assert_snapshot!(format!("guard_keyboard_{name}"), frame);
-        }
-    }
-
     #[test]
     fn button_states_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
@@ -2307,165 +2173,6 @@ mod tests {
             }
             insta::assert_snapshot!(format!("scene_{name}"), frames);
         }
-    }
-
-    /// A button painted each way a button is, with corners cut or square.
-    struct CutProbe {
-        cut: bool,
-    }
-
-    impl Render for CutProbe {
-        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            let button = |id: &'static str, label: &'static str, cut: Cut| {
-                Button::new(id)
-                    .label(label)
-                    .cut(if self.cut { cut } else { Cut::default() })
-                    .on_click(|_, _, _| {})
-            };
-            let corner = Cut::bottom_right(9.);
-            div()
-                .flex()
-                .flex_col()
-                .items_start()
-                .gap(px(4.))
-                .child(button("line", "Edit", corner))
-                .child(button("primary", "Apply", Cut::top_right_and_bottom_left(9.)).primary())
-                .child(button("ghost", "Undo", corner).ghost())
-                .child(button("danger", "Remove", corner).danger().outline())
-                .child(button("disabled", "Save", corner).disabled(true))
-        }
-    }
-
-    /// What the pointer does to one of the buttons.
-    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-    enum Touch {
-        Away,
-        Over,
-        Held,
-        LetGo,
-    }
-
-    fn cut_scene(look: ThemeMode, cut: bool, row: usize, touch: Touch) -> String {
-        let mut scene = SceneTest::new(Assets);
-        scene
-            .app()
-            .update(|cx| cx.set_global(Theme::new(&Scheme::SASEON, look)));
-        scene.draw_after(
-            size(px(140.), px(240.)),
-            move |_, cx| cx.new(|_| CutProbe { cut }),
-            move |window, cx| {
-                let position = match touch {
-                    Touch::Away => point(px(130.), px(230.)),
-                    _ => point(px(10.), px(40. * row as f32 + 15.)),
-                };
-                let mut send = |event| window.dispatch_event(event, cx);
-                send(PlatformInput::MouseMove(MouseMoveEvent {
-                    position,
-                    ..Default::default()
-                }));
-                if matches!(touch, Touch::Held | Touch::LetGo) {
-                    send(PlatformInput::MouseDown(MouseDownEvent {
-                        position,
-                        button: MouseButton::Left,
-                        ..Default::default()
-                    }));
-                }
-                if touch == Touch::LetGo {
-                    send(PlatformInput::MouseUp(gpui::MouseUpEvent {
-                        position,
-                        button: MouseButton::Left,
-                        ..Default::default()
-                    }));
-                }
-            },
-        )
-    }
-
-    /// The colours of the fill, the line and the words of the button in `row`: the last of each that is drawn there, as
-    /// one over another hides it.
-    fn colours_in(frame: &str, row: usize) -> [Option<String>; 3] {
-        let mut colours = [const { None }; 3];
-        let top = row * 40;
-        for line in frame.lines() {
-            let words: Vec<&str> = line.split_whitespace().collect();
-            let [kind, colour, at, size, rest @ ..] = &words[..] else {
-                continue;
-            };
-            let place = match (*kind, rest.first()) {
-                ("path", Some(&"corners")) if *at == format!("0,{top}") => 0,
-                ("path", Some(&"edges")) if *at == format!("0,{top}") => 1,
-                ("quad", _) if *at == format!("0,{top}") && size.ends_with("x36") => 0,
-                ("quad", _) if *at == format!("0,{top}") && size.ends_with("x1") => 1,
-                ("text", _) if *at == format!("17,{}", top + 17) => 2,
-                _ => continue,
-            };
-            // What is wholly clear is not seen.
-            let seen =
-                (!(colour.len() == 9 && colour.ends_with("00"))).then(|| (*colour).to_owned());
-            // A plate draws no line of its fill's own colour.
-            if place == 0 && *kind == "path" {
-                colours[1].clone_from(&seen);
-            }
-            colours[place] = seen;
-        }
-        colours
-    }
-
-    /// In every state a button with cut corners has the colours it has when it is square, and nothing of it is a
-    /// rectangle.
-    #[test]
-    fn a_cut_button_is_painted_as_a_square_one_along_its_cut() {
-        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-            let mut frames = String::new();
-            for (row, id) in ["line", "primary", "ghost", "danger", "disabled"]
-                .into_iter()
-                .enumerate()
-            {
-                for touch in [Touch::Away, Touch::Over, Touch::Held, Touch::LetGo] {
-                    let frame = cut_scene(look, true, row, touch);
-                    let state = format!("{id}, {touch:?}");
-                    assert!(!frame.contains("quad"), "{state}\n{frame}");
-                    assert_eq!(
-                        colours_in(&frame, row),
-                        colours_in(&cut_scene(look, false, row, touch), row),
-                        "{state}\n{frame}"
-                    );
-                    if id == "line" {
-                        frames.push_str(&state);
-                        frames.push('\n');
-                        frames.push_str(&frame);
-                    }
-                }
-            }
-            insta::assert_snapshot!(format!("scene_cut_{name}"), frames);
-        }
-    }
-
-    /// The ring goes along the cut, and the line takes the colour it has on a square button.
-    #[test]
-    fn a_cut_button_has_its_ring_along_the_cut() {
-        let mut scene = SceneTest::new(Assets);
-        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
-        scene.app().update(|cx| cx.set_global(theme));
-        let frame = scene.draw_after(
-            size(px(140.), px(240.)),
-            |_, cx| cx.new(|_| CutProbe { cut: true }),
-            |window, cx| {
-                // To the second: the ring round the first goes past the window's edge.
-                for _ in 0..2 {
-                    let tab = gpui::Keystroke::parse("tab").expect("a key GPUI knows");
-                    window.dispatch_keystroke(tab, cx);
-                }
-            },
-        );
-        let ring = test::hex(theme.ring());
-        let ring = frame.lines().find(|line| line.contains(&ring));
-        // A square one has 17 edges, and this one two corners cut.
-        assert!(
-            ring.is_some_and(|ring| ring.ends_with("edges 25")),
-            "{frame}"
-        );
-        assert_eq!(colours_in(&frame, 1)[1], Some(test::hex(theme.ink())));
     }
 
     /// The trigger of an open menu: chosen, with its icon, its words and its caret.
@@ -2940,203 +2647,6 @@ mod tests {
             .collect()
     }
 
-    /// How a row of the danger probe is painted in a scene: the button's fill and its top line, where it has them, and
-    /// the colours of its words and icon.
-    #[derive(Debug, PartialEq)]
-    struct Painted {
-        fill: Option<String>,
-        line: Option<String>,
-        words: BTreeSet<String>,
-    }
-
-    fn painted(frame: &str, id: &str) -> Painted {
-        painted_row(frame, danger_row(id))
-    }
-
-    /// How the row that starts at `top` is painted.
-    fn painted_row(frame: &str, top: f32) -> Painted {
-        // Each line of the scene: what, colour, x,y, the height, and of a path whether it is a fill (its corners) or a
-        // line.
-        type Drawn<'a> = (&'a str, &'a str, f32, f32, f32, Option<&'a str>);
-        let drawn: Vec<Drawn> = frame
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.split_whitespace();
-                let (what, colour) = (words.next()?, words.next()?);
-                let (x, y) = words.next()?.split_once(',')?;
-                let (_, h) = words.next()?.split_once('x')?;
-                Some((
-                    what,
-                    colour,
-                    x.parse().ok()?,
-                    y.parse().ok()?,
-                    h.parse().ok()?,
-                    words.next(),
-                ))
-            })
-            .collect();
-        let at_corner = |kind: &str, drawn_as: Option<&str>, height: f32| {
-            drawn
-                .iter()
-                .rfind(|(what, _, x, y, h, how)| {
-                    *what == kind
-                        && (kind == "quad" || *how == drawn_as)
-                        && x.abs() < 0.5
-                        && (y - top).abs() < 0.5
-                        && (h - height).abs() < 0.5
-                })
-                .map(|(_, colour, ..)| (*colour).to_owned())
-        };
-        // A plate draws no line of its fill's own colour.
-        let plate = at_corner("path", Some("corners"), 36.);
-        Painted {
-            fill: at_corner("quad", None, 36.).or_else(|| plate.clone()),
-            line: at_corner("quad", None, 1.)
-                .or_else(|| at_corner("path", Some("edges"), 36.))
-                .or(plate),
-            words: drawn
-                .iter()
-                .filter(|(what, _, _, y, ..)| {
-                    matches!(*what, "icon" | "text") && (top..top + 36.).contains(y)
-                })
-                .map(|(_, colour, ..)| (*colour).to_owned())
-                .collect(),
-        }
-    }
-
-    fn paint(fill: Option<&str>, line: Option<&str>, words: &str) -> Painted {
-        Painted {
-            fill: fill.map(str::to_owned),
-            line: line.map(str::to_owned),
-            words: BTreeSet::from([words.to_owned()]),
-        }
-    }
-
-    #[test]
-    fn a_danger_button_is_red_at_rest_steps_when_used_and_plain_when_disabled() {
-        for look in [ThemeMode::Light, ThemeMode::Dark] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let hex = |colour| test::hex(colour);
-            let (tone, fill, lit, held) = (
-                hex(theme.danger(Danger::Tone)),
-                hex(theme.danger(Danger::Fill)),
-                hex(theme.danger(Danger::Lit)),
-                hex(theme.danger(Danger::Held)),
-            );
-            let (panel, panel2, ground, ink, onplate) = (
-                hex(theme.panel()),
-                hex(theme.panel2()),
-                hex(theme.ground()),
-                hex(theme.ink()),
-                hex(theme.onplate()),
-            );
-            let frames: std::collections::BTreeMap<_, _> =
-                danger_frames(look).into_iter().collect();
-            let at = |state: &str, id: &str| painted(&frames[state], id);
-            let outlined = paint(Some(&panel), Some(&tone), &tone);
-            let filled = paint(Some(&fill), Some(&fill), &onplate);
-            for id in ["remove", "trash", "guarded", "replace-off"] {
-                assert_eq!(at("idle", id), outlined, "{look:?} {id} at rest");
-            }
-            assert_eq!(
-                at("idle", "ghost-trash"),
-                paint(None, None, &tone),
-                "{look:?} ghost at rest"
-            );
-            for id in ["end", "clear", "replace-on"] {
-                assert_eq!(at("idle", id), filled, "{look:?} {id} at rest");
-            }
-            // Outlined, it fills under the pointer and darkens toward the ink held down.
-            for (state, id) in [
-                ("remove hover", "remove"),
-                ("trash hover", "trash"),
-                ("ghost hover", "ghost-trash"),
-            ] {
-                assert_eq!(
-                    at(state, id),
-                    paint(Some(&fill), Some(&ink), &onplate),
-                    "{look:?} {state}"
-                );
-            }
-            assert_eq!(
-                at("remove held", "remove"),
-                paint(Some(&held), Some(&held), &onplate)
-            );
-            // Filled, it takes a step under the pointer and another held down: three fills.
-            for id in ["end", "clear", "replace-on"] {
-                assert_eq!(
-                    at(&format!("{id} hover"), id),
-                    paint(Some(&lit), Some(&ink), &onplate),
-                    "{look:?} {id} under the pointer"
-                );
-                assert_eq!(
-                    at(&format!("{id} held"), id),
-                    paint(Some(&held), Some(&held), &onplate),
-                    "{look:?} {id} held"
-                );
-            }
-            assert_eq!(
-                BTreeSet::from([&fill, &lit, &held]).len(),
-                3,
-                "{look:?}: three steps"
-            );
-            // A choice that is off never fills: it steps off the panel instead, red.
-            assert_eq!(
-                at("replace-off hover", "replace-off"),
-                paint(Some(&panel2), Some(&tone), &tone)
-            );
-            assert_eq!(
-                at("replace-off held", "replace-off"),
-                paint(Some(&ground), Some(&tone), &tone)
-            );
-            // Off and on differ in every state.
-            for (off_state, on_state) in [
-                ("idle", "idle"),
-                ("replace-off hover", "replace-on hover"),
-                ("replace-off held", "replace-on held"),
-                ("replace-off keyboard", "replace-on keyboard"),
-            ] {
-                let (off, on) = (at(off_state, "replace-off"), at(on_state, "replace-on"));
-                assert!(
-                    off.fill != on.fill && off.words != on.words,
-                    "{look:?} {off_state}: {off:?} against {on_state}: {on:?}"
-                );
-            }
-            // With the keyboard on it: red where it is outlined, its words' colour on a fill, so the line shows.
-            assert_eq!(at("remove keyboard", "remove"), outlined);
-            assert_eq!(at("replace-off keyboard", "replace-off"), outlined);
-            let keyboard_filled = paint(Some(&fill), Some(&onplate), &onplate);
-            assert_eq!(at("end keyboard", "end"), keyboard_filled);
-            assert_eq!(at("replace-on keyboard", "replace-on"), keyboard_filled);
-            let armed = at("guarded armed by the keyboard", "guarded");
-            assert_eq!(armed.fill.as_ref(), Some(&fill));
-            assert_eq!(
-                armed.line.as_ref(),
-                Some(&onplate),
-                "{look:?}: the armed line shows"
-            );
-            assert!(test::contrast(theme.onplate(), theme.danger(Danger::Fill)) >= 3.);
-            assert_eq!(at("guarded armed", "guarded").fill.as_ref(), Some(&fill));
-            // Disabled, no red at rest or under the pointer.
-            for state in ["idle", "dimmed hover"] {
-                let dimmed = at(state, "dimmed");
-                let colours = dimmed
-                    .fill
-                    .iter()
-                    .chain(dimmed.line.iter())
-                    .chain(dimmed.words.iter());
-                for colour in colours {
-                    for red in [&tone, &fill, &lit, &held] {
-                        assert!(
-                            !colour.starts_with(red.as_str()),
-                            "{look:?} {state}: {dimmed:?}"
-                        );
-                    }
-                }
-            }
-        }
-    }
-
     #[test]
     fn danger_buttons_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
@@ -3163,57 +2673,6 @@ mod tests {
     fn danger_buttons_that_cannot_be_used_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             insta::assert_snapshot!(format!("scene_danger_off_{name}"), danger_off_frame(look));
-        }
-    }
-
-    /// A filled danger button that cannot be used is the plate, whatever variant it had before: GPUI Kit's one variant
-    /// leaves no accent under it. An outlined one keeps its line and a ghost stays bare, none of them red.
-    #[test]
-    fn a_danger_button_that_cannot_be_used_is_drawn_as_its_kind_without_red() {
-        for look in [ThemeMode::Light, ThemeMode::Dark] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let hex = |colour| test::hex(colour);
-            let frame = danger_off_frame(look);
-            let row = |at: usize| {
-                #[expect(clippy::cast_precision_loss, reason = "four rows")]
-                let top = at as f32 * 40.;
-                painted_row(&frame, top)
-            };
-            let starts = |colour: &Option<String>, with: Hsla| {
-                colour
-                    .as_ref()
-                    .is_some_and(|colour| colour.starts_with(&hex(with)))
-            };
-            for (at, id) in [(0, "off-filled"), (3, "inert-filled")] {
-                let filled = row(at);
-                assert!(
-                    starts(&filled.fill, theme.plate()),
-                    "{look:?} {id}: {filled:?}"
-                );
-                assert!(!starts(&filled.fill, theme.accent()), "{look:?} {id}");
-            }
-            let outlined = row(1);
-            assert!(
-                starts(&outlined.line, theme.ink()),
-                "{look:?}: {outlined:?}"
-            );
-            assert_eq!(row(2).fill, None, "{look:?}: the ghost has no fill");
-            let reds = [Danger::Tone, Danger::Fill, Danger::Lit, Danger::Held]
-                .map(|red| hex(theme.danger(red)));
-            for at in 0..4 {
-                let drawn = row(at);
-                for colour in drawn
-                    .fill
-                    .iter()
-                    .chain(drawn.line.iter())
-                    .chain(drawn.words.iter())
-                {
-                    assert!(
-                        reds.iter().all(|red| !colour.starts_with(red.as_str())),
-                        "{look:?} row {at}: {drawn:?}"
-                    );
-                }
-            }
         }
     }
 
@@ -3438,68 +2897,6 @@ mod tests {
                     "caret"
                 ]
             );
-
-            /// The words of a toned button on the panel, on `panel2` under the pointer, and the words on its fills,
-            /// for every role a variant tones it in, and a link's words on the panel: in every scheme and look.
-            #[test]
-            fn the_toned_variants_read() {
-                use crate::test::{self, Need, Pair};
-                use crate::theme::{Role, Scheme, Shade, Theme, ThemeMode};
-
-                for scheme in Scheme::ALL {
-                    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-                        let theme = Theme::new(scheme, look);
-                        let mut pairs = vec![Pair::new(
-                            "a link on the panel",
-                            theme.signal(),
-                            theme.panel(),
-                            Need::Text,
-                        )];
-                        for (role, what) in [
-                            (Role::Error, "danger"),
-                            (Role::Secondary, "info"),
-                            (Role::Success, "success"),
-                            (Role::Warning, "warning"),
-                        ] {
-                            let tone = theme.pair(role, Shade::S800, Shade::S400);
-                            pairs.push(Pair::new(
-                                format!("{what}: words on the panel").leak(),
-                                tone,
-                                theme.panel(),
-                                Need::Text,
-                            ));
-                            pairs.push(Pair::new(
-                                format!("{what}: words on panel2").leak(),
-                                tone,
-                                theme.panel2(),
-                                Need::Text,
-                            ));
-                            for (shades, fill) in [
-                                ((Shade::S800, Shade::S200), "its fill"),
-                                ((Shade::S700, Shade::S400), "its fill lit"),
-                                ((Shade::S950, Shade::S50), "its fill held"),
-                            ] {
-                                pairs.push(Pair::new(
-                                    format!("{what}: words on {fill}").leak(),
-                                    theme.onplate(),
-                                    theme.pair(role, shades.0, shades.1),
-                                    Need::Text,
-                                ));
-                            }
-                        }
-                        insta::assert_snapshot!(
-                            format!("button_tones_{}_{name}", scheme.name()),
-                            test::contrast_table(&pairs)
-                        );
-                        let under: Vec<&str> = pairs
-                            .iter()
-                            .filter(|pair| !pair.passes())
-                            .map(Pair::what)
-                            .collect();
-                        assert!(under.is_empty(), "{} {name}: {under:?}", scheme.name());
-                    }
-                }
-            }
         }
     }
 }

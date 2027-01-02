@@ -36,7 +36,7 @@ use gpui_base::{ColorSwatch, StyledExt as _};
 pub use gpui_base::{ColorPickerEvent, ColorPickerState, HslaSliders};
 
 use crate::button::height;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_visible};
 use crate::input::Input;
 use crate::popover::{GAP, floating};
 use crate::styled::ThemeStyled as _;
@@ -263,6 +263,7 @@ fn row(
                 .selected(selected)
                 .size(unit(SWATCH))
                 .bg(color)
+                .rounded(unit(4.))
                 .border_1()
                 .border_color(theme.hair())
                 .cursor_pointer()
@@ -308,7 +309,7 @@ impl RenderOnce for ColorPicker {
             )
         };
         let side = height(self.size);
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
         let focused = focus.is_focused(window) || open;
         let disabled = self.disabled;
         let toggle = self.state.clone();
@@ -325,7 +326,8 @@ impl RenderOnce for ColorPicker {
                 .pr(unit(if small { 4. } else { 8. }))
                 .bg(theme.panel())
                 .border_1()
-                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .rounded(Radius::Key)
+                .border_color(theme.field_edge(focused))
                 .font_family(crate::theme::SANS)
                 .text_size(unit(if small { 12. } else { 14. }))
                 .line_height(unit(if small { 16. } else { 20. }))
@@ -364,9 +366,6 @@ impl RenderOnce for ColorPicker {
                         .size(unit(16.))
                         .text_color(theme.muted()),
                 )
-                .when(keyboard, |field| {
-                    field.child(focus_ring(Cut::default(), theme.ring()))
-                })
                 .into_any_element()
         } else {
             div()
@@ -376,7 +375,8 @@ impl RenderOnce for ColorPicker {
                 .p(unit(4.))
                 .bg(theme.panel())
                 .border_1()
-                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .rounded(Radius::Key)
+                .border_color(theme.field_edge(focused))
                 .child(
                     div()
                         .size_full()
@@ -384,9 +384,6 @@ impl RenderOnce for ColorPicker {
                         .border_color(theme.hair())
                         .when_some(shown, gpui::Styled::bg),
                 )
-                .when(keyboard, |square| {
-                    square.child(focus_ring(Cut::default(), theme.ring()))
-                })
                 .into_any_element()
         };
         let field = self.field;

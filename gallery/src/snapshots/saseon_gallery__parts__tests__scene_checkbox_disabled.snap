@@ -4,14 +4,24 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-path  #131110    24,24 22x22               corners 24,24 46,24 46,46 24,46
-path  #ffffff8c  24,24 22x22               corners 24,24 46,24 46,46 24,46
-path  #131110    129,24 22x22              corners 129,24 151,24 151,46 129,46
-path  #ffffff8c  129,24 22x22              corners 129,24 151,24 151,46 129,46
-path  #4a443e    27,27 16x16               corners 27,27 43,27 43,43 27,43
-path  #ffd5a8    132,27 16x16              corners 132,27 148,27 148,43 132,43
-path  #4a443e    27.01,27.01 15.98x15.98   corners 27.01,27.01 42.99,27.01 42.99,42.99 27.01,42.99
-path  #f8b162    132.01,27.76 15.98x15.23  corners 132.01,27.76 147.99,27.76 147.99,42.99 132.01,42.99
-path  #180f09    133.95,30.25 12.09x9.5    corners 143.88,30.25 146.05,32.41 138.7,39.75 133.95,35 136.12,32.84 138.7,35.43
+quad  #ffffff73  24,24 22x2.11             corners 5.5
+quad  #a09b9400  24,24 22x2.82             border 1 #a09b9473 corners 5.5
+quad  #f5a34d73  129,24 22x2.11            corners 5.5
+quad  #f5a34d00  129,24 22x2.82            border 1 #f5a34d73 corners 5.5
+quad  #ffffff73  24,26.11 2.11x17.78       corners 5.5
+quad  #ffffff73  26.11,26.11 17.78x17.78
+quad  #ffffff73  43.89,26.11 2.11x17.78    corners 5.5
+quad  #f5a34d73  129,26.11 2.11x17.78      corners 5.5
+quad  #f5a34d73  131.11,26.11 17.78x17.78
+quad  #f5a34d73  148.89,26.11 2.11x17.78   corners 5.5
+quad  #a09b9400  24,26.82 2.82x16.36       border 1 #a09b9473 corners 5.5
+quad  #a09b9400  43.18,26.82 2.82x16.36    border 1 #a09b9473 corners 5.5
+quad  #f5a34d00  129,26.82 2.82x16.36      border 1 #f5a34d73 corners 5.5
+quad  #f5a34d00  148.18,26.82 2.82x16.36   border 1 #f5a34d73 corners 5.5
+quad  #a09b9400  24,43.18 22x2.82          border 1 #a09b9473 corners 5.5
+quad  #f5a34d00  129,43.18 22x2.82         border 1 #f5a34d73 corners 5.5
+quad  #ffffff73  24,43.89 22x2.11          corners 5.5
+quad  #f5a34d73  129,43.89 22x2.11         corners 5.5
+path  #180f0973  134.55,30.82 11.09x8.55   corners 144,30.82 145.63,32.45 138.73,39.37 134.55,35.18 136.18,33.55 138.73,36.09
 text  #13111073  54,34 63x10.5             glyphs 7
 text  #13111073  159,34 81x10.5            glyphs 9

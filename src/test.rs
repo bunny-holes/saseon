@@ -50,27 +50,17 @@ pub fn system(cx: &mut gpui::App, os: gpui::OperatingSystem) {
     saseon_core::title_bar::lay_out_for(cx, os);
 }
 
-const INK: &str = "ink on panel: text, the switch's line while on, the live ring, a window control's line and sign";
+const INK: &str = "ink on panel: text, the live ring, a window control's sign";
 const INK_HOVER: &str = "ink on panel2: a control under the pointer";
 const INK_PAGE: &str = "ink on ground: the page, the dots of what is there";
 const MUTED_DOTS: &str =
-    "muted on ground: the hatching in dots of what is away and its name, a join that is down";
+    "muted on ground: the dots of what is away and its name, a join that is down";
 const SIGNAL_DOTS: &str = "signal on ground: the dots of the one piece, the edge of a free cell";
 const MUTED: &str = "muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side";
 const ONPLATE: &str =
     "onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer";
 const ONACCENT: &str = "onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down";
-const HAIR: &str =
-    "hair on panel: a switch's line and knob while off, the line of a bar down the side";
 const RING: &str = "ring on panel: the focus ring, and the accent as a line or a small mark: the new ring, what is new, a slider's mark, how far a hold has come";
-const LIT: &str =
-    "the accent of the dark look on surface 950: what is on, lit in the case of an instrument";
-const UNLIT: &str =
-    "surface 500 on surface 950: the cell of a switch that is off, in the case of an instrument";
-const OFF_RING: &str =
-    "surface 50 on surface 500: the ring of a switch that is off, on an instrument";
-const OFF_KNOB: &str =
-    "surface 600 on 300, in dark 400 on 700: the knob of a cut switch that is off";
 const RING_HOVER: &str = "ring on panel2: the focus ring round a control under the pointer";
 const FAINT_RINGS: &str = "muted at 80% on panel: the offline and empty rings";
 const SIGNAL: &str = "signal on panel: a link, what is under way";
@@ -90,7 +80,6 @@ const ON_VEIL: &str = "on_veil on veil over white: text on a picture";
 const ONPLATE_HOVER: &str =
     "onplate on the plate lightened: a plate button or chosen chip under the pointer";
 const PLATE_MUTED: &str = "muted on plate, turned over: the details of a chosen row";
-const PLATE_HAIR: &str = "hair on plate, turned over: a line on a chosen row";
 const PLATE_SIGNAL: &str = "signal on plate, turned over: a link on a chosen row";
 const PLATE_RING: &str = "ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row";
 const SUCCESS_HOVER: &str = "success on panel2: a chip in that tone under the pointer";
@@ -101,14 +90,13 @@ const DANGER_RAISED: &str =
     "danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer";
 const DANGER_GROUND: &str =
     "danger tone on ground: a danger ghost on the page, a danger choice off held down";
-const ON_DANGER: &str = "onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer";
-const ON_DANGER_LIT: &str = "onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer";
-const ON_DANGER_HELD: &str = "onplate on the danger fill held: a danger button held down";
+const ON_DANGER: &str = "the words on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer";
+const ON_DANGER_LIT: &str = "the words on the danger fill lit: a filled danger button or a danger choice on, under the pointer";
+const ON_DANGER_HELD: &str = "the words on the danger fill held: a danger button held down";
 const THUMB: &str = "muted on panel: a message list's scrollbar thumb";
 const THUMB_HELD: &str = "ink on panel: the thumb under the pointer or held";
 const JOIN_WORDS: &str = "muted on panel2: what a join on a board says";
 const JOIN_DOWN: &str = "muted at 80% on panel2: a join that is down";
-const SLOT_HATCH: &str = "muted at 80% on panel2: the hatching of a taken cell";
 const SLOT_WORDS: &str = "ink on accent at 20% over panel2: the name in a free cell";
 const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell";
 
@@ -126,17 +114,11 @@ const SLOT_CROSS: &str = "on_veil on veil over panel2: the cross on a taken cell
 /// }
 /// ```
 pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
-    use crate::theme::{Role, Shade};
-
     let pair = |what, fore, back, need| Pair::new(what, fore, back, need);
     // The veil is drawn over a picture; over white it is at its lightest and its text at its least contrast.
     let veil = gpui::white().blend(crate::theme::Theme::VEIL);
     // What stands on the plate is drawn in the theme turned over.
     let on = theme.inverted();
-    // An instrument's case, and what is in it, is a piece of the dark look in both looks.
-    let night = crate::theme::Theme::new(theme.scheme(), crate::theme::ThemeMode::Dark);
-    let shade = |shade: Shade| night.pair(Role::Surface, shade, shade);
-    let case = shade(Shade::S950);
     vec![
         pair(INK, theme.ink(), theme.panel(), Need::Text),
         pair(INK_HOVER, theme.ink(), theme.panel2(), Need::Text),
@@ -146,22 +128,7 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(MUTED, theme.muted(), theme.panel(), Need::Text),
         pair(ONPLATE, theme.onplate(), theme.plate(), Need::Text),
         pair(ONACCENT, theme.onaccent(), theme.accent(), Need::Text),
-        pair(HAIR, theme.hair(), theme.panel(), Need::Graphic),
         pair(RING, theme.ring(), theme.panel(), Need::Graphic),
-        pair(LIT, night.accent(), case, Need::Graphic),
-        pair(UNLIT, shade(Shade::S500), case, Need::Graphic),
-        pair(
-            OFF_RING,
-            shade(Shade::S50),
-            shade(Shade::S600),
-            Need::Graphic,
-        ),
-        pair(
-            OFF_KNOB,
-            theme.pair(Role::Surface, Shade::S600, Shade::S400),
-            theme.pair(Role::Surface, Shade::S300, Shade::S700),
-            Need::Graphic,
-        ),
         pair(RING_HOVER, theme.ring(), theme.panel2(), Need::Graphic),
         pair(
             FAINT_RINGS,
@@ -194,7 +161,6 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
             Need::Text,
         ),
         pair(PLATE_MUTED, on.muted(), theme.plate(), Need::Text),
-        pair(PLATE_HAIR, on.hair(), theme.plate(), Need::Graphic),
         pair(PLATE_SIGNAL, on.signal(), theme.plate(), Need::Text),
         pair(PLATE_RING, on.ring(), theme.plate(), Need::Graphic),
         pair(SUCCESS_HOVER, theme.success(), theme.panel2(), Need::Text),
@@ -220,19 +186,19 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         ),
         pair(
             ON_DANGER,
-            theme.onplate(),
+            theme.on_danger(),
             theme.danger(crate::theme::Danger::Fill),
             Need::Text,
         ),
         pair(
             ON_DANGER_LIT,
-            theme.onplate(),
+            theme.on_danger(),
             theme.danger(crate::theme::Danger::Lit),
             Need::Text,
         ),
         pair(
             ON_DANGER_HELD,
-            theme.onplate(),
+            theme.on_danger(),
             theme.danger(crate::theme::Danger::Held),
             Need::Text,
         ),
@@ -242,12 +208,6 @@ pub fn pairs(theme: &crate::theme::Theme) -> Vec<Pair> {
         pair(
             JOIN_DOWN,
             theme.muted().opacity(crate::draw::FAINT_RING),
-            theme.panel2(),
-            Need::Graphic,
-        ),
-        pair(
-            SLOT_HATCH,
-            theme.muted().opacity(0.8),
             theme.panel2(),
             Need::Graphic,
         ),

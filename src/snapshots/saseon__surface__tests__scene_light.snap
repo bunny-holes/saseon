@@ -3,22 +3,34 @@ source: src/surface.rs
 expression: frame
 ---
 window 240x240
-quad  #ffffff  10,10 220x36
-quad  #131110  10,10 220x1
-quad  #131110  10,11 1x34
-quad  #131110  229,11 1x34
-quad  #131110  10,45 220x1
-quad  #f4f0ea  10,56 200x120
-quad  #ffffff  136,64 66x28
-quad  #131110  136,64 66x1
-quad  #131110  136,65 1x26
-quad  #131110  201,65 1x26
-quad  #131110  136,91 66x1
-quad  #ffffff  10,186 220x36
-quad  #131110  10,186 220x1
-quad  #131110  10,187 1x34
-quad  #131110  229,187 1x34
-quad  #131110  10,221 220x1
-text  #131110  94.5,27 50.5x10  glyphs 6
-text  #131110  147,77.5 43x8.5  glyphs 6
-text  #131110  99,203 42x10     glyphs 5
+quad  #ffffff    10,10 220x0.58             corners 6
+quad  #dcd6cd00  10,10 220x1.57             border 1 #dcd6cd corners 6
+quad  #ffffff    10,10.58 5.53x34.84        corners 6
+quad  #ffffff    15.53,10.58 208.94x34.84
+quad  #ffffff    224.47,10.58 5.53x34.84    corners 6
+quad  #dcd6cd00  10,11.57 5.69x32.87        border 1 #dcd6cd corners 6
+quad  #dcd6cd00  224.31,11.57 5.69x32.87    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  10,44.43 220x1.57          border 1 #dcd6cd corners 6
+quad  #ffffff    10,45.42 220x0.58          corners 6
+quad  #f4f0ea    10,56 200x120
+quad  #ffffff    136,64 66x0.98             corners 6
+quad  #dcd6cd00  136,64 66x1.9              border 1 #dcd6cd corners 6
+quad  #ffffff    136,64.98 4.16x26.05       corners 6
+quad  #ffffff    140.16,64.98 57.69x26.05
+quad  #ffffff    197.84,64.98 4.16x26.05    corners 6
+quad  #dcd6cd00  136,65.9 4.55x24.21        border 1 #dcd6cd corners 6
+quad  #dcd6cd00  197.45,65.9 4.55x24.21     border 1 #dcd6cd corners 6
+quad  #dcd6cd00  136,90.1 66x1.9            border 1 #dcd6cd corners 6
+quad  #ffffff    136,91.02 66x0.98          corners 6
+quad  #ffffff    10,186 220x0.58            corners 6
+quad  #dcd6cd00  10,186 220x1.57            border 1 #dcd6cd corners 6
+quad  #ffffff    10,186.58 5.53x34.84       corners 6
+quad  #ffffff    15.53,186.58 208.94x34.84
+quad  #ffffff    224.47,186.58 5.53x34.84   corners 6
+quad  #dcd6cd00  10,187.57 5.69x32.87       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  224.31,187.57 5.69x32.87   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  10,220.43 220x1.57         border 1 #dcd6cd corners 6
+quad  #ffffff    10,221.42 220x0.58         corners 6
+text  #131110    94.5,27 50.5x10            glyphs 6
+text  #131110    147,77.5 43x8.5            glyphs 6
+text  #131110    99,203 42x10               glyphs 5

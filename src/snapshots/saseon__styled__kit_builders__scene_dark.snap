@@ -3,35 +3,51 @@ source: src/styled.rs
 expression: "scene.draw(gpui :: size(gpui :: px(340.), gpui :: px(420.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 340x420
-quad   #131110  0,0 340x420
-quad   #1f1c1a  8,8 300x127
-quad   #8f8880  8,8 300x1
-quad   #8f8880  8,9 1x125
-quad   #8f8880  307,9 1x125
-quad   #1f1c1a  13,13 290x36
-quad   #8f8880  13,13 290x1
-quad   #8f8880  13,14 1x34
-quad   #8f8880  302,14 1x34
-quad   #8f8880  13,48 290x1
-quad   #8f8880  9,53 298x1
-quad   #8f8880  8,134 300x1
-quad   #f8b162  66,145 4x16
-quad   #8f8880  8,150 200x6
-quad   #ffffff  68,150 140x6
-quad   #1f1c1a  8,171 73x36
-quad   #f87171  8,171 73x1
-quad   #f87171  8,172 1x34
-quad   #f87171  80,172 1x34
-quad   #f87171  8,206 73x1
-path   #2f2a27  13,58 290x32        corners 13,58 295,58 303,66 303,90 13,90
-path   #8f8880  8,243 24x24         edges 16 curved
-path   #f8b162  20,243 12.02x21.71  edges 12 curved
-icon   #aca59d  26,23 16x16
-text   #aca59d  50,30 50.5x10       glyphs 6
-icon   #aca59d  21,66 16x16
-text   #ffffff  45,73 33.5x10       glyphs 4
-text   #ffffff  21,99 134.5x10      glyphs 16
-text   #ffffff  21,188 46.5x10      glyphs 5
-icon   #aca59d  8,215 20x20         transformed
-text   #000000  22,266.5 19x11      glyphs 2
-image  -        36,215 20x20
+quad   #131110    0,0 340x420
+quad   #1f1c1a    8,8 300x1.13              corners 8
+quad   #4a443e00  8,8 300x2.05              border 1 #4a443e corners 8
+quad   #1f1c1a    8,9.13 5.38x124.73        corners 8
+quad   #1f1c1a    13.38,9.13 289.24x124.73
+quad   #1f1c1a    302.62,9.13 5.38x124.73   corners 8
+quad   #4a443e00  8,10.05 5.77x122.89       border 1 #4a443e corners 8
+quad   #4a443e00  302.23,10.05 5.77x122.89  border 1 #4a443e corners 8
+quad   #1f1c1a    13,13 290x0.55            corners 6
+quad   #4a443e00  13,13 290x1.54            border 1 #4a443e corners 6
+quad   #1f1c1a    13,13.55 5.76x34.91       corners 6
+quad   #1f1c1a    18.76,13.55 278.48x34.91
+quad   #1f1c1a    297.24,13.55 5.76x34.91   corners 6
+quad   #4a443e00  13,14.54 5.88x32.92       border 1 #4a443e corners 6
+quad   #4a443e00  297.12,14.54 5.88x32.92   border 1 #4a443e corners 6
+quad   #4a443e00  13,47.46 290x1.54         border 1 #4a443e corners 6
+quad   #1f1c1a    13,48.45 290x0.55         corners 6
+quad   #4a443e    9,53 298x1
+quad   #2f2a27    13,58 290x0.54            corners 6
+quad   #2f2a27    13,58.54 5.84x30.93       corners 6
+quad   #2f2a27    18.84,58.54 278.32x30.93
+quad   #2f2a27    297.16,58.54 5.84x30.93   corners 6
+quad   #2f2a27    13,89.46 290x0.54         corners 6
+quad   #4a443e00  8,132.95 300x2.05         border 1 #4a443e corners 8
+quad   #1f1c1a    8,133.87 300x1.13         corners 8
+quad   #f8b162    66,145 4x16
+quad   #4a443e    8,150 200x6
+quad   #ffffff    68,150 140x6
+quad   #1f1c1a    8,171 73x1.12             corners 6
+quad   #f8717100  8,171 73x2.02             border 1 #f87171 corners 6
+quad   #1f1c1a    8,172.12 3.85x33.76       corners 6
+quad   #1f1c1a    11.85,172.12 65.31x33.76
+quad   #1f1c1a    77.15,172.12 3.85x33.76   corners 6
+quad   #f8717100  8,173.02 4.29x31.97       border 1 #f87171 corners 6
+quad   #f8717100  76.71,173.02 4.29x31.97   border 1 #f87171 corners 6
+quad   #f8717100  8,204.98 73x2.02          border 1 #f87171 corners 6
+quad   #1f1c1a    8,205.88 73x1.12          corners 6
+path   #4a443e    8,243 24x24               edges 16 curved
+path   #f8b162    20,243 12.02x21.71        edges 12 curved
+icon   #aca59d    26,23 16x16
+text   #aca59d    50,30 50.5x10             glyphs 6
+icon   #aca59d    21,66 16x16
+text   #ffffff    45,73 33.5x10             glyphs 4
+text   #ffffff    21,99 134.5x10            glyphs 16
+text   #ffffff    21,188 46.5x10            glyphs 5
+icon   #aca59d    8,215 20x20               transformed
+text   #000000    22,266.5 19x11            glyphs 2
+image  -          36,215 20x20

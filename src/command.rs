@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_base::IndexPath;
 
-use crate::draw::{Chamfer, Fade, chosen_plate};
+use crate::draw::{Fade, Radius, chosen_plate};
 use crate::icon::{IconName, IconNamed};
 use crate::input::{Input, InputEvent, InputState};
 use crate::space::Space;
@@ -403,12 +403,6 @@ impl Command {
             size: Size::Medium,
             style: gpui::StyleRefinement::default(),
         }
-    }
-
-    /// Taken, as GPUI Kit's: the line language draws cut corners, never round ones.
-    #[must_use]
-    pub fn rounded(self, _radius: impl Into<gpui::Pixels>) -> Self {
-        self
     }
 
     /// One more command, outside any group.
@@ -803,6 +797,7 @@ impl RenderOnce for Command {
             .when(bordered, |palette| {
                 palette
                     .bg(theme.panel())
+                    .rounded(crate::draw::Radius::Row)
                     .border_1()
                     .border_color(theme.hair())
             })
@@ -935,7 +930,7 @@ fn option(
         .step(Step::Body)
         .tone(Tone::Ink, theme)
         .when(selected && !disabled, |row| {
-            row.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+            row.child(chosen_plate(Radius::Key, 0., theme.panel2()))
         })
         .when(disabled, |row| row.fade(Fade::Disabled))
         .map(|row| match drawn {

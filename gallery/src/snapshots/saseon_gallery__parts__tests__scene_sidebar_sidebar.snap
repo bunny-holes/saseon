@@ -5,18 +5,22 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 255x216
-quad  #8f8880  278,24 1x216
-quad  #8f8880  50,194 1x2
-path  #131110  36,104 230x28     corners 36,104 258,104 266,112 266,132 36,132
+quad  #dcd6cd  278,24 1x216
+quad  #dcd6cd  36,104 230x0.54            corners 6
+quad  #dcd6cd  36,104.54 5.77x26.91       corners 6
+quad  #dcd6cd  41.77,104.54 218.45x26.91
+quad  #dcd6cd  260.23,104.54 5.77x26.91   corners 6
+quad  #dcd6cd  36,131.46 230x0.54         corners 6
+quad  #dcd6cd  50,194 1x2
 icon  #131110  42,42 16x16
-text  #6b655e  44,89.5 28.5x8.5  glyphs 4
-icon  #ffffff  44,110 16x16
-text  #ffffff  68,117 42x10      glyphs 5
-text  #aca59d  241,117 16.5x10   glyphs 2
+text  #6b655e  44,89.5 28.5x8.5           glyphs 4
+icon  #131110  44,110 16x16
+text  #131110  68,117 42x10               glyphs 5
+text  #433f3b  241,117 16.5x10            glyphs 2
 icon  #6b655e  44,140 16x16
-text  #131110  68,147 58.5x10    glyphs 7
+text  #131110  68,147 58.5x10             glyphs 7
 icon  #6b655e  44,170 16x16
 icon  #6b655e  244,171 14x14
-text  #131110  68,177 58.5x10    glyphs 7
+text  #131110  68,177 58.5x10             glyphs 7
 icon  #6b655e  44,206 16x16
-text  #131110  68,213 25x10      glyphs 3
+text  #131110  68,213 25x10               glyphs 3

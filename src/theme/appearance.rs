@@ -26,6 +26,9 @@ pub struct Theme {
     on_colour: bool,
     /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
     pub notification: NotificationSettings,
+    /// The colour of what floats over the window and of a dialog ([`Self::floating`]), when it is a step nearer than the
+    /// panel. None keeps the panel's. A new look needs its own.
+    pub raised: Option<Hsla>,
 }
 
 impl Global for Theme {}
@@ -167,6 +170,7 @@ impl Theme {
             under: None,
             on_colour: false,
             notification: NotificationSettings::default(),
+            raised: None,
         }
     }
 
@@ -176,6 +180,7 @@ impl Theme {
             && self.mode == other.mode
             && self.under == other.under
             && self.on_colour == other.on_colour
+            && self.raised == other.raised
             && self.tokens == other.tokens
     }
 
@@ -186,9 +191,8 @@ impl Theme {
         result
     }
 
-    /// The theme of what stands on the plate: the scheme's other look, with this look's plate for its panel. What is
-    /// chosen turns over, so its muted words, its lines and its marks are drawn in these and keep the contrast they have
-    /// on the panel.
+    /// The theme of what stands on the plate: the same look, with the plate for its panel. Its muted words, its lines and
+    /// its marks go a step toward the ink, so they keep the contrast they have on the panel.
     ///
     /// ```
     /// use saseon::theme::{Scheme, Theme, ThemeMode};
@@ -202,22 +206,26 @@ impl Theme {
         if self.on_colour {
             return self.on_colour(self.plate(), self.onplate());
         }
-        let other = match self.mode {
-            ThemeMode::Light => ThemeMode::Dark,
-            ThemeMode::Dark => ThemeMode::Light,
-        };
-        let mut inverted = Self {
-            under: Some(self.under.unwrap_or(self.mode)),
-            notification: self.notification,
-            ..Self::new(self.scheme, other)
-        };
-        // An imported palette may not mirror the two modes. Keep precisely
-        // the ink supplied for this surface, including on a second inversion.
-        inverted.tokens[Token::Panel as usize] = self.plate();
-        inverted.tokens[Token::Ink as usize] = self.onplate();
-        inverted.tokens[Token::Plate as usize] = self.onplate();
-        inverted.tokens[Token::OnPlate as usize] = self.plate();
-        inverted
+        // The plate is a step of the panel, so what stands on it keeps the look round it. It is nearer to the ink, so
+        // what is quieter than the ink goes as far toward it.
+        let mut stands = *self;
+        stands.under = Some(self.under.unwrap_or(self.mode));
+        stands.tokens[Token::Panel as usize] = self.plate();
+        stands.tokens[Token::Panel2 as usize] = self.plate().blend(self.onplate().opacity(0.05));
+        stands.tokens[Token::Ink as usize] = self.onplate();
+        for (token, share) in [
+            (Token::Muted, 0.45),
+            (Token::Hair, 0.15),
+            (Token::Signal, 0.5),
+            (Token::Ring, 0.3),
+            (Token::Success, 0.4),
+            (Token::Warning, 0.4),
+            (Token::Error, 0.5),
+        ] {
+            stands.tokens[token as usize] =
+                self.tokens[token as usize].blend(self.onplate().opacity(share));
+        }
+        stands
     }
 
     /// The theme of what stands on a box filled with `fill`. On the plate it is [`Self::inverted`]. On the accent and on
@@ -279,13 +287,21 @@ impl Theme {
     /// and this one for the rest. A menu opened from a chosen row is not on the plate, so it looks as any other row's.
     #[must_use]
     pub fn floating(&self) -> Self {
-        match self.under {
+        let mut floating = match self.under {
             Some(mode) => Self {
                 notification: self.notification,
+                raised: self.raised,
                 ..Self::new(self.scheme, mode)
             },
             None => *self,
+        };
+        if let Some(raised) = self.raised {
+            floating.tokens[Token::Panel as usize] = raised;
+            floating.tokens[Token::Panel2 as usize] = raised.blend(floating.ink().opacity(0.07));
+            floating.tokens[Token::Hair as usize] = raised.blend(floating.ink().opacity(0.12));
+            floating.tokens[Token::Plate as usize] = raised.blend(floating.ink().opacity(0.18));
         }
+        floating
     }
 
     /// Runs `draw` with this theme as `cx.theme()`, and the app's again after: for a part of a window that is made or
@@ -297,6 +313,11 @@ impl Theme {
         let drawn = draw(cx);
         cx.borrow_mut().default_global::<Drawn>().0.pop();
         drawn
+    }
+
+    /// The line round a field: the ring's colour while it has the focus.
+    pub(crate) const fn field_edge(&self, focused: bool) -> Hsla {
+        if focused { self.ring() } else { self.hair() }
     }
 
     /// The scheme the tokens are paired out of.
@@ -372,13 +393,7 @@ impl Theme {
     /// The hover colour of a filled control: a clear step, not a hint. Colour moves toward the ink (darker in light,
     /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
     pub fn hover(&self, color: Hsla) -> Hsla {
-        if color == self.plate() {
-            // On a colour the plate and its words have less between them to give.
-            let share = if self.on_colour { 0.05 } else { 0.22 };
-            color.blend(self.panel().opacity(share))
-        } else {
-            color.blend(self.ink().opacity(0.18))
-        }
+        color.blend(self.ink().opacity(0.1))
     }
 
     /// What a field of dots is drawn in, where nothing stands: the hair at a third. It is a decoration, under the 3:1 a
@@ -445,10 +460,17 @@ impl Theme {
         match danger {
             // Red does not read on a colour: there it is the fill's own ink, and what a command does is said by its words.
             _ if self.on_colour => self.ink(),
-            Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
-            Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
-            Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),
-            Danger::Held => self.pair(Role::Error, Shade::S950, Shade::S50),
+            Danger::Tone | Danger::Fill => self.error(),
+            Danger::Lit | Danger::Held => self.hover(self.error()),
+        }
+    }
+
+    /// The words on the fill of [`Self::danger`].
+    pub const fn on_danger(&self) -> Hsla {
+        if self.on_colour {
+            self.onplate()
+        } else {
+            self.onerror()
         }
     }
 }

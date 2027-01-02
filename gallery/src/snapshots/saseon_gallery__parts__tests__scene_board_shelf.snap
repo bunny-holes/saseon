@@ -4,26 +4,39 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #8f888000  24,24 520x1.5             border 1 #8f8880 dashed
-quad  #8f888000  154.5,25 129.5x0.5        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  284,25 129.5x0.5          border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  413.5,25 129.5x0.5        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  24,25.5 1.5x108           border 1 #8f8880 dashed
-quad  #8f888000  154.5,25.5 1.5x108        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  283.5,25.5 0.5x108        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  284,25.5 1.5x108          border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  413,25.5 0.5x108          border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  413.5,25.5 1.5x108        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  542.5,25.5 0.5x108        border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  542.5,25.5 1.5x108        border 1 #8f8880 dashed
-quad  #8f888000  24,133.5 520x1.5          border 1 #8f8880 dashed
-quad  #8f888000  154.5,133.5 129.5x0.5     border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  284,133.5 129.5x0.5       border 0,0,0,1 #8f8880 dashed
-quad  #8f888000  413.5,133.5 129.5x0.5     border 0,0,0,1 #8f8880 dashed
-path  #ffffff    39,38.5 101.5x58.5        corners 39,38.5 126.5,38.5 140.5,52.5 140.5,97 39,97
-path  #b8691a    39,38.5 101.5x58.5        edges 21
-path  #8f8880    169.5,38.5 100.5x58       edges 256
-path  #8f8880    299,38.5 100.5x58         edges 256
+quad  #dcd6cd00  24,24 520x1.5             border 1 #dcd6cd dashed
+quad  #dcd6cd00  154.5,25 129.5x0.5        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  284,25 129.5x0.5          border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  413.5,25 129.5x0.5        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  24,25.5 1.5x108           border 1 #dcd6cd dashed
+quad  #dcd6cd00  154.5,25.5 1.5x108        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  283.5,25.5 0.5x108        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  284,25.5 1.5x108          border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  413,25.5 0.5x108          border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  413.5,25.5 1.5x108        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  542.5,25.5 0.5x108        border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  542.5,25.5 1.5x108        border 1 #dcd6cd dashed
+quad  #ffffff    39,38.5 101.5x1.57        corners 8
+quad  #b8691a00  39,38.5 101.5x2.44        border 1 #b8691a corners 8
+quad  #dcd6cd00  169.5,38.5 100.5x2.44     border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  299,38.5 100.5x2.44       border 1 #dcd6cd dashed corners 8
+quad  #ffffff    39,40.07 4.51x55.36       corners 8
+quad  #ffffff    43.51,40.07 92.49x55.36
+quad  #ffffff    135.99,40.07 4.51x55.36   corners 8
+quad  #b8691a00  39,40.94 5x53.63          border 1 #b8691a corners 8
+quad  #b8691a00  135.5,40.94 5x53.63       border 1 #b8691a corners 8
+quad  #dcd6cd00  169.5,40.94 5x53.13       border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  265,40.94 5x53.13         border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  299,40.94 5x53.13         border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  394.5,40.94 5x53.13       border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  169.5,94.06 100.5x2.44    border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  299,94.06 100.5x2.44      border 1 #dcd6cd dashed corners 8
+quad  #b8691a00  39,94.56 101.5x2.44       border 1 #b8691a corners 8
+quad  #ffffff    39,95.43 101.5x1.57       corners 8
+quad  #dcd6cd00  24,133.5 520x1.5          border 1 #dcd6cd dashed
+quad  #dcd6cd00  154.5,133.5 129.5x0.5     border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  284,133.5 129.5x0.5       border 0,0,0,1 #dcd6cd dashed
+quad  #dcd6cd00  413.5,133.5 129.5x0.5     border 0,0,0,1 #dcd6cd dashed
 path  #6b655e    378.33,47.34 10.33x10.31  edges 16 curved
 path  #6b655ecc  251.75,50.25 4.5x4.5      edges 16 curved
 path  #6b655e    382.04,51.04 2.92x2.92    edges 8 curved
