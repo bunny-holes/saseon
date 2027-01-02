@@ -10,7 +10,7 @@ use gpui_base as base;
 
 use crate::Disableable;
 use crate::callback::Callback;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_ring, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::ActiveTheme as _;
 use crate::tooltip::{Placement, with_tooltip};
@@ -188,7 +188,7 @@ impl RenderOnce for Link {
             .cursor_pointer()
             .hover(move |style| style.text_color(theme.ink()).underline())
             .when(keyboard, |link| {
-                link.child(focus_ring(Cut::default(), theme.ring()))
+                link.child(focus_ring(Radius::Key, theme.ring()))
             });
         match self.tip {
             Some(tip) => with_tooltip(link, id, tip, Placement::Bottom, keyboard, window, cx)

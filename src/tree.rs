@@ -35,7 +35,7 @@ use gpui::{
 use gpui_base::{StyledExt as _, TreeEntryState};
 pub use gpui_base::{TreeEntry, TreeEvent, TreeItem, TreeState};
 
-use crate::draw::{Chamfer, Cut, Fade, chosen_plate, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, chosen_plate, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::list::ListItem;
 use crate::menu::{ContextMenuExt as _, PopupMenu};
@@ -192,7 +192,7 @@ fn row(entry: &TreeEntry, state: TreeEntryState, theme: &Theme) -> AnyElement {
         .tone(Tone::Ink, &theme)
         .map(|row| {
             if selected {
-                row.child(chosen_plate(Chamfer::Key, 0., plate))
+                row.child(chosen_plate(Radius::Key, 0., plate))
             } else {
                 row.fill(Fill::Panel, &theme)
             }
@@ -270,7 +270,7 @@ impl RenderOnce for Tree {
             .refine_style(&self.style)
             .vertical_scrollbar(&scroll)
             .when(keyboard, |tree| {
-                tree.child(focus_ring(Cut::default(), theme.ring()))
+                tree.child(focus_ring(Radius::Key, theme.ring()))
             })
             .map(crate::a11y::brought_into_view)
     }

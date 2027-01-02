@@ -7,7 +7,6 @@ use gpui::{
 
 use gpui_base::{self as base, StyledExt as _};
 
-use crate::draw::{Cut, hatch};
 use crate::theme::sized;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Tone};
@@ -145,7 +144,7 @@ impl RenderOnce for Progress {
             .h(sized(self.size, height(self.size)))
             .flex_none()
             .refine_style(&self.style)
-            .child(hatch(Cut::default(), theme.hair(), theme.panel()))
+            .bg(theme.hair())
             .child(
                 div()
                     .absolute()

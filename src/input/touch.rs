@@ -93,7 +93,7 @@ fn commands<M: InputModeKind>(state: &Entity<InputBaseState<M>>, cx: &App) -> Ve
 }
 
 /// The commands in a row named `id`, each a button as large as a finger needs. None without any.
-fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme, cx: &App) -> Option<Div> {
+fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme, _cx: &App) -> Option<Div> {
     if commands.is_empty() {
         return None;
     }
@@ -111,7 +111,7 @@ fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme, cx: &App) -> Optio
                 .into_any_element();
             line.into_iter().chain([button])
         });
-    let row = floating(theme, cx)
+    let row = floating(theme)
         .debug_selector(|| format!("{id}-commands"))
         // A press here leaves the focus in the text.
         .capture_any_mouse_down(|_, window, _| window.prevent_default())

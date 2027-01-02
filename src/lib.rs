@@ -198,7 +198,6 @@ pub mod tooltip;
 pub mod tree;
 pub mod virtual_list;
 pub mod window;
-pub mod window_border;
 mod window_ext;
 
 /// A part that can be disabled: dimmed, out of the Tab order, deaf to the pointer and the keys. The behaviour layer's
@@ -244,7 +243,6 @@ pub use title_bar::TitleBar;
 pub use tooltip::Placement;
 pub use virtual_list::{VirtualList, VirtualListScrollHandle, h_virtual_list, v_virtual_list};
 pub use window::open_window;
-pub use window_border::WindowBorder;
 pub use window_ext::WindowExt;
 
 /// The language an app runs in, as GPUI Kit keeps it: a BCP 47 code, `en` until [`set_locale`] says another.

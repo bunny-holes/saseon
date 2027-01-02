@@ -31,7 +31,7 @@ pub use gpui_base::questionnaire::{
 use crate::button::{Button, ButtonVariants};
 use crate::checkbox::{Measures, indicator};
 use crate::draw::Made;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::input::Input;
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
@@ -530,7 +530,7 @@ impl RenderOnce for QuestionnaireChoice {
                     })
                     .when(disabled, |card| card.fade(Fade::Disabled))
                     .when(keyboard, |card| {
-                        card.child(focus_ring(Cut::default(), theme.ring()))
+                        card.child(focus_ring(Radius::Key, theme.ring()))
                     })
                     .refine_style(&self.style)
                     .child(mark)

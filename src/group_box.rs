@@ -7,7 +7,7 @@ use gpui::{
 };
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Chamfer, cut, plate};
+use crate::draw::{Radius, plate};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -220,7 +220,7 @@ impl RenderOnce for GroupBox {
                             .tone(Tone::Ink, &theme)
                             .when(self.variant == GroupBoxVariant::Fill, |content| {
                                 content.relative().child(plate(
-                                    cut(Chamfer::Row),
+                                    Radius::Row,
                                     Some(theme.panel2()),
                                     None,
                                 ))

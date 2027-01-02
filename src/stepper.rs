@@ -10,7 +10,7 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
-use crate::draw::{Chamfer, Cut, Fade, SMALLEST_PLATE, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -286,11 +286,7 @@ impl RenderOnce for StepperItem {
             Ordering::Equal => (Some(theme.accent()), theme.onaccent()),
             Ordering::Greater => (None, theme.muted()),
         };
-        let shape = if side < SMALLEST_PLATE {
-            Cut::default()
-        } else {
-            cut(Chamfer::Key)
-        };
+        let round = unit(side / 4.);
         let square = div()
             .relative()
             .size(unit(side))
@@ -300,8 +296,9 @@ impl RenderOnce for StepperItem {
             .justify_center()
             .step(Step::Label)
             .text_color(sign)
+            .rounded(round)
             .map(|square| match fill {
-                Some(fill) => square.child(plate(shape, Some(fill), None)),
+                Some(fill) => square.bg(fill),
                 None => square.border_1().border_color(theme.hair()),
             })
             .when(place.size != Size::XSmall, |square| {
@@ -337,7 +334,7 @@ impl RenderOnce for StepperItem {
             .child(square)
             .children(self.children)
             .when(keyboard, |trigger| {
-                trigger.child(focus_ring(Cut::default(), theme.ring()))
+                trigger.child(focus_ring(Radius::Key, theme.ring()))
             })
             .when(!disabled, |trigger| {
                 let on_click = place.on_click.clone();

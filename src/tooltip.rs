@@ -11,12 +11,11 @@ use gpui::{
 };
 
 use crate::a11y::static_text;
-use crate::draw::{Chamfer, Outline};
+use crate::draw::{Outline, Radius};
 use crate::hover::Hover;
 use crate::motion::{self, Pace};
-use crate::text::spaced_line;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, MONO, SANS, floats};
+use crate::theme::{ActiveTheme as _, SANS, floats};
 
 pub use gpui_base::Placement;
 
@@ -73,9 +72,7 @@ const TIP_FADE: Duration = Pace::Answer.duration();
 
 const TEXT_SIZE: f32 = 11.;
 
-/// The draft's `tracking-[.06em]`.
-const SPACING_EM: f32 = 0.06;
-/// The height of a line of a quiet tip.
+/// The height of a line of a tip.
 const LINE: f32 = 15.;
 
 /// The gap between the host and its tip under it, as in the draft's `top-[calc(100%+6px)]`.
@@ -198,7 +195,7 @@ impl gpui::Render for ElementTooltip {
             .py(unit(4.))
             .max_w(window.viewport_size().width)
             .bg(theme.plate())
-            .rounded(Outline::current(cx, Chamfer::Key, true).radius())
+            .rounded(Outline::of(Radius::Key).radius())
             .text_color(theme.onplate())
             .refine_style(&self.style)
             .child(content)
@@ -364,24 +361,17 @@ impl RenderOnce for TooltipLabel {
             Some(key) => SharedString::from(format!("{} {key}", self.text)),
             None => self.text.clone(),
         };
-        // Lines of words need room between them. The draft's single line has none.
-        let quiet = theme.is_quiet();
-        let line = if quiet { LINE } else { TEXT_SIZE };
+                let line = LINE;
         let label = div()
             .debug_selector(|| "tip".to_owned())
             .flex_none()
             .px(unit(8.))
             .py(unit(4.))
             .border_1()
-            .border_color(if theme.is_quiet() {
-                theme.edge()
-            } else {
-                theme.plate()
-            })
-            .rounded(Outline::current(cx, Chamfer::Key, true).radius())
+            .border_color(theme.hair())
+            .rounded(Outline::of(Radius::Key).radius())
             .bg(theme.plate())
-            // Quiet tips are read as the words round them are.
-            .font_family(if theme.is_quiet() { SANS } else { MONO })
+            .font_family(SANS)
             .text_size(unit(TEXT_SIZE))
             .font_weight(FontWeight::MEDIUM)
             .line_height(unit(line))
@@ -396,18 +386,12 @@ impl RenderOnce for TooltipLabel {
                 .child(words.clone())
         } else {
             label.whitespace_nowrap().flex().gap(unit(6.)).map(|label| {
-                if quiet {
                     let lines = self.text.lines().map(str::to_owned).enumerate();
                     let lines = lines
                         .map(|(at, line)| div().when(at > 0, |line| line.opacity(0.7)).child(line));
-                    return label
+                    label
                         .child(div().flex().flex_col().children(lines))
-                        .children(self.key.map(|key| div().opacity(0.7).child(key)));
-                }
-                label.child(spaced_line(self.text, SPACING_EM)).children(
-                    self.key
-                        .map(|key| div().opacity(0.7).child(spaced_line(key, SPACING_EM))),
-                )
+                        .children(self.key.map(|key| div().opacity(0.7).child(key)))
             })
         };
         gpui_base::Tooltip::new("tip")

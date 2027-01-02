@@ -7,17 +7,16 @@ use gpui::{
 };
 
 use crate::a11y::static_text;
-use crate::draw::{Cut, hatch, plate};
+use crate::draw::Radius;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::{ActiveTheme as _, Tone};
 
-/// The place of something still coming, such as a picture being fetched or a card of a page being read: a box on the
-/// panel crossed by faint hatch lines, cut as what it stands for, with its words in the middle if it has any. It fills
-/// the box its parent gives it, so the app sizes it as the thing it stands for and the thing takes its place without a
-/// move. Assistive technology reads it as an image named by [`Self::accessibility_label`]. [`Self::still`] leaves the
-/// hatch out, for a place that stays empty, such as a picture that will not come.
+/// The place of something still coming, such as a picture being fetched or a card of a page being read: a plain box,
+/// with its words in the middle if it has any. It fills the box its parent gives it, so the app sizes and rounds it as
+/// the thing it stands for and the thing takes its place without a move. Assistive technology reads it as an image named by [`Self::accessibility_label`]. [`Self::still`] is for a
+/// place that stays empty, such as a picture that will not come.
 ///
 /// As GPUI Kit's, `Skeleton::new()` takes nothing; a named one takes an [`Self::id`] too where there are several.
 #[derive(IntoElement)]
@@ -25,7 +24,6 @@ pub struct Skeleton {
     id: ElementId,
     name: SharedString,
     words: Option<SharedString>,
-    cut: Cut,
     still: bool,
     style: gpui::StyleRefinement,
 }
@@ -44,7 +42,6 @@ impl Skeleton {
             id: ElementId::Name("skeleton".into()),
             name: SharedString::default(),
             words: None,
-            cut: Cut::default(),
             still: false,
             style: gpui::StyleRefinement::default(),
         }
@@ -70,14 +67,7 @@ impl Skeleton {
         self
     }
 
-    /// Cuts the box as what it stands for is cut.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
-        self
-    }
-
-    /// Leaves the hatch out: nothing is coming.
+    /// Quieter: nothing is coming.
     #[must_use]
     pub fn still(mut self) -> Self {
         self.still = true;
@@ -107,14 +97,13 @@ impl RenderOnce for Skeleton {
             .items_center()
             .justify_center()
             .overflow_hidden()
-            .refine_style(&self.style)
-            .map(|place| {
-                if self.still {
-                    place.child(plate(self.cut, Some(theme.panel()), None))
-                } else {
-                    place.child(hatch(self.cut, theme.faint(), theme.panel()))
-                }
+            .rounded(Radius::Key)
+            .bg(if self.still {
+                theme.panel()
+            } else {
+                theme.panel2()
             })
+            .refine_style(&self.style)
             .when_some(self.words, |place, words| {
                 place.child(static_text(
                     ElementId::Name(format!("{id}-words").into()),
@@ -124,7 +113,6 @@ impl RenderOnce for Skeleton {
                         .px(gpui::px(6.))
                         .step(Step::Small)
                         .tone(Tone::Muted, &theme)
-                        .bg(theme.panel())
                         .child(words),
                 ))
             })
@@ -137,7 +125,7 @@ mod tests {
 
     use super::*;
     use crate::assets::Assets;
-    use crate::draw::{Chamfer, cut};
+    use crate::draw::{Radius, cut};
     use crate::test::{self, SceneTest};
     use crate::theme::{Scheme, Theme, ThemeMode};
 
@@ -163,7 +151,7 @@ mod tests {
                         Skeleton::new()
                             .id("card")
                             .accessibility_label("Loading")
-                            .cut(cut(Chamfer::Row)),
+                            .cut(Radius::Row),
                     ),
                 )
                 .child(

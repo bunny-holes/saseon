@@ -35,8 +35,9 @@ pub use gpui_base::grid_layout::{
 };
 use gpui_base::{box_shadow, motion::Transition};
 
+use crate::draw::shadows;
 use crate::ActiveTheme as _;
-use crate::draw::{Lift, Stroke, square_shadow};
+use crate::draw::{Lift, Stroke};
 use crate::motion::Pace;
 use crate::space::Space;
 
@@ -58,12 +59,12 @@ pub fn grid_layout(
     let line = px(Stroke::Mark.px());
     let chosen = box_shadow(0., 0., 0., line, theme.ink());
     let ring = box_shadow(0., 0., 0., line, theme.ring());
-    let raised = square_shadow(Lift::Float, theme.shadow());
+    let raised = shadows(Lift::Float, theme.shadow());
 
     GridLayout::new(id, state)
         .gap(px(Space::Gap.px()))
         .transition(Transition::new(Pace::Settle.duration()).ease(crate::motion::standard))
-        .dragging_item(move |style| style.shadow(vec![raised]))
+        .dragging_item(move |style| style.shadow(raised))
         // Both rings are the card's shadow, so the focus ring takes the place of the chosen ring.
         .when(editable, |grid| {
             grid.selected_item(move |style| style.shadow(vec![chosen]))

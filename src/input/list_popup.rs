@@ -266,7 +266,7 @@ impl ListPopup {
                     .pt(unit(GAP))
                     .occlude()
                     .child(floats(
-                        floating(&theme, cx).child(div().h(height).child(list.element())),
+                        floating(&theme).child(div().h(height).child(list.element())),
                     )),
             )
             .with_priority(1),

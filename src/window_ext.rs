@@ -117,17 +117,6 @@ impl gpui_base::RootPlugin for LayersHost {
         }
     }
 
-    /// The window's edge round everything, in a window [`open_window`](crate::open_window) took the system frame off.
-    fn decorate(
-        &self,
-        surface: gpui::AnyElement,
-        _: &gpui_base::Root,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> impl IntoElement {
-        crate::window_border::decorate(surface, window, cx)
-    }
-
     fn has_open_layers(&self, cx: &App) -> bool {
         let layers = self.layers.read(cx);
         layers.dialogs.has_active_dialog() || !layers.toasts.is_empty()

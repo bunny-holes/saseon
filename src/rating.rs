@@ -9,7 +9,7 @@ use gpui::{
 };
 use gpui_base::{LogicalStyledExt as _, StyledExt as _};
 
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, Tone};
 use crate::{Disableable, Sizable, component::Size};
@@ -200,7 +200,7 @@ impl RenderOnce for Rating {
                             .text_color(color),
                     )
                     .when(keyboard, |star| {
-                        star.child(focus_ring(Cut::default(), theme.ring()))
+                        star.child(focus_ring(Radius::Key, theme.ring()))
                     })
                     .when(!disabled, |star| {
                         let on_click = self.on_click.clone();

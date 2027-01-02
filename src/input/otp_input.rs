@@ -8,7 +8,7 @@ use gpui::{
 pub use gpui_base::{OtpEvent, OtpState};
 
 use crate::button::height;
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::ActiveTheme as _;
@@ -128,7 +128,7 @@ impl RenderOnce for OtpInput {
                     )
                 })
                 .when(current && keyboard, |cell| {
-                    cell.child(focus_ring(draw::Cut::default(), theme.ring()))
+                    cell.child(focus_ring(Radius::Key, theme.ring()))
                 })
         };
         let groups: Vec<_> = (0..length)

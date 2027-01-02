@@ -9,7 +9,7 @@ pub use gpui_base::input::TextareaState;
 use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
-use crate::draw::{self, Fade, focus_visible};
+use crate::draw::{Fade, focus_visible, self};
 use crate::native_menu::NativeMenu;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS};
@@ -231,8 +231,8 @@ impl RenderOnce for Textarea {
         );
         let small = matches!(self.size, Size::Small | Size::XSmall);
         let focused = focus.is_focused(window);
-        let keyboard = focus_visible(&focus, window);
-        let shape = draw::Outline::current(cx, draw::Chamfer::Key, false);
+        let _keyboard = focus_visible(&focus, window);
+        let shape = draw::Outline::of(draw::Radius::Key);
         let id = self
             .id
             .unwrap_or_else(|| ("textarea", state.entity_id()).into());
@@ -274,9 +274,6 @@ impl RenderOnce for Textarea {
                         cx.stop_propagation();
                     }
                 })
-            })
-            .when(keyboard && self.appearance && !theme.is_quiet(), |frame| {
-                frame.child(shape.focus(theme.ring()))
             })
             .when(!disabled, |frame| {
                 let state = state.clone();

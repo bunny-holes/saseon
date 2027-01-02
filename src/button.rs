@@ -19,15 +19,16 @@ use std::time::Duration;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, RenderOnce, SharedString,
+    IntoElement, ParentElement, RenderOnce, SharedString,
     StatefulInteractiveElement as _, StyleRefinement, Styled, Window, WindowControlArea,
     prelude::FluentBuilder as _, px, svg,
 };
 
 use saseon_core::guard::Guard;
 
+use crate::draw::Outline;
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Face, Faces, Fade, Outline, Stroke, focus_circle, focus_visible};
+use crate::draw::{Fade, Radius, Stroke, focus_circle, focus_visible};
 use crate::icon::{Icon, IconName};
 use crate::live_region::LiveRegion;
 use crate::progress_circle::ProgressCircle;
@@ -36,7 +37,7 @@ use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Danger, Fill, Role, SANS, Shade, Theme};
+use crate::theme::{ActiveTheme as _, Danger, Fill, Role, SANS, Theme};
 use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
@@ -414,7 +415,6 @@ pub struct Button {
     action: Option<Action>,
     ended_early: EndedEarly,
     trim: Trim,
-    cut: Option<Cut>,
     /// Where it stands in a joined group of rounded buttons.
     ends: Option<Ends>,
     held: Option<StyleRefinement>,
@@ -460,7 +460,6 @@ impl Button {
             action: None,
             ended_early: EndedEarly::default(),
             trim: Trim::default(),
-            cut: None,
             ends: None,
             gives: false,
             held: None,
@@ -740,16 +739,6 @@ impl Button {
         self
     }
 
-    /// Which corners are cut. Unless told, a filled button, a plate, has the cut of [`Chamfer::Key`] at its top right and
-    /// one that is only a line has none. Its fill, its line and its focus ring go along the cut, in every state.
-    /// Its colours are its variant's then ([`ButtonVariants::custom`] for an app's own): a ground or a border that a
-    /// style sets is a rectangle, and shows in the corners.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
-        self
-    }
-
     /// Register a platform hit area. The host supplies the action.
     #[must_use]
     pub fn window_control(mut self, area: WindowControlArea) -> Self {
@@ -898,14 +887,6 @@ impl ButtonVariants for Button {
     }
 }
 
-/// The two outside corners of a joined group, independent of selection.
-fn group_cut(cx: &App) -> Cut {
-    match Outline::current(cx, Chamfer::Key, true) {
-        Outline::Cut(cut) => Cut::top_right_and_bottom_left(cut.top_right),
-        Outline::Rounded(_) => Cut::default(),
-    }
-}
-
 /// Which ends of a joined, rounded group a button stands at. It is rounded there alone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Ends {
@@ -929,29 +910,10 @@ impl Ends {
     }
 }
 
-/// Keep only the corners that meet the outside of the group.
-fn end_cut(mut cut: Cut, bottom_left: bool, top_right: bool) -> Cut {
-    if !bottom_left {
-        cut.bottom_left = 0.;
-    }
-    if !top_right {
-        cut.top_right = 0.;
-    }
-    cut
-}
-
 impl Button {
-    /// Whether it is drawn filled at rest: a plate. A few of them side by side are cut as one.
+    /// Whether it is drawn filled at rest: a plate. A few of them side by side are one plate.
     fn fills(&self) -> bool {
         self.selected == Some(true) || matches!(self.kind().0, Kind::Primary | Kind::Plate)
-    }
-
-    /// Stands it among buttons joined to it: square, but for the one at the `corner` of a group that is one `plate`. A
-    /// cut the app gave stays.
-    fn stand_in(&mut self, plate: bool, corner: bool) {
-        if !plate || !corner {
-            self.cut.get_or_insert_with(Cut::default);
-        }
     }
 
     /// How the button is drawn when it is not a choice that is on, and the role it is toned in, if any: error for a
@@ -1048,16 +1010,10 @@ impl Look {
         }
     }
 
-    /// As the plate of a button with cut corners, over one that is `rest`.
-    fn face(self, rest: Self) -> Face {
-        let Self { fill, line, .. } = self.over(rest);
-        Face { fill, line }
-    }
-
     /// Of a button in no role, at rest.
     fn rest(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
-            Kind::Line => (Some(theme.panel()), Some(theme.edge()), None),
+            Kind::Line => (Some(theme.panel()), Some(theme.hair()), None),
             Kind::Primary => (
                 Some(theme.accent()),
                 Some(theme.accent()),
@@ -1083,17 +1039,11 @@ impl Look {
     fn hover(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
             Kind::Line => (Some(theme.panel2()), None, None),
-            Kind::Ghost if theme.is_quiet() => (Some(theme.panel2()), Some(theme.panel2()), None),
-            Kind::Ghost => (None, Some(theme.ink()), None),
-            Kind::Primary if theme.is_quiet() => {
+            Kind::Ghost => (Some(theme.panel2()), Some(theme.panel2()), None),
+            Kind::Primary => {
                 let lit = Some(theme.hover(theme.accent()));
                 (lit, lit, None)
             }
-            Kind::Primary => (
-                Some(theme.hover(theme.plate())),
-                Some(theme.hover(theme.plate())),
-                Some(theme.onplate()),
-            ),
             Kind::Plate => (
                 Some(theme.hover(theme.plate())),
                 Some(theme.hover(theme.plate())),
@@ -1117,12 +1067,12 @@ impl Look {
                 fill: Some(custom.active),
                 ..Self::default()
             },
-            Kind::Primary if theme.is_quiet() => Self {
+            Kind::Primary => Self {
                 fill: Some(theme.accent()),
                 line: Some(theme.accent()),
                 ..Self::default()
             },
-            Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => Self {
+            Kind::Line | Kind::Ghost | Kind::Plate => Self {
                 fill: Some(theme.plate()),
                 line: Some(theme.plate()),
                 words: Some(theme.onplate()),
@@ -1145,34 +1095,13 @@ impl Steps {
     /// unless it is a choice that is off: a fill would say it is on, so it steps off the panel instead (`panel2`, then
     /// the ground) and keeps its words and line red.
     fn toned(theme: &Theme, role: Role, kind: Kind, armed: bool, off: bool) -> Self {
-        let quiet = theme.is_quiet().then(|| match role {
+        let (fill, words) = match role {
             Role::Success => theme.fill(Fill::Success),
             Role::Warning => theme.fill(Fill::Warning),
             Role::Error => theme.fill(Fill::Error),
             _ => theme.fill(Fill::Accent),
-        });
-        let tone = quiet.map_or_else(
-            || theme.pair(role, Shade::S800, Shade::S400),
-            |(tone, _)| tone,
-        );
-        let words = quiet.map_or(theme.onplate(), |(_, words)| words);
-        let (fill, held, lit) = if let Some((fill, _)) = quiet {
-            (fill, fill, theme.hover(fill))
-        } else if armed {
-            (
-                theme.danger(Danger::Fill),
-                theme.danger(Danger::Held),
-                theme.danger(Danger::Lit),
-            )
-        } else {
-            (
-                theme.pair(role, Shade::S800, Shade::S200),
-                theme.pair(role, Shade::S950, Shade::S50),
-                theme.pair(role, Shade::S700, Shade::S400),
-            )
         };
-        // Ink sets what is under the pointer off; among quiet edges its fill does.
-        let over = |fill| if quiet.is_some() { fill } else { theme.ink() };
+        let (tone, held, lit) = (fill, fill, theme.hover(fill));
         let filled = |fill, line| Paint {
             fill: Some(fill),
             line,
@@ -1186,22 +1115,21 @@ impl Steps {
         if armed {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(if quiet.is_some() { lit } else { fill }, over(lit)),
+                hover: filled(lit, lit),
                 held: filled(held, held),
             };
         }
         if matches!(kind, Kind::Primary | Kind::Plate) && !off {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(lit, over(lit)),
+                hover: filled(lit, lit),
                 held: filled(held, held),
             };
         }
         let rest = if matches!(kind, Kind::Ghost) {
             outlined(None, theme.panel().opacity(0.))
         } else {
-            let line = if quiet.is_some() { theme.edge() } else { tone };
-            outlined(Some(theme.panel()), line)
+            outlined(Some(theme.panel()), theme.hair())
         };
         if off {
             Self {
@@ -1212,7 +1140,7 @@ impl Steps {
         } else {
             Self {
                 rest,
-                hover: filled(fill, over(fill)),
+                hover: filled(fill, fill),
                 held: filled(held, held),
             }
         }
@@ -1461,40 +1389,7 @@ impl RenderOnce for Button {
         } else {
             (rest, over)
         };
-        // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
-        let filled =
-            armed || matches!(kind, Kind::Primary | Kind::Plate) || appearance.fill.is_some();
-        let shape = if dial {
-            Outline::Cut(Cut::default())
-        } else if let Some(cut) = self.cut {
-            Outline::Cut(cut)
-        } else {
-            appearance
-                .corner
-                .unwrap_or_else(|| StyleSheet::current(cx).corner(Chamfer::Key, filled))
-                .into()
-        };
-        let cut = match shape {
-            Outline::Cut(cut) if cut != Cut::default() => Some(cut),
-            _ => None,
-        };
-        let plates = cut.map(|cut| {
-            let live = action.is_some();
-            let at_rest = Face {
-                line: if keyboard && live {
-                    Some(edge)
-                } else {
-                    rest.line
-                },
-                ..rest.face(rest)
-            };
-            Faces {
-                rest: at_rest,
-                hover: over.face(rest),
-                held: held.face(rest),
-            }
-            .plates(cut, &group, live, state.read(cx).held)
-        });
+        let radius = px(Radius::Key.px());
         // The behaviour layer's button takes the pointer, Enter and Space, the focus and the Tab order, and tells assistive
         // technology its role, its name and whether it is disabled. Its words are not its name, so it is always given one.
         let button = base::Button::new(id.clone())
@@ -1540,10 +1435,9 @@ impl RenderOnce for Button {
             .justify_center()
             .gap(unit(appearance.gap.map_or(6., crate::space::Space::px)))
             .h(sized(self.size, side))
-            .map(|button| match (shape, self.ends) {
-                (Outline::Rounded(radius), None) => button.rounded(px(radius)),
-                (Outline::Rounded(radius), Some(ends)) => ends.round(button, px(radius)),
-                (Outline::Cut(_), _) => button,
+            .map(|button| match self.ends {
+                None => button.rounded(radius),
+                Some(ends) => ends.round(button, radius),
             })
             .map(|b| {
                 if self.display != Label::Visible && !armed {
@@ -1560,20 +1454,14 @@ impl RenderOnce for Button {
                 }
             })
             .font_family(SANS)
-            .font_weight(if theme.is_quiet() {
-                FontWeight::MEDIUM
-            } else {
-                FontWeight::SEMIBOLD
-            })
+            .font_weight(FontWeight::MEDIUM)
             .text_size(unit(text(self.size)))
             // A label that gives way is clipped to its line, which must hold what hangs under the letters.
-            .line_height(unit(
-                text(self.size) + if theme.is_quiet() { 5. } else { 0. },
-            ))
+            .line_height(unit(text(self.size) + 5.))
             .when_some(appearance.label, ThemeStyled::step)
             .whitespace_nowrap()
             .text_color(theme.ink())
-            .when_some(plates, |button, plates| button.relative().child(plates))
+            .relative()
             .when_some(glyph, |row, icon| {
                 let glyph = svg()
                     .path(icon)
@@ -1635,20 +1523,7 @@ impl RenderOnce for Button {
                         .group_active(held_group, move |style| style.text_color(icon_held)),
                 )
             });
-        // The plates of a button with cut corners have its fill and its line in every state; it keeps the words' colour.
-        let on_plates = move |look: Look| {
-            if cut.is_some() {
-                Look {
-                    fill: None,
-                    line: Some(gpui::transparent_black()),
-                    ..look
-                }
-            } else {
-                look
-            }
-        };
-        let unlined = theme.is_quiet();
-        let button = on_plates(rest).on(button);
+        let button = rest.on(button);
         let button = base::StyledExt::refine_style(button, &self.style);
         let held_style = self.held;
         #[cfg(feature = "test-support")]
@@ -1683,7 +1558,7 @@ impl RenderOnce for Button {
                 if dial {
                     b.child(focus_circle(theme.ring()))
                 } else {
-                    b.child(shape.focus(theme.ring()))
+                    b.child(Outline::of(Radius::Key).focus(theme.ring()))
                 }
             })
         });
@@ -1721,8 +1596,7 @@ impl RenderOnce for Button {
             .when(armed, |b| {
                 let outside = state.clone();
                 let escape = state.clone();
-                on_plates(red)
-                    .on(b)
+                red.on(b)
                     .on_mouse_down_out(move |_, _, cx| {
                         outside.update(cx, |s, cx| {
                             s.guard.disarm();
@@ -1739,27 +1613,11 @@ impl RenderOnce for Button {
                         }
                     })
             })
-            .when(cut.is_some(), |button| {
-                let is_down = |down: bool| {
-                    let state = state.clone();
-                    move |cx: &mut App| {
-                        state.update(cx, |state, cx| {
-                            state.held = down;
-                            cx.notify();
-                        });
-                    }
-                };
-                let (press, release, release_out) = (is_down(true), is_down(false), is_down(false));
-                button
-                    .on_mouse_down(MouseButton::Left, move |_, _, cx| press(cx))
-                    .on_mouse_up(MouseButton::Left, move |_, _, cx| release(cx))
-                    .on_mouse_up_out(MouseButton::Left, move |_, _, cx| release_out(cx))
-            })
             .when_some(self.trim.hover, |button, hover| {
                 button.on_hover(move |hovered, window, cx| hover(hovered, window, cx))
             })
             .hover(move |style| {
-                let style = on_plates(over).on(style);
+                let style = over.on(style);
                 if matches!(kind, Kind::Link) && steps.is_none() && !close && !armed {
                     style.underline()
                 } else {
@@ -1771,16 +1629,14 @@ impl RenderOnce for Button {
                     line: Some(edge),
                     ..Look::default()
                 };
-                // Among quiet edges the line round it is enough.
-                let style = if unlined { style } else { style.underline() };
-                let mut style = on_plates(edge).on(style);
+                let mut style = edge.on(style);
                 if let Some(custom) = &focus_style {
                     gpui::Refineable::refine(&mut style, custom.as_ref());
                 }
                 style
             })
             .active(move |style| {
-                let mut style = on_plates(held).on(style);
+                let mut style = held.on(style);
                 if let Some(held) = &held_style {
                     gpui::Refineable::refine(&mut style, held);
                 }

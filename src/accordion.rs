@@ -10,7 +10,7 @@ use gpui::{
 use gpui_base as base;
 use gpui_base::StyledExt as _;
 
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::space::Space;
 use crate::styled::{Side, ThemeStyled as _};
@@ -285,7 +285,7 @@ impl RenderOnce for Accordion {
                         .text_color(theme.muted()),
                 )
                 .when(keyboard, |trigger| {
-                    trigger.child(focus_ring(Cut::default(), theme.ring()))
+                    trigger.child(focus_ring(Radius::Key, theme.ring()))
                 })
                 .refine_style(&item.title_style);
             let mut panel = base::AccordionPanel::new()

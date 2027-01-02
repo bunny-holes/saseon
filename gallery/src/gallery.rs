@@ -16,7 +16,7 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Chamfer, Corner, Cut, Dot, Lift, NewRing, Stroke, cut, edged_plate, empty_ring, field,
+    Border, Radius, Corner, Cut, Dot, Lift, NewRing, Stroke, cut, edged_plate, empty_ring, field,
     hatch, live_ring, marks_inside_plate, offline_ring, plate, shadow,
 };
 use saseon::icon::IconName;
@@ -198,9 +198,9 @@ impl Gallery {
                 .role(saseon::Role::RadioButton)
                 .aria_label(name)
                 .aria_selected(chosen)
-                .child(plate(cut(Chamfer::Key), Some(accent), None))
+                .child(plate(Radius::Key, Some(accent), None))
                 .when(chosen, |swatch| {
-                    swatch.child(saseon::draw::focus_ring(cut(Chamfer::Key), theme.ink()))
+                    swatch.child(saseon::draw::focus_ring(Radius::Key, theme.ink()))
                 })
                 .on_click(cx.listener(move |_, _, window, cx| {
                     Theme::set_scheme(scheme, window, cx);
@@ -426,7 +426,7 @@ fn header(theme: &Theme, gallery: &Gallery, narrow: bool, cx: &Context<Gallery>)
         .relative()
         .px(px(14.))
         .py(px(4.))
-        .child(plate(cut(Chamfer::Key), Some(theme.accent()), None))
+        .child(plate(Radius::Key, Some(theme.accent()), None))
         .child(static_text(
             "name",
             "Saseon",
@@ -487,7 +487,7 @@ fn card(title: &str, body: impl IntoElement, theme: &Theme) -> impl IntoElement 
         .gap(px(16.))
         .p(px(CARD_PADDING))
         .child(plate(
-            cut(Chamfer::Row),
+            Radius::Row,
             Some(theme.panel()),
             Some(theme.hair()),
         ))
@@ -603,13 +603,13 @@ fn form(theme: &Theme) -> impl IntoElement {
         .flex_wrap()
         .items_end()
         .gap_by(Space::Gap)
-        .children(Chamfer::ALL.map(|chamfer| {
+        .children(Radius::ALL.map(|chamfer| {
             let (width, height) = match chamfer {
-                Chamfer::Key => (64., 36.),
-                Chamfer::Row => (92., 52.),
+                Radius::Key => (64., 36.),
+                Radius::Row => (92., 52.),
                 _ => (104., 88.),
             };
-            let corners = if chamfer == Chamfer::Window {
+            let corners = if chamfer == Radius::Window {
                 Cut::top_right_and_bottom_left(chamfer.px())
             } else {
                 cut(chamfer)
@@ -637,8 +637,8 @@ fn form(theme: &Theme) -> impl IntoElement {
         .gap_by(Space::Section)
         .children(Lift::ALL.map(|lift| {
             let (corner, width, height) = match lift {
-                Lift::Float => (cut(Chamfer::Row), 92., 52.),
-                _ => (cut(Chamfer::Plate), 128., 88.),
+                Lift::Float => (Radius::Row, 92., 52.),
+                _ => (Radius::Plate, 128., 88.),
             };
             div()
                 .flex()
@@ -724,7 +724,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "PLATE",
             width,
-            plate(cut(Chamfer::Row), Some(theme.panel2()), Some(theme.ink())),
+            plate(Radius::Row, Some(theme.panel2()), Some(theme.ink())),
             theme,
         ))
         .child(tile(
@@ -740,7 +740,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
         .child(tile(
             "HATCH",
             width,
-            hatch(cut(Chamfer::Row), theme.hair(), theme.panel()),
+            hatch(Radius::Row, theme.hair(), theme.panel()),
             theme,
         ))
         .child(tile("FIELD", width, field(6., theme.field()), theme))
@@ -749,7 +749,7 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             width,
             div()
                 .size_full()
-                .child(plate(cut(Chamfer::Row), None, Some(theme.hair())))
+                .child(plate(Radius::Row, None, Some(theme.hair())))
                 .child(marks_inside_plate(
                     &[Corner::TopLeft, Corner::BottomRight, Corner::BottomLeft],
                     theme.ink(),
@@ -1477,7 +1477,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                             )
                             .meta("12:04")
                             .on(Fill::Panel)
-                            .cut(cut(Chamfer::Row))
+                            .cut(Radius::Row)
                             .new_mark(true)
                             .on_click(|_, _, _| {}),
                     ),
@@ -1523,7 +1523,7 @@ fn things(theme: &Theme) -> impl IntoElement {
                         Skeleton::new()
                             .id("place-card")
                             .accessibility_label("Loading")
-                            .cut(cut(Chamfer::Row)),
+                            .cut(Radius::Row),
                     ),
                 )
                 .child(

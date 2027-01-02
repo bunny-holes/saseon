@@ -751,7 +751,7 @@ impl TabGroupRenderer for TabBar {
                 let shown = ix == group.active_ix();
                 let closable = group.is_panel_closable(id, cx) && (shown || every_close);
                 let mark = if shown {
-                    variant.mark(gpui::Axis::Horizontal, STRIP, None, cx)
+                    variant.mark(gpui::Axis::Horizontal, STRIP, cx)
                 } else {
                     None
                 };

@@ -161,7 +161,7 @@ impl RenderOnce for HoverCard {
                     let surface = div();
                     if appearance {
                         surface.child(
-                            floating(&theme, cx).child(
+                            floating(&theme).child(
                                 div()
                                     .relative()
                                     .pad(Space::Inset)

@@ -11,7 +11,7 @@ pub use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
 
 use crate::Disableable;
 use crate::a11y::value_text;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible, hatch};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::theme::ActiveTheme as _;
 use crate::theme::unit;
 
@@ -188,7 +188,7 @@ impl RenderOnce for Slider {
                         beyond.top_0().bottom_0().left(relative(reach)).right_0()
                     }
                 });
-                line.child(beyond.child(hatch(Cut::default(), theme.hair(), theme.panel())))
+                line.child(beyond.bg(theme.panel2()))
             })
             .child(div().absolute().bg(theme.ink()).map(|done| {
                 let length = relative(filled.end - filled.start);
@@ -264,7 +264,7 @@ impl RenderOnce for Slider {
             .when(disabled, |slider| slider.opacity(Fade::Disabled.share()))
             .child(track)
             .when(keyboard, |slider| {
-                slider.child(focus_ring(Cut::default(), theme.ring()))
+                slider.child(focus_ring(Radius::Key, theme.ring()))
             });
         #[cfg(feature = "test-support")]
         let traced = id.to_string();

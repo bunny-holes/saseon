@@ -10,7 +10,6 @@ use gpui_base::StyledExt as _;
 
 use crate::callback::Callback;
 use crate::chip::Chip;
-use crate::draw::Cut;
 use crate::theme::Tone;
 use crate::tooltip::Placement;
 use crate::{Disableable, Sizable, component::Size};
@@ -62,7 +61,6 @@ pub struct Toggle {
     pub(super) name: Option<SharedString>,
     pub(super) tip: Option<SharedString>,
     tip_at: Option<Placement>,
-    cut: Option<Cut>,
     dot: Option<Tone>,
     count: Option<usize>,
     room: Option<usize>,
@@ -84,7 +82,6 @@ impl Toggle {
             name: None,
             tip: None,
             tip_at: None,
-            cut: None,
             dot: None,
             count: None,
             room: None,
@@ -136,14 +133,6 @@ impl Toggle {
     #[must_use]
     pub fn count(mut self, count: usize) -> Self {
         self.count = Some(count);
-        self
-    }
-
-    /// Which corners are cut: none unless told; see [`Chip::cut`]. In a [`ToggleGroup`](super::ToggleGroup) the
-    /// group draws the cells, square.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
         self
     }
 
@@ -263,10 +252,6 @@ impl RenderOnce for Toggle {
         if let Some(size) = self.size {
             tag = tag.with_size(size);
         }
-        let tag = match self.cut {
-            Some(cut) => tag.cut(cut),
-            None => tag,
-        };
         let tag = tag.disabled(self.disabled).chosen(checked);
         let tag = match self.change {
             Some(change) => tag.on_click(move |_, window, cx| change(&!checked, window, cx)),

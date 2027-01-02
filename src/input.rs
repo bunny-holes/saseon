@@ -87,7 +87,7 @@ pub use gpui_base::input::SelectAll;
 pub use gpui_base::input::Undo;
 
 use crate::button::{Button, ButtonVariants as _, height};
-use crate::draw::{self, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_visible};
 use crate::icon::IconName;
 use crate::theme::{ActiveTheme as _, SANS};
 use crate::{Disableable, Sizable, component::Size};
@@ -510,7 +510,7 @@ impl RenderOnce for Input {
         if focused && !disabled {
             sync_native_content_type(window, self.content_type, editable);
         }
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
         let id = self
             .id
             .unwrap_or_else(|| ("input", state.entity_id()).into());
@@ -576,7 +576,7 @@ impl RenderOnce for Input {
             .when(self.appearance, |input| {
                 input
                     .bg(theme.panel())
-                    .rounded(draw::field_radius(cx))
+                    .rounded(Radius::Key)
                     .when(self.bordered, |input| {
                         input
                             .border_1()
@@ -590,9 +590,6 @@ impl RenderOnce for Input {
             .text_color(theme.ink())
             .cursor_text()
             .refine_style(&self.style)
-            .when(keyboard && ring && !theme.is_quiet(), |input| {
-                input.child(focus_ring(draw::Cut::default(), theme.ring()))
-            })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's
             // `focus` doesn't ask.
             .when(!disabled, |input| {

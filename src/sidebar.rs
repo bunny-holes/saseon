@@ -34,7 +34,7 @@ use gpui::{
 use gpui_base::{LayoutDirection, LogicalStyledExt as _, StyledExt as _};
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
+use crate::draw::{Fade, Outline, ROW_HOVER, Radius, chosen_plate, focus_visible, hover_plate};
 use crate::icon::{Icon, IconName};
 use crate::scroll::ScrollableElement as _;
 use crate::space::Space;
@@ -976,17 +976,17 @@ impl SidebarMenuItem {
             .tone(Tone::Ink, &theme)
             .when(self.active, |row| {
                 if outline {
-                    row.child(Outline::current(cx, Chamfer::Key, true).plate(
+                    row.child(Outline::of(Radius::Key).plate(
                         Some(theme.panel2()),
                         Some(crate::draw::Border::Solid(theme.signal())),
                     ))
                 } else {
-                    row.child(chosen_plate(Chamfer::Key, 0., outer.plate()))
+                    row.child(chosen_plate(Radius::Key, 0., outer.plate()))
                 }
             })
             .when(!self.active && !self.disabled, |row| {
                 row.group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, theme.panel2()))
+                    .child(hover_plate(Radius::Key, theme.panel2()))
             })
             .when_some(self.icon.clone(), |row, icon| {
                 let color = if self.active {
@@ -1017,7 +1017,7 @@ impl SidebarMenuItem {
                 })
             })
             .when(keyboard, |row| {
-                let shape = Outline::current(cx, Chamfer::Key, true);
+                let shape = Outline::of(Radius::Key);
                 row.child(shape.focus(outer.ring()))
             })
             .refine_style(&self.style)
@@ -1276,10 +1276,10 @@ fn edge_row(
         .relative()
         .when_else(
             selected,
-            |row| row.child(chosen_plate(Chamfer::Key, 0., theme.panel2())),
+            |row| row.child(chosen_plate(Radius::Key, 0., theme.panel2())),
             |row| {
                 row.group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, theme.panel2()))
+                    .child(hover_plate(Radius::Key, theme.panel2()))
             },
         )
         // The style is the content's, inside the row's room, as GPUI Kit's header and footer take it: a height given

@@ -19,7 +19,7 @@ use self::reorder::{MoveTab, Reorder};
 use crate::button::height;
 use crate::button::toggle_group::{Cell, Extra, Face, Host as _, Look, Select};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Fade, Outline, focus_visible};
+use crate::draw::{Fade, Outline, Radius, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, turned};
@@ -537,9 +537,8 @@ impl RenderOnce for TabBar {
             .max_by(|a, b| height(*a).total_cmp(&height(*b)))
             .unwrap_or(self.size);
         let framed = matches!(self.variant, TabVariant::Tab | TabVariant::Segmented);
-        let look = Look::new(size, false, count, cx)
-            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl())
-            .with_extras(self.prefix.is_some(), self.suffix.is_some());
+        let look = Look::new(size, false)
+            .for_tabs(framed, base::LayoutDirection::global(cx).is_rtl());
         let bar = self.id.clone();
         let axis = self.axis;
         let selected_variant = selected
@@ -572,9 +571,7 @@ impl RenderOnce for TabBar {
                     } else {
                         height(size)
                     };
-                    let joined = (axis == Axis::Horizontal && framed && !look.is_rounded())
-                        .then(|| look.cell_cut(at));
-                    extra.mark = variant.mark(axis, extent, joined, cx);
+                    extra.mark = variant.mark(axis, extent, cx);
                 }
                 let tab = base::Tab::new(id.clone())
                     .selected(chosen)
@@ -740,7 +737,7 @@ fn side_tab(
     let name: SharedString = face.id.to_string().into();
     let part = |part: &str| div().debug_selector(|| format!("{name}-{part}")).absolute();
     let shape = face.extra.mark.as_ref().map_or_else(
-        || Outline::current(cx, Chamfer::Key, chosen),
+        || Outline::of(Radius::Key),
         |mark| mark.outline,
     );
     let outlined = face.extra.mark.is_none()

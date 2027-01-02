@@ -27,7 +27,7 @@ mod tone;
 
 pub use appearance::{ActiveTheme, Danger, Theme};
 pub use color::{Oklch, oklch};
-pub use form::{Chamfer, Dot, Edges, Fade, Hatch, Lift, Pace, Stroke};
+pub use form::{Dot, Fade, Hatch, Lift, Pace, Radius, Stroke};
 pub use gpui_base::TypographyTokens;
 pub use notification::{NotificationDelivery, NotificationSettings};
 
@@ -282,14 +282,14 @@ pub fn in_mode<E: IntoElement>(mode: ThemeMode, element: E) -> InMode<E::Element
 ///
 /// ```
 /// # use saseon::{App, IntoElement, ParentElement as _, Styled as _, div};
-/// use saseon::draw::{Chamfer, cut, plate};
+/// use saseon::draw::{cut, plate};
 /// use saseon::label::Label;
 /// use saseon::theme::{ActiveTheme as _, on_plate};
 ///
 /// # fn view(cx: &App) -> impl IntoElement {
 /// div()
 ///     .relative()
-///     .child(plate(cut(Chamfer::Row), Some(cx.theme().plate()), None))
+///     .child(plate(Radius::Row, Some(cx.theme().plate()), None))
 ///     .child(on_plate(Label::new("Archive").secondary("12 of 80")))
 /// # }
 /// ```
@@ -420,7 +420,6 @@ impl<E> InMode<E> {
             Look::Scheme(scheme) => {
                 let mut inner = Theme::new(scheme, outer.mode());
                 inner.notification = outer.notification;
-                inner.edges = outer.edges;
                 inner
             }
             Look::Mode(mode) if mode == outer.mode() => {
@@ -429,7 +428,6 @@ impl<E> InMode<E> {
             Look::Mode(mode) => {
                 let mut inner = Theme::new(outer.scheme(), mode);
                 inner.notification = outer.notification;
-                inner.edges = outer.edges;
                 inner
             }
             Look::On(fill) => match outer.on(fill) {

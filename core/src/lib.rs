@@ -24,7 +24,6 @@ use gpui::{App, Global};
 pub mod a11y;
 pub mod app;
 pub mod callback;
-pub mod geometry;
 pub mod guard;
 pub mod hover;
 pub mod image;

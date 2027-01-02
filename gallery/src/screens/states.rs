@@ -6,7 +6,7 @@ use std::time::Duration;
 use saseon::alert::Alert;
 use saseon::board::{Board, BoardVariant, Cell, Piece, Slot};
 use saseon::button::{Button, ButtonVariants as _, Toggle};
-use saseon::draw::{Chamfer, Cut, cut, focus_ring};
+use saseon::draw::{Radius, Cut, cut, focus_ring};
 use saseon::form::{field, v_form};
 use saseon::group_box::{GroupBox, GroupBoxVariants as _};
 use saseon::icon::IconName;
@@ -176,7 +176,7 @@ impl Render for States {
                         ))
                         .child(ringed(
                             &theme,
-                            cut(Chamfer::Key),
+                            Radius::Key,
                             Button::new("focus-plate").label("Plate").plate(),
                         ))
                         .into_any_element(),

@@ -5,14 +5,14 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, Axis, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement,
-    StyleRefinement, Styled, Window, div, px, svg,
+    StyleRefinement, Styled, Window, div, svg,
 };
 use gpui_base as base;
 use gpui_base::StyledExt as _;
 
 use crate::button::{Toggle, ToggleVariant, ToggleVariants, height};
 use crate::callback::Callback;
-use crate::draw::{Chamfer, Cut, Fade, Outline, Stroke, focus_visible, plate};
+use crate::draw::{Fade, Outline, Radius, Stroke, focus_visible};
 use crate::theme::sized;
 use crate::theme::unit;
 
@@ -22,7 +22,7 @@ use crate::{Disableable, Sizable, component::Size};
 
 /// Toggles that belong together, as GPUI Kit's `ToggleGroup`: by itself any number of them on at once, each cell
 /// standing apart in its own hair box. [`Self::single`] makes it a choice of one, and [`Self::segmented`] draws it as one
-/// box with a hair line around it and between its cells. Only the outer ends follow the case’s cuts. Each cell is
+/// box with a hair line around it and between its cells. Each cell is
 /// a [`Toggle`], [`Toggle::checked`] when it is the choice: its label, or its icon alone in a square cell, named by its
 /// tooltip. It is a radio group, the behaviour layer's `RadioGroup` of `Radio`s, one stop in the tab order: the arrow
 /// keys choose the next or the previous cell, wrapping, and take the focus to it, and Home and End choose the first and
@@ -228,7 +228,7 @@ impl RenderOnce for ToggleGroup {
             return self.draw_multiple(&focus, select.as_ref(), window, cx);
         }
         let selected = self.items.iter().position(|item| item.checked);
-        let look = Look::new(self.size, self.apart, count, cx);
+        let look = Look::new(self.size, self.apart);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -291,7 +291,7 @@ impl ToggleGroup {
         cx: &mut App,
     ) -> AnyElement {
         let theme = *cx.theme();
-        let look = Look::new(self.size, self.apart, self.items.len(), cx);
+        let look = Look::new(self.size, self.apart);
         let group_id = self.id.clone();
         let cells = self
             .items
@@ -330,39 +330,24 @@ impl ToggleGroup {
     }
 }
 
-/// Joined cells share a case. Only the cells at its ends follow its cuts.
+/// Joined cells share a case, and what is chosen lies in it, clear of its edge.
 pub(crate) struct Look {
     size: Size,
     wrap: bool,
-    count: usize,
-    case: Cut,
     framed: bool,
     rtl: bool,
-    /// The radius of the case, when the style is rounded. What is chosen lies in it, clear of its edge.
-    radius: f32,
 }
 
-/// Between the edge of a rounded case and what is chosen in it.
+/// Between the edge of a case and what is chosen in it.
 const CLEAR: f32 = 2.;
 
 impl Look {
-    pub(crate) fn new(size: Size, wrap: bool, count: usize, cx: &App) -> Self {
-        let case = if !wrap && count > 0 {
-            super::group_cut(cx)
-        } else {
-            Cut::default()
-        };
+    pub(crate) const fn new(size: Size, wrap: bool) -> Self {
         Self {
             size,
             wrap,
-            count,
-            case,
             framed: true,
             rtl: false,
-            radius: match Outline::current(cx, Chamfer::Key, true) {
-                Outline::Rounded(radius) if !wrap => radius,
-                _ => 0.,
-            },
         }
     }
 
@@ -372,44 +357,7 @@ impl Look {
     pub(crate) fn for_tabs(mut self, framed: bool, rtl: bool) -> Self {
         self.framed = framed;
         self.rtl = rtl;
-        if !framed {
-            self.case = Cut::default();
-        }
         self
-    }
-
-    /// A tab bar can put another element between a tab and the end of the case.
-    #[cfg(any(feature = "parts", test))]
-    pub(crate) fn with_extras(mut self, prefix: bool, suffix: bool) -> Self {
-        let (left, right) = if self.rtl {
-            (suffix, prefix)
-        } else {
-            (prefix, suffix)
-        };
-        if left {
-            self.case.bottom_left = 0.;
-        }
-        if right {
-            self.case.top_right = 0.;
-        }
-        self
-    }
-
-    /// Whether the case is rounded, so that no cell of it has a cut.
-    #[cfg(feature = "parts")]
-    pub(crate) fn is_rounded(&self) -> bool {
-        self.radius > 0.
-    }
-
-    pub(crate) fn cell_cut(&self, at: usize) -> Cut {
-        let first = at == 0;
-        let last = at + 1 == self.count;
-        let (left, right) = if self.rtl {
-            (last, first)
-        } else {
-            (first, last)
-        };
-        super::end_cut(self.case, left, right).grown(-Stroke::Hair.px())
     }
 
     /// Draws the group's box on `group`.
@@ -434,37 +382,19 @@ impl Look {
                 .max_w_full()
                 .h(sized(self.size, height(self.size)))
         } else {
-            let group = group
+            group
                 .flex_initial()
                 .min_w_0()
                 .max_w_full()
                 .h(sized(self.size, height(self.size)))
-                .border_1();
-            if self.radius > 0. {
-                group
-                    .rounded(px(self.radius))
-                    .border_color(theme.hair())
-                    .bg(theme.panel())
-            } else if self.case == Cut::default() {
-                group.border_color(theme.hair()).bg(theme.panel())
-            } else {
-                group
-                    .relative()
-                    .border_color(gpui::transparent_black())
-                    .child(div().absolute().inset(px(-Stroke::Hair.px())).child(plate(
-                        self.case,
-                        Some(theme.panel()),
-                        Some(theme.hair()),
-                    )))
-            }
+                .border_1()
+                .rounded(Radius::Key)
+                .border_color(theme.hair())
+                .bg(theme.panel())
         };
         group
             .font_family(SANS)
-            .font_weight(if theme.is_quiet() {
-                FontWeight::MEDIUM
-            } else {
-                FontWeight::SEMIBOLD
-            })
+            .font_weight(FontWeight::MEDIUM)
             .text_size(unit(if height(self.size) < 36. { 12. } else { 14. }))
             .line_height(unit(14.))
             .text_color(theme.ink())
@@ -648,54 +578,28 @@ impl Cell {
             // As much room as the square has beside the icon, round the icon and what stands beside it.
             cell.px(sized(look.size, (square - ICON) / 2.))
         };
-        let cell = if at > 0 && !look.wrap && look.framed && look.radius <= 0. {
-            let cell = if look.rtl {
-                cell.border_r_1()
-            } else {
-                cell.border_l_1()
-            };
-            cell.border_color(theme.hair())
-        } else {
-            cell
-        };
+        let enabled = select.is_some() || face.extra.overlay.is_some();
         let shape = if let Some(mark) = &face.extra.mark {
             mark.outline
         } else if look.wrap {
-            Outline::current(cx, Chamfer::Key, chosen)
-        } else if look.radius > 0. {
-            Outline::Rounded(look.radius - CLEAR)
+            Outline::of(Radius::Key)
         } else {
-            Outline::Cut(look.cell_cut(at))
+            Outline::of(Radius::Key).inside(CLEAR)
         };
         let cell = if let Some(mark) = face.extra.mark {
             cell.child(mark.layer)
         } else if chosen {
             // The plate lies over the line of a cell that has one of its own.
-            let over = match look.wrap {
-                true => -Stroke::Hair.px(),
-                false if look.radius > 0. => CLEAR - 1.,
-                false => 0.,
+            let over = if look.wrap {
+                -Stroke::Hair.px()
+            } else {
+                CLEAR - 1.
             };
             cell.child(
                 div()
                     .absolute()
                     .inset(unit(over))
                     .child(shape.plate(Some(theme.plate()), None)),
-            )
-        } else {
-            cell
-        };
-        let cut_hover = !chosen && look.cell_cut(at) != Cut::default();
-        let enabled = select.is_some() || face.extra.overlay.is_some();
-        let cell = if cut_hover && enabled {
-            let group: SharedString = format!("cell-{id}").into();
-            cell.group(group.clone()).child(
-                div()
-                    .absolute()
-                    .inset_0()
-                    .invisible()
-                    .group_hover(group, StyleRefinement::visible)
-                    .child(shape.plate(Some(theme.panel2()), None)),
             )
         } else {
             cell
@@ -744,7 +648,7 @@ impl Cell {
         }
         let keyboard = focus_visible(&handle, window);
         let cell = cell.cursor_pointer();
-        let cell = if chosen || cut_hover {
+        let cell = if chosen {
             cell
         } else {
             cell.hover(move |style| style.bg(theme.panel2()))
@@ -792,7 +696,7 @@ mod tests {
     fn joined_cells_follow_only_their_outer_corners(cx: &mut TestAppContext) {
         cx.update(|cx| {
             let row = Look::new(Size::Medium, false, 3, cx);
-            let depth = Chamfer::Key.px();
+            let depth = Radius::Key.px();
             let inset = -Stroke::Hair.px();
             assert_eq!(row.case, Cut::top_right_and_bottom_left(depth));
             assert_eq!(row.cell_cut(0), Cut::bottom_left(depth).grown(inset));

@@ -23,7 +23,7 @@ use saseon_core::selection::{Pick, RowSelection};
 use saseon_kit::list_rows::{MeasuredEntrySize, RowEntry, RowsCache};
 
 use super::ListDelegate;
-use crate::draw::{Cut, focus_ring, focus_visible};
+use crate::draw::{Radius, focus_ring, focus_visible};
 use crate::icon::IconName;
 use crate::input::{Input, InputEvent, InputState, SelectAll};
 use crate::space::Space;
@@ -795,7 +795,7 @@ impl<D: ListDelegate> Render for ListState<D> {
                 }))
             })
             .when(keyboard, |list| {
-                list.child(focus_ring(Cut::default(), theme.ring()))
+                list.child(focus_ring(Radius::Key, theme.ring()))
             })
             .map(crate::a11y::brought_into_view)
             .map(|list| crate::a11y::multiselectable(multiple, list))

@@ -40,7 +40,7 @@ use gpui_base::StyledExt as _;
 
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::calendar::{Calendar, CalendarEvent, CalendarState, Date, Matcher};
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_visible};
 use crate::icon::IconName;
 use crate::popover::{GAP, floating};
 use crate::theme::sized;
@@ -642,7 +642,7 @@ impl RenderOnce for DatePicker {
         };
         let height = height(self.size);
         let small = height < 36.;
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
         let focused = focus.is_focused(window) || open;
         let selector = self.id.to_string();
         let clear = (self.cleanable && shown.is_some() && !self.disabled).then(|| {
@@ -672,7 +672,7 @@ impl RenderOnce for DatePicker {
             .when(self.appearance, |field| {
                 field
                     .bg(theme.panel())
-                    .rounded(crate::draw::field_radius(cx))
+                    .rounded(Radius::Key)
                     .border_1()
                     .border_color(theme.field_edge(focused))
             })
@@ -680,9 +680,6 @@ impl RenderOnce for DatePicker {
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))
-            .when(keyboard && !theme.is_quiet(), |field| {
-                field.child(focus_ring(Cut::default(), theme.ring()))
-            })
             .when(!self.disabled, |field| {
                 field
                     .cursor_pointer()
@@ -725,7 +722,7 @@ impl RenderOnce for DatePicker {
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
                         div().mt(unit(GAP)).child(floats(
-                            floating(&theme, cx).child(
+                            floating(&theme).child(
                                 div()
                                     .occlude()
                                     .on_mouse_down_out(move |_, window, cx| {

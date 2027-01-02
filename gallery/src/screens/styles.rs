@@ -10,7 +10,7 @@ use saseon::alert::Alert;
 use saseon::board::{Board, BoardVariant, Cell, Join, Piece, PieceVariant};
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::description_list::DescriptionList;
-use saseon::draw::Chamfer;
+use saseon::draw::Radius;
 use saseon::icon::IconName;
 use saseon::lamp::{Lamp, LampState};
 use saseon::list::ListItem;
@@ -98,7 +98,7 @@ fn custom() -> StyleSheet {
                 .fill(Fill::Plate)
                 .hover(Fill::Accent)
                 .pressed(Fill::Panel2)
-                .corner(Corner::Cut(Chamfer::Row))
+                .corner(Corner::Cut(Radius::Row))
                 .label(Step::Value)
                 .icon(Space::Margin)
                 .gap(Space::Gap),

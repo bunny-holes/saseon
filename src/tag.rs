@@ -204,14 +204,13 @@ impl RenderOnce for Tag {
             .h(unit(height))
             .pad_x(Space::Near)
             .border_1()
-            .when(theme.is_quiet(), |tag| tag.rounded(unit(4.)))
+            .rounded(unit(4.))
             .step(Step::Label)
             .whitespace_nowrap()
             .map(|tag| {
                 if self.outline {
                     let tone = theme.tone(self.variant.tone());
-                    let line = if theme.is_quiet() { theme.edge() } else { tone };
-                    tag.border_color(line).text_color(tone)
+                    tag.border_color(theme.hair()).text_color(tone)
                 } else {
                     let (back, _) = theme.fill(self.variant.fill());
                     let line = match self.variant {

@@ -12,7 +12,7 @@ use gpui_base::StyledExt as _;
 
 use crate::a11y::static_text;
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Border, Chamfer, Cut, Lift, Outline};
+use crate::draw::{Border, Lift, Outline, Radius};
 use crate::icon::IconName;
 #[cfg(doc)]
 use crate::keys;
@@ -271,8 +271,6 @@ pub(crate) fn plain_text(value: &dyn std::any::Any) -> Option<SharedString> {
 pub struct Dialog {
     id: ElementId,
     style: StyleRefinement,
-    /// Its own cut, in place of the corners of the style.
-    cut: Option<Cut>,
     trigger: Option<AnyElement>,
     title: Option<AnyElement>,
     accessible_title: Option<SharedString>,
@@ -298,7 +296,6 @@ impl Dialog {
         Self {
             id: "dialog".into(),
             style: StyleRefinement::default(),
-            cut: None,
             trigger: None,
             title: None,
             accessible_title: None,
@@ -321,13 +318,6 @@ impl Dialog {
     #[must_use]
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
-        self
-    }
-
-    /// Which corners are cut: the top right one, by [`Chamfer::Plate`], unless told.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
         self
     }
 
@@ -703,8 +693,7 @@ impl RenderOnce for Dialog {
                 .rule(Side::Top, Tone::Hair, &theme)
                 .child(footer)
         });
-        let shape = Outline::current(cx, Chamfer::Plate, true);
-        let shape = self.cut.map_or(shape, Outline::Cut);
+        let shape = Outline::of(Radius::Plate);
         let selector = id.clone();
         let frame = div()
             .id(id)
@@ -718,7 +707,7 @@ impl RenderOnce for Dialog {
             .max_h_full()
             .p(unit(BORDER))
             .child(shape.shadow(Lift::Dialog, cast(props.overlay, &theme)))
-            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.edge()))))
+            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.hair()))))
             // A press inside the frame is not a press on the scrim.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .refine_style(&self.style)

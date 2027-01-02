@@ -35,7 +35,7 @@ pub use gpui_base::{CalendarEvent, CalendarState, CalendarView, Date, Matcher};
 pub use jiff::civil;
 use jiff::civil::Weekday;
 
-use crate::draw::{Chamfer, Cut, Fade, cut, focus_ring, focus_visible, plate};
+use crate::draw::{Fade, Radius, focus_ring, focus_visible, plate};
 use crate::icon::IconName;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
@@ -273,7 +273,7 @@ impl RenderOnce for Calendar {
                         matches!(kind, CalendarItemKind::Month | CalendarItemKind::Year),
                         gpui::Styled::w_full,
                     )
-                    .child(plate(cut(Chamfer::Key), Some(theme.plate()), None))
+                    .child(plate(Radius::Key, Some(theme.plate()), None))
                     .child(item)
                     .into_any_element()
             })
@@ -289,7 +289,7 @@ impl RenderOnce for Calendar {
             .refine_style(&self.style)
             .child(calendar)
             .when(keyboard, |calendar| {
-                calendar.child(focus_ring(Cut::default(), theme.ring()))
+                calendar.child(focus_ring(Radius::Key, theme.ring()))
             })
     }
 }

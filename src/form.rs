@@ -407,7 +407,6 @@ impl Styled for Field {
 impl RenderOnce for Field {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        let quiet = theme.is_quiet();
         let layout = self.props.layout;
         let beside = layout == Axis::Horizontal;
         let label_width = beside.then_some(self.props.label_width);
@@ -476,9 +475,9 @@ impl RenderOnce for Field {
                                     .gap_by(Space::Tight)
                                     .step(Step::Label)
                                     .when_some(self.props.label_size, Styled::text_size)
-                                    // Among quiet edges the value leads, not its name.
-                                    .tone(if quiet { Tone::Muted } else { Tone::Ink }, &theme)
-                                    .when(quiet, |name| name.font_weight(gpui::FontWeight::NORMAL))
+                                    // The value leads, not its name.
+                                    .tone(Tone::Muted, &theme)
+                                    .font_weight(gpui::FontWeight::NORMAL)
                                     .child(div().overflow_x_hidden().child(label))
                                     .when(self.required, |name| {
                                         name.child(div().tone(Tone::Error, &theme).child("*"))

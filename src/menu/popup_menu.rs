@@ -10,10 +10,12 @@ use gpui::{
     prelude::FluentBuilder as _, px, svg,
 };
 
+use gpui_base::ElementExt as _;
+use crate::draw::{Outline, Radius};
 use crate::Side;
 use crate::draw::Fade;
 use crate::icon::{Icon, IconName, IconNamed};
-use crate::popover::{BORDER, FloatingClip};
+use crate::popover::{BORDER, floating};
 use crate::scroll::Scrollbar;
 use crate::space::Space;
 use crate::styled::ThemeStyled as _;
@@ -229,7 +231,8 @@ pub struct PopupMenu {
     /// The menu this one opens from, when it is a submenu.
     parent: Option<WeakEntity<Self>>,
     /// Where it was drawn last, for a submenu to tell a press on it from one outside.
-    clip: FloatingClip,
+    /// Where its box was laid out.
+    place: Rc<std::cell::Cell<gpui::Bounds<Pixels>>>,
 }
 
 impl PopupMenu {
@@ -249,7 +252,7 @@ impl PopupMenu {
             first_line: false,
             external_link_icon: true,
             parent: None,
-            clip: FloatingClip::new(),
+            place: Rc::default(),
         }
     }
 
@@ -717,7 +720,7 @@ impl PopupMenu {
         let mut parent = self.parent.as_ref().and_then(WeakEntity::upgrade);
         while let Some(menu) = parent {
             let menu = menu.read(cx);
-            if menu.clip.contains(position) {
+            if menu.place.get().contains(&position) {
                 return true;
             }
             parent = menu.parent.as_ref().and_then(WeakEntity::upgrade);
@@ -876,7 +879,7 @@ impl PopupMenu {
                     .step(Step::Body)
                     .text_color(ink)
                     .when(selected && reachable, |row| {
-                        row.child(self.clip.highlight(theme.panel2()))
+                        row.child(Outline::of(Radius::Key).plate(Some(theme.panel2()), None))
                     })
                     .when(!reachable, |row| row.fade(Fade::Disabled))
                     .when(checks && !check_end, |row| row.child(check()))
@@ -914,17 +917,15 @@ impl PopupMenu {
                     )
                     .when(reachable, |row| {
                         row.on_mouse_move(cx.listener(
-                            move |menu, event: &gpui::MouseMoveEvent, _, cx| {
-                                if menu.selected != Some(ix) && menu.clip.contains(event.position) {
+                            move |menu, _: &gpui::MouseMoveEvent, _, cx| {
+                                if menu.selected != Some(ix) {
                                     menu.select(Some(ix), cx);
                                 }
                             },
                         ))
                         .on_click(cx.listener(
                             move |menu, event: &ClickEvent, window, cx| {
-                                if menu.clip.accepts(event) {
-                                    menu.choose(ix, event, window, cx);
-                                }
+                                menu.choose(ix, event, window, cx);
                             },
                         ))
                     })
@@ -1008,7 +1009,8 @@ impl Render for PopupMenu {
             .min_width
             .unwrap_or(unit_in(window, MIN_WIDTH))
             .min(max_width);
-        self.clip.surface(&theme, cx).child(
+        let place = Rc::clone(&self.place);
+        floating(&theme).on_prepaint(move |bounds, _, _| place.set(bounds)).child(
             div()
                 .id("menu")
                 .debug_selector(|| "menu".to_owned())

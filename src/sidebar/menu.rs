@@ -23,7 +23,7 @@ use gpui_base::{
 
 use super::{SidebarMenu, SidebarMenuItem, Suffix, reorder};
 use crate::Sizable as _;
-use crate::draw::{Chamfer, Fade, Outline, ROW_HOVER, chosen_plate, focus_visible, hover_plate};
+use crate::draw::{Fade, Outline, ROW_HOVER, Radius, chosen_plate, focus_visible, hover_plate};
 use crate::hover::Hover;
 use crate::icon::{Icon, IconName};
 use crate::menu::{ShowContextMenu, context_menu};
@@ -871,18 +871,18 @@ impl Tree {
             .step(Step::Body)
             .tone(Tone::Ink, &theme)
             .when(selected, |line| {
-                line.child(chosen_plate(Chamfer::Key, 0., theme.panel2()))
+                line.child(chosen_plate(Radius::Key, 0., theme.panel2()))
             })
             .when(!row.disabled, |line| {
                 let color = theme.hover(theme.panel());
                 line.cursor_pointer()
                     .group(ROW_HOVER)
-                    .child(hover_plate(Chamfer::Key, color))
+                    .child(hover_plate(Radius::Key, color))
                     .on_click(move |event, window, cx| listen.activate(ix, event, window, cx))
             })
             .when(row.disabled, |line| line.fade(Fade::Disabled))
             .when(keyboard, |line| {
-                line.child(Outline::current(cx, Chamfer::Key, true).focus(theme.ring()))
+                line.child(Outline::of(Radius::Key).focus(theme.ring()))
             })
             .refine_style(&item.style);
         let inline = details.is_some_and(|details| details.inline);

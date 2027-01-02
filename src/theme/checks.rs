@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use gpui::{Hsla, WindowAppearance};
 
 use crate::theme::{
-    ActiveTheme as _, Chamfer, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Role, SANS, STENCIL,
+    ActiveTheme as _, Radius, DISPLAY, Dot, Fade, Hatch, Lift, Oklch, Pace, Role, SANS, STENCIL,
     Scheme, Shade, Step, Stroke, Theme, ThemeMode, Token, oklch,
 };
 
@@ -363,10 +363,10 @@ fn named(prefix: &str) -> BTreeSet<&'static str> {
 #[test]
 fn line_css_writes_the_steps_of_form() {
     let px = |name: String| declared(&name).trim_end_matches("px").parse::<f32>();
-    for chamfer in Chamfer::ALL {
+    for chamfer in Radius::ALL {
         assert_eq!(px(format!("--cut-{}", chamfer.name())), Ok(chamfer.px()));
     }
-    assert_eq!(named("--cut-"), Chamfer::ALL.map(Chamfer::name).into());
+    assert_eq!(named("--cut-"), Radius::ALL.map(Radius::name).into());
     for lift in Lift::ALL {
         assert_eq!(px(format!("--lift-{}", lift.name())), Ok(lift.px()));
     }

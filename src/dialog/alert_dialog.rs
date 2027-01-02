@@ -15,7 +15,7 @@ use super::{
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Border, Chamfer, Cut, Lift, Outline, chosen_plate};
+use crate::draw::{Border, Lift, Outline, Radius, chosen_plate};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::unit;
@@ -40,8 +40,6 @@ use crate::{Disableable as _, Sizable as _, component::Size};
 #[derive(IntoElement)]
 pub struct AlertDialog {
     style: StyleRefinement,
-    /// Its own cut, in place of the corners of the style.
-    cut: Option<Cut>,
     trigger: Option<AnyElement>,
     content: Option<ContentBuilder>,
     footer: Option<AnyElement>,
@@ -72,7 +70,6 @@ impl AlertDialog {
     pub fn new(_: &mut App) -> Self {
         Self {
             style: StyleRefinement::default(),
-            cut: None,
             trigger: None,
             content: None,
             footer: None,
@@ -121,13 +118,6 @@ impl AlertDialog {
     pub fn cancel_first(mut self) -> Self {
         self.cancel_first = true;
         self.confirm()
-    }
-
-    /// Which corners are cut: the bottom right one, 18px, unless told.
-    #[must_use]
-    pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = Some(cut);
-        self
     }
 
     /// Draw `trigger` in its place instead, which opens the dialog over the window when pressed. Such a dialog draws
@@ -369,7 +359,7 @@ const DETAIL_TOP: f32 = 6.;
 const DETAIL_SIZE: f32 = 14.;
 const DETAIL_LINE_HEIGHT: f32 = 21.;
 
-/// Where the close button stands: clear of the cut corner, as a dialog's does.
+/// Where the close button stands: as a dialog's does.
 const CLOSE_TOP: f32 = 14.;
 const CLOSE_RIGHT: f32 = 12.;
 
@@ -472,8 +462,7 @@ impl RenderOnce for AlertDialog {
         let cancel_on_return = answer.as_ref().filter(|_| cancel_first);
         // Drawn in a view of the app's it stands on no veil.
         let veiled = host.is_some() && props.overlay;
-        let shape = Outline::current(cx, Chamfer::Plate, true);
-        let shape = self.cut.map_or(shape, Outline::Cut);
+        let shape = Outline::of(Radius::Plate);
         let dialog = div()
             .id("ask")
             .debug_selector(|| "ask".to_owned())
@@ -486,7 +475,7 @@ impl RenderOnce for AlertDialog {
             .p(unit(BORDER))
             .text_color(theme.ink())
             .child(shape.shadow(Lift::Dialog, cast(veiled, &theme)))
-            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.edge()))))
+            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.hair()))))
             .refine_style(&self.style)
             .children(words)
             .children(content)
@@ -788,7 +777,7 @@ fn command(
             .line_height(unit(COMMAND_TEXT))
             .text_color(color)
             .when_some(fill, |button, fill| {
-                button.child(chosen_plate(Chamfer::Key, 0., fill))
+                button.child(chosen_plate(Radius::Key, 0., fill))
             })
             .when_some(icon, |button, icon| {
                 button.child(

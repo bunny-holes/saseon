@@ -36,7 +36,7 @@ use gpui_base::{ColorSwatch, StyledExt as _};
 pub use gpui_base::{ColorPickerEvent, ColorPickerState, HslaSliders};
 
 use crate::button::height;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_visible};
 use crate::input::Input;
 use crate::popover::{GAP, floating};
 use crate::styled::ThemeStyled as _;
@@ -308,7 +308,7 @@ impl RenderOnce for ColorPicker {
             )
         };
         let side = height(self.size);
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
         let focused = focus.is_focused(window) || open;
         let disabled = self.disabled;
         let toggle = self.state.clone();
@@ -325,7 +325,7 @@ impl RenderOnce for ColorPicker {
                 .pr(unit(if small { 4. } else { 8. }))
                 .bg(theme.panel())
                 .border_1()
-                .rounded(crate::draw::field_radius(cx))
+                .rounded(Radius::Key)
                 .border_color(theme.field_edge(focused))
                 .font_family(crate::theme::SANS)
                 .text_size(unit(if small { 12. } else { 14. }))
@@ -365,9 +365,6 @@ impl RenderOnce for ColorPicker {
                         .size(unit(16.))
                         .text_color(theme.muted()),
                 )
-                .when(keyboard && !theme.is_quiet(), |field| {
-                    field.child(focus_ring(Cut::default(), theme.ring()))
-                })
                 .into_any_element()
         } else {
             div()
@@ -377,7 +374,7 @@ impl RenderOnce for ColorPicker {
                 .p(unit(4.))
                 .bg(theme.panel())
                 .border_1()
-                .rounded(crate::draw::field_radius(cx))
+                .rounded(Radius::Key)
                 .border_color(theme.field_edge(focused))
                 .child(
                     div()
@@ -386,9 +383,6 @@ impl RenderOnce for ColorPicker {
                         .border_color(theme.hair())
                         .when_some(shown, gpui::Styled::bg),
                 )
-                .when(keyboard && !theme.is_quiet(), |square| {
-                    square.child(focus_ring(Cut::default(), theme.ring()))
-                })
                 .into_any_element()
         };
         let field = self.field;
@@ -419,7 +413,7 @@ impl RenderOnce for ColorPicker {
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
                         div().mt(unit(GAP)).child(floats(
-                            floating(&theme, cx).child(
+                            floating(&theme).child(
                                 div()
                                     .id("palette")
                                     .occlude()

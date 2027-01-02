@@ -1,6 +1,6 @@
 //! The whole of a window, by what each part of it is for: [`Frame`]. An app says what goes on where one can go, on what
-//! there is to choose and on what was chosen; how wide each is, the lines between them, what gives way in a narrow window
-//! and what keeps clear of the window's cut corners is the frame's.
+//! there is to choose and on what was chosen; how wide each is, the lines between them and what gives way in a narrow
+//! window is the frame's.
 
 use gpui::{
     AnyElement, App, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
@@ -104,9 +104,6 @@ impl RenderOnce for Frame {
         container_query(move |room, window, cx| {
             let roomy = room.width >= unit(ROOMY).to_pixels(window.rem_size());
             let (ink, hair) = (cx.theme().ink(), cx.theme().hair());
-            // The sidebar goes down to the window's bottom left, which may be cut.
-            let corner = crate::window_border::foot_corner(window, cx);
-            let foot = px((corner - INSET).max(INSET));
             let listed = self.sub_sidebar.filter(|_| roomy);
             let about = self.sidebar_heading.filter(|_| roomy);
             let heading = self.heading.unwrap_or_else(|| div().into_any_element());
@@ -132,11 +129,11 @@ impl RenderOnce for Frame {
                     .border_r_1()
                     .border_color(hair)
             };
-            // The window paints what is behind it all. A ground of its own would cover the window's cut corners.
             div()
                 .size_full()
                 .flex()
                 .flex_col()
+                .bg(cx.theme().panel())
                 .text_color(ink)
                 .child(bar.child(heading))
                 .child(
@@ -146,7 +143,7 @@ impl RenderOnce for Frame {
                         .flex()
                         .when_some(self.sidebar, |row, sidebar| {
                             let column = column("sidebar", Role::Navigation, SIDEBAR);
-                            row.child(column.pt(unit(INSET)).pb(foot).child(sidebar))
+                            row.child(column.pt(unit(INSET)).pb(px(INSET)).child(sidebar))
                         })
                         .when_some(listed, |row, list| {
                             let column = column("sub-sidebar", Role::Complementary, SUB_SIDEBAR);

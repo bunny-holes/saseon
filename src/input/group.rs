@@ -14,7 +14,7 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
-use crate::draw::{self, Fade, focus_visible};
+use crate::draw::{Fade, focus_visible, self};
 use crate::theme::sized;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger};
@@ -252,7 +252,7 @@ impl RenderOnce for InputGroup {
             && focus
                 .as_ref()
                 .is_some_and(|focus| focus.contains_focused(window, cx));
-        let keyboard = focused
+        let _keyboard = focused
             && focus
                 .as_ref()
                 .is_some_and(|focus| focus_visible(focus, window));
@@ -284,7 +284,7 @@ impl RenderOnce for InputGroup {
         } else {
             theme.field_edge(focused)
         };
-        let shape = draw::Outline::current(cx, draw::Chamfer::Key, false);
+        let shape = draw::Outline::of(draw::Radius::Key);
         let selector = self.id.clone();
         v_flex()
             .id(self.id)
@@ -317,9 +317,6 @@ impl RenderOnce for InputGroup {
                     })
             })
             .refine_style(&self.style)
-            .when(keyboard && self.focus_ring && !theme.is_quiet(), |group| {
-                group.child(shape.focus(theme.ring()))
-            })
             .when_some(focus.filter(|_| !disabled), |group, focus| {
                 group.on_mouse_down(MouseButton::Left, move |_, window, cx| {
                     // A button in an addon keeps the press for itself.

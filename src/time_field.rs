@@ -31,7 +31,7 @@ use gpui_base::{StyledExt as _, TimeField as BaseTimeField};
 pub use gpui_base::{HourCycle, TimeFieldEvent, TimeFieldState, TimePrecision, TimeSegment};
 
 use crate::button::height;
-use crate::draw::{Cut, Fade, focus_ring, focus_visible};
+use crate::draw::{Fade, Radius, focus_visible};
 use crate::styled::ThemeStyled as _;
 use crate::theme::sized;
 use crate::theme::unit;
@@ -99,7 +99,7 @@ impl RenderOnce for TimeField {
         let small = height < 36.;
         let focus = self.state.read(cx).focus_handle(cx);
         let focused = focus.is_focused(window);
-        let keyboard = focus_visible(&focus, window);
+        let _keyboard = focus_visible(&focus, window);
         let disabled = self.disabled;
         let field = BaseTimeField::new(self.id, &self.state)
             .disabled(disabled)
@@ -116,7 +116,7 @@ impl RenderOnce for TimeField {
             .h(sized(self.size, height))
             .px(unit(if small { 6. } else { 10. }))
             .bg(theme.panel())
-            .rounded(crate::draw::field_radius(cx))
+            .rounded(Radius::Key)
             .border_1()
             .border_color(if self.invalid {
                 theme.danger(crate::theme::Danger::Tone)
@@ -136,9 +136,6 @@ impl RenderOnce for TimeField {
             .flex_none()
             .refine_style(&self.style)
             .child(field)
-            .when(keyboard && !theme.is_quiet(), |field| {
-                field.child(focus_ring(Cut::default(), theme.ring()))
-            })
     }
 }
 
