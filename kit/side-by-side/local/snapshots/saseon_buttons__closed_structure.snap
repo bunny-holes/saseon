@@ -1,12 +1,8 @@
 ---
 source: local/main.rs
-assertion_line: 141
 expression: "format!(\"{tree}\\n{rows}\")"
 ---
 Window
-  Button "Close"  on_action=Click
-  Button "Minimize"  on_action=Click
-  Button "Full Screen"  on_action=Click
   Toolbar "Navigation"  on_action=Focus orientation=Horizontal
     Button "Fold sidebar"  expanded=true on_action=Click,Focus
     Button "Find a component · ⌘K"  expanded=false on_action=Click,Focus
@@ -55,13 +51,13 @@ Window
   Status "Default / Rest  ·  1 click"  value="Default / Rest  ·  1 click"
 
 window-bar        0,0 960x40
-fold              130,5.5 28x28
-page-picker       162,5.5 28x28
+fold              80,5.5 28x28
+page-picker       112,5.5 28x28
 groups            922,50 28x28
-focus-mode        776,5.5 28x28
-colors            808,5.5 28x28
-appearance        840,5.5 28x28
-view-menu         872,5.5 28x28
+focus-mode        824,5.5 28x28
+colors            856,5.5 28x28
+appearance        888,5.5 28x28
+view-menu         920,5.5 28x28
 pages             0,40 960x48
 Buttons           10,50 28x28
 Checkboxes        42,50 28x28

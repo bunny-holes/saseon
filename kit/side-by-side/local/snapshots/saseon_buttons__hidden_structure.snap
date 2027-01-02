@@ -1,12 +1,8 @@
 ---
 source: local/main.rs
-assertion_line: 141
 expression: "format!(\"{tree}\\n{rows}\")"
 ---
 Window "saseon · Switches"
-  Button "Close"  on_action=Click
-  Button "Minimize"  on_action=Click
-  Button "Full Screen"  on_action=Click
   Toolbar "Navigation"  on_action=Focus orientation=Horizontal
     Button "Expand sidebar"  expanded=false on_action=Click,Focus
     Button "Find a component · ⌘K"  expanded=false on_action=Click,Focus
@@ -44,13 +40,13 @@ Window "saseon · Switches"
       Switch "Enable Option B"  on_action=Click,Focus toggled=True
 
 window-bar      0,0 744x40
-fold            130,5.5 28x28
-page-picker     162,5.5 28x28
+fold            80,5.5 28x28
+page-picker     112,5.5 28x28
 groups          -
-focus-mode      560,5.5 28x28
-colors          592,5.5 28x28
-appearance      624,5.5 28x28
-view-menu       656,5.5 28x28
+focus-mode      608,5.5 28x28
+colors          640,5.5 28x28
+appearance      672,5.5 28x28
+view-menu       704,5.5 28x28
 pages           -
 Buttons         -
 Checkboxes      -
@@ -63,6 +59,6 @@ nav-Switches    -
 backgrounds-0   -
 sidebar-top     -
 sidebar-bottom  -
-page-body       0,40 744x830
+page-body       0,40 744x860
 page-footer     -
 row-Medium      18,180 708x47

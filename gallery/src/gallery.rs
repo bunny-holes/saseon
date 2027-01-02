@@ -159,7 +159,7 @@ impl Gallery {
 
     /// The strip under the header, on every page: the colour of the whole window, and whether
     /// it is light or dark.
-    fn pickers(&self, cx: &mut Context<Self>) -> Div {
+    fn pickers(cx: &mut Context<Self>) -> Div {
         let theme = *cx.theme();
         let named = |name: &'static str| {
             static_text(name, name, Label::micro(name).text_color(theme.muted()))
@@ -379,7 +379,7 @@ impl Render for Gallery {
                     .pr(px(PADDING) + safe.right),
             )
             .child(
-                self.pickers(cx)
+                Self::pickers(cx)
                     .pl(px(PADDING) + safe.left)
                     .pr(px(PADDING) + safe.right),
             )

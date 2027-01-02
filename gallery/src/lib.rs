@@ -80,7 +80,7 @@ saseon::actions!(
 );
 
 /// Opens the gallery's window in `app` and runs it, as `SASEON_GROUP`, `SASEON_PART`, `SASEON_EXAMPLE`, `SASEON_SCREEN`,
-/// `SASEON_APPEARANCE`, `SASEON_SCHEME` and `SASEON_PRESET` ask (`Launch`). Closing the window quits, and so does Quit.
+/// `SASEON_APPEARANCE` and `SASEON_SCHEME` ask (`Launch`). Closing the window quits, and so does Quit.
 pub fn run(app: Application) {
     launch(app, Launch::from_env());
 }

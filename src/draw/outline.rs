@@ -10,8 +10,6 @@ use super::{Border, Lift, RING_GAP, RING_WIDTH, Radius, Stroke, shadows};
 pub(crate) struct Outline(pub(crate) f32);
 
 impl Outline {
-    pub(crate) const SQUARE: Self = Self(0.);
-
     pub(crate) const fn of(radius: Radius) -> Self {
         Self(radius.px())
     }

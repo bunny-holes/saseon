@@ -1,7 +1,7 @@
 # saseon-assets
 
 [saseon](https://saseon.xiyo.dev)'s fonts and icons compiled in, so an app reads nothing from disk: the fonts its steps of
-text are set in (its own Saseon Stencil, Inter Tight, JetBrains Mono and Chakra Petch), the line language's own glyphs
+text are set in (its own Saseon Stencil, Inter Tight, JetBrains Mono and Chakra Petch), saseon's own glyphs
 (`IconName`), and `Assets`, the GPUI asset source that holds them, with an app's own standing behind it
 (`Assets::with`).
 

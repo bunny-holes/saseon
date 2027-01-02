@@ -10,7 +10,7 @@ use crate::ui::{
     base,
     component::{
         Disableable as _, Icon, Placement, Selectable as _, Side, Sizable as _, TITLE_BAR_HEIGHT,
-        TitleBar, WindowBorder,
+        TitleBar,
         button::{Button, ButtonVariants as _},
         dock::{
             BasePanel, DockArea, DockEvent, DockLayout, DockPlacement, DockSkin, DockToggleEvent,
@@ -36,29 +36,9 @@ const BRANCHES: [&str; 3] = ["main", "release", "next"];
 const ENCODINGS: [&str; 3] = ["UTF-8", "UTF-16", "ASCII"];
 const INDENTS: [&str; 3] = ["2sp", "4sp", "Tabs"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum BorderPreset {
-    Standard,
-    Compact,
-    Square,
-}
-
-impl BorderPreset {
-    const ALL: [Self; 3] = [Self::Standard, Self::Compact, Self::Square];
-
-    fn label(self) -> &'static str {
-        match self {
-            Self::Standard => "Standard",
-            Self::Compact => "Compact",
-            Self::Square => "Square",
-        }
-    }
-}
-
 pub(super) struct State {
     // Title bar
     tb_controls: bool,
-    tb_maximized: bool,
     tb_compact: bool,
     tb_pinned: bool,
     tb_step: usize,
@@ -103,20 +83,12 @@ pub(super) struct State {
     dock_changes: usize,
     dock_added: usize,
     dock_last_toggle: Option<(DockPlacement, bool)>,
-
-    // Window border
-    wb_preset: BorderPreset,
-    wb_marks: bool,
-    wb_maximized: bool,
-    wb_veil: bool,
-    wb_pings: usize,
 }
 
 impl Default for State {
     fn default() -> Self {
         Self {
             tb_controls: true,
-            tb_maximized: false,
             tb_compact: false,
             tb_pinned: false,
             tb_step: 0,
@@ -157,12 +129,6 @@ impl Default for State {
             dock_changes: 0,
             dock_added: 0,
             dock_last_toggle: None,
-
-            wb_preset: BorderPreset::Standard,
-            wb_marks: true,
-            wb_maximized: false,
-            wb_veil: false,
-            wb_pings: 0,
         }
     }
 }
@@ -180,7 +146,6 @@ pub(super) fn render(
         "sidebar" => render_sidebar(view, cx, grid),
         "resizable" => render_resizable(view, window, cx, grid),
         "dock" => render_dock(view, window, cx, grid),
-        "window-border" => render_window_border(view, window, cx, grid),
         _ => unreachable!("unknown panel slug: {slug}"),
     }
 }
@@ -230,7 +195,6 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
     let step = state.tb_step;
     let pinned = state.tb_pinned;
     let controls_on = state.tb_controls;
-    let maximized = state.tb_maximized;
     let compact = state.tb_compact;
     let tabs = state.tb_tabs;
     let actions = state.tb_actions;
@@ -249,17 +213,6 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
                     } else {
                         "Controls hidden"
                     };
-                    cx.notify();
-                })),
-        )
-        .child(
-            Switch::new("panels-tb-maximized")
-                .label("Maximized")
-                .accessibility_label("Toggle maximized preview")
-                .checked(maximized)
-                .on_change(cx.listener(|view, value: &bool, _, cx| {
-                    view.panels.tb_maximized = *value;
-                    view.panels.tb_last_action = if *value { "Maximized" } else { "Restored" };
                     cx.notify();
                 })),
         )
@@ -354,29 +307,6 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
         .window_controls(controls_on)
         .on_close_window(on_close)
         .when(compact, |bar| bar.h(px(30.)));
-    let primary_bar = library!(
-        {
-            let on_minimize = cx.listener(|view, _, _, cx| {
-                view.panels.tb_actions += 1;
-                view.panels.tb_last_action = "Minimize clicked";
-                cx.notify();
-            });
-            let on_zoom = cx.listener(|view, _, _, cx| {
-                view.panels.tb_maximized = !view.panels.tb_maximized;
-                view.panels.tb_actions += 1;
-                view.panels.tb_last_action = if view.panels.tb_maximized {
-                    "Maximized"
-                } else {
-                    "Restored"
-                };
-                cx.notify();
-            });
-            primary_bar
-                .maximized(maximized)
-                .preview(on_minimize, on_zoom)
-        },
-        primary_bar
-    );
     let primary_bar = primary_bar.child(
         div()
             .flex()
@@ -436,10 +366,6 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
             view.panels.tb_last_action = "Custom bar closed";
             cx.notify();
         }));
-    let no_controls_bar = library!(
-        no_controls_bar.preview(|_, _, _| {}, |_, _, _| {}),
-        no_controls_bar
-    );
     let no_controls_bar = no_controls_bar.child(
         div()
             .flex()
@@ -488,9 +414,7 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
     });
     let minimal_bar = TitleBar::new().on_close_window(minimal_close).h(px(34.));
     let minimal_bar = library!(
-        minimal_bar
-            .keys([crate::ui::title_bar::WindowKey::Close])
-            .preview(|_, _, _| {}, |_, _, _| {}),
+        minimal_bar.keys([crate::ui::title_bar::WindowKey::Close]),
         minimal_bar.window_controls(false)
     );
     let minimal_bar = minimal_bar.child(
@@ -517,7 +441,6 @@ fn render_title_bar(view: &Comparison, cx: &Context<Comparison>, grid: Grid) -> 
                         .label("Reset")
                         .on_click(cx.listener(|view, _, _, cx| {
                             view.panels.tb_controls = true;
-                            view.panels.tb_maximized = false;
                             view.panels.tb_compact = false;
                             view.panels.tb_pinned = false;
                             view.panels.tb_step = 0;
@@ -1797,328 +1720,9 @@ fn render_dock(
     (status, page)
 }
 
-// ---------------------------------------------------------------------------
-// Window Border
-// ---------------------------------------------------------------------------
-
-fn configured_border(preset: BorderPreset, marks: bool, maximized: bool) -> WindowBorder {
-    library!(
-        {
-            use crate::ui::{draw::Cut, window_border::WINDOW_CUT};
-            let cut = match preset {
-                BorderPreset::Standard => Cut::top_right_and_bottom_left(WINDOW_CUT),
-                BorderPreset::Compact => Cut::top_right(16.),
-                BorderPreset::Square => Cut::default(),
-            };
-            WindowBorder::new()
-                .cut(cut)
-                .marks(marks)
-                .maximized(maximized)
-        },
-        {
-            let _ = (marks, maximized);
-            let (shadow, hit) = match preset {
-                BorderPreset::Standard => (px(20.), px(4.)),
-                BorderPreset::Compact => (px(10.), px(6.)),
-                BorderPreset::Square => (px(0.), px(2.)),
-            };
-            WindowBorder::new().shadow_size(shadow).resize_hit_size(hit)
-        }
-    )
-}
-
-fn render_window_border(
-    view: &Comparison,
-    window: &Window,
-    cx: &Context<Comparison>,
-    grid: Grid,
-) -> (String, Div) {
-    let state = &view.panels;
-    let colors = base::Theme::global(cx).tokens.colors;
-    let preset = state.wb_preset;
-    let marks = state.wb_marks;
-    let maximized = state.wb_maximized;
-    let veil = state.wb_veil;
-    let pings = state.wb_pings;
-
-    let preset_buttons = wrap_row().children(BorderPreset::ALL.into_iter().map(|candidate| {
-        Button::new(format!("panels-wb-preset-{}", candidate.label()))
-            .small()
-            .label(candidate.label())
-            .selected(preset == candidate)
-            .toggled(preset == candidate)
-            .on_click(cx.listener(move |view, _, _, cx| {
-                view.panels.wb_preset = candidate;
-                cx.notify();
-            }))
-    }));
-
-    let flag_switches = wrap_row()
-        .child(
-            Switch::new("panels-wb-marks")
-                .label("Corner marks")
-                .accessibility_label("Toggle corner marks")
-                .checked(marks)
-                .on_change(cx.listener(|view, value: &bool, _, cx| {
-                    view.panels.wb_marks = *value;
-                    cx.notify();
-                })),
-        )
-        .child(
-            Switch::new("panels-wb-maximized")
-                .label("Maximized")
-                .accessibility_label("Toggle maximized frame state")
-                .checked(maximized)
-                .on_change(cx.listener(|view, value: &bool, _, cx| {
-                    view.panels.wb_maximized = *value;
-                    cx.notify();
-                })),
-        )
-        .child(
-            Switch::new("panels-wb-veil")
-                .label("Overlay")
-                .accessibility_label("Toggle border overlay veil")
-                .checked(veil)
-                .on_change(cx.listener(|view, value: &bool, _, cx| {
-                    view.panels.wb_veil = *value;
-                    cx.notify();
-                })),
-        );
-
-    let frame_metrics: String = library!(
-        {
-            let _ = window;
-            let cut_info = match preset {
-                BorderPreset::Standard => "Cut 30 px TR/BL",
-                BorderPreset::Compact => "Cut 16 px TR",
-                BorderPreset::Square => "Square corners",
-            };
-            format!(
-                "{cut_info}  ·  Marks {}  ·  {}",
-                if marks { "on" } else { "off" },
-                if maximized { "Maximized" } else { "Windowed" }
-            )
-        },
-        {
-            let paddings = crate::ui::component::window_paddings(window);
-            let radii = crate::ui::component::window_corner_radii(window, cx);
-            let mode = match window.window_decorations() {
-                crate::ui::Decorations::Server => "Server frame",
-                crate::ui::Decorations::Client { .. } => "Client frame",
-            };
-            format!(
-                "{mode}  ·  Inset {:.0} px  ·  Radius {:.0} px",
-                f32::from(paddings.top),
-                f32::from(radii.top_left)
-            )
-        }
-    );
-
-    let veil_overlay = || {
-        div()
-            .absolute()
-            .inset_0()
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(colors.background.opacity(0.84))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .px(px(12.))
-                    .py(px(8.))
-                    .border_1()
-                    .border_color(colors.border)
-                    .bg(colors.surface)
-                    .child("Overlay active")
-                    .child(
-                        Button::new("panels-wb-dismiss")
-                            .small()
-                            .label("Dismiss")
-                            .on_click(cx.listener(|view, _, _, cx| {
-                                view.panels.wb_veil = false;
-                                cx.notify();
-                            })),
-                    ),
-            )
-    };
-
-    let interior = div()
-        .relative()
-        .size_full()
-        .min_w_0()
-        .p(px(14.))
-        .flex()
-        .flex_col()
-        .justify_between()
-        .gap(px(8.))
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .gap(px(8.))
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(format!("{} Frame", preset.label())),
-                )
-                .child(
-                    Button::new("panels-wb-ping")
-                        .small()
-                        .label(format!("Ping ({pings})"))
-                        .on_click(cx.listener(|view, _, _, cx| {
-                            view.panels.wb_pings += 1;
-                            cx.notify();
-                        })),
-                ),
-        )
-        .child(
-            div()
-                .text_size(px(12.))
-                .text_color(colors.muted_foreground)
-                .child(frame_metrics),
-        );
-
-    let mut live_border = configured_border(preset, marks, maximized);
-    live_border = library!(
-        {
-            let border = live_border.child(interior);
-            if veil {
-                border.over(veil_overlay())
-            } else {
-                border
-            }
-        },
-        {
-            let body = interior
-                .when(marks, |el| el.border_1().border_color(colors.border))
-                .when(veil, |el| el.child(veil_overlay()));
-            live_border.child(body)
-        }
-    );
-
-    let live_preview = div()
-        .id("panels-wb-live")
-        .w_full()
-        .min_w_0()
-        .h(px(164.))
-        .overflow_hidden()
-        .child(live_border);
-
-    let variant_card = |id: &'static str,
-                        title: &'static str,
-                        target_preset: BorderPreset,
-                        target_marks: bool,
-                        target_max: bool| {
-        let active = preset == target_preset && marks == target_marks && maximized == target_max;
-        let card_body = div()
-            .size_full()
-            .min_w_0()
-            .p(px(12.))
-            .flex()
-            .flex_col()
-            .justify_between()
-            .gap(px(6.))
-            .child(div().font_weight(FontWeight::MEDIUM).child(title))
-            .child(
-                Button::new(format!("panels-wb-apply-{id}"))
-                    .xsmall()
-                    .label(if active { "Active" } else { "Apply" })
-                    .selected(active)
-                    .toggled(active)
-                    .on_click(cx.listener(move |view, _, _, cx| {
-                        view.panels.wb_preset = target_preset;
-                        view.panels.wb_marks = target_marks;
-                        view.panels.wb_maximized = target_max;
-                        cx.notify();
-                    })),
-            );
-        let framed = configured_border(target_preset, target_marks, target_max).child(library!(
-            card_body,
-            card_body.border_1().border_color(colors.border)
-        ));
-        div()
-            .id(format!("panels-wb-card-{id}"))
-            .flex_1()
-            .min_w(px(136.))
-            .h(px(108.))
-            .overflow_hidden()
-            .child(framed)
-    };
-
-    let variants = div()
-        .flex()
-        .flex_wrap()
-        .w_full()
-        .min_w_0()
-        .gap(px(10.))
-        .py(px(8.))
-        .child(variant_card(
-            "default",
-            "Standard",
-            BorderPreset::Standard,
-            true,
-            false,
-        ))
-        .child(variant_card(
-            "compact",
-            "Compact",
-            BorderPreset::Compact,
-            false,
-            false,
-        ))
-        .child(variant_card(
-            "max",
-            "Maximized",
-            BorderPreset::Square,
-            false,
-            true,
-        ));
-
-    let page = grid
-        .page()
-        .child(grid.section(
-            "Controls",
-            [],
-            view,
-            cx,
-            [
-                grid.row("Style", preset_buttons),
-                grid.row("Options", flag_switches),
-            ],
-        ))
-        .child(grid.section(
-            "Preview",
-            [],
-            view,
-            cx,
-            [div().w_full().min_w_0().py(px(8.)).child(live_preview)],
-        ))
-        .child(grid.section("Variants", [], view, cx, [variants]));
-
-    let status = format!(
-        "{}  ·  {}  ·  {pings} pings",
-        preset.label(),
-        if veil {
-            "Overlay"
-        } else if maximized {
-            "Maximized"
-        } else {
-            "Windowed"
-        }
-    );
-    (status, page)
-}
-
 #[cfg(test)]
 mod tests {
     use super::super::{PAGES, settle, test_window};
-    use super::BorderPreset;
     use crate::ui::{
         Modifiers, VisualTestContext, base,
         component::{Side, ThemeMode, dock::DockPlacement, sidebar::SidebarCollapsible},
@@ -2221,29 +1825,10 @@ mod tests {
             assert_eq!(v.panels.dock_added, 0);
         });
 
-        // 6. Window Border
-        show("window-border", &view, &mut window);
-        click_id("panels-wb-preset-Compact", &mut window);
-        click_id("panels-wb-ping", &mut window);
-        click_id("panels-wb-veil", &mut window);
-        click_id("panels-wb-dismiss", &mut window);
-        view.read_with(&window, |v, _| {
-            assert_eq!(v.panels.wb_preset, BorderPreset::Compact);
-            assert_eq!(v.panels.wb_pings, 1);
-            assert!(!v.panels.wb_veil);
-        });
-
-        // Compact width check across all 6 slugs
+        // Compact width check across all 5 slugs
         window.simulate_resize(size(px(390.), px(900.)));
         window.run_until_parked();
-        for slug in [
-            "title-bar",
-            "status-bar",
-            "sidebar",
-            "resizable",
-            "dock",
-            "window-border",
-        ] {
+        for slug in ["title-bar", "status-bar", "sidebar", "resizable", "dock"] {
             show(slug, &view, &mut window);
             let body = window.debug_bounds("page-body").expect("page-body");
             let examples = window.debug_bounds("examples").expect("examples");

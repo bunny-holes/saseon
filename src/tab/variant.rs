@@ -11,7 +11,7 @@ use crate::theme::ActiveTheme as _;
 impl TabVariant {
     pub(crate) fn mark(self, axis: Axis, height: f32, cx: &App) -> Option<CellMark> {
         let theme = cx.theme();
-        let square = Outline::SQUARE;
+        let square = Outline(0.);
         let inset = px(Stroke::Mark.px());
         let layer = div().absolute();
         let (layer, outline, inverted) = match self {

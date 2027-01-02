@@ -1,5 +1,5 @@
 //! saseon's fonts and icons, compiled in, so an app that uses saseon reads nothing from disk: the fonts the steps of
-//! text are set in ([`fonts`], loaded by [`load_fonts`]), the line language's glyphs ([`IconName`]), and [`Assets`], the
+//! text are set in ([`fonts`], loaded by [`load_fonts`]), saseon's glyphs ([`IconName`]), and [`Assets`], the
 //! GPUI asset source that holds them, with an app's own standing behind it ([`Assets::with`]).
 //!
 //! [`IconName`] names GPUI Kit's whole catalog, as Kit's does. The glyphs saseon has not drawn are Lucide's, in the

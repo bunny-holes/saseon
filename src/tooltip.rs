@@ -49,6 +49,7 @@ pub fn with_tooltip<E: StatefulInteractiveElement + ParentElement + Styled>(
 
 /// Puts the tip `text` on `host` when `shown`, which is the host's to say, as a part that already follows the pointer on
 /// the host with [`Hover`] says it.
+#[cfg(feature = "parts")]
 pub(crate) fn tooltip_on<E: ParentElement + Styled>(
     host: E,
     text: impl Into<SharedString>,

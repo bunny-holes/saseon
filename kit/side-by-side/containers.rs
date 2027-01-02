@@ -211,7 +211,6 @@ fn render_card(view: &mut Comparison, cx: &mut Context<Comparison>, grid: Grid) 
     library!(
         {
             use crate::ui::component::card::Card;
-            use crate::ui::draw::Cut;
 
             let colors = base::Theme::global(cx).tokens.colors;
             let state = &view.containers.card;
@@ -330,7 +329,6 @@ fn render_card(view: &mut Comparison, cx: &mut Context<Comparison>, grid: Grid) 
                 Card::new("containers-card-disabled", "Archived")
                     .media(media("LOCKED"))
                     .meta("Disabled reference")
-                    .cut(Cut::top_right(12.))
                     .on_click(|_, _, _| {})
                     .disabled(true),
             );

@@ -1,4 +1,4 @@
-//! The glyphs of the line language: [`IconName`], each by its name, and [`IconNamed`], what names a glyph, as GPUI Kit
+//! saseon's glyphs: [`IconName`], each by its name, and [`IconNamed`], what names a glyph, as GPUI Kit
 //! has it, so a part takes an app's own icons as it takes saseon's.
 
 use gpui::SharedString;
@@ -101,7 +101,7 @@ macro_rules! icon_name {
 mod lucide;
 
 lucide! {
-/// A glyph by its name: GPUI Kit's catalog, every one of its names. saseon draws its own glyphs in the line language,
+/// A glyph by its name: GPUI Kit's catalog, every one of its names. saseon draws its own glyphs,
 /// a 24-unit square of 1.25-unit square-capped strokes ([`IconName::DRAWN`]), GPUI Kit's names for them among them;
 /// the rest of Kit's catalog, Lucide's glyphs, keep Lucide's lines in the line's stroke.
 #[non_exhaustive]

@@ -1,12 +1,8 @@
 ---
 source: local/main.rs
-assertion_line: 141
 expression: "format!(\"{tree}\\n{rows}\")"
 ---
 Window
-  Button "Close"  on_action=Click
-  Button "Minimize"  on_action=Click
-  Button "Full Screen"  on_action=Click
   Toolbar "Navigation"  on_action=Focus orientation=Horizontal
     Button "Expand sidebar"  expanded=false on_action=Click,Focus
     Button "Find a component · ⌘K"  expanded=false on_action=Click,Focus
@@ -105,18 +101,21 @@ Window
   Status "Default / Rest  ·  1 click"  value="Default / Rest  ·  1 click"
   Dialog  on_action=Focus
     Menu  on_action=Focus  focused
-      MenuItemCheckBox "saseon #ED5F1E"  on_action=Click toggled=True
+      MenuItemCheckBox "saseon #F5A34D"  on_action=Click toggled=True
+      MenuItemCheckBox "jikseon #FF682A"  on_action=Click toggled=False
+      MenuItemCheckBox "gokseon #FF5F72"  on_action=Click toggled=False
+      MenuItemCheckBox "neungseon #47CF8F"  on_action=Click toggled=False
       MenuItemCheckBox "silseon #3B81F5"  on_action=Click toggled=False
       MenuItemCheckBox "gwangseon #C68102"  on_action=Click toggled=False
 
 window-bar      0,0 744x40
-fold            130,5.5 28x28
-page-picker     162,5.5 28x28
+fold            80,5.5 28x28
+page-picker     112,5.5 28x28
 groups          706,50 28x28
-focus-mode      560,5.5 28x28
-colors          592,5.5 28x28
-appearance      624,5.5 28x28
-view-menu       656,5.5 28x28
+focus-mode      608,5.5 28x28
+colors          640,5.5 28x28
+appearance      672,5.5 28x28
+view-menu       704,5.5 28x28
 pages           0,40 744x48
 Buttons         10,50 28x28
 Checkboxes      42,50 28x28
@@ -131,4 +130,4 @@ sidebar-top     8,108 31x28
 sidebar-bottom  -
 page-body       48,88 696x776
 page-footer     0,864 744x36
-menu            375,38.5 244x92
+menu            423,38.5 244x176

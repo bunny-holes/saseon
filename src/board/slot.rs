@@ -237,7 +237,7 @@ impl Slot {
                         .left(out)
                         .right(out)
                         .bottom(out)
-                        .child(Outline::SQUARE.focus(theme.ring())),
+                        .child(Outline(0.).focus(theme.ring())),
                 )
             })
     }

@@ -1,0 +1,119 @@
+---
+source: local/main.rs
+expression: "format!(\"Main {body}\\n{boxes}\\n{frame}\")"
+---
+Main "Board"
+    Button "Collapse Board"  expanded=true on_action=Click,Focus
+    Group "Desk"
+      Group "Desk"
+        Label  value="3 ms"
+        Group "Studio"
+        Group "Office"
+  Status "Two connected pieces"  value="Two connected pieces"
+
+page-body    48,88 696x776
+examples     48,88 696x178
+page-footer  0,864 744x36
+
+window 744x900
+quad  #dcd6cd    0,39 744x1
+quad  #ffffff    0,40 744x0.52               corners 8
+quad  #dcd6cd00  0,40 744x0.52               border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,40.52 7.98x46.97          corners 8
+quad  #dcd6cd00  0,40.52 7.98x45.97          border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    7.98,40.52 728.03x46.97
+quad  #ffffff    736.02,40.52 7.98x46.97     corners 8
+quad  #dcd6cd00  736.02,40.52 7.98x45.97     border 0,0,1,0 #dcd6cd corners 8
+quad  #dcd6cd    10,50 28x2.26               corners 6
+quad  #dcd6cd00  10,50 28x2.96               border 1 #dcd6cd corners 6
+quad  #dcd6cd    10,52.26 2.26x23.49         corners 6
+quad  #dcd6cd    12.26,52.26 23.49x23.49
+quad  #dcd6cd    35.74,52.26 2.26x23.49      corners 6
+quad  #dcd6cd00  10,52.96 2.96x22.07         border 1 #dcd6cd corners 6
+quad  #dcd6cd00  35.04,52.96 2.96x22.07      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  10,75.04 28x2.96            border 1 #dcd6cd corners 6
+quad  #dcd6cd    10,75.74 28x2.26            corners 6
+quad  #dcd6cd00  0,86.49 744x1.51            border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    0,87.48 744x0.52            corners 8
+quad  #ffffff    0,88 48x776
+quad  #dcd6cd    47,88 1x776
+quad  #ece8e2    48,88 696x776
+quad  #dcd6cd    66,133 660x1
+quad  #f4f0ea    170,134 320x120
+quad  #dcd6cd    170,135 1x118
+quad  #dcd6cd    489,135 1x118
+quad  #dcd6cd    8,138 31x2.05               corners 6
+quad  #dcd6cd    8,140.05 2.48x23.91         corners 6
+quad  #dcd6cd    10.48,140.05 26.04x23.91
+quad  #dcd6cd    36.52,140.05 2.48x23.91     corners 6
+quad  #ffffff    188.5,151.5 124x1.55        corners 8
+quad  #ffffff    347.5,151.5 124x1.55        corners 8
+quad  #ffffff    188.5,153.05 4.55x67.41     corners 8
+quad  #ffffff    193.05,153.05 114.91x67.41
+quad  #ffffff    352.05,153.05 114.91x67.41
+quad  #ffffff    466.95,153.05 4.55x67.41    corners 8
+quad  #13111000  188.5,153.91 5.04x65.67     border 1 #131110 corners 8
+quad  #13111000  466.46,153.91 5.04x65.67    border 1 #131110 corners 8
+quad  #dcd6cd    8,163.95 31x2.05            corners 6
+quad  #ffffff    188.5,220.45 124x1.55       corners 8
+quad  #ffffff    347.5,220.45 124x1.55       corners 8
+quad  #dcd6cd    170,253 320x1
+quad  #ffffff    0,864 744x36
+quad  #dcd6cd    0,864 744x1
+quad  #f5a34d    664,876 13x13
+quad  #dcd6cd    664,876 13x1
+quad  #dcd6cd    664,877 1x11
+quad  #dcd6cd    676,877 1x11
+quad  #dcd6cd    664,888 13x1
+path  #dcd6cd    171,135 4x0.5               corners 167,134.5 175,134.5 175,135.5 167,135.5
+path  #dcd6cd    171,135 0.5x4               corners 170.5,131 171.5,131 171.5,139 170.5,139
+path  #dcd6cd    326,135 8x0.5               corners 326,134.5 334,134.5 334,135.5 326,135.5
+path  #dcd6cdb3  329.5,135 1x115             edges 60
+path  #dcd6cd    329.5,135 1x4               corners 329.5,131 330.5,131 330.5,139 329.5,139
+path  #dcd6cd    485,135 4x0.5               corners 485,134.5 493,134.5 493,135.5 485,135.5
+path  #dcd6cd    488.5,135 0.5x4             corners 488.5,131 489.5,131 489.5,139 488.5,139
+path  #131110    312.51,186.17 34.98x1.5     corners 312.51,186.17 347.49,186.17 347.49,187.67 312.51,187.67
+path  #dcd6cd    171,249 0.5x4               corners 170.5,249 171.5,249 171.5,257 170.5,257
+path  #dcd6cd    329.5,249 1x4               corners 329.5,249 330.5,249 330.5,257 329.5,257
+path  #dcd6cd    488.5,249 0.5x4             corners 488.5,249 489.5,249 489.5,257 488.5,257
+path  #dcd6cd    171,252.5 4x0.5             corners 167,252.5 175,252.5 175,253.5 167,253.5
+path  #dcd6cd    326,252.5 8x0.5             corners 326,252.5 334,252.5 334,253.5 326,253.5
+path  #dcd6cd    485,252.5 4x0.5             corners 485,252.5 493,252.5 493,253.5 485,253.5
+icon  #131110    86,11.5 16x16
+icon  #131110    118,11.5 16x16
+icon  #131110    614,11.5 16x16
+icon  #131110    646,11.5 16x16
+icon  #131110    678,11.5 16x16
+icon  #131110    710,11.5 16x16
+text  #131110    150,19 109x9                glyphs 14
+icon  #131110    16,56 16x16
+icon  #131110    48,56 16x16
+icon  #131110    80,56 16x16
+icon  #131110    112,56 16x16
+icon  #131110    144,56 16x16
+icon  #131110    712,56 16x16
+icon  #131110    72,102.5 16x16
+text  #131110    94,110 35.5x8.5             glyphs 5
+icon  #6b655e    16,114 16x16
+icon  #131110    16,144 16x16
+text  #6b655e    315.5,168.5 28.5x8.5        glyphs 4
+icon  #6b655e    16,174 16x16
+text  #131110    218,186 65x12.5             glyphs 6
+text  #131110    377,186 65x12.5             glyphs 6
+text  #131110    66,193.5 31x9               glyphs 4
+icon  #6b655e    16,204 16x16
+icon  #6b655e    16,234 16x16
+icon  #6b655e    16,264 16x16
+icon  #6b655e    16,294 16x16
+text  #6b655e    8,882 143.5x8.5             glyphs 20
+text  #6b655e    685,882 50x8.5              glyphs 7
+quad  #dcd6cd    170,134 320x1
+quad  #13111000  188.5,151.5 124x2.41        border 1 #131110 corners 8
+quad  #13111000  347.5,151.5 124x2.41        border 1 #131110 corners 8
+quad  #ffffff    307.95,153.05 4.55x67.41    corners 8
+quad  #ffffff    347.5,153.05 4.55x67.41     corners 8
+quad  #13111000  307.46,153.91 5.04x65.67    border 1 #131110 corners 8
+quad  #13111000  347.5,153.91 5.04x65.67     border 1 #131110 corners 8
+quad  #131110    327,184 6x6
+quad  #13111000  188.5,219.59 124x2.41       border 1 #131110 corners 8
+quad  #13111000  347.5,219.59 124x2.41       border 1 #131110 corners 8
