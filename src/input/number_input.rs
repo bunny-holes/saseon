@@ -14,7 +14,7 @@ use crate::icon::IconName;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, SANS};
+use crate::theme::{ActiveTheme as _, sans};
 use crate::{Disableable, Sizable, component::Size};
 
 /// GPUI Kit's `NumberInput` in saseon's lines, on the behaviour layer's spin button: an [`super::Input`]'s frame with a
@@ -162,7 +162,7 @@ impl RenderOnce for NumberInput {
                     .border_color(theme.field_edge(focused))
                     .rounded(shape.radius())
             })
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))

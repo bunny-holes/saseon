@@ -328,7 +328,7 @@ impl RenderOnce for ColorPicker {
                 .border_1()
                 .rounded(Radius::Key)
                 .border_color(theme.field_edge(focused))
-                .font_family(crate::theme::SANS)
+                .font_family(crate::theme::sans())
                 .text_size(unit(if small { 12. } else { 14. }))
                 .line_height(unit(if small { 16. } else { 20. }))
                 .child(

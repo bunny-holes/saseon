@@ -89,7 +89,7 @@ pub use gpui_base::input::Undo;
 use crate::button::{Button, ButtonVariants as _, height};
 use crate::draw::{Radius, focus_visible};
 use crate::icon::IconName;
-use crate::theme::{ActiveTheme as _, SANS};
+use crate::theme::{ActiveTheme as _, sans};
 use crate::{Disableable, Sizable, component::Size};
 
 /// One line to type into, 36px (or 28px) high, with a hair line round it that turns ink while it has the focus, drawn
@@ -583,7 +583,7 @@ impl RenderOnce for Input {
                             .border_color(theme.field_edge(focused && ring))
                     })
             })
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::NORMAL)
             .text_size(padding(14., 12.))
             .line_height(padding(20., 16.))

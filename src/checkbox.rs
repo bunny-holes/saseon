@@ -13,7 +13,7 @@ use crate::callback::Callback;
 use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::unit_in;
-use crate::theme::{ActiveTheme as _, SANS, Theme};
+use crate::theme::{ActiveTheme as _, Theme, sans};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 
 /// The measures of a checkbox or a radio at one size: the box or the ring, the check, the radio's dot, the line with
@@ -357,7 +357,7 @@ pub(crate) fn row<E: Styled + ParentElement + InteractiveElement + gpui::prelude
                 .min_w_0()
                 .whitespace_nowrap()
                 .text_ellipsis()
-                .font_family(SANS)
+                .font_family(sans())
                 .text_size(px(measures.label))
                 .font_weight(FontWeight::MEDIUM)
                 .line_height(px(measures.label * LEADING))

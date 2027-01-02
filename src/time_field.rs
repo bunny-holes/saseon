@@ -35,7 +35,7 @@ use crate::draw::{Fade, Radius, focus_visible};
 use crate::styled::ThemeStyled as _;
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Fill, SANS};
+use crate::theme::{ActiveTheme as _, Fill, sans};
 use crate::{Disableable, Sizable, component::Size};
 
 /// A time field: the parts of a [`TimeFieldState`]'s time in a box drawn as an input is.
@@ -124,7 +124,7 @@ impl RenderOnce for TimeField {
                 theme.field_edge(focused)
             })
             .text_color(theme.ink())
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))

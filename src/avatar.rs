@@ -12,7 +12,7 @@ use crate::icon::IconName;
 use crate::styled::StyledExt as _;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
-use crate::theme::{ActiveTheme as _, Fill, MONO, Stroke, Tone};
+use crate::theme::{ActiveTheme as _, Fill, Stroke, Tone, mono};
 use crate::theme::{sized, unit_in};
 use crate::{Sizable, component::Size};
 
@@ -43,7 +43,7 @@ fn initials(name: &str) -> String {
 fn narrowed(letters: &SharedString, room: Pixels, window: &Window) -> Option<Pixels> {
     let size = unit_in(window, Step::Mono.size());
     let style = TextStyle {
-        font_family: MONO.into(),
+        font_family: mono(),
         ..window.text_style()
     };
     let run = style.to_run(letters.len());
@@ -180,7 +180,7 @@ impl RenderOnce for Avatar {
                         - px(2. * Stroke::Hair.px());
                     div()
                         .step(if side < 32. { Step::Small } else { Step::Mono })
-                        .font_family(MONO)
+                        .font_family(mono())
                         .tone(Tone::Ink, &theme)
                         .whitespace_nowrap()
                         .when_some(

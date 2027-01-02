@@ -997,7 +997,7 @@ mod tests {
         assert_eq!(draw(true), draw(false));
     }
 
-    /// An alert over the window: on the scrim, with the focus inside, Return answers it and it closes.
+    /// An alert over the window: on the scrim, with the focus on Cancel, Return and Escape answer it and it closes.
     #[gpui::test]
     fn an_alert_over_the_window_answers_and_closes(cx: &mut TestAppContext) {
         let (behind, mut window) = opened(cx);
@@ -1041,13 +1041,15 @@ mod tests {
         window.simulate_click(gpui::point(px(5.), px(5.)), gpui::Modifiers::none());
         window.run_until_parked();
         assert!(window.update(WindowExt::has_active_dialog));
-        press(&mut window, "enter");
-        assert!(!window.update(WindowExt::has_active_dialog));
-        ask(&mut window, &ran);
-        press(&mut window, "tab");
-        press(&mut window, "escape");
-        assert!(!window.update(WindowExt::has_active_dialog));
-        assert_eq!(*ran.borrow(), ["ok", "cancel"]);
+        // It opens on Cancel. Return presses the button that has the focus.
+        for keys in [&["enter"][..], &["tab", "enter"], &["tab", "escape"]] {
+            for key in keys {
+                press(&mut window, key);
+            }
+            assert!(!window.update(WindowExt::has_active_dialog), "{keys:?}");
+            ask(&mut window, &ran);
+        }
+        assert_eq!(*ran.borrow(), ["cancel", "ok", "cancel"]);
     }
 
     /// The danger alert over the window, in both looks.

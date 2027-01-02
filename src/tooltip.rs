@@ -15,7 +15,7 @@ use crate::draw::{Outline, Radius};
 use crate::hover::Hover;
 use crate::motion::{self, Pace};
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, SANS, floats};
+use crate::theme::{ActiveTheme as _, floats, sans};
 
 pub use gpui_base::Placement;
 
@@ -372,7 +372,7 @@ impl RenderOnce for TooltipLabel {
             .border_color(theme.hair())
             .rounded(Outline::of(Radius::Key).radius())
             .bg(theme.plate())
-            .font_family(SANS)
+            .font_family(sans())
             .text_size(unit(TEXT_SIZE))
             .font_weight(FontWeight::MEDIUM)
             .line_height(unit(line))

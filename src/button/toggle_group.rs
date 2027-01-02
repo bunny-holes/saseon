@@ -16,7 +16,7 @@ use crate::draw::{Fade, Outline, Radius, Stroke, focus_visible};
 use crate::theme::sized;
 use crate::theme::unit;
 
-use crate::theme::{ActiveTheme as _, SANS, Theme, turned};
+use crate::theme::{ActiveTheme as _, Theme, sans, turned};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -393,7 +393,7 @@ impl Look {
                 .bg(theme.panel())
         };
         group
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::MEDIUM)
             .text_size(unit(if height(self.size) < 36. { 12. } else { 14. }))
             .line_height(unit(14.))

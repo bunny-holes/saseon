@@ -4,6 +4,10 @@
 //! A font has one job. A place or a measure is set in saseon's own lettering ([`STENCIL`]), a thing's name in
 //! [`DISPLAY`], a sentence in [`SANS`] and a fact in [`MONO`].
 
+use std::cell::RefCell;
+
+use gpui::SharedString;
+
 /// The font of a place and of a measure: saseon's own lettering, cut as a stencil is, whose figures are all one width.
 /// It has the capitals of the languages written in Latin letters, which small letters show, the figures and the marks
 /// beside them. A letter it lacks, Korean among them, is set in the system's font as bold as it is. It is never set
@@ -18,6 +22,29 @@ pub const SANS: &str = "Inter Tight";
 
 /// The font of facts: an address, a value, a unit, the small upper-case lines under a name.
 pub const MONO: &str = "JetBrains Mono";
+
+thread_local! {
+    /// The faces of sentences and of facts that the app chose, for everything drawn on this thread, the app's own.
+    static CHOSEN: RefCell<[SharedString; 2]> = const {
+        RefCell::new([SharedString::new_static(SANS), SharedString::new_static(MONO)])
+    };
+}
+
+/// The face sentences are set in now: [`SANS`], or the one
+/// [`Theme::set_typography`](crate::theme::Theme::set_typography) was given.
+pub fn sans() -> SharedString {
+    CHOSEN.with_borrow(|[sans, _]| sans.clone())
+}
+
+/// The face facts are set in now: [`MONO`], or the one
+/// [`Theme::set_typography`](crate::theme::Theme::set_typography) was given.
+pub fn mono() -> SharedString {
+    CHOSEN.with_borrow(|[_, mono]| mono.clone())
+}
+
+pub(super) fn choose(sans: SharedString, mono: SharedString) {
+    CHOSEN.set([sans, mono]);
+}
 
 /// A named step of text: its font, size, weight and line height. saseon's `ThemeStyled::step` sets one on any element;
 /// its colour is a [`Tone`](crate::theme::Tone).
@@ -89,7 +116,7 @@ impl Step {
         }
     }
 
-    /// The step's font family.
+    /// The step's font family, where the app chose no other ([`Self::font`] has the one it is set in).
     pub const fn family(self) -> &'static str {
         match self {
             Self::Small | Self::Label | Self::Body | Self::Strong | Self::Lead | Self::Title => {
@@ -145,9 +172,14 @@ impl Step {
     }
 
     /// The family, the size and the line height in pixels, and the weight of the step, as GPUI takes them.
-    pub fn font(self) -> (&'static str, f32, f32, gpui::FontWeight) {
+    pub fn font(self) -> (SharedString, f32, f32, gpui::FontWeight) {
+        let family = match self.family() {
+            SANS => sans(),
+            MONO => mono(),
+            family => family.into(),
+        };
         (
-            self.family(),
+            family,
             self.size(),
             self.line_height(),
             gpui::FontWeight(f32::from(self.weight())),
@@ -158,6 +190,23 @@ impl Step {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Sentences and facts take the faces the app chose, and names and places keep saseon's.
+    #[gpui::test]
+    fn the_steps_follow_the_apps_faces(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            crate::init(cx);
+            assert_eq!((sans(), mono()), (SANS.into(), MONO.into()));
+            let mut faces = crate::theme::TypographyTokens::default();
+            faces.sans = "Pretendard".into();
+            faces.mono = "Menlo".into();
+            crate::Theme::set_typography(faces, cx);
+        });
+        assert_eq!(Step::Body.font().0, "Pretendard");
+        assert_eq!(Step::Value.font().0, "Menlo");
+        assert_eq!(Step::Name.font().0, DISPLAY);
+        assert_eq!(Step::Figure.font().0, STENCIL);
+    }
 
     #[test]
     fn the_steps_of_a_font_grow_from_the_smallest() {

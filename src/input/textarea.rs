@@ -12,7 +12,7 @@ use super::dress;
 use crate::draw::{self, Fade, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, SANS};
+use crate::theme::{ActiveTheme as _, sans};
 use crate::{Disableable, Sizable, component::Size};
 
 /// GPUI Kit's `Textarea` in saseon's lines: several lines to type into, framed as an [`super::Input`] is, a hair line
@@ -257,7 +257,7 @@ impl RenderOnce for Textarea {
                         .rounded(shape.radius())
                 })
             })
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))
