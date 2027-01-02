@@ -36,7 +36,7 @@ use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Danger, Fill, Role, SANS, Theme};
+use crate::theme::{ActiveTheme as _, Danger, Fill, Role, Theme, sans};
 use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
@@ -1450,7 +1450,7 @@ impl RenderOnce for Button {
                     b.border_1()
                 }
             })
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::MEDIUM)
             .text_size(unit(text(self.size)))
             // A label that gives way is clipped to its line, which must hold what hangs under the letters.

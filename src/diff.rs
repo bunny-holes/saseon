@@ -15,7 +15,7 @@ use crate::Sizable as _;
 use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Radius, focus_ring};
 use crate::icon::IconName;
-use crate::theme::{MONO, Role, Shade, Theme};
+use crate::theme::{Role, Shade, Theme, mono};
 
 pub use saseon_kit::diff::{
     Diff, DiffAnnotation, DiffChangeIndicator, DiffConflict, DiffConflictResolution,
@@ -42,7 +42,7 @@ pub(crate) fn theme(theme: &Theme) -> DiffTheme {
     diff.foreground = theme.ink();
     diff.info = theme.pair(Role::Secondary, Shade::S700, Shade::S400);
     diff.list_hover = theme.hover(theme.panel());
-    diff.mono_font_family = MONO.into();
+    diff.mono_font_family = mono();
     diff.mono_font_size = px(13.);
     diff.muted = theme.panel2();
     // A step past the muted ink: the line numbers sit on the tint of an added or removed line, where `muted` falls

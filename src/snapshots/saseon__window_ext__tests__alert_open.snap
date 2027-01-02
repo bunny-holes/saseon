@@ -6,10 +6,10 @@ Window
   Group
     Group
       Button "Settings"  on_action=Click,Focus
-  AlertDialog "Remove this one?"  description="This only changes the example." on_action=Focus  focused
+  AlertDialog "Remove this one?"  description="This only changes the example." on_action=Focus
     Heading "Remove this one?"  level=2
     Label  value="This only changes the example."
-    Button "Cancel"  on_action=Click,Focus
+    Button "Cancel"  on_action=Click,Focus  focused
     Button "Remove"  on_action=Click,Focus
 
 window-view  hidden

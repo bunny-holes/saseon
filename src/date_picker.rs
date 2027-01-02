@@ -45,7 +45,7 @@ use crate::icon::IconName;
 use crate::popover::{GAP, floating};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, SANS, floats};
+use crate::theme::{ActiveTheme as _, floats, sans};
 use crate::time_field::{HourCycle, TimeField, TimeFieldEvent, TimeFieldState, TimePrecision};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -676,7 +676,7 @@ impl RenderOnce for DatePicker {
                     .border_1()
                     .border_color(theme.field_edge(focused))
             })
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))

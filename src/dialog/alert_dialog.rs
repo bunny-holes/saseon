@@ -9,9 +9,8 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use super::{
-    CANCEL_FIRST, CANCEL_FIRST_BUTTONS, CancelOnReturn, Close, Closed, ContentBuilder,
-    DialogButtonProps, DialogContent, DialogEntrance, DialogProps, Layer, answers, cast,
-    plain_text, veil,
+    ANSWERS, CANCEL_FIRST, CancelOnReturn, Close, Closed, ContentBuilder, DialogButtonProps,
+    DialogContent, DialogEntrance, DialogProps, Layer, answers, cast, plain_text, veil,
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
@@ -19,7 +18,7 @@ use crate::draw::{Border, Lift, Outline, Radius, chosen_plate};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme, floats, making_floating};
+use crate::theme::{ActiveTheme as _, DISPLAY, Danger, Theme, floats, making_floating, sans};
 use crate::window_ext::WindowExt as _;
 use crate::{Disableable as _, Sizable as _, component::Size};
 
@@ -32,10 +31,11 @@ use crate::{Disableable as _, Sizable as _, component::Size};
 /// and draws that one's body from [`Self::content`]. [`Self::on_ok`] and [`Self::on_cancel`] say whether it closes, as
 /// they do unless told, and [`Self::on_close`] runs once it has. A press on the scrim never answers it.
 ///
-/// The go-ahead button is its default and Cancel its cancel button: while the focus is inside the dialog, Return runs
+/// The go-ahead button is its default and Cancel its cancel button: as the dialog opens, Return runs
 /// [`Self::on_ok`] and Escape [`Self::on_cancel`] ([`keys::Confirm`] and [`keys::Cancel`] in [`keys::DIALOG`]), with a
-/// keyboard `ClickEvent`, and Space presses the focused button. [`Self::cancel_first`] opens it on Cancel, and leaves
-/// Return to the focused button too. Drawn where the app puts it instead, it is a specimen: with none of the three
+/// keyboard `ClickEvent`. Once a button of its own has the focus, Return and Space press that one. Over the window, a
+/// question whose go-ahead is anything but [`ButtonVariant::Primary`], as one that deletes is, opens on Cancel, as one
+/// of [`Self::cancel_first`] does. Drawn where the app puts it instead, it is a specimen: with none of the three
 /// callbacks its buttons are disabled, and with any it answers in place, closing nothing.
 #[derive(IntoElement)]
 pub struct AlertDialog {
@@ -397,7 +397,12 @@ impl RenderOnce for AlertDialog {
             || buttons.on_close.is_some();
         let answer: Answers = live.then(|| answers(&buttons, take_away));
         // Cancel comes first among the dialog's own two buttons alone, where they answer.
-        let cancel_first = self.cancel_first
+        // One in a page of the app's takes the focus only when it is told to.
+        let risky = host.is_some()
+            && buttons
+                .ok_variant
+                .is_some_and(|variant| variant != ButtonVariant::Primary);
+        let cancel_first = (self.cancel_first || risky)
             && live
             && buttons.show_cancel == Some(true)
             && self.content.is_none()
@@ -490,6 +495,7 @@ impl RenderOnce for AlertDialog {
                 let cancel = answer.as_ref().map(|(_, cancel)| cancel.clone());
                 dialog.child(
                     div()
+                        .key_context(ANSWERS)
                         .absolute()
                         .top(unit(CLOSE_TOP))
                         .right(unit(CLOSE_RIGHT))
@@ -650,7 +656,7 @@ fn sentence(detail: AnyElement, words: Option<SharedString>, theme: &Theme) -> A
     let text = div()
         .debug_selector(|| "ask-detail".to_owned())
         .mt(unit(DETAIL_TOP))
-        .font_family(SANS)
+        .font_family(sans())
         .font_weight(FontWeight::NORMAL)
         .text_size(unit(DETAIL_SIZE))
         .line_height(unit(DETAIL_LINE_HEIGHT))
@@ -701,10 +707,9 @@ fn commands(
     let row = rule(theme);
     if let Some((confirm, cancel)) = answer {
         return row
-            .when(first.is_some(), |row| {
-                row.key_context(CANCEL_FIRST_BUTTONS)
-                    .capture_key_down(leave_held)
-            })
+            // Return presses the button that has the focus, in place of answering for the other one.
+            .key_context(ANSWERS)
+            .when(first.is_some(), |row| row.capture_key_down(leave_held))
             .when(show_cancel, |row| {
                 row.child(
                     Button::new("ask-cancel")
@@ -772,7 +777,7 @@ fn command(
             // 1px as padding and the plate stands on the whole of it.
             .px(unit(COMMAND_BORDER + COMMAND_PADDING))
             .whitespace_nowrap()
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(unit(COMMAND_TEXT))
             .line_height(unit(COMMAND_TEXT))
@@ -986,10 +991,10 @@ mod tests {
         }
     }
 
-    /// With the focus inside the dialog, Return runs its default button and Escape its cancel button, whichever button
-    /// has the focus; Space presses the focused one. With the focus outside it, neither key answers.
+    /// With the focus inside the dialog, Return and Space press the button that has it and Escape cancels. With the
+    /// focus outside it, neither key answers.
     #[gpui::test]
-    fn return_answers_yes_and_escape_cancels_inside_the_dialog(cx: &mut TestAppContext) {
+    fn return_presses_the_focused_button_and_escape_cancels(cx: &mut TestAppContext) {
         cx.update(|cx| {
             cx.set_global(Theme::new(&Scheme::SASEON, ThemeMode::Light));
             crate::app::install(cx, crate::app::Commands::new("Example"));
@@ -998,25 +1003,21 @@ mod tests {
         let answers = |window: &mut VisualTestContext| {
             probe.read_with(window, |probe, _| probe.answers.clone())
         };
-        window.simulate_keystrokes("enter escape");
+        type_keys(&mut window, "enter escape");
         assert_eq!(answers(&mut window), Vec::<bool>::new());
-        // The first stop is Cancel.
-        window.simulate_keystrokes("tab");
-        window.simulate_keystrokes("enter");
-        assert_eq!(answers(&mut window), [true]);
-        window.simulate_keystrokes("escape");
-        assert_eq!(answers(&mut window), [true, false]);
-        // GPUI's keystroke helper simulates only key-down. A press happens on release.
-        window.simulate_keystrokes("space");
-        window.update(|window, cx| {
-            window.dispatch_event(
-                gpui::PlatformInput::KeyUp(gpui::KeyUpEvent {
-                    keystroke: gpui::Keystroke::parse("space").expect("Space is a key name"),
-                }),
-                cx,
-            );
-        });
-        assert_eq!(answers(&mut window), [true, false, false]);
+        // The first stop is Cancel, and the go-ahead comes after it.
+        for (keys, said) in [
+            ("tab enter", false),
+            ("space", false),
+            ("escape", false),
+            ("tab enter", true),
+            ("space", true),
+            ("escape", false),
+        ] {
+            type_keys(&mut window, keys);
+            assert_eq!(answers(&mut window).last(), Some(&said), "{keys}");
+        }
+        assert_eq!(answers(&mut window).len(), 6);
     }
 
     /// A question the app asks while it holds it `open`, as GPUI Kit's habit has an app write one: `gives` says which
@@ -1130,8 +1131,7 @@ mod tests {
     fn on_close_runs_after_either_answer(cx: &mut TestAppContext) {
         let (probe, mut window) = asked(cx, (true, true));
 
-        window.simulate_keystrokes("tab enter");
-        window.run_until_parked();
+        type_keys(&mut window, "tab tab enter");
         assert_eq!(ran(&probe, &mut window), ["ok", "close"]);
 
         reopen(&probe, &mut window);

@@ -544,7 +544,7 @@ mod scene_tests {
                 .child(Label::micro("PORT").text_color(theme.muted()))
                 .child(
                     div()
-                        .font_family(crate::theme::MONO)
+                        .font_family(crate::theme::mono())
                         .text_size(px(11.))
                         .line_height(px(11.))
                         .text_color(theme.ink())

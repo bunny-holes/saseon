@@ -21,7 +21,7 @@ pub(super) const EXAMPLES: [&str; 2] = ["alert-dialog", "over-the-window"];
 )]
 pub(super) const KEYS: [(&str, &str); 3] = [
     ("Tab", "focus_answer"),
-    ("Return", "answer_yes"),
+    ("Return", "answer_focused"),
     ("Escape", "answer_no"),
 ];
 
@@ -103,14 +103,14 @@ fn over_the_window() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-    use saseon::test as snap;
+    use saseon::test::{self as snap, TestWindowExt as _};
     use saseon::{TestAppContext, VisualTestContext};
 
     use super::super::Part;
     use super::super::tests::open;
 
     #[saseon::test]
-    fn tab_reaches_an_answer_return_says_yes_and_escape_no(cx: &mut TestAppContext) {
+    fn tab_reaches_an_answer_return_presses_it_and_escape_says_no(cx: &mut TestAppContext) {
         let (demo, mut window) = open(cx, Part::AlertDialog, "alert-dialog");
         let answer = |window: &mut VisualTestContext| demo.read_with(window, |demo, _| demo.answer);
         // Tab: the first stop is Cancel.
@@ -121,9 +121,10 @@ mod tests {
                 .any(|line| line.contains("\"Cancel\"") && line.ends_with("focused")),
             "{tree}"
         );
-        // Return answers yes, whichever answer has the focus.
-        window.simulate_keystrokes("enter");
-        assert_eq!(answer(&mut window), Some(true));
+        // Return presses the answer that has the focus.
+        window.update(|window, cx| window.press("enter", cx));
+        window.run_until_parked();
+        assert_eq!(answer(&mut window), Some(false));
         // Ask again; Escape answers no.
         demo.update(&mut window, |demo, cx| {
             demo.answer = None;

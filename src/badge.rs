@@ -8,7 +8,7 @@ use gpui::{
 use crate::a11y::static_text;
 use crate::styled::ThemeStyled as _;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Fill, MONO};
+use crate::theme::{ActiveTheme as _, Fill, mono};
 use crate::{Sizable, component::Size};
 
 /// What a badge shows.
@@ -172,7 +172,7 @@ impl RenderOnce for Badge {
                     .right(unit(-side / 2.))
                     .bg(back)
                     .text_color(ink)
-                    .font_family(MONO)
+                    .font_family(mono())
                     .text_size(unit(figure))
                     .line_height(unit(side))
                     .tabular()

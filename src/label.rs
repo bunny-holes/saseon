@@ -11,7 +11,7 @@ use gpui::{
 use crate::styled::ThemeStyled as _;
 use crate::text::{Step, spaced_line};
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, MONO};
+use crate::theme::{ActiveTheme as _, mono};
 use gpui::{StatefulInteractiveElement as _, prelude::FluentBuilder as _};
 use gpui_base::{TestSupportExt as _, TestTextExt as _};
 
@@ -132,7 +132,7 @@ impl Label {
         let mut label = Self::new(text).letter_spacing(MICRO_SPACING);
         label.base = label
             .base
-            .font_family(MONO)
+            .font_family(mono())
             .text_size(unit(MICRO_SIZE))
             .font_weight(FontWeight::MEDIUM)
             .line_height(unit(MICRO_SIZE * MICRO_LINE_HEIGHT));

@@ -13,7 +13,7 @@ use crate::callback::Callback;
 use crate::draw::{Fade, Radius, focus_ring, focus_visible};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, MONO, SANS, Tone};
+use crate::theme::{ActiveTheme as _, Tone, mono, sans};
 use crate::tooltip::{Placement, with_tooltip};
 use crate::{Disableable, Sizable, component::Size};
 
@@ -286,7 +286,7 @@ impl Chip {
             .border_color(line)
             .bg(back)
             .text_color(fore)
-            .font_family(SANS)
+            .font_family(sans())
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(14.))
@@ -328,7 +328,7 @@ impl Chip {
                         .px(unit(if small { 7. } else { 10. }))
                         .border_l_1()
                         .border_color(line)
-                        .font_family(MONO)
+                        .font_family(mono())
                         .font_weight(FontWeight::NORMAL)
                         // Every mono letter is as wide as a figure, so spaces keep the room.
                         .child(format!("{count:>room$}", room = self.room)),

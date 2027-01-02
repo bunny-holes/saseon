@@ -18,7 +18,7 @@ use crate::button::{Button, ButtonVariants as _};
 use crate::draw::{Border, Lift, Outline, Radius, focus_visible};
 use crate::icon::IconName;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
+use crate::theme::{ActiveTheme as _, Fill, Theme, mono, sans};
 use crate::{Sizable as _, component::Size};
 
 pub use crate::theme::{NotificationDelivery, NotificationSettings};
@@ -453,7 +453,7 @@ impl Notification {
                     .flex_1()
                     .min_w_0()
                     .gap(unit(2.))
-                    .font_family(SANS)
+                    .font_family(sans())
                     .text_size(unit(TEXT_SIZE))
                     .line_height(unit(TEXT_LINE_HEIGHT))
                     .when_some(self.title.clone(), |words, title| {
@@ -635,7 +635,7 @@ fn text(index: usize, part: SharedString) -> impl IntoElement {
         .min_w_0()
         .whitespace_nowrap()
         .text_ellipsis()
-        .font_family(MONO)
+        .font_family(mono())
         .font_weight(FontWeight::NORMAL)
         .text_size(unit(TEXT_SIZE))
         .line_height(unit(TEXT_LINE_HEIGHT))

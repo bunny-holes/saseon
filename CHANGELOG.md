@@ -9,6 +9,14 @@ says so here with how to move.
 
 ### Changed
 
+- **Return in an `AlertDialog` presses the button that has the focus**, as in GPUI Kit's next release. It ran `on_ok`
+  wherever the focus was, so a Return on Cancel went ahead. Over the window, a question whose go-ahead is anything but
+  `ButtonVariant::Primary` opens on Cancel, so the first Return cancels: give a question that deletes
+  `ButtonVariant::Danger`. An explicit `keys::Confirm` still goes ahead (#159).
+- **The parts follow the faces of `Theme::set_typography`.** Buttons, fields, lists and the other parts were set in Inter
+  Tight and JetBrains Mono whatever the app chose. Read the faces in use with `theme::sans()` and `theme::mono()`.
+  `Step::font` gives a `SharedString`. Names and places keep saseon's own faces.
+
 - **Saseon has no line language any more. Every part is an ordinary box**: soft corners, a hairline where it needs an
   edge, and a wide shadow under what floats. Cut corners, hatching, crosshair marks, selection brackets and hard shadows
   are gone, and so is every choice between looks. There is one look, and a `Scheme` colours it. Parts are drawn as GPUI

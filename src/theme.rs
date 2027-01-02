@@ -36,14 +36,16 @@ pub(crate) struct UseTypography;
 impl gpui::Global for UseTypography {}
 
 impl Theme {
-    /// Set the default font families and sizes for every window and for the
-    /// editor. The body size becomes the window's rem unit. This survives
+    /// Set the font families and sizes for every window, for the parts and for the
+    /// editor. The body size becomes the window's rem unit. The faces of names and
+    /// places stay saseon's. This survives
     /// changes of palette and light/dark mode.
     pub fn set_typography(typography: TypographyTokens, cx: &mut App) {
         let active = cx.has_global::<UseTypography>();
         if active && cx.global::<gpui_base::Theme>().tokens.typography == typography {
             return;
         }
+        step::choose(typography.sans.clone(), typography.mono.clone());
         gpui_base::Theme::global_mut(cx).tokens.typography = typography;
         if !active {
             cx.set_global(UseTypography);
@@ -54,7 +56,7 @@ impl Theme {
 pub use scheme::{Palette, Role, Scheme, Shade};
 pub use space::{Space, unit};
 pub(crate) use space::{sized, unit_in};
-pub use step::{DISPLAY, MONO, SANS, STENCIL, Step};
+pub use step::{DISPLAY, MONO, SANS, STENCIL, Step, mono, sans};
 pub use token::{Pairing, ThemeMode, Token};
 pub use tone::{Color, Fill, Tone};
 

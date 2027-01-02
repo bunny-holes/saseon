@@ -11,7 +11,7 @@ use crate::callback::Callback;
 use crate::draw::{ControlFace, Fade, Made, focus_visible};
 use crate::styled::StyledExt as _;
 use crate::theme::unit_in;
-use crate::theme::{ActiveTheme as _, SANS, Theme};
+use crate::theme::{ActiveTheme as _, Theme, sans};
 use crate::{Sizable, component::Size};
 
 /// The measures of a switch at one size: its box, and the line with a label.
@@ -284,7 +284,7 @@ impl RenderOnce for Switch {
                     .text_ellipsis()
                     .when(self.disabled, |title| title.opacity(Fade::Disabled.share()))
                     .flex_1()
-                    .font_family(SANS)
+                    .font_family(sans())
                     .text_size(px(measures.title))
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(px(measures.title * LEADING))

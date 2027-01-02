@@ -54,9 +54,9 @@ const BORDER: f32 = 1.;
 /// How far the scrim keeps the frame from the window's edges.
 pub(crate) const MARGIN: f32 = 16.;
 
-/// An alert that opens on Cancel, and the row where Return presses the focused button.
+/// An alert that opens on Cancel, and the buttons of any alert, where Return presses the one that has the focus.
 const CANCEL_FIRST: &str = "SaseonCancelFirst";
-const CANCEL_FIRST_BUTTONS: &str = "SaseonCancelFirstButtons";
+const ANSWERS: &str = "SaseonAnswers";
 const DIALOG_ACTION: &str = "SaseonDialogAction";
 
 /// A plain Return that no control took. Keep it distinct from an explicit Confirm and from Escape,
@@ -69,7 +69,7 @@ pub(crate) fn init(cx: &mut App) {
     let action = format!("{CANCEL_FIRST} > {DIALOG_ACTION}");
     cx.bind_keys([
         KeyBinding::new("enter", CancelOnReturn, Some(CANCEL_FIRST)),
-        KeyBinding::new("enter", NoAction, Some(CANCEL_FIRST_BUTTONS)),
+        KeyBinding::new("enter", NoAction, Some(ANSWERS)),
         KeyBinding::new("enter", Confirm { secondary: false }, Some(&action)),
         KeyBinding::new("space", Confirm { secondary: false }, Some(&action)),
     ]);

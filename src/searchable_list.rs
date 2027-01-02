@@ -22,7 +22,7 @@ use crate::space::Space;
 use crate::styled::ThemeStyled as _;
 use crate::text::Step;
 use crate::theme::sized;
-use crate::theme::{ActiveTheme as _, SANS, Theme, Tone, floats, making_floating};
+use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating, sans};
 use crate::theme::{unit, unit_in};
 use crate::{Sizable as _, component::Size};
 
@@ -752,7 +752,7 @@ pub(crate) fn field<S: Chooser>(
                 .border_1()
                 .border_color(theme.field_edge(focused))
         })
-        .font_family(SANS)
+        .font_family(sans())
         .font_weight(FontWeight::NORMAL)
         .text_size(unit(if small { 12. } else { 14. }))
         .line_height(unit(if small { 16. } else { 20. }))
