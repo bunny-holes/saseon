@@ -37,7 +37,11 @@ quad       #ffffff    345,82 16x2.84              corners 8
 quad       #ffffff    345,84.84 2.84x10.31        corners 8
 quad       #ffffff    347.84,84.84 10.31x10.31
 quad       #ffffff    358.16,84.84 2.84x10.31     corners 8
-quad       #874f17    20,86 8x8
+quad       #874f17    20,86 8x1.67                corners 4
+quad       #874f17    20,87.67 1.67x4.66          corners 4
+quad       #874f17    21.67,87.67 4.66x4.66
+quad       #874f17    26.33,87.67 1.67x4.66       corners 4
+quad       #874f17    20,92.33 8x1.67             corners 4
 quad       #ffffff    345,95.16 16x2.84           corners 8
 quad       #f5a34d    325,99.08 39x1.92           corners 11
 quad       #f5a34d00  368,101.49 37x2.51          border 1 #f5a34d corners 6

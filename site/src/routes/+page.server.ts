@@ -50,7 +50,7 @@ export const load: PageServerLoad = () => {
     tokens: themePairs(tokenRs),
     type: { steps: textSteps(stepRs), lettering: lettering(drawingRs) },
     form: {
-      cuts: formSteps(formRs, "Chamfer", "px"),
+      radii: formSteps(formRs, "Radius", "px"),
       lifts: formSteps(formRs, "Lift", "px"),
       strokes: formSteps(formRs, "Stroke", "px"),
       paces: formSteps(formRs, "Pace", "ms"),

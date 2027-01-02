@@ -32,6 +32,16 @@ quad  #f5a34d00  287,190.96 2.96x50.07       border 1 #f5a34d corners 6
 quad  #f5a34d00  340.04,190.96 2.96x50.07    border 1 #f5a34d corners 6
 quad  #f5a34d00  287,241.04 56x2.96          border 1 #f5a34d corners 6
 quad  #f5a34d    287,241.74 56x2.26          corners 6
+quad  #dcd6cd    104,262.5 239x0.5           corners 2.5
+quad  #8a4b01    104,262.5 179x0.5           corners 2.5
+quad  #dcd6cd    104,263 2.95x4              corners 2.5
+quad  #8a4b01    104,263 2.93x4              corners 2.5
+quad  #8a4b01    106.93,263 173.14x4
+quad  #dcd6cd    106.95,263 233.1x4
+quad  #8a4b01    280.07,263 2.93x4           corners 2.5
+quad  #dcd6cd    340.05,263 2.95x4           corners 2.5
+quad  #dcd6cd    104,267 239x0.5             corners 2.5
+quad  #8a4b01    104,267 179x0.5             corners 2.5
 quad  #f4f0ea    84,287.66 279x2.34          corners 10
 quad  #f4f0ea    84,306 279x0.78             corners 8
 quad  #8a4b0100  84,306 279x1.75             border 1 #8a4b01 corners 8
@@ -73,8 +83,6 @@ quad  #dcd6cd    384,697 816x1
 quad  #f5a34d00  271,704.02 76x1.98          border 1 #f5a34d corners 6
 quad  #f5a34d    271,704.92 76x1.08          corners 6
 quad  #ffffff    84,725.22 279x0.78          corners 8
-path  #8a4b01    104,260 182.76x10           edges 140
-path  #dcd6cd    279.78,260 62.22x10         edges 44
 path  #6b655ecc  266.54,590.5 10.96x11       edges 46 curved
 text  #6b655e    408,23.5 64.5x8.5           glyphs 9
 text  #6b655e    497,23.5 79x8.5             glyphs 11

@@ -190,7 +190,7 @@ export interface FormStep {
   value: number;
 }
 
-/** The steps of `scale` (`Chamfer`, `Lift`, `Stroke`, `Pace`) in src/theme/form.rs, each with what its `read` (`px`, `ms`) gives. */
+/** The steps of `scale` (`Radius`, `Lift`, `Stroke`, `Pace`) in src/theme/form.rs, each with what its `read` (`px`, `ms`) gives. */
 export function formSteps(formRs: string, scale: string, read: string): FormStep[] {
   const path = "src/theme/form.rs";
   const item = between(formRs, `impl ${scale} {`, "\n}\n", path);

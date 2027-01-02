@@ -3,23 +3,99 @@ source: src/meter.rs
 expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(190.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 240x190
-quad  #1f1c1a    0,0 220x190
-path  #ffffff    10,10 92.82x16       edges 40
-path  #4a443e    90.91,10 117.09x16   edges 52
-path  #ffffff    10,36 149.45x16      edges 68
-path  #4a443e    147.55,36 20x16      corners 163.55,36 167.55,36 151.55,52 147.55,52
-path  #aca59dcc  155.64,36 54.36x16   edges 20
-path  #ffffff    10,62 157.55x16      edges 72
-path  #facc15    155.64,62 38.18x16   edges 12
-path  #aca59dcc  179.91,62 30.09x16   edges 8
-path  #ffffff    10,88 109x16         edges 48
-path  #4a443e    107.09,88 100.91x16  edges 44
-path  #ffffff    10,114 103.5x6       edges 80
-path  #4a443e    110.53,114 58.26x6   edges 44
-path  #aca59dcc  165.82,114 44.18x6   edges 32
-path  #ffffff    10,130 102.97x10     edges 76
-path  #4a443e    106.03,130 62.54x10  edges 44
-path  #aca59dcc  161.62,130 48.38x10  edges 32
-path  #ffffff    10,150 108.95x24     edges 44
-path  #4a443e    99.05,150 76.57x24   edges 28
-path  #aca59dcc  155.71,150 54.29x24  edges 16
+quad  #1f1c1a  0,0 220x190
+quad  #4a443e  10,14 200x0.5              corners 4
+quad  #ffffff  10,14 84x0.52              corners 4
+quad  #4a443e  10,14.5 4.34x6.99          corners 4
+quad  #4a443e  14.34,14.5 191.32x6.99
+quad  #4a443e  205.66,14.5 4.34x6.99      corners 4
+quad  #ffffff  10,14.52 4.12x6.96         corners 4
+quad  #ffffff  14.12,14.52 75.76x6.96
+quad  #ffffff  89.88,14.52 4.12x6.96      corners 4
+quad  #ffffff  10,21.48 84x0.52           corners 4
+quad  #4a443e  10,21.5 200x0.5            corners 4
+quad  #aca59d  169,36 2x1.38              corners 1
+quad  #aca59d  169,37.38 0.51x13.25       corners 1
+quad  #aca59d  169.51,37.38 0.98x13.25
+quad  #aca59d  170.49,37.38 0.51x13.25    corners 1
+quad  #4a443e  10,40 200x0.5              corners 4
+quad  #ffffff  10,40 144x0.51             corners 4
+quad  #4a443e  10,40.5 4.34x6.99          corners 4
+quad  #4a443e  14.34,40.5 191.32x6.99
+quad  #4a443e  205.66,40.5 4.34x6.99      corners 4
+quad  #ffffff  10,40.51 4.28x6.99         corners 4
+quad  #ffffff  14.28,40.51 135.44x6.99
+quad  #ffffff  149.72,40.51 4.28x6.99     corners 4
+quad  #ffffff  10,47.49 144x0.51          corners 4
+quad  #4a443e  10,47.5 200x0.5            corners 4
+quad  #aca59d  169,50.62 2x1.38           corners 1
+quad  #aca59d  169,62 2x1.38              corners 1
+quad  #aca59d  169,63.38 0.51x13.25       corners 1
+quad  #aca59d  169.51,63.38 0.98x13.25
+quad  #aca59d  170.49,63.38 0.51x13.25    corners 1
+quad  #4a443e  10,66 200x0.5              corners 4
+quad  #facc15  10,66 182x0.5              corners 4
+quad  #4a443e  10,66.5 4.34x6.99          corners 4
+quad  #facc15  10,66.5 4.32x6.99          corners 4
+quad  #facc15  14.32,66.5 173.35x6.99
+quad  #4a443e  14.34,66.5 191.32x6.99
+quad  #facc15  187.68,66.5 4.32x6.99      corners 4
+quad  #4a443e  205.66,66.5 4.34x6.99      corners 4
+quad  #4a443e  10,73.5 200x0.5            corners 4
+quad  #facc15  10,73.5 182x0.5            corners 4
+quad  #aca59d  169,76.62 2x1.38           corners 1
+quad  #4a443e  10,92 200x0.5              corners 4
+quad  #ffffff  10,92 100x0.51             corners 4
+quad  #4a443e  10,92.5 4.34x6.99          corners 4
+quad  #4a443e  14.34,92.5 191.32x6.99
+quad  #4a443e  205.66,92.5 4.34x6.99      corners 4
+quad  #ffffff  10,92.51 4.18x6.97         corners 4
+quad  #ffffff  14.18,92.51 91.64x6.97
+quad  #ffffff  105.82,92.51 4.18x6.97     corners 4
+quad  #ffffff  10,99.49 100x0.51          corners 4
+quad  #4a443e  10,99.5 200x0.5            corners 4
+quad  #aca59d  169,114 2x1.18             corners 1
+quad  #aca59d  169,115.18 0.55x3.63       corners 1
+quad  #aca59d  169.55,115.18 0.9x3.63
+quad  #aca59d  170.45,115.18 0.55x3.63    corners 1
+quad  #4a443e  10,115.5 200x0.5           corners 1.5
+quad  #ffffff  10,115.5 100x0.5           corners 1.5
+quad  #4a443e  10,116 1.98x2              corners 1.5
+quad  #ffffff  10,116 1.96x2              corners 1.5
+quad  #ffffff  11.96,116 96.09x2
+quad  #4a443e  11.98,116 196.04x2
+quad  #ffffff  108.04,116 1.96x2          corners 1.5
+quad  #4a443e  208.02,116 1.98x2          corners 1.5
+quad  #4a443e  10,118 200x0.5             corners 1.5
+quad  #ffffff  10,118 100x0.5             corners 1.5
+quad  #aca59d  169,118.82 2x1.18          corners 1
+quad  #aca59d  169,130 2x1.3              corners 1
+quad  #aca59d  169,131.3 0.52x7.39        corners 1
+quad  #aca59d  169.52,131.3 0.96x7.39
+quad  #aca59d  170.48,131.3 0.52x7.39     corners 1
+quad  #4a443e  10,132.5 200x0.5           corners 2.5
+quad  #ffffff  10,132.5 100x0.5           corners 2.5
+quad  #4a443e  10,133 2.94x4              corners 2.5
+quad  #ffffff  10,133 2.88x3.99           corners 2.5
+quad  #ffffff  12.88,133 94.25x3.99
+quad  #4a443e  12.94,133 194.12x4
+quad  #ffffff  107.12,133 2.88x3.99       corners 2.5
+quad  #4a443e  207.06,133 2.94x4          corners 2.5
+quad  #4a443e  10,137 200x0.5             corners 2.5
+quad  #ffffff  10,137 100x0.5             corners 2.5
+quad  #aca59d  169,138.7 2x1.3            corners 1
+quad  #aca59d  169,150 2x1.42             corners 1
+quad  #aca59d  169,151.42 0.5x21.17       corners 1
+quad  #aca59d  169.5,151.42 0.99x21.17
+quad  #aca59d  170.5,151.42 0.5x21.17     corners 1
+quad  #4a443e  10,156 200x0.51            corners 6
+quad  #ffffff  10,156 100x0.54            corners 6
+quad  #4a443e  10,156.51 6.14x10.98       corners 6
+quad  #4a443e  16.14,156.51 187.72x10.98
+quad  #4a443e  203.86,156.51 6.14x10.98   corners 6
+quad  #ffffff  10,156.54 5.79x10.91       corners 6
+quad  #ffffff  15.79,156.54 88.43x10.91
+quad  #ffffff  104.21,156.54 5.79x10.91   corners 6
+quad  #ffffff  10,167.46 100x0.54         corners 6
+quad  #4a443e  10,167.49 200x0.51         corners 6
+quad  #aca59d  169,172.58 2x1.42          corners 1

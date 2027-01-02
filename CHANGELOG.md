@@ -30,7 +30,8 @@ says so here with how to move.
 - The plate, which says what is chosen, is a step of the panel with the ink on it, in place of the ink itself. A hairline
   is surface 300 in light and 700 in dark, in place of 500. A fill under the pointer moves a tenth toward the ink.
 - `Theme::raised` gives what floats a colour of its own, a step nearer than the panel.
-- `Progress` and `Slider` draw what is not yet in a plain colour.
+- `Meter` is a plain bar with a mark at its limit, in place of a row of leaning strokes. `Progress` and `Slider` draw what
+  is not yet in a plain colour.
 - In `web/line.css` the steps are `--radius-key`, `--radius-row` and `--radius-plate`, and the utilities
   `rounded-key`, `rounded-row` and `rounded-plate` take the place of `cut-*`. `hatch`, `cross` and `brackets` are gone.
 

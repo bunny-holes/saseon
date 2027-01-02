@@ -880,12 +880,6 @@ export const parts: Part[] = [
     on: ["ground"],
     use: messages.part_dock,
   },
-  {
-    name: "window-border",
-    types: [{ type: "WindowBorder", module: "window_border", file: "src/window_border.rs" }],
-    kit: "window_border::WindowBorder",
-    use: messages.part_window_border,
-  },
 ];
 
 /** The part named `name`. */

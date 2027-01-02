@@ -158,7 +158,7 @@ pub(crate) fn dimmed(element: gpui::Stateful<gpui::Div>, disabled: bool) -> AnyE
 
 /// A thing in a grid: a panel, a picture at its top if it has one, its name in two lines at most, a
 /// line about it, more as children, and a row of small commands at the bottom. It fills the height its cell gives it,
-/// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent square in
+/// its commands kept at the bottom, so the cards of a row in a grid stand as tall as each other. A new one carries an accent dot in
 /// its top left corner, one out of reach a dashed line, a chosen one an ink line. With
 /// [`Self::on_click`] the whole card is a button: one stop in the tab order, its line ink under the pointer. A disabled
 /// one ([`Disableable`]) is dimmed, out of the tab order and deaf to the pointer.
@@ -343,6 +343,7 @@ impl RenderOnce for Card {
                         .top(unit(6.))
                         .left(unit(6.))
                         .size(unit(NEW))
+                        .rounded_full()
                         .bg(theme.ring()),
                 )
             })

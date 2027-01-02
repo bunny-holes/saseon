@@ -45,7 +45,7 @@
   <fieldset class="mt-3.5 flex gap-1.5 border-b border-hair">
     <legend class="sr-only">{title}</legend>
     {#each tabs as tab, index (tab.tab)}
-      <label class="tab micro cursor-pointer px-3 py-2 cut-tr-key has-checked:bg-plate has-checked:text-onplate">
+      <label class="tab micro cursor-pointer px-3 py-2 rounded-key has-checked:bg-plate has-checked:text-onplate">
         <input class="sr-only" type="radio" name="tabs-{frame}" value={tab.tab} checked={index === 0} />
         {tab.name()}
       </label>

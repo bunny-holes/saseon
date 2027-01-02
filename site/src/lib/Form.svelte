@@ -6,13 +6,13 @@
 
   let {
     numeral,
-    cuts,
+    radii,
     lifts,
     strokes,
     paces,
   }: {
     numeral: string;
-    cuts: FormStep[];
+    radii: FormStep[];
     lifts: FormStep[];
     strokes: FormStep[];
     paces: FormStep[];
@@ -22,7 +22,6 @@
     Key: m.form_key(),
     Row: m.form_row(),
     Plate: m.form_plate(),
-    Window: m.form_window(),
     Float: m.form_float(),
     Dialog: m.form_dialog(),
     Hair: m.form_hair(),
@@ -37,19 +36,18 @@
     Sweep: m.form_sweep(),
   };
 
-  // Each cut on what it is cut from, by the utilities of line.css.
+  // Each corner on a box that has it, by the utilities of line.css.
   const plates: Record<string, string> = {
-    Key: "h-9 w-24 cut-tr-key",
-    Row: "h-14 w-40 cut-tr-row",
-    Plate: "h-28 w-44 cut-tr-plate",
-    Window: "h-28 w-44 cut-tr-window cut-bl-window",
+    Key: "h-9 w-24 rounded-key",
+    Row: "h-14 w-40 rounded-row",
+    Plate: "h-28 w-44 rounded-plate",
   };
 
   // Each shadow under what casts it, with room for it before the words. No veil darkens this page, so a dialog's is as
   // light as the other.
   const floats: Record<string, string> = {
-    Float: "h-14 w-40 mb-2.5 cut-tr-row lift-float",
-    Dialog: "h-28 w-44 mb-4 cut-tr-plate lift-dialog [--deep-shadow:var(--shadow)]",
+    Float: "h-14 w-40 mb-2.5 rounded-row lift-float",
+    Dialog: "h-28 w-44 mb-4 rounded-plate lift-dialog [--deep-shadow:var(--shadow)]",
   };
 
   // Every name here must be described before the page builds.
@@ -69,17 +67,17 @@
 <Section id="form" {numeral} title={m.form()} lede={m.form_lede()}>
   <div class="mt-10 grid gap-4">
     <Panel class="flex flex-wrap items-end gap-x-6 gap-y-7 px-6 py-6">
-      {#each cuts as cut (cut.name)}
+      {#each radii as radius (radius.name)}
         <figure class="m-0 grid gap-2.5">
-          <div class={["bg-plate", described(plates, cut.name)]}></div>
-          <figcaption class="grid gap-0.5 text-sm text-muted">{@render step("Chamfer", cut, "px")}</figcaption>
+          <div class={["bg-plate", described(plates, radius.name)]}></div>
+          <figcaption class="grid gap-0.5 text-sm text-muted">{@render step("Radius", radius, "px")}</figcaption>
         </figure>
       {/each}
     </Panel>
     <Panel class="flex flex-wrap items-end gap-x-10 gap-y-7 px-6 py-6">
       {#each lifts as lift (lift.name)}
         <figure class="m-0 grid gap-2.5">
-          <div class={["border border-ink bg-panel", described(floats, lift.name)]}></div>
+          <div class={["border border-hair bg-panel", described(floats, lift.name)]}></div>
           <figcaption class="grid gap-0.5 text-sm text-muted">{@render step("Lift", lift, "px")}</figcaption>
         </figure>
       {/each}
