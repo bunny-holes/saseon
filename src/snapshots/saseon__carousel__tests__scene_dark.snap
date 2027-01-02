@@ -4,46 +4,78 @@ expression: "scene.draw(gpui :: size(gpui :: px(560.), gpui :: px(640.)), | wind
 ---
 window 560x640
 quad  #131110    0,0 560x640
-quad  #1f1c1a    76,82 28x28
-quad  #ffffff    76,82 28x1
-quad  #1f1c1a    376,82 28x28
-quad  #ffffff    376,82 28x1
-quad  #ffffff    76,83 1x26
-quad  #ffffff    103,83 1x26
-quad  #ffffff    376,83 1x26
-quad  #ffffff    403,83 1x26
-quad  #ffffff    76,109 28x1
-quad  #ffffff    376,109 28x1
-quad  #1f1c1a73  188,192 24x24
-quad  #ffffff73  188,192 24x1
-quad  #ffffff73  188,193 1x22
-quad  #ffffff73  211,193 1x22
-quad  #ffffff73  188,215 24x1
-quad  #1f1c1a    188,344 24x24
-quad  #ffffff    188,344 24x1
-quad  #ffffff    188,345 1x22
-quad  #ffffff    211,345 1x22
-quad  #ffffff    188,367 24x1
-quad  #1f1c1a    36,406 68x36
-quad  #ffffff    36,406 68x1
-quad  #1f1c1a    376,406 93x36
-quad  #ffffff    376,406 93x1
-quad  #ffffff    36,407 1x34
-quad  #ffffff    103,407 1x34
-quad  #ffffff    376,407 1x34
-quad  #ffffff    468,407 1x34
-quad  #ffffff    36,441 68x1
-quad  #ffffff    376,441 93x1
-path  #ffffff    227,152 26x24     corners 227,152 245,152 253,160 253,176 227,176
+quad  #1f1c1a    76,82 28x2.26              corners 6
+quad  #4a443e00  76,82 28x2.96              border 1 #4a443e corners 6
+quad  #1f1c1a    376,82 28x2.26             corners 6
+quad  #4a443e00  376,82 28x2.96             border 1 #4a443e corners 6
+quad  #1f1c1a    76,84.26 2.26x23.49        corners 6
+quad  #1f1c1a    78.26,84.26 23.49x23.49
+quad  #1f1c1a    101.74,84.26 2.26x23.49    corners 6
+quad  #1f1c1a    376,84.26 2.26x23.49       corners 6
+quad  #1f1c1a    378.26,84.26 23.49x23.49
+quad  #1f1c1a    401.74,84.26 2.26x23.49    corners 6
+quad  #4a443e00  76,84.96 2.96x22.07        border 1 #4a443e corners 6
+quad  #4a443e00  101.04,84.96 2.96x22.07    border 1 #4a443e corners 6
+quad  #4a443e00  376,84.96 2.96x22.07       border 1 #4a443e corners 6
+quad  #4a443e00  401.04,84.96 2.96x22.07    border 1 #4a443e corners 6
+quad  #4a443e00  76,107.04 28x2.96          border 1 #4a443e corners 6
+quad  #4a443e00  376,107.04 28x2.96         border 1 #4a443e corners 6
+quad  #1f1c1a    76,107.74 28x2.26          corners 6
+quad  #1f1c1a    376,107.74 28x2.26         corners 6
+quad  #4a443e    227,152 26x2.09            corners 6
+quad  #4a443e00  227,152 26x2.83            border 1 #4a443e corners 6
+quad  #4a443e    227,154.09 2.43x19.82      corners 6
+quad  #4a443e    229.43,154.09 21.14x19.82
+quad  #4a443e    250.57,154.09 2.43x19.82   corners 6
+quad  #4a443e00  227,154.83 3.11x18.35      border 1 #4a443e corners 6
+quad  #4a443e00  249.89,154.83 3.11x18.35   border 1 #4a443e corners 6
+quad  #4a443e00  227,173.17 26x2.83         border 1 #4a443e corners 6
+quad  #4a443e    227,173.91 26x2.09         corners 6
+quad  #1f1c1a73  188,192 24x2.26            corners 6
+quad  #4a443e00  188,192 24x2.96            border 1 #4a443e73 corners 6
+quad  #1f1c1a73  188,194.26 2.26x19.49      corners 6
+quad  #1f1c1a73  190.26,194.26 19.49x19.49
+quad  #1f1c1a73  209.74,194.26 2.26x19.49   corners 6
+quad  #4a443e00  188,194.96 2.96x18.07      border 1 #4a443e73 corners 6
+quad  #4a443e00  209.04,194.96 2.96x18.07   border 1 #4a443e73 corners 6
+quad  #4a443e00  188,213.04 24x2.96         border 1 #4a443e73 corners 6
+quad  #1f1c1a73  188,213.74 24x2.26         corners 6
+quad  #1f1c1a    188,344 24x2.26            corners 6
+quad  #4a443e00  188,344 24x2.96            border 1 #4a443e corners 6
+quad  #1f1c1a    188,346.26 2.26x19.49      corners 6
+quad  #1f1c1a    190.26,346.26 19.49x19.49
+quad  #1f1c1a    209.74,346.26 2.26x19.49   corners 6
+quad  #4a443e00  188,346.96 2.96x18.07      border 1 #4a443e corners 6
+quad  #4a443e00  209.04,346.96 2.96x18.07   border 1 #4a443e corners 6
+quad  #4a443e00  188,365.04 24x2.96         border 1 #4a443e corners 6
+quad  #1f1c1a    188,365.74 24x2.26         corners 6
+quad  #1f1c1a    36,406 68x1.2              corners 6
+quad  #4a443e00  36,406 68x2.08             border 1 #4a443e corners 6
+quad  #1f1c1a    376,406 93x0.9             corners 6
+quad  #4a443e00  376,406 93x1.84            border 1 #4a443e corners 6
+quad  #1f1c1a    376,406.9 4.33x34.19       corners 6
+quad  #1f1c1a    380.33,406.9 84.33x34.19
+quad  #1f1c1a    464.67,406.9 4.33x34.19    corners 6
+quad  #1f1c1a    36,407.2 3.69x33.61        corners 6
+quad  #1f1c1a    39.69,407.2 60.61x33.61
+quad  #1f1c1a    100.31,407.2 3.69x33.61    corners 6
+quad  #4a443e00  376,407.84 4.7x32.33       border 1 #4a443e corners 6
+quad  #4a443e00  464.3,407.84 4.7x32.33     border 1 #4a443e corners 6
+quad  #4a443e00  36,408.08 4.16x31.84       border 1 #4a443e corners 6
+quad  #4a443e00  99.84,408.08 4.16x31.84    border 1 #4a443e corners 6
+quad  #4a443e00  36,439.92 68x2.08          border 1 #4a443e corners 6
+quad  #4a443e00  376,440.16 93x1.84         border 1 #4a443e corners 6
+quad  #1f1c1a    36,440.8 68x1.2            corners 6
+quad  #1f1c1a    376,441.1 93x0.9           corners 6
 icon  #ffffff    82,88 16x16
 icon  #ffffff    382,88 16x16
-text  #ffffff    235,95.5 9.5x11   glyphs 1
-text  #ffffff    202,163.5 7x8.5   glyphs 1
-text  #131110    236,163.5 7x8.5   glyphs 1
-text  #ffffff    270,163.5 7x8.5   glyphs 1
+text  #ffffff    235,95.5 9.5x11            glyphs 1
+text  #ffffff    202,163.5 7x8.5            glyphs 1
+text  #ffffff    236,163.5 7x8.5            glyphs 1
+text  #ffffff    270,163.5 7x8.5            glyphs 1
 icon  #ffffff73  192,196 16x16
-text  #ffffff    195,271.5 9.5x11  glyphs 1
+text  #ffffff    195,271.5 9.5x11           glyphs 1
 icon  #ffffff    192,348 16x16
-text  #ffffff    53,423 33.5x10    glyphs 4
-text  #ffffff    393,423 58.5x10   glyphs 7
-text  #ffffff    235,423.5 9.5x11  glyphs 1
+text  #ffffff    53,423 33.5x10             glyphs 4
+text  #ffffff    393,423 58.5x10            glyphs 7
+text  #ffffff    235,423.5 9.5x11           glyphs 1

@@ -5,34 +5,38 @@ expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(240.)), | wind
 window 360x240
 quad  #ffffff    0,0 360x240
 quad  #f4f0ea    160,46 40x40
-quad  #8f8880    160,46 40x1
-quad  #8f8880    160,47 1x38
-quad  #8f8880    199,47 1x38
-quad  #8f8880    160,85 40x1
-quad  #ffffff    125,158 110x36
-quad  #131110    125,158 110x1
-quad  #131110    125,159 1x34
-quad  #131110    234,159 1x34
-quad  #131110    125,193 110x1
-icon  #8f888057  9,9 93x27
-icon  #8f888057  102,9 96x27
-icon  #8f888057  198,9 96x27
-icon  #8f888057  294,9 57x27
-icon  #8f888057  9,36 51x66
-icon  #8f888057  300,36 51x66
+quad  #dcd6cd    160,46 40x1
+quad  #dcd6cd    160,47 1x38
+quad  #dcd6cd    199,47 1x38
+quad  #dcd6cd    160,85 40x1
+quad  #ffffff    125,158 110x0.8           corners 6
+quad  #dcd6cd00  125,158 110x1.75          border 1 #dcd6cd corners 6
+quad  #ffffff    125,158.8 4.63x34.4       corners 6
+quad  #ffffff    129.63,158.8 100.73x34.4
+quad  #ffffff    230.37,158.8 4.63x34.4    corners 6
+quad  #dcd6cd00  125,159.75 4.94x32.5      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  230.06,159.75 4.94x32.5   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  125,192.25 110x1.75       border 1 #dcd6cd corners 6
+quad  #ffffff    125,193.2 110x0.8         corners 6
+icon  #dcd6cd57  9,9 93x27
+icon  #dcd6cd57  102,9 96x27
+icon  #dcd6cd57  198,9 96x27
+icon  #dcd6cd57  294,9 57x27
+icon  #dcd6cd57  9,36 51x66
+icon  #dcd6cd57  300,36 51x66
 icon  #6b655e    170,56 20x20
-icon  #8f888057  9,102 51x96
-icon  #8f888057  300,102 51x96
-text  #131110    133.5,107 92.5x10  glyphs 11
-text  #6b655e    75,131 210x10      glyphs 25
-text  #131110    142,175 75.5x10    glyphs 9
-icon  #8f888057  9,198 51x6
-icon  #8f888057  300,198 51x6
-icon  #8f888057  9,204 93x27
-icon  #8f888057  102,204 96x27
-icon  #8f888057  198,204 96x27
-icon  #8f888057  294,204 57x27
-quad  #8f888000  8,8 344x1.5        border 1 #8f8880 dashed
-quad  #8f888000  8,9.5 1.5x221      border 1 #8f8880 dashed
-quad  #8f888000  350.5,9.5 1.5x221  border 1 #8f8880 dashed
-quad  #8f888000  8,230.5 344x1.5    border 1 #8f8880 dashed
+icon  #dcd6cd57  9,102 51x96
+icon  #dcd6cd57  300,102 51x96
+text  #131110    133.5,107 92.5x10         glyphs 11
+text  #6b655e    75,131 210x10             glyphs 25
+text  #131110    142,175 75.5x10           glyphs 9
+icon  #dcd6cd57  9,198 51x6
+icon  #dcd6cd57  300,198 51x6
+icon  #dcd6cd57  9,204 93x27
+icon  #dcd6cd57  102,204 96x27
+icon  #dcd6cd57  198,204 96x27
+icon  #dcd6cd57  294,204 57x27
+quad  #dcd6cd00  8,8 344x1.5               border 1 #dcd6cd dashed
+quad  #dcd6cd00  8,9.5 1.5x221             border 1 #dcd6cd dashed
+quad  #dcd6cd00  350.5,9.5 1.5x221         border 1 #dcd6cd dashed
+quad  #dcd6cd00  8,230.5 344x1.5           border 1 #dcd6cd dashed

@@ -4,22 +4,34 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #ffffff73  24,24 78x28
-quad  #ba1f1c73  24,24 78x1
-quad  #ffffff73  114,24 71x28
-quad  #864e1073  114,24 71x1
-quad  #ffffff73  197,24 49x28
-quad  #18663473  197,24 49x1
-quad  #ba1f1c73  24,25 1x26
-quad  #ba1f1c73  101,25 1x26
-quad  #864e1073  114,25 1x26
-quad  #864e1073  184,25 1x26
-quad  #18663473  197,25 1x26
-quad  #18663473  245,25 1x26
-quad  #ba1f1c73  24,51 78x1
-quad  #864e1073  114,51 71x1
-quad  #18663473  197,51 49x1
+quad  #ffffff73  24,24 78x0.85             corners 6
+quad  #ba1f1c00  24,24 78x1.79             border 1 #ba1f1c73 corners 6
+quad  #ffffff73  114,24 71x0.92            corners 6
+quad  #864e1000  114,24 71x1.85            border 1 #864e1073 corners 6
+quad  #ffffff73  197,24 49x1.29            corners 6
+quad  #18663400  197,24 49x2.16            border 1 #18663473 corners 6
+quad  #ffffff73  24,24.85 4.47x26.29       corners 6
+quad  #ffffff73  28.47,24.85 69.05x26.29
+quad  #ffffff73  97.53,24.85 4.47x26.29    corners 6
+quad  #ffffff73  114,24.92 4.3x26.16       corners 6
+quad  #ffffff73  118.3,24.92 62.4x26.16
+quad  #ffffff73  180.7,24.92 4.3x26.16     corners 6
+quad  #ffffff73  197,25.29 3.52x25.42      corners 6
+quad  #ffffff73  200.52,25.29 41.95x25.42
+quad  #ffffff73  242.48,25.29 3.52x25.42   corners 6
+quad  #ba1f1c00  24,25.79 4.81x24.41       border 1 #ba1f1c73 corners 6
+quad  #ba1f1c00  97.19,25.79 4.81x24.41    border 1 #ba1f1c73 corners 6
+quad  #864e1000  114,25.85 4.67x24.3       border 1 #864e1073 corners 6
+quad  #864e1000  180.33,25.85 4.67x24.3    border 1 #864e1073 corners 6
+quad  #18663400  197,26.16 4.02x23.68      border 1 #18663473 corners 6
+quad  #18663400  241.98,26.16 4.02x23.68   border 1 #18663473 corners 6
+quad  #18663400  197,49.84 49x2.16         border 1 #18663473 corners 6
+quad  #864e1000  114,50.15 71x1.85         border 1 #864e1073 corners 6
+quad  #ba1f1c00  24,50.21 78x1.79          border 1 #ba1f1c73 corners 6
+quad  #ffffff73  197,50.71 49x1.29         corners 6
+quad  #ffffff73  114,51.08 71x0.92         corners 6
+quad  #ffffff73  24,51.15 78x0.85          corners 6
 icon  #ba1f1c73  34,30 16x16
-text  #ba1f1c73  56,37.5 35.5x8.5   glyphs 5
-text  #864e1073  124,37.5 50x8.5    glyphs 7
-text  #18663473  207,37.5 28.5x8.5  glyphs 4
+text  #ba1f1c73  56,37.5 35.5x8.5          glyphs 5
+text  #864e1073  124,37.5 50x8.5           glyphs 7
+text  #18663473  207,37.5 28.5x8.5         glyphs 4

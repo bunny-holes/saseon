@@ -1,13 +1,13 @@
 # saseon
 
-사선 (*saseon*, "diagonal line"): a line language for [GPUI](https://github.com/zed-industries/gpui), and the same for web
-pages built with Tailwind CSS and Skeleton.
+A design system for [GPUI](https://github.com/zed-industries/gpui), and the same for web pages built with Tailwind CSS and
+Skeleton.
 
-Ink on a quiet panel and one accent colour. 45-degree cut corners, hatching and crosshair marks, small letter-spaced mono
-lines, and every control an app needs drawn with them: buttons, inputs, selects, menus, dialogs, lists, tables, trees, a
-calendar, a dock and the rest, each with its keys and what it tells assistive technology.
+Ink on a quiet panel and one accent colour. Soft corners, hairlines and wide shadows, in the window the system frames,
+and every control an app needs: buttons, inputs, selects, menus, dialogs, lists, tables, trees, a calendar, a dock and
+the rest, each with its keys and what it tells assistive technology.
 
-**See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the line language on one page (principles, colour tokens,
+**See it at [saseon.xiyo.dev](https://saseon.xiyo.dev)**: the design on one page (principles, colour tokens,
 type, drawing, icons, every part with its code), the gallery drawn on macOS, iOS, Windows, Linux and the web, and how to
 use it. The gallery runs in the browser at [saseon.xiyo.dev/gallery](https://saseon.xiyo.dev/gallery/) (WebAssembly).
 
@@ -179,13 +179,13 @@ is selected. Use `Theme::set_typography` to set window and editor sizes independ
 | --- | --- |
 | `saseon` | The components, window, built-in palettes, application-supplied `Scheme`s and optional `saseon::test` helpers |
 | `saseon-assets` | The fonts and icons compiled in, as a GPUI asset source an app's own can stand behind |
-| `saseon-core` | The behaviour under the parts, with no look: the window with no system frame, the keys and menus, the accessibility marks, hover, the pictures |
+| `saseon-core` | The behaviour under the parts, with no look: the windows and their views, the keys and menus, the accessibility marks, hover, the pictures |
 | `saseon-kit` | The code taken from GPUI Kit, under its Apache-2.0 licence, each file saying where it came from and what changed |
 | `saseon-component-macros` | Kit's `component::icon_named!` and `plot::IntoPlot`, released with the UI |
 | `saseon-gpui-macros` | The separately versioned GPUI derives, actions, styles and test macros |
 | `saseon-os` | The calls to the system Rust cannot make safe, the one crate with `unsafe` |
 
-Beside them: `web/`, the line language for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
+Beside them: `web/`, the same design for the web (`npm i -D saseon`, [web/README.md](web/README.md)); `gallery/`, every
 part in one window on macOS, Windows, Linux, iOS and the web, the smallest whole app on saseon (not published); `site/`,
 the homepage.
 
@@ -226,10 +226,9 @@ for a build-time directory and custom derives.
 
 An app's own boxes take saseon's look with `saseon::ThemeStyled`, never with a colour, a size or a weight:
 `div().fill(Fill::Panel, &theme).rule(Side::Bottom, Tone::Hair, &theme)`, text with `.step(Step::Small).tone(Tone::Muted,
-&theme)`, and space with `.pad_x(Space::Margin).gap_by(Space::Near)`. A filled box of its own is cut as saseon's are with
-`draw::plate(draw::cut(Chamfer::Row), Some(theme.panel2()), None)`, its first child. What is chosen turns over: a row of
-its own is the plate, `theme.plate()`, and `theme::on_plate(…)` draws what stands on it, saseon's parts too, in the other
-look.
+&theme)`, and space with `.pad_x(Space::Margin).gap_by(Space::Near)`. A box of its own is as round as saseon's are with
+`.rounded(Radius::Row)`. What is chosen stands on the plate, `theme.plate()`, and `theme::on_plate(…)` draws what stands
+on it, saseon's parts too, so that it reads there.
 
 ## The gallery
 
@@ -250,21 +249,17 @@ On desktop, press **Cmd+Shift+F** on macOS or **Ctrl+Shift+F** on Windows and Li
 than 1.5 display refresh periods (assuming 60 Hz if unknown). The meter samples existing redraws, so pauses between
 inputs can lower the reading. A gap of one second starts a new sample. It does not measure GPU presentation.
 
-## Compare styles
+## Defaults for the parts
 
-Open **Screens → Styles** in the gallery or run `SASEON_SCREEN=styles cargo xtask dev`. Select a channel and change its
-level in either panel. The two panels share their values. The preview alone takes the preset, palette, dark mode and
-compact figures. Compare hides the reference, and Reset restores the initial choices and levels.
-
-A scheme supplies the colours. A sheet supplies component defaults. Use either one by itself or combine them.
+A scheme supplies the colours. A `StyleSheet` supplies component defaults. Use either one by itself or combine them.
 
 ```rust
 use saseon::button::{Button, ButtonVariants as _};
 use saseon::space::Space;
-use saseon::styles::{ButtonStyle, Preset};
+use saseon::styles::{ButtonStyle, StyleSheet};
 use saseon::theme::{Fill, Scheme, in_scheme};
 
-let sheet = Preset::Industrial.sheet()
+let sheet = StyleSheet::default()
     .primary(ButtonStyle::default().hover(Fill::Plate));
 let command = Button::new("connect").label("Connect").primary()
     .appearance(ButtonStyle::default().padding(Space::Section));
@@ -272,42 +267,33 @@ let panel = in_scheme(&Scheme::SILSEON, sheet.scope(command));
 ```
 
 Install defaults with `sheet.install(cx)` and clear them with `StyleSheet::default().install(cx)`. Each nested scope
-overrides just the properties it supplies. Explicit choices such as a button's cut or a board's variant take priority.
+overrides just the properties it supplies. Explicit choices such as a board's variant take priority.
 Like `theme::in_mode`, a scope reaches parts at layout and paint. A colour already read outside the scope stays fixed.
 
 | Where | What can change |
 | --- | --- |
-| `corners` | Shared edge for buttons, panels, selected rows, tabs and monitors. Choose `Corners::Cut`, `Square` or `Rounded` |
-| `command`, `primary` | Rest, hover and pressed fills with their matching ink, corner, label step, icon size, gap and padding |
-| `plate` | Corner, padding and gap |
+| `command`, `primary` | Rest, hover and pressed fills with their matching ink, label step, icon size, gap and padding |
+| `plate` | Padding and gap |
 | `readout` | Label, figures and unit steps, ink and gap |
 | `instruments` | Board and shelf variant, meter ink, lamp text and gap, large strip and status bar |
 | `outline_selection` | Outline selected list items and vertical tabs on the panel |
 | `large_rows` | Default height and text steps of list items |
 
-Command styles apply to ordinary and primary buttons. Destructive commands, guards, selections, window keys and dials
-keep their own treatments. Keyboard focus, disabled behaviour and accessible names stay with the controls. The gallery
-supplies an additional example, [Custom](gallery/src/screens/styles.rs), using the public builders.
+Command styles apply to ordinary and primary buttons. Destructive commands, guards, selections and dials
+keep their own treatments. Keyboard focus, disabled behaviour and accessible names stay with the controls.
 
 Open `/gallery/?screen=desk&look=dark` or run `SASEON_SCREEN=desk SASEON_APPEARANCE=dark cargo xtask dev`.
-The desk starts in Industrial. Choose a computer, use Place to open the spare column, then switch between Desk,
-Settings and Log. The selection brackets travel between monitors in 200 ms. The rail index and page slide in
+Choose a computer, use Place to open the spare column, then switch between Desk, Settings and Log. The line round the
+chosen monitor travels to the next in 200 ms. The rail index and page slide in
 300 ms. A narrow window puts the tabs across the top and moves the page horizontally. Idle boards stay still.
 
 Use `motion::PageSlide::new("content", index, Axis::Vertical, body)` under a vertical rail. Keep the id constant
 across pages. The first page appears at rest. For content inside a scrolling column, add `.fit_content()`.
 The active page alone receives input during a change. System reduced motion skips the transition.
 
-The separate Neural preset is at `/gallery/?screen=desk&preset=neural&look=dark`. It uses the Lagoon palette by
-default. The short stroke marks the local computer. The selected outline expands on a spring. Live links bend
-slowly, disconnected links are dotted. The board stops its repeating motion when no links are live. Reduced
-motion also disables the spring and the response to pointer proximity.
-
-Use `Preset::Neural.sheet()` for the whole group or `Board::with_variant(BoardVariant::Neural)` for one board.
-The positions and input targets use the same lattice as the Industrial dot field. The palette is independent,
-so `?screen=desk&preset=neural&scheme=silseon` keeps the contours and changes the colours. The Industrial preset
-uses `Button::panel_key` on the desk, while Neural uses a round `Button::dial`. Fluent, Minimal and Brutalist
-use plates.
+`Board::with_variant(BoardVariant::Neural)` draws a board as soft contours whose live links bend slowly. The selected
+outline expands on a spring, and disconnected links are dotted. The board stops its repeating motion when no links are
+live. Reduced motion also disables the spring and the response to pointer proximity.
 
 ### Bring a palette
 
@@ -331,15 +317,6 @@ be opaque `oklch(L C H)`. The primary pair supplies the accent and its ink, and 
 The shadcn hover surface (`--accent`) maps to `panel2`. Unsupported properties and selectors are ignored. A reference
 such as `var(...)` in a supported colour is an error. No CSS is executed or fetched. Check both modes with
 `saseon::test::pairs` before shipping a palette.
-
-The desktop gallery reads `SASEON_THEME_CSS` once when the shadcn palette is first used, with
-[emerald.css](gallery/src/screens/emerald.css) as the bundled example. Try a sheet across a complete screen too.
-`SASEON_PRESET` takes `neural`, `industrial`, `minimal`, `fluent`, `brutalist` or `custom`.
-
-```sh
-SASEON_SCREEN=styles SASEON_THEME_CSS=./theme.css cargo xtask dev
-SASEON_SCREEN=rig SASEON_SCHEME=shadcn SASEON_PRESET=fluent cargo xtask dev
-```
 
 ## Keys and menus
 

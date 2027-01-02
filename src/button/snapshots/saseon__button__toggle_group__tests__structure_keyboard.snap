@@ -20,14 +20,14 @@ Window
   Tooltip
     Label  value=Large
 
-look     10,10 215x36
+look     10,10 213x36
 look-0   11,11 79x34
-look-1   90,11 71x34
-look-2   161,11 63x34
+look-1   90,11 70x34
+look-2   160,11 62x34
 view     10,56 92x28
 view-0   11,57 30x26
 speed    10,94 150x60
 speed-0  10,94 51x28
 speed-3  10,126 37x28
 speed-4  51,126 37x28
-tip      29,89 54.5x21
+tip      30.5,89 51x25

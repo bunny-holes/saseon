@@ -4,8 +4,8 @@ expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(260.)), | wind
 ---
 window 320x260
 quad  #1f1c1a  0,0 320x260
-quad  #8f8880  8,15.5 126x1
-quad  #8f8880  186,15.5 126x1
+quad  #4a443e  8,15.5 126x1
+quad  #4a443e  186,15.5 126x1
 quad  #2f2a27  48,58 184x36
 quad  #2f2a27  8,62 32x32
 quad  #f8b162  178,102 134x36

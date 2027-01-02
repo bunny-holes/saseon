@@ -15,10 +15,10 @@ muted                   #2b2e36
 muted_foreground        #a8aab6
 accent                  #2b2e36
 accent_foreground       #f5f5f7
-destructive             #fcc9c9
-destructive_foreground  #111213
-border                  #868894
-input                   #868894
+destructive             #f87171
+destructive_foreground  #460b0b
+border                  #424754
+input                   #424754
 ring                    #60a4f9
 selection               #1e3eae
 
@@ -30,9 +30,7 @@ primary on background: a link                                                   
 primary_foreground on primary: text on its primary fill                            #111213  on #60a4f9   7.29  text >= 4.5   ok
 secondary_foreground on secondary: text on its secondary fill                      #f5f5f7  on #2b2e36  12.51  text >= 4.5   ok
 accent_foreground on accent: text on a control under the pointer                   #f5f5f7  on #2b2e36  12.51  text >= 4.5   ok
-destructive_foreground on destructive: text on the danger fill                     #111213  on #fcc9c9  12.81  text >= 4.5   ok
-border on background: its lines                                                    #868894  on #1b1d21   4.82  graphic >= 3  ok
-input on background: the line of a field                                           #868894  on #1b1d21   4.82  graphic >= 3  ok
+destructive_foreground on destructive: text on the danger fill                     #460b0b  on #f87171   5.78  text >= 4.5   ok
 ring on background: its focus ring                                                 #60a4f9  on #1b1d21   6.55  graphic >= 3  ok
 ring on accent, secondary and muted (panel2): its focus ring round a quieter fill  #60a4f9  on #2b2e36   5.29  graphic >= 3  ok
 foreground on selection: chosen text                                               #f5f5f7  on #1e3eae   8.16  text >= 4.5   ok

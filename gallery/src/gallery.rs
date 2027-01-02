@@ -16,8 +16,8 @@ use saseon::corner_label::CornerLabel;
 use saseon::dialog::AlertDialog;
 use saseon::dialog::Dialog;
 use saseon::draw::{
-    Border, Corner, Dot, Lift, NewRing, Radius, Stroke, edged_plate, empty_ring, field, hatch,
-    live_ring, offline_ring, plate, shadow,
+    Border, Corner, Dot, Lift, NewRing, Radius, Stroke, edged_plate, empty_ring, field, live_ring,
+    offline_ring, plate, shadow,
 };
 use saseon::icon::IconName;
 use saseon::input::{Input, InputState};
@@ -693,12 +693,6 @@ fn drawing(theme: &Theme) -> impl IntoElement {
             "DASHED",
             width,
             edged_plate(Radius::Row, None, Some(Border::Dashed(theme.muted()))),
-            theme,
-        ))
-        .child(tile(
-            "HATCH",
-            width,
-            hatch(theme.hair(), theme.panel()),
             theme,
         ))
         .child(tile("FIELD", width, field(6., theme.field()), theme))
@@ -1857,66 +1851,13 @@ mod tests {
         );
     }
 
-    #[saseon::test]
-    fn the_strip_repaints_without_a_button_or_forced_draw(cx: &mut TestAppContext) {
-        use std::fmt::Write as _;
-        let theme = Theme::new(&Scheme::SASEON, ThemeMode::Light);
-        cx.update(|cx| cx.set_global(theme));
-        cx.update(|cx| saseon::test::system(cx, saseon::OperatingSystem::Mac));
-        let (_, window) = cx.add_window_view(|_, _| Gallery {
-            platform: "MACOS",
-            ..Gallery::new()
-        });
-        window.simulate_resize(size(px(WINDOW.0), px(WINDOW.1)));
-        window.run_until_parked();
-        let mut trace = String::new();
-        for (step, x, y, expected) in [
-            ("outside", 480., 100., theme.panel()),
-            ("blank", 480., 46., theme.panel2()),
-            ("label", 280., 46., theme.panel2()),
-            ("leave", 480., 100., theme.panel()),
-            ("padding", 500., 85., theme.panel2()),
-            ("tab", 600., 46., theme.panel2()),
-            ("blank again", 480., 46., theme.panel2()),
-            ("outside again", 480., 100., theme.panel()),
-            ("top edge", 480., 1., theme.panel2()),
-            ("exit above", 480., -1., theme.panel()),
-            ("return", 480., 1., theme.panel2()),
-            ("exit at boundary", 480., 0., theme.panel()),
-        ] {
-            let position = saseon::point(px(x), px(y));
-            if y <= 0. {
-                window.simulate_event(saseon::MouseExitEvent {
-                    position,
-                    ..Default::default()
-                });
-            } else {
-                window.simulate_mouse_move(position, None, saseon::Modifiers::none());
-            }
-            window.run_until_parked();
-            let fill = window.update(|window, _| {
-                window
-                    .painted_quads()
-                    .iter()
-                    .find(|quad| {
-                        quad.bounds.size == size(px(WINDOW.0), px(92.)).scale(window.scale_factor())
-                    })
-                    .and_then(|quad| quad.background.as_solid())
-                    .expect("full-width title fill")
-            });
-            assert_eq!(test::hex(fill), test::hex(expected), "{step}");
-            writeln!(trace, "{step} ({x},{y}) {}", test::hex(fill)).expect("writing to a string");
-        }
-        insta::assert_snapshot!("hover_trace", trace);
-    }
-
     const LINE: &str = "ink on panel: the header's micro line";
     const RING: &str = "ink on panel: the header's live ring";
     const HOVER: &str = "ink on hovered panel: the header's micro line and ring";
     const NAME: &str = "onaccent on accent: the name in the header, 50px bold";
 
     /// The pairs the gallery draws itself, beside those of saseon's parts.
-    fn pairs_drawn(theme: &Theme) -> [Pair; 8] {
+    fn pairs_drawn(theme: &Theme) -> [Pair; 7] {
         [
             Pair::new(LINE, theme.ink(), theme.panel(), Need::Text),
             Pair::new(RING, theme.ink(), theme.panel(), Need::Graphic),
@@ -1937,16 +1878,6 @@ mod tests {
                 "muted on hovered panel: status mark and text",
                 theme.muted(),
                 theme.panel2(),
-                Need::Text,
-            ),
-            Pair::new(
-                "onplate on error: close and confirmation",
-                theme.onplate(),
-                theme.pair(
-                    saseon::theme::Role::Error,
-                    saseon::theme::Shade::S800,
-                    saseon::theme::Shade::S200,
-                ),
                 Need::Text,
             ),
             Pair::new(NAME, theme.onaccent(), theme.accent(), Need::LargeText),

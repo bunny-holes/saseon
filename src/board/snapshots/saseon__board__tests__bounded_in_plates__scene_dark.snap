@@ -4,46 +4,67 @@ expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(200.)), | wind
 ---
 window 480x200
 quad  #2f2a27    0,0 480x200
-quad  #8f8880    0,1 1x198
-quad  #8f8880    479,1 1x198
+quad  #4a443e    0,1 1x198
+quad  #4a443e    479,1 1x198
 quad  #ffffff    18.5,5.5 124.5x6
 quad  #ffffff    6.5,17.5 6x150.5
+quad  #1f1c1a    18.5,17.5 124.5x3.4         corners 8
+quad  #ffffff00  18.5,17.5 124.5x4.04        border 1 #ffffff corners 8
 quad  #ffffff    149,17.5 6x150.5
+quad  #f8b162    178,17.5 124x3.41           corners 8
+quad  #ffffff00  178,17.5 124x4.05           border 1 #ffffff corners 8
+quad  #1f1c1a    337,17.5 124.5x3.4          corners 8
+quad  #ffffff00  337,17.5 124.5x4.04         border 1 #ffffff corners 8
+quad  #1f1c1a    18.5,20.9 2.34x143.7        corners 8
+quad  #1f1c1a    20.84,20.9 119.83x143.7
+quad  #1f1c1a    140.66,20.9 2.34x143.7      corners 8
+quad  #1f1c1a    337,20.9 2.34x143.7         corners 8
+quad  #1f1c1a    339.34,20.9 119.83x143.7
+quad  #1f1c1a    459.16,20.9 2.34x143.7      corners 8
+quad  #f8b162    178,20.91 2.33x143.67       corners 8
+quad  #f8b162    180.33,20.91 119.35x143.67
+quad  #f8b162    299.67,20.91 2.33x143.67    corners 8
+quad  #ffffff00  18.5,21.54 3.11x142.42      border 1 #ffffff corners 8
+quad  #ffffff00  139.89,21.54 3.11x142.42    border 1 #ffffff corners 8
+quad  #ffffff00  337,21.54 3.11x142.42       border 1 #ffffff corners 8
+quad  #ffffff00  458.39,21.54 3.11x142.42    border 1 #ffffff corners 8
+quad  #ffffff00  178,21.55 3.1x142.4         border 1 #ffffff corners 8
+quad  #ffffff00  298.9,21.55 3.1x142.4       border 1 #ffffff corners 8
+quad  #ffffff00  178,163.95 124x4.05         border 1 #ffffff corners 8
+quad  #ffffff00  18.5,163.96 124.5x4.04      border 1 #ffffff corners 8
+quad  #ffffff00  337,163.96 124.5x4.04       border 1 #ffffff corners 8
+quad  #f8b162    178,164.59 124x3.41         corners 8
+quad  #1f1c1a    18.5,164.6 124.5x3.4        corners 8
+quad  #1f1c1a    337,164.6 124.5x3.4         corners 8
+quad  #ffffff    80.5,168 1x9
+quad  #ffffff    240,168 1x9
 quad  #ffffff    65.5,177 30x1
 quad  #ffffff    225,177 30x1
 quad  #ffffff    18.5,184 124.5x6
-quad  #8f8880    0,199 480x1
-path  #8f8880    1,1 4x0.5              corners -3,0.5 5,0.5 5,1.5 -3,1.5
-path  #8f8880    1,1 0.5x4              corners 0.5,-3 1.5,-3 1.5,5 0.5,5
-path  #8f8880    156.33,1 8x0.5         corners 156.34,0.5 164.34,0.5 164.34,1.5 156.34,1.5
-path  #8f8880b3  159.83,1 1x195         edges 100
-path  #8f8880    159.83,1 1x4           corners 159.84,-3 160.84,-3 160.84,5 159.84,5
-path  #8f8880    315.67,1 8x0.5         corners 315.66,0.5 323.66,0.5 323.66,1.5 315.66,1.5
-path  #8f8880b3  319.17,1 1x195         edges 100
-path  #8f8880    319.17,1 1x4           corners 319.16,-3 320.16,-3 320.16,5 319.16,5
-path  #8f8880    475,1 4x0.5            corners 475,0.5 483,0.5 483,1.5 475,1.5
-path  #8f8880    478.5,1 0.5x4          corners 478.5,-3 479.5,-3 479.5,5 478.5,5
-path  #1f1c1a    450.5,6.5 22x22        edges 8 curved
-path  #ffffff    454.5,10.5 14x14       edges 8 curved
-path  #1f1c1a    18.5,17.5 124.5x150.5  corners 18.5,17.5 129,17.5 143,31.5 143,168 18.5,168
-path  #ffffff    18.5,17.5 124.5x150.5  edges 21
-path  #f8b162    178,17.5 124x150.5     corners 178,17.5 288,17.5 302,31.5 302,168 178,168
-path  #ffffff    178,17.5 124x150.5     edges 21
-path  #1f1c1a    337,17.5 124.5x150.5   corners 337,17.5 447.5,17.5 461.5,31.5 461.5,168 337,168
-path  #ffffff    337,17.5 124.5x150.5   edges 21
-path  #f8b162    167,141.95 22x22       edges 8 curved
-path  #ffffff    171,145.95 14x14       edges 8 curved
-path  #8f8880    1,195 0.5x4            corners 0.5,195 1.5,195 1.5,203 0.5,203
-path  #8f8880    159.83,195 1x4         corners 159.84,195 160.84,195 160.84,203 159.84,203
-path  #8f8880    319.17,195 1x4         corners 319.16,195 320.16,195 320.16,203 319.16,203
-path  #8f8880    478.5,195 0.5x4        corners 478.5,195 479.5,195 479.5,203 478.5,203
-path  #8f8880    1,198.5 4x0.5          corners -3,198.5 5,198.5 5,199.5 -3,199.5
-path  #8f8880    156.33,198.5 8x0.5     corners 156.34,198.5 164.34,198.5 164.34,199.5 156.34,199.5
-path  #8f8880    315.67,198.5 8x0.5     corners 315.66,198.5 323.66,198.5 323.66,199.5 315.66,199.5
-path  #8f8880    475,198.5 4x0.5        corners 475,198.5 483,198.5 483,199.5 475,199.5
-text  #ffffff    48,92 65x12.5          glyphs 6
-text  #180f09    218,92 43x12.5         glyphs 4
-text  #ffffff    383,92 32.5x12.5       glyphs 3
-quad  #8f8880    0,0 480x1
-quad  #ffffff    80.5,168 1x9
-quad  #ffffff    240,168 1x9
+quad  #4a443e    0,199 480x1
+path  #4a443e    1,1 4x0.5                   corners -3,0.5 5,0.5 5,1.5 -3,1.5
+path  #4a443e    1,1 0.5x4                   corners 0.5,-3 1.5,-3 1.5,5 0.5,5
+path  #4a443e    156.33,1 8x0.5              corners 156.34,0.5 164.34,0.5 164.34,1.5 156.34,1.5
+path  #4a443eb3  159.83,1 1x195              edges 100
+path  #4a443e    159.83,1 1x4                corners 159.84,-3 160.84,-3 160.84,5 159.84,5
+path  #4a443e    315.67,1 8x0.5              corners 315.66,0.5 323.66,0.5 323.66,1.5 315.66,1.5
+path  #4a443eb3  319.17,1 1x195              edges 100
+path  #4a443e    319.17,1 1x4                corners 319.16,-3 320.16,-3 320.16,5 319.16,5
+path  #4a443e    475,1 4x0.5                 corners 475,0.5 483,0.5 483,1.5 475,1.5
+path  #4a443e    478.5,1 0.5x4               corners 478.5,-3 479.5,-3 479.5,5 478.5,5
+path  #1f1c1a    450.5,6.5 22x22             edges 8 curved
+path  #ffffff    454.5,10.5 14x14            edges 8 curved
+path  #f8b162    167,141.95 22x22            edges 8 curved
+path  #ffffff    171,145.95 14x14            edges 8 curved
+path  #4a443e    1,195 0.5x4                 corners 0.5,195 1.5,195 1.5,203 0.5,203
+path  #4a443e    159.83,195 1x4              corners 159.84,195 160.84,195 160.84,203 159.84,203
+path  #4a443e    319.17,195 1x4              corners 319.16,195 320.16,195 320.16,203 319.16,203
+path  #4a443e    478.5,195 0.5x4             corners 478.5,195 479.5,195 479.5,203 478.5,203
+path  #4a443e    1,198.5 4x0.5               corners -3,198.5 5,198.5 5,199.5 -3,199.5
+path  #4a443e    156.33,198.5 8x0.5          corners 156.34,198.5 164.34,198.5 164.34,199.5 156.34,199.5
+path  #4a443e    315.67,198.5 8x0.5          corners 315.66,198.5 323.66,198.5 323.66,199.5 315.66,199.5
+path  #4a443e    475,198.5 4x0.5             corners 475,198.5 483,198.5 483,199.5 475,199.5
+text  #ffffff    48,92 65x12.5               glyphs 6
+text  #180f09    218,92 43x12.5              glyphs 4
+text  #ffffff    383,92 32.5x12.5            glyphs 3
+quad  #4a443e    0,0 480x1

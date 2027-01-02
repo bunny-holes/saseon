@@ -1,18 +1,17 @@
-//! What a part is drawn with: boxes, which GPUI paints as quads, and hatching, rings and dots, which are paths in a
-//! canvas that fills its parent.
+//! What a part is drawn with: boxes, which GPUI paints as quads, and rings and dots, which are paths in a canvas
+//! that fills its parent.
 
 use gpui::{
-    Animation, AnimationExt as _, App, Bounds, BoxShadow, FocusHandle, Hsla, InteractiveElement,
-    IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, Styled, Window, canvas,
-    div, point, px,
+    Animation, AnimationExt as _, App, BoxShadow, FocusHandle, Hsla, InteractiveElement,
+    IntoElement, PathBuilder, Pixels, Point, RenderOnce, Styled, Window, canvas, div, point, px,
 };
 
 use crate::motion::{Pace, ease_out};
 
 /// The steps of form, from [`crate::theme`]: how round a corner is ([`Radius`]), how far a shadow falls ([`Lift`]), how
-/// thick a line is ([`Stroke`]), how close hatching stands ([`Hatch`]), how large a dot is ([`Dot`]) and how much of itself
+/// thick a line is ([`Stroke`]), how large a dot is ([`Dot`]) and how much of itself
 /// a thing that is not now keeps ([`Fade`]).
-pub use crate::theme::{Dot, Fade, Hatch, Lift, Radius, Stroke};
+pub use crate::theme::{Dot, Fade, Lift, Radius, Stroke};
 
 mod control;
 mod dots;
@@ -162,88 +161,6 @@ pub enum Corner {
     BottomRight,
     /// The bottom left corner.
     BottomLeft,
-}
-
-type Xy = (f32, f32);
-
-/// The part of a convex polygon that keeps `side(point) >= 0` (Sutherland-Hodgman, one edge of the clip).
-fn clip_to_side(polygon: &[Xy], side: impl Fn(Xy) -> f32) -> Vec<Xy> {
-    let mut kept = Vec::with_capacity(polygon.len() + 1);
-    for (index, &from) in polygon.iter().enumerate() {
-        let to = polygon[(index + 1) % polygon.len()];
-        let (d_from, d_to) = (side(from), side(to));
-        if d_from >= 0. {
-            kept.push(from);
-        }
-        if (d_from >= 0.) != (d_to >= 0.) {
-            // Rounding the ratio to f32 first can put an intersection just
-            // outside the edge, even when the edge is horizontal.
-            let t = f64::from(d_from) / (f64::from(d_from) - f64::from(d_to));
-            let lerp = |a: f32, b: f32| (f64::from(a) + t * (f64::from(b) - f64::from(a))) as f32;
-            kept.push((lerp(from.0, to.0), lerp(from.1, to.1)));
-        }
-    }
-    kept
-}
-
-/// The part of a convex polygon between the lines `x + y = low` and `x + y = high`. Empty when none is.
-fn clip_to_band(polygon: &[Xy], low: f32, high: f32) -> Vec<Xy> {
-    let above = clip_to_side(polygon, |(x, y)| x + y - low);
-    if above.is_empty() {
-        return above;
-    }
-    clip_to_side(&above, |(x, y)| high - (x + y))
-}
-
-/// Paints the hatch lines of `line` across a box, each `thickness` thick across the line, counted from its top left.
-fn paint_hatch_lines(window: &mut Window, bounds: Bounds<Pixels>, line: Hsla, thickness: f32) {
-    let (left, top) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
-    let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
-    let local: [Xy; 4] = [(0., 0.), (width, 0.), (width, height), (0., height)];
-    // A line's thickness is measured across it, which is root 2 shorter than along `x + y`.
-    let (step, thickness) = (
-        Hatch::PERIOD * std::f32::consts::SQRT_2,
-        thickness * std::f32::consts::SQRT_2,
-    );
-    let mut lines = PathBuilder::fill();
-    let (mut start, mut some) = (0., false);
-    while start < width + height {
-        let band = clip_to_band(&local, start, start + thickness);
-        let band: Vec<Point<Pixels>> = band
-            .iter()
-            .map(|&(x, y)| point(px(x + left), px(y + top)))
-            .collect();
-        some |= !band.is_empty();
-        trace(&band, &mut lines);
-        start += step;
-    }
-    // All of them are one path.
-    if some && let Ok(path) = lines.build() {
-        window.paint_path(path, line);
-    }
-}
-
-/// A box filled with `ground` and crossed by hatch lines in `line`. Use it as a child of a relative box.
-pub fn hatch(line: Hsla, ground: Hsla) -> impl IntoElement {
-    lined(Some(ground), line, Hatch::LINE)
-}
-
-/// The hatch lines alone, with nothing under them, each `thickness` thick, 6px apart. Use it as a child of a relative
-/// box.
-pub fn hatch_lines(line: Hsla, thickness: f32) -> impl IntoElement {
-    lined(None, line, thickness)
-}
-
-fn lined(ground: Option<Hsla>, line: Hsla, thickness: f32) -> gpui::Div {
-    let lines = canvas(
-        |_, _, _| (),
-        move |bounds, (), window: &mut Window, _: &mut App| {
-            paint_hatch_lines(window, bounds, line, thickness);
-        },
-    );
-    Outline::SQUARE
-        .plate(ground, None)
-        .child(lines.absolute().size_full())
 }
 
 /// A circle of `radius` around `center`, built with `builder`: a fill or a stroke.

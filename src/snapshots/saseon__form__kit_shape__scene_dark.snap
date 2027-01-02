@@ -4,6 +4,6 @@ expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(120.)), | wind
 ---
 window 300x120
 quad  #1f1c1a  0,0 300x120
-text  #ffffff  8,15.5 71.5x8.5  glyphs 10
+text  #aca59d  8,15.5 71.5x8.5  glyphs 10
 text  #000000  8,38.5 105.5x11  glyphs 11
 text  #aca59d  8,61.5 158x8.5   glyphs 22

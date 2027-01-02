@@ -5,36 +5,36 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 36x36
-quad  #8f8880  24,24 36x1
+quad  #dcd6cd  24,24 36x1
 quad  #ffffff  64,24 36x36
-quad  #8f8880  64,24 36x1
+quad  #dcd6cd  64,24 36x1
 quad  #ffffff  104,24 36x36
-quad  #8f8880  104,24 36x1
+quad  #dcd6cd  104,24 36x1
 quad  #ffffff  152,24 36x36
-quad  #8f8880  152,24 36x1
+quad  #dcd6cd  152,24 36x1
 quad  #ffffff  192,24 36x36
-quad  #8f8880  192,24 36x1
+quad  #dcd6cd  192,24 36x1
 quad  #ffffff  232,24 36x36
-quad  #8f8880  232,24 36x1
-quad  #8f8880  24,25 1x34
-quad  #8f8880  59,25 1x34
-quad  #8f8880  64,25 1x34
-quad  #8f8880  99,25 1x34
-quad  #8f8880  104,25 1x34
-quad  #8f8880  139,25 1x34
-quad  #8f8880  152,25 1x34
-quad  #8f8880  187,25 1x34
-quad  #8f8880  192,25 1x34
-quad  #8f8880  227,25 1x34
-quad  #8f8880  232,25 1x34
-quad  #8f8880  267,25 1x34
-quad  #8f8880  192,59 36x1
-quad  #8f8880  232,59 36x1
+quad  #dcd6cd  232,24 36x1
+quad  #dcd6cd  24,25 1x34
+quad  #dcd6cd  59,25 1x34
+quad  #dcd6cd  64,25 1x34
+quad  #dcd6cd  99,25 1x34
+quad  #dcd6cd  104,25 1x34
+quad  #dcd6cd  139,25 1x34
+quad  #dcd6cd  152,25 1x34
+quad  #dcd6cd  187,25 1x34
+quad  #dcd6cd  192,25 1x34
+quad  #dcd6cd  227,25 1x34
+quad  #dcd6cd  232,25 1x34
+quad  #dcd6cd  267,25 1x34
+quad  #dcd6cd  192,59 36x1
+quad  #dcd6cd  232,59 36x1
 text  #131110  33,40.5 18x21   glyphs 1
 text  #131110  73,40.5 18x21   glyphs 1
 text  #131110  113,40.5 18x21  glyphs 1
 text  #131110  161,40.5 18x21  glyphs 1
-quad  #8f8880  24,59 36x1
-quad  #8f8880  64,59 36x1
-quad  #8f8880  104,59 36x1
-quad  #8f8880  152,59 36x1
+quad  #dcd6cd  24,59 36x1
+quad  #dcd6cd  64,59 36x1
+quad  #dcd6cd  104,59 36x1
+quad  #dcd6cd  152,59 36x1

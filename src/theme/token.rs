@@ -193,7 +193,7 @@ impl Token {
             Self::Ink => Pairing::of(Surface, S950, S50),
             Self::Plate => Pairing::of(Surface, S200, S700),
             Self::Muted => Pairing::of(Surface, S600, S400),
-            Self::Hair => Pairing::of(Surface, S500, S500),
+            Self::Hair => Pairing::of(Surface, S300, S700),
             Self::Faint => Pairing::of(Surface, S300, S800),
             Self::Accent => Pairing::of(Primary, S500, S400),
             Self::OnPlate => Pairing::of(Surface, S950, S50),

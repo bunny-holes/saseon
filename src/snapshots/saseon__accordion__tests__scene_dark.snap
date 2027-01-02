@@ -4,12 +4,12 @@ expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(220.)), | wind
 ---
 window 320x220
 quad  #1f1c1a  0,0 320x220
-quad  #8f8880  8,8 304x1
-quad  #8f8880  8,9 1x162
-quad  #8f8880  311,9 1x162
-quad  #8f8880  9,89 302x1
-quad  #8f8880  9,130 302x1
-quad  #8f8880  8,171 304x1
+quad  #4a443e  8,8 304x1
+quad  #4a443e  8,9 1x162
+quad  #4a443e  311,9 1x162
+quad  #4a443e  9,89 302x1
+quad  #4a443e  9,130 302x1
+quad  #4a443e  8,171 304x1
 icon  #aca59d  25,21 16x16
 icon  #aca59d  279,21 16x16
 text  #ffffff  49,28 92.5x10   glyphs 11

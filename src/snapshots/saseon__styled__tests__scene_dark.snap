@@ -7,25 +7,25 @@ quad  #1f1c1a    0,0 320x360
 quad  #131110    0,0 19x20
 quad  #1f1c1a    21,0 19x20
 quad  #2f2a27    42,0 19x20
-quad  #ffffff    63,0 19x20
+quad  #4a443e    63,0 19x20
 quad  #f8b162    84,0 19x20
 quad  #48de81    105,0 19x20
 quad  #facc15    126,0 19x20
 quad  #f87171    147,0 19x20
 quad  #6c3b03    168,0 19x20
 quad  #00000099  189,0 19x20
-quad  #8f8880    0,48 12x1
-quad  #8f8880    27,48 1x12
-quad  #8f8880    48,48 1x12
-quad  #8f8880    64,48 12x1
-quad  #8f8880    64,49 1x10
-quad  #8f8880    75,49 1x10
-quad  #8f8880    32,59 12x1
-quad  #8f8880    64,59 12x1
+quad  #4a443e    0,48 12x1
+quad  #4a443e    27,48 1x12
+quad  #4a443e    48,48 1x12
+quad  #4a443e    64,48 12x1
+quad  #4a443e    64,49 1x10
+quad  #4a443e    75,49 1x10
+quad  #4a443e    32,59 12x1
+quad  #4a443e    64,59 12x1
 text  #ffffff    2,9.5 14x8.5      glyphs 2
 text  #ffffff    23,9.5 14x8.5     glyphs 2
 text  #ffffff    44,9.5 14x8.5     glyphs 2
-text  #131110    65,9.5 14x8.5     glyphs 2
+text  #ffffff    65,9.5 14x8.5     glyphs 2
 text  #180f09    86,9.5 14x8.5     glyphs 2
 text  #062f17    107,9.5 14x8.5    glyphs 2
 text  #432107    128,9.5 14x8.5    glyphs 2

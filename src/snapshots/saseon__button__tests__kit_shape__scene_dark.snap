@@ -3,19 +3,35 @@ source: src/button.rs
 expression: "scene.draw(gpui :: size(gpui :: px(240.), gpui :: px(200.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 240x200
-quad  #131110  0,0 240x200
-quad  #1f1c1a  8,96 36x36
-quad  #ffffff  8,96 36x1
-quad  #ffffff  8,97 1x34
-quad  #ffffff  43,97 1x34
-quad  #ffffff  8,131 36x1
-quad  #1f1c1a  8,140 224x36
-quad  #ffffff  8,140 224x1
-quad  #ffffff  8,141 1x34
-quad  #ffffff  231,141 1x34
-quad  #ffffff  8,175 224x1
-path  #f8b162  8,8 224x36       corners 8,8 224,8 232,16 232,44 8,44
-text  #180f09  103,25 33.5x10   glyphs 4
-icon  #ffffff  18,62 16x16
-icon  #ffffff  18,106 16x16
-text  #ffffff  103,157 33.5x10  glyphs 4
+quad  #131110    0,0 240x200
+quad  #f8b162    8,8 224x0.58              corners 6
+quad  #f8b16200  8,8 224x1.56              border 1 #f8b162 corners 6
+quad  #f8b162    8,8.58 5.55x34.85         corners 6
+quad  #f8b162    13.55,8.58 212.9x34.85
+quad  #f8b162    226.45,8.58 5.55x34.85    corners 6
+quad  #f8b16200  8,9.56 5.71x32.87         border 1 #f8b162 corners 6
+quad  #f8b16200  226.29,9.56 5.71x32.87    border 1 #f8b162 corners 6
+quad  #f8b16200  8,42.44 224x1.56          border 1 #f8b162 corners 6
+quad  #f8b162    8,43.42 224x0.58          corners 6
+quad  #1f1c1a    8,96 36x2.26              corners 6
+quad  #4a443e00  8,96 36x2.96              border 1 #4a443e corners 6
+quad  #1f1c1a    8,98.26 2.26x31.49        corners 6
+quad  #1f1c1a    10.26,98.26 31.49x31.49
+quad  #1f1c1a    41.74,98.26 2.26x31.49    corners 6
+quad  #4a443e00  8,98.96 2.96x30.07        border 1 #4a443e corners 6
+quad  #4a443e00  41.04,98.96 2.96x30.07    border 1 #4a443e corners 6
+quad  #4a443e00  8,129.04 36x2.96          border 1 #4a443e corners 6
+quad  #1f1c1a    8,129.74 36x2.26          corners 6
+quad  #1f1c1a    8,140 224x0.58            corners 6
+quad  #4a443e00  8,140 224x1.56            border 1 #4a443e corners 6
+quad  #1f1c1a    8,140.58 5.55x34.85       corners 6
+quad  #1f1c1a    13.55,140.58 212.9x34.85
+quad  #1f1c1a    226.45,140.58 5.55x34.85  corners 6
+quad  #4a443e00  8,141.56 5.71x32.87       border 1 #4a443e corners 6
+quad  #4a443e00  226.29,141.56 5.71x32.87  border 1 #4a443e corners 6
+quad  #4a443e00  8,174.44 224x1.56         border 1 #4a443e corners 6
+quad  #1f1c1a    8,175.42 224x0.58         corners 6
+text  #180f09    103,25 33.5x10            glyphs 4
+icon  #ffffff    18,62 16x16
+icon  #ffffff    18,106 16x16
+text  #ffffff    103,157 33.5x10           glyphs 4

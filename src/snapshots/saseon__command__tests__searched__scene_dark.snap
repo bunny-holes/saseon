@@ -3,21 +3,29 @@ source: src/command.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (|window, cx| Probe::new(\"big\", window, cx))(window, cx)) })"
 ---
 window 320x160
-quad  #131110  0,0 320x160
-quad  #1f1c1a  8,8 304x111
-quad  #8f8880  8,8 304x1
-quad  #8f8880  8,9 1x109
-quad  #8f8880  311,9 1x109
-quad  #1f1c1a  13,13 294x28
-quad  #8f8880  13,13 294x1
-quad  #8f8880  13,14 1x26
-quad  #8f8880  306,14 1x26
-quad  #8f8880  13,40 294x1
-quad  #8f8880  9,45 302x1
-quad  #8f8880  8,118 304x1
-path  #2f2a27  13,82 294x32      corners 13,82 299,82 307,90 307,114 13,114
-icon  #aca59d  22,19 16x16
-icon  #ffffff  283,19 16x16
-text  #ffffff  46,26.5 21x8.5    glyphs 3
-text  #aca59d  21,65.5 28.5x8.5  glyphs 4
-text  #ffffff  21,97 58.5x10     glyphs 7
+quad  #131110    0,0 320x160
+quad  #1f1c1a    8,8 304x111
+quad  #4a443e    8,8 304x1
+quad  #4a443e    8,9 1x109
+quad  #4a443e    311,9 1x109
+quad  #1f1c1a    13,13 294x0.53            corners 6
+quad  #4a443e00  13,13 294x1.52            border 1 #4a443e corners 6
+quad  #1f1c1a    13,13.53 5.93x26.95       corners 6
+quad  #1f1c1a    18.93,13.53 282.14x26.95
+quad  #1f1c1a    301.07,13.53 5.93x26.95   corners 6
+quad  #4a443e00  13,14.52 6.03x24.95       border 1 #4a443e corners 6
+quad  #4a443e00  300.97,14.52 6.03x24.95   border 1 #4a443e corners 6
+quad  #4a443e00  13,39.48 294x1.52         border 1 #4a443e corners 6
+quad  #1f1c1a    13,40.47 294x0.53         corners 6
+quad  #4a443e    9,45 302x1
+quad  #2f2a27    13,82 294x0.54            corners 6
+quad  #2f2a27    13,82.54 5.85x30.93       corners 6
+quad  #2f2a27    18.85,82.54 282.3x30.93
+quad  #2f2a27    301.15,82.54 5.85x30.93   corners 6
+quad  #2f2a27    13,113.46 294x0.54        corners 6
+quad  #4a443e    8,118 304x1
+icon  #aca59d    22,19 16x16
+icon  #ffffff    283,19 16x16
+text  #ffffff    46,26.5 21x8.5            glyphs 3
+text  #aca59d    21,65.5 28.5x8.5          glyphs 4
+text  #ffffff    21,97 58.5x10             glyphs 7

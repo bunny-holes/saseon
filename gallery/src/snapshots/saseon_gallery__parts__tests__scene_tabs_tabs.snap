@@ -3,12 +3,21 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-path  #ffffff  24,24 257x36    corners 24,24 273,24 281,32 281,60 32,60 24,52
-path  #8f8880  24,24 257x36    edges 25
-path  #131110  25,25 96x34     corners 25,25 121,25 121,59 32.41,59 25,51.59
-text  #ffffff  39,41 67x10     glyphs 8
-text  #131110  136,41 58.5x10  glyphs 7
-text  #131110  224,41 42x10    glyphs 5
-quad  #8f8880  121,25 1x34
-quad  #8f8880  209,25 1x34
+quad  #ece8e2    0,0 720x240
+quad  #ffffff    24,24 255x0.56            corners 6
+quad  #dcd6cd00  24,24 255x1.55            border 1 #dcd6cd corners 6
+quad  #ffffff    24,24.56 5.66x34.88       corners 6
+quad  #ffffff    29.66,24.56 243.68x34.88
+quad  #ffffff    273.34,24.56 5.66x34.88   corners 6
+quad  #dcd6cd00  24,25.55 5.8x32.9         border 1 #dcd6cd corners 6
+quad  #dcd6cd00  273.2,25.55 5.8x32.9      border 1 #dcd6cd corners 6
+quad  #ece8e2    26,26 94x0.71             corners 4
+quad  #ece8e2    26,26.71 3.21x30.57       corners 4
+quad  #ece8e2    29.21,26.71 87.58x30.57
+quad  #ece8e2    116.79,26.71 3.21x30.57   corners 4
+quad  #ece8e2    26,57.29 94x0.71          corners 4
+quad  #dcd6cd00  24,58.45 255x1.55         border 1 #dcd6cd corners 6
+quad  #ffffff    24,59.44 255x0.56         corners 6
+text  #131110    39,41 67x10               glyphs 8
+text  #131110    135,41 58.5x10            glyphs 7
+text  #131110    222,41 42x10              glyphs 5

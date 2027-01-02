@@ -4,7 +4,5 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #ffffff73  24,24 420x55
-quad  #8f888073  24,78 420x1
 text  #13111073  36,41 109x10    glyphs 13
 text  #6b655e73  36,61.5 43x8.5  glyphs 6

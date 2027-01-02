@@ -4,5 +4,4 @@ expression: "test::a11y_tree(&mut window)"
 ---
 Window
   Button "Go ahead"  on_action=Click,Focus
-  Button "Square"  on_action=Click,Focus
   Button "Later"  on_action=Click,Focus

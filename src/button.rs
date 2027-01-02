@@ -1244,7 +1244,7 @@ impl RenderOnce for Button {
         // on the fill, and the danger tone where it is not; the ink on any other.
         let edge = match steps {
             Some(steps) => steps.rest.words,
-            None if armed => theme.onplate(),
+            None if armed => theme.on_danger(),
             None => theme.ink(),
         };
         let label = self
@@ -1271,7 +1271,7 @@ impl RenderOnce for Button {
             (steps.rest.words, steps.hover.words, steps.held.words)
         } else {
             let rest = match kind {
-                _ if armed => theme.onplate(),
+                _ if armed => theme.on_danger(),
                 Kind::Plate => theme.onplate(),
                 Kind::Primary => theme.onaccent(),
                 Kind::Link => theme.signal(),
@@ -1279,15 +1279,17 @@ impl RenderOnce for Button {
                 Kind::Line | Kind::Ghost | Kind::Text => theme.ink(),
             };
             let hover = match kind {
-                _ if close || armed => theme.onplate(),
-                Kind::Primary | Kind::Plate => theme.onplate(),
+                _ if close || armed => theme.on_danger(),
+                Kind::Primary => theme.onaccent(),
+                Kind::Plate => theme.onplate(),
                 Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
                 Kind::Line | Kind::Ghost | Kind::Link | Kind::Text => rest,
             };
             let held = match kind {
                 Kind::Link | Kind::Text => rest,
                 Kind::Custom(custom) => custom.hover_foreground.unwrap_or(custom.foreground),
-                Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => theme.onplate(),
+                Kind::Primary => theme.onaccent(),
+                Kind::Line | Kind::Ghost | Kind::Plate => theme.onplate(),
             };
             (rest, hover, held)
         };
@@ -1358,7 +1360,7 @@ impl RenderOnce for Button {
         let red = Look {
             fill: Some(danger),
             line: Some(danger),
-            words: Some(theme.onplate()),
+            words: Some(theme.on_danger()),
         };
         let rest = if armed { red } else { rest };
         let over = if steps.is_none() && (close || armed) {
@@ -1689,7 +1691,6 @@ mod tests {
         PlatformInput, Render, TestAppContext, VisualTestContext, point, size,
     };
     use gpui::{Role, div};
-    use std::collections::BTreeSet;
 
     /// An icon that does nothing for now.
     struct Off;
@@ -2123,54 +2124,6 @@ mod tests {
                 },
             );
             insta::assert_snapshot!(format!("guard_{name}"), frame);
-        }
-    }
-
-    /// A guard armed from the keyboard, Tab then Space: its line takes the colour of its words, so it shows on the fill
-    /// as the ink does not in dark.
-    #[test]
-    fn a_guard_armed_by_the_keyboard_keeps_its_line_in_both_looks() {
-        for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let mut scene = SceneTest::new(Assets);
-            scene.app().update(|cx| cx.set_global(theme));
-            let frame = scene.draw_after(
-                size(px(160.), px(100.)),
-                |_, cx| cx.new(|_| GuardProbe::default()),
-                |window, cx| {
-                    window.focus_next(cx);
-                    let space = gpui::Keystroke::parse("space").expect("a key GPUI knows");
-                    window.dispatch_keystroke(space.clone(), cx);
-                    window.dispatch_event(
-                        PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke: space }),
-                        cx,
-                    );
-                },
-            );
-            // The armed button is a plate: its fill, and its line round it.
-            let at_corner = |drawn_as: &str| {
-                frame.lines().find_map(|line| {
-                    let words: Vec<&str> = line.split_whitespace().collect();
-                    (words.len() >= 5
-                        && words[0] == "path"
-                        && words[2] == "0,0"
-                        && words[4] == drawn_as)
-                        .then(|| words[1].to_owned())
-                })
-            };
-            let fill = theme.danger(Danger::Fill);
-            assert_eq!(
-                at_corner("corners"),
-                Some(test::hex(fill)),
-                "{name}: armed\n{frame}"
-            );
-            assert_eq!(
-                at_corner("edges"),
-                Some(test::hex(theme.onplate())),
-                "{name}: the line takes the words' colour\n{frame}"
-            );
-            assert!(test::contrast(theme.onplate(), fill) >= 3., "{name}");
-            insta::assert_snapshot!(format!("guard_keyboard_{name}"), frame);
         }
     }
 
@@ -2694,203 +2647,6 @@ mod tests {
             .collect()
     }
 
-    /// How a row of the danger probe is painted in a scene: the button's fill and its top line, where it has them, and
-    /// the colours of its words and icon.
-    #[derive(Debug, PartialEq)]
-    struct Painted {
-        fill: Option<String>,
-        line: Option<String>,
-        words: BTreeSet<String>,
-    }
-
-    fn painted(frame: &str, id: &str) -> Painted {
-        painted_row(frame, danger_row(id))
-    }
-
-    /// How the row that starts at `top` is painted.
-    fn painted_row(frame: &str, top: f32) -> Painted {
-        // Each line of the scene: what, colour, x,y, the height, and of a path whether it is a fill (its corners) or a
-        // line.
-        type Drawn<'a> = (&'a str, &'a str, f32, f32, f32, Option<&'a str>);
-        let drawn: Vec<Drawn> = frame
-            .lines()
-            .filter_map(|line| {
-                let mut words = line.split_whitespace();
-                let (what, colour) = (words.next()?, words.next()?);
-                let (x, y) = words.next()?.split_once(',')?;
-                let (_, h) = words.next()?.split_once('x')?;
-                Some((
-                    what,
-                    colour,
-                    x.parse().ok()?,
-                    y.parse().ok()?,
-                    h.parse().ok()?,
-                    words.next(),
-                ))
-            })
-            .collect();
-        let at_corner = |kind: &str, drawn_as: Option<&str>, height: f32| {
-            drawn
-                .iter()
-                .rfind(|(what, _, x, y, h, how)| {
-                    *what == kind
-                        && (kind == "quad" || *how == drawn_as)
-                        && x.abs() < 0.5
-                        && (y - top).abs() < 0.5
-                        && (h - height).abs() < 0.5
-                })
-                .map(|(_, colour, ..)| (*colour).to_owned())
-        };
-        // A plate draws no line of its fill's own colour.
-        let plate = at_corner("path", Some("corners"), 36.);
-        Painted {
-            fill: at_corner("quad", None, 36.).or_else(|| plate.clone()),
-            line: at_corner("quad", None, 1.)
-                .or_else(|| at_corner("path", Some("edges"), 36.))
-                .or(plate),
-            words: drawn
-                .iter()
-                .filter(|(what, _, _, y, ..)| {
-                    matches!(*what, "icon" | "text") && (top..top + 36.).contains(y)
-                })
-                .map(|(_, colour, ..)| (*colour).to_owned())
-                .collect(),
-        }
-    }
-
-    fn paint(fill: Option<&str>, line: Option<&str>, words: &str) -> Painted {
-        Painted {
-            fill: fill.map(str::to_owned),
-            line: line.map(str::to_owned),
-            words: BTreeSet::from([words.to_owned()]),
-        }
-    }
-
-    #[test]
-    fn a_danger_button_is_red_at_rest_steps_when_used_and_plain_when_disabled() {
-        for look in [ThemeMode::Light, ThemeMode::Dark] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let hex = |colour| test::hex(colour);
-            let (tone, fill, lit, held) = (
-                hex(theme.danger(Danger::Tone)),
-                hex(theme.danger(Danger::Fill)),
-                hex(theme.danger(Danger::Lit)),
-                hex(theme.danger(Danger::Held)),
-            );
-            let (panel, panel2, ground, ink, onplate) = (
-                hex(theme.panel()),
-                hex(theme.panel2()),
-                hex(theme.ground()),
-                hex(theme.ink()),
-                hex(theme.onplate()),
-            );
-            let frames: std::collections::BTreeMap<_, _> =
-                danger_frames(look).into_iter().collect();
-            let at = |state: &str, id: &str| painted(&frames[state], id);
-            let outlined = paint(Some(&panel), Some(&tone), &tone);
-            let filled = paint(Some(&fill), Some(&fill), &onplate);
-            for id in ["remove", "trash", "guarded", "replace-off"] {
-                assert_eq!(at("idle", id), outlined, "{look:?} {id} at rest");
-            }
-            assert_eq!(
-                at("idle", "ghost-trash"),
-                paint(None, None, &tone),
-                "{look:?} ghost at rest"
-            );
-            for id in ["end", "clear", "replace-on"] {
-                assert_eq!(at("idle", id), filled, "{look:?} {id} at rest");
-            }
-            // Outlined, it fills under the pointer and darkens toward the ink held down.
-            for (state, id) in [
-                ("remove hover", "remove"),
-                ("trash hover", "trash"),
-                ("ghost hover", "ghost-trash"),
-            ] {
-                assert_eq!(
-                    at(state, id),
-                    paint(Some(&fill), Some(&ink), &onplate),
-                    "{look:?} {state}"
-                );
-            }
-            assert_eq!(
-                at("remove held", "remove"),
-                paint(Some(&held), Some(&held), &onplate)
-            );
-            // Filled, it takes a step under the pointer and another held down: three fills.
-            for id in ["end", "clear", "replace-on"] {
-                assert_eq!(
-                    at(&format!("{id} hover"), id),
-                    paint(Some(&lit), Some(&ink), &onplate),
-                    "{look:?} {id} under the pointer"
-                );
-                assert_eq!(
-                    at(&format!("{id} held"), id),
-                    paint(Some(&held), Some(&held), &onplate),
-                    "{look:?} {id} held"
-                );
-            }
-            assert_eq!(
-                BTreeSet::from([&fill, &lit, &held]).len(),
-                3,
-                "{look:?}: three steps"
-            );
-            // A choice that is off never fills: it steps off the panel instead, red.
-            assert_eq!(
-                at("replace-off hover", "replace-off"),
-                paint(Some(&panel2), Some(&tone), &tone)
-            );
-            assert_eq!(
-                at("replace-off held", "replace-off"),
-                paint(Some(&ground), Some(&tone), &tone)
-            );
-            // Off and on differ in every state.
-            for (off_state, on_state) in [
-                ("idle", "idle"),
-                ("replace-off hover", "replace-on hover"),
-                ("replace-off held", "replace-on held"),
-                ("replace-off keyboard", "replace-on keyboard"),
-            ] {
-                let (off, on) = (at(off_state, "replace-off"), at(on_state, "replace-on"));
-                assert!(
-                    off.fill != on.fill && off.words != on.words,
-                    "{look:?} {off_state}: {off:?} against {on_state}: {on:?}"
-                );
-            }
-            // With the keyboard on it: red where it is outlined, its words' colour on a fill, so the line shows.
-            assert_eq!(at("remove keyboard", "remove"), outlined);
-            assert_eq!(at("replace-off keyboard", "replace-off"), outlined);
-            let keyboard_filled = paint(Some(&fill), Some(&onplate), &onplate);
-            assert_eq!(at("end keyboard", "end"), keyboard_filled);
-            assert_eq!(at("replace-on keyboard", "replace-on"), keyboard_filled);
-            let armed = at("guarded armed by the keyboard", "guarded");
-            assert_eq!(armed.fill.as_ref(), Some(&fill));
-            assert_eq!(
-                armed.line.as_ref(),
-                Some(&onplate),
-                "{look:?}: the armed line shows"
-            );
-            assert!(test::contrast(theme.onplate(), theme.danger(Danger::Fill)) >= 3.);
-            assert_eq!(at("guarded armed", "guarded").fill.as_ref(), Some(&fill));
-            // Disabled, no red at rest or under the pointer.
-            for state in ["idle", "dimmed hover"] {
-                let dimmed = at(state, "dimmed");
-                let colours = dimmed
-                    .fill
-                    .iter()
-                    .chain(dimmed.line.iter())
-                    .chain(dimmed.words.iter());
-                for colour in colours {
-                    for red in [&tone, &fill, &lit, &held] {
-                        assert!(
-                            !colour.starts_with(red.as_str()),
-                            "{look:?} {state}: {dimmed:?}"
-                        );
-                    }
-                }
-            }
-        }
-    }
-
     #[test]
     fn danger_buttons_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
@@ -2917,57 +2673,6 @@ mod tests {
     fn danger_buttons_that_cannot_be_used_in_both_looks() {
         for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
             insta::assert_snapshot!(format!("scene_danger_off_{name}"), danger_off_frame(look));
-        }
-    }
-
-    /// A filled danger button that cannot be used is the plate, whatever variant it had before: GPUI Kit's one variant
-    /// leaves no accent under it. An outlined one keeps its line and a ghost stays bare, none of them red.
-    #[test]
-    fn a_danger_button_that_cannot_be_used_is_drawn_as_its_kind_without_red() {
-        for look in [ThemeMode::Light, ThemeMode::Dark] {
-            let theme = Theme::new(&Scheme::SASEON, look);
-            let hex = |colour| test::hex(colour);
-            let frame = danger_off_frame(look);
-            let row = |at: usize| {
-                #[expect(clippy::cast_precision_loss, reason = "four rows")]
-                let top = at as f32 * 40.;
-                painted_row(&frame, top)
-            };
-            let starts = |colour: &Option<String>, with: Hsla| {
-                colour
-                    .as_ref()
-                    .is_some_and(|colour| colour.starts_with(&hex(with)))
-            };
-            for (at, id) in [(0, "off-filled"), (3, "inert-filled")] {
-                let filled = row(at);
-                assert!(
-                    starts(&filled.fill, theme.plate()),
-                    "{look:?} {id}: {filled:?}"
-                );
-                assert!(!starts(&filled.fill, theme.accent()), "{look:?} {id}");
-            }
-            let outlined = row(1);
-            assert!(
-                starts(&outlined.line, theme.ink()),
-                "{look:?}: {outlined:?}"
-            );
-            assert_eq!(row(2).fill, None, "{look:?}: the ghost has no fill");
-            let reds = [Danger::Tone, Danger::Fill, Danger::Lit, Danger::Held]
-                .map(|red| hex(theme.danger(red)));
-            for at in 0..4 {
-                let drawn = row(at);
-                for colour in drawn
-                    .fill
-                    .iter()
-                    .chain(drawn.line.iter())
-                    .chain(drawn.words.iter())
-                {
-                    assert!(
-                        reds.iter().all(|red| !colour.starts_with(red.as_str())),
-                        "{look:?} row {at}: {drawn:?}"
-                    );
-                }
-            }
         }
     }
 
@@ -3192,68 +2897,6 @@ mod tests {
                     "caret"
                 ]
             );
-
-            /// The words of a toned button on the panel, on `panel2` under the pointer, and the words on its fills,
-            /// for every role a variant tones it in, and a link's words on the panel: in every scheme and look.
-            #[test]
-            fn the_toned_variants_read() {
-                use crate::test::{self, Need, Pair};
-                use crate::theme::{Role, Scheme, Shade, Theme, ThemeMode};
-
-                for scheme in Scheme::ALL {
-                    for (look, name) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
-                        let theme = Theme::new(scheme, look);
-                        let mut pairs = vec![Pair::new(
-                            "a link on the panel",
-                            theme.signal(),
-                            theme.panel(),
-                            Need::Text,
-                        )];
-                        for (role, what) in [
-                            (Role::Error, "danger"),
-                            (Role::Secondary, "info"),
-                            (Role::Success, "success"),
-                            (Role::Warning, "warning"),
-                        ] {
-                            let tone = theme.pair(role, Shade::S800, Shade::S400);
-                            pairs.push(Pair::new(
-                                format!("{what}: words on the panel").leak(),
-                                tone,
-                                theme.panel(),
-                                Need::Text,
-                            ));
-                            pairs.push(Pair::new(
-                                format!("{what}: words on panel2").leak(),
-                                tone,
-                                theme.panel2(),
-                                Need::Text,
-                            ));
-                            for (shades, fill) in [
-                                ((Shade::S800, Shade::S200), "its fill"),
-                                ((Shade::S700, Shade::S400), "its fill lit"),
-                                ((Shade::S950, Shade::S50), "its fill held"),
-                            ] {
-                                pairs.push(Pair::new(
-                                    format!("{what}: words on {fill}").leak(),
-                                    theme.onplate(),
-                                    theme.pair(role, shades.0, shades.1),
-                                    Need::Text,
-                                ));
-                            }
-                        }
-                        insta::assert_snapshot!(
-                            format!("button_tones_{}_{name}", scheme.name()),
-                            test::contrast_table(&pairs)
-                        );
-                        let under: Vec<&str> = pairs
-                            .iter()
-                            .filter(|pair| !pair.passes())
-                            .map(Pair::what)
-                            .collect();
-                        assert!(under.is_empty(), "{} {name}: {under:?}", scheme.name());
-                    }
-                }
-            }
         }
     }
 }

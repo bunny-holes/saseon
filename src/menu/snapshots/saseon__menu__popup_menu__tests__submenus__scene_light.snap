@@ -3,18 +3,38 @@ source: src/menu/popup_menu.rs
 expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(160.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 420x160
-quad  #ece8e2    0,0 420x160
-path  #ffffff    8,8 162x94      corners 8,8 156,8 170,22 170,102 8,102
-path  #131110    8,8 162x94      edges 21
-path  #00000026  18,18 162x94    edges 10
-path  #ffffff    170,36 162x66   corners 170,36 318,36 332,50 332,102 170,102
-path  #131110    170,36 162x66   edges 21
-path  #f4f0ea    13,41 152x28    corners 13,41 157,41 165,49 165,69 13,69
-path  #00000026  180,46 162x66   edges 10
-icon  #131110    141,19 16x16
-text  #131110    21,26 84x10     glyphs 10
-icon  #6b655e    141,47 16x16
-text  #131110    21,54 42x10     glyphs 5
-text  #131110    183,54 75.5x10  glyphs 9
-text  #131110    21,82 42x10     glyphs 5
-text  #131110    183,82 84x10    glyphs 10
+quad    #ece8e2    0,0 420x160
+shadow  #0000000f  8,9 162x94                 blur 3
+shadow  #0000001b  8,16 162x94                blur 24
+quad    #ffffff    8,8 162x1.58               corners 8
+quad    #dcd6cd00  8,8 162x2.45               border 1 #dcd6cd corners 8
+quad    #ffffff    8,9.58 4.48x90.84          corners 8
+quad    #ffffff    12.48,9.58 153.03x90.84
+quad    #ffffff    165.52,9.58 4.48x90.84     corners 8
+quad    #dcd6cd00  8,10.45 4.99x89.11         border 1 #dcd6cd corners 8
+quad    #dcd6cd00  165.01,10.45 4.99x89.11    border 1 #dcd6cd corners 8
+quad    #f4f0ea    13,41 152x0.6              corners 6
+quad    #f4f0ea    13,41.6 5.41x26.8          corners 6
+quad    #f4f0ea    18.41,41.6 141.17x26.8
+quad    #f4f0ea    159.59,41.6 5.41x26.8      corners 6
+quad    #f4f0ea    13,68.4 152x0.6            corners 6
+quad    #dcd6cd00  8,99.55 162x2.45           border 1 #dcd6cd corners 8
+quad    #ffffff    8,100.42 162x1.58          corners 8
+icon    #131110    141,19 16x16
+text    #131110    21,26 84x10                glyphs 10
+icon    #6b655e    141,47 16x16
+text    #131110    21,54 42x10                glyphs 5
+text    #131110    21,82 42x10                glyphs 5
+shadow  #0000000f  170,37 162x66              blur 3
+shadow  #0000001b  170,44 162x66              blur 24
+quad    #ffffff    170,36 162x1.09            corners 8
+quad    #dcd6cd00  170,36 162x2.02            border 1 #dcd6cd corners 8
+quad    #ffffff    170,37.09 5.48x63.82       corners 8
+quad    #ffffff    175.48,37.09 151.04x63.82
+quad    #ffffff    326.52,37.09 5.48x63.82    corners 8
+quad    #dcd6cd00  170,38.02 5.86x61.97       border 1 #dcd6cd corners 8
+quad    #dcd6cd00  326.14,38.02 5.86x61.97    border 1 #dcd6cd corners 8
+quad    #dcd6cd00  170,99.98 162x2.02         border 1 #dcd6cd corners 8
+quad    #ffffff    170,100.91 162x1.09        corners 8
+text    #131110    183,54 75.5x10             glyphs 9
+text    #131110    183,82 84x10               glyphs 10

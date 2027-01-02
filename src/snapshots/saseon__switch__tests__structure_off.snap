@@ -5,5 +5,5 @@ expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mu
 Window
   Switch "Probe"  toggled=False
 
-toggle       100,100 52x26
+toggle       100,100 39x22
 toggle-knob  -

@@ -5,24 +5,32 @@ expression: "scene.draw(gpui :: size(gpui :: px(340.), gpui :: px(260.)), | wind
 window 340x260
 quad  #ece8e2    0,0 340x260
 quad  #ffffff    0,0 255x260
-quad  #8f8880    254,0 1x260
+quad  #dcd6cd    254,0 1x260
 quad  #ffffff    255,0 48x260
-quad  #8f8880    302,0 1x260
-quad  #8f8880    26,148 1x58
-path  #131110    263,52 31x28     corners 263,52 286,52 294,60 294,80 263,80
-path  #131110    12,88 230x28     corners 12,88 234,88 242,96 242,116 12,116
-text  #131110    271,25 31x10     glyphs 4
-text  #131110    20,29 75.5x10    glyphs 9
-icon  #ffffff    270.5,58 16x16
-text  #6b655e    20,73.5 50x8.5   glyphs 7
+quad  #dcd6cd    302,0 1x260
+quad  #ece8e2    263,52 31x2.05            corners 6
+quad  #ece8e2    263,54.05 2.48x23.91      corners 6
+quad  #ece8e2    265.48,54.05 26.04x23.91
+quad  #ece8e2    291.52,54.05 2.48x23.91   corners 6
+quad  #ece8e2    263,77.95 31x2.05         corners 6
+quad  #ece8e2    12,88 230x0.54            corners 6
+quad  #ece8e2    12,88.54 5.77x26.91       corners 6
+quad  #ece8e2    17.77,88.54 218.45x26.91
+quad  #ece8e2    236.23,88.54 5.77x26.91   corners 6
+quad  #ece8e2    12,115.46 230x0.54        corners 6
+quad  #dcd6cd    26,148 1x58
+text  #131110    271,25 31x10              glyphs 4
+text  #131110    20,29 75.5x10             glyphs 9
+icon  #131110    270.5,58 16x16
+text  #6b655e    20,73.5 50x8.5            glyphs 7
 icon  #6b655e    270.5,88 16x16
-icon  #ffffff    20,94 16x16
-text  #ffffff    44,101 42x10     glyphs 5
+icon  #131110    20,94 16x16
+text  #131110    44,101 42x10              glyphs 5
 icon  #6b655e    270.5,118 16x16
 icon  #6b655e    20,124 16x16
 icon  #6b655e    220,125 14x14
-text  #131110    44,131 58.5x10   glyphs 7
-text  #131110    43,161 33.5x10   glyphs 4
-text  #13111073  43,191 25x10     glyphs 3
-text  #131110    20,229 25x10     glyphs 3
-text  #131110    271,233 25x10    glyphs 3
+text  #131110    44,131 58.5x10            glyphs 7
+text  #131110    43,161 33.5x10            glyphs 4
+text  #13111073  43,191 25x10              glyphs 3
+text  #131110    20,229 25x10              glyphs 3
+text  #131110    271,233 25x10             glyphs 3

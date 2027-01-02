@@ -3,25 +3,33 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-quad  #131110  33,46 1x16
-quad  #8f8880  33,88 1x16
-quad  #8f8880  24,108 18x1
-quad  #8f8880  24,109 1x16
-quad  #8f8880  41,109 1x16
-quad  #8f8880  24,125 18x1
-quad  #8f8880  33,130 1x16
-quad  #8f8880  24,150 18x1
-quad  #8f8880  24,151 1x16
-quad  #8f8880  41,151 1x16
-quad  #8f8880  24,167 18x1
-path  #131110  24,24 18x18        corners 24,24 42,24 42,42 24,42
-path  #f5a34d  24,66 18x18        corners 24,66 42,66 42,84 24,84
-text  #131110  50,31.5 50x8.5     glyphs 7
-text  #ffffff  29,32.5 7x8.5      glyphs 1
-text  #131110  50,73.5 28.5x8.5   glyphs 4
-text  #180f09  29,74.5 7x8.5      glyphs 1
-text  #6b655e  50,115.5 50x8.5    glyphs 7
-text  #6b655e  29,116.5 7x8.5     glyphs 1
-icon  #6b655e  27.5,153.5 11x11
-text  #6b655e  50,157.5 28.5x8.5  glyphs 4
+quad  #ece8e2    0,0 720x240
+quad  #ece8e2    24,24 18x1.82            corners 4.5
+quad  #ece8e2    24,25.82 1.82x14.36      corners 4.5
+quad  #ece8e2    25.82,25.82 14.36x14.36
+quad  #ece8e2    40.18,25.82 1.82x14.36   corners 4.5
+quad  #ece8e2    24,40.18 18x1.82         corners 4.5
+quad  #131110    33,46 1x16
+quad  #f5a34d    24,66 18x1.82            corners 4.5
+quad  #f5a34d    24,67.82 1.82x14.36      corners 4.5
+quad  #f5a34d    25.82,67.82 14.36x14.36
+quad  #f5a34d    40.18,67.82 1.82x14.36   corners 4.5
+quad  #f5a34d    24,82.18 18x1.82         corners 4.5
+quad  #dcd6cd    33,88 1x16
+quad  #dcd6cd00  24,108 18x2.53           border 1 #dcd6cd corners 4.5
+quad  #dcd6cd00  24,110.53 2.53x12.95     border 1 #dcd6cd corners 4.5
+quad  #dcd6cd00  39.47,110.53 2.53x12.95  border 1 #dcd6cd corners 4.5
+quad  #dcd6cd    33,130 1x16
+quad  #dcd6cd00  24,150 18x2.53           border 1 #dcd6cd corners 4.5
+quad  #dcd6cd00  24,152.53 2.53x12.95     border 1 #dcd6cd corners 4.5
+quad  #dcd6cd00  39.47,152.53 2.53x12.95  border 1 #dcd6cd corners 4.5
+quad  #dcd6cd00  24,165.47 18x2.53        border 1 #dcd6cd corners 4.5
+text  #131110    50,31.5 50x8.5           glyphs 7
+text  #131110    29,32.5 7x8.5            glyphs 1
+text  #131110    50,73.5 28.5x8.5         glyphs 4
+text  #180f09    29,74.5 7x8.5            glyphs 1
+text  #6b655e    50,115.5 50x8.5          glyphs 7
+text  #6b655e    29,116.5 7x8.5           glyphs 1
+icon  #6b655e    27.5,153.5 11x11
+text  #6b655e    50,157.5 28.5x8.5        glyphs 4
+quad  #dcd6cd00  24,123.47 18x2.53        border 1 #dcd6cd corners 4.5

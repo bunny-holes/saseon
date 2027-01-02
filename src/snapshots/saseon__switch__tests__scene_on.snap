@@ -3,7 +3,13 @@ source: src/switch.rs
 expression: "scene.draw(size(px(160.), px(130.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
 ---
 window 160x130
-path  #131110  100,100 52x26              corners 100,100 152,100 152,126 100,126
-path  #f8b162  126,103 23x20              corners 126,103 143,103 149,109 149,123 126,123
-path  #aca59d  109.23,107.73 10.54x10.53  edges 16 curved
-path  #180f09  136.4,107.78 2.2x10.44     corners 136.4,107.78 138.6,107.78 138.6,118.22 136.4,118.22
+quad  #f5a34d  100,100 39x1.92            corners 11
+quad  #f5a34d  100,101.92 6.1x18.16       corners 11
+quad  #f5a34d  106.1,101.92 26.81x18.16
+quad  #f5a34d  132.9,101.92 6.1x18.16     corners 11
+quad  #ffffff  120,103 16x2.84            corners 8
+quad  #ffffff  120,105.84 2.84x10.31      corners 8
+quad  #ffffff  122.84,105.84 10.31x10.31
+quad  #ffffff  133.16,105.84 2.84x10.31   corners 8
+quad  #ffffff  120,116.16 16x2.84         corners 8
+quad  #f5a34d  100,120.08 39x1.92         corners 11

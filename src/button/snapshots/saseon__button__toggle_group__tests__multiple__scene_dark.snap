@@ -3,12 +3,25 @@ source: src/button/toggle_group.rs
 expression: "scene.draw(gpui :: size(gpui :: px(300.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (|_, _| Marks { on: vec![true, false, true] })(window, cx)) })"
 ---
 window 300x60
-path  #1f1c1a  10,10 280x36    corners 10,10 282,10 290,18 290,46 18,46 10,38
-path  #8f8880  10,10 280x36    edges 25
-path  #ffffff  11,11 62x34     corners 11,11 73,11 73,45 18.41,45 11,37.59
-path  #ffffff  154,11 104x34   corners 154,11 250.59,11 258,18.41 258,45 154,45
-text  #131110  25,27 33.5x10   glyphs 4
-text  #ffffff  88,27 50.5x10   glyphs 6
-text  #131110  168,27 75.5x10  glyphs 9
-quad  #8f8880  73,11 1x34
-quad  #8f8880  153,11 1x34
+quad  #1f1c1a    10,10 280x0.55           corners 6
+quad  #4a443e00  10,10 280x1.54           border 1 #4a443e corners 6
+quad  #1f1c1a    10,10.55 5.73x34.9       corners 6
+quad  #1f1c1a    15.73,10.55 268.53x34.9
+quad  #1f1c1a    284.27,10.55 5.73x34.9   corners 6
+quad  #4a443e00  10,11.54 5.86x32.92      border 1 #4a443e corners 6
+quad  #4a443e00  284.14,11.54 5.86x32.92  border 1 #4a443e corners 6
+quad  #4a443e    12,12 60x0.97            corners 4
+quad  #4a443e    153,12 102x0.68          corners 4
+quad  #4a443e    153,12.68 3.3x30.63      corners 4
+quad  #4a443e    156.3,12.68 95.39x30.63
+quad  #4a443e    251.7,12.68 3.3x30.63    corners 4
+quad  #4a443e    12,12.97 2.62x30.06      corners 4
+quad  #4a443e    14.62,12.97 54.76x30.06
+quad  #4a443e    69.38,12.97 2.62x30.06   corners 4
+quad  #4a443e    12,43.03 60x0.97         corners 4
+quad  #4a443e    153,43.32 102x0.68       corners 4
+quad  #4a443e00  10,44.46 280x1.54        border 1 #4a443e corners 6
+quad  #1f1c1a    10,45.45 280x0.55        corners 6
+text  #ffffff    25,27 33.5x10            glyphs 4
+text  #ffffff    87,27 50.5x10            glyphs 6
+text  #ffffff    166,27 75.5x10           glyphs 9

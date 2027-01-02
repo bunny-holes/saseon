@@ -4,15 +4,23 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #ffffff73  24,24 56x28
-quad  #8f888073  24,24 56x1
-quad  #8f888073  24,25 1x26
-quad  #8f888073  79,25 1x26
-quad  #ffffff73  92,26 100x24
-quad  #8f888073  92,26 100x1
-quad  #8f888073  92,27 1x22
-quad  #8f888073  191,27 1x22
-quad  #8f888073  92,49 100x1
-quad  #8f888073  24,51 56x1
-text  #13111073  34,37.5 35.5x8.5  glyphs 5
-text  #13111073  102,37.5 79x8.5   glyphs 11
+quad  #ffffff73  24,24 56x1.13            corners 6
+quad  #dcd6cd00  24,24 56x2.03            border 1 #dcd6cd73 corners 6
+quad  #ffffff73  24,25.13 3.82x25.73      corners 6
+quad  #ffffff73  27.82,25.13 48.37x25.73
+quad  #ffffff73  76.18,25.13 3.82x25.73   corners 6
+quad  #ffffff73  92,26 100x0.67           corners 6
+quad  #dcd6cd00  92,26 100x1.64           border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  24,26.03 4.26x23.94      border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  75.74,26.03 4.26x23.94   border 1 #dcd6cd73 corners 6
+quad  #ffffff73  92,26.67 5.1x22.67       corners 6
+quad  #ffffff73  97.1,26.67 89.8x22.67
+quad  #ffffff73  186.9,26.67 5.1x22.67    corners 6
+quad  #dcd6cd00  92,27.64 5.33x20.72      border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  186.67,27.64 5.33x20.72  border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  92,48.36 100x1.64        border 1 #dcd6cd73 corners 6
+quad  #ffffff73  92,49.33 100x0.67        corners 6
+quad  #dcd6cd00  24,49.97 56x2.03         border 1 #dcd6cd73 corners 6
+quad  #ffffff73  24,50.87 56x1.13         corners 6
+text  #13111073  34,37.5 35.5x8.5         glyphs 5
+text  #13111073  102,37.5 79x8.5          glyphs 11

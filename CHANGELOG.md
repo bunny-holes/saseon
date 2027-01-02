@@ -7,6 +7,33 @@ says so here with how to move.
 
 ## [Unreleased]
 
+### Changed
+
+- **Saseon has no line language any more. Every part is an ordinary box**: soft corners, a hairline where it needs an
+  edge, and a wide shadow under what floats. Cut corners, hatching, crosshair marks, selection brackets and hard shadows
+  are gone, and so is every choice between looks. There is one look, and a `Scheme` colours it. Parts are drawn as GPUI
+  quads in place of paths. To move:
+  - `draw::Chamfer` is `draw::Radius` (`Key` 6px, `Row` 8px, `Plate` 10px), which `.rounded(…)` takes as it is. There is
+    no `Window` step.
+  - `draw::{Cut, cut, hatch, hatch_lines, brackets, marks_inside_plate}` and `theme::Hatch` are gone. `draw::plate`,
+    `edged_plate`, `shadow` and `focus_ring` take a `Radius` or a length where they took a `Cut`.
+  - Leave out `.cut(…)`. `Plate::radius` and `.rounded(…)` on a `Skeleton` say how round one is, and `Tag::rounded` and
+    `Command::rounded` now do what they say.
+  - `Card::on` is gone: nothing shows past a corner.
+  - `styles::{Corner, Corners, Controls, Preset}` and the `corner` of each style are gone. Leave them out.
+- **The system frames a window.** `WindowBorder`, the `window_border` module and `WindowExt::decorate` are gone, with the
+  window's own corners, edges, shadow and resize strips. Open a window with `TitleBar::window_options()` and put a
+  `TitleBar` first in the view: on macOS the system's three lights stand over it, and elsewhere it has the window's
+  buttons at its right. `window.viewport_size()` is the room the view has.
+- **`TitleBar` starts past the lights by itself** (`TitleBar::start`). `highlight_on_hover`, `maximized`, `preview`,
+  `strip` and `Strip` are gone.
+- The plate, which says what is chosen, is a step of the panel with the ink on it, in place of the ink itself. A hairline
+  is surface 300 in light and 700 in dark, in place of 500. A fill under the pointer moves a tenth toward the ink.
+- `Theme::raised` gives what floats a colour of its own, a step nearer than the panel.
+- `Progress` and `Slider` draw what is not yet in a plain colour.
+- In `web/line.css` the steps are `--radius-key`, `--radius-row` and `--radius-plate`, and the utilities
+  `rounded-key`, `rounded-row` and `rounded-plate` take the place of `cut-*`. `hatch`, `cross` and `brackets` are gone.
+
 ### Added
 
 - `AlertDialog::cancel_first` focuses Cancel on opening. Return and Space activate the focused button, so Tab
@@ -17,10 +44,6 @@ says so here with how to move.
 
 - `SidebarMenuItem::request_reveal` brings one row of a tall group into view without moving keyboard focus.
   Scrolling by hand afterwards keeps the new position (#250).
-
-- `TitleBar::highlight_on_hover(false)` leaves hover feedback on individual controls. Split bars can keep their own
-  background without drawing a diagonal at the join. The `window_border` helpers `background`, `paint_inside` and
-  `content_cut` let colors, images and controls follow the inside of the frame (#249).
 
 ### Fixed
 
@@ -39,10 +62,6 @@ says so here with how to move.
 
 - Sidebar menus scroll the entire selected row into view, including its border, when a selection toolbar reduces
   the available height (#251).
-
-- Menu and select highlights follow the cut corner of each row and stay inside the floating panel
-  as it scrolls. The exposed corner cannot select an item. Search fields clear the corner and long
-  lists highlight the full row. List, sidebar and command highlights use the same shape rules (#246).
 
 - Select fields keep short and virtualized lists inside the window at large text sizes. Home and
   End reach the first and last enabled options in a list without a search field. The active choice

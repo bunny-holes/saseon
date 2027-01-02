@@ -191,9 +191,8 @@ impl Theme {
         result
     }
 
-    /// The theme of what stands on the plate: the scheme's other look, with this look's plate for its panel. What is
-    /// chosen turns over, so its muted words, its lines and its marks are drawn in these and keep the contrast they have
-    /// on the panel.
+    /// The theme of what stands on the plate: the same look, with the plate for its panel. Its muted words, its lines and
+    /// its marks go a step toward the ink, so they keep the contrast they have on the panel.
     ///
     /// ```
     /// use saseon::theme::{Scheme, Theme, ThemeMode};
@@ -207,12 +206,25 @@ impl Theme {
         if self.on_colour {
             return self.on_colour(self.plate(), self.onplate());
         }
-        // The plate is a step of the panel, so what stands on it keeps the look round it.
+        // The plate is a step of the panel, so what stands on it keeps the look round it. It is nearer to the ink, so
+        // what is quieter than the ink goes as far toward it.
         let mut stands = *self;
         stands.under = Some(self.under.unwrap_or(self.mode));
         stands.tokens[Token::Panel as usize] = self.plate();
-        stands.tokens[Token::Panel2 as usize] = self.hover(self.plate());
+        stands.tokens[Token::Panel2 as usize] = self.plate().blend(self.onplate().opacity(0.05));
         stands.tokens[Token::Ink as usize] = self.onplate();
+        for (token, share) in [
+            (Token::Muted, 0.45),
+            (Token::Hair, 0.15),
+            (Token::Signal, 0.5),
+            (Token::Ring, 0.3),
+            (Token::Success, 0.4),
+            (Token::Warning, 0.4),
+            (Token::Error, 0.5),
+        ] {
+            stands.tokens[token as usize] =
+                self.tokens[token as usize].blend(self.onplate().opacity(share));
+        }
         stands
     }
 

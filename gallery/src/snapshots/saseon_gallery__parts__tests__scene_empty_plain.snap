@@ -4,46 +4,46 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-icon  #8f888057  25,25 93x75
-icon  #8f888057  118,25 96x75
-icon  #8f888057  214,25 96x75
-icon  #8f888057  310,25 96x75
-icon  #8f888057  406,25 96x75
-icon  #8f888057  502,25 96x75
-icon  #8f888057  598,25 96x75
-icon  #8f888057  694,25 1x75
-icon  #8f888057  25,100 93x18
-icon  #8f888057  118,100 96x18
-icon  #8f888057  214,100 72x18
-icon  #8f888057  430,100 72x18
-icon  #8f888057  502,100 96x18
-icon  #8f888057  598,100 96x18
-icon  #8f888057  694,100 1x18
-icon  #8f888057  25,118 93x24
-icon  #8f888057  118,118 96x24
-icon  #8f888057  214,118 72x24
-icon  #8f888057  430,118 72x24
-icon  #8f888057  502,118 96x24
-icon  #8f888057  598,118 96x24
-icon  #8f888057  694,118 1x24
+icon  #dcd6cd57  25,25 93x75
+icon  #dcd6cd57  118,25 96x75
+icon  #dcd6cd57  214,25 96x75
+icon  #dcd6cd57  310,25 96x75
+icon  #dcd6cd57  406,25 96x75
+icon  #dcd6cd57  502,25 96x75
+icon  #dcd6cd57  598,25 96x75
+icon  #dcd6cd57  694,25 1x75
+icon  #dcd6cd57  25,100 93x18
+icon  #dcd6cd57  118,100 96x18
+icon  #dcd6cd57  214,100 72x18
+icon  #dcd6cd57  430,100 72x18
+icon  #dcd6cd57  502,100 96x18
+icon  #dcd6cd57  598,100 96x18
+icon  #dcd6cd57  694,100 1x18
+icon  #dcd6cd57  25,118 93x24
+icon  #dcd6cd57  118,118 96x24
+icon  #dcd6cd57  214,118 72x24
+icon  #dcd6cd57  430,118 72x24
+icon  #dcd6cd57  502,118 96x24
+icon  #dcd6cd57  598,118 96x24
+icon  #dcd6cd57  694,118 1x24
 text  #131110    305,119 109.5x10    glyphs 13
-icon  #8f888057  25,142 93x72
-icon  #8f888057  118,142 96x72
-icon  #8f888057  214,142 96x72
-icon  #8f888057  310,142 96x72
-icon  #8f888057  406,142 96x72
-icon  #8f888057  502,142 96x72
-icon  #8f888057  598,142 96x72
-icon  #8f888057  694,142 1x72
-icon  #8f888057  25,214 93x1
-icon  #8f888057  118,214 96x1
-icon  #8f888057  214,214 96x1
-icon  #8f888057  310,214 96x1
-icon  #8f888057  406,214 96x1
-icon  #8f888057  502,214 96x1
-icon  #8f888057  598,214 96x1
-icon  #8f888057  694,214 1x1
-quad  #8f888000  24,24 672x1.5       border 1 #8f8880 dashed
-quad  #8f888000  24,25.5 1.5x189     border 1 #8f8880 dashed
-quad  #8f888000  694.5,25.5 1.5x189  border 1 #8f8880 dashed
-quad  #8f888000  24,214.5 672x1.5    border 1 #8f8880 dashed
+icon  #dcd6cd57  25,142 93x72
+icon  #dcd6cd57  118,142 96x72
+icon  #dcd6cd57  214,142 96x72
+icon  #dcd6cd57  310,142 96x72
+icon  #dcd6cd57  406,142 96x72
+icon  #dcd6cd57  502,142 96x72
+icon  #dcd6cd57  598,142 96x72
+icon  #dcd6cd57  694,142 1x72
+icon  #dcd6cd57  25,214 93x1
+icon  #dcd6cd57  118,214 96x1
+icon  #dcd6cd57  214,214 96x1
+icon  #dcd6cd57  310,214 96x1
+icon  #dcd6cd57  406,214 96x1
+icon  #dcd6cd57  502,214 96x1
+icon  #dcd6cd57  598,214 96x1
+icon  #dcd6cd57  694,214 1x1
+quad  #dcd6cd00  24,24 672x1.5       border 1 #dcd6cd dashed
+quad  #dcd6cd00  24,25.5 1.5x189     border 1 #dcd6cd dashed
+quad  #dcd6cd00  694.5,25.5 1.5x189  border 1 #dcd6cd dashed
+quad  #dcd6cd00  24,214.5 672x1.5    border 1 #dcd6cd dashed

@@ -3,21 +3,45 @@ source: src/checkbox.rs
 expression: "scene.draw(size(px(216.), px(160.)), |_, cx| cx.new(|_| Sizes))"
 ---
 window 216x160
-path  #131110  8,9 14x14                corners 8,9 22,9 22,23 8,23
-path  #ffd5a8  11,12 8x8                corners 11,12 19,12 19,20 11,20
-path  #f8b162  11.01,12.76 7.98x7.23    corners 11.01,12.76 18.99,12.76 18.99,19.99 11.01,19.99
-path  #180f09  11.5,13.25 7x5.5         corners 17.25,13.25 18.5,14.5 14.25,18.75 11.5,16 12.75,14.75 14.25,16.25
-path  #131110  8,32 18x18               corners 8,32 26,32 26,50 8,50
-path  #4a443e  11,35 12x12              corners 11,35 23,35 23,47 11,47
-path  #4a443e  11.01,35.01 11.98x11.98  corners 11.01,35.01 22.99,35.01 22.99,46.99 11.01,46.99
-path  #131110  8,58 22x22               corners 8,58 30,58 30,80 8,80
-path  #ffd5a8  11,61 16x16              corners 11,61 27,61 27,77 11,77
-path  #f8b162  11.01,61.76 15.98x15.23  corners 11.01,61.76 26.99,61.76 26.99,76.99 11.01,76.99
-path  #180f09  12.95,64.25 12.09x9.5    corners 22.88,64.25 25.05,66.41 17.7,73.75 12.95,69 15.12,66.84 17.7,69.43
-path  #131110  8,88 26x26               corners 8,88 34,88 34,114 8,114
-path  #4a443e  11,91 20x20              corners 11,91 31,91 31,111 11,111
-path  #4a443e  11.01,91.01 19.98x19.98  corners 11.01,91.01 30.99,91.01 30.99,110.99 11.01,110.99
-text  #131110  28,15 28.5x8.5           glyphs 4
-text  #131110  32,40.5 31x9             glyphs 4
-text  #131110  38,68 36x10.5            glyphs 4
-text  #131110  44,100 40.5x12           glyphs 4
+quad  #f5a34d    8,9 14x1.53              corners 3.5
+quad  #f5a34d00  8,9 14x2.23              border 1 #f5a34d corners 3.5
+quad  #f5a34d    8,10.53 1.53x10.95       corners 3.5
+quad  #f5a34d    9.53,10.53 10.95x10.95
+quad  #f5a34d    20.47,10.53 1.53x10.95   corners 3.5
+quad  #f5a34d00  8,11.23 2.23x9.54        border 1 #f5a34d corners 3.5
+quad  #f5a34d00  19.77,11.23 2.23x9.54    border 1 #f5a34d corners 3.5
+quad  #f5a34d00  8,20.77 14x2.23          border 1 #f5a34d corners 3.5
+quad  #f5a34d    8,21.47 14x1.53          corners 3.5
+quad  #ffffff    8,32 18x1.82             corners 4.5
+quad  #a09b9400  8,32 18x2.53             border 1 #a09b94 corners 4.5
+quad  #ffffff    8,33.82 1.82x14.36       corners 4.5
+quad  #ffffff    9.82,33.82 14.36x14.36
+quad  #ffffff    24.18,33.82 1.82x14.36   corners 4.5
+quad  #a09b9400  8,34.53 2.53x12.95       border 1 #a09b94 corners 4.5
+quad  #a09b9400  23.47,34.53 2.53x12.95   border 1 #a09b94 corners 4.5
+quad  #a09b9400  8,47.47 18x2.53          border 1 #a09b94 corners 4.5
+quad  #ffffff    8,48.18 18x1.82          corners 4.5
+quad  #f5a34d    8,58 22x2.11             corners 5.5
+quad  #f5a34d00  8,58 22x2.82             border 1 #f5a34d corners 5.5
+quad  #f5a34d    8,60.11 2.11x17.78       corners 5.5
+quad  #f5a34d    10.11,60.11 17.78x17.78
+quad  #f5a34d    27.89,60.11 2.11x17.78   corners 5.5
+quad  #f5a34d00  8,60.82 2.82x16.36       border 1 #f5a34d corners 5.5
+quad  #f5a34d00  27.18,60.82 2.82x16.36   border 1 #f5a34d corners 5.5
+quad  #f5a34d00  8,77.18 22x2.82          border 1 #f5a34d corners 5.5
+quad  #f5a34d    8,77.89 22x2.11          corners 5.5
+quad  #ffffff    8,88 26x2.4              corners 6.5
+quad  #a09b9400  8,88 26x3.11             border 1 #a09b94 corners 6.5
+quad  #ffffff    8,90.4 2.4x21.19         corners 6.5
+quad  #ffffff    10.4,90.4 21.19x21.19
+quad  #ffffff    31.6,90.4 2.4x21.19      corners 6.5
+quad  #a09b9400  8,91.11 3.11x19.78       border 1 #a09b94 corners 6.5
+quad  #a09b9400  30.89,91.11 3.11x19.78   border 1 #a09b94 corners 6.5
+quad  #a09b9400  8,110.89 26x3.11         border 1 #a09b94 corners 6.5
+quad  #ffffff    8,111.6 26x2.4           corners 6.5
+path  #180f09    11.73,13.49 6.65x5.13    corners 17.4,13.49 18.38,14.48 14.23,18.62 11.73,16.11 12.71,15.13 14.23,16.66
+path  #180f09    13.55,64.82 11.09x8.55   corners 23,64.82 24.63,66.45 17.73,73.37 13.55,69.18 15.18,67.55 17.73,70.09
+text  #131110    28,15 28.5x8.5           glyphs 4
+text  #131110    32,40.5 31x9             glyphs 4
+text  #131110    38,68 36x10.5            glyphs 4
+text  #131110    44,100 40.5x12           glyphs 4

@@ -7,8 +7,8 @@ quad  #ece8e2  0,0 360x200
 quad  #ffffff  0,0 120x200
 quad  #ffffff  120,0 240x100
 quad  #ffffff  120,100 240x100
-quad  #8f8880  120,100 240x1
+quad  #dcd6cd  120,100 240x1
 text  #000000  0,12.5 47.5x11     glyphs 5
 text  #000000  120,12.5 38x11     glyphs 4
 text  #000000  120,112.5 28.5x11  glyphs 3
-quad  #8f8880  120,0 1x200
+quad  #dcd6cd  120,0 1x200

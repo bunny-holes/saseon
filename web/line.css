@@ -1,20 +1,18 @@
 /*
-  saseon's line language for Tailwind v4 and Skeleton: the tokens every part reads, the base, the commands and fields,
-  and the utilities that draw cut corners, hatching, crosshair marks and selection brackets. Import it after Tailwind,
-  Skeleton and saseon/theme.css. Fonts are left to the page: Chakra Petch, Inter Tight and JetBrains Mono.
+  saseon for Tailwind v4 and Skeleton: the tokens every part reads, the base, the commands and fields, and the utilities
+  for shadows, dots and text. Import it after Tailwind, Skeleton and saseon/theme.css. Fonts are left to the page:
+  Chakra Petch, Inter Tight and JetBrains Mono.
 
-  VOICE   a precise instrument panel: quiet, exact, every line carries meaning
-  IDEA    a HUD plate: 1px hairlines, 45-degree chamfers, crosshair marks, rings, black plates on grey stock
-  FORM    a fill is a plate and has one cut, at its top right; a line is square; the window alone has two cuts;
-          what floats casts its own shape, hard-edged, to the right and down
-  COLOUR  warm paper, white panels, black plates, one signal (saseon's apricot unless a scheme says otherwise)
-  TYPE    Chakra Petch for display and numerals, Inter Tight for text, JetBrains Mono for micro labels and data
+  VOICE   quiet and exact: every line carries meaning
+  FORM    soft corners by what has them, hairlines, and a wide shadow under what floats
+  COLOUR  warm paper, white panels, one signal (saseon's apricot unless a scheme says otherwise)
+  TYPE    Chakra Petch for display and numerals, Inter Tight for text, JetBrains Mono for data
 */
 
 /* Skeleton follows the system colour scheme. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
-/* Semantic tokens for the line language, all taken from Skeleton's palettes and pairings. They are set again on a box
+/* Semantic tokens, all taken from Skeleton's palettes and pairings. They are set again on a box
    with its own data-theme, so one box can take another scheme. */
 :root,
 [data-theme] {
@@ -23,18 +21,17 @@
   /* Skeleton pairs only mirrored shades (50-950, 100-900 …); panels sit one step off the ground in both modes. */
   --panel: light-dark(var(--color-surface-50), var(--color-surface-900));
   --panel2: light-dark(var(--color-surface-100), var(--color-surface-800));
-  --plate: var(--color-surface-950-50);
-  --onplate: var(--color-surface-50-950);
+  /* What is chosen: a step of the panel, with the ink on it. */
+  --plate: light-dark(var(--color-surface-200), var(--color-surface-700));
+  --onplate: var(--color-surface-950-50);
   --ink: var(--color-surface-950-50);
   --muted: var(--color-surface-600-400);
-  /* Surface 500 in both looks, so a line that says something, a switch's while off, stands 3:1 off the panel. */
-  --hair: var(--color-surface-500);
+  --hair: var(--color-surface-300-700);
   --faint: light-dark(var(--color-surface-300), var(--color-surface-800));
   --accent: light-dark(var(--color-primary-500), var(--color-primary-400));
-  /* Hover on a filled control is a clear step, not a hint: colour moves toward the ink (darker in light, lighter in
-     dark); the plate, which is the ink, moves toward the panel. The GPUI build uses the same mix (Theme::hover). */
-  --accent-hover: color-mix(in oklab, var(--accent) 82%, var(--ink));
-  --plate-hover: color-mix(in oklab, var(--plate) 78%, var(--panel));
+  /* Under the pointer a fill moves a step toward the ink. The GPUI build uses the same mix (Theme::hover). */
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--ink));
+  --plate-hover: color-mix(in oklab, var(--plate) 90%, var(--ink));
   --onaccent: light-dark(var(--color-primary-contrast-500), var(--color-primary-contrast-400));
   /* The accent as text on the panel, and as a line on panel2, where the accent itself is too light. */
   --signal: light-dark(var(--color-primary-700), var(--color-primary-400));
@@ -57,11 +54,11 @@
   --field: color-mix(in oklab, var(--hair) 34%, transparent);
 }
 
-/* Form: the steps the GPUI build names Chamfer, Lift, Stroke, Hatch, Pace and Fade, by their use. A test there fails when
+/* Form: the steps the GPUI build names Radius, Lift, Stroke, Pace and Fade, by their use. A test there fails when
    the two differ. */
 :root {
-  /* How far a shadow falls, to the right and as far down: of a box that floats beside its control, of what the page waits
-     for (lift-float, lift-dialog). */
+  /* How far a box stands over the page: one that floats beside its control, and what the page waits for (lift-float,
+     lift-dialog). */
   --lift-float: 10px;
   --lift-dialog: 16px;
   /* How thick a line is: a box's edge, a ring, a line read by itself, one that fills, where nothing goes on. */
@@ -70,9 +67,6 @@
   --stroke-mark: 2px;
   --stroke-bar: 4px;
   --stroke-wall: 6px;
-  /* Hatching: from one line to the next, and how thick a line is. */
-  --hatch-period: 6px;
-  --hatch-line: 1.4px;
   /* How large a dot is, in half steps of its lattice: the field, the edge of a free place, what is there, what is away,
      right under the pointer. */
   --dot-field: 0.36;
@@ -94,13 +88,12 @@
   --fade-lifted: 0.8;
 }
 
-/* How deep a corner is cut: a command or a chosen tab, a row or a card, the box a window is about, the window. Each is
-   also a value of the cut utilities (cut-tr-row). */
+/* How round a corner is: a command, a field or a chosen tab, a card or what floats, the box a window is about. Each is a
+   Tailwind utility too (rounded-key). */
 @theme static {
-  --cut-key: 8px;
-  --cut-row: 14px;
-  --cut-plate: 22px;
-  --cut-window: 30px;
+  --radius-key: 6px;
+  --radius-row: 8px;
+  --radius-plate: 10px;
 }
 
 @theme {
@@ -210,8 +203,7 @@
   }
 
   /* A command is a button, or a link drawn as one (hover uses :not(:disabled), which links match and :enabled does not).
-     One that is filled is a plate: its top right corner is cut, the same in every state, and a press is told by colour
-     alone. One that is only a line, or a ghost, is square. Utilities override these, so h-8 or cut-tr-0 win. */
+     Utilities override these, so h-8 or rounded-none win. */
   .cmd {
     display: inline-flex;
     align-items: center;
@@ -220,8 +212,9 @@
     height: 36px;
     padding: 0 16px;
     border: 1px solid transparent;
+    border-radius: var(--radius-key);
     color: var(--ink);
-    font: 600 14px/1 var(--font-sans);
+    font: 500 14px/1 var(--font-sans);
     white-space: nowrap;
     cursor: pointer;
     &:disabled {
@@ -229,15 +222,8 @@
       opacity: var(--fade-disabled);
     }
   }
-  .cmd-primary,
-  .cmd-plate {
-    @supports (corner-shape: bevel) {
-      border-top-right-radius: var(--cut-key);
-      corner-shape: bevel;
-    }
-  }
   .cmd-line {
-    border-color: var(--ink);
+    border-color: var(--hair);
     background-color: var(--panel);
     &:hover:not(:disabled) {
       background-color: var(--panel2);
@@ -261,25 +247,17 @@
       background-color: var(--plate-hover);
     }
   }
-  /* Held down, a filled command is the plate, as in the crate. */
-  .cmd-primary,
-  .cmd-plate {
-    &:active:not(:disabled) {
-      border-color: var(--plate);
-      background-color: var(--plate);
-      color: var(--onplate);
-    }
-  }
   .cmd-ghost:hover:not(:disabled) {
-    border-color: currentColor;
+    background-color: var(--panel2);
   }
   .field {
     height: 38px;
     width: 100%;
     color: var(--ink);
     padding: 0 10px;
-    font: 15px var(--font-mono);
-    border-radius: 0;
+    font: 15px var(--font-sans);
+    border: 1px solid var(--hair);
+    border-radius: var(--radius-key);
   }
 }
 
@@ -301,47 +279,17 @@
   }
 }
 
-/*
-  45-degree cut corners, drawn by the browser: cut-tr-row cuts the top-right corner by a step of form, cut-tr-14 by 14px.
-  The border, the shadow and the focus ring follow the cut, and nothing inside is clipped. Engines without corner-shape
-  keep square corners.
-*/
-@utility cut-tl-* {
-  @supports (corner-shape: bevel) {
-    border-top-left-radius: --value(--cut-*);
-    border-top-left-radius: calc(--value(integer) * 1px);
-    corner-shape: bevel;
-  }
-}
-@utility cut-tr-* {
-  @supports (corner-shape: bevel) {
-    border-top-right-radius: --value(--cut-*);
-    border-top-right-radius: calc(--value(integer) * 1px);
-    corner-shape: bevel;
-  }
-}
-@utility cut-br-* {
-  @supports (corner-shape: bevel) {
-    border-bottom-right-radius: --value(--cut-*);
-    border-bottom-right-radius: calc(--value(integer) * 1px);
-    corner-shape: bevel;
-  }
-}
-@utility cut-bl-* {
-  @supports (corner-shape: bevel) {
-    border-bottom-left-radius: --value(--cut-*);
-    border-bottom-left-radius: calc(--value(integer) * 1px);
-    corner-shape: bevel;
-  }
-}
-
-/* What floats casts its own shape on what is under it, at 45 degrees and with an edge as hard as its own, so a cut at the
-   top right goes on in it along one line. What stands in the page casts nothing. */
+/* What floats casts a wide shadow below itself and a close one that parts it from what it stands on. What stands in the
+   page casts nothing. */
 @utility lift-float {
-  box-shadow: var(--lift-float) var(--lift-float) 0 var(--shadow);
+  box-shadow:
+    0 calc(var(--lift-float) * 0.8) calc(var(--lift-float) * 2.4) color-mix(in oklab, var(--shadow) 70%, transparent),
+    0 1px 3px color-mix(in oklab, var(--shadow) 40%, transparent);
 }
 @utility lift-dialog {
-  box-shadow: var(--lift-dialog) var(--lift-dialog) 0 var(--deep-shadow);
+  box-shadow:
+    0 calc(var(--lift-dialog) * 0.8) calc(var(--lift-dialog) * 2.4) color-mix(in oklab, var(--deep-shadow) 70%, transparent),
+    0 1px 3px color-mix(in oklab, var(--deep-shadow) 40%, transparent);
 }
 
 /* The steps of text: a font, a size, a line and a weight by what a line is, so a page names it and never sets a size. A
@@ -387,15 +335,6 @@
   font: 500 14px/20px var(--font-mono);
 }
 
-/* Something that is not there: hatched like a plate with nothing behind it. */
-@utility hatch {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-hair) 0 var(--hatch-line),
-    var(--color-panel) var(--hatch-line) var(--hatch-period)
-  );
-}
-
 /* The field of dots nothing stands in, on a lattice at 45 degrees: dots-6 has 6px to half a step. Nothing to be read
    stands on it. */
 @utility dots-* {
@@ -407,29 +346,4 @@
   background-position:
     0 0,
     var(--half) var(--half);
-}
-
-/* A crosshair mark for the square corners of a panel. */
-@utility cross {
-  width: 9px;
-  height: 9px;
-  background:
-    linear-gradient(var(--color-hair), var(--color-hair)) center / 1px 100% no-repeat,
-    linear-gradient(var(--color-hair), var(--color-hair)) center / 100% 1px no-repeat;
-}
-
-/* Selection brackets: four corners around what is chosen where it stands free, in the ink as all that is chosen is. */
-@utility brackets {
-  --k: 9px;
-  --t: var(--stroke-mark);
-  --c: var(--color-ink);
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--k) var(--t) no-repeat,
-    linear-gradient(var(--c), var(--c)) left top / var(--t) var(--k) no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / var(--k) var(--t) no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / var(--t) var(--k) no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / var(--k) var(--t) no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--k) no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / var(--k) var(--t) no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--k) no-repeat;
 }

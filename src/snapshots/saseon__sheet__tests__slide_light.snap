@@ -4,17 +4,22 @@ expression: frame
 ---
 window 480x360
 quad    #ece8e2    0,0 480x360
-quad    #ffffff    0,0 480x36
-quad    #131110    0,0 480x1
-quad    #131110    0,1 1x34
-quad    #131110    479,1 1x34
-quad    #131110    0,35 480x1
-text    #131110    223,17 33.5x10      glyphs 4
+quad    #ffffff    0,0 480x0.52            corners 6
+quad    #dcd6cd00  0,0 480x1.51            border 1 #dcd6cd corners 6
+quad    #ffffff    0,0.52 6.05x34.97       corners 6
+quad    #ffffff    6.05,0.52 467.9x34.97
+quad    #ffffff    473.95,0.52 6.05x34.97  corners 6
+quad    #dcd6cd00  0,1.51 6.13x32.97       border 1 #dcd6cd corners 6
+quad    #dcd6cd00  473.87,1.51 6.13x32.97  border 1 #dcd6cd corners 6
+quad    #dcd6cd00  0,34.49 480x1.51        border 1 #dcd6cd corners 6
+quad    #ffffff    0,35.48 480x0.52        corners 6
+text    #131110    223,17 33.5x10          glyphs 4
 quad    #00000077  0,0 480x360
-shadow  #00000059  281.5,16 240x360    blur 0
-quad    #ffffff    297.5,0 182.5x360
-quad    #131110    297.5,0 1x360
-quad    #8f8880    298.5,52 181.5x1
-text    #131110    318.5,25 75.5x12.5  glyphs 7
-text    #131110    318.5,82 161.5x10   glyphs 20
-text    #131110    318.5,102 42x10     glyphs 5
+shadow  #00000024  301,1 240x360           blur 3
+shadow  #0000003e  301,12.5 240x360.5      blur 38.4
+quad    #ffffff    301,0 179x360
+quad    #dcd6cd    301,0 1x360
+quad    #dcd6cd    302,52 178x1
+text    #131110    322,25 75.5x12.5        glyphs 7
+text    #131110    322,82 158x10           glyphs 19
+text    #131110    322,102 42x10           glyphs 5

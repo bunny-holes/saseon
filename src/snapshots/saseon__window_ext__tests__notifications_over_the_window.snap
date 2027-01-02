@@ -3,22 +3,44 @@ source: src/window_ext.rs
 expression: frame
 ---
 window 480x300
-quad  #ece8e2    0,0 480x300
-quad  #ffffff    10,10 460x36
-quad  #131110    10,10 460x1
-quad  #131110    10,11 1x34
-quad  #131110    469,11 1x34
-quad  #131110    10,45 460x1
-text  #131110    206,27 67x10    glyphs 8
-path  #131110    104,26 360x50   corners 104,26 450,26 464,40 464,76 104,76
-path  #00000026  114,36 360x50   edges 10
-text  #ffffff    157,50 50.5x10  glyphs 6
-text  #ffffff    233,50 67x10    glyphs 8
-quad  #f5a34d    113,35 32x32
-quad  #ffffff4d  220,43 1x16
-icon  #180f09    120,42 18x18
-path  #131110    104,16 360x50   corners 104,16 450,16 464,30 464,66 104,66
-path  #00000026  114,26 360x50   edges 10
-text  #ffffff    157,40 42x10    glyphs 5
-quad  #f5a34d    113,25 32x32
-icon  #180f09    120,32 18x18
+quad    #ece8e2    0,0 480x300
+quad    #ffffff    10,10 460x0.52            corners 6
+quad    #dcd6cd00  10,10 460x1.52            border 1 #dcd6cd corners 6
+quad    #ffffff    10,10.52 6.03x34.96       corners 6
+quad    #ffffff    16.03,10.52 447.94x34.96
+quad    #ffffff    463.97,10.52 6.03x34.96   corners 6
+quad    #dcd6cd00  10,11.52 6.11x32.97       border 1 #dcd6cd corners 6
+quad    #dcd6cd00  463.89,11.52 6.11x32.97   border 1 #dcd6cd corners 6
+quad    #dcd6cd00  10,44.48 460x1.52         border 1 #dcd6cd corners 6
+quad    #ffffff    10,45.48 460x0.52         corners 6
+text    #131110    206,27 67x10              glyphs 8
+shadow  #0000000f  104,27 360x50             blur 3
+shadow  #0000001b  104,34 360x50             blur 24
+quad    #ece8e2    104,26 360x0.58           corners 8
+quad    #dcd6cd00  104,26 360x1.57           border 1 #dcd6cd corners 8
+quad    #ece8e2    104,26.58 7.4x48.85       corners 8
+quad    #ece8e2    111.4,26.58 345.2x48.85
+quad    #ece8e2    456.6,26.58 7.4x48.85     corners 8
+quad    #dcd6cd00  104,27.57 7.54x46.87      border 1 #dcd6cd corners 8
+quad    #dcd6cd00  456.46,27.57 7.54x46.87   border 1 #dcd6cd corners 8
+quad    #f5a34d    113,35 32x32
+quad    #1311104d  220,43 1x16
+quad    #dcd6cd00  104,74.43 360x1.57        border 1 #dcd6cd corners 8
+quad    #ece8e2    104,75.42 360x0.58        corners 8
+icon    #180f09    120,42 18x18
+text    #131110    157,50 50.5x10            glyphs 6
+text    #131110    233,50 67x10              glyphs 8
+shadow  #0000000f  104,17 360x50             blur 3
+shadow  #0000001b  104,24 360x50             blur 24
+quad    #ece8e2    104,16 360x0.58           corners 8
+quad    #dcd6cd00  104,16 360x1.57           border 1 #dcd6cd corners 8
+quad    #ece8e2    104,16.58 7.4x48.85       corners 8
+quad    #ece8e2    111.4,16.58 345.2x48.85
+quad    #ece8e2    456.6,16.58 7.4x48.85     corners 8
+quad    #dcd6cd00  104,17.57 7.54x46.87      border 1 #dcd6cd corners 8
+quad    #dcd6cd00  456.46,17.57 7.54x46.87   border 1 #dcd6cd corners 8
+quad    #f5a34d    113,25 32x32
+quad    #dcd6cd00  104,64.43 360x1.57        border 1 #dcd6cd corners 8
+quad    #ece8e2    104,65.42 360x0.58        corners 8
+icon    #180f09    120,32 18x18
+text    #131110    157,40 42x10              glyphs 5

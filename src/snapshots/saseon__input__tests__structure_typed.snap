@@ -14,4 +14,4 @@ search        8,8 224x36
 search-clear  200,12 28x28
 token         8,52 224x28
 port          8,88 224x36
-focus-ring    4.5,4.5 231x43
+focus-ring    -

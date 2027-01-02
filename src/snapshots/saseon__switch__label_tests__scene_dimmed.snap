@@ -3,10 +3,15 @@ source: src/switch.rs
 expression: "scene.draw(size(px(400.), px(140.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
 ---
 window 400x140
-path  #131110    328,100 52x26              corners 328,100 380,100 380,126 328,126
-path  #ffffff8c  328,100 52x26              corners 328,100 380,100 380,126 328,126
-path  #f8b162    354,103 23x20              corners 354,103 371,103 377,109 377,123 354,123
-path  #aca59d    337.23,107.73 10.54x10.54  edges 16 curved
-path  #180f09    364.4,107.78 2.2x10.44     corners 364.4,107.78 366.6,107.78 366.6,118.22 364.4,118.22
-icon  #13111073  100,103 20x20
-text  #13111073  132,112 171x10.5           glyphs 19
+quad  #f5a34d73  341,100 39x1.92            corners 11
+quad  #f5a34d73  341,101.92 6.1x18.16       corners 11
+quad  #f5a34d73  347.1,101.92 26.81x18.16
+quad  #f5a34d73  373.9,101.92 6.1x18.16     corners 11
+quad  #ffffff73  361,103 16x2.84            corners 8
+quad  #ffffff73  361,105.84 2.84x10.31      corners 8
+quad  #ffffff73  363.84,105.84 10.31x10.31
+quad  #ffffff73  374.16,105.84 2.84x10.31   corners 8
+quad  #ffffff73  361,116.16 16x2.84         corners 8
+quad  #f5a34d73  341,120.08 39x1.92         corners 11
+icon  #13111073  100,101 20x20
+text  #13111073  132,110 171x10.5           glyphs 19

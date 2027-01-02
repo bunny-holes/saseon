@@ -5,7 +5,7 @@ expression: "format!(\"{}\\n{}\", test::a11y_tree(&mut window),\ntest::boxes(&mu
 Window
   Switch "Share the clipboard"  toggled=False
 
-option-row    100,100 280x26
-option-icon   100,103 20x20
-option-title  132,102.5 184x20.5
-toggle        328,100 52x26
+option-row    100,100 280x22
+option-icon   100,101 20x20
+option-title  132,100.5 197x20.5
+toggle        341,100 39x22

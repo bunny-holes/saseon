@@ -3,16 +3,36 @@ source: src/button.rs
 expression: danger_off_frame(look)
 ---
 window 160x160
-quad  #ffffff73  0,40 107x36
-quad  #13111073  0,40 107x1
-quad  #13111073  0,41 1x34
-quad  #13111073  106,41 1x34
-quad  #13111073  0,75 107x1
-path  #13111073  0,0 107x36      corners 0,0 99,0 107,8 107,36 0,36
-path  #13111073  0,120 85x36     corners 0,120 77,120 85,128 85,156 0,156
-icon  #ffffff73  17,10 16x16
-text  #ffffff73  39,17 50.5x10   glyphs 6
+quad  #ece8e273  0,0 107x0.81             corners 6
+quad  #ece8e200  0,0 107x1.76             border 1 #ece8e273 corners 6
+quad  #ece8e273  0,0.81 4.59x34.37        corners 6
+quad  #ece8e273  4.59,0.81 97.83x34.37
+quad  #ece8e273  102.41,0.81 4.59x34.37   corners 6
+quad  #ece8e200  0,1.76 4.91x32.48        border 1 #ece8e273 corners 6
+quad  #ece8e200  102.09,1.76 4.91x32.48   border 1 #ece8e273 corners 6
+quad  #ece8e200  0,34.24 107x1.76         border 1 #ece8e273 corners 6
+quad  #ece8e273  0,35.19 107x0.81         corners 6
+quad  #ffffff73  0,40 107x0.81            corners 6
+quad  #dcd6cd00  0,40 107x1.76            border 1 #dcd6cd73 corners 6
+quad  #ffffff73  0,40.81 4.59x34.37       corners 6
+quad  #ffffff73  4.59,40.81 97.83x34.37
+quad  #ffffff73  102.41,40.81 4.59x34.37  corners 6
+quad  #dcd6cd00  0,41.76 4.91x32.48       border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  102.09,41.76 4.91x32.48  border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  0,74.24 107x1.76         border 1 #dcd6cd73 corners 6
+quad  #ffffff73  0,75.19 107x0.81         corners 6
+quad  #ece8e273  0,120 85x0.98            corners 6
+quad  #ece8e200  0,120 85x1.9             border 1 #ece8e273 corners 6
+quad  #ece8e273  0,120.98 4.16x34.05      corners 6
+quad  #ece8e273  4.16,120.98 76.68x34.05
+quad  #ece8e273  80.84,120.98 4.16x34.05  corners 6
+quad  #ece8e200  0,121.9 4.55x32.21       border 1 #ece8e273 corners 6
+quad  #ece8e200  80.45,121.9 4.55x32.21   border 1 #ece8e273 corners 6
+quad  #ece8e200  0,154.1 85x1.9           border 1 #ece8e273 corners 6
+quad  #ece8e273  0,155.02 85x0.98         corners 6
+icon  #13111073  17,10 16x16
+text  #13111073  39,17 50.5x10            glyphs 6
 icon  #13111073  17,50 16x16
-text  #13111073  39,57 50.5x10   glyphs 6
+text  #13111073  39,57 50.5x10            glyphs 6
 icon  #13111073  10,90 16x16
-text  #ffffff73  17,137 50.5x10  glyphs 6
+text  #13111073  17,137 50.5x10           glyphs 6

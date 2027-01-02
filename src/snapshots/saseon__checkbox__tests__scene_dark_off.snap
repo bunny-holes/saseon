@@ -3,8 +3,13 @@ source: src/checkbox.rs
 expression: "scene.draw(size(px(400.), px(140.)), |_, cx|\n{ cx.new(|_| Probe { checked, disabled }) })"
 ---
 window 400x140
-path  #131110  100,100 22x22              corners 100,100 122,100 122,122 100,122
-path  #8f8880  100,100 22x22              edges 17
-path  #4a443e  103,103 16x16              corners 103,103 119,103 119,119 103,119
-path  #4a443e  103.01,103.01 15.98x15.98  corners 103.01,103.01 118.99,103.01 118.99,118.99 103.01,118.99
-text  #ffffff  130,110 171x10.5           glyphs 19
+quad  #1f1c1a    100,100 22x2.11            corners 5.5
+quad  #807c7800  100,100 22x2.82            border 1 #807c78 corners 5.5
+quad  #1f1c1a    100,102.11 2.11x17.78      corners 5.5
+quad  #1f1c1a    102.11,102.11 17.78x17.78
+quad  #1f1c1a    119.89,102.11 2.11x17.78   corners 5.5
+quad  #807c7800  100,102.82 2.82x16.36      border 1 #807c78 corners 5.5
+quad  #807c7800  119.18,102.82 2.82x16.36   border 1 #807c78 corners 5.5
+quad  #807c7800  100,119.18 22x2.82         border 1 #807c78 corners 5.5
+quad  #1f1c1a    100,119.89 22x2.11         corners 5.5
+text  #ffffff    130,110 171x10.5           glyphs 19

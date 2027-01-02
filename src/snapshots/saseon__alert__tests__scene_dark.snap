@@ -3,38 +3,42 @@ source: src/alert.rs
 expression: frame
 ---
 window 360x200
-quad  #1f1c1a  8,8 344x40
-quad  #48de81  8,8 344x1
-quad  #48de81  8,9 1x38
-quad  #48de81  351,9 1x38
-quad  #48de81  8,47 344x1
-quad  #1f1c1a  8,56 344x40
-quad  #f8b162  8,56 344x1
-quad  #f8b162  8,57 1x38
-quad  #f8b162  351,57 1x38
-quad  #f8b162  8,95 344x1
-quad  #1f1c1a  8,104 344x40
-quad  #facc15  8,104 344x1
-quad  #facc15  8,105 1x38
-quad  #facc15  351,105 1x38
-quad  #facc15  8,143 344x1
-quad  #1f1c1a  8,152 344x40
-quad  #f87171  8,152 344x1
-quad  #f87171  8,153 1x38
-quad  #f87171  351,153 1x38
-quad  #1f1c1a  249,158 58x28
-quad  #ffffff  249,158 58x1
-quad  #ffffff  249,159 1x26
-quad  #ffffff  306,159 1x26
-quad  #ffffff  249,185 58x1
-quad  #f87171  8,191 344x1
-icon  #48de81  21,20 16x16
-text  #ffffff  47,27.5 143.5x8.5   glyphs 20
-icon  #f8b162  21,68 16x16
-text  #ffffff  47,75.5 158x8.5     glyphs 22
-icon  #facc15  21,116 16x16
-text  #ffffff  47,123.5 201x8.5    glyphs 28
-icon  #f87171  21,164 16x16
-icon  #ffffff  323,164 16x16
-text  #ffffff  47,171.5 136.5x8.5  glyphs 19
-text  #ffffff  260,171.5 35.5x8.5  glyphs 5
+quad  #1f1c1a    8,8 344x40
+quad  #48de81    8,8 344x1
+quad  #48de81    8,9 1x38
+quad  #48de81    351,9 1x38
+quad  #48de81    8,47 344x1
+quad  #1f1c1a    8,56 344x40
+quad  #f8b162    8,56 344x1
+quad  #f8b162    8,57 1x38
+quad  #f8b162    351,57 1x38
+quad  #f8b162    8,95 344x1
+quad  #1f1c1a    8,104 344x40
+quad  #facc15    8,104 344x1
+quad  #facc15    8,105 1x38
+quad  #facc15    351,105 1x38
+quad  #facc15    8,143 344x1
+quad  #1f1c1a    8,152 344x40
+quad  #f87171    8,152 344x1
+quad  #f87171    8,153 1x38
+quad  #f87171    351,153 1x38
+quad  #1f1c1a    249,158 58x1.1            corners 6
+quad  #4a443e00  249,158 58x2              border 1 #4a443e corners 6
+quad  #1f1c1a    249,159.1 3.89x25.81      corners 6
+quad  #1f1c1a    252.89,159.1 50.22x25.81
+quad  #1f1c1a    303.11,159.1 3.89x25.81   corners 6
+quad  #4a443e00  249,160 4.33x24.01        border 1 #4a443e corners 6
+quad  #4a443e00  302.67,160 4.33x24.01     border 1 #4a443e corners 6
+quad  #4a443e00  249,184 58x2              border 1 #4a443e corners 6
+quad  #1f1c1a    249,184.9 58x1.1          corners 6
+quad  #f87171    8,191 344x1
+icon  #48de81    21,20 16x16
+text  #ffffff    47,27.5 143.5x8.5         glyphs 20
+icon  #f8b162    21,68 16x16
+text  #ffffff    47,75.5 158x8.5           glyphs 22
+icon  #facc15    21,116 16x16
+text  #ffffff    47,123.5 201x8.5          glyphs 28
+icon  #f87171    21,164 16x16
+icon  #ffffff    323,164 16x16
+text  #ffffff    47,171.5 136.5x8.5        glyphs 19
+text  #ffffff    260,171.5 35.5x8.5        glyphs 5

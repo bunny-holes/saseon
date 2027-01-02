@@ -18,7 +18,7 @@ use saseon::readout::Readout;
 use saseon::space::Space;
 use saseon::status_bar::StatusBar;
 use saseon::styled::{Side, ThemeStyled as _};
-use saseon::styles::StyleSheet;
+use saseon::styles::{Instruments, ReadoutStyle, StyleSheet};
 use saseon::tab::{Tab, TabBar};
 use saseon::text::Step;
 use saseon::theme::{Fill, Tone};
@@ -536,7 +536,18 @@ impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = *cx.theme();
         let narrow = window.viewport_size().width < px(NARROW);
-        let sheet = StyleSheet::current(cx);
+        // A board of dots and large figures, unless the app asks for others.
+        let instruments = Instruments::default()
+            .board(BoardVariant::Dots)
+            .meter(Tone::Signal)
+            .lamp(Step::Value)
+            .large_status(true);
+        let own = StyleSheet::default()
+            .readout(ReadoutStyle::default().value(Step::Figure))
+            .instruments(instruments)
+            .outline_selection(true)
+            .large_rows(true);
+        let sheet = StyleSheet::current(cx).over(own);
         let neural = sheet.board_variant() == Some(BoardVariant::Neural);
         let current = self.page;
         let mut body = |index, window: &Window, cx: &mut Context<Self>| {

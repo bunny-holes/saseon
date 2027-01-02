@@ -57,11 +57,16 @@ impl RenderOnce for ControlFace {
             Made::Check | Made::Dash => height * 0.25,
         });
         let off = match self.made {
-            Made::Switch => theme.hover(theme.hair()),
+            Made::Switch => theme.hair().blend(theme.ink().opacity(0.12)),
             _ => theme.panel(),
         };
         let fill = between(off, theme.accent(), on);
-        let line = between(theme.hover(theme.hair()), theme.accent(), on);
+        // A box that is off is only its line, so the line is clearer than a hairline.
+        let line = between(
+            theme.hair().blend(theme.ink().opacity(0.3)),
+            theme.accent(),
+            on,
+        );
         let lit = theme.hover(fill);
         let face = div()
             .absolute()

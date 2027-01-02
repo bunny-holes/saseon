@@ -1,5 +1,4 @@
-//! Form: how round a corner is, how far a shadow falls, how thick a line is, how close hatching stands, how large a
-//! dot is, how long a change takes and how much a thing that is not now keeps of itself. Each step is named by its use, as
+//! Form: how round a corner is, how far a shadow falls, how thick a line is, how large a dot is, how long a change takes and how much a thing that is not now keeps of itself. Each step is named by its use, as
 //! [`Space`](crate::theme::Space) and [`Step`](crate::theme::Step) are, so an app's own drawing stands beside saseon's parts and a part
 //! never picks a number.
 //!
@@ -144,17 +143,6 @@ impl Stroke {
             Self::Wall => 6.,
         }
     }
-}
-
-/// Hatching: lines at 45 degrees over what is not there, or not yet.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct Hatch;
-
-impl Hatch {
-    /// From one line to the next, across them, in pixels.
-    pub const PERIOD: f32 = 6.;
-    /// How thick a line is where the hatching is the ground of a thing, in pixels.
-    pub const LINE: f32 = 1.4;
 }
 
 /// How large a dot is, by what it says: its diameter in half steps of the lattice the dots stand on.

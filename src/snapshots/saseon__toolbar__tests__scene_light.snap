@@ -5,8 +5,8 @@ expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(60.)), | windo
 window 320x60
 quad  #ece8e2  0,0 320x60
 quad  #ffffff  0,0 320x40
-quad  #8f8880  68,5.5 1x28
-quad  #8f8880  0,39 320x1
+quad  #dcd6cd  68,5.5 1x28
+quad  #dcd6cd  0,39 320x1
 icon  #131110  10,11.5 16x16
 icon  #131110  42,11.5 16x16
 icon  #131110  84,11.5 16x16

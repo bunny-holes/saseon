@@ -5,23 +5,23 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,28 120x150
-quad  #8f8880  24,28 120x1
+quad  #dcd6cd  24,28 120x1
 quad  #ffffff  156,28 120x150
-quad  #8f8880  156,28 120x1
+quad  #dcd6cd  156,28 120x1
 quad  #ffffff  288,28 120x150
-quad  #8f8880  288,28 120x1
-quad  #8f8880  24,29 1x148
-quad  #8f8880  143,29 1x148
-quad  #8f8880  156,29 1x148
-quad  #8f8880  275,29 1x148
-quad  #8f8880  288,29 1x148
-quad  #8f8880  407,29 1x148
+quad  #dcd6cd  288,28 120x1
+quad  #dcd6cd  24,29 1x148
+quad  #dcd6cd  143,29 1x148
+quad  #dcd6cd  156,29 1x148
+quad  #dcd6cd  275,29 1x148
+quad  #dcd6cd  288,29 1x148
+quad  #dcd6cd  407,29 1x148
 quad  #f4f0ea  33,37 102x102
 quad  #f4f0ea  165,37 102x102
 quad  #f4f0ea  297,37 102x102
-quad  #8f8880  24,177 120x1
-quad  #8f8880  156,177 120x1
-quad  #8f8880  288,177 120x1
+quad  #dcd6cd  24,177 120x1
+quad  #dcd6cd  156,177 120x1
+quad  #dcd6cd  288,177 120x1
 text  #131110  71,87 25x10      glyphs 3
 text  #131110  203,87 25x10     glyphs 3
 text  #131110  335,87 25x10     glyphs 3

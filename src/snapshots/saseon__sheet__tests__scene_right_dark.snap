@@ -4,21 +4,34 @@ expression: frame
 ---
 window 480x360
 quad    #131110    0,0 480x360
-quad    #1f1c1a    0,0 480x36
-quad    #ffffff    0,0 480x1
-quad    #ffffff    0,1 1x34
-quad    #ffffff    479,1 1x34
-quad    #ffffff    0,35 480x1
-text    #ffffff    223,17 33.5x10    glyphs 4
+quad    #1f1c1a    0,0 480x0.52               corners 6
+quad    #4a443e00  0,0 480x1.51               border 1 #4a443e corners 6
+quad    #1f1c1a    0,0.52 6.05x34.97          corners 6
+quad    #1f1c1a    6.05,0.52 467.9x34.97
+quad    #1f1c1a    473.95,0.52 6.05x34.97     corners 6
+quad    #4a443e00  0,1.51 6.13x32.97          border 1 #4a443e corners 6
+quad    #4a443e00  473.87,1.51 6.13x32.97     border 1 #4a443e corners 6
+quad    #4a443e00  0,34.49 480x1.51           border 1 #4a443e corners 6
+quad    #1f1c1a    0,35.48 480x0.52           corners 6
+text    #ffffff    223,17 33.5x10             glyphs 4
 quad    #00000099  0,0 480x360
-shadow  #00000099  224,16 240x360    blur 0
+shadow  #0000003d  240,1 240x360              blur 3
+shadow  #0000006b  240,12.5 240x360.5         blur 38.4
 quad    #1f1c1a    240,0 240x360
-quad    #ffffff    240,0 1x360
-quad    #8f8880    241,52 239x1
-quad    #8f8880    241,299 239x1
-path    #f8b162    392,312 76x36     corners 392,312 460,312 468,320 468,348 392,348
+quad    #4a443e    240,0 1x360
+quad    #4a443e    241,52 239x1
+quad    #4a443e    241,299 239x1
+quad    #f8b162    392,312 76x1.08            corners 6
+quad    #f8b16200  392,312 76x1.98            border 1 #f8b162 corners 6
+quad    #f8b162    392,313.08 3.93x33.84      corners 6
+quad    #f8b162    395.93,313.08 68.14x33.84
+quad    #f8b162    464.07,313.08 3.93x33.84   corners 6
+quad    #f8b16200  392,313.98 4.36x32.04      border 1 #f8b162 corners 6
+quad    #f8b16200  463.64,313.98 4.36x32.04   border 1 #f8b162 corners 6
+quad    #f8b16200  392,346.02 76x1.98         border 1 #f8b162 corners 6
+quad    #f8b162    392,346.92 76x1.08         corners 6
 icon    #ffffff    446,18 16x16
-text    #ffffff    261,25 75.5x12.5  glyphs 7
-text    #ffffff    261,82 193x10     glyphs 23
-text    #ffffff    261,102 42x10     glyphs 5
-text    #180f09    409,329 42x10     glyphs 5
+text    #ffffff    261,25 75.5x12.5           glyphs 7
+text    #ffffff    261,82 193x10              glyphs 23
+text    #ffffff    261,102 42x10              glyphs 5
+text    #180f09    409,329 42x10              glyphs 5

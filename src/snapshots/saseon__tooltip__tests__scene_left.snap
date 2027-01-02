@@ -3,9 +3,13 @@ source: src/tooltip.rs
 expression: "scene.draw(size(px(200.), px(200.)), |_, cx| cx.new(|_| LeftProbe))"
 ---
 window 200x200
-quad  #131110  44.5,113.5 47.5x21
-quad  #131110  44.5,113.5 47.5x1
-quad  #131110  44.5,114.5 1x19
-quad  #131110  91,114.5 1x19
-quad  #131110  44.5,133.5 47.5x1
-text  #ffffff  53.5,123.5 28x7.5   glyphs 4
+quad  #ece8e2    47,111.5 45x1.26          corners 6
+quad  #dcd6cd00  47,111.5 45x2.13          border 1 #dcd6cd corners 6
+quad  #ece8e2    47,112.76 3.59x22.49      corners 6
+quad  #ece8e2    50.59,112.76 37.83x22.49
+quad  #ece8e2    88.41,112.76 3.59x22.49   corners 6
+quad  #dcd6cd00  47,113.63 4.07x20.74      border 1 #dcd6cd corners 6
+quad  #dcd6cd00  87.93,113.63 4.07x20.74   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  47,134.37 45x2.13         border 1 #dcd6cd corners 6
+quad  #ece8e2    47,135.24 45x1.26         corners 6
+text  #131110    56,123.5 26x7.5           glyphs 4

@@ -5,9 +5,9 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 420x40
-quad  #8f8880  92,29.5 1x28
-quad  #8f8880  161,29.5 1x28
-quad  #8f8880  24,63 420x1
+quad  #dcd6cd  92,29.5 1x28
+quad  #dcd6cd  161,29.5 1x28
+quad  #dcd6cd  24,63 420x1
 icon  #131110  34,35.5 16x16
 icon  #131110  66,35.5 16x16
 icon  #131110  103,35.5 16x16

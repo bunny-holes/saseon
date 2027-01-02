@@ -2,20 +2,15 @@
 source: src/theme.rs
 expression: "test::contrast_table(&pairs)"
 ---
-ink on panel: text, the switch's line while on, the live ring, a window control's line and sign                                               #ffffff    on #1f1c1a  16.95  text >= 4.5   ok
+ink on panel: text, the live ring, a window control's sign                                                                                    #ffffff    on #1f1c1a  16.95  text >= 4.5   ok
 ink on panel2: a control under the pointer                                                                                                    #ffffff    on #2f2a27  14.19  text >= 4.5   ok
 ink on ground: the page, the dots of what is there                                                                                            #ffffff    on #131110  18.82  text >= 4.5   ok
-muted on ground: the hatching in dots of what is away and its name, a join that is down                                                       #aca59d    on #131110   7.71  text >= 4.5   ok
+muted on ground: the dots of what is away and its name, a join that is down                                                                   #aca59d    on #131110   7.71  text >= 4.5   ok
 signal on ground: the dots of the one piece, the edge of a free cell                                                                          #63dea3    on #131110  11.21  graphic >= 3  ok
 muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side                                             #aca59d    on #1f1c1a   6.95  text >= 4.5   ok
-onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer                                                  #131110    on #ffffff  18.82  text >= 4.5   ok
+onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer                                                  #ffffff    on #4a443e   9.59  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down        #0a140f    on #63dea3  11.16  text >= 4.5   ok
-hair on panel: a switch's line and knob while off, the line of a bar down the side                                                            #8f8880    on #1f1c1a   4.83  graphic >= 3  ok
 ring on panel: the focus ring, and the accent as a line or a small mark: the new ring, what is new, a slider's mark, how far a hold has come  #63dea3    on #1f1c1a  10.10  graphic >= 3  ok
-the accent of the dark look on surface 950: what is on, lit in the case of an instrument                                                      #63dea3    on #131110  11.21  graphic >= 3  ok
-surface 500 on surface 950: the cell of a switch that is off, in the case of an instrument                                                    #8f8880    on #131110   5.37  graphic >= 3  ok
-surface 50 on surface 500: the ring of a switch that is off, on an instrument                                                                 #ffffff    on #6b655e   5.76  graphic >= 3  ok
-surface 600 on 300, in dark 400 on 700: the knob of a cut switch that is off                                                                  #aca59d    on #4a443e   3.93  graphic >= 3  ok
 ring on panel2: the focus ring round a control under the pointer                                                                              #63dea3    on #2f2a27   8.46  graphic >= 3  ok
 muted at 80% on panel: the offline and empty rings                                                                                            #aca59dcc  on #1f1c1a   4.93  graphic >= 3  ok
 signal on panel: a link, what is under way                                                                                                    #63dea3    on #1f1c1a  10.10  text >= 4.5   ok
@@ -31,24 +26,22 @@ onwarning on warning: a notice of what asks for a look                          
 onerror on error: a notice of what failed                                                                                                     #460b0b    on #f87171   5.78  text >= 4.5   ok
 ink on selection: what is chosen in a field                                                                                                   #ffffff    on #135535   8.83  text >= 4.5   ok
 on_veil on veil over white: text on a picture                                                                                                 #ffffff    on #666666   5.74  text >= 4.5   ok
-onplate on the plate lightened: a plate button or chosen chip under the pointer                                                               #131110    on #cecdcd  11.86  text >= 4.5   ok
-muted on plate, turned over: the details of a chosen row                                                                                      #6b655e    on #ffffff   5.76  text >= 4.5   ok
-hair on plate, turned over: a line on a chosen row                                                                                            #8f8880    on #ffffff   3.51  graphic >= 3  ok
-signal on plate, turned over: a link on a chosen row                                                                                          #126c42    on #ffffff   6.47  text >= 4.5   ok
-ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row                                      #158a57    on #ffffff   4.38  graphic >= 3  ok
+onplate on the plate lightened: a plate button or chosen chip under the pointer                                                               #ffffff    on #5c5751   7.16  text >= 4.5   ok
+muted on plate, turned over: the details of a chosen row                                                                                      #d1cdc9    on #4a443e   6.09  text >= 4.5   ok
+signal on plate, turned over: a link on a chosen row                                                                                          #b1efd1    on #4a443e   7.34  text >= 4.5   ok
+ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row                                      #92e8bf    on #4a443e   6.62  graphic >= 3  ok
 success on panel2: a chip in that tone under the pointer                                                                                      #48de81    on #2f2a27   8.14  text >= 4.5   ok
 warning on panel2: a chip in that tone under the pointer                                                                                      #facc15    on #2f2a27   9.25  text >= 4.5   ok
 error on panel2: a chip in that tone under the pointer                                                                                        #f87171    on #2f2a27   5.12  text >= 4.5   ok
 danger tone on panel: a danger button's words, icon and line at rest                                                                          #f87171    on #1f1c1a   6.11  text >= 4.5   ok
 danger tone on panel2: a danger ghost on a raised box, a danger choice off under the pointer                                                  #f87171    on #2f2a27   5.12  text >= 4.5   ok
 danger tone on ground: a danger ghost on the page, a danger choice off held down                                                              #f87171    on #131110   6.79  text >= 4.5   ok
-onplate on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer                    #131110    on #fcc9c9  12.82  text >= 4.5   ok
-onplate on the danger fill lit: a filled danger button or a danger choice on, under the pointer                                               #131110    on #f87171   6.79  text >= 4.5   ok
-onplate on the danger fill held: a danger button held down                                                                                    #131110    on #fef2f2  17.17  text >= 4.5   ok
+the words on the danger fill: a danger button filled, on or under the pointer, an armed guard, a close key under the pointer                  #460b0b    on #f87171   5.78  text >= 4.5   ok
+the words on the danger fill lit: a filled danger button or a danger choice on, under the pointer                                             #460b0b    on #f87f7f   6.38  text >= 4.5   ok
+the words on the danger fill held: a danger button held down                                                                                  #460b0b    on #f87f7f   6.38  text >= 4.5   ok
 muted on panel: a message list's scrollbar thumb                                                                                              #aca59d    on #1f1c1a   6.95  graphic >= 3  ok
 ink on panel: the thumb under the pointer or held                                                                                             #ffffff    on #1f1c1a  16.95  graphic >= 3  ok
 muted on panel2: what a join on a board says                                                                                                  #aca59d    on #2f2a27   5.82  text >= 4.5   ok
 muted at 80% on panel2: a join that is down                                                                                                   #aca59dcc  on #2f2a27   4.29  graphic >= 3  ok
-muted at 80% on panel2: the hatching of a taken cell                                                                                          #aca59dcc  on #2f2a27   4.29  graphic >= 3  ok
 ink on accent at 20% over panel2: the name in a free cell                                                                                     #ffffff    on #394e40   8.98  text >= 4.5   ok
 on_veil on veil over panel2: the cross on a taken cell                                                                                        #ffffff    on #131110  18.86  graphic >= 3  ok

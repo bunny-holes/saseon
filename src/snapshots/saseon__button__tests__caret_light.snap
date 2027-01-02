@@ -4,20 +4,43 @@ expression: frames
 ---
 idle
 window 320x60
-path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
-icon  #ffffff  25,18 16x16
-icon  #ffffff  87,18 16x16
-text  #ffffff  47,25 33.5x10  glyphs 4
+quad  #ece8e2    8,8 112x0.79             corners 6
+quad  #ece8e200  8,8 112x1.74             border 1 #ece8e2 corners 6
+quad  #ece8e2    8,8.79 4.66x34.42        corners 6
+quad  #ece8e2    12.66,8.79 102.67x34.42
+quad  #ece8e2    115.34,8.79 4.66x34.42   corners 6
+quad  #ece8e200  8,9.74 4.97x32.52        border 1 #ece8e2 corners 6
+quad  #ece8e200  115.03,9.74 4.97x32.52   border 1 #ece8e2 corners 6
+quad  #ece8e200  8,42.26 112x1.74         border 1 #ece8e2 corners 6
+quad  #ece8e2    8,43.21 112x0.79         corners 6
+icon  #131110    25,18 16x16
+icon  #131110    87,18 16x16
+text  #131110    47,25 33.5x10            glyphs 4
 hover
 window 320x60
-path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
-path  #474545  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
-icon  #ffffff  25,18 16x16
-icon  #ffffff  87,18 16x16
-text  #ffffff  47,25 33.5x10  glyphs 4
+quad  #d6d2cd    8,8 112x0.79             corners 6
+quad  #d6d2cd00  8,8 112x1.74             border 1 #d6d2cd corners 6
+quad  #d6d2cd    8,8.79 4.66x34.42        corners 6
+quad  #d6d2cd    12.66,8.79 102.67x34.42
+quad  #d6d2cd    115.34,8.79 4.66x34.42   corners 6
+quad  #d6d2cd00  8,9.74 4.97x32.52        border 1 #d6d2cd corners 6
+quad  #d6d2cd00  115.03,9.74 4.97x32.52   border 1 #d6d2cd corners 6
+quad  #d6d2cd00  8,42.26 112x1.74         border 1 #d6d2cd corners 6
+quad  #d6d2cd    8,43.21 112x0.79         corners 6
+icon  #131110    25,18 16x16
+icon  #131110    87,18 16x16
+text  #131110    47,25 33.5x10            glyphs 4
 held
 window 320x60
-path  #131110  8,8 112x36     corners 8,8 112,8 120,16 120,44 8,44
-icon  #ffffff  25,18 16x16
-icon  #ffffff  87,18 16x16
-text  #ffffff  47,25 33.5x10  glyphs 4
+quad  #ece8e2    8,8 112x0.79             corners 6
+quad  #ece8e200  8,8 112x1.74             border 1 #ece8e2 corners 6
+quad  #ece8e2    8,8.79 4.66x34.42        corners 6
+quad  #ece8e2    12.66,8.79 102.67x34.42
+quad  #ece8e2    115.34,8.79 4.66x34.42   corners 6
+quad  #ece8e200  8,9.74 4.97x32.52        border 1 #ece8e2 corners 6
+quad  #ece8e200  115.03,9.74 4.97x32.52   border 1 #ece8e2 corners 6
+quad  #ece8e200  8,42.26 112x1.74         border 1 #ece8e2 corners 6
+quad  #ece8e2    8,43.21 112x0.79         corners 6
+icon  #131110    25,18 16x16
+icon  #131110    87,18 16x16
+text  #131110    47,25 33.5x10            glyphs 4

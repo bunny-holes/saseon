@@ -3,7 +3,7 @@ name = "saseon"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "A line language for GPUI: theme tokens, cut corners, hatching, letter-spaced text and the controls drawn with them."
+description = "A design system for GPUI: theme tokens, type, icons and the controls drawn with them."
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
@@ -11,7 +11,7 @@ documentation = "https://docs.rs/saseon"
 readme = "README.md"
 keywords = ["gpui", "ui", "design-system", "theme"]
 categories = ["gui"]
-# The library alone: the other crates of the workspace, the site and the web line language are published on their own.
+# The library alone: the other crates of the workspace, the site and the web stylesheet are published on their own.
 include = ["/src/**/*.rs", "/LICENSE-*", "/README.md", "/CHANGELOG.md", "/Cargo.toml"]
 
 [features]

@@ -135,6 +135,7 @@ fn over(cx: &Context<Demo>) -> impl IntoElement {
         .w_full()
         .max_w(px(320.))
         .h(px(240.))
+        .overflow_hidden()
         .children(sheets)
         .child(
             Plate::new("over", Fill::Accent)

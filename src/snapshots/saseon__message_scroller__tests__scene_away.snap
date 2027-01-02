@@ -3,19 +3,23 @@ source: src/message_scroller.rs
 expression: drawn
 ---
 window 320x400
-quad  #8f8880  0,39 320x1
-quad  #8f8880  0,79 320x1
-quad  #8f8880  0,119 320x1
-quad  #8f8880  0,159 320x1
-quad  #8f8880  0,199 320x1
-quad  #8f8880  0,239 320x1
-quad  #8f8880  0,279 320x1
-quad  #8f8880  0,319 320x1
-quad  #8f8880  0,359 320x1
-quad  #ffffff  131,360 58x28
-quad  #131110  131,360 58x1
-quad  #131110  131,361 1x26
-quad  #131110  188,361 1x26
-quad  #131110  131,387 58x1
-quad  #8f8880  0,399 320x1
-text  #131110  142,373.5 35.5x8.5  glyphs 5
+quad  #dcd6cd    0,39 320x1
+quad  #dcd6cd    0,79 320x1
+quad  #dcd6cd    0,119 320x1
+quad  #dcd6cd    0,159 320x1
+quad  #dcd6cd    0,199 320x1
+quad  #dcd6cd    0,239 320x1
+quad  #dcd6cd    0,279 320x1
+quad  #dcd6cd    0,319 320x1
+quad  #dcd6cd    0,359 320x1
+quad  #ffffff    131,360 58x1.1            corners 6
+quad  #dcd6cd00  131,360 58x2              border 1 #dcd6cd corners 6
+quad  #ffffff    131,361.1 3.89x25.81      corners 6
+quad  #ffffff    134.89,361.1 50.22x25.81
+quad  #ffffff    185.11,361.1 3.89x25.81   corners 6
+quad  #dcd6cd00  131,362 4.33x24.01        border 1 #dcd6cd corners 6
+quad  #dcd6cd00  184.67,362 4.33x24.01     border 1 #dcd6cd corners 6
+quad  #dcd6cd00  131,386 58x2              border 1 #dcd6cd corners 6
+quad  #ffffff    131,386.9 58x1.1          corners 6
+quad  #dcd6cd    0,399 320x1
+text  #131110    142,373.5 35.5x8.5        glyphs 5

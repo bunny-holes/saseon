@@ -3,17 +3,33 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2    0,0 720x240
-path  #ffffff    24,24 400x157    corners 24,24 402,24 424,46 424,181 24,181
-path  #131110    24,24 400x157    edges 21
-path  #00000026  40,40 400x157    edges 10
-path  #981a1a    304,132 107x36   corners 304,132 403,132 411,140 411,168 304,168
-text  #131110    109,58.5 192x14  glyphs 16
-text  #6b655e    109,87.5 235x10  glyphs 28
-icon  #131110    206,142 16x16
-icon  #ffffff    321,142 16x16
-text  #131110    228,149 50.5x10  glyphs 6
-text  #ffffff    343,149 50.5x10  glyphs 6
-quad  #981a1a    45,45 48x48
-quad  #8f8880    25,119 398x1
-icon  #ffffff    57,57 24x24
+quad    #ece8e2    0,0 720x240
+shadow  #0000000f  24,25 400x157              blur 3
+shadow  #0000001b  24,36.5 400x157.5          blur 38.4
+quad    #ffffff    24,24 400x1.19             corners 10
+quad    #dcd6cd00  24,24 400x2.12             border 1 #dcd6cd corners 10
+quad    #ffffff    24,25.19 6.85x154.62       corners 10
+quad    #ffffff    30.85,25.19 386.31x154.62
+quad    #ffffff    417.15,25.19 6.85x154.62   corners 10
+quad    #dcd6cd00  24,26.12 7.21x152.76       border 1 #dcd6cd corners 10
+quad    #dcd6cd00  416.79,26.12 7.21x152.76   border 1 #dcd6cd corners 10
+quad    #ba1f1c    45,45 48x48
+quad    #dcd6cd    25,119 398x1
+quad    #ba1f1c    304,132 107x0.81           corners 6
+quad    #ba1f1c00  304,132 107x1.76           border 1 #ba1f1c corners 6
+quad    #ba1f1c    304,132.81 4.59x34.37      corners 6
+quad    #ba1f1c    308.59,132.81 97.83x34.37
+quad    #ba1f1c    406.41,132.81 4.59x34.37   corners 6
+quad    #ba1f1c00  304,133.76 4.91x32.48      border 1 #ba1f1c corners 6
+quad    #ba1f1c00  406.09,133.76 4.91x32.48   border 1 #ba1f1c corners 6
+quad    #ba1f1c00  304,166.24 107x1.76        border 1 #ba1f1c corners 6
+quad    #ba1f1c    304,167.19 107x0.81        corners 6
+quad    #dcd6cd00  24,178.88 400x2.12         border 1 #dcd6cd corners 10
+quad    #ffffff    24,179.81 400x1.19         corners 10
+icon    #fef2f2    57,57 24x24
+text    #131110    109,58.5 192x14            glyphs 16
+text    #6b655e    109,87.5 235x10            glyphs 28
+icon    #131110    206,142 16x16
+icon    #fef2f2    321,142 16x16
+text    #131110    228,149 50.5x10            glyphs 6
+text    #fef2f2    343,149 50.5x10            glyphs 6

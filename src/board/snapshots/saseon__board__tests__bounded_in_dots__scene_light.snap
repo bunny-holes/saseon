@@ -4,28 +4,49 @@ expression: "scene.draw(gpui :: size(gpui :: px(480.), gpui :: px(200.)), | wind
 ---
 window 480x200
 quad  #ece8e2    0,0 480x200
-icon  #8f888057  0,0 480x200               tiles 28
+icon  #dcd6cd57  0,0 480x200               tiles 28
 quad  #131110    18.5,44 123x6
+quad  #ffffff    17.5,52.5 125x1.88        corners 8
+quad  #13111000  17.5,52.5 125x2.71        border 1 #131110 corners 8
+quad  #f5a34d    177.5,52.5 125x1.88       corners 8
+quad  #8a4b0100  177.5,52.5 125x2.71       border 1 #8a4b01 corners 8
+quad  #ffffff    337.5,52.5 125x1.88       corners 8
+quad  #13111000  337.5,52.5 125x2.71       border 1 #131110 corners 8
 quad  #131110    9,53.5 6x83
 quad  #131110    145,53.5 6x83
+quad  #ffffff    17.5,54.38 4x81.23        corners 8
+quad  #ffffff    21.5,54.38 117x81.23
+quad  #ffffff    138.5,54.38 4x81.23       corners 8
+quad  #f5a34d    177.5,54.38 4x81.23       corners 8
+quad  #f5a34d    181.5,54.38 117x81.23
+quad  #f5a34d    298.5,54.38 4x81.23       corners 8
+quad  #ffffff    337.5,54.38 4x81.23       corners 8
+quad  #ffffff    341.5,54.38 117x81.23
+quad  #ffffff    458.5,54.38 4x81.23       corners 8
+quad  #13111000  17.5,55.21 4.56x79.58     border 1 #131110 corners 8
+quad  #13111000  137.94,55.21 4.56x79.58   border 1 #131110 corners 8
+quad  #8a4b0100  177.5,55.21 4.56x79.58    border 1 #8a4b01 corners 8
+quad  #8a4b0100  297.94,55.21 4.56x79.58   border 1 #8a4b01 corners 8
+quad  #13111000  337.5,55.21 4.56x79.58    border 1 #131110 corners 8
+quad  #13111000  457.94,55.21 4.56x79.58   border 1 #131110 corners 8
+quad  #13111000  17.5,134.79 125x2.71      border 1 #131110 corners 8
+quad  #8a4b0100  177.5,134.79 125x2.71     border 1 #8a4b01 corners 8
+quad  #13111000  337.5,134.79 125x2.71     border 1 #131110 corners 8
+quad  #ffffff    17.5,135.62 125x1.88      corners 8
+quad  #f5a34d    177.5,135.62 125x1.88     corners 8
+quad  #ffffff    337.5,135.62 125x1.88     corners 8
+quad  #131110    79,137.5 1.5x12.5
+quad  #8a4b01    239,137.5 1.5x12.5
+quad  #131110    60,149 40x1.5
+quad  #8a4b01    220,149 40x1.5
 quad  #131110    18.5,155 123x6
 path  #ffffff    449,44 22x22              edges 8 curved
 path  #131110    453,48 14x14              edges 8 curved
-path  #ffffff    17.5,52.5 125x85          corners 17.5,52.5 128.5,52.5 142.5,66.5 142.5,137.5 17.5,137.5
-path  #131110    17.5,52.5 125x85          edges 21
-path  #f5a34d    177.5,52.5 125x85         corners 177.5,52.5 288.5,52.5 302.5,66.5 302.5,137.5 177.5,137.5
-path  #8a4b01    177.5,52.5 125x85         edges 21
-path  #ffffff    337.5,52.5 125x85         corners 337.5,52.5 448.5,52.5 462.5,66.5 462.5,137.5 337.5,137.5
-path  #131110    337.5,52.5 125x85         edges 21
-path  #8f8880    348.5,61.15 105.35x65.35  edges 336 curved
-path  #8f8880    28.5,63.5 103x63          edges 336 curved
+path  #dcd6cd    348.5,61.15 105.35x65.35  edges 336 curved
+path  #dcd6cd    28.5,63.5 103x63          edges 336 curved
 path  #5b3c1d    185.78,63.5 105.72x65.54  edges 336 curved
 path  #f5a34d    169,116 22x22             edges 8 curved
 path  #180f09    173,120 14x14             edges 8 curved
 text  #131110    47.5,94 65x12.5           glyphs 6
 text  #180f09    218,94 43x12.5            glyphs 4
 text  #131110    383.5,94 32.5x12.5        glyphs 3
-quad  #131110    79,137.5 1.5x12.5
-quad  #8a4b01    239,137.5 1.5x12.5
-quad  #131110    60,149 40x1.5
-quad  #8a4b01    220,149 40x1.5

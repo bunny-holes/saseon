@@ -3,12 +3,16 @@ source: src/input/number_input.rs
 expression: "scene.draw(gpui :: size(gpui :: px(220.), gpui :: px(60.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 220x60
-quad  #ece8e2  0,0 220x60
-quad  #ffffff  8,8 204x36
-quad  #8f8880  8,8 204x1
-quad  #8f8880  8,9 1x34
-quad  #8f8880  211,9 1x34
-quad  #8f8880  8,43 204x1
-icon  #131110  18,18 16x16
-icon  #131110  186,18 16x16
-text  #131110  51,25 8.5x10  glyphs 1
+quad  #ece8e2    0,0 220x60
+quad  #ffffff    8,8 204x0.59             corners 6
+quad  #dcd6cd00  8,8 204x1.58             border 1 #dcd6cd corners 6
+quad  #ffffff    8,8.59 5.46x34.82        corners 6
+quad  #ffffff    13.46,8.59 193.09x34.82
+quad  #ffffff    206.54,8.59 5.46x34.82   corners 6
+quad  #dcd6cd00  8,9.58 5.63x32.85        border 1 #dcd6cd corners 6
+quad  #dcd6cd00  206.37,9.58 5.63x32.85   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  8,42.42 204x1.58         border 1 #dcd6cd corners 6
+quad  #ffffff    8,43.41 204x0.59         corners 6
+icon  #131110    18,18 16x16
+icon  #131110    186,18 16x16
+text  #131110    51,25 8.5x10             glyphs 1

@@ -18,9 +18,9 @@ Window
 
 behind  hidden
 
-settings        80,80 320x200
-settings-title  101,95 87x24
-settings-close  359,95 28x28
-cancel          226,231 85x36
-save            319,231 68x36
-focus-ring      355.5,91.5 35x35
+settings        80,82 320x196
+settings-title  101,97 87x24
+settings-close  359,97 28x28
+cancel          226,229 85x36
+save            319,229 68x36
+focus-ring      355.5,93.5 35x35

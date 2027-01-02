@@ -1,6 +1,6 @@
 # saseon
 
-A line language for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
+A design system for GPUI: a public library on crates.io (`saseon` and its crates) and npm (`saseon`, from `web/`),
 taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon's own.
 
 - Six Rust packages share the workspace release version (`[workspace.package]`). A seventh package,
@@ -8,8 +8,8 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 
   | Crate | Folder | Holds |
   | --- | --- | --- |
-  | `saseon` | `src/` | the design and built-in schemes: `theme`, `draw`, `styled`, `text`, `label`, `icon`, every part, the window's frame and strip, `init`; it re-exports the others at the paths an app uses |
-  | `saseon-core` | `core/` | behaviour added to `gpui-base`: `a11y`, `app`, `keys`, `hover`, `image`, `platform`, `window` (frame off, region, resize strips), `surface`, reduce motion, `guard`, `message_scroller`'s state, the window keys |
+  | `saseon` | `src/` | the design and built-in schemes: `theme`, `draw`, `styled`, `text`, `label`, `icon`, every part, the title strip, `init`; it re-exports the others at the paths an app uses |
+  | `saseon-core` | `core/` | behaviour added to `gpui-base`: `a11y`, `app`, `keys`, `hover`, `image`, `platform`, `window` (the windows and the views in them), `surface`, reduce motion, `guard`, `message_scroller`'s state, the window keys |
   | `saseon-assets` | `assets/` | fonts (OFL-1.1), icon SVGs (saseon's, and Lucide's in the line's stroke, ISC), `IconName`, `IconNamed`, `Assets`, `AllAssets`, `icon_assets!` |
   | `saseon-kit` | `kit/` | code copied from GPUI Kit (Apache-2.0) |
   | `saseon-component-macros` | `kit/component-macros/` | Kit's `IntoPlot` and `icon_named!` (Apache-2.0) |
@@ -19,8 +19,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   `saseon-web` (`web/`, which reads the fonts from `assets/`), `saseon-gallery` (`gallery/`) and `xtask` are
   private Cargo packages. The CSS package in `web/` goes to npm separately.
 - The boundary: a module that knows a colour, a size or a shape is in `saseon`; one that knows none is in
-  `saseon-core`. `saseon-core` does not depend on `saseon`, so the compiler keeps the line; a shape
-  the window needs (its cut corners) reaches core as a value from `saseon`. The `test-support` feature enables the test helpers in `src/test/` and the accessibility recorder in core.
+  `saseon-core`. `saseon-core` does not depend on `saseon`, so the compiler keeps the line. The `test-support` feature enables the test helpers in `src/test/` and the accessibility recorder in core.
 - saseon follows semver from 0.6.0. In 0.x a breaking change raises the minor version and a fix or an addition the
   patch; raising the supported Rust (`rust-version`) is a minor change. When there is a crates.io baseline,
   `cargo semver-checks` compares the next release against it before publication. Public enums and structs that may grow are
@@ -34,41 +33,39 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
   are few and named after lines (`saseon`, the default; `jikseon`, `gokseon` and `neungseon`, which differ from it in their
   signal; `silseon`; `gwangseon`), never after an app. An app brings its
   own colours as a `Scheme` of its own (`Scheme::new`, `const`), and checks it with `saseon::test::pairs`.
-- The look is saseon's own: the line language's tokens, the `draw` primitives, the gallery and `web/`. A new part
+- The look is saseon's own: the theme's tokens, the `draw` primitives, the gallery and `web/`. A new part
   is drawn from those; Burrow's draft is no longer the reference.
-- Form has steps and a rule (`src/theme/form.rs`, `web/line.css`). A filled shape is a plate and has one cut, at its top
-  right, by a `Chamfer`; a shape that is only a line is square, and so is a mark under 24px; the window alone has two
-  cuts. A line takes a `Stroke`, a change a `Pace`, what is not now a `Fade`: a part writes no such number of its own
-  where a step says it. A change of a step is made in the crate and in `line.css`, and a test there fails when they
-  differ.
-- What floats over the window casts its own shape on it, as far to the right as down (`Lift`), so at 45 degrees, and with
-  an edge as hard as its own: a cut at the top right goes on in the shadow along one line (`draw::shadow`; `lift-float`
-  and `lift-dialog` in `line.css`). A sheet's falls on the page, from whichever side of the window it came. No shadow is
-  blurred, and what stands in the page casts none. It is black that lets what is under it through (`Theme::shadow`), more
-  of it in dark and under a dialog, where a veil has darkened the page.
+- The look is an ordinary one, and there is one of it. A box has the corners of a `Radius`, a hairline where it needs an
+  edge, and no mark, cut or pattern of its own. saseon has no second edition of a part and no switch between looks: what
+  an app changes is the colours (`Scheme`) and the defaults of a few parts (`StyleSheet`). Draw a box as GPUI's own quad
+  (`rounded`, `border`, `shadow`); a path is for what a quad cannot be.
+- The system frames a window. On macOS its three lights stand over the title strip (`TitleBar::window_options`), and
+  nothing here draws a window's corners, edges or shadow.
+- Form has steps (`src/theme/form.rs`, `web/line.css`). A corner takes a `Radius`, a line a `Stroke`, a change a `Pace`,
+  what is not now a `Fade`: a part writes no such number of its own where a step says it. A change of a step is made in
+  the crate and in `line.css`, and a test there fails when they differ.
+- What floats over the window casts a wide shadow below itself, as high as it stands (`Lift`), and a close one that parts
+  it from what it stands on (`draw::shadow`; `lift-float` and `lift-dialog` in `line.css`). What stands in the page casts
+  none. It is black that lets what is under it through (`Theme::shadow`), more of it in dark and under a dialog, where a
+  veil has darkened the page.
 - A font has one job (`src/theme/step.rs`, `web/line.css`): a place and a measure are in saseon's lettering, a thing's
   name in Chakra Petch, a sentence in Inter Tight, a fact in JetBrains Mono. A line takes a `Step`, never a size. The
   lettering is never set under 20px. It is drawn in `xtask/src/lettering/drawing.rs`, which says what every letter keeps
   to, and made with `cargo xtask lettering`; Korean falls to the system's font, bold, since on the same grid a syllable
   such as 결 has no room for a stem and its cuts.
-- Dots say whether a thing is there: a full screen of them is there, hatching in dots is away, a broken edge waits, the
+- Dots say whether a thing is there: a full screen of them is there, every third row of them is away, a broken edge waits, the
   bare field is nothing. They stand on one lattice at 45 degrees whose half step is a whole number of the screen's
   pixels (`src/draw/dots.rs`). The dots of a thing are one path and the field one repeated picture, never an element or a
   path for each dot, and no words stand on them: they leave the words a clear room.
 - What stands on a box of colour is drawn in the look that reads on it (`Theme::on`, `theme::on_fill`, `plate::Plate`):
   on the accent and on a status colour every word, line and mark is in the colour for text on it. A test holds every
   pair of `saseon::test::pairs` on every fill, in every scheme.
-- What is chosen turns over: the chosen one of several is the plate, with its cut, and all it holds is drawn as it
-  stands on the plate (`theme::on_plate`, `Theme::inverted`; what floats over the window from it is not). `panel2` says
+- What is chosen stands on the plate, a step of the panel, and all it holds is drawn so that it reads there
+  (`theme::on_plate`, `Theme::inverted`; what floats over the window from it is not). `panel2` says
   only that the pointer or the keys are there. The accent says on, new or this one, never chosen. It is a fill, with its
   own colour for what stands on it, and may be too light for the panel: a line or a small mark of it that stands on the
   panel alone takes `ring` (`Tone::Accent`), and a word `signal`. A picture that is
-  chosen (a card, a piece on a board) keeps its face and is marked round in the ink.
-- Colour and shape are two choices. An app brings any colours as a `Scheme`, and picks one of saseon's shapes: a
-  `styles::Controls` says how a switch, a checkbox and a radio are made (`Instrument`, `Block`, `Round`), a
-  `styles::Corners` how edges are cut, for all of an app or for a region (`StyleSheet`). One painter draws every way
-  (`src/draw/control.rs`), and a way changes the picture alone: a test holds what is read, the room it takes and what the
-  pointer and the keys do to be the same in all. A new shape is made here, in every state and both looks.
+  chosen (a card, a piece on a board) keeps its face and has a line round it in the ink.
 - The only application UI dependency is `saseon`. GPUI is at its root and in `prelude`. The named layers are
   `base`, `component`, `assets`, `platform`, `web` on WebAssembly and `test` with test support. Check macro paths in
   `gallery/tests/facade.rs`, where a direct GPUI dependency or crate alias would hide a broken expansion.
@@ -85,7 +82,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      share (`Sizable`, `Disableable`, `Selectable`, `ThemeStyled`, `ActiveTheme`, and the behaviour layer's `StyledExt`
      with `h_flex`, `v_flex`). What saseon has of what Kit's
      `gpui_component` puts at its root stands at saseon's root too, its module kept: those traits, `Theme`,
-     `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `WindowBorder`, `Placement`, `WindowExt`. A new part takes Kit's name and place
+     `ThemeMode`, `Icon`, `IconName`, `TitleBar`, `Placement`, `WindowExt`. A new part takes Kit's name and place
      when Kit has one, and Kit's builder shape (its constructor, its builders and its callbacks' names) unless that
      would change what is drawn.
   2. Whatever can be reused is taken, the first of these that will do: depend on `gpui-base`; port Kit's code, from
@@ -95,7 +92,7 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
      `kit/component-macros/` and GPUI macro ports in `kit/gpui-macros/`. Write original code when neither source suffices.
      saseon depends on no Kit crate but `gpui-base`: `gpui-component` and `gpui-kit` are read, never depended on.
      Zed's `ui` crate is GPL: never read into here.
-  3. The design is saseon's only: the theme and its tokens, the line language and the drawing. Kit's themes, colours,
+  3. The design is saseon's only: the theme and its tokens, and the drawing. Kit's themes, colours,
      icons and looks are not used; saseon's theme is handed to the behaviour layer, which draws in it. saseon draws
      every glyph its parts use and GPUI Kit's own; the rest of Kit's icon catalog, Lucide's glyphs (ISC), comes as
      Lucide drew it in the line's stroke (`assets/lucide/`), held only when an app asks (`AllAssets`,
@@ -132,20 +129,19 @@ taken out of Burrow on 2026-12-11. Burrow is its first user; the look is saseon'
 - Clean code as in Burrow's `AGENTS.md`: no `unwrap` outside tests, `expect("…")` says why it cannot fail, silence a lint
   only with `#[expect(lint, reason = "…")]`, `#![forbid(unsafe_code)]`. A call to the system that Rust cannot make safe
   goes in `os/` (`saseon-os`, a crate of the workspace) with its reason, and nowhere else.
-- saseon is a general library for any GPUI app: its controls, the window with its frame, strip and keys, their
+- saseon is a general library for any GPUI app: its controls, the title strip, their
   behaviour, the colours and the drawing. An app may draw its own parts beside them, with saseon's tokens. What a part
   needs is made here generic and with its tests; what is an app's own (its logo, its words, its data) stays in the app.
 - A part comes here when it is on the roadmap (Kit's parts saseon lacks) or someone asks for it in an issue; no code
   for a need nobody has named.
 - MIT OR Apache-2.0; fonts OFL-1.1; Lucide's glyphs ISC. Never copy GPL code here, Burrow's included: a part moves from Burrow only when its
   owner says so.
-- `web/` is the line language for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
+- `web/` is the design for Tailwind v4 and Skeleton v5 (`theme.css`, `line.css`), moved from Burrow's draft on
   2026-12-11 with its owner's leave; the draft now uses it. Its schemes (`web/themes/`) are the `Scheme`s of
   `src/theme/scheme.rs` in the same OKLCH numbers, and `line.css` pairs the tokens as `Token::pairing` does: a change of colour is
   made in both, and a test there fails when they differ. It is published to npm as `saseon`.
 - `gallery/` is an app of its own (not published): every part in one window, on macOS, Windows, Linux, iOS and the web.
-  It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform and, on a desktop,
-  draws saseon's frame, as an app does. `gallery/src/groups.rs` is the one list of the parts: it puts each in a group by
+  It takes GPUI only through saseon, opens its window with `saseon::open_window` on every platform, as an app does. `gallery/src/groups.rs` is the one list of the parts: it puts each in a group by
   what it is for. The library page shows a group at a time, and the homepage's lists of parts read the same file, so a
   new part goes there first; one in no group or in two stops the homepage's build.
   `gallery/src/screens/` holds whole screens as a product has them, made of

@@ -4,18 +4,31 @@ expression: "scene.draw(gpui :: size(gpui :: px(420.), gpui :: px(60.)), | windo
 ---
 window 420x60
 quad  #131110    0,0 420x60
-path  #1f1c1a    8,8 404x36      corners 8,8 412,8 412,44 16,44 8,36
-path  #8f8880    8,8 404x36      edges 21
-path  #ffffff    11,11 98x30     corners 11,11 109,11 109,41 17.24,41 11,34.76
-text  #131110    23,25 58.5x10   glyphs 7
-text  #131110    88,25 8.5x10    glyphs 1
-text  #ffffff73  126,25 58.5x10  glyphs 7
-text  #ffffff    224,25 58.5x10  glyphs 7
-quad  #8f888073  111,9 1x34
-quad  #8f8880    199,9 1x34
-quad  #1f1c1a    307,9 60x36
-quad  #ffffff    307,9 60x1
-quad  #ffffff    307,10 1x34
-quad  #ffffff    366,10 1x34
-quad  #ffffff    307,44 60x1
-text  #ffffff    324,26 25x10    glyphs 3
+quad  #1f1c1a    8,8 404x0.52              corners 6
+quad  #4a443e00  8,8 404x1.52              border 1 #4a443e corners 6
+quad  #1f1c1a    8,8.52 5.97x34.95         corners 6
+quad  #1f1c1a    13.97,8.52 392.07x34.95
+quad  #1f1c1a    406.03,8.52 5.97x34.95    corners 6
+quad  #1f1c1a    305,9 60x1.36             corners 6
+quad  #4a443e00  305,9 60x2.21             border 1 #4a443e corners 6
+quad  #4a443e00  8,9.52 6.06x32.96         border 1 #4a443e corners 6
+quad  #4a443e00  405.94,9.52 6.06x32.96    border 1 #4a443e corners 6
+quad  #1f1c1a    305,10.36 3.41x33.29      corners 6
+quad  #1f1c1a    308.41,10.36 53.17x33.29
+quad  #1f1c1a    361.59,10.36 3.41x33.29   corners 6
+quad  #4a443e    11,11 98x0.68             corners 4
+quad  #4a443e00  305,11.21 3.93x31.57      border 1 #4a443e corners 6
+quad  #4a443e00  361.07,11.21 3.93x31.57   border 1 #4a443e corners 6
+quad  #4a443e    11,11.68 3.33x28.65       corners 4
+quad  #4a443e    14.33,11.68 91.34x28.65
+quad  #4a443e    105.67,11.68 3.33x28.65   corners 4
+quad  #4a443e    11,40.32 98x0.68          corners 4
+quad  #4a443e00  8,42.48 404x1.52          border 1 #4a443e corners 6
+quad  #4a443e00  305,42.79 60x2.21         border 1 #4a443e corners 6
+quad  #1f1c1a    8,43.48 404x0.52          corners 6
+quad  #1f1c1a    305,43.64 60x1.36         corners 6
+text  #ffffff    23,25 58.5x10             glyphs 7
+text  #ffffff    88,25 8.5x10              glyphs 1
+text  #ffffff73  125,25 58.5x10            glyphs 7
+text  #ffffff    222,25 58.5x10            glyphs 7
+text  #ffffff    322,26 25x10              glyphs 3

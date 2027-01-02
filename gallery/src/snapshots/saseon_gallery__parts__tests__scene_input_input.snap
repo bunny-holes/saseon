@@ -3,11 +3,15 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-quad  #ffffff  24,24 320x36
-quad  #8f8880  24,24 320x1
-quad  #8f8880  24,25 1x34
-quad  #8f8880  343,25 1x34
-quad  #8f8880  24,59 320x1
-icon  #6b655e  37,34 16x16
-text  #6b655e  61,41 50.5x10  glyphs 6
+quad  #ece8e2    0,0 720x240
+quad  #ffffff    24,24 320x0.54            corners 6
+quad  #dcd6cd00  24,24 320x1.53            border 1 #dcd6cd corners 6
+quad  #ffffff    24,24.54 5.83x34.92       corners 6
+quad  #ffffff    29.83,24.54 308.34x34.92
+quad  #ffffff    338.17,24.54 5.83x34.92   corners 6
+quad  #dcd6cd00  24,25.53 5.94x32.94       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  338.06,25.53 5.94x32.94   border 1 #dcd6cd corners 6
+quad  #dcd6cd00  24,58.47 320x1.53         border 1 #dcd6cd corners 6
+quad  #ffffff    24,59.46 320x0.54         corners 6
+icon  #6b655e    37,34 16x16
+text  #6b655e    61,41 50.5x10             glyphs 6

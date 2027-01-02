@@ -3,24 +3,24 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-quad  #8a4b01  24,24 40x1
-quad  #6b655e  76,24 54x1
-quad  #186634  142,24 62x1
-quad  #ba1f1c  216,24 62x1
-quad  #8a4b01  24,25 1x22
-quad  #8a4b01  63,25 1x22
-quad  #6b655e  76,25 1x22
-quad  #6b655e  129,25 1x22
-quad  #186634  142,25 1x22
-quad  #186634  203,25 1x22
-quad  #ba1f1c  216,25 1x22
-quad  #ba1f1c  277,25 1x22
-quad  #8a4b01  24,47 40x1
-quad  #6b655e  76,47 54x1
-quad  #186634  142,47 62x1
-quad  #ba1f1c  216,47 62x1
-text  #8a4b01  33,35.5 21x8.5    glyphs 3
-text  #6b655e  85,35.5 35.5x8.5  glyphs 5
-text  #186634  151,35.5 43x8.5   glyphs 6
-text  #ba1f1c  225,35.5 43x8.5   glyphs 6
+quad  #ece8e2    0,0 720x240
+quad  #dcd6cd00  24,24 40x1.93            border 1 #dcd6cd corners 4
+quad  #dcd6cd00  76,24 54x1.76            border 1 #dcd6cd corners 4
+quad  #dcd6cd00  142,24 62x1.7            border 1 #dcd6cd corners 4
+quad  #dcd6cd00  216,24 62x1.7            border 1 #dcd6cd corners 4
+quad  #dcd6cd00  142,25.7 3.42x20.6       border 1 #dcd6cd corners 4
+quad  #dcd6cd00  200.58,25.7 3.42x20.6    border 1 #dcd6cd corners 4
+quad  #dcd6cd00  216,25.7 3.42x20.6       border 1 #dcd6cd corners 4
+quad  #dcd6cd00  274.58,25.7 3.42x20.6    border 1 #dcd6cd corners 4
+quad  #dcd6cd00  76,25.76 3.28x20.48      border 1 #dcd6cd corners 4
+quad  #dcd6cd00  126.72,25.76 3.28x20.48  border 1 #dcd6cd corners 4
+quad  #dcd6cd00  24,25.93 2.96x20.14      border 1 #dcd6cd corners 4
+quad  #dcd6cd00  61.04,25.93 2.96x20.14   border 1 #dcd6cd corners 4
+quad  #dcd6cd00  24,46.07 40x1.93         border 1 #dcd6cd corners 4
+quad  #dcd6cd00  76,46.24 54x1.76         border 1 #dcd6cd corners 4
+quad  #dcd6cd00  142,46.3 62x1.7          border 1 #dcd6cd corners 4
+quad  #dcd6cd00  216,46.3 62x1.7          border 1 #dcd6cd corners 4
+text  #8a4b01    33,35.5 21x8.5           glyphs 3
+text  #6b655e    85,35.5 35.5x8.5         glyphs 5
+text  #186634    151,35.5 43x8.5          glyphs 6
+text  #ba1f1c    225,35.5 43x8.5          glyphs 6

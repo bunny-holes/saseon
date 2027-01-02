@@ -5,25 +5,41 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 window 720x240
 quad  #ece8e2    0,0 720x240
 quad  #ffffff    88,32 320x140
-quad  #8f8880    88,32 320x1
-quad  #8f8880    88,33 1x138
-quad  #8f8880    407,33 1x138
-quad  #ffffff73  36,84 36x36
-quad  #13111073  36,84 36x1
-quad  #ffffff    424,84 36x36
-quad  #131110    424,84 36x1
-quad  #13111073  36,85 1x34
-quad  #13111073  71,85 1x34
-quad  #131110    424,85 1x34
-quad  #131110    459,85 1x34
-quad  #13111073  36,119 36x1
-quad  #131110    424,119 36x1
-quad  #8f8880    88,171 320x1
-path  #131110    184,188 26x24      corners 184,188 202,188 210,196 210,212 184,212
+quad  #dcd6cd    88,32 320x1
+quad  #dcd6cd    88,33 1x138
+quad  #dcd6cd    407,33 1x138
+quad  #ffffff73  36,84 36x2.26              corners 6
+quad  #dcd6cd00  36,84 36x2.96              border 1 #dcd6cd73 corners 6
+quad  #ffffff    424,84 36x2.26             corners 6
+quad  #dcd6cd00  424,84 36x2.96             border 1 #dcd6cd corners 6
+quad  #ffffff73  36,86.26 2.26x31.49        corners 6
+quad  #ffffff73  38.26,86.26 31.49x31.49
+quad  #ffffff73  69.74,86.26 2.26x31.49     corners 6
+quad  #ffffff    424,86.26 2.26x31.49       corners 6
+quad  #ffffff    426.26,86.26 31.49x31.49
+quad  #ffffff    457.74,86.26 2.26x31.49    corners 6
+quad  #dcd6cd00  36,86.96 2.96x30.07        border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  69.04,86.96 2.96x30.07     border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  424,86.96 2.96x30.07       border 1 #dcd6cd corners 6
+quad  #dcd6cd00  457.04,86.96 2.96x30.07    border 1 #dcd6cd corners 6
+quad  #dcd6cd00  36,117.04 36x2.96          border 1 #dcd6cd73 corners 6
+quad  #dcd6cd00  424,117.04 36x2.96         border 1 #dcd6cd corners 6
+quad  #ffffff73  36,117.74 36x2.26          corners 6
+quad  #ffffff    424,117.74 36x2.26         corners 6
+quad  #dcd6cd    88,171 320x1
+quad  #ece8e2    184,188 26x2.09            corners 6
+quad  #ece8e200  184,188 26x2.83            border 1 #ece8e2 corners 6
+quad  #ece8e2    184,190.09 2.43x19.82      corners 6
+quad  #ece8e2    186.43,190.09 21.14x19.82
+quad  #ece8e2    207.57,190.09 2.43x19.82   corners 6
+quad  #ece8e200  184,190.83 3.11x18.35      border 1 #ece8e2 corners 6
+quad  #ece8e200  206.89,190.83 3.11x18.35   border 1 #ece8e2 corners 6
+quad  #ece8e200  184,209.17 26x2.83         border 1 #ece8e2 corners 6
+quad  #ece8e2    184,209.91 26x2.09         corners 6
 icon  #13111073  46,94 16x16
 icon  #131110    434,94 16x16
-text  #131110    224,101.5 47.5x11  glyphs 5
-text  #ffffff    193,199.5 7x8.5    glyphs 1
-text  #131110    227,199.5 7x8.5    glyphs 1
-text  #131110    261,199.5 7x8.5    glyphs 1
-text  #131110    295,199.5 7x8.5    glyphs 1
+text  #131110    224,101.5 47.5x11          glyphs 5
+text  #131110    193,199.5 7x8.5            glyphs 1
+text  #131110    227,199.5 7x8.5            glyphs 1
+text  #131110    261,199.5 7x8.5            glyphs 1
+text  #131110    295,199.5 7x8.5            glyphs 1

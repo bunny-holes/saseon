@@ -3,16 +3,30 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-path  #ffffff  24,24 68x36     corners 24,24 92,24 92,60 32,60 24,52
-path  #131110  24,24 68x36     edges 21
-text  #131110  41,41 33.5x10   glyphs 4
-quad  #ffffff  91,24 85x36
-quad  #131110  91,24 85x1
-quad  #131110  91,25 1x34
-quad  #131110  175,25 1x34
-quad  #131110  91,59 85x1
-path  #ffffff  175,24 110x36   corners 175,24 277,24 285,32 285,60 175,60
-path  #131110  175,24 110x36   edges 21
-text  #131110  108,41 50.5x10  glyphs 6
-text  #131110  192,41 75.5x10  glyphs 9
+quad  #ece8e2    0,0 720x240
+quad  #ffffff    24,24 68x1.2            corners 6,0,0,6
+quad  #dcd6cd00  24,24 68x2.08           border 1 #dcd6cd corners 6,0,0,6
+quad  #ffffff    91,24 85x36
+quad  #dcd6cd    91,24 85x1
+quad  #ffffff    175,24 110x0.8          corners 0,6,6,0
+quad  #dcd6cd00  175,24 110x1.75         border 1 #dcd6cd corners 0,6,6,0
+quad  #ffffff    175,24.8 0.5x34.4       corners 0,6,6,0
+quad  #ffffff    175.5,24.8 104.87x34.4
+quad  #ffffff    280.37,24.8 4.63x34.4   corners 0,6,6,0
+quad  #dcd6cd    91,25 1x34
+quad  #dcd6cd    175,25 1x34
+quad  #ffffff    24,25.2 3.69x33.61      corners 6,0,0,6
+quad  #ffffff    27.69,25.2 63.81x33.61
+quad  #ffffff    91.5,25.2 0.5x33.61     corners 6,0,0,6
+quad  #dcd6cd00  175,25.75 1.5x32.5      border 1 #dcd6cd corners 0,6,6,0
+quad  #dcd6cd00  280.06,25.75 4.94x32.5  border 1 #dcd6cd corners 0,6,6,0
+quad  #dcd6cd00  24,26.08 4.16x31.84     border 1 #dcd6cd corners 6,0,0,6
+quad  #dcd6cd00  90.5,26.08 1.5x31.84    border 1 #dcd6cd corners 6,0,0,6
+quad  #dcd6cd00  24,57.92 68x2.08        border 1 #dcd6cd corners 6,0,0,6
+quad  #dcd6cd00  175,58.25 110x1.75      border 1 #dcd6cd corners 0,6,6,0
+quad  #ffffff    24,58.8 68x1.2          corners 6,0,0,6
+quad  #dcd6cd    91,59 85x1
+quad  #ffffff    175,59.2 110x0.8        corners 0,6,6,0
+text  #131110    41,41 33.5x10           glyphs 4
+text  #131110    108,41 50.5x10          glyphs 6
+text  #131110    192,41 75.5x10          glyphs 9

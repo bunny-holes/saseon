@@ -1,6 +1,6 @@
 # Contributing to saseon
 
-Thank you for looking. saseon is a line language for GPUI and the web; [saseon.xiyo.dev](https://saseon.xiyo.dev) shows
+Thank you for looking. saseon is a design system for GPUI and the web; [saseon.xiyo.dev](https://saseon.xiyo.dev) shows
 every part.
 
 ## How a change comes in

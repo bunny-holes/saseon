@@ -5,163 +5,179 @@ expression: "scene.draw(gpui :: size(gpui :: px(760.), gpui :: px(300.)), | wind
 window 760x300
 quad  #ece8e2  0,0 760x300
 quad  #ffffff  8,8 250x254
-quad  #8f8880  8,8 250x1
+quad  #dcd6cd  8,8 250x1
 quad  #ffffff  266,8 434x243
-quad  #8f8880  266,8 434x1
-quad  #8f8880  8,9 1x252
-quad  #8f8880  257,9 1x252
-quad  #8f8880  266,9 1x241
-quad  #8f8880  699,9 1x241
+quad  #dcd6cd  266,8 434x1
+quad  #dcd6cd  8,9 1x252
+quad  #dcd6cd  257,9 1x252
+quad  #dcd6cd  266,9 1x241
+quad  #dcd6cd  699,9 1x241
 quad  #f4f0ea  487,98 28x28
 quad  #f4f0ea  515,98 28x28
 quad  #f4f0ea  543,98 28x28
 quad  #f4f0ea  571,98 28x28
 quad  #f4f0ea  599,98 28x28
+quad  #ece8e2  627,98 28x2.26             corners 6
+quad  #ece8e2  627,100.26 2.26x23.49      corners 6
+quad  #ece8e2  629.26,100.26 23.49x23.49
+quad  #ece8e2  652.74,100.26 2.26x23.49   corners 6
+quad  #ece8e2  213,121 32x2.26            corners 6
+quad  #ece8e2  213,123.26 2.26x27.49      corners 6
+quad  #ece8e2  215.26,123.26 27.49x27.49
+quad  #ece8e2  242.74,123.26 2.26x27.49   corners 6
+quad  #ece8e2  627,123.74 28x2.26         corners 6
+quad  #ece8e2  213,150.74 32x2.26         corners 6
+quad  #ece8e2  423,182 28x2.26            corners 6
+quad  #f4f0ea  451,182 28x28
+quad  #ece8e2  423,184.26 2.26x23.49      corners 6
+quad  #ece8e2  425.26,184.26 23.49x23.49
+quad  #ece8e2  448.74,184.26 2.26x23.49   corners 6
+quad  #ece8e2  423,207.74 28x2.26         corners 6
 quad  #f4f0ea  283,210 28x28
 quad  #f4f0ea  311,210 28x28
 quad  #f4f0ea  339,210 28x28
 quad  #f4f0ea  367,210 28x28
-quad  #8f8880  266,250 434x1
-quad  #8f8880  8,261 250x1
-path  #131110  627,98 28x28       corners 627,98 647,98 655,106 655,126 627,126
-path  #131110  213,121 32x32      corners 213,121 237,121 245,129 245,153 213,153
-path  #131110  423,182 28x28      corners 423,182 443,182 451,190 451,210 423,210
+quad  #f4f0ea  395,210 28x28
+quad  #ece8e2  423,210 28x2.26            corners 6
+quad  #ece8e2  423,212.26 2.26x23.49      corners 6
+quad  #ece8e2  425.26,212.26 23.49x23.49
+quad  #ece8e2  448.74,212.26 2.26x23.49   corners 6
+quad  #ece8e2  423,235.74 28x2.26         corners 6
+quad  #dcd6cd  266,250 434x1
+quad  #dcd6cd  8,261 250x1
 icon  #6b655e  29,29 16x16
 icon  #6b655e  221,29 16x16
-text  #131110  396.5,31.5 42x10   glyphs 5
-text  #131110  527.5,31.5 42x10   glyphs 5
+text  #131110  396.5,31.5 42x10           glyphs 5
+text  #131110  527.5,31.5 42x10           glyphs 5
 icon  #6b655e  285,35.5 16x16
 icon  #6b655e  665,35.5 16x16
-text  #131110  78.5,36 42x10      glyphs 5
-text  #131110  153.5,36 33.5x10   glyphs 4
-text  #131110  400.5,54 33.5x10   glyphs 4
-text  #131110  531.5,54 33.5x10   glyphs 4
-text  #6b655e  29.5,72.5 14x8.5   glyphs 2
-text  #6b655e  61.5,72.5 14x8.5   glyphs 2
-text  #6b655e  93.5,72.5 14x8.5   glyphs 2
-text  #6b655e  125.5,72.5 14x8.5  glyphs 2
-text  #6b655e  157.5,72.5 14x8.5  glyphs 2
-text  #6b655e  189.5,72.5 14x8.5  glyphs 2
-text  #6b655e  221.5,72.5 14x8.5  glyphs 2
-text  #6b655e  289.5,83.5 14x8.5  glyphs 2
-text  #6b655e  317.5,83.5 14x8.5  glyphs 2
-text  #6b655e  345.5,83.5 14x8.5  glyphs 2
-text  #6b655e  373.5,83.5 14x8.5  glyphs 2
-text  #6b655e  401.5,83.5 14x8.5  glyphs 2
-text  #6b655e  429.5,83.5 14x8.5  glyphs 2
-text  #6b655e  457.5,83.5 14x8.5  glyphs 2
-text  #6b655e  493.5,83.5 14x8.5  glyphs 2
-text  #6b655e  521.5,83.5 14x8.5  glyphs 2
-text  #6b655e  549.5,83.5 14x8.5  glyphs 2
-text  #6b655e  577.5,83.5 14x8.5  glyphs 2
-text  #6b655e  605.5,83.5 14x8.5  glyphs 2
-text  #6b655e  633.5,83.5 14x8.5  glyphs 2
-text  #6b655e  661.5,83.5 14x8.5  glyphs 2
-text  #131110  32.5,104 8.5x10    glyphs 1
-text  #131110  64.5,104 8.5x10    glyphs 1
-text  #131110  96.5,104 8.5x10    glyphs 1
-text  #131110  128.5,104 8.5x10   glyphs 1
-text  #131110  160.5,104 8.5x10   glyphs 1
-text  #131110  192.5,104 8.5x10   glyphs 1
-text  #131110  224.5,104 8.5x10   glyphs 1
-text  #131110  292.5,111 8.5x10   glyphs 1
-text  #131110  320.5,111 8.5x10   glyphs 1
-text  #131110  348.5,111 8.5x10   glyphs 1
-text  #131110  376.5,111 8.5x10   glyphs 1
-text  #131110  404.5,111 8.5x10   glyphs 1
-text  #131110  432.5,111 8.5x10   glyphs 1
-text  #131110  460.5,111 8.5x10   glyphs 1
-text  #131110  492.5,111 16.5x10  glyphs 2
-text  #131110  520.5,111 16.5x10  glyphs 2
-text  #131110  548.5,111 16.5x10  glyphs 2
-text  #131110  580.5,111 8.5x10   glyphs 1
-text  #131110  608.5,111 8.5x10   glyphs 1
-text  #ffffff  636.5,111 8.5x10   glyphs 1
-text  #131110  664.5,111 8.5x10   glyphs 1
-text  #131110  32.5,136 8.5x10    glyphs 1
-text  #131110  64.5,136 8.5x10    glyphs 1
-text  #131110  92.5,136 16.5x10   glyphs 2
-text  #131110  124.5,136 16.5x10  glyphs 2
-text  #131110  156.5,136 16.5x10  glyphs 2
-text  #131110  188.5,136 16.5x10  glyphs 2
-text  #ffffff  220.5,136 16.5x10  glyphs 2
-text  #131110  292.5,139 8.5x10   glyphs 1
-text  #131110  320.5,139 8.5x10   glyphs 1
-text  #131110  344.5,139 16.5x10  glyphs 2
-text  #131110  372.5,139 16.5x10  glyphs 2
-text  #131110  400.5,139 16.5x10  glyphs 2
-text  #131110  428.5,139 16.5x10  glyphs 2
-text  #131110  456.5,139 16.5x10  glyphs 2
-text  #131110  496.5,139 8.5x10   glyphs 1
-text  #131110  524.5,139 8.5x10   glyphs 1
-text  #131110  552.5,139 8.5x10   glyphs 1
-text  #131110  580.5,139 8.5x10   glyphs 1
-text  #131110  608.5,139 8.5x10   glyphs 1
-text  #131110  632.5,139 16.5x10  glyphs 2
-text  #131110  660.5,139 16.5x10  glyphs 2
-text  #131110  288.5,167 16.5x10  glyphs 2
-text  #131110  316.5,167 16.5x10  glyphs 2
-text  #131110  344.5,167 16.5x10  glyphs 2
-text  #131110  372.5,167 16.5x10  glyphs 2
-text  #131110  400.5,167 16.5x10  glyphs 2
-text  #131110  428.5,167 16.5x10  glyphs 2
-text  #131110  456.5,167 16.5x10  glyphs 2
-text  #131110  492.5,167 16.5x10  glyphs 2
-text  #131110  520.5,167 16.5x10  glyphs 2
-text  #131110  548.5,167 16.5x10  glyphs 2
-text  #131110  576.5,167 16.5x10  glyphs 2
-text  #131110  604.5,167 16.5x10  glyphs 2
-text  #131110  632.5,167 16.5x10  glyphs 2
-text  #131110  660.5,167 16.5x10  glyphs 2
-text  #131110  28.5,168 16.5x10   glyphs 2
-text  #131110  60.5,168 16.5x10   glyphs 2
-text  #131110  92.5,168 16.5x10   glyphs 2
-text  #131110  124.5,168 16.5x10  glyphs 2
-text  #131110  156.5,168 16.5x10  glyphs 2
-text  #131110  188.5,168 16.5x10  glyphs 2
-text  #131110  220.5,168 16.5x10  glyphs 2
-text  #131110  288.5,195 16.5x10  glyphs 2
-text  #131110  316.5,195 16.5x10  glyphs 2
-text  #131110  344.5,195 16.5x10  glyphs 2
-text  #131110  372.5,195 16.5x10  glyphs 2
-text  #131110  400.5,195 16.5x10  glyphs 2
-text  #ffffff  428.5,195 16.5x10  glyphs 2
-text  #131110  492.5,195 16.5x10  glyphs 2
-text  #131110  520.5,195 16.5x10  glyphs 2
-text  #131110  548.5,195 16.5x10  glyphs 2
-text  #131110  576.5,195 16.5x10  glyphs 2
-text  #131110  604.5,195 16.5x10  glyphs 2
-text  #131110  632.5,195 16.5x10  glyphs 2
-text  #131110  660.5,195 16.5x10  glyphs 2
-text  #131110  28.5,200 16.5x10   glyphs 2
-text  #131110  60.5,200 16.5x10   glyphs 2
-text  #131110  92.5,200 16.5x10   glyphs 2
-text  #131110  124.5,200 16.5x10  glyphs 2
-text  #131110  156.5,200 16.5x10  glyphs 2
-text  #131110  188.5,200 16.5x10  glyphs 2
-text  #131110  220.5,200 16.5x10  glyphs 2
-text  #131110  288.5,223 16.5x10  glyphs 2
-text  #131110  316.5,223 16.5x10  glyphs 2
-text  #131110  344.5,223 16.5x10  glyphs 2
-text  #131110  376.5,223 8.5x10   glyphs 1
-text  #6b655e  460.5,223 8.5x10   glyphs 1
-text  #131110  492.5,223 16.5x10  glyphs 2
-text  #131110  520.5,223 16.5x10  glyphs 2
-text  #131110  548.5,223 16.5x10  glyphs 2
-text  #131110  576.5,223 16.5x10  glyphs 2
-text  #131110  604.5,223 16.5x10  glyphs 2
-text  #6b655e  636.5,223 8.5x10   glyphs 1
-text  #6b655e  664.5,223 8.5x10   glyphs 1
-text  #131110  28.5,232 16.5x10   glyphs 2
-text  #131110  60.5,232 16.5x10   glyphs 2
-text  #131110  92.5,232 16.5x10   glyphs 2
-text  #6b655e  128.5,232 8.5x10   glyphs 1
-text  #6b655e  160.5,232 8.5x10   glyphs 1
-text  #6b655e  192.5,232 8.5x10   glyphs 1
-text  #6b655e  224.5,232 8.5x10   glyphs 1
-quad  #f4f0ea  451,182 28x28
-quad  #f4f0ea  395,210 28x28
-path  #131110  423,210 28x28      corners 423,210 443,210 451,218 451,238 423,238
-text  #131110  456.5,195 16.5x10  glyphs 2
-text  #131110  404.5,223 8.5x10   glyphs 1
-text  #ffffff  432.5,223 8.5x10   glyphs 1
+text  #131110  78.5,36 42x10              glyphs 5
+text  #131110  153.5,36 33.5x10           glyphs 4
+text  #131110  400.5,54 33.5x10           glyphs 4
+text  #131110  531.5,54 33.5x10           glyphs 4
+text  #6b655e  29.5,72.5 14x8.5           glyphs 2
+text  #6b655e  61.5,72.5 14x8.5           glyphs 2
+text  #6b655e  93.5,72.5 14x8.5           glyphs 2
+text  #6b655e  125.5,72.5 14x8.5          glyphs 2
+text  #6b655e  157.5,72.5 14x8.5          glyphs 2
+text  #6b655e  189.5,72.5 14x8.5          glyphs 2
+text  #6b655e  221.5,72.5 14x8.5          glyphs 2
+text  #6b655e  289.5,83.5 14x8.5          glyphs 2
+text  #6b655e  317.5,83.5 14x8.5          glyphs 2
+text  #6b655e  345.5,83.5 14x8.5          glyphs 2
+text  #6b655e  373.5,83.5 14x8.5          glyphs 2
+text  #6b655e  401.5,83.5 14x8.5          glyphs 2
+text  #6b655e  429.5,83.5 14x8.5          glyphs 2
+text  #6b655e  457.5,83.5 14x8.5          glyphs 2
+text  #6b655e  493.5,83.5 14x8.5          glyphs 2
+text  #6b655e  521.5,83.5 14x8.5          glyphs 2
+text  #6b655e  549.5,83.5 14x8.5          glyphs 2
+text  #6b655e  577.5,83.5 14x8.5          glyphs 2
+text  #6b655e  605.5,83.5 14x8.5          glyphs 2
+text  #6b655e  633.5,83.5 14x8.5          glyphs 2
+text  #6b655e  661.5,83.5 14x8.5          glyphs 2
+text  #131110  32.5,104 8.5x10            glyphs 1
+text  #131110  64.5,104 8.5x10            glyphs 1
+text  #131110  96.5,104 8.5x10            glyphs 1
+text  #131110  128.5,104 8.5x10           glyphs 1
+text  #131110  160.5,104 8.5x10           glyphs 1
+text  #131110  192.5,104 8.5x10           glyphs 1
+text  #131110  224.5,104 8.5x10           glyphs 1
+text  #131110  292.5,111 8.5x10           glyphs 1
+text  #131110  320.5,111 8.5x10           glyphs 1
+text  #131110  348.5,111 8.5x10           glyphs 1
+text  #131110  376.5,111 8.5x10           glyphs 1
+text  #131110  404.5,111 8.5x10           glyphs 1
+text  #131110  432.5,111 8.5x10           glyphs 1
+text  #131110  460.5,111 8.5x10           glyphs 1
+text  #131110  492.5,111 16.5x10          glyphs 2
+text  #131110  520.5,111 16.5x10          glyphs 2
+text  #131110  548.5,111 16.5x10          glyphs 2
+text  #131110  580.5,111 8.5x10           glyphs 1
+text  #131110  608.5,111 8.5x10           glyphs 1
+text  #131110  636.5,111 8.5x10           glyphs 1
+text  #131110  664.5,111 8.5x10           glyphs 1
+text  #131110  32.5,136 8.5x10            glyphs 1
+text  #131110  64.5,136 8.5x10            glyphs 1
+text  #131110  92.5,136 16.5x10           glyphs 2
+text  #131110  124.5,136 16.5x10          glyphs 2
+text  #131110  156.5,136 16.5x10          glyphs 2
+text  #131110  188.5,136 16.5x10          glyphs 2
+text  #131110  220.5,136 16.5x10          glyphs 2
+text  #131110  292.5,139 8.5x10           glyphs 1
+text  #131110  320.5,139 8.5x10           glyphs 1
+text  #131110  344.5,139 16.5x10          glyphs 2
+text  #131110  372.5,139 16.5x10          glyphs 2
+text  #131110  400.5,139 16.5x10          glyphs 2
+text  #131110  428.5,139 16.5x10          glyphs 2
+text  #131110  456.5,139 16.5x10          glyphs 2
+text  #131110  496.5,139 8.5x10           glyphs 1
+text  #131110  524.5,139 8.5x10           glyphs 1
+text  #131110  552.5,139 8.5x10           glyphs 1
+text  #131110  580.5,139 8.5x10           glyphs 1
+text  #131110  608.5,139 8.5x10           glyphs 1
+text  #131110  632.5,139 16.5x10          glyphs 2
+text  #131110  660.5,139 16.5x10          glyphs 2
+text  #131110  288.5,167 16.5x10          glyphs 2
+text  #131110  316.5,167 16.5x10          glyphs 2
+text  #131110  344.5,167 16.5x10          glyphs 2
+text  #131110  372.5,167 16.5x10          glyphs 2
+text  #131110  400.5,167 16.5x10          glyphs 2
+text  #131110  428.5,167 16.5x10          glyphs 2
+text  #131110  456.5,167 16.5x10          glyphs 2
+text  #131110  492.5,167 16.5x10          glyphs 2
+text  #131110  520.5,167 16.5x10          glyphs 2
+text  #131110  548.5,167 16.5x10          glyphs 2
+text  #131110  576.5,167 16.5x10          glyphs 2
+text  #131110  604.5,167 16.5x10          glyphs 2
+text  #131110  632.5,167 16.5x10          glyphs 2
+text  #131110  660.5,167 16.5x10          glyphs 2
+text  #131110  28.5,168 16.5x10           glyphs 2
+text  #131110  60.5,168 16.5x10           glyphs 2
+text  #131110  92.5,168 16.5x10           glyphs 2
+text  #131110  124.5,168 16.5x10          glyphs 2
+text  #131110  156.5,168 16.5x10          glyphs 2
+text  #131110  188.5,168 16.5x10          glyphs 2
+text  #131110  220.5,168 16.5x10          glyphs 2
+text  #131110  288.5,195 16.5x10          glyphs 2
+text  #131110  316.5,195 16.5x10          glyphs 2
+text  #131110  344.5,195 16.5x10          glyphs 2
+text  #131110  372.5,195 16.5x10          glyphs 2
+text  #131110  400.5,195 16.5x10          glyphs 2
+text  #131110  428.5,195 16.5x10          glyphs 2
+text  #131110  456.5,195 16.5x10          glyphs 2
+text  #131110  492.5,195 16.5x10          glyphs 2
+text  #131110  520.5,195 16.5x10          glyphs 2
+text  #131110  548.5,195 16.5x10          glyphs 2
+text  #131110  576.5,195 16.5x10          glyphs 2
+text  #131110  604.5,195 16.5x10          glyphs 2
+text  #131110  632.5,195 16.5x10          glyphs 2
+text  #131110  660.5,195 16.5x10          glyphs 2
+text  #131110  28.5,200 16.5x10           glyphs 2
+text  #131110  60.5,200 16.5x10           glyphs 2
+text  #131110  92.5,200 16.5x10           glyphs 2
+text  #131110  124.5,200 16.5x10          glyphs 2
+text  #131110  156.5,200 16.5x10          glyphs 2
+text  #131110  188.5,200 16.5x10          glyphs 2
+text  #131110  220.5,200 16.5x10          glyphs 2
+text  #131110  288.5,223 16.5x10          glyphs 2
+text  #131110  316.5,223 16.5x10          glyphs 2
+text  #131110  344.5,223 16.5x10          glyphs 2
+text  #131110  376.5,223 8.5x10           glyphs 1
+text  #131110  404.5,223 8.5x10           glyphs 1
+text  #131110  432.5,223 8.5x10           glyphs 1
+text  #6b655e  460.5,223 8.5x10           glyphs 1
+text  #131110  492.5,223 16.5x10          glyphs 2
+text  #131110  520.5,223 16.5x10          glyphs 2
+text  #131110  548.5,223 16.5x10          glyphs 2
+text  #131110  576.5,223 16.5x10          glyphs 2
+text  #131110  604.5,223 16.5x10          glyphs 2
+text  #6b655e  636.5,223 8.5x10           glyphs 1
+text  #6b655e  664.5,223 8.5x10           glyphs 1
+text  #131110  28.5,232 16.5x10           glyphs 2
+text  #131110  60.5,232 16.5x10           glyphs 2
+text  #131110  92.5,232 16.5x10           glyphs 2
+text  #6b655e  128.5,232 8.5x10           glyphs 1
+text  #6b655e  160.5,232 8.5x10           glyphs 1
+text  #6b655e  192.5,232 8.5x10           glyphs 1
+text  #6b655e  224.5,232 8.5x10           glyphs 1

@@ -3,9 +3,15 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-path  #131110  24,24 22x22              corners 24,24 46,24 46,46 24,46
-path  #ffd5a8  27,27 16x16              corners 27,27 43,27 43,43 27,43
-path  #f8b162  27.01,27.76 15.98x15.23  corners 27.01,27.76 42.99,27.76 42.99,42.99 27.01,42.99
-path  #180f09  28.95,30.25 12.09x9.5    corners 38.88,30.25 41.05,32.41 33.7,39.75 28.95,35 31.12,32.84 33.7,35.43
-text  #131110  54,34 171x10.5           glyphs 19
+quad  #ece8e2    0,0 720x240
+quad  #f5a34d    24,24 22x2.11            corners 5.5
+quad  #f5a34d00  24,24 22x2.82            border 1 #f5a34d corners 5.5
+quad  #f5a34d    24,26.11 2.11x17.78      corners 5.5
+quad  #f5a34d    26.11,26.11 17.78x17.78
+quad  #f5a34d    43.89,26.11 2.11x17.78   corners 5.5
+quad  #f5a34d00  24,26.82 2.82x16.36      border 1 #f5a34d corners 5.5
+quad  #f5a34d00  43.18,26.82 2.82x16.36   border 1 #f5a34d corners 5.5
+quad  #f5a34d00  24,43.18 22x2.82         border 1 #f5a34d corners 5.5
+quad  #f5a34d    24,43.89 22x2.11         corners 5.5
+path  #180f09    29.55,30.82 11.09x8.55   corners 39,30.82 40.63,32.45 33.73,39.37 29.55,35.18 31.18,33.55 33.73,36.09
+text  #131110    54,34 171x10.5           glyphs 19
