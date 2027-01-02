@@ -9,7 +9,7 @@ use gpui::{
 use gpui_base::StyledExt as _;
 
 use super::{Action, Button, ButtonVariant};
-use crate::draw::Stroke;
+use crate::draw::{Chamfer, Outline, Stroke};
 use crate::theme::{ActiveTheme as _, unit};
 use crate::{Disableable, component::Size};
 
@@ -235,6 +235,10 @@ impl RenderOnce for ButtonGroup {
             .iter()
             .all(|button| matches!(button.kind().0, super::Kind::Primary | super::Kind::Plate));
         let case = super::group_cut(cx);
+        let rounded = matches!(
+            Outline::current(cx, Chamfer::Key, true),
+            Outline::Rounded(_)
+        );
         let last = buttons.len().saturating_sub(1);
         let (bottom_left, top_right) = if horizontal { (0, last) } else { (last, 0) };
         let seam = px(if plate { SEAM } else { -Stroke::Hair.px() });
@@ -243,7 +247,7 @@ impl RenderOnce for ButtonGroup {
         let lined =
             |button: &Button| button.outline || matches!(button.kind().0, super::Kind::Line);
         let lined = buttons.iter().all(lined);
-        let (ink, hair) = (cx.theme().ink(), cx.theme().hair());
+        let (ink, hair) = (cx.theme().edge(), cx.theme().hair());
         let dividers = self.dividers;
         let parted = move |ix: usize| ix > 0 && dividers.contains(&ix);
         let divider = move || {
@@ -283,9 +287,17 @@ impl RenderOnce for ButtonGroup {
                     .into_iter()
                     .enumerate()
                     .flat_map(move |(ix, mut button)| {
-                        button.cut.get_or_insert_with(|| {
-                            super::end_cut(case, ix == bottom_left, ix == top_right)
-                        });
+                        if rounded {
+                            button.ends = Some(super::Ends {
+                                horizontal,
+                                first: ix == 0,
+                                last: ix == last,
+                            });
+                        } else {
+                            button.cut.get_or_insert_with(|| {
+                                super::end_cut(case, ix == bottom_left, ix == top_right)
+                            });
+                        }
                         if let Some(clicks) = self.on_click.clone() {
                             let own = button.action.take();
                             let (multiple, selected) = (self.multiple, selected.clone());

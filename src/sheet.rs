@@ -274,7 +274,11 @@ impl RenderOnce for HostedSheet {
             Placement::Bottom => Side::Top,
         };
         // It falls on the page, whichever side of the window the sheet came from.
+        let quiet = theme.is_quiet();
         let mut shadow = square_shadow(Lift::Dialog, cast(sheet.overlay, &theme));
+        if quiet {
+            shadow.blur_radius = shadow.offset.x * 3.;
+        }
         match placement {
             Placement::Left | Placement::Top => {}
             Placement::Right => shadow.offset.x = -shadow.offset.x,
@@ -306,7 +310,7 @@ impl RenderOnce for HostedSheet {
             .flex()
             .flex_col()
             .bg(theme.panel())
-            .rule(edge, Tone::Ink, &theme)
+            .rule(edge, if quiet { Tone::Hair } else { Tone::Ink }, &theme)
             .shadow(vec![shadow])
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

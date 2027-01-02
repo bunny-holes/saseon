@@ -24,6 +24,7 @@ impl From<Corner> for Outline {
             Corner::Cut(step) => Self::Cut(cut(step)),
             Corner::Square => Self::Cut(Cut::default()),
             Corner::Rounded(radius) => Self::Rounded(radius.px()),
+            Corner::Radius(radius) => Self::Rounded(f32::from(radius)),
         }
     }
 }
@@ -31,6 +32,14 @@ impl From<Corner> for Outline {
 impl Outline {
     pub(crate) fn current(cx: &App, scale: Chamfer, filled: bool) -> Self {
         StyleSheet::current(cx).corner(scale, filled).into()
+    }
+
+    /// The corner radius of a box that GPUI draws itself.
+    pub(crate) const fn radius(self) -> Pixels {
+        match self {
+            Self::Rounded(radius) => px(radius),
+            Self::Cut(_) => px(0.),
+        }
     }
 
     pub(crate) fn points(self, bounds: Bounds<Pixels>, inset: f32) -> Vec<Point<Pixels>> {
@@ -49,6 +58,12 @@ impl Outline {
         canvas(
             |_, _, _| (),
             move |bounds, (), window: &mut Window, _: &mut App| {
+                // Light round a rounded box is soft.
+                if let Self::Rounded(radius) = self {
+                    let corners = gpui::Corners::all(px(radius));
+                    window.paint_drop_shadows(bounds, corners, &super::soft_shadows(lift, color));
+                    return;
+                }
                 let mut path = PathBuilder::fill();
                 for outline in self.cast(bounds, lift) {
                     trace(&outline, &mut path);
@@ -106,6 +121,24 @@ fn rounded(bounds: Bounds<Pixels>, radius: f32, inset: f32) -> Vec<Point<Pixels>
         }
     }
     points
+}
+
+/// The focus ring of a box whose own corners are `cut`, or the style's where it has none.
+#[derive(IntoElement)]
+pub(super) struct Ring {
+    pub(super) cut: Cut,
+    pub(super) color: Hsla,
+}
+
+impl RenderOnce for Ring {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let shape = if self.cut == Cut::default() {
+            Outline::current(cx, Chamfer::Key, false)
+        } else {
+            Outline::Cut(self.cut)
+        };
+        shape.focus(self.color)
+    }
 }
 
 /// Resolve the edge inside the row's scope, including virtual rows which a

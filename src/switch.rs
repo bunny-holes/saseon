@@ -59,6 +59,21 @@ impl Measures {
         }
     }
 
+    /// Among quiet edges a switch is no taller than the words beside it.
+    const fn quiet(self) -> Self {
+        let height = if self.height > 22. {
+            22.
+        } else {
+            self.height - 2.
+        };
+        Self {
+            width: height * 1.75,
+            height,
+            row: height,
+            ..self
+        }
+    }
+
     /// These in `window`: they grow with its text, the drawing in them too.
     fn at(self, window: &Window) -> Self {
         let grown = |measure: f32| f32::from(unit_in(window, measure));
@@ -213,7 +228,13 @@ impl RenderOnce for Switch {
             .clone();
         let keyboard = focus_visible(&focus, window);
         let checked = self.checked;
-        let measures = Measures::of(self.size).at(window);
+        let measures = Measures::of(self.size);
+        let measures = if cx.theme().is_quiet() {
+            measures.quiet()
+        } else {
+            measures
+        }
+        .at(window);
         let name = self.name();
         #[cfg(feature = "test-support")]
         let trace = name.clone();

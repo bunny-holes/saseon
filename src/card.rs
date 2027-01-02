@@ -351,7 +351,7 @@ impl RenderOnce for Card {
                         .inset_0()
                         .invisible()
                         .group_hover(group, gpui::StyleRefinement::visible)
-                        .child(edged_plate(cut, None, line(theme.ink()))),
+                        .child(edged_plate(cut, None, line(theme.edge()))),
                 )
             })
             .when(state.chosen, |card| {

@@ -95,6 +95,18 @@ impl Lift {
     }
 }
 
+/// How loud the edges of a window's boxes and controls are.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Edges {
+    /// Saseon's: a line in the ink round every box, and a hard shadow.
+    #[default]
+    Ink,
+    /// The hairline round a box, a fill under the pointer in place of a line, the ring's colour round the field that is
+    /// being written in, and a soft shadow.
+    Quiet,
+}
+
 /// How thick a line is, by what it says.
 ///
 /// | Step | px | Line |

@@ -33,6 +33,8 @@ pub enum Corner {
     Square,
     /// A radius on the spacing scale.
     Rounded(Space),
+    /// A radius in pixels.
+    Radius(u8),
 }
 
 /// How a switch, a checkbox and a radio are made. The three of one kind are one family; which one an app has is its choice,
@@ -61,6 +63,9 @@ pub enum Corners {
     Square,
     /// Small radii on controls, larger ones on panels.
     Rounded,
+    /// Tight radii, as on the controls and sheets of a desktop: 6px on controls, 8px on rows and what floats, 10px on
+    /// dialogs.
+    Soft,
 }
 
 impl Corners {
@@ -72,6 +77,11 @@ impl Corners {
                 Chamfer::Key => Space::Near,
                 Chamfer::Row => Space::Gap,
                 _ => Space::Inset,
+            }),
+            Self::Soft => Corner::Radius(match scale {
+                Chamfer::Key => 6,
+                Chamfer::Row => 8,
+                _ => 10,
             }),
             Self::Square | Self::Cut => Corner::Square,
         }

@@ -765,17 +765,17 @@ pub(crate) fn field<S: Chooser>(
         .pl(unit(if small { 8. } else { 12. }))
         .pr(unit(if small { 4. } else { 8. }))
         .when(this.appearance, |field| {
-            field.bg(theme.panel()).border_1().border_color(if focused {
-                theme.ink()
-            } else {
-                theme.hair()
-            })
+            field
+                .bg(theme.panel())
+                .rounded(draw::field_radius(cx))
+                .border_1()
+                .border_color(theme.field_edge(focused))
         })
         .font_family(SANS)
         .font_weight(FontWeight::NORMAL)
         .text_size(unit(if small { 12. } else { 14. }))
         .line_height(unit(if small { 16. } else { 20. }))
-        .when(keyboard && this.focus_ring, |field| {
+        .when(keyboard && this.focus_ring && !theme.is_quiet(), |field| {
             field.child(focus_ring(draw::Cut::default(), theme.ring()))
         })
         .when(!this.disabled, |field| {

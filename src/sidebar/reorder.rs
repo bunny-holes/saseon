@@ -107,7 +107,8 @@ impl Drawn {
         row: usize,
         build: impl FnOnce() -> Option<Move>,
     ) -> Option<Move> {
-        self.find(row, |row| row.moved.clone()).unwrap_or_else(build)
+        self.find(row, |row| row.moved.clone())
+            .unwrap_or_else(build)
     }
 
     /// The top of a line between `row` and the one above it: halfway from one to the other, or inside the only

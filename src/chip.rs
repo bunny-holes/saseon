@@ -251,8 +251,14 @@ impl Chip {
         let chosen = self.chosen == Some(true);
         let toned = self.tone.is_some();
         let tone = self.tone.unwrap_or(Tone::Ink);
+        // A plate among quiet edges is a tint. A choice that stands alone is told by its colour.
+        let (plate, onplate) = if theme.is_quiet() {
+            (theme.accent(), theme.onaccent())
+        } else {
+            (theme.plate(), theme.onplate())
+        };
         let (back, fore, line) = if chosen {
-            (theme.plate(), theme.onplate(), theme.plate())
+            (plate, onplate, plate)
         } else {
             let fore = theme.tone(tone);
             (
@@ -267,13 +273,14 @@ impl Chip {
         };
         // A chip in a tone keeps its line under the pointer; a plain one darkens it to ink.
         let (back_over, line_over) = if chosen {
-            (theme.hover(theme.plate()), theme.hover(theme.plate()))
+            (theme.hover(plate), theme.hover(plate))
         } else {
-            (theme.panel2(), if toned { line } else { theme.ink() })
+            (theme.panel2(), if toned { line } else { theme.edge() })
         };
         // What a fill and a border would paint on a rectangle, plates paint where a corner is cut.
+        let radius = crate::draw::field_radius(cx);
         let shape = self.cut.unwrap_or_else(|| {
-            if chosen {
+            if chosen && radius <= gpui::px(0.) {
                 cut(Chamfer::Key)
             } else {
                 Cut::default()
@@ -305,6 +312,7 @@ impl Chip {
             .items_center()
             .h(sized(self.size, height))
             .border_1()
+            .when(!is_cut, |chip| chip.rounded(radius))
             .border_color(if is_cut {
                 gpui::transparent_black()
             } else {
@@ -334,7 +342,7 @@ impl Chip {
                     })
                     .when_some(self.dot, |part, dot| {
                         part.child(div().flex_none().size(unit(DOT)).bg(if chosen {
-                            theme.onplate()
+                            onplate
                         } else {
                             theme.tone(dot)
                         }))

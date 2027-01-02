@@ -15,11 +15,11 @@ use super::{
 };
 use crate::a11y::{disabled, static_text};
 use crate::button::{Button, ButtonVariant, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, Lift, cut, plate, shadow};
+use crate::draw::{Border, Chamfer, Cut, Lift, Outline, chosen_plate};
 use crate::icon::IconName;
 use crate::keys;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme};
+use crate::theme::{ActiveTheme as _, DISPLAY, Danger, SANS, Theme, floats, making_floating};
 use crate::window_ext::WindowExt as _;
 use crate::{Disableable as _, Sizable as _, component::Size};
 
@@ -40,7 +40,8 @@ use crate::{Disableable as _, Sizable as _, component::Size};
 #[derive(IntoElement)]
 pub struct AlertDialog {
     style: StyleRefinement,
-    cut: Cut,
+    /// Its own cut, in place of the corners of the style.
+    cut: Option<Cut>,
     trigger: Option<AnyElement>,
     content: Option<ContentBuilder>,
     footer: Option<AnyElement>,
@@ -71,7 +72,7 @@ impl AlertDialog {
     pub fn new(_: &mut App) -> Self {
         Self {
             style: StyleRefinement::default(),
-            cut: cut(Chamfer::Plate),
+            cut: None,
             trigger: None,
             content: None,
             footer: None,
@@ -125,7 +126,7 @@ impl AlertDialog {
     /// Which corners are cut: the bottom right one, 18px, unless told.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -392,7 +393,7 @@ impl RenderOnce for AlertDialog {
         if let Some(trigger) = self.trigger.take() {
             return self.render_trigger(trigger);
         }
-        let theme = *cx.theme();
+        let theme = cx.theme().floating();
         let props = self.props;
         let buttons = self.button_props;
         let danger = buttons.ok_variant == Some(ButtonVariant::Danger);
@@ -440,9 +441,9 @@ impl RenderOnce for AlertDialog {
             _ => None,
         };
         let content = self.content.map(|build| {
-            div()
-                .p(unit(BODY_PADDING))
-                .child(build(DialogContent::new(), window, cx))
+            div().p(unit(BODY_PADDING)).child(making_floating(cx, |cx| {
+                build(DialogContent::new(), window, cx)
+            }))
         });
         let words = content.is_none().then(|| {
             body(
@@ -471,6 +472,8 @@ impl RenderOnce for AlertDialog {
         let cancel_on_return = answer.as_ref().filter(|_| cancel_first);
         // Drawn in a view of the app's it stands on no veil.
         let veiled = host.is_some() && props.overlay;
+        let shape = Outline::current(cx, Chamfer::Plate, true);
+        let shape = self.cut.map_or(shape, Outline::Cut);
         let dialog = div()
             .id("ask")
             .debug_selector(|| "ask".to_owned())
@@ -482,8 +485,8 @@ impl RenderOnce for AlertDialog {
             .flex_col()
             .p(unit(BORDER))
             .text_color(theme.ink())
-            .child(shadow(self.cut, Lift::Dialog, cast(veiled, &theme)))
-            .child(plate(self.cut, Some(theme.panel()), Some(theme.ink())))
+            .child(shape.shadow(Lift::Dialog, cast(veiled, &theme)))
+            .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.edge()))))
             .refine_style(&self.style)
             .children(words)
             .children(content)
@@ -542,33 +545,37 @@ impl RenderOnce for AlertDialog {
                         false
                     })
                     .backdrop(veil(None, props.overlay, cx))
-                    .popup(dialog.when(cancel_first, |dialog| dialog.key_context(CANCEL_FIRST)))
+                    .popup(floats(
+                        dialog.when(cancel_first, |dialog| dialog.key_context(CANCEL_FIRST)),
+                    ))
                     .p(unit(super::MARGIN))
                     .when_some(props.margin_top, gpui::Styled::pt);
                 super::host_keys(host, props.keyboard)
             }
             // Drawn where the app puts it, it takes the same keys itself.
-            None => dialog
-                .key_context(keys::DIALOG)
-                .when(cancel_first, |dialog| {
-                    dialog.key_context(format!("{} {CANCEL_FIRST}", keys::DIALOG).as_str())
-                })
-                .when_some(answer, |dialog, (confirm, cancel)| {
-                    dialog
-                        .on_action(move |_: &keys::Confirm, window, cx| {
-                            confirm(&ClickEvent::default(), window, cx);
-                        })
-                        .when(props.keyboard, |dialog| {
-                            dialog.on_action(move |_: &keys::Cancel, window, cx| {
-                                cancel(&ClickEvent::default(), window, cx);
+            None => floats(
+                dialog
+                    .key_context(keys::DIALOG)
+                    .when(cancel_first, |dialog| {
+                        dialog.key_context(format!("{} {CANCEL_FIRST}", keys::DIALOG).as_str())
+                    })
+                    .when_some(answer, |dialog, (confirm, cancel)| {
+                        dialog
+                            .on_action(move |_: &keys::Confirm, window, cx| {
+                                confirm(&ClickEvent::default(), window, cx);
                             })
-                        })
-                })
-                .role(Role::Dialog)
-                .when_some(self.accessible_title, |dialog, name| {
-                    dialog.aria_label(name)
-                })
-                .into_any_element(),
+                            .when(props.keyboard, |dialog| {
+                                dialog.on_action(move |_: &keys::Cancel, window, cx| {
+                                    cancel(&ClickEvent::default(), window, cx);
+                                })
+                            })
+                    })
+                    .role(Role::Dialog)
+                    .when_some(self.accessible_title, |dialog, name| {
+                        dialog.aria_label(name)
+                    }),
+            )
+            .into_any_element(),
         }
     }
 }
@@ -590,7 +597,7 @@ fn body(
 ) -> impl IntoElement {
     // The glyph's box takes the go-ahead's fill, so a question before something that destroys is red in both.
     let (fill, glyph) = if danger {
-        (theme.danger(Danger::Fill), theme.onplate())
+        (theme.danger(Danger::Fill), theme.on_danger())
     } else {
         (theme.accent(), theme.onaccent())
     };
@@ -740,7 +747,7 @@ fn commands(
             "ask-yes",
             icon,
             yes,
-            theme.onplate(),
+            theme.on_danger(),
             Some(theme.danger(Danger::Fill)),
         )
     } else {
@@ -781,7 +788,7 @@ fn command(
             .line_height(unit(COMMAND_TEXT))
             .text_color(color)
             .when_some(fill, |button, fill| {
-                button.child(plate(cut(Chamfer::Key), Some(fill), Some(fill)))
+                button.child(chosen_plate(Chamfer::Key, 0., fill))
             })
             .when_some(icon, |button, icon| {
                 button.child(

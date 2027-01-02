@@ -14,7 +14,7 @@ use gpui_base::{Selectable, StyledExt as _, h_flex, v_flex};
 
 use super::{Input, Textarea, height};
 use crate::button::{Button, ButtonVariant, ButtonVariants};
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_visible};
 use crate::theme::sized;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Danger};
@@ -281,11 +281,10 @@ impl RenderOnce for InputGroup {
         let control = self.control.map(|control| control.render(group));
         let line = if self.invalid {
             theme.danger(Danger::Tone)
-        } else if focused {
-            theme.ink()
         } else {
-            theme.hair()
+            theme.field_edge(focused)
         };
+        let shape = draw::Outline::current(cx, draw::Chamfer::Key, false);
         let selector = self.id.clone();
         v_flex()
             .id(self.id)
@@ -304,6 +303,7 @@ impl RenderOnce for InputGroup {
             .bg(theme.panel())
             .border_1()
             .border_color(line)
+            .rounded(shape.radius())
             .text_color(theme.ink())
             .when(disabled, |group| {
                 // Nothing an app put in an addon gets past a disabled group, but Tab, which moves on.
@@ -317,8 +317,8 @@ impl RenderOnce for InputGroup {
                     })
             })
             .refine_style(&self.style)
-            .when(keyboard && self.focus_ring, |group| {
-                group.child(focus_ring(draw::Cut::default(), theme.ring()))
+            .when(keyboard && self.focus_ring && !theme.is_quiet(), |group| {
+                group.child(shape.focus(theme.ring()))
             })
             .when_some(focus.filter(|_| !disabled), |group, focus| {
                 group.on_mouse_down(MouseButton::Left, move |_, window, cx| {

@@ -27,7 +27,7 @@ mod tone;
 
 pub use appearance::{ActiveTheme, Danger, Theme};
 pub use color::{Oklch, oklch};
-pub use form::{Chamfer, Dot, Fade, Hatch, Lift, Pace, Stroke};
+pub use form::{Chamfer, Dot, Edges, Fade, Hatch, Lift, Pace, Stroke};
 pub use gpui_base::TypographyTokens;
 pub use notification::{NotificationDelivery, NotificationSettings};
 
@@ -420,6 +420,7 @@ impl<E> InMode<E> {
             Look::Scheme(scheme) => {
                 let mut inner = Theme::new(scheme, outer.mode());
                 inner.notification = outer.notification;
+                inner.edges = outer.edges;
                 inner
             }
             Look::Mode(mode) if mode == outer.mode() => {
@@ -428,6 +429,7 @@ impl<E> InMode<E> {
             Look::Mode(mode) => {
                 let mut inner = Theme::new(outer.scheme(), mode);
                 inner.notification = outer.notification;
+                inner.edges = outer.edges;
                 inner
             }
             Look::On(fill) => match outer.on(fill) {

@@ -391,8 +391,13 @@ impl RenderOnce for ListItem {
                         .border_color(gpui::transparent_black())
                         .child(chosen_plate(chamfer, Stroke::Hair.px(), outer.plate()))
                 } else {
-                    row.fill(Fill::Panel, &theme)
-                        .rule(Side::Bottom, Tone::Hair, &theme)
+                    // Among quiet edges the room between the rows parts them.
+                    let row = row.rule(Side::Bottom, Tone::Hair, &theme);
+                    if theme.is_quiet() {
+                        row.border_color(gpui::transparent_black())
+                    } else {
+                        row.fill(Fill::Panel, &theme)
+                    }
                 }
             })
             .when(interactive && !state.chosen, |row| {

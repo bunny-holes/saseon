@@ -116,13 +116,12 @@ impl RenderOnce for TimeField {
             .h(sized(self.size, height))
             .px(unit(if small { 6. } else { 10. }))
             .bg(theme.panel())
+            .rounded(crate::draw::field_radius(cx))
             .border_1()
             .border_color(if self.invalid {
                 theme.danger(crate::theme::Danger::Tone)
-            } else if focused {
-                theme.ink()
             } else {
-                theme.hair()
+                theme.field_edge(focused)
             })
             .text_color(theme.ink())
             .font_family(SANS)
@@ -137,7 +136,7 @@ impl RenderOnce for TimeField {
             .flex_none()
             .refine_style(&self.style)
             .child(field)
-            .when(keyboard, |field| {
+            .when(keyboard && !theme.is_quiet(), |field| {
                 field.child(focus_ring(Cut::default(), theme.ring()))
             })
     }

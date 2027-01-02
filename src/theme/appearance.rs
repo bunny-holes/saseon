@@ -7,6 +7,7 @@ use std::collections::HashMap;
 
 use gpui::{App, Global, Hsla, Subscription, Window, WindowId};
 
+use crate::theme::form::Edges;
 use crate::theme::notification::NotificationSettings;
 use crate::theme::scheme::{Role, Scheme, Shade};
 use crate::theme::token::{ThemeMode, Token};
@@ -26,6 +27,11 @@ pub struct Theme {
     on_colour: bool,
     /// Where the notifications over a window stand, as GPUI Kit's theme keeps it. A new look keeps it.
     pub notification: NotificationSettings,
+    /// How loud the edges of boxes and controls are. A scheme says nothing of it, and a new look keeps it.
+    pub edges: Edges,
+    /// The colour of what floats over the window and of a dialog ([`Self::floating`]), when it is a step nearer than the
+    /// panel. None keeps the panel's. A new look needs its own.
+    pub raised: Option<Hsla>,
 }
 
 impl Global for Theme {}
@@ -167,6 +173,8 @@ impl Theme {
             under: None,
             on_colour: false,
             notification: NotificationSettings::default(),
+            edges: Edges::default(),
+            raised: None,
         }
     }
 
@@ -176,6 +184,8 @@ impl Theme {
             && self.mode == other.mode
             && self.under == other.under
             && self.on_colour == other.on_colour
+            && self.edges == other.edges
+            && self.raised == other.raised
             && self.tokens == other.tokens
     }
 
@@ -202,6 +212,15 @@ impl Theme {
         if self.on_colour {
             return self.on_colour(self.plate(), self.onplate());
         }
+        // Among quiet edges the plate is a step of the panel, so what stands on it keeps the look round it.
+        if self.is_quiet() {
+            let mut stands = *self;
+            stands.under = Some(self.under.unwrap_or(self.mode));
+            stands.tokens[Token::Panel as usize] = self.plate();
+            stands.tokens[Token::Panel2 as usize] = self.hover(self.plate());
+            stands.tokens[Token::Ink as usize] = self.onplate();
+            return stands;
+        }
         let other = match self.mode {
             ThemeMode::Light => ThemeMode::Dark,
             ThemeMode::Dark => ThemeMode::Light,
@@ -209,6 +228,8 @@ impl Theme {
         let mut inverted = Self {
             under: Some(self.under.unwrap_or(self.mode)),
             notification: self.notification,
+            edges: self.edges,
+            raised: self.raised,
             ..Self::new(self.scheme, other)
         };
         // An imported palette may not mirror the two modes. Keep precisely
@@ -279,13 +300,22 @@ impl Theme {
     /// and this one for the rest. A menu opened from a chosen row is not on the plate, so it looks as any other row's.
     #[must_use]
     pub fn floating(&self) -> Self {
-        match self.under {
+        let mut floating = match self.under {
             Some(mode) => Self {
                 notification: self.notification,
+                edges: self.edges,
+                raised: self.raised,
                 ..Self::new(self.scheme, mode)
             },
             None => *self,
+        };
+        if let Some(raised) = self.raised {
+            floating.tokens[Token::Panel as usize] = raised;
+            floating.tokens[Token::Panel2 as usize] = raised.blend(floating.ink().opacity(0.07));
+            floating.tokens[Token::Hair as usize] = raised.blend(floating.ink().opacity(0.12));
+            floating.tokens[Token::Plate as usize] = raised.blend(floating.ink().opacity(0.18));
         }
+        floating
     }
 
     /// Runs `draw` with this theme as `cx.theme()`, and the app's again after: for a part of a window that is made or
@@ -297,6 +327,28 @@ impl Theme {
         let drawn = draw(cx);
         cx.borrow_mut().default_global::<Drawn>().0.pop();
         drawn
+    }
+
+    /// The line round a box or a control, as [`Self::edges`] says.
+    pub const fn edge(&self) -> Hsla {
+        match self.edges {
+            Edges::Ink => self.ink(),
+            Edges::Quiet => self.hair(),
+        }
+    }
+
+    /// The line round a field while it has the focus.
+    pub(crate) const fn field_edge(&self, focused: bool) -> Hsla {
+        match (self.edges, focused) {
+            (_, false) => self.hair(),
+            (Edges::Ink, true) => self.ink(),
+            (Edges::Quiet, true) => self.ring(),
+        }
+    }
+
+    /// Whether the edges are quiet.
+    pub(crate) const fn is_quiet(&self) -> bool {
+        matches!(self.edges, Edges::Quiet)
     }
 
     /// The scheme the tokens are paired out of.
@@ -372,6 +424,9 @@ impl Theme {
     /// The hover colour of a filled control: a clear step, not a hint. Colour moves toward the ink (darker in light,
     /// lighter in dark); the plate, which is the ink, moves toward the panel instead.
     pub fn hover(&self, color: Hsla) -> Hsla {
+        if self.is_quiet() {
+            return color.blend(self.ink().opacity(0.1));
+        }
         if color == self.plate() {
             // On a colour the plate and its words have less between them to give.
             let share = if self.on_colour { 0.05 } else { 0.22 };
@@ -445,10 +500,22 @@ impl Theme {
         match danger {
             // Red does not read on a colour: there it is the fill's own ink, and what a command does is said by its words.
             _ if self.on_colour => self.ink(),
+            // Quiet edges go with the scheme's own red, which its words are made for.
+            Danger::Tone | Danger::Fill if self.is_quiet() => self.error(),
+            Danger::Lit | Danger::Held if self.is_quiet() => self.hover(self.error()),
             Danger::Tone => self.pair(Role::Error, Shade::S800, Shade::S400),
             Danger::Fill => self.pair(Role::Error, Shade::S800, Shade::S200),
             Danger::Lit => self.pair(Role::Error, Shade::S700, Shade::S400),
             Danger::Held => self.pair(Role::Error, Shade::S950, Shade::S50),
+        }
+    }
+
+    /// The words on the fill of [`Self::danger`].
+    pub const fn on_danger(&self) -> Hsla {
+        if self.is_quiet() && !self.on_colour {
+            self.onerror()
+        } else {
+            self.onplate()
         }
     }
 }

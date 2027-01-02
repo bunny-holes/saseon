@@ -353,9 +353,17 @@ impl Hand {
                 );
                 let from = height / 2.;
                 let middle = bounds.origin + point(px(from + self.on * (width - height)), px(from));
-                let radius = height * (0.25 + 0.11 * self.on);
+                // Among quiet edges the knob is one white disc, wherever it stands.
+                let (radius, color) = if theme.is_quiet() {
+                    (height / 2. - 3., gpui::white())
+                } else {
+                    (
+                        height * (0.25 + 0.11 * self.on),
+                        self.turn(self.hair(), theme.onaccent()),
+                    )
+                };
                 if let Some(knob) = circle(middle, radius, PathBuilder::fill()) {
-                    window.paint_path(knob, self.turn(self.hair(), theme.onaccent()));
+                    window.paint_path(knob, color);
                 }
                 pill.points(bounds, 0.)
             }

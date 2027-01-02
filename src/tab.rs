@@ -572,7 +572,8 @@ impl RenderOnce for TabBar {
                     } else {
                         height(size)
                     };
-                    let joined = (axis == Axis::Horizontal && framed).then(|| look.cell_cut(at));
+                    let joined = (axis == Axis::Horizontal && framed && !look.is_rounded())
+                        .then(|| look.cell_cut(at));
                     extra.mark = variant.mark(axis, extent, joined, cx);
                 }
                 let tab = base::Tab::new(id.clone())

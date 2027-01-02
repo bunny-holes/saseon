@@ -118,6 +118,11 @@ pub fn brackets(color: Hsla) -> impl IntoElement {
         .child(down().bottom_0().left_0())
 }
 
+/// The corners of a field in the style round it.
+pub(crate) fn field_radius(cx: &App) -> Pixels {
+    Outline::current(cx, Chamfer::Key, false).radius()
+}
+
 /// How long a bracket's arms are, and how far outside it stands.
 const BRACKET_LENGTH: f32 = 9.;
 const BRACKET_REACH: f32 = 6.;
@@ -143,21 +148,9 @@ pub fn focus_visible(handle: &FocusHandle, window: &Window) -> bool {
 /// A ring 3px outside the element it is a child of, as the draft draws `:focus-visible`: 1.5px, following the element's
 /// cuts. Draw it in [`crate::theme::Theme::ring`], the one colour of the focus ring. The parent must be `relative` and
 /// `cut` its own.
+/// One without cuts follows the corners of the style round it.
 pub fn focus_ring(cut: Cut, color: Hsla) -> impl IntoElement {
-    focus_ring_round(move |_| cut, color)
-}
-
-/// [`focus_ring`] round an element whose cuts are known once its box is.
-pub(crate) fn focus_ring_round(
-    cut: impl Fn(Bounds<Pixels>) -> Cut + 'static,
-    color: Hsla,
-) -> impl IntoElement {
-    ring_outside(color, move |element| {
-        polygon(
-            &focus_ring_outline(element, cut(element)),
-            PathBuilder::stroke(px(RING_WIDTH)),
-        )
-    })
+    outline::Ring { cut, color }
 }
 
 /// [`focus_ring`] round a round element.
@@ -362,6 +355,29 @@ pub(crate) fn square_shadow(lift: Lift, color: Hsla) -> BoxShadow {
         blur_radius: px(0.),
         spread_radius: px(0.),
         inset: false,
+    }
+}
+
+/// The shadow of a rounded box: a wide one below it, and a close one that parts it from what it stands on.
+pub(crate) fn soft_shadows(lift: Lift, color: Hsla) -> [BoxShadow; 2] {
+    let cast = |share: f32, down: f32, blur: f32| BoxShadow {
+        color: color.opacity(share),
+        offset: point(px(0.), px(down)),
+        blur_radius: px(blur),
+        spread_radius: px(0.),
+        inset: false,
+    };
+    [
+        cast(0.7, lift.px() * 0.8, lift.px() * 2.4),
+        cast(0.4, 1., 3.),
+    ]
+}
+
+/// The shadows of a box that draws its own ground, in the way of its corners.
+pub(crate) fn box_shadows(shape: Outline, lift: Lift, color: Hsla) -> Vec<BoxShadow> {
+    match shape {
+        Outline::Rounded(_) => soft_shadows(lift, color).to_vec(),
+        Outline::Cut(_) => vec![square_shadow(lift, color)],
     }
 }
 

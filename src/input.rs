@@ -574,13 +574,14 @@ impl RenderOnce for Input {
                 padding(12., 8.)
             })
             .when(self.appearance, |input| {
-                input.bg(theme.panel()).when(self.bordered, |input| {
-                    input.border_1().border_color(if focused && ring {
-                        theme.ink()
-                    } else {
-                        theme.hair()
+                input
+                    .bg(theme.panel())
+                    .rounded(draw::field_radius(cx))
+                    .when(self.bordered, |input| {
+                        input
+                            .border_1()
+                            .border_color(theme.field_edge(focused && ring))
                     })
-                })
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
@@ -589,7 +590,7 @@ impl RenderOnce for Input {
             .text_color(theme.ink())
             .cursor_text()
             .refine_style(&self.style)
-            .when(keyboard && ring, |input| {
+            .when(keyboard && ring && !theme.is_quiet(), |input| {
                 input.child(focus_ring(draw::Cut::default(), theme.ring()))
             })
             // A press on the padding or the icon is a press in the text, unless the input is disabled: the state's

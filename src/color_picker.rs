@@ -325,7 +325,8 @@ impl RenderOnce for ColorPicker {
                 .pr(unit(if small { 4. } else { 8. }))
                 .bg(theme.panel())
                 .border_1()
-                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .rounded(crate::draw::field_radius(cx))
+                .border_color(theme.field_edge(focused))
                 .font_family(crate::theme::SANS)
                 .text_size(unit(if small { 12. } else { 14. }))
                 .line_height(unit(if small { 16. } else { 20. }))
@@ -364,7 +365,7 @@ impl RenderOnce for ColorPicker {
                         .size(unit(16.))
                         .text_color(theme.muted()),
                 )
-                .when(keyboard, |field| {
+                .when(keyboard && !theme.is_quiet(), |field| {
                     field.child(focus_ring(Cut::default(), theme.ring()))
                 })
                 .into_any_element()
@@ -376,7 +377,8 @@ impl RenderOnce for ColorPicker {
                 .p(unit(4.))
                 .bg(theme.panel())
                 .border_1()
-                .border_color(if focused { theme.ink() } else { theme.hair() })
+                .rounded(crate::draw::field_radius(cx))
+                .border_color(theme.field_edge(focused))
                 .child(
                     div()
                         .size_full()
@@ -384,7 +386,7 @@ impl RenderOnce for ColorPicker {
                         .border_color(theme.hair())
                         .when_some(shown, gpui::Styled::bg),
                 )
-                .when(keyboard, |square| {
+                .when(keyboard && !theme.is_quiet(), |square| {
                     square.child(focus_ring(Cut::default(), theme.ring()))
                 })
                 .into_any_element()
@@ -417,7 +419,7 @@ impl RenderOnce for ColorPicker {
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
                         div().mt(unit(GAP)).child(floats(
-                            floating(&theme).child(
+                            floating(&theme, cx).child(
                                 div()
                                     .id("palette")
                                     .occlude()

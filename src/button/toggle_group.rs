@@ -338,7 +338,12 @@ pub(crate) struct Look {
     case: Cut,
     framed: bool,
     rtl: bool,
+    /// The radius of the case, when the style is rounded. What is chosen lies in it, clear of its edge.
+    radius: f32,
 }
+
+/// Between the edge of a rounded case and what is chosen in it.
+const CLEAR: f32 = 2.;
 
 impl Look {
     pub(crate) fn new(size: Size, wrap: bool, count: usize, cx: &App) -> Self {
@@ -354,6 +359,10 @@ impl Look {
             case,
             framed: true,
             rtl: false,
+            radius: match Outline::current(cx, Chamfer::Key, true) {
+                Outline::Rounded(radius) if !wrap => radius,
+                _ => 0.,
+            },
         }
     }
 
@@ -384,6 +393,12 @@ impl Look {
             self.case.top_right = 0.;
         }
         self
+    }
+
+    /// Whether the case is rounded, so that no cell of it has a cut.
+    #[cfg(feature = "parts")]
+    pub(crate) fn is_rounded(&self) -> bool {
+        self.radius > 0.
     }
 
     pub(crate) fn cell_cut(&self, at: usize) -> Cut {
@@ -425,7 +440,12 @@ impl Look {
                 .max_w_full()
                 .h(sized(self.size, height(self.size)))
                 .border_1();
-            if self.case == Cut::default() {
+            if self.radius > 0. {
+                group
+                    .rounded(px(self.radius))
+                    .border_color(theme.hair())
+                    .bg(theme.panel())
+            } else if self.case == Cut::default() {
                 group.border_color(theme.hair()).bg(theme.panel())
             } else {
                 group
@@ -440,7 +460,11 @@ impl Look {
         };
         group
             .font_family(SANS)
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(if theme.is_quiet() {
+                FontWeight::MEDIUM
+            } else {
+                FontWeight::SEMIBOLD
+            })
             .text_size(unit(if height(self.size) < 36. { 12. } else { 14. }))
             .line_height(unit(14.))
             .text_color(theme.ink())
@@ -624,7 +648,7 @@ impl Cell {
             // As much room as the square has beside the icon, round the icon and what stands beside it.
             cell.px(sized(look.size, (square - ICON) / 2.))
         };
-        let cell = if at > 0 && !look.wrap && look.framed {
+        let cell = if at > 0 && !look.wrap && look.framed && look.radius <= 0. {
             let cell = if look.rtl {
                 cell.border_r_1()
             } else {
@@ -638,6 +662,8 @@ impl Cell {
             mark.outline
         } else if look.wrap {
             Outline::current(cx, Chamfer::Key, chosen)
+        } else if look.radius > 0. {
+            Outline::Rounded(look.radius - CLEAR)
         } else {
             Outline::Cut(look.cell_cut(at))
         };
@@ -645,7 +671,11 @@ impl Cell {
             cell.child(mark.layer)
         } else if chosen {
             // The plate lies over the line of a cell that has one of its own.
-            let over = if look.wrap { -Stroke::Hair.px() } else { 0. };
+            let over = match look.wrap {
+                true => -Stroke::Hair.px(),
+                false if look.radius > 0. => CLEAR - 1.,
+                false => 0.,
+            };
             cell.child(
                 div()
                     .absolute()

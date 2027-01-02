@@ -670,17 +670,17 @@ impl RenderOnce for DatePicker {
             .pl(unit(if small { 8. } else { 12. }))
             .pr(unit(if small { 4. } else { 8. }))
             .when(self.appearance, |field| {
-                field.bg(theme.panel()).border_1().border_color(if focused {
-                    theme.ink()
-                } else {
-                    theme.hair()
-                })
+                field
+                    .bg(theme.panel())
+                    .rounded(crate::draw::field_radius(cx))
+                    .border_1()
+                    .border_color(theme.field_edge(focused))
             })
             .font_family(SANS)
             .font_weight(FontWeight::NORMAL)
             .text_size(unit(if small { 12. } else { 14. }))
             .line_height(unit(if small { 16. } else { 20. }))
-            .when(keyboard, |field| {
+            .when(keyboard && !theme.is_quiet(), |field| {
                 field.child(focus_ring(Cut::default(), theme.ring()))
             })
             .when(!self.disabled, |field| {
@@ -725,7 +725,7 @@ impl RenderOnce for DatePicker {
                 deferred(
                     anchored().snap_to_window_with_margin(px(8.)).child(
                         div().mt(unit(GAP)).child(floats(
-                            floating(&theme).child(
+                            floating(&theme, cx).child(
                                 div()
                                     .occlude()
                                     .on_mouse_down_out(move |_, window, cx| {

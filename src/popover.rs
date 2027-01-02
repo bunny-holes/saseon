@@ -11,7 +11,7 @@ use gpui_base as base;
 use gpui_base::Selectable;
 
 use crate::draw::{
-    Border, Chamfer, Cut, Lift, Outline, Stroke, clip_to_polygon, cut, inside_polygon, polygon,
+    Border, Chamfer, Cut, Lift, Outline, Stroke, clip_to_polygon, inside_polygon, polygon,
 };
 use crate::space::Space;
 use crate::styled::{StyledExt as _, ThemeStyled as _};
@@ -20,8 +20,8 @@ use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Theme, Tone, floats, making_floating};
 
 /// The shape of a floating box, unless the app gives it another.
-pub(crate) fn floating_cut() -> Cut {
-    cut(Chamfer::Row)
+pub(crate) fn floating_outline(cx: &App) -> Outline {
+    Outline::current(cx, Chamfer::Row, true)
 }
 
 /// The floating box's 1px line, which the plate draws without taking room.
@@ -44,13 +44,8 @@ pub(crate) fn room(window: &Window) -> gpui::Size<Pixels> {
 
 /// The box every part that floats over the window is drawn in, a popover's, a menu's, a select's list: the panel, a
 /// 1px ink line cut at its top right corner, and its shadow, in which the cut goes on. Its children go over the plate.
-pub(crate) fn floating(theme: &Theme) -> gpui::Div {
-    floating_in(floating_cut(), theme)
-}
-
-/// [`floating`] with its corners cut as `cut` says.
-pub(crate) fn floating_in(cut: Cut, theme: &Theme) -> gpui::Div {
-    floating_shape(Outline::Cut(cut), theme)
+pub(crate) fn floating(theme: &Theme, cx: &App) -> gpui::Div {
+    floating_shape(floating_outline(cx), theme)
 }
 
 fn floating_shape(shape: Outline, theme: &Theme) -> gpui::Div {
@@ -60,7 +55,7 @@ fn floating_shape(shape: Outline, theme: &Theme) -> gpui::Div {
         .flex_col()
         .p(unit(BORDER))
         .child(shape.shadow(Lift::Float, theme.shadow()))
-        .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.ink()))))
+        .child(shape.plate(Some(theme.panel()), Some(Border::Solid(theme.edge()))))
 }
 
 /// Rows and their pointer handlers share the inside of the floating panel.
@@ -195,7 +190,8 @@ pub struct Popover {
     track_focus: Option<FocusHandle>,
     boundary: Option<gpui::Bounds<Pixels>>,
     style: gpui::StyleRefinement,
-    cut: Cut,
+    /// Its own cut, in place of the corners of the style.
+    cut: Option<Cut>,
     trigger_style: Option<gpui::StyleRefinement>,
     children: Vec<AnyElement>,
 }
@@ -218,7 +214,7 @@ impl Popover {
             track_focus: None,
             boundary: None,
             style: gpui::StyleRefinement::default(),
-            cut: floating_cut(),
+            cut: None,
             trigger_style: None,
             children: Vec::new(),
         }
@@ -249,7 +245,7 @@ impl Popover {
     /// Which corners of the box are cut: the bottom right one, 8px, unless told.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -387,7 +383,8 @@ impl RenderOnce for Popover {
                             .children(children);
                     }
                     let theme = *cx.theme();
-                    floating_in(cut, &theme).child(
+                    let shape = cut.map_or_else(|| floating_outline(cx), Outline::Cut);
+                    floating_shape(shape, &theme).child(
                         div()
                             .relative()
                             .pad(Space::Inset)
@@ -420,6 +417,7 @@ mod tests {
 
     use super::*;
     use crate::button::Button;
+    use crate::draw::cut;
     use crate::test::TestWindowExt as _;
 
     #[test]
@@ -427,7 +425,7 @@ mod tests {
         use gpui::{point, size};
         let clip = FloatingClip::new();
         let panel = Bounds::new(point(px(20.), px(30.)), size(px(180.), px(96.)));
-        let frame = Outline::Cut(floating_cut()).points(panel, Stroke::Hair.px());
+        let frame = Outline::Cut(cut(Chamfer::Row)).points(panel, Stroke::Hair.px());
         clip.0.replace(frame.clone());
         let shape = Outline::Cut(cut(Chamfer::Key));
         let row = |top| Bounds::new(point(px(25.), px(top)), size(px(170.), px(28.)));

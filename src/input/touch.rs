@@ -46,7 +46,7 @@ pub(super) fn chosen<M: InputModeKind>(
             });
         },
     );
-    let row = row(id, commands(state, cx), theme).and_then(|row| over(&selection, row));
+    let row = row(id, commands(state, cx), theme, cx).and_then(|row| over(&selection, row));
     std::iter::once(handles.into_any_element())
         .chain(row)
         .collect()
@@ -93,7 +93,7 @@ fn commands<M: InputModeKind>(state: &Entity<InputBaseState<M>>, cx: &App) -> Ve
 }
 
 /// The commands in a row named `id`, each a button as large as a finger needs. None without any.
-fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme) -> Option<Div> {
+fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme, cx: &App) -> Option<Div> {
     if commands.is_empty() {
         return None;
     }
@@ -111,7 +111,7 @@ fn row(id: &ElementId, commands: Vec<Command>, theme: &Theme) -> Option<Div> {
                 .into_any_element();
             line.into_iter().chain([button])
         });
-    let row = floating(theme)
+    let row = floating(theme, cx)
         .debug_selector(|| format!("{id}-commands"))
         // A press here leaves the focus in the text.
         .capture_any_mouse_down(|_, window, _| window.prevent_default())
@@ -156,7 +156,7 @@ pub(crate) fn over_text(window: &Window, cx: &App) -> Option<AnyElement> {
         ("copy", words.copy, copy),
         ("select-all", words.select_all, choose_all),
     ];
-    let row = row(&"text".into(), commands, cx.theme())?;
+    let row = row(&"text".into(), commands, cx.theme(), cx)?;
     // A press on the row is none on the text, which would let the choice go.
     let row = row.child(
         canvas(

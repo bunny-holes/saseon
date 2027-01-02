@@ -36,7 +36,7 @@ use crate::styled::{RoleOverride, ThemeStyled};
 use crate::styles::{ButtonStyle, StyleSheet};
 use crate::theme::sized;
 use crate::theme::unit;
-use crate::theme::{ActiveTheme as _, Danger, Role, SANS, Shade, Theme};
+use crate::theme::{ActiveTheme as _, Danger, Fill, Role, SANS, Shade, Theme};
 use crate::tooltip::{Placement, Tooltip};
 use crate::{Disableable, Selectable, Sizable, component::Size};
 use gpui_base as base;
@@ -415,6 +415,8 @@ pub struct Button {
     ended_early: EndedEarly,
     trim: Trim,
     cut: Option<Cut>,
+    /// Where it stands in a joined group of rounded buttons.
+    ends: Option<Ends>,
     held: Option<StyleRefinement>,
     focus_style: Option<Box<StyleRefinement>>,
     ring: bool,
@@ -459,6 +461,7 @@ impl Button {
             ended_early: EndedEarly::default(),
             trim: Trim::default(),
             cut: None,
+            ends: None,
             gives: false,
             held: None,
             focus_style: None,
@@ -903,6 +906,29 @@ fn group_cut(cx: &App) -> Cut {
     }
 }
 
+/// Which ends of a joined, rounded group a button stands at. It is rounded there alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Ends {
+    horizontal: bool,
+    first: bool,
+    last: bool,
+}
+
+impl Ends {
+    fn round<E: Styled>(self, button: E, radius: gpui::Pixels) -> E {
+        let none = px(0.);
+        let (first, last) = (
+            if self.first { radius } else { none },
+            if self.last { radius } else { none },
+        );
+        if self.horizontal {
+            button.rounded_l(first).rounded_r(last)
+        } else {
+            button.rounded_t(first).rounded_b(last)
+        }
+    }
+}
+
 /// Keep only the corners that meet the outside of the group.
 fn end_cut(mut cut: Cut, bottom_left: bool, top_right: bool) -> Cut {
     if !bottom_left {
@@ -1031,7 +1057,7 @@ impl Look {
     /// Of a button in no role, at rest.
     fn rest(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
-            Kind::Line => (Some(theme.panel()), Some(theme.ink()), None),
+            Kind::Line => (Some(theme.panel()), Some(theme.edge()), None),
             Kind::Primary => (
                 Some(theme.accent()),
                 Some(theme.accent()),
@@ -1057,7 +1083,12 @@ impl Look {
     fn hover(kind: Kind, theme: &Theme) -> Self {
         let (fill, line, words) = match kind {
             Kind::Line => (Some(theme.panel2()), None, None),
+            Kind::Ghost if theme.is_quiet() => (Some(theme.panel2()), Some(theme.panel2()), None),
             Kind::Ghost => (None, Some(theme.ink()), None),
+            Kind::Primary if theme.is_quiet() => {
+                let lit = Some(theme.hover(theme.accent()));
+                (lit, lit, None)
+            }
             Kind::Primary => (
                 Some(theme.hover(theme.plate())),
                 Some(theme.hover(theme.plate())),
@@ -1086,6 +1117,11 @@ impl Look {
                 fill: Some(custom.active),
                 ..Self::default()
             },
+            Kind::Primary if theme.is_quiet() => Self {
+                fill: Some(theme.accent()),
+                line: Some(theme.accent()),
+                ..Self::default()
+            },
             Kind::Line | Kind::Ghost | Kind::Primary | Kind::Plate => Self {
                 fill: Some(theme.plate()),
                 line: Some(theme.plate()),
@@ -1109,8 +1145,20 @@ impl Steps {
     /// unless it is a choice that is off: a fill would say it is on, so it steps off the panel instead (`panel2`, then
     /// the ground) and keeps its words and line red.
     fn toned(theme: &Theme, role: Role, kind: Kind, armed: bool, off: bool) -> Self {
-        let tone = theme.pair(role, Shade::S800, Shade::S400);
-        let (fill, held, lit) = if armed {
+        let quiet = theme.is_quiet().then(|| match role {
+            Role::Success => theme.fill(Fill::Success),
+            Role::Warning => theme.fill(Fill::Warning),
+            Role::Error => theme.fill(Fill::Error),
+            _ => theme.fill(Fill::Accent),
+        });
+        let tone = quiet.map_or_else(
+            || theme.pair(role, Shade::S800, Shade::S400),
+            |(tone, _)| tone,
+        );
+        let words = quiet.map_or(theme.onplate(), |(_, words)| words);
+        let (fill, held, lit) = if let Some((fill, _)) = quiet {
+            (fill, fill, theme.hover(fill))
+        } else if armed {
             (
                 theme.danger(Danger::Fill),
                 theme.danger(Danger::Held),
@@ -1123,10 +1171,12 @@ impl Steps {
                 theme.pair(role, Shade::S700, Shade::S400),
             )
         };
+        // Ink sets what is under the pointer off; among quiet edges its fill does.
+        let over = |fill| if quiet.is_some() { fill } else { theme.ink() };
         let filled = |fill, line| Paint {
             fill: Some(fill),
             line,
-            words: theme.onplate(),
+            words,
         };
         let outlined = |fill, line| Paint {
             fill,
@@ -1136,32 +1186,33 @@ impl Steps {
         if armed {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(fill, theme.ink()),
+                hover: filled(if quiet.is_some() { lit } else { fill }, over(lit)),
                 held: filled(held, held),
             };
         }
         if matches!(kind, Kind::Primary | Kind::Plate) && !off {
             return Self {
                 rest: filled(fill, fill),
-                hover: filled(lit, theme.ink()),
+                hover: filled(lit, over(lit)),
                 held: filled(held, held),
             };
         }
         let rest = if matches!(kind, Kind::Ghost) {
             outlined(None, theme.panel().opacity(0.))
         } else {
-            outlined(Some(theme.panel()), tone)
+            let line = if quiet.is_some() { theme.edge() } else { tone };
+            outlined(Some(theme.panel()), line)
         };
         if off {
             Self {
                 rest,
-                hover: outlined(Some(theme.panel2()), tone),
-                held: outlined(Some(theme.ground()), tone),
+                hover: outlined(Some(theme.panel2()), rest.line),
+                held: outlined(Some(theme.ground()), rest.line),
             }
         } else {
             Self {
                 rest,
-                hover: filled(fill, theme.ink()),
+                hover: filled(fill, over(fill)),
                 held: filled(held, held),
             }
         }
@@ -1489,9 +1540,10 @@ impl RenderOnce for Button {
             .justify_center()
             .gap(unit(appearance.gap.map_or(6., crate::space::Space::px)))
             .h(sized(self.size, side))
-            .map(|button| match shape {
-                Outline::Rounded(radius) => button.rounded(px(radius)),
-                Outline::Cut(_) => button,
+            .map(|button| match (shape, self.ends) {
+                (Outline::Rounded(radius), None) => button.rounded(px(radius)),
+                (Outline::Rounded(radius), Some(ends)) => ends.round(button, px(radius)),
+                (Outline::Cut(_), _) => button,
             })
             .map(|b| {
                 if self.display != Label::Visible && !armed {
@@ -1508,9 +1560,16 @@ impl RenderOnce for Button {
                 }
             })
             .font_family(SANS)
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(if theme.is_quiet() {
+                FontWeight::MEDIUM
+            } else {
+                FontWeight::SEMIBOLD
+            })
             .text_size(unit(text(self.size)))
-            .line_height(unit(text(self.size)))
+            // A label that gives way is clipped to its line, which must hold what hangs under the letters.
+            .line_height(unit(
+                text(self.size) + if theme.is_quiet() { 5. } else { 0. },
+            ))
             .when_some(appearance.label, ThemeStyled::step)
             .whitespace_nowrap()
             .text_color(theme.ink())
@@ -1588,6 +1647,7 @@ impl RenderOnce for Button {
                 look
             }
         };
+        let unlined = theme.is_quiet();
         let button = on_plates(rest).on(button);
         let button = base::StyledExt::refine_style(button, &self.style);
         let held_style = self.held;
@@ -1711,7 +1771,9 @@ impl RenderOnce for Button {
                     line: Some(edge),
                     ..Look::default()
                 };
-                let mut style = on_plates(edge).on(style.underline());
+                // Among quiet edges the line round it is enough.
+                let style = if unlined { style } else { style.underline() };
+                let mut style = on_plates(edge).on(style);
                 if let Some(custom) = &focus_style {
                     gpui::Refineable::refine(&mut style, custom.as_ref());
                 }

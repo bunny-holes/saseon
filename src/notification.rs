@@ -15,7 +15,7 @@ use gpui_base::{StyledExt as _, Toast as BaseToast, ToastTransitionStatus};
 use saseon_kit::window_layers::NotificationId;
 
 use crate::button::{Button, ButtonVariants as _};
-use crate::draw::{Chamfer, Cut, Lift, cut, focus_ring, focus_visible, plate, shadow};
+use crate::draw::{Border, Chamfer, Cut, Lift, Outline, focus_visible};
 use crate::icon::IconName;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, Fill, MONO, SANS, Theme};
@@ -89,7 +89,8 @@ type Builder<T> = Rc<dyn Fn(&mut Notification, &mut Window, &mut Context<Notific
 pub struct Notification {
     id: Option<NotificationId>,
     style: StyleRefinement,
-    cut: Cut,
+    /// Its own cut, in place of the corners of the style.
+    cut: Option<Cut>,
     type_: Option<NotificationType>,
     title: Option<SharedString>,
     message: Option<SharedString>,
@@ -147,7 +148,7 @@ impl Notification {
         Self {
             id: None,
             style: StyleRefinement::default(),
-            cut: cut(Chamfer::Row),
+            cut: None,
             type_: None,
             title: None,
             message: None,
@@ -178,7 +179,7 @@ impl Notification {
     /// Which corners are cut: the bottom right one, 9px, unless told.
     #[must_use]
     pub fn cut(mut self, cut: Cut) -> Self {
-        self.cut = cut;
+        self.cut = Some(cut);
         self
     }
 
@@ -437,12 +438,18 @@ impl Notification {
         words.join(". ").into()
     }
 
+    fn shape(&self, cx: &App) -> Outline {
+        let own = self.cut.map(Outline::Cut);
+        own.unwrap_or_else(|| Outline::current(cx, Chamfer::Row, true))
+    }
+
     /// The toast, with what only the window's layers give it: its content, its action and its close button.
     fn draw(
         &self,
         content: Option<AnyElement>,
         action: Option<AnyElement>,
         close: Option<AnyElement>,
+        shape: Outline,
         theme: &Theme,
     ) -> BaseToast {
         let icon = self
@@ -498,8 +505,11 @@ impl Notification {
             .pl(unit(BORDER + PADDING_LEFT))
             .pr(unit(BORDER + PADDING_RIGHT))
             .text_color(theme.onplate())
-            .child(shadow(self.cut, Lift::Float, theme.shadow()))
-            .child(plate(self.cut, Some(theme.plate()), None))
+            .child(shape.shadow(Lift::Float, theme.shadow()))
+            .child(shape.plate(
+                Some(theme.plate()),
+                theme.is_quiet().then(|| Border::Solid(theme.edge())),
+            ))
             .children(icon.map(|(icon, fill)| icon_box(icon, fill, theme)))
             .children(words);
         for (index, part) in self.parts.iter().enumerate() {
@@ -571,7 +581,7 @@ const RULE_OPACITY: f32 = 0.3;
 impl RenderOnce for Notification {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = *cx.theme();
-        self.draw(None, None, None, &theme)
+        self.draw(None, None, None, self.shape(cx), &theme)
     }
 }
 
@@ -592,9 +602,9 @@ impl Render for Notification {
             .closable
             .then(|| Self::close_button(self.has_focus(window, cx), cx));
         let leaving = self.is_leaving();
-        let cut = self.cut;
+        let shape = self.shape(cx);
         let click = self.on_click.clone().filter(|_| !leaving);
-        self.draw(content, action, close, &theme)
+        self.draw(content, action, close, shape, &theme)
             .when_some(self.focus.clone(), |toast, focus| {
                 let keyboard = focus_visible(&focus, window);
                 toast
@@ -605,7 +615,7 @@ impl Render for Notification {
                             this.dismiss(window, cx);
                         }
                     }))
-                    .when(keyboard, |toast| toast.child(focus_ring(cut, theme.ring())))
+                    .when(keyboard, |toast| toast.child(shape.focus(theme.ring())))
             })
             .when_some(click, |toast, click| {
                 toast.on_click(cx.listener(move |this, event, window, cx| {

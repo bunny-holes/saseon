@@ -9,7 +9,7 @@ pub use gpui_base::input::TextareaState;
 use gpui_base::{InputBase, StyledExt as _};
 
 use super::dress;
-use crate::draw::{self, Fade, focus_ring, focus_visible};
+use crate::draw::{self, Fade, focus_visible};
 use crate::native_menu::NativeMenu;
 use crate::theme::unit;
 use crate::theme::{ActiveTheme as _, SANS};
@@ -232,6 +232,7 @@ impl RenderOnce for Textarea {
         let small = matches!(self.size, Size::Small | Size::XSmall);
         let focused = focus.is_focused(window);
         let keyboard = focus_visible(&focus, window);
+        let shape = draw::Outline::current(cx, draw::Chamfer::Key, false);
         let id = self
             .id
             .unwrap_or_else(|| ("textarea", state.entity_id()).into());
@@ -252,7 +253,8 @@ impl RenderOnce for Textarea {
                 frame.bg(theme.panel()).when(self.bordered, |frame| {
                     frame
                         .border_1()
-                        .border_color(if focused { theme.ink() } else { theme.hair() })
+                        .border_color(theme.field_edge(focused))
+                        .rounded(shape.radius())
                 })
             })
             .font_family(SANS)
@@ -273,8 +275,8 @@ impl RenderOnce for Textarea {
                     }
                 })
             })
-            .when(keyboard && self.appearance, |frame| {
-                frame.child(focus_ring(draw::Cut::default(), theme.ring()))
+            .when(keyboard && self.appearance && !theme.is_quiet(), |frame| {
+                frame.child(shape.focus(theme.ring()))
             })
             .when(!disabled, |frame| {
                 let state = state.clone();

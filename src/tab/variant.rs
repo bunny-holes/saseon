@@ -26,7 +26,7 @@ impl TabVariant {
                 layer
                     .inset(px(Stroke::Hair.px()))
                     .border_1()
-                    .border_color(theme.ink()),
+                    .border_color(theme.edge()),
                 square,
                 false,
             ),
@@ -36,7 +36,13 @@ impl TabVariant {
                 } else if let Some(cut) = joined {
                     Outline::Cut(cut.grown(-Stroke::Mark.px()))
                 } else {
-                    Outline::current(cx, Chamfer::Key, true)
+                    // It lies in the case, whose corners it follows.
+                    match Outline::current(cx, Chamfer::Key, true) {
+                        Outline::Rounded(radius) => {
+                            Outline::Rounded((radius - Stroke::Mark.px()).max(0.))
+                        }
+                        cut @ Outline::Cut(_) => cut,
+                    }
                 };
                 (
                     layer
@@ -61,7 +67,7 @@ impl TabVariant {
                     Axis::Horizontal => face.bottom(px(-Stroke::Hair.px())),
                     Axis::Vertical => face.right(px(-Stroke::Hair.px())),
                 };
-                let frame = outline.plate(Some(theme.panel()), Some(Border::Solid(theme.ink())));
+                let frame = outline.plate(Some(theme.panel()), Some(Border::Solid(theme.edge())));
                 (
                     layer.inset_0().overflow_hidden().child(face.child(frame)),
                     outline,

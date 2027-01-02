@@ -10,7 +10,7 @@
 use gpui::Styled;
 pub use gpui_base::{StyledExt, h_flex, v_flex};
 
-use crate::draw::{Fade, Lift, square_shadow};
+use crate::draw::{Fade, Lift};
 use crate::space::Space;
 use crate::text::Step;
 use crate::theme::unit;
@@ -134,8 +134,13 @@ pub trait ThemeStyled: Styled + Sized {
         self.bg(theme.panel())
             .text_color(theme.ink())
             .border_1()
-            .border_color(theme.ink())
-            .shadow(vec![square_shadow(Lift::Float, theme.shadow())])
+            .border_color(theme.edge())
+            .rounded(crate::popover::floating_outline(cx).radius())
+            .shadow(crate::draw::box_shadows(
+                crate::popover::floating_outline(cx),
+                Lift::Float,
+                theme.shadow(),
+            ))
     }
 }
 

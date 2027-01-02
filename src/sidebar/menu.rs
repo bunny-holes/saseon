@@ -66,6 +66,7 @@ pub(super) struct Details {
     description: Option<SharedString>,
     spoken: Option<SharedString>,
     sign: Option<Icon>,
+    inset: Pixels,
     label: Option<Suffix>,
     actions: Option<Suffix>,
     selected: Option<bool>,
@@ -93,6 +94,13 @@ impl SidebarMenuItem {
     #[must_use]
     pub fn description_icon(mut self, icon: impl Into<Icon>) -> Self {
         self.more().sign = Some(icon.into());
+        self
+    }
+
+    /// How far in the second line begins, to stand under words that come after a mark.
+    #[must_use]
+    pub fn description_inset(mut self, inset: Pixels) -> Self {
+        self.more().inset = inset;
         self
     }
 
@@ -1021,7 +1029,11 @@ impl Tree {
 
     fn move_callback(&self, ix: usize, window: &Window, cx: &App) -> Option<reorder::Move> {
         self.drawn.callback(ix, || {
-            self.item(ix, window, cx).details.as_deref()?.reorder.clone()
+            self.item(ix, window, cx)
+                .details
+                .as_deref()?
+                .reorder
+                .clone()
         })
     }
 
@@ -1162,6 +1174,7 @@ impl Tree {
                             .min_w_0()
                             .items_center()
                             .gap_by(Space::Hair)
+                            .ps(details.map_or(px(0.), |d| d.inset), cx)
                             .step(Step::Small)
                             .text_color(cx.theme().muted())
                             .children(details.and_then(|d| d.sign.clone()))
@@ -1406,7 +1419,10 @@ mod tests {
         window.simulate_resize(size(px(320.), px(180.)));
         window.simulate_mouse_move(point(px(20.), px(160.)), None, Modifiers::none());
         window.run_until_parked();
-        let count = window.debug_bounds("count").expect("count at rest").center();
+        let count = window
+            .debug_bounds("count")
+            .expect("count at rest")
+            .center();
         window.simulate_mouse_down(count, MouseButton::Left, Modifiers::none());
         window.run_until_parked();
         window.simulate_mouse_up(count, MouseButton::Left, Modifiers::none());
