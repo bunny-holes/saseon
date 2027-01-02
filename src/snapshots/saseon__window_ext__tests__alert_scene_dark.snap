@@ -24,7 +24,11 @@ quad    #1f1c1a    46.85,72.69 386.31x154.62
 quad    #1f1c1a    433.15,72.69 6.85x154.62   corners 10
 quad    #4a443e00  40,73.62 7.21x152.76       border 1 #4a443e corners 10
 quad    #4a443e00  432.79,73.62 7.21x152.76   border 1 #4a443e corners 10
-quad    #f87171    61,92.5 48x48
+quad    #f87171    61,92.5 48x2.84            corners 8
+quad    #f87171    61,95.34 2.84x42.31        corners 8
+quad    #f87171    63.84,95.34 42.31x42.31
+quad    #f87171    106.16,95.34 2.84x42.31    corners 8
+quad    #f87171    61,137.66 48x2.84          corners 8
 quad    #4a443e    41,166.5 398x1
 quad    #f87171    320,179.5 107x0.81         corners 6
 quad    #f8717100  320,179.5 107x1.76         border 1 #f87171 corners 6

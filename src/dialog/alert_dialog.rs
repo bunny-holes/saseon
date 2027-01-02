@@ -600,6 +600,7 @@ fn body(
                 div()
                     .debug_selector(|| "ask-icon".to_owned())
                     .size(unit(ICON_BOX))
+                    .rounded(crate::draw::Radius::Row)
                     .flex_none()
                     .flex()
                     .items_center()

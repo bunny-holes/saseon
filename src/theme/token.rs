@@ -191,7 +191,7 @@ impl Token {
             Self::Panel => Pairing::of(Surface, S50, S900),
             Self::Panel2 => Pairing::of(Surface, S100, S800),
             Self::Ink => Pairing::of(Surface, S950, S50),
-            Self::Plate => Pairing::of(Surface, S200, S700),
+            Self::Plate => Pairing::of(Surface, S300, S700),
             Self::Muted => Pairing::of(Surface, S600, S400),
             Self::Hair => Pairing::of(Surface, S300, S700),
             Self::Faint => Pairing::of(Surface, S300, S800),

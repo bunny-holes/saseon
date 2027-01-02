@@ -6,12 +6,16 @@ window 720x240
 quad  #ece8e2    0,0 720x240
 quad  #ffffff    24,24 36x2.26            corners 6
 quad  #dcd6cd00  24,24 36x2.96            border 1 #dcd6cd corners 6
-quad  #f5a34d    54,24 6x6
+quad  #f5a34d    54,24 6x1.38             corners 3
+quad  #f5a34d    54,25.38 1.38x3.24       corners 3
+quad  #f5a34d    55.38,25.38 3.24x3.24
+quad  #f5a34d    58.62,25.38 1.38x3.24    corners 3
 quad  #ffffff    24,26.26 2.26x31.49      corners 6
 quad  #ffffff    26.26,26.26 31.49x31.49
 quad  #ffffff    57.74,26.26 2.26x31.49   corners 6
 quad  #dcd6cd00  24,26.96 2.96x30.07      border 1 #dcd6cd corners 6
 quad  #dcd6cd00  57.04,26.96 2.96x30.07   border 1 #dcd6cd corners 6
+quad  #f5a34d    54,28.62 6x1.38          corners 3
 quad  #dcd6cd00  24,57.04 36x2.96         border 1 #dcd6cd corners 6
 quad  #ffffff    24,57.74 36x2.26         corners 6
 icon  #131110    34,34 16x16

@@ -203,7 +203,10 @@ impl RenderOnce for BubbleContent {
             .min_w_0()
             .max_w_full()
             .when(!ghost, |this| {
-                this.overflow_hidden().px(unit(12.)).py(unit(8.))
+                this.overflow_hidden()
+                    .rounded(crate::draw::Radius::Plate)
+                    .px(unit(12.))
+                    .py(unit(8.))
             })
             .step(Step::Body)
             .when_some(self.alignment, |this, alignment| {

@@ -17,32 +17,32 @@ quad  #f4f0ea  515,98 28x28
 quad  #f4f0ea  543,98 28x28
 quad  #f4f0ea  571,98 28x28
 quad  #f4f0ea  599,98 28x28
-quad  #ece8e2  627,98 28x2.26             corners 6
-quad  #ece8e2  627,100.26 2.26x23.49      corners 6
-quad  #ece8e2  629.26,100.26 23.49x23.49
-quad  #ece8e2  652.74,100.26 2.26x23.49   corners 6
-quad  #ece8e2  213,121 32x2.26            corners 6
-quad  #ece8e2  213,123.26 2.26x27.49      corners 6
-quad  #ece8e2  215.26,123.26 27.49x27.49
-quad  #ece8e2  242.74,123.26 2.26x27.49   corners 6
-quad  #ece8e2  627,123.74 28x2.26         corners 6
-quad  #ece8e2  213,150.74 32x2.26         corners 6
-quad  #ece8e2  423,182 28x2.26            corners 6
+quad  #dcd6cd  627,98 28x2.26             corners 6
+quad  #dcd6cd  627,100.26 2.26x23.49      corners 6
+quad  #dcd6cd  629.26,100.26 23.49x23.49
+quad  #dcd6cd  652.74,100.26 2.26x23.49   corners 6
+quad  #dcd6cd  213,121 32x2.26            corners 6
+quad  #dcd6cd  213,123.26 2.26x27.49      corners 6
+quad  #dcd6cd  215.26,123.26 27.49x27.49
+quad  #dcd6cd  242.74,123.26 2.26x27.49   corners 6
+quad  #dcd6cd  627,123.74 28x2.26         corners 6
+quad  #dcd6cd  213,150.74 32x2.26         corners 6
+quad  #dcd6cd  423,182 28x2.26            corners 6
 quad  #f4f0ea  451,182 28x28
-quad  #ece8e2  423,184.26 2.26x23.49      corners 6
-quad  #ece8e2  425.26,184.26 23.49x23.49
-quad  #ece8e2  448.74,184.26 2.26x23.49   corners 6
-quad  #ece8e2  423,207.74 28x2.26         corners 6
+quad  #dcd6cd  423,184.26 2.26x23.49      corners 6
+quad  #dcd6cd  425.26,184.26 23.49x23.49
+quad  #dcd6cd  448.74,184.26 2.26x23.49   corners 6
+quad  #dcd6cd  423,207.74 28x2.26         corners 6
 quad  #f4f0ea  283,210 28x28
 quad  #f4f0ea  311,210 28x28
 quad  #f4f0ea  339,210 28x28
 quad  #f4f0ea  367,210 28x28
 quad  #f4f0ea  395,210 28x28
-quad  #ece8e2  423,210 28x2.26            corners 6
-quad  #ece8e2  423,212.26 2.26x23.49      corners 6
-quad  #ece8e2  425.26,212.26 23.49x23.49
-quad  #ece8e2  448.74,212.26 2.26x23.49   corners 6
-quad  #ece8e2  423,235.74 28x2.26         corners 6
+quad  #dcd6cd  423,210 28x2.26            corners 6
+quad  #dcd6cd  423,212.26 2.26x23.49      corners 6
+quad  #dcd6cd  425.26,212.26 23.49x23.49
+quad  #dcd6cd  448.74,212.26 2.26x23.49   corners 6
+quad  #dcd6cd  423,235.74 28x2.26         corners 6
 quad  #dcd6cd  266,250 434x1
 quad  #dcd6cd  8,261 250x1
 icon  #6b655e  29,29 16x16

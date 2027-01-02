@@ -3,20 +3,36 @@ source: src/badge.rs
 expression: "scene.draw(size(px(320.), px(72.)), |_, cx| cx.new(|_| Probe))"
 ---
 window 320x72
-quad  #f87171  40,8 16x16
-quad  #f87171  90,8 22x16
-quad  #2f2a27  16,16 32x32
-quad  #2f2a27  72,16 32x32
-quad  #2f2a27  128,16 32x32
-quad  #f8b162  154,16 6x6
-quad  #2f2a27  184,16 32x32
-quad  #2f2a27  240,16 32x32
-quad  #2f2a27  296,16 24x32
-quad  #48de81  196,28 20x20
-quad  #131110  196,28 20x1
-quad  #131110  196,29 1x18
-quad  #131110  215,29 1x18
-quad  #131110  196,47 20x1
-text  #460b0b  45,15.5 6x7   glyphs 1
-text  #460b0b  92,15.5 18x7  glyphs 3
-icon  #062f17  199,31 14x14
+quad  #f87171    40,8 16x2.84              corners 8
+quad  #f87171    86,8 26x1.69              corners 8
+quad  #f87171    86,9.69 4.31x12.63        corners 8
+quad  #f87171    90.31,9.69 17.39x12.63
+quad  #f87171    107.69,9.69 4.31x12.63    corners 8
+quad  #f87171    40,10.84 2.84x10.31       corners 8
+quad  #f87171    42.84,10.84 10.31x10.31
+quad  #f87171    53.16,10.84 2.84x10.31    corners 8
+quad  #2f2a27    16,16 32x32
+quad  #2f2a27    72,16 32x32
+quad  #2f2a27    128,16 32x32
+quad  #f8b162    154,16 6x1.38             corners 3
+quad  #2f2a27    184,16 32x32
+quad  #2f2a27    240,16 32x32
+quad  #2f2a27    296,16 24x32
+quad  #f8b162    154,17.38 1.38x3.24       corners 3
+quad  #f8b162    155.38,17.38 3.24x3.24
+quad  #f8b162    158.62,17.38 1.38x3.24    corners 3
+quad  #f8b162    154,20.62 6x1.38          corners 3
+quad  #f87171    40,21.16 16x2.84          corners 8
+quad  #f87171    86,22.31 26x1.69          corners 8
+quad  #48de81    196,28 20x3.43            corners 10
+quad  #48de81    196,31.43 3.43x13.14      corners 10
+quad  #48de81    199.43,31.43 13.14x13.14
+quad  #48de81    212.57,31.43 3.43x13.14   corners 10
+quad  #48de81    196,44.57 20x3.43         corners 10
+text  #460b0b    45,15.5 6x7               glyphs 1
+text  #460b0b    90,15.5 18x7              glyphs 3
+icon  #062f17    199,31 14x14
+quad  #13111000  196,28 20x4.14            border 1 #131110 corners 10
+quad  #13111000  196,32.14 4.14x11.73      border 1 #131110 corners 10
+quad  #13111000  211.86,32.14 4.14x11.73   border 1 #131110 corners 10
+quad  #13111000  196,43.86 20x4.14         border 1 #131110 corners 10

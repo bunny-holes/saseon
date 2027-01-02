@@ -156,6 +156,7 @@ impl Render for Preview {
                     .step(Step::Body)
                     .bg(theme.panel())
                     .text_color(theme.ink())
+                    .rounded(crate::draw::Radius::Key)
                     .border_1()
                     .border_color(theme.ring())
                     .child(div().min_w_0().truncate().child(self.label.clone()))

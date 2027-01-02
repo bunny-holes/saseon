@@ -6,20 +6,28 @@ window 320x260
 quad  #1f1c1a  0,0 320x260
 quad  #4a443e  8,15.5 126x1
 quad  #4a443e  186,15.5 126x1
-quad  #2f2a27  48,58 184x36
+quad  #2f2a27  48,58 184x0.69              corners 10
+quad  #2f2a27  48,58.69 8.58x34.63         corners 10
+quad  #2f2a27  56.58,58.69 166.84x34.63
+quad  #2f2a27  223.42,58.69 8.58x34.63     corners 10
 quad  #2f2a27  8,62 32x32
-quad  #f8b162  178,102 134x36
-text  #aca59d  142,15.5 35.5x8.5   glyphs 5
-text  #aca59d  60,39.5 21x8.5      glyphs 3
-text  #ffffff  8,74.5 9.5x11       glyphs 1
-text  #ffffff  60,75 159.5x10      glyphs 19
-text  #180f09  190,119 109x10      glyphs 13
+quad  #2f2a27  48,93.31 184x0.69           corners 10
+quad  #f8b162  178,102 134x0.84            corners 10
+quad  #f8b162  178,102.84 7.91x34.32       corners 10
+quad  #f8b162  185.91,102.84 118.19x34.32
+quad  #f8b162  304.09,102.84 7.91x34.32    corners 10
+quad  #f8b162  178,137.16 134x0.84         corners 10
+text  #aca59d  142,15.5 35.5x8.5           glyphs 5
+text  #aca59d  60,39.5 21x8.5              glyphs 3
+text  #ffffff  8,74.5 9.5x11               glyphs 1
+text  #ffffff  60,75 159.5x10              glyphs 19
+text  #180f09  190,119 109x10              glyphs 13
 icon  #aca59d  10,174 12x12
-text  #aca59d  32,179.5 50x8.5     glyphs 7
+text  #aca59d  32,179.5 50x8.5             glyphs 7
 quad  #2f2a27  265,128 35x30
 quad  #1f1c1a  265,128 35x3
 quad  #1f1c1a  265,131 3x24
 quad  #1f1c1a  297,131 3x24
 quad  #1f1c1a  265,155 35x3
-text  #ffffff  274,142 16.5x10     glyphs 2
-text  #aca59d  271,155.5 28.5x8.5  glyphs 4
+text  #ffffff  274,142 16.5x10             glyphs 2
+text  #aca59d  271,155.5 28.5x8.5          glyphs 4

@@ -16,13 +16,13 @@ quad  #dcd6cd00  405.94,9.52 6.06x32.96    border 1 #dcd6cd corners 6
 quad  #ffffff    305,10.36 3.41x33.29      corners 6
 quad  #ffffff    308.41,10.36 53.17x33.29
 quad  #ffffff    361.59,10.36 3.41x33.29   corners 6
-quad  #ece8e2    11,11 98x0.68             corners 4
+quad  #dcd6cd    11,11 98x0.68             corners 4
 quad  #dcd6cd00  305,11.21 3.93x31.57      border 1 #dcd6cd corners 6
 quad  #dcd6cd00  361.07,11.21 3.93x31.57   border 1 #dcd6cd corners 6
-quad  #ece8e2    11,11.68 3.33x28.65       corners 4
-quad  #ece8e2    14.33,11.68 91.34x28.65
-quad  #ece8e2    105.67,11.68 3.33x28.65   corners 4
-quad  #ece8e2    11,40.32 98x0.68          corners 4
+quad  #dcd6cd    11,11.68 3.33x28.65       corners 4
+quad  #dcd6cd    14.33,11.68 91.34x28.65
+quad  #dcd6cd    105.67,11.68 3.33x28.65   corners 4
+quad  #dcd6cd    11,40.32 98x0.68          corners 4
 quad  #dcd6cd00  8,42.48 404x1.52          border 1 #dcd6cd corners 6
 quad  #dcd6cd00  305,42.79 60x2.21         border 1 #dcd6cd corners 6
 quad  #ffffff    8,43.48 404x0.52          corners 6

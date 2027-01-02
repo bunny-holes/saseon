@@ -21,11 +21,15 @@ quad  #1f1c1a    8,142 232x56
 quad  #f87171    8,142 232x1
 quad  #f87171    8,143 1x54
 quad  #f87171    239,143 1x54
-quad  #2f2a27    17,151 38x38
-quad  #f87171    17,151 38x1
-quad  #f87171    17,152 1x36
-quad  #f87171    54,152 1x36
-quad  #f87171    17,188 38x1
+quad  #2f2a27    17,151 38x2.26            corners 6
+quad  #f8717100  17,151 38x2.96            border 1 #f87171 corners 6
+quad  #2f2a27    17,153.26 2.26x33.49      corners 6
+quad  #2f2a27    19.26,153.26 33.49x33.49
+quad  #2f2a27    52.74,153.26 2.26x33.49   corners 6
+quad  #f8717100  17,153.96 2.96x32.07      border 1 #f87171 corners 6
+quad  #f8717100  52.04,153.96 2.96x32.07   border 1 #f87171 corners 6
+quad  #f8717100  17,186.04 38x2.96         border 1 #f87171 corners 6
+quad  #2f2a27    17,186.74 38x2.26         corners 6
 quad  #f87171    8,197 232x1
 quad  #1f1c1a    8,206 200x48
 quad  #4a443e00  8,206 200x1.5             border 1 #4a443e dashed

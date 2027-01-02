@@ -4,7 +4,7 @@ expression: structure(window)
 ---
 Window
   Label  value=Saseon
-  Label  value="A line language for GPUI"
+  Label  value="A design system for GPUI"
   TabList "Pages"  orientation=Horizontal size_of_set=3
     Tab "Library"  on_action=Click,Focus position_in_set=0 selected=false
     Tab "Examples"  on_action=Click,Focus position_in_set=1 selected=true

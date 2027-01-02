@@ -312,6 +312,7 @@ impl RenderOnce for Toolbar {
             .pad(Space::Tight)
             .min_h(unit(40.))
             .bg(theme.panel())
+            .rounded(crate::draw::Radius::Row)
             .rule(
                 if horizontal {
                     Side::Bottom

@@ -263,6 +263,7 @@ fn row(
                 .selected(selected)
                 .size(unit(SWATCH))
                 .bg(color)
+                .rounded(unit(4.))
                 .border_1()
                 .border_color(theme.hair())
                 .cursor_pointer()

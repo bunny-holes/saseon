@@ -6,11 +6,11 @@ window 720x240
 quad  #ece8e2  0,0 720x240
 quad  #ffffff  24,24 48x216
 quad  #dcd6cd  71,24 1x216
-quad  #ece8e2  32,68 31x2.05            corners 6
-quad  #ece8e2  32,70.05 2.48x23.91      corners 6
-quad  #ece8e2  34.48,70.05 26.04x23.91
-quad  #ece8e2  60.52,70.05 2.48x23.91   corners 6
-quad  #ece8e2  32,93.95 31x2.05         corners 6
+quad  #dcd6cd  32,68 31x2.05            corners 6
+quad  #dcd6cd  32,70.05 2.48x23.91      corners 6
+quad  #dcd6cd  34.48,70.05 26.04x23.91
+quad  #dcd6cd  60.52,70.05 2.48x23.91   corners 6
+quad  #dcd6cd  32,93.95 31x2.05         corners 6
 icon  #131110  38,38 16x16
 icon  #131110  39.5,74 16x16
 icon  #6b655e  39.5,104 16x16

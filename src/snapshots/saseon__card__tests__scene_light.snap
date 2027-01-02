@@ -35,20 +35,20 @@ quad  #13111000  214,186.61 190x3.39         border 1 #131110 dashed corners 8
 quad  #ffffff    12,187.34 190x2.66          corners 8
 quad  #ffffff    214,187.34 190x2.66         corners 8
 quad  #b8691a    24,225 8x8
-quad  #ece8e2    12,257 396x0.58             corners 8
-quad  #ece8e2    12,257.58 7.4x53.85         corners 8
-quad  #ece8e2    19.4,257.58 381.2x53.85
-quad  #ece8e2    400.6,257.58 7.4x53.85      corners 8
-quad  #ece8e2    347,270 49x1.29             corners 6
+quad  #dcd6cd    12,257 396x0.58             corners 8
+quad  #dcd6cd    12,257.58 7.4x53.85         corners 8
+quad  #dcd6cd    19.4,257.58 381.2x53.85
+quad  #dcd6cd    400.6,257.58 7.4x53.85      corners 8
+quad  #dcd6cd    347,270 49x1.29             corners 6
 quad  #beb8b100  347,270 49x2.16             border 1 #beb8b1 corners 6
-quad  #ece8e2    347,271.29 3.52x25.42       corners 6
-quad  #ece8e2    350.52,271.29 41.95x25.42
-quad  #ece8e2    392.48,271.29 3.52x25.42    corners 6
+quad  #dcd6cd    347,271.29 3.52x25.42       corners 6
+quad  #dcd6cd    350.52,271.29 41.95x25.42
+quad  #dcd6cd    392.48,271.29 3.52x25.42    corners 6
 quad  #beb8b100  347,272.16 4.02x23.68       border 1 #beb8b1 corners 6
 quad  #beb8b100  391.98,272.16 4.02x23.68    border 1 #beb8b1 corners 6
 quad  #beb8b100  347,295.84 49x2.16          border 1 #beb8b1 corners 6
-quad  #ece8e2    347,296.71 49x1.29          corners 6
-quad  #ece8e2    12,311.42 396x0.58          corners 8
+quad  #dcd6cd    347,296.71 49x1.29          corners 6
+quad  #dcd6cd    12,311.42 396x0.58          corners 8
 text  #131110    24,93 159.5x10              glyphs 19
 text  #6b655e    226,93 134.5x10             glyphs 16
 text  #131110    24,113 159.5x10             glyphs 19

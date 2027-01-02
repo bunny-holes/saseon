@@ -77,11 +77,11 @@ fn state(name: &'static str, looks: &'static str, parts: Vec<AnyElement>) -> imp
 }
 
 /// A control as the keyboard finds it: the ring stands round it only while it has the focus, so here it is drawn.
-fn ringed(theme: &Theme, cut: Radius, control: impl IntoElement) -> impl IntoElement {
+fn ringed(theme: &Theme, radius: Radius, control: impl IntoElement) -> impl IntoElement {
     div()
         .relative()
         .child(control)
-        .child(focus_ring(cut, theme.ring()))
+        .child(focus_ring(radius, theme.ring()))
 }
 
 impl Render for States {
@@ -93,7 +93,7 @@ impl Render for States {
         let boxes = [
             state(
                 "At rest",
-                "A line is square. What is filled is cut at its top right.",
+                "A hairline, a step of the panel, or the accent for the one that goes ahead.",
                 vec![
                     row()
                         .child(Button::new("rest-line").label("Line"))
@@ -108,7 +108,7 @@ impl Render for States {
             .into_any_element(),
             state(
                 "Under the pointer, and pressed",
-                "The pointer is a step off the panel. A press turns a control over.",
+                "The pointer is a step off the panel. A press takes the plate.",
                 vec![
                     row()
                         .child(
@@ -135,7 +135,7 @@ impl Render for States {
             .into_any_element(),
             state(
                 "Chosen",
-                "The chosen one is the plate, and what it holds is drawn in the other look.",
+                "The chosen one is the plate, and what it holds reads on it.",
                 vec![
                     row()
                         .child(
@@ -211,7 +211,7 @@ impl Render for States {
             .into_any_element(),
             state(
                 "Waiting",
-                "Hatched where nothing is yet. What turns stands still under Reduce Motion.",
+                "Plain where nothing is yet. What turns stands still under Reduce Motion.",
                 vec![
                     row()
                         .child(Button::new("loading").label("Saving").loading(true))

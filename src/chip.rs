@@ -306,11 +306,13 @@ impl Chip {
                         }
                     })
                     .when_some(self.dot, |part, dot| {
-                        part.child(div().flex_none().size(unit(DOT)).bg(if chosen {
-                            onplate
-                        } else {
-                            theme.tone(dot)
-                        }))
+                        part.child(
+                            div()
+                                .flex_none()
+                                .size(unit(DOT))
+                                .rounded_full()
+                                .bg(if chosen { onplate } else { theme.tone(dot) }),
+                        )
                     })
                     .when_some(self.icon, |part, icon| {
                         part.child(svg().path(icon).size(unit(16.)).text_color(fore))

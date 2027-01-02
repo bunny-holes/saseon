@@ -226,7 +226,10 @@ impl RenderOnce for GroupBox {
                                 ))
                             })
                             .when(self.variant == GroupBoxVariant::Outline, |content| {
-                                content.border_1().border_color(theme.hair())
+                                content
+                                    .rounded(crate::draw::Radius::Row)
+                                    .border_1()
+                                    .border_color(theme.hair())
                             })
                             .when(roomy, |content| content.pad(Space::Inset))
                             .refine_style(&self.content_style)

@@ -3,13 +3,13 @@ source: src/tooltip.rs
 expression: "scene.draw(size(px(120.), px(50.)), |_, cx| cx.new(|_| LabelProbe))"
 ---
 window 120x50
-quad  #ece8e2    20,20 65x0.9            corners 6
+quad  #dcd6cd    20,20 65x0.9            corners 6
 quad  #dcd6cd00  20,20 65x1.83           border 1 #dcd6cd corners 6
-quad  #ece8e2    20,20.9 4.35x23.2       corners 6
-quad  #ece8e2    24.35,20.9 56.31x23.2
-quad  #ece8e2    80.65,20.9 4.35x23.2    corners 6
+quad  #dcd6cd    20,20.9 4.35x23.2       corners 6
+quad  #dcd6cd    24.35,20.9 56.31x23.2
+quad  #dcd6cd    80.65,20.9 4.35x23.2    corners 6
 quad  #dcd6cd00  20,21.83 4.71x21.33     border 1 #dcd6cd corners 6
 quad  #dcd6cd00  80.29,21.83 4.71x21.33  border 1 #dcd6cd corners 6
 quad  #dcd6cd00  20,43.17 65x1.83        border 1 #dcd6cd corners 6
-quad  #ece8e2    20,44.1 65x0.9          corners 6
+quad  #dcd6cd    20,44.1 65x0.9          corners 6
 text  #131110    29,32 46x7.5            glyphs 7

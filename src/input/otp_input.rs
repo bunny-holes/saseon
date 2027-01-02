@@ -108,8 +108,9 @@ impl RenderOnce for OtpInput {
                 .items_center()
                 .justify_center()
                 .bg(theme.panel())
+                .rounded(crate::draw::Radius::Key)
                 .border_1()
-                .border_color(if current { theme.ink() } else { theme.hair() })
+                .border_color(if current { theme.ring() } else { theme.hair() })
                 .map(|cell| {
                     if side < 36. {
                         cell.step(Step::Value)

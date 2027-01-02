@@ -114,6 +114,7 @@ impl Render for DragColumn {
             .fill(Fill::Panel2, theme)
             .tone(Tone::Muted, theme)
             .rule(Side::Around, Tone::Hair, theme)
+            .rounded(crate::draw::Radius::Key)
             .step(Step::Label)
             .child(self.name.clone())
     }

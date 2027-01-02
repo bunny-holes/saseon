@@ -8,7 +8,7 @@ ink on ground: the page, the dots of what is there                              
 muted on ground: the dots of what is away and its name, a join that is down                                                                   #545656    on #e0e2db   5.70  text >= 4.5   ok
 signal on ground: the dots of the one piece, the edge of a free cell                                                                          #885700    on #e0e2db   4.71  graphic >= 3  ok
 muted on panel: details, micro lines, an option's icon while off, the icon of a tab down the side                                             #545656    on #f8f8f7   7.02  text >= 4.5   ok
-onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer                                                  #0b0b0c    on #e0e2db  15.09  text >= 4.5   ok
+onplate on plate: what is chosen, tips and toasts, a window control's sign under the pointer                                                  #0b0b0c    on #d2d6ce  13.32  text >= 4.5   ok
 onaccent on accent: the button that goes ahead, icons on the accent, a switch's knob while on, a window control's sign while held down        #0b0b0c    on #c68102   6.16  text >= 4.5   ok
 ring on panel: the focus ring, and the accent as a line or a small mark: the new ring, what is new, a slider's mark, how far a hold has come  #a76c01    on #f8f8f7   4.15  graphic >= 3  ok
 ring on panel2: the focus ring round a control under the pointer                                                                              #a76c01    on #ebece6   3.69  graphic >= 3  ok
@@ -26,10 +26,10 @@ onwarning on warning: a notice of what asks for a look                          
 onerror on error: a notice of what failed                                                                                                     #fff1f3    on #a32f4c   6.21  text >= 4.5   ok
 ink on selection: what is chosen in a field                                                                                                   #0b0b0c    on #ffdfb8  15.43  text >= 4.5   ok
 on_veil on veil over white: text on a picture                                                                                                 #ffffff    on #666666   5.74  text >= 4.5   ok
-onplate on the plate lightened: a plate button or chosen chip under the pointer                                                               #0b0b0c    on #cbcdc6  12.24  text >= 4.5   ok
-muted on plate, turned over: the details of a chosen row                                                                                      #333434    on #e0e2db   9.57  text >= 4.5   ok
-signal on plate, turned over: a link on a chosen row                                                                                          #4a3106    on #e0e2db   9.30  text >= 4.5   ok
-ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row                                      #784f04    on #e0e2db   5.52  graphic >= 3  ok
+onplate on the plate lightened: a plate button or chosen chip under the pointer                                                               #0b0b0c    on #bec2ba  10.84  text >= 4.5   ok
+muted on plate, turned over: the details of a chosen row                                                                                      #333434    on #d2d6ce   8.45  text >= 4.5   ok
+signal on plate, turned over: a link on a chosen row                                                                                          #4a3106    on #d2d6ce   8.21  text >= 4.5   ok
+ring on plate, turned over: the focus ring round a control on a chosen row, the new mark of a chosen row                                      #784f04    on #d2d6ce   4.88  graphic >= 3  ok
 success on panel2: a chip in that tone under the pointer                                                                                      #3d5e08    on #ebece6   6.29  text >= 4.5   ok
 warning on panel2: a chip in that tone under the pointer                                                                                      #6b480a    on #ebece6   6.91  text >= 4.5   ok
 error on panel2: a chip in that tone under the pointer                                                                                        #a32f4c    on #ebece6   5.72  text >= 4.5   ok

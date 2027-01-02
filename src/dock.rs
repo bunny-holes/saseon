@@ -529,7 +529,8 @@ impl Render for DragPanelPreview {
             .flex()
             .items_center()
             .fill(Fill::Panel, &theme)
-            .rule(Side::Around, Tone::Ink, &theme)
+            .rule(Side::Around, Tone::Hair, &theme)
+            .rounded(crate::draw::Radius::Key)
             .step(Step::Body)
             .child(title_of(&self.panel, window, cx))
     }
@@ -865,7 +866,8 @@ impl TabGroupRenderer for TabBar {
                 .w(to.size().width)
                 .h(to.size().height)
                 .fill(Fill::Selection, &theme)
-                .rule(Side::Around, Tone::Ink, &theme)
+                .rule(Side::Around, Tone::Accent, &theme)
+                .rounded(crate::draw::Radius::Key)
                 .into_any_element(),
         )
     }

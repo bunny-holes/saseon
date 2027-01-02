@@ -427,6 +427,7 @@ impl RenderOnce for ListItem {
                     div()
                         .absolute()
                         .inset_0()
+                        .rounded(crate::draw::Radius::Key)
                         .border_1()
                         .border_color(theme.hair()),
                 )

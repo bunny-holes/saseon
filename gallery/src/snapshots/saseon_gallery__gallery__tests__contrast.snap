@@ -6,7 +6,7 @@ saseon light
 ink on panel: the header's micro line                   #131110  on #ffffff  18.82  text >= 4.5      ok
 ink on panel: the header's live ring                    #131110  on #ffffff  18.82  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #131110  on #f4f0ea  16.60  text >= 4.5      ok
-onplate on hovered plate: primary button                #131110  on #d6d2cd  12.54  text >= 4.5      ok
+onplate on hovered plate: primary button                #131110  on #c8c2ba  10.66  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #180f09  on #df9447   7.60  graphic >= 3     ok
 muted on hovered panel: status mark and text            #6b655e  on #f4f0ea   5.08  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #180f09  on #f5a34d   9.17  large text >= 3  ok
@@ -22,7 +22,7 @@ jikseon light
 ink on panel: the header's micro line                   #131110  on #ffffff  18.82  text >= 4.5      ok
 ink on panel: the header's live ring                    #131110  on #ffffff  18.82  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #131110  on #f4f0ea  16.60  text >= 4.5      ok
-onplate on hovered plate: primary button                #131110  on #d6d2cd  12.54  text >= 4.5      ok
+onplate on hovered plate: primary button                #131110  on #c8c2ba  10.66  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #190f0b  on #e76028   5.49  graphic >= 3     ok
 muted on hovered panel: status mark and text            #6b655e  on #f4f0ea   5.08  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #190f0b  on #ff682a   6.55  large text >= 3  ok
@@ -38,7 +38,7 @@ gokseon light
 ink on panel: the header's micro line                   #131110  on #ffffff  18.82  text >= 4.5      ok
 ink on panel: the header's live ring                    #131110  on #ffffff  18.82  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #131110  on #f4f0ea  16.60  text >= 4.5      ok
-onplate on hovered plate: primary button                #131110  on #d6d2cd  12.54  text >= 4.5      ok
+onplate on hovered plate: primary button                #131110  on #c8c2ba  10.66  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #1a0e0e  on #e75768   5.38  graphic >= 3     ok
 muted on hovered panel: status mark and text            #6b655e  on #f4f0ea   5.08  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #1a0e0e  on #ff5f72   6.42  large text >= 3  ok
@@ -54,7 +54,7 @@ neungseon light
 ink on panel: the header's micro line                   #131110  on #ffffff  18.82  text >= 4.5      ok
 ink on panel: the header's live ring                    #131110  on #ffffff  18.82  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #131110  on #f4f0ea  16.60  text >= 4.5      ok
-onplate on hovered plate: primary button                #131110  on #d6d2cd  12.54  text >= 4.5      ok
+onplate on hovered plate: primary button                #131110  on #c8c2ba  10.66  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #0a140f  on #42bc82   7.81  graphic >= 3     ok
 muted on hovered panel: status mark and text            #6b655e  on #f4f0ea   5.08  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #0a140f  on #47cf8f   9.45  large text >= 3  ok
@@ -70,7 +70,7 @@ silseon light
 ink on panel: the header's micro line                   #111213  on #f5f5f7  17.24  text >= 4.5      ok
 ink on panel: the header's live ring                    #111213  on #f5f5f7  17.24  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #111213  on #eeeef1  16.24  text >= 4.5      ok
-onplate on hovered plate: primary button                #111213  on #d2d2d7  12.46  text >= 4.5      ok
+onplate on hovered plate: primary button                #111213  on #ccccd1  11.74  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #111213  on #3776de   4.30  graphic >= 3     ok
 muted on hovered panel: status mark and text            #636671  on #eeeef1   4.97  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #111213  on #3b81f5   5.05  large text >= 3  ok
@@ -86,7 +86,7 @@ gwangseon light
 ink on panel: the header's micro line                   #0b0b0c  on #f8f8f7  18.58  text >= 4.5      ok
 ink on panel: the header's live ring                    #0b0b0c  on #f8f8f7  18.58  graphic >= 3     ok
 ink on hovered panel: the header's micro line and ring  #0b0b0c  on #ebece6  16.52  text >= 4.5      ok
-onplate on hovered plate: primary button                #0b0b0c  on #cbcdc6  12.24  text >= 4.5      ok
+onplate on hovered plate: primary button                #0b0b0c  on #bec2ba  10.84  text >= 4.5      ok
 onaccent on hovered accent: switch knob                 #0b0b0c  on #b47603   5.16  graphic >= 3     ok
 muted on hovered panel: status mark and text            #545656  on #ebece6   6.24  text >= 4.5      ok
 onaccent on accent: the name in the header, 50px bold   #0b0b0c  on #c68102   6.16  large text >= 3  ok

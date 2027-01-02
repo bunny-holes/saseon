@@ -11,11 +11,11 @@ quad  #ffffff    28.75,24.76 82.49x26.48
 quad  #ffffff    111.25,24.76 4.75x26.48  corners 6
 quad  #dcd6cd00  24,25.72 5.04x24.57      border 1 #dcd6cd corners 6
 quad  #dcd6cd00  110.96,25.72 5.04x24.57  border 1 #dcd6cd corners 6
-quad  #ece8e2    56,26 28x1.46            corners 4
-quad  #ece8e2    56,27.46 1.9x21.07       corners 4
-quad  #ece8e2    57.9,27.46 24.21x21.07
-quad  #ece8e2    82.1,27.46 1.9x21.07     corners 4
-quad  #ece8e2    56,48.54 28x1.46         corners 4
+quad  #dcd6cd    56,26 28x1.46            corners 4
+quad  #dcd6cd    56,27.46 1.9x21.07       corners 4
+quad  #dcd6cd    57.9,27.46 24.21x21.07
+quad  #dcd6cd    82.1,27.46 1.9x21.07     corners 4
+quad  #dcd6cd    56,48.54 28x1.46         corners 4
 quad  #dcd6cd00  24,50.28 92x1.72         border 1 #dcd6cd corners 6
 quad  #ffffff    24,51.24 92x0.76         corners 6
 icon  #131110    32,30 16x16

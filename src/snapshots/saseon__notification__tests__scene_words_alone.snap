@@ -5,13 +5,13 @@ expression: "scene.draw(size(px(320.), px(200.)), |_, cx| cx.new(|_| Probe { mak
 window 320x200
 shadow  #0000000f  100,101 81x39              blur 3
 shadow  #0000001b  100,108 81x39              blur 24
-quad    #ece8e2    100,100 81x1.29            corners 8
+quad    #dcd6cd    100,100 81x1.29            corners 8
 quad    #dcd6cd00  100,100 81x2.19            border 1 #dcd6cd corners 8
-quad    #ece8e2    100,101.29 5.03x36.42      corners 8
-quad    #ece8e2    105.03,101.29 70.94x36.42
-quad    #ece8e2    175.97,101.29 5.03x36.42   corners 8
+quad    #dcd6cd    100,101.29 5.03x36.42      corners 8
+quad    #dcd6cd    105.03,101.29 70.94x36.42
+quad    #dcd6cd    175.97,101.29 5.03x36.42   corners 8
 quad    #dcd6cd00  100,102.19 5.46x34.61      border 1 #dcd6cd corners 8
 quad    #dcd6cd00  175.54,102.19 5.46x34.61   border 1 #dcd6cd corners 8
 quad    #dcd6cd00  100,136.81 81x2.19         border 1 #dcd6cd corners 8
-quad    #ece8e2    100,137.71 81x1.29         corners 8
+quad    #dcd6cd    100,137.71 81x1.29         corners 8
 text    #131110    109,118.5 50.5x10          glyphs 6

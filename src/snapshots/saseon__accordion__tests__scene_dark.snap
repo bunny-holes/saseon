@@ -3,18 +3,18 @@ source: src/accordion.rs
 expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(220.)), | window, cx |\n{ cx.new(| cx | (|_, _| probe())(window, cx)) })"
 ---
 window 320x220
-quad  #1f1c1a  0,0 320x220
-quad  #4a443e  8,8 304x1
-quad  #4a443e  8,9 1x162
-quad  #4a443e  311,9 1x162
-quad  #4a443e  9,89 302x1
-quad  #4a443e  9,130 302x1
-quad  #4a443e  8,171 304x1
-icon  #aca59d  25,21 16x16
-icon  #aca59d  279,21 16x16
-text  #ffffff  49,28 92.5x10   glyphs 11
-text  #aca59d  25,62 210x10    glyphs 25
-icon  #aca59d  279,102 16x16
-text  #ffffff  25,109 92.5x10  glyphs 11
-icon  #aca59d  279,143 16x16
-text  #aca59d  25,150 50.5x10  glyphs 6
+quad  #1f1c1a    0,0 320x220
+quad  #4a443e00  8,8 304x2.34              border 1 #4a443e corners 8
+quad  #4a443e00  8,10.34 5.18x159.32       border 1 #4a443e corners 8
+quad  #4a443e00  306.82,10.34 5.18x159.32  border 1 #4a443e corners 8
+quad  #4a443e    9,89 302x1
+quad  #4a443e    9,130 302x1
+quad  #4a443e00  8,169.66 304x2.34         border 1 #4a443e corners 8
+icon  #aca59d    25,21 16x16
+icon  #aca59d    279,21 16x16
+text  #ffffff    49,28 92.5x10             glyphs 11
+text  #aca59d    25,62 210x10              glyphs 25
+icon  #aca59d    279,102 16x16
+text  #ffffff    25,109 92.5x10            glyphs 11
+icon  #aca59d    279,143 16x16
+text  #aca59d    25,150 50.5x10            glyphs 6

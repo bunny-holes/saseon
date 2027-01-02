@@ -22,7 +22,7 @@
   --panel: light-dark(var(--color-surface-50), var(--color-surface-900));
   --panel2: light-dark(var(--color-surface-100), var(--color-surface-800));
   /* What is chosen: a step of the panel, with the ink on it. */
-  --plate: light-dark(var(--color-surface-200), var(--color-surface-700));
+  --plate: var(--color-surface-300-700);
   --onplate: var(--color-surface-950-50);
   --ink: var(--color-surface-950-50);
   --muted: var(--color-surface-600-400);

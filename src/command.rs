@@ -797,6 +797,7 @@ impl RenderOnce for Command {
             .when(bordered, |palette| {
                 palette
                     .bg(theme.panel())
+                    .rounded(crate::draw::Radius::Row)
                     .border_1()
                     .border_color(theme.hair())
             })

@@ -4,19 +4,19 @@ expression: "scene.draw(size(px(480.), px(300.)), |_, cx| cx.new(|_| Probe))"
 ---
 window 480x300
 quad       #ece8e2    0,0 480x300
-quad       #ece8e2    8,63 464x0.56               corners 8
-quad       #ece8e2    8,63.56 7.56x53.89          corners 8
-quad       #ece8e2    15.56,63.56 448.88x53.89
-quad       #ece8e2    464.44,63.56 7.56x53.89     corners 8
+quad       #dcd6cd    8,63 464x0.56               corners 8
+quad       #dcd6cd    8,63.56 7.56x53.89          corners 8
+quad       #dcd6cd    15.56,63.56 448.88x53.89
+quad       #dcd6cd    464.44,63.56 7.56x53.89     corners 8
 quad       #f5a34d    279,76 42x1.51              corners 6
 quad       #f5a34d00  279,76 42x2.34              border 1 #f5a34d corners 6
 quad       #f5a34d    368,76 37x1.72              corners 6
 quad       #f5a34d00  368,76 37x2.51              border 1 #f5a34d corners 6
-quad       #ece8e2    409,76 51x1.24              corners 6
+quad       #dcd6cd    409,76 51x1.24              corners 6
 quad       #beb8b100  409,76 51x2.12              border 1 #beb8b1 corners 6
-quad       #ece8e2    409,77.24 3.61x25.52        corners 6
-quad       #ece8e2    412.61,77.24 43.78x25.52
-quad       #ece8e2    456.39,77.24 3.61x25.52     corners 6
+quad       #dcd6cd    409,77.24 3.61x25.52        corners 6
+quad       #dcd6cd    412.61,77.24 43.78x25.52
+quad       #dcd6cd    456.39,77.24 3.61x25.52     corners 6
 quad       #f5a34d    279,77.51 3.17x24.98        corners 6
 quad       #f5a34d    282.17,77.51 35.66x24.98
 quad       #f5a34d    317.83,77.51 3.17x24.98     corners 6
@@ -45,14 +45,18 @@ quad       #f5a34d00  279,101.66 42x2.34          border 1 #f5a34d corners 6
 quad       #beb8b100  409,101.88 51x2.12          border 1 #beb8b1 corners 6
 quad       #f5a34d    368,102.28 37x1.72          corners 6
 quad       #f5a34d    279,102.49 42x1.51          corners 6
-quad       #ece8e2    409,102.76 51x1.24          corners 6
-quad       #ece8e2    8,117.44 464x0.56           corners 8
-quad       #ece8e2    8,118 464x0.56              corners 8
-quad       #ece8e2    8,118.56 7.56x53.89         corners 8
-quad       #ece8e2    15.56,118.56 448.88x53.89
-quad       #ece8e2    464.44,118.56 7.56x53.89    corners 8
-quad       #671816    452,129 16x16
-quad       #ece8e2    8,172.44 464x0.56           corners 8
+quad       #dcd6cd    409,102.76 51x1.24          corners 6
+quad       #dcd6cd    8,117.44 464x0.56           corners 8
+quad       #dcd6cd    8,118 464x0.56              corners 8
+quad       #dcd6cd    8,118.56 7.56x53.89         corners 8
+quad       #dcd6cd    15.56,118.56 448.88x53.89
+quad       #dcd6cd    464.44,118.56 7.56x53.89    corners 8
+quad       #671816    452,129 16x2.84             corners 8
+quad       #671816    452,131.84 2.84x10.31       corners 8
+quad       #671816    454.84,131.84 10.31x10.31
+quad       #671816    465.16,131.84 2.84x10.31    corners 8
+quad       #671816    452,142.16 16x2.84          corners 8
+quad       #dcd6cd    8,172.44 464x0.56           corners 8
 underline  #4e2e08    241,96.5 33.5x1             thickness 1
 text       #131110    20,25 50.5x10               glyphs 6
 text       #6b655e    20,45.5 35.5x8.5            glyphs 5

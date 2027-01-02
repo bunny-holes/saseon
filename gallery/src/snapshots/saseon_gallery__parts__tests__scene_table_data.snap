@@ -11,11 +11,11 @@ quad  #dcd6cd  463,25 1x190
 quad  #131110  25,56 438x1
 quad  #ffffff  25,57 438x32
 quad  #dcd6cd  25,88 438x1
-quad  #ece8e2  25,89 438x0.52            corners 6
-quad  #ece8e2  25,89.52 6.06x30.97       corners 6
-quad  #ece8e2  31.06,89.52 425.87x30.97
-quad  #ece8e2  456.94,89.52 6.06x30.97   corners 6
-quad  #ece8e2  25,120.48 438x0.52        corners 6
+quad  #dcd6cd  25,89 438x0.52            corners 6
+quad  #dcd6cd  25,89.52 6.06x30.97       corners 6
+quad  #dcd6cd  31.06,89.52 425.87x30.97
+quad  #dcd6cd  456.94,89.52 6.06x30.97   corners 6
+quad  #dcd6cd  25,120.48 438x0.52        corners 6
 quad  #ffffff  25,121 438x32
 quad  #dcd6cd  25,152 438x1
 quad  #f4f0ea  25,153 438x32

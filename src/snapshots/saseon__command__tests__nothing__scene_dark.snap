@@ -4,10 +4,13 @@ expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(120.)), | wind
 ---
 window 320x120
 quad  #131110    0,0 320x120
-quad  #1f1c1a    8,8 304x79
-quad  #4a443e    8,8 304x1
-quad  #4a443e    8,9 1x77
-quad  #4a443e    311,9 1x77
+quad  #1f1c1a    8,8 304x0.76              corners 8
+quad  #4a443e00  8,8 304x1.73              border 1 #4a443e corners 8
+quad  #1f1c1a    8,8.76 6.49x77.49         corners 8
+quad  #1f1c1a    14.49,8.76 291.02x77.49
+quad  #1f1c1a    305.51,8.76 6.49x77.49    corners 8
+quad  #4a443e00  8,9.73 6.74x75.55         border 1 #4a443e corners 8
+quad  #4a443e00  305.26,9.73 6.74x75.55    border 1 #4a443e corners 8
 quad  #1f1c1a    13,13 294x0.53            corners 6
 quad  #4a443e00  13,13 294x1.52            border 1 #4a443e corners 6
 quad  #1f1c1a    13,13.53 5.93x26.95       corners 6
@@ -18,7 +21,8 @@ quad  #4a443e00  300.97,14.52 6.03x24.95   border 1 #4a443e corners 6
 quad  #4a443e00  13,39.48 294x1.52         border 1 #4a443e corners 6
 quad  #1f1c1a    13,40.47 294x0.53         corners 6
 quad  #4a443e    9,45 302x1
-quad  #4a443e    8,86 304x1
+quad  #4a443e00  8,85.27 304x1.73          border 1 #4a443e corners 8
+quad  #1f1c1a    8,86.24 304x0.76          corners 8
 icon  #aca59d    22,19 16x16
 icon  #ffffff    283,19 16x16
 text  #ffffff    46,26.5 21x8.5            glyphs 3

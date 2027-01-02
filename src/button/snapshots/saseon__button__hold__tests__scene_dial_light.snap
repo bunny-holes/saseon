@@ -55,15 +55,15 @@ quad  #f4f0ea    64.47,31.53 7.53x32.94   corners 24
 quad  #13111000  24,32.59 8.59x30.82      border 1.5 #131110 corners 24
 quad  #f4f0ea    24,64.47 48x7.53         corners 24
 quad  #b8691a00  21,65.53 54x9.47         border 1.5 #b8691a corners 27
-quad  #ece8e2    22.5,76.5 51x1.11        corners 6
+quad  #dcd6cd    22.5,76.5 51x1.11        corners 6
 quad  #dcd6cd00  22.5,76.5 51x2.01        border 1 #dcd6cd corners 6
-quad  #ece8e2    22.5,77.61 3.86x22.78    corners 6
-quad  #ece8e2    26.36,77.61 43.28x22.78
-quad  #ece8e2    69.64,77.61 3.86x22.78   corners 6
+quad  #dcd6cd    22.5,77.61 3.86x22.78    corners 6
+quad  #dcd6cd    26.36,77.61 43.28x22.78
+quad  #dcd6cd    69.64,77.61 3.86x22.78   corners 6
 quad  #dcd6cd00  22.5,78.51 4.3x20.98     border 1 #dcd6cd corners 6
 quad  #dcd6cd00  69.2,78.51 4.3x20.98     border 1 #dcd6cd corners 6
 quad  #dcd6cd00  22.5,99.49 51x2.01       border 1 #dcd6cd corners 6
-quad  #ece8e2    22.5,100.39 51x1.11      corners 6
+quad  #dcd6cd    22.5,100.39 51x1.11      corners 6
 path  #131110    47.25,21.75 1.5x6        corners 47.25,21.75 48.75,21.75 48.75,27.75 47.25,27.75
 icon  #131110    38,38 20x20
 text  #131110    31.5,88.5 32.5x7.5       glyphs 5

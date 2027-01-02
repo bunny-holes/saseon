@@ -473,6 +473,7 @@ impl RenderOnce for QuestionnaireChoice {
                 .items_center()
                 .justify_center()
                 .size(unit(KEY))
+                .rounded(unit(4.))
                 .border_1()
                 .border_color(theme.hair())
                 .step(Step::Small)
@@ -517,6 +518,7 @@ impl RenderOnce for QuestionnaireChoice {
                     .min_h(unit(44.))
                     .px(unit(Space::Gap.px()))
                     .py(unit(Space::Near.px()))
+                    .rounded(crate::draw::Radius::Row)
                     .border_1()
                     .border_color(line)
                     .bg(if selected {

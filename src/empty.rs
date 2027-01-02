@@ -107,6 +107,7 @@ impl RenderOnce for Empty {
             .justify_center()
             .gap_by(Space::Inset)
             .pad(Space::Section)
+            .rounded(crate::draw::Radius::Row)
             .border_1()
             .border_dashed()
             .border_color(theme.hair())
@@ -228,6 +229,7 @@ impl RenderOnce for EmptyMedia {
                 media
                     .size(unit(40.))
                     .fill(Fill::Panel2, &theme)
+                    .rounded(crate::draw::Radius::Row)
                     .border_1()
                     .border_color(theme.hair())
                     .tone(Tone::Muted, &theme)

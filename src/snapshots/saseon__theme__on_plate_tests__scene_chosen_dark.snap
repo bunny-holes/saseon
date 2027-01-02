@@ -51,7 +51,11 @@ quad       #4a443e    8,118 464x0.56              corners 8
 quad       #4a443e    8,118.56 7.56x53.89         corners 8
 quad       #4a443e    15.56,118.56 448.88x53.89
 quad       #4a443e    464.44,118.56 7.56x53.89    corners 8
-quad       #fbb8b8    452,129 16x16
+quad       #fbb8b8    452,129 16x2.84             corners 8
+quad       #fbb8b8    452,131.84 2.84x10.31       corners 8
+quad       #fbb8b8    454.84,131.84 10.31x10.31
+quad       #fbb8b8    465.16,131.84 2.84x10.31    corners 8
+quad       #fbb8b8    452,142.16 16x2.84          corners 8
 quad       #4a443e    8,172.44 464x0.56           corners 8
 underline  #fcd8b0    241,96.5 33.5x1             thickness 1
 text       #ffffff    20,25 50.5x10               glyphs 6

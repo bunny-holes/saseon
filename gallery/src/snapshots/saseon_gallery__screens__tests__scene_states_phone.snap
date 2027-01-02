@@ -4,9 +4,9 @@ expression: frame
 ---
 window 390x780
 quad  #1f1c1a    0,0 390x780
-quad  #4a443e    24,52 342x1
-quad  #4a443e    24,53 1x120
-quad  #4a443e    365,53 1x120
+quad  #4a443e00  24,52 342x1.91             border 1 #4a443e corners 8
+quad  #4a443e00  24,53.91 6.15x118.19       border 1 #4a443e corners 8
+quad  #4a443e00  359.85,53.91 6.15x118.19   border 1 #4a443e corners 8
 quad  #1f1c1a    41,69 68x1.2               corners 6
 quad  #4a443e00  41,69 68x2.08              border 1 #4a443e corners 6
 quad  #4a443e    117,69 76x1.08             corners 6
@@ -43,10 +43,10 @@ quad  #4a443e00  41,122.53 5.92x32.93       border 1 #4a443e corners 6
 quad  #4a443e00  343.08,122.53 5.92x32.93   border 1 #4a443e corners 6
 quad  #4a443e00  41,155.47 308x1.53         border 1 #4a443e corners 6
 quad  #1f1c1a    41,156.46 308x0.54         corners 6
-quad  #4a443e    24,173 342x1
-quad  #4a443e    24,266 342x1
-quad  #4a443e    24,267 1x136
-quad  #4a443e    365,267 1x136
+quad  #4a443e00  24,172.09 342x1.91         border 1 #4a443e corners 8
+quad  #4a443e00  24,266 342x2.01            border 1 #4a443e corners 8
+quad  #4a443e00  24,268.01 5.88x133.98      border 1 #4a443e corners 8
+quad  #4a443e00  360.12,268.01 5.88x133.98  border 1 #4a443e corners 8
 quad  #1f1c1a    41,283 161x0.64            corners 6
 quad  #4a443e00  41,283 161x1.62            border 1 #4a443e corners 6
 quad  #1f1c1a    41,283.64 5.19x34.71       corners 6
@@ -56,10 +56,10 @@ quad  #4a443e00  41,284.62 5.41x32.76       border 1 #4a443e corners 6
 quad  #4a443e00  196.59,284.62 5.41x32.76   border 1 #4a443e corners 6
 quad  #4a443e00  41,317.38 161x1.62         border 1 #4a443e corners 6
 quad  #1f1c1a    41,318.36 161x0.64         corners 6
-quad  #4a443e    24,403 342x1
-quad  #4a443e    24,496 342x1
-quad  #4a443e    24,497 1x131
-quad  #4a443e    365,497 1x131
+quad  #4a443e00  24,401.99 342x2.01         border 1 #4a443e corners 8
+quad  #4a443e00  24,496 342x1.98            border 1 #4a443e corners 8
+quad  #4a443e00  24,497.98 5.96x129.05      border 1 #4a443e corners 8
+quad  #4a443e00  360.04,497.98 5.96x129.05  border 1 #4a443e corners 8
 quad  #f8b162    41,513 64x1                corners 6
 quad  #f8b16200  41,513 64x1.92             border 1 #f8b162 corners 6
 quad  #1f1c1a    113,513 42x1.51            corners 6
@@ -93,10 +93,10 @@ quad  #4a443e    41,557.62 7.09x53.75       corners 8
 quad  #4a443e    48.09,557.62 293.81x53.75
 quad  #4a443e    341.91,557.62 7.09x53.75   corners 8
 quad  #4a443e    41,611.38 308x0.62         corners 8
-quad  #4a443e    24,628 342x1
-quad  #4a443e    24,721 342x1
-quad  #4a443e    24,722 1x58
-quad  #4a443e    365,722 1x58
+quad  #4a443e00  24,627.02 342x1.98         border 1 #4a443e corners 8
+quad  #4a443e00  24,721 342x1.64            border 1 #4a443e corners 8
+quad  #4a443e00  24,722.64 7.1x57.36        border 1 #4a443e corners 8
+quad  #4a443e00  358.9,722.64 7.1x57.36     border 1 #4a443e corners 8
 quad  #f8b16200  36.5,733.5 77x3.23         border 1.5 #f8b162 corners 10.5
 quad  #f8b16200  120.5,733.5 85x3.05        border 1.5 #f8b162 corners 10.5
 quad  #f8b16200  120.5,736.55 6.79x38.91    border 1.5 #f8b162 corners 10.5
@@ -129,20 +129,20 @@ text  #ffffff    134,86 42x10               glyphs 5
 text  #180f09    218,86 58.5x10             glyphs 7
 text  #ffffff    54,138 117.5x10            glyphs 14
 text  #aca59d    24,189.5 338x8.5           glyphs 47
-text  #aca59d    24,205.5 71.5x8.5          glyphs 10
+text  #aca59d    24,205.5 201x8.5           glyphs 28
 text  #aca59d    24,245.5 215.5x8.5         glyphs 30
 text  #ffffff    58,300 126x10              glyphs 15
 text  #aca59d    210,300.5 64.5x8.5         glyphs 9
 text  #ffffff    53,359.5 42x10             glyphs 5
 text  #aca59d    24,419.5 323.5x8.5         glyphs 45
-text  #aca59d    24,435.5 151x8.5           glyphs 21
+text  #aca59d    24,435.5 115x8.5           glyphs 16
 text  #aca59d    24,475.5 43x8.5            glyphs 6
 text  #180f09    51,526.5 43x8.5            glyphs 6
 text  #ffffff    123,526.5 21x8.5           glyphs 3
 text  #ffffff    53,574 100.5x10            glyphs 12
 text  #d1cdc9    53,594.5 57x8.5            glyphs 8
 text  #aca59d    24,644.5 338x8.5           glyphs 47
-text  #aca59d    24,660.5 194x8.5           glyphs 27
+text  #aca59d    24,660.5 86x8.5            glyphs 12
 text  #aca59d    24,700.5 50x8.5            glyphs 7
 text  #ffffff    58,755 33.5x10             glyphs 4
 text  #ffffff    142,755 42x10              glyphs 5

@@ -4,11 +4,15 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2    0,0 720x240
-quad  #f4f0ea    340,49 40x40
-quad  #dcd6cd    340,49 40x1
-quad  #dcd6cd    340,50 1x38
-quad  #dcd6cd    379,50 1x38
-quad  #dcd6cd    340,88 40x1
+quad  #f4f0ea    340,49 40x2.84            corners 8
+quad  #dcd6cd00  340,49 40x3.55            border 1 #dcd6cd corners 8
+quad  #f4f0ea    340,51.84 2.84x34.31      corners 8
+quad  #f4f0ea    342.84,51.84 34.31x34.31
+quad  #f4f0ea    377.16,51.84 2.84x34.31   corners 8
+quad  #dcd6cd00  340,52.55 3.55x32.9       border 1 #dcd6cd corners 8
+quad  #dcd6cd00  376.45,52.55 3.55x32.9    border 1 #dcd6cd corners 8
+quad  #dcd6cd00  340,85.45 40x3.55         border 1 #dcd6cd corners 8
+quad  #f4f0ea    340,86.16 40x2.84         corners 8
 quad  #f5a34d    305,161 110x0.8           corners 6
 quad  #f5a34d00  305,161 110x1.75          border 1 #f5a34d corners 6
 quad  #f5a34d    305,161.8 4.63x34.4       corners 6
@@ -60,7 +64,7 @@ icon  #dcd6cd57  406,214 96x7
 icon  #dcd6cd57  502,214 96x7
 icon  #dcd6cd57  598,214 96x7
 icon  #dcd6cd57  694,214 1x7
-quad  #dcd6cd00  24,24 672x1.5             border 1 #dcd6cd dashed
-quad  #dcd6cd00  24,25.5 1.5x195           border 1 #dcd6cd dashed
-quad  #dcd6cd00  694.5,25.5 1.5x195        border 1 #dcd6cd dashed
-quad  #dcd6cd00  24,220.5 672x1.5          border 1 #dcd6cd dashed
+quad  #dcd6cd00  24,24 672x1.79            border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  24,25.79 6.52x194.43      border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  689.48,25.79 6.52x194.43  border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  24,220.21 672x1.79        border 1 #dcd6cd dashed corners 8

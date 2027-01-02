@@ -560,7 +560,10 @@ impl Cell {
         };
         let cell = cell.flex().items_center().justify_center().gap(unit(6.));
         let cell = if look.wrap {
-            let cell = cell.h(sized(look.size, height)).border_1();
+            let cell = cell
+                .h(sized(look.size, height))
+                .rounded(Radius::Key)
+                .border_1();
             if chosen {
                 cell.border_color(gpui::transparent_black())
             } else {

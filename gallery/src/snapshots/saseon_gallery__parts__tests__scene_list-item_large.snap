@@ -4,11 +4,11 @@ expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| De
 ---
 window 720x240
 quad  #ece8e2  0,0 720x240
-quad  #ece8e2  24,24 420x0.63            corners 8
-quad  #ece8e2  24,24.63 7.08x74.74       corners 8
-quad  #ece8e2  31.08,24.63 405.85x74.74
-quad  #ece8e2  436.92,24.63 7.08x74.74   corners 8
-quad  #ece8e2  24,99.37 420x0.63         corners 8
+quad  #dcd6cd  24,24 420x0.63            corners 8
+quad  #dcd6cd  24,24.63 7.08x74.74       corners 8
+quad  #dcd6cd  31.08,24.63 405.85x74.74
+quad  #dcd6cd  436.92,24.63 7.08x74.74   corners 8
+quad  #dcd6cd  24,99.37 420x0.63         corners 8
 icon  #433f3b  40,51.5 20x20
 text  #131110  76,51.5 75.5x12.5         glyphs 7
 text  #131110  385,59.5 24x28            glyphs 1

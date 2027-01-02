@@ -14,8 +14,8 @@ quad  #186634    246,8 69x0.72             corners 4
 quad  #18663400  246,8 69x1.67             border 1 #186634 corners 4
 quad  #864e10    323,8 69x0.72             corners 4
 quad  #864e1000  323,8 69x1.67             border 1 #864e10 corners 4
-quad  #ece8e2    400,8 47x0.94             corners 4
-quad  #ece8e200  400,8 47x1.83             border 1 #ece8e2 corners 4
+quad  #dcd6cd    400,8 47x0.94             corners 4
+quad  #dcd6cd00  400,8 47x1.83             border 1 #dcd6cd corners 4
 quad  #f4f0ea    85,8.66 3.39x22.69        corners 4
 quad  #f4f0ea    88.39,8.66 76.22x22.69
 quad  #f4f0ea    164.61,8.66 3.39x22.69    corners 4
@@ -31,9 +31,9 @@ quad  #864e10    388.81,8.72 3.19x22.56    corners 4
 quad  #ba1f1c    176,8.77 3.06x22.46       corners 4
 quad  #ba1f1c    179.06,8.77 55.89x22.46
 quad  #ba1f1c    234.94,8.77 3.06x22.46    corners 4
-quad  #ece8e2    400,8.94 2.68x22.12       corners 4
-quad  #ece8e2    402.68,8.94 41.64x22.12
-quad  #ece8e2    444.32,8.94 2.68x22.12    corners 4
+quad  #dcd6cd    400,8.94 2.68x22.12       corners 4
+quad  #dcd6cd    402.68,8.94 41.64x22.12
+quad  #dcd6cd    444.32,8.94 2.68x22.12    corners 4
 quad  #dcd6cd00  85,9.62 3.67x20.76        border 1 #dcd6cd corners 4
 quad  #dcd6cd00  164.33,9.62 3.67x20.76    border 1 #dcd6cd corners 4
 quad  #f5a34d00  8,9.67 3.51x20.67         border 1 #f5a34d corners 4
@@ -44,15 +44,15 @@ quad  #864e1000  323,9.67 3.51x20.67       border 1 #864e10 corners 4
 quad  #864e1000  388.49,9.67 3.51x20.67    border 1 #864e10 corners 4
 quad  #ba1f1c00  176,9.7 3.42x20.6         border 1 #ba1f1c corners 4
 quad  #ba1f1c00  234.58,9.7 3.42x20.6      border 1 #ba1f1c corners 4
-quad  #ece8e200  400,9.83 3.14x20.34       border 1 #ece8e2 corners 4
-quad  #ece8e200  443.86,9.83 3.14x20.34    border 1 #ece8e2 corners 4
-quad  #ece8e200  400,30.17 47x1.83         border 1 #ece8e2 corners 4
+quad  #dcd6cd00  400,9.83 3.14x20.34       border 1 #dcd6cd corners 4
+quad  #dcd6cd00  443.86,9.83 3.14x20.34    border 1 #dcd6cd corners 4
+quad  #dcd6cd00  400,30.17 47x1.83         border 1 #dcd6cd corners 4
 quad  #ba1f1c00  176,30.3 62x1.7           border 1 #ba1f1c corners 4
 quad  #f5a34d00  8,30.33 69x1.67           border 1 #f5a34d corners 4
 quad  #18663400  246,30.33 69x1.67         border 1 #186634 corners 4
 quad  #864e1000  323,30.33 69x1.67         border 1 #864e10 corners 4
 quad  #dcd6cd00  85,30.38 83x1.62          border 1 #dcd6cd corners 4
-quad  #ece8e2    400,31.06 47x0.94         corners 4
+quad  #dcd6cd    400,31.06 47x0.94         corners 4
 quad  #ba1f1c    176,31.23 62x0.77         corners 4
 quad  #f5a34d    8,31.28 69x0.72           corners 4
 quad  #186634    246,31.28 69x0.72         corners 4
@@ -92,8 +92,8 @@ quad  #186634    246,72 69x0.66            corners 4
 quad  #18663400  246,72 69x1.62            border 1 #186634 corners 4
 quad  #864e10    323,72 69x0.66            corners 4
 quad  #864e1000  323,72 69x1.62            border 1 #864e10 corners 4
-quad  #ece8e2    400,72 47x0.82            corners 4
-quad  #ece8e200  400,72 47x1.74            border 1 #ece8e2 corners 4
+quad  #dcd6cd    400,72 47x0.82            corners 4
+quad  #dcd6cd00  400,72 47x1.74            border 1 #dcd6cd corners 4
 quad  #f4f0ea    85,72.61 3.56x18.78       corners 4
 quad  #f4f0ea    88.56,72.61 75.87x18.78
 quad  #f4f0ea    164.44,72.61 3.56x18.78   corners 4
@@ -109,9 +109,9 @@ quad  #864e10    388.61,72.66 3.39x18.68   corners 4
 quad  #ba1f1c    176,72.69 3.27x18.61      corners 4
 quad  #ba1f1c    179.27,72.69 55.46x18.61
 quad  #ba1f1c    234.73,72.69 3.27x18.61   corners 4
-quad  #ece8e2    400,72.82 2.93x18.36      corners 4
-quad  #ece8e2    402.93,72.82 41.13x18.36
-quad  #ece8e2    444.07,72.82 2.93x18.36   corners 4
+quad  #dcd6cd    400,72.82 2.93x18.36      corners 4
+quad  #dcd6cd    402.93,72.82 41.13x18.36
+quad  #dcd6cd    444.07,72.82 2.93x18.36   corners 4
 quad  #dcd6cd00  85,73.58 3.8x16.83        border 1 #dcd6cd corners 4
 quad  #dcd6cd00  164.2,73.58 3.8x16.83     border 1 #dcd6cd corners 4
 quad  #f5a34d00  8,73.62 3.66x16.76        border 1 #f5a34d corners 4
@@ -122,15 +122,15 @@ quad  #864e1000  323,73.62 3.66x16.76      border 1 #864e10 corners 4
 quad  #864e1000  388.34,73.62 3.66x16.76   border 1 #864e10 corners 4
 quad  #ba1f1c00  176,73.64 3.58x16.71      border 1 #ba1f1c corners 4
 quad  #ba1f1c00  234.42,73.64 3.58x16.71   border 1 #ba1f1c corners 4
-quad  #ece8e200  400,73.74 3.33x16.52      border 1 #ece8e2 corners 4
-quad  #ece8e200  443.67,73.74 3.33x16.52   border 1 #ece8e2 corners 4
-quad  #ece8e200  400,90.26 47x1.74         border 1 #ece8e2 corners 4
+quad  #dcd6cd00  400,73.74 3.33x16.52      border 1 #dcd6cd corners 4
+quad  #dcd6cd00  443.67,73.74 3.33x16.52   border 1 #dcd6cd corners 4
+quad  #dcd6cd00  400,90.26 47x1.74         border 1 #dcd6cd corners 4
 quad  #ba1f1c00  176,90.36 62x1.64         border 1 #ba1f1c corners 4
 quad  #f5a34d00  8,90.38 69x1.62           border 1 #f5a34d corners 4
 quad  #18663400  246,90.38 69x1.62         border 1 #186634 corners 4
 quad  #864e1000  323,90.38 69x1.62         border 1 #864e10 corners 4
 quad  #dcd6cd00  85,90.42 83x1.58          border 1 #dcd6cd corners 4
-quad  #ece8e2    400,91.18 47x0.82         corners 4
+quad  #dcd6cd    400,91.18 47x0.82         corners 4
 quad  #ba1f1c    176,91.31 62x0.69         corners 4
 quad  #f5a34d    8,91.34 69x0.66           corners 4
 quad  #186634    246,91.34 69x0.66         corners 4

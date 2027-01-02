@@ -3,14 +3,21 @@ source: gallery/src/parts.rs
 expression: "scene.draw(size(px(FRAME.0), px(FRAME.1)), |_, cx|\n{ cx.new(|_| Demo::new(part, example)) })"
 ---
 window 720x240
-quad  #ece8e2  0,0 720x240
-quad  #ffffff  24,24 420x40
-quad  #dcd6cd  92,29.5 1x28
-quad  #dcd6cd  161,29.5 1x28
-quad  #dcd6cd  24,63 420x1
-icon  #131110  34,35.5 16x16
-icon  #131110  66,35.5 16x16
-icon  #131110  103,35.5 16x16
-icon  #131110  135,35.5 16x16
-icon  #131110  177,35.5 16x16
-text  #131110  199,43 28.5x8.5  glyphs 4
+quad  #ece8e2    0,0 720x240
+quad  #ffffff    24,24 420x0.54            corners 8
+quad  #dcd6cd00  24,24 420x0.54            border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    24,24.54 7.74x38.93       corners 8
+quad  #dcd6cd00  24,24.54 7.74x37.93       border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    31.74,24.54 404.52x38.93
+quad  #ffffff    436.26,24.54 7.74x38.93   corners 8
+quad  #dcd6cd00  436.26,24.54 7.74x37.93   border 0,0,1,0 #dcd6cd corners 8
+quad  #dcd6cd    92,29.5 1x28
+quad  #dcd6cd    161,29.5 1x28
+quad  #dcd6cd00  24,62.47 420x1.53         border 0,0,1,0 #dcd6cd corners 8
+quad  #ffffff    24,63.46 420x0.54         corners 8
+icon  #131110    34,35.5 16x16
+icon  #131110    66,35.5 16x16
+icon  #131110    103,35.5 16x16
+icon  #131110    135,35.5 16x16
+icon  #131110    177,35.5 16x16
+text  #131110    199,43 28.5x8.5           glyphs 4

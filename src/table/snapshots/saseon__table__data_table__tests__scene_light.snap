@@ -16,12 +16,12 @@ quad  #dcd6cd  9,72 302x1
 quad  #f4f0ea  9,73 302x32
 quad  #dcd6cd  99,73 1x31
 quad  #dcd6cd  9,104 302x1
-quad  #ece8e2  9,105 302x0.53             corners 6
+quad  #dcd6cd  9,105 302x0.53             corners 6
 quad  #beb8b1  99,105 1x31
-quad  #ece8e2  9,105.53 5.87x30.93        corners 6
-quad  #ece8e2  14.87,105.53 290.26x30.93
-quad  #ece8e2  305.13,105.53 5.87x30.93   corners 6
-quad  #ece8e2  9,136.47 302x0.53          corners 6
+quad  #dcd6cd  9,105.53 5.87x30.93        corners 6
+quad  #dcd6cd  14.87,105.53 290.26x30.93
+quad  #dcd6cd  305.13,105.53 5.87x30.93   corners 6
+quad  #dcd6cd  9,136.47 302x0.53          corners 6
 quad  #f4f0ea  9,137 302x32
 quad  #dcd6cd  99,137 1x31
 quad  #dcd6cd  9,168 302x1

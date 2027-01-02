@@ -29,7 +29,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
             item.title("What is saseon?")
                 .icon(IconName::Info)
                 .open(open(0))
-                .child("A line language for GPUI: every part drawn from one theme.")
+                .child("A design system for GPUI: every part drawn from one theme.")
         })
         .item(|item| {
             item.title("Which systems does it run on?")

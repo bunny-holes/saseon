@@ -75,6 +75,7 @@ pub fn grid_layout(
             div()
                 .size_full()
                 .bg(theme.accent().opacity(0.08))
+                .rounded(crate::draw::Radius::Row)
                 .border_1()
                 .border_dashed()
                 .border_color(theme.ring())

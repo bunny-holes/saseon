@@ -666,6 +666,7 @@ impl RenderOnce for AttachmentMedia {
             .fill(Fill::Panel2, &theme)
             .when(failed_media, |this| {
                 this.rule(Side::Around, Tone::Error, &theme)
+                    .rounded(crate::draw::Radius::Key)
                     .tone(Tone::Error, &theme)
             })
             .when_some(self.source, |this, source| {

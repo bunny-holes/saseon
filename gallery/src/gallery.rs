@@ -438,8 +438,8 @@ fn header(theme: &Theme, gallery: &Gallery, narrow: bool, cx: &Context<Gallery>)
             .child(name)
             .child(static_text(
                 "tagline",
-                "A line language for GPUI",
-                Label::micro("A LINE LANGUAGE FOR GPUI").text_color(theme.ink()),
+                "A design system for GPUI",
+                Label::micro("A DESIGN SYSTEM FOR GPUI").text_color(theme.ink()),
             )),
     )
     .child(pages)
@@ -558,7 +558,7 @@ fn said(id: &'static str, line: &'static str, style: Div) -> impl IntoElement {
     static_text(id, line, style.child(line))
 }
 
-/// The steps of form: each cut on what it is cut from, each shadow under what casts it, each line, and each time as a
+/// The steps of form: each corner on a box, each shadow under what casts it, each line, and each time as a
 /// bar of its length.
 fn form(theme: &Theme) -> impl IntoElement {
     let named = |kind: &str, name: String, value: String| {

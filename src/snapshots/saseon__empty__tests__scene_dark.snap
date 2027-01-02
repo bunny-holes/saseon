@@ -4,11 +4,15 @@ expression: "scene.draw(gpui :: size(gpui :: px(360.), gpui :: px(240.)), | wind
 ---
 window 360x240
 quad  #1f1c1a    0,0 360x240
-quad  #2f2a27    160,46 40x40
-quad  #4a443e    160,46 40x1
-quad  #4a443e    160,47 1x38
-quad  #4a443e    199,47 1x38
-quad  #4a443e    160,85 40x1
+quad  #2f2a27    160,46 40x2.84            corners 8
+quad  #4a443e00  160,46 40x3.55            border 1 #4a443e corners 8
+quad  #2f2a27    160,48.84 2.84x34.31      corners 8
+quad  #2f2a27    162.84,48.84 34.31x34.31
+quad  #2f2a27    197.16,48.84 2.84x34.31   corners 8
+quad  #4a443e00  160,49.55 3.55x32.9       border 1 #4a443e corners 8
+quad  #4a443e00  196.45,49.55 3.55x32.9    border 1 #4a443e corners 8
+quad  #4a443e00  160,82.45 40x3.55         border 1 #4a443e corners 8
+quad  #2f2a27    160,83.16 40x2.84         corners 8
 quad  #1f1c1a    125,158 110x0.8           corners 6
 quad  #4a443e00  125,158 110x1.75          border 1 #4a443e corners 6
 quad  #1f1c1a    125,158.8 4.63x34.4       corners 6
@@ -36,7 +40,7 @@ icon  #4a443e57  9,204 93x27
 icon  #4a443e57  102,204 96x27
 icon  #4a443e57  198,204 96x27
 icon  #4a443e57  294,204 57x27
-quad  #4a443e00  8,8 344x1.5               border 1 #4a443e dashed
-quad  #4a443e00  8,9.5 1.5x221             border 1 #4a443e dashed
-quad  #4a443e00  350.5,9.5 1.5x221         border 1 #4a443e dashed
-quad  #4a443e00  8,230.5 344x1.5           border 1 #4a443e dashed
+quad  #4a443e00  8,8 344x2.63              border 1 #4a443e dashed corners 8
+quad  #4a443e00  8,10.63 4.68x218.73       border 1 #4a443e dashed corners 8
+quad  #4a443e00  347.32,10.63 4.68x218.73  border 1 #4a443e dashed corners 8
+quad  #4a443e00  8,229.37 344x2.63         border 1 #4a443e dashed corners 8

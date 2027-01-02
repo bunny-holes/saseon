@@ -12,7 +12,7 @@ use super::{Demo, row};
 
 /// The examples, in the order of the page.
 pub(super) const EXAMPLES: [&str; 10] = [
-    "button", "variants", "danger", "hold", "dial", "sizes", "icon", "cut", "chosen", "disabled",
+    "button", "variants", "danger", "hold", "dial", "sizes", "icon", "plate", "chosen", "disabled",
 ];
 
 /// The keys the page lists, each with what it does by the name of its words; the tests below press each.
@@ -35,7 +35,7 @@ pub(super) fn draw(example: &str, demo: &Demo, cx: &Context<Demo>) -> AnyElement
         "dial" => dial(demo, cx).into_any_element(),
         "sizes" => sizes().into_any_element(),
         "icon" => icon().into_any_element(),
-        "cut" => cut().into_any_element(),
+        "plate" => plate().into_any_element(),
         "chosen" => chosen(demo, cx).into_any_element(),
         "disabled" => disabled().into_any_element(),
         _ => button(demo, cx).into_any_element(),
@@ -182,7 +182,7 @@ fn icon() -> impl IntoElement {
         .child(Button::icon_only("settings", IconName::Settings, "Settings").on_click(|_, _, _| {}))
 }
 
-fn cut() -> impl IntoElement {
+fn plate() -> impl IntoElement {
     row()
         .child(
             Button::new("go")

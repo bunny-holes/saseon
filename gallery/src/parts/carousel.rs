@@ -27,7 +27,7 @@ pub(super) const KEYS: [(&str, &str); 3] = [
 ];
 
 /// The slides' words.
-const SLIDES: [&str; 4] = ["Lines", "Cuts", "Plates", "Rules"];
+const SLIDES: [&str; 4] = ["Lines", "Corners", "Plates", "Rules"];
 
 /// The carousel's state, made the first time it is drawn.
 pub(super) fn prepare(example: &str, demo: &mut Demo, cx: &mut Context<Demo>) {

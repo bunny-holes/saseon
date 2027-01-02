@@ -26,7 +26,7 @@ icon  #dcd6cd57  430,118 72x24
 icon  #dcd6cd57  502,118 96x24
 icon  #dcd6cd57  598,118 96x24
 icon  #dcd6cd57  694,118 1x24
-text  #131110    305,119 109.5x10    glyphs 13
+text  #131110    305,119 109.5x10          glyphs 13
 icon  #dcd6cd57  25,142 93x72
 icon  #dcd6cd57  118,142 96x72
 icon  #dcd6cd57  214,142 96x72
@@ -43,7 +43,7 @@ icon  #dcd6cd57  406,214 96x1
 icon  #dcd6cd57  502,214 96x1
 icon  #dcd6cd57  598,214 96x1
 icon  #dcd6cd57  694,214 1x1
-quad  #dcd6cd00  24,24 672x1.5       border 1 #dcd6cd dashed
-quad  #dcd6cd00  24,25.5 1.5x189     border 1 #dcd6cd dashed
-quad  #dcd6cd00  694.5,25.5 1.5x189  border 1 #dcd6cd dashed
-quad  #dcd6cd00  24,214.5 672x1.5    border 1 #dcd6cd dashed
+quad  #dcd6cd00  24,24 672x1.77            border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  24,25.77 6.58x188.46      border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  689.42,25.77 6.58x188.46  border 1 #dcd6cd dashed corners 8
+quad  #dcd6cd00  24,214.23 672x1.77        border 1 #dcd6cd dashed corners 8

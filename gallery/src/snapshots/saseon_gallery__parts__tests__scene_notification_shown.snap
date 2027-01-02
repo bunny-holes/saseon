@@ -6,17 +6,21 @@ window 720x240
 quad    #ece8e2    0,0 720x240
 shadow  #0000000f  24,25 218x50             blur 3
 shadow  #0000001b  24,32 218x50             blur 24
-quad    #ece8e2    24,24 218x0.7            corners 8
+quad    #dcd6cd    24,24 218x0.7            corners 8
 quad    #dcd6cd00  24,24 218x1.68           border 1 #dcd6cd corners 8
-quad    #ece8e2    24,24.7 6.71x48.6        corners 8
-quad    #ece8e2    30.71,24.7 204.58x48.6
-quad    #ece8e2    235.29,24.7 6.71x48.6    corners 8
+quad    #dcd6cd    24,24.7 6.71x48.6        corners 8
+quad    #dcd6cd    30.71,24.7 204.58x48.6
+quad    #dcd6cd    235.29,24.7 6.71x48.6    corners 8
 quad    #dcd6cd00  24,25.68 6.94x46.65      border 1 #dcd6cd corners 8
 quad    #dcd6cd00  235.06,25.68 6.94x46.65  border 1 #dcd6cd corners 8
-quad    #f5a34d    33,33 32x32
+quad    #f5a34d    33,33 32x2.26            corners 6
+quad    #f5a34d    33,35.26 2.26x27.49      corners 6
+quad    #f5a34d    35.26,35.26 27.49x27.49
+quad    #f5a34d    62.74,35.26 2.26x27.49   corners 6
 quad    #1311104d  140,41 1x16
+quad    #f5a34d    33,62.74 32x2.26         corners 6
 quad    #dcd6cd00  24,72.32 218x1.68        border 1 #dcd6cd corners 8
-quad    #ece8e2    24,73.3 218x0.7          corners 8
+quad    #dcd6cd    24,73.3 218x0.7          corners 8
 icon    #180f09    40,40 18x18
 text    #131110    77,48 50.5x10            glyphs 6
 text    #131110    153,48 67x10             glyphs 8

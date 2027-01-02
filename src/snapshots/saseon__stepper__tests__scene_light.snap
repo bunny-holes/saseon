@@ -4,12 +4,12 @@ expression: "scene.draw(gpui :: size(gpui :: px(320.), gpui :: px(200.)), | wind
 ---
 window 320x200
 quad  #ffffff    0,0 320x200
-quad  #ece8e2    8,8 24x2.26               corners 6
+quad  #dcd6cd    8,8 24x2.26               corners 6
 quad  #f5a34d    145.5,8 24x2.26           corners 6
 quad  #dcd6cd00  283,8 24x2.96             border 1 #dcd6cd corners 6
-quad  #ece8e2    8,10.26 2.26x19.49        corners 6
-quad  #ece8e2    10.26,10.26 19.49x19.49
-quad  #ece8e2    29.74,10.26 2.26x19.49    corners 6
+quad  #dcd6cd    8,10.26 2.26x19.49        corners 6
+quad  #dcd6cd    10.26,10.26 19.49x19.49
+quad  #dcd6cd    29.74,10.26 2.26x19.49    corners 6
 quad  #f5a34d    145.5,10.26 2.26x19.49    corners 6
 quad  #f5a34d    147.76,10.26 19.49x19.49
 quad  #f5a34d    167.24,10.26 2.26x19.49   corners 6
@@ -18,7 +18,7 @@ quad  #dcd6cd00  304.04,10.96 2.96x18.07   border 1 #dcd6cd corners 6
 quad  #131110    67,20 70.5x1
 quad  #dcd6cd    182.5,20 92.5x1
 quad  #dcd6cd00  283,29.04 24x2.96         border 1 #dcd6cd corners 6
-quad  #ece8e2    8,29.74 24x2.26           corners 6
+quad  #dcd6cd    8,29.74 24x2.26           corners 6
 quad  #f5a34d    145.5,29.74 24x2.26       corners 6
 quad  #f5a34d    8,68 18x1.82              corners 4.5
 quad  #f5a34d    8,69.82 1.82x14.36        corners 4.5

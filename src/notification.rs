@@ -614,6 +614,7 @@ fn icon_box(icon: SharedString, fill: Fill, theme: &Theme) -> impl IntoElement {
     div()
         .debug_selector(|| "toast-icon".to_owned())
         .size(unit(ICON_BOX))
+        .rounded(crate::draw::Radius::Key)
         .flex_none()
         .flex()
         .items_center()

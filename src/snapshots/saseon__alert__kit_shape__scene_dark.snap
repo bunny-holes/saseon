@@ -3,27 +3,35 @@ source: src/alert.rs
 expression: "scene.draw(gpui :: size(gpui :: px(376.), gpui :: px(260.)), | window, cx |\n{ cx.new(| cx | (Probe::new)(window, cx)) })"
 ---
 window 376x260
-quad  #1f1c1a  8,8 344x99
-quad  #f87171  8,8 344x1
-quad  #f87171  8,9 1x97
-quad  #f87171  351,9 1x97
-quad  #f87171  8,106 344x1
-quad  #1f1c1a  8,115 344x52
-quad  #48de81  8,115 344x1
-quad  #48de81  8,116 1x50
-quad  #48de81  351,116 1x50
-quad  #48de81  8,166 344x1
-quad  #1f1c1a  8,175 344x40
-quad  #facc15  8,214 344x1
-icon  #f87171  21,17 16x16
-text  #ffffff  47,24 117.5x10     glyphs 14
-text  #ffffff  47,44.5 107.5x8.5  glyphs 15
-text  #aca59d  51.5,72.5 7x8.5    glyphs 1
-text  #ffffff  64,72.5 115x8.5    glyphs 16
-text  #aca59d  51.5,91.5 7x8.5    glyphs 1
-text  #ffffff  64,91.5 129x8.5    glyphs 18
-icon  #48de81  21,124 16x16
-text  #ffffff  47,131 33.5x10     glyphs 4
-text  #ffffff  47,151.5 129x8.5   glyphs 18
-icon  #facc15  20,186.5 16x16
-text  #ffffff  46,194 115x8.5     glyphs 16
+quad  #1f1c1a    8,8 344x0.81              corners 8
+quad  #f8717100  8,8 344x1.77              border 1 #f87171 corners 8
+quad  #1f1c1a    8,8.81 6.29x97.38         corners 8
+quad  #1f1c1a    14.29,8.81 331.43x97.38
+quad  #1f1c1a    345.71,8.81 6.29x97.38    corners 8
+quad  #f8717100  8,9.77 6.56x95.45         border 1 #f87171 corners 8
+quad  #f8717100  345.44,9.77 6.56x95.45    border 1 #f87171 corners 8
+quad  #f8717100  8,105.23 344x1.77         border 1 #f87171 corners 8
+quad  #1f1c1a    8,106.19 344x0.81         corners 8
+quad  #1f1c1a    8,115 344x0.59            corners 8
+quad  #48de8100  8,115 344x1.58            border 1 #48de81 corners 8
+quad  #1f1c1a    8,115.59 7.3x50.82        corners 8
+quad  #1f1c1a    15.3,115.59 329.39x50.82
+quad  #1f1c1a    344.7,115.59 7.3x50.82    corners 8
+quad  #48de8100  8,116.58 7.45x48.84       border 1 #48de81 corners 8
+quad  #48de8100  344.55,116.58 7.45x48.84  border 1 #48de81 corners 8
+quad  #48de8100  8,165.42 344x1.58         border 1 #48de81 corners 8
+quad  #1f1c1a    8,166.41 344x0.59         corners 8
+quad  #1f1c1a    8,175 344x40
+quad  #facc15    8,214 344x1
+icon  #f87171    21,17 16x16
+text  #ffffff    47,24 117.5x10            glyphs 14
+text  #ffffff    47,44.5 107.5x8.5         glyphs 15
+text  #aca59d    51.5,72.5 7x8.5           glyphs 1
+text  #ffffff    64,72.5 115x8.5           glyphs 16
+text  #aca59d    51.5,91.5 7x8.5           glyphs 1
+text  #ffffff    64,91.5 129x8.5           glyphs 18
+icon  #48de81    21,124 16x16
+text  #ffffff    47,131 33.5x10            glyphs 4
+text  #ffffff    47,151.5 129x8.5          glyphs 18
+icon  #facc15    20,186.5 16x16
+text  #ffffff    46,194 115x8.5            glyphs 16

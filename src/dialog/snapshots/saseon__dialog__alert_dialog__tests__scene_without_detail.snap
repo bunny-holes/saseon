@@ -12,7 +12,11 @@ quad    #ffffff    106.97,101.14 386.06x148.71
 quad    #ffffff    493.03,101.14 6.97x148.71    corners 10
 quad    #dcd6cd00  100,102.08 7.32x146.84       border 1 #dcd6cd corners 10
 quad    #dcd6cd00  492.68,102.08 7.32x146.84    border 1 #dcd6cd corners 10
-quad    #f5a34d    121,121 48x48
+quad    #f5a34d    121,121 48x2.84              corners 8
+quad    #f5a34d    121,123.84 2.84x42.31        corners 8
+quad    #f5a34d    123.84,123.84 42.31x42.31
+quad    #f5a34d    166.16,123.84 2.84x42.31     corners 8
+quad    #f5a34d    121,166.16 48x2.84           corners 8
 quad    #dcd6cd    101,189 398x1
 quad    #f5a34d    378,202 109x0.8              corners 6
 quad    #f5a34d    378,202.8 4.62x34.39         corners 6

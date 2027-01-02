@@ -172,6 +172,7 @@ impl RenderOnce for Avatar {
             .flex()
             .items_center()
             .justify_center()
+            .rounded_full()
             .fill(Fill::Panel2, &theme)
             .child(match letters {
                 Some(letters) => {
@@ -200,6 +201,7 @@ impl RenderOnce for Avatar {
             .size(sized(self.size, side))
             .flex_none()
             .overflow_hidden()
+            .rounded_full()
             .border_1()
             .border_color(theme.hair())
             .refine_style(&self.style)
@@ -208,6 +210,7 @@ impl RenderOnce for Avatar {
                 avatar.image(
                     base::AvatarImage::new(src)
                         .size_full()
+                        .rounded_full()
                         .object_fit(gpui::ObjectFit::Cover),
                 )
             });
@@ -223,7 +226,7 @@ impl RenderOnce for Avatar {
 }
 
 /// GPUI Kit's `AvatarGroup` in saseon's lines: avatars in a row, each over the one before by a quarter of its side and
-/// parted from it by a line of the panel. With [`Self::limit`] it shows that many and then a square that counts the
+/// parted from it by a line of the panel. With [`Self::limit`] it shows that many and then a circle that counts the
 /// rest (`+3`), or, with [`Self::ellipsis`], an ellipsis.
 #[derive(IntoElement)]
 pub struct AvatarGroup {
@@ -329,6 +332,7 @@ impl RenderOnce for AvatarGroup {
                             .flex()
                             .items_center()
                             .justify_center()
+                            .rounded_full()
                             .border_1()
                             .border_color(theme.hair())
                             .fill(Fill::Panel2, &theme)

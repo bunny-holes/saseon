@@ -19,9 +19,10 @@ impl TabVariant {
             Self::Outline => (
                 layer
                     .inset(px(Stroke::Hair.px()))
+                    .rounded(crate::draw::Radius::Key)
                     .border_1()
                     .border_color(theme.hair()),
-                square,
+                Outline::of(crate::draw::Radius::Key),
                 false,
             ),
             Self::Pill | Self::Segmented => {

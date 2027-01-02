@@ -13,16 +13,16 @@ quad  #f4f0ea  305,118 32x32
 quad  #f4f0ea  337,118 32x32
 quad  #f4f0ea  369,118 32x32
 quad  #f4f0ea  401,118 32x32
-quad  #ece8e2  433,118 32x2.26            corners 6
-quad  #ece8e2  433,120.26 2.26x27.49      corners 6
-quad  #ece8e2  435.26,120.26 27.49x27.49
-quad  #ece8e2  462.74,120.26 2.26x27.49   corners 6
-quad  #ece8e2  433,147.74 32x2.26         corners 6
-quad  #ece8e2  201,214 32x2.26            corners 6
+quad  #dcd6cd  433,118 32x2.26            corners 6
+quad  #dcd6cd  433,120.26 2.26x27.49      corners 6
+quad  #dcd6cd  435.26,120.26 27.49x27.49
+quad  #dcd6cd  462.74,120.26 2.26x27.49   corners 6
+quad  #dcd6cd  433,147.74 32x2.26         corners 6
+quad  #dcd6cd  201,214 32x2.26            corners 6
 quad  #f4f0ea  233,214 32x26
-quad  #ece8e2  201,216.26 2.26x23.74      corners 6
-quad  #ece8e2  203.26,216.26 27.49x23.74
-quad  #ece8e2  230.74,216.26 2.26x23.74   corners 6
+quad  #dcd6cd  201,216.26 2.26x23.74      corners 6
+quad  #dcd6cd  203.26,216.26 27.49x23.74
+quad  #dcd6cd  230.74,216.26 2.26x23.74   corners 6
 text  #131110  174.5,47.5 42x10           glyphs 5
 text  #131110  321.5,47.5 42x10           glyphs 5
 icon  #6b655e  45,51.5 16x16

@@ -214,7 +214,10 @@ impl RenderOnce for Accordion {
             .flex_col()
             .w_full()
             .when(self.bordered, |accordion| {
-                accordion.border_1().border_color(theme.hair())
+                accordion
+                    .rounded(crate::draw::Radius::Row)
+                    .border_1()
+                    .border_color(theme.hair())
             });
         for (ix, item) in self.items.into_iter().enumerate() {
             let disabled = self.disabled || item.disabled;

@@ -3,22 +3,22 @@ source: src/group_box.rs
 expression: "scene.draw(gpui :: size(gpui :: px(280.), gpui :: px(380.)), | window, cx |\n{ cx.new(| cx | (|_, _| Probe)(window, cx)) })"
 ---
 window 280x380
-quad  #ffffff  0,0 280x380
-quad  #f4f0ea  8,128 264x0.65            corners 8
-quad  #f4f0ea  8,128.65 6.95x50.7        corners 8
-quad  #f4f0ea  14.95,128.65 250.09x50.7
-quad  #f4f0ea  265.05,128.65 6.95x50.7   corners 8
-quad  #f4f0ea  8,179.35 264x0.65         corners 8
-quad  #dcd6cd  8,248 264x1
-quad  #dcd6cd  8,249 1x52
-quad  #dcd6cd  271,249 1x52
-quad  #dcd6cd  8,301 264x1
-text  #6b655e  8,15.5 93x8.5             glyphs 13
-text  #131110  8,49 75.5x10              glyphs 9
-text  #6b655e  8,75.5 158x8.5            glyphs 22
-text  #6b655e  8,107.5 93x8.5            glyphs 13
-text  #131110  24,153 75.5x10            glyphs 9
-text  #6b655e  8,195.5 158x8.5           glyphs 22
-text  #6b655e  8,227.5 93x8.5            glyphs 13
-text  #131110  25,274 75.5x10            glyphs 9
-text  #6b655e  8,317.5 158x8.5           glyphs 22
+quad  #ffffff    0,0 280x380
+quad  #f4f0ea    8,128 264x0.65            corners 8
+quad  #f4f0ea    8,128.65 6.95x50.7        corners 8
+quad  #f4f0ea    14.95,128.65 250.09x50.7
+quad  #f4f0ea    265.05,128.65 6.95x50.7   corners 8
+quad  #f4f0ea    8,179.35 264x0.65         corners 8
+quad  #dcd6cd00  8,248 264x1.64            border 1 #dcd6cd corners 8
+quad  #dcd6cd00  8,249.64 7.1x50.72        border 1 #dcd6cd corners 8
+quad  #dcd6cd00  264.9,249.64 7.1x50.72    border 1 #dcd6cd corners 8
+quad  #dcd6cd00  8,300.36 264x1.64         border 1 #dcd6cd corners 8
+text  #6b655e    8,15.5 93x8.5             glyphs 13
+text  #131110    8,49 75.5x10              glyphs 9
+text  #6b655e    8,75.5 158x8.5            glyphs 22
+text  #6b655e    8,107.5 93x8.5            glyphs 13
+text  #131110    24,153 75.5x10            glyphs 9
+text  #6b655e    8,195.5 158x8.5           glyphs 22
+text  #6b655e    8,227.5 93x8.5            glyphs 13
+text  #131110    25,274 75.5x10            glyphs 9
+text  #6b655e    8,317.5 158x8.5           glyphs 22
